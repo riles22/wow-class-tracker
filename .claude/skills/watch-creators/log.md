@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-11-29 (nightly, ~18:55 UTC) — 44/44 feeds; queue 0 -> 1; 0 takes, 0 metaNotes
+
+- 44/44 RSS feeds HTTP 200 (seen-set 1389). Supadata summary verdict ok, 0 requested (queue was empty; 6 counted in the 30-day window). New since the local run: Zorthas H9_jQoOTRz8 "3 Class Changes I'm Expecting for Season 3" (general creator, published 18:20 UTC; description: the 3 specs most likely to get changes in Midnight Season 3) passes the nightly keyword filter and has no transcript yet, so it was QUEUED for the transcript step (possible metaNote material; judge on transcript). Other uploads were WoW: Forever streams/guides (Psybear, Supatease, Dalaran Gaming LaX_pfeF_YQ, MadSkillzzTV, Shindigg, Bansherz, Shadarek), a Critcake key stream and items already triaged by earlier runs; all left unseen.
+
 ## 2026-11-29 (local scheduled run, ~15:10 UTC) — 44/44 feeds; queue 0 -> 0; 0 takes, 0 metaNotes
 
 - RSS discovery: 44/44 feeds 200; 448 in-cycle ids outside the four lanes (the handed-forward backlog, mostly WoW: Forever streams and shorts). 12 published since 11-28 12:00 UTC: WoW: Forever guides, streams and a PvP tier list (Dalaran Gaming 5l2zn1ABF0A and LaX_pfeF_YQ, Supatease Xmwq3s1uyqk, Bansherz, Shadarek, Shindigg, MadSkillzzTV), a Dalaran Gaming PvP duel video zLzuL0apgsE, a Critcake key stream xT73xBWoxlM, AutomaticJak mLgg-0RCa_4 (raid-design commentary, seen yesterday) and Sha otkUCKs1Zs0 ("Mythic+ Participation at an All-Time Low...", participation data from Raider IO by its description). None carries a retail spec read by title or description; all left unseen.
