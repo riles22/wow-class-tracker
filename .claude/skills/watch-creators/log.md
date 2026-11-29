@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-11-29 (local scheduled run, ~15:10 UTC) — 44/44 feeds; queue 0 -> 0; 0 takes, 0 metaNotes
+
+- RSS discovery: 44/44 feeds 200; 448 in-cycle ids outside the four lanes (the handed-forward backlog, mostly WoW: Forever streams and shorts). 12 published since 11-28 12:00 UTC: WoW: Forever guides, streams and a PvP tier list (Dalaran Gaming 5l2zn1ABF0A and LaX_pfeF_YQ, Supatease Xmwq3s1uyqk, Bansherz, Shadarek, Shindigg, MadSkillzzTV), a Dalaran Gaming PvP duel video zLzuL0apgsE, a Critcake key stream xT73xBWoxlM, AutomaticJak mLgg-0RCa_4 (raid-design commentary, seen yesterday) and Sha otkUCKs1Zs0 ("Mythic+ Participation at an All-Time Low...", participation data from Raider IO by its description). None carries a retail spec read by title or description; all left unseen.
+- Transcripts: one yt-dlp caption probe (Sha otkUCKs1Zs0) drew HTTP 429, not retried: the caption flag still holds. The queue was empty, so the in-browser queue-only lane had nothing to read. Nothing queued (fetch broadly, queue narrowly; otkUCKs1Zs0's title has no class/spec/Season signal, so the nightly's filter judges it).
+
 ## 2026-11-28 (nightly, ~18:30 UTC) — 44/44 feeds; queue 0 -> 0; 0 takes, 0 metaNotes
 
 - 44/44 RSS feeds HTTP 200 (seen-set 1389). Supadata summary verdict ok, 0 requested (7 counted in the 30-day window). Unseen uploads since 11-20 triaged on title + media:description under the nightly keyword filter: WoW: Forever content, PvP duels/tier lists, key/stream VODs (Shadarek, Critcake, Shindigg, Bansherz), guide-shaped videos (Shadarek DPS how-to / route-sim guide, Megasett UI guide) and news commentary (izen Venomstones, AutomaticJak). All left unseen; nothing queued.
