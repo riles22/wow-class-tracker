@@ -373,16 +373,19 @@ Never commit config.json or echo the secret (env or file) into logs, commits, or
     12.1.5: a pool mixing 12.1 and 12.1.5 sims passes the uniformity gate while `fightLabels`
     publishes which specs were re-simmed as if it were spec strength (the defect described
     above).
-    **The rule keys on the 12.1.5 release date**: `PHASES.livePatch.since` once it is set,
-    and before that `LABEL_FLIP_DUE` once today is on or after it (both in
-    src/normalize.mjs; `LABEL_FLIP_DUE` is the announced release date the owner records).
-    The fallback matters because the patch can go live before the owner's launch commit
-    sets `livePatch`. Keyed on that commit alone, a night in the gap would merge a partial
-    re-sim, which is the mix this rule exists to prevent. If the run's own evidence says
-    12.1.5 is live while neither date applies (none recorded yet, or the release came
-    before the recorded date), hold as below and name that evidence in the row's detail;
-    holding costs only freshness. While neither date applies and nothing says the patch is
-    live, nothing changes (merge current charts as above). Otherwise read the date part of
+    **The rule keys on the release date of the newest in-season patch**: the LATER of
+    `PHASES.livePatch.since` (when set) and `LABEL_FLIP_DUE` (once today is on or after it),
+    both in src/normalize.mjs; `LABEL_FLIP_DUE` is the announced release date the owner
+    records. **It applies to 12.1.7 as it did to 12.1.5** (owner decision 2026-11-29):
+    `LABEL_FLIP_DUE` is 2026-12-01, so from that day the hold date is 2026-12-01 even while
+    `livePatch.since` still reads 12.1.5's 2026-10-13, and the 12.1.7 launch commit then sets
+    `since` to the same day. Taking the later date matters because the patch can go live
+    before the launch commit moves `since`. Keyed on that commit alone, a night in the gap
+    would merge a partial re-sim, which is the mix this rule exists to prevent. If the
+    run's own evidence says a newer patch is live while neither date covers it (none
+    recorded yet, or the release came before the recorded date), hold as below and name
+    that evidence in the row's detail; holding costs only freshness. While no date applies
+    and nothing says a newer patch is live, nothing changes (merge current charts as above). Otherwise read the date part of
     every chart's own `timestamp`. **Adopt re-sims wholesale only when every chart's date is
     on or after that release date.** "Every chart" means every spec in the stored pool; a
     spec whose chart still returns the error body has not been re-simmed. Until then, **hold

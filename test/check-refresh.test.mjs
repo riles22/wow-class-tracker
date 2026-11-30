@@ -938,13 +938,16 @@ test("age gate: once flipped, the check goes quiet forever", async () => {
 /* ---- the in-season label flip (12.1.5 owner decision 6) ----
    Same one-shot shape as the two gates above: a dated owner action (set PHASES.livePatch
    when 12.1.5 ships) that nothing else notices being missed. Dormant until the owner
-   records the release date in LABEL_FLIP_DUE. Every fixture names its own liveLabel, so a
-   later season flip in the real PHASES cannot change what these tests exercise. */
+   records the release date in LABEL_FLIP_DUE. Every fixture names its own liveLabel and
+   expected patch, so a later season flip or the next in-season patch (LABEL_FLIP_EXPECTED
+   moved to 12.1.7 on 2026-11-29) in the real constants cannot change what these tests
+   exercise. */
 
 const LABEL_KEY = "live-patch-label";
 const SEASON_OPENING = "12.1"; // fixture: the season's opening label, which a mid-season patch leaves in place
+const EXPECTED_PATCH = "12.1.5"; // fixture: the in-season patch the gate waits for
 const labelFlipAt = (now, labelFlip) => checkFreshness(config, goodManifest(), freshData(), now,
-  { labelFlip: { liveLabel: SEASON_OPENING, ...labelFlip } });
+  { labelFlip: { liveLabel: SEASON_OPENING, expected: EXPECTED_PATCH, ...labelFlip } });
 
 test("label-flip gate: inert while no due date is recorded, at any date", () => {
   for (const now of ["2026-09-25", "2027-06-01"]) {
@@ -974,7 +977,7 @@ test("label-flip gate: due and unflipped is a violation from the due date itself
 
 test("label-flip gate: flipped is clean at every date, so setting livePatch silences it", () => {
   const due = "2026-10-20";
-  const livePatch = { label: LABEL_FLIP_EXPECTED, since: "2026-10-20" };
+  const livePatch = { label: EXPECTED_PATCH, since: "2026-10-20" };
   for (const now of [due, "2027-06-01"]) {
     const r = labelFlipAt(now, { due, livePatch });
     assert.ok(!r.fingerprint.includes(LABEL_KEY), r.violations.join("\n"));

@@ -98,8 +98,10 @@ export const PHASES = {
      the patch the page shows as live (displayedLivePatch below — this field, else
      liveLabel, outside a launched cycle), so once it is set a live entry may name 12.1.5, and
      check-refresh's label-flip gate below. `since` is the one recorded launch date; the Bloodmallet
-     adoption rule (refresh-metrics skill, which holds on LABEL_FLIP_DUE below until this
-     is set) and the creator-take framing rule (watch-creators skill) read it. */
+     adoption rule (refresh-metrics skill) and the creator-take framing rule (watch-creators
+     skill) read it, keyed on the LATER of `since` and LABEL_FLIP_DUE below once that date has
+     passed, so the next in-season patch's recorded release date takes over on its day, before
+     its launch commit moves `since`. */
   livePatch: { label: "12.1.5", since: "2026-10-13" },
   seasonOrder: ["s1", "s2"],
   seasonLabels: { s1: "12.0.7", s2: "12.1" },
@@ -120,9 +122,13 @@ export const PHASES = {
    null, liveLabel moved on); nothing needs retiring (check-refresh.mjs `labelFlipViolation`).
    Recorded 2026-10-06: Blizzard's own announcement of 2026-09-29 ("Midnight's 12.1.5
    Content Update Arrives October 13", us.forums.blizzard.com topic 2366151) dates the US
-   release October 13. EU realms follow on October 14; the gate keys on the US date. */
-export const LABEL_FLIP_EXPECTED = "12.1.5";
-export const LABEL_FLIP_DUE = "2026-10-13";
+   release October 13. EU realms follow on October 14; the gate keys on the US date.
+   Re-armed 2026-11-29 for 12.1.7 (owner decision that day): Blizzard's own announcement of
+   2026-11-17 ("Midnight: Echoes of the Worldcore Arrives on December 1", us.forums.blizzard.com
+   topic 2419657; its article adds "with regional maintenance") dates the release
+   December 1. The 12.1.7 launch commit sets livePatch (docs/1217-launch-runbook.md). */
+export const LABEL_FLIP_EXPECTED = "12.1.7";
+export const LABEL_FLIP_DUE = "2026-12-01";
 
 /* The patch the page shows as live. When the masthead stamp reads "Live:" (build.mjs
    eraTokensFor) it is the patch that stamp names: a cycle's label once it has dropped

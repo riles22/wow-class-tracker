@@ -28,6 +28,14 @@ added after launch per runbook Phase C1). `docs/1215-launch-runbook.md` holds th
 post-launch checklist, the WCL raid partition switch included. The 2026-09-05 preview
 policy this replaces, and any older paragraph about waiting for 12.2, are history.
 
+**12.1.7 "Echoes of the Worldcore" releases 2026-12-01** (Blizzard topic 2419657, posted
+2026-11-17), another in-season patch inside Season 2. Its PTR notes (topic 2383391) carry
+no class tuning and no raid or dungeon change. `LABEL_FLIP_DUE` records the date and
+`LABEL_FLIP_EXPECTED` is 12.1.7 (2026-11-29), so the label-flip heartbeat reds from that
+day until the launch commit sets `PHASES.livePatch` to 12.1.7. Everything 12.1.5 left in
+place stays. `docs/1217-launch-runbook.md` holds the owner decisions of 2026-11-29 and
+the launch-day and after-launch steps.
+
 ## Commands
 
 - `npm test` — schema validation + unit tests + build smoke test
@@ -399,23 +407,28 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   those three places and nowhere else; its fixtures force `ptr` and `livePatch`, so it
   proves the same thing after the launch commit. `since` is the one recorded launch date;
   the watch-creators framing rule and the refresh-metrics Bloodmallet adoption rule both
-  read it, and both fall back to `LABEL_FLIP_DUE` until `since` exists.
-  **Label-flip heartbeat** (owner decision for 12.1.5): `check-refresh --age` reports the
+  read it, keyed on the later of `since` and `LABEL_FLIP_DUE` once that date has passed, so
+  the next patch's recorded release date takes over on its day, before the launch commit.
+  **Label-flip heartbeat** (owner decision for 12.1.5, re-armed for 12.1.7 on 2026-11-29):
+  `check-refresh --age` reports the
   fingerprint key **`live-patch-label`** from `LABEL_FLIP_DUE` (inclusive) while the live
   patch the chip names (`PHASES.livePatch?.label`, else `liveLabel`) is still OLDER than
-  `LABEL_FLIP_EXPECTED` ("12.1.5"). Dotted labels compare segment by segment; a label that is
+  `LABEL_FLIP_EXPECTED` ("12.1.7"; it was "12.1.5" until 2026-11-29). Dotted labels compare
+  segment by segment; a label that is
   not purely dotted numbers falls back to exact equality. Both constants sit beside `PHASES`
-  in `normalize.mjs`. **`LABEL_FLIP_DUE` is `"2026-10-13"`**, the US release date in
-  Blizzard's own 2026-09-29 announcement (owner edit, 2026-10-06; until then it was `null`,
-  which keeps the gate inert). If the release slips, move it. The heartbeat's cron
+  in `normalize.mjs`. **`LABEL_FLIP_DUE` is `"2026-12-01"`**, the 12.1.7 release date in
+  Blizzard's own 2026-11-17 announcement (owner decision 2026-11-29; for 12.1.5 it was
+  `"2026-10-13"`, recorded 2026-10-06, and `null` before that, which keeps the gate
+  inert). If the release slips, move it. The heartbeat's cron
   is 19:23 UTC (`freshness.yml`; runs often start hours later), so a launch commit that
   lands after that day's heartbeat on release day costs a red run, and `live-patch-label`
   is a pipeline key there, red every day it persists. Because the gate tests "older"
-  rather than "different", it goes quiet once the chip reaches 12.1.5 and stays quiet at
-  later in-season patches and after the next season flip. That flip must set `livePatch`
-  back to `null` (a normalize test reds while its `since` does not postdate `liveSince`);
-  nothing else needs retiring. Since the 12.1.5 launch commit the chip names 12.1.5, so the
-  gate is silent whatever `LABEL_FLIP_DUE` holds.
+  rather than "different", it goes quiet once the chip reaches the expected patch and stays
+  quiet at later in-season patches and after the next season flip. That flip must set
+  `livePatch` back to `null` (a normalize test reds while its `since` does not postdate
+  `liveSince`); nothing else needs retiring. Until the 12.1.7 launch commit the chip names
+  12.1.5, so from 2026-12-01 the gate is red every day; land that commit on release day
+  before the heartbeat runs.
 - **`dataHealth()` (`render.mjs`)** computes the frozen-series banner: every metric,
   `ptrDummy` and `fightProfile` date, grouped BY SOURCE so a stalled non-WCL feed is never
   announced as a Warcraft Logs outage. Staleness is relative to the data's own newest
