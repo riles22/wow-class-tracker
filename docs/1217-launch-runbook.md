@@ -37,6 +37,13 @@ no data file is hand-edited, and no boss joins the raid.
    partition, switch in one reviewed commit once every stored raid cut has at least 10
    entries there. 12.1.7 adds no boss, so 12.1.5's "Kith'ix just has to exist" trigger has
    no counterpart.
+5. **The chip names 12.1.7's own subtitle** (decided 2026-11-30): `PHASES.patchName`
+   becomes "Echoes of the Worldcore" in the launch commit, so the chip reads "12.1.7 —
+   ECHOES OF THE WORLDCORE" and the stamp "Live: 12.1.7 “Echoes of the Worldcore”". This
+   follows the 12.1.5 runbook's rule (keep the name unless the patch has its own subtitle).
+   Measured before launch: the desktop bar keeps its height at every width (60px from
+   980px up, 96px from 760 to 900px), the chip grows from 193px to 242px, and the phone
+   form below 760px shows the number only and is unchanged.
 
 ## Before launch
 
@@ -56,9 +63,13 @@ tracker or the posted patch notes), never a third-party guess.
 
 **L2. The launch commit**, one PR from a worktree (never the main checkout):
 
-- `src/normalize.mjs`: `livePatch: { label: "12.1.7", since: "2026-12-01" }`, and the
-  comment above it.
-- `test/normalize.test.mjs`: the literal pin on `PHASES.livePatch`.
+- `src/normalize.mjs`: `livePatch: { label: "12.1.7", since: "2026-12-01" }`,
+  `patchName: "Echoes of the Worldcore"` (decision 5), and the comments above both.
+- `test/normalize.test.mjs`: the literal pins on `PHASES.livePatch` and `PHASES.patchName`;
+  `test/build.test.mjs` reads the name from `PHASES` instead of a literal.
+- `dist/index.html`, rebuilt: the chip and the "Live:" stamp change, plus the payload's
+  copy of the name (`meta.phases.patchName`, which no page script reads) and the CSP
+  script hash that follows from it.
 - `.github/workflows/nightly.yml`: the PRIMARY and RECOVERY official-notes paragraphs say
   "12.1.5 is LIVE inside Season 2" and "never write 12.1.5 into spec ptr verdicts"; both
   move to 12.1.7.

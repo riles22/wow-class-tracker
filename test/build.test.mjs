@@ -26,7 +26,6 @@ test("build produces the tracker and fetchable launcher icons", async () => {
     const html = await readFile(result.outPath, "utf8");
 
     assert.equal(result.specCount, 40);
-    assert.ok(html.includes("Curse of Ula'tek"));
     assert.ok(!html.includes("__DATA_JSON__"), "placeholder must be replaced");
     // Spot-check that data made it in:
     for (const name of ["Outlaw", "Devourer", "Mistweaver", "Beast Mastery"]) {
@@ -73,6 +72,7 @@ test("build produces the tracker and fetchable launcher icons", async () => {
        replaced (build throws on a missing one), none left unsubstituted, and the era the
        page announces always matching the era vocabulary that governs the data. */
     const { PHASES } = await import("../src/normalize.mjs");
+    assert.ok(html.includes(`“${PHASES.patchName}”`), "the masthead stamp names the live patch");
     const seasonName = s => `Season ${PHASES.seasonOrder.indexOf(s) + 1}`;
     const eraDisplay = PHASES.ptr ? PHASES.ptr.label : (PHASES.livePatch?.label ?? PHASES.liveLabel);
     // the chip carries a full and a short form since the 2026-08-22 bar compression

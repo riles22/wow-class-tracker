@@ -87,10 +87,10 @@ the person's *analysis* belongs here.
 **`spec.ptr` belongs to an OPEN PTR cycle only (`PHASES.ptr` non-null)**, the same limit as
 ptr-watch step 4. It is the cycle's pre-launch writeup; the 12.1 writeups on file are the
 closed cycle's record. While `PHASES.ptr` is null (the case since the 2026-08-18 flip, with
-12.1.5 live inside Season 2), a paste never writes `spec.ptr`: no new writeup, no `changes[]`
+12.1.7 live inside Season 2 since 2026-12-01), a paste never writes `spec.ptr`: no new writeup, no `changes[]`
 line, no `watch` edit, no `verdict` change, no rewrite of an existing writeup from the pasted
 read. That holds however good the read is and whichever patch it discusses: a read of the
-live game, 12.1.5 included, is a live read, not PTR material. ptr-watch's set-bonus
+live game, 12.1.5 and 12.1.7 included, is a live read, not PTR material. ptr-watch's set-bonus
 exception (its dated "(pre-<date> …)" caveat on `ptr.set2`/`ptr.set4` after an official
 set-bonus change) belongs to ptr-watch and comes from the official notes, never from a paste.
 The only `spec.ptr` edit a paste may still make is step 4's provenance repair, which adds no
@@ -103,7 +103,7 @@ content.
   exists in a linkable form on a `TAKE_HOSTS` host (`src/validate.mjs`). Validation requires a
   `url` on every take, and Discord and Google Docs are not on that list, so a HackMD page, a
   Wowhead article or a video of the same read qualifies and the Discord post alone does not.
-  Frame it as watch-creators step 4 does: `patchContext` "Season 2 live (12.1.5) — …" by that
+  Frame it as watch-creators step 4 does: `patchContext` "Season 2 live (12.1.7) — …" by that
   step's release-date rule (never "PTR", never a new season), `date` = the day the source said
   it, `sentiment` = the source's own read, `bracket` when the source names one, and supersede
   that creator's older take in the same lens.

@@ -14,27 +14,31 @@ maintaining separate procedures. `npm run instructions:check` detects adapter
 drift before both test commands; regenerate after discovery metadata changes with
 `npm run instructions:sync`. Local credentials and scratch remain ignored.
 
-**12.1.5 is live (since 2026-10-13):** 12.1.5 is a mid-season patch inside Season 2, not a new
-season or forecast cycle. The chip reads 12.1.5 through `PHASES.livePatch`; `PHASES.ptr`
+**12.1.7 "Echoes of the Worldcore" is live (since 2026-12-01)** (Blizzard topic 2419657,
+posted 2026-11-17), another in-season patch inside Season 2, not a new season or forecast
+cycle. Its PTR notes (topic 2383391) carry no class tuning and no raid or dungeon change.
+The chip reads "12.1.7 — ECHOES OF THE WORLDCORE" through `PHASES.livePatch` and
+`PHASES.patchName` (renamed from 12.1's "Curse of Ula'tek" in the launch commit, owner
+decision 2026-11-30), so the label-flip heartbeat (`LABEL_FLIP_EXPECTED` 12.1.7,
+`LABEL_FLIP_DUE` 2026-12-01) is quiet. Live 12.1.7 notes and
+hotfixes are logged per ptr-watch with `realm: "live"`. Everything 12.1.5 left in place
+stays, the official-note sources and the pinned 12.1.5 WCL raid partition included, until
+a reviewed after-launch change moves one. `docs/1217-launch-runbook.md` holds the owner
+decisions of 2026-11-29 and the after-launch steps (a new hotfix thread, the WCL partition
+parity trigger, the Bloodmallet hold).
+
+**12.1.5 went live 2026-10-13**, the first mid-season patch inside Season 2. `PHASES.ptr`
 stays null, and `liveSeason`, `liveLabel`, `SNAPSHOT_PHASE`, `LIVE_LEADERBOARDS`, the live
-S2 rankings and the frozen 12.1 forecast keep their existing inputs; archived PTR
-observations retain their old scope. The launch commit retired the 12.1.5 notes-only
+S2 rankings and the frozen 12.1 forecast keep their existing inputs through every
+in-season patch; archived PTR observations retain their old scope. Its launch commit retired the 12.1.5 notes-only
 preview (the `ptr-preview` official-notes source, topic 2344395, which ran from
-2026-09-05): live 12.1.5 notes and hotfixes are logged per ptr-watch with
+2026-09-05): live notes and hotfixes are logged per ptr-watch with
 `realm: "live"`, and the official-note ledger in `data/official-notes.json` tracks the
 live hotfix compilations only: the 12.1 thread (topic 2336376, `live-hotfixes`) and the
 12.1.5 thread Blizzard opened on 2026-10-15 UTC (topic 2382684, `live-hotfixes-1215`,
 added after launch per runbook Phase C1). `docs/1215-launch-runbook.md` holds the launch and
 post-launch checklist, the WCL raid partition switch included. The 2026-09-05 preview
 policy this replaces, and any older paragraph about waiting for 12.2, are history.
-
-**12.1.7 "Echoes of the Worldcore" releases 2026-12-01** (Blizzard topic 2419657, posted
-2026-11-17), another in-season patch inside Season 2. Its PTR notes (topic 2383391) carry
-no class tuning and no raid or dungeon change. `LABEL_FLIP_DUE` records the date and
-`LABEL_FLIP_EXPECTED` is 12.1.7 (2026-11-29), so the label-flip heartbeat reds from that
-day until the launch commit sets `PHASES.livePatch` to 12.1.7. Everything 12.1.5 left in
-place stays. `docs/1217-launch-runbook.md` holds the owner decisions of 2026-11-29 and
-the launch-day and after-launch steps.
 
 ## Commands
 
@@ -385,8 +389,9 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   downstream can infer the boundary if this is missed. Recorded here because a code
   comment is invisible to whoever notices 12.1 going live (2026-07-24 audit, X3).
 - **`PHASES.livePatch` (`normalize.mjs`) — the in-season patch label,
-  `{ label: "12.1.5", since }` since the 12.1.5 launch commit** (added 2026-09-25, `null`
-  until then). 12.1.5 is a mid-season patch inside Season 2,
+  `{ label: "12.1.7", since: "2026-12-01" }` since the 12.1.7 launch commit** (added
+  2026-09-25, `null` until 12.1.5's launch commit set it to 12.1.5 on 2026-10-13). Each is
+  a mid-season patch inside Season 2,
   not a new season: `liveSeason`, `liveLabel` "12.1", `liveSince`, `SNAPSHOT_PHASE`,
   `LIVE_LEADERBOARDS.label` and the frozen 12.1 forecast do not move. **For the label, the
   owner launch commit made three edits** (it carried more than the label — the ptr-preview
@@ -426,9 +431,9 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   rather than "different", it goes quiet once the chip reaches the expected patch and stays
   quiet at later in-season patches and after the next season flip. That flip must set
   `livePatch` back to `null` (a normalize test reds while its `since` does not postdate
-  `liveSince`); nothing else needs retiring. Until the 12.1.7 launch commit the chip names
-  12.1.5, so from 2026-12-01 the gate is red every day; land that commit on release day
-  before the heartbeat runs.
+  `liveSince`); nothing else needs retiring. The 12.1.7 launch commit moved the chip to
+  12.1.7 on release day, so the gate is quiet; re-arm it (both constants) when the next
+  in-season patch's release date is announced.
 - **`dataHealth()` (`render.mjs`)** computes the frozen-series banner: every metric,
   `ptrDummy` and `fightProfile` date, grouped BY SOURCE so a stalled non-WCL feed is never
   announced as a Warcraft Logs outage. Staleness is relative to the data's own newest
