@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-11-30 (local scheduled run, ~15:00 UTC) — IV 80/80, Wowhead 80/80, Archon 80/80; 0 letter moves
+
+- Icy Veins (home curl, browser headers): 6 pages 200, one tier-list table each, 80 non-null, Devourer present, Season 2 cue; dateModified = stored published; 0 letter moves; snapshot -> 11-30.
+- Wowhead (Brave, `[tier-list=rows]` markup): 6 pages, 80/80, titles Midnight Season 2; dateModified = stored published; 0 letter moves; snapshot -> 11-30.
+- Archon (Brave, `src/archon-capture.mjs --snippet`, no challenge this time): 9 pages captured, all hashes verified locally, raid = throughput list, M+ = score list; checker passed; 0 letter moves; snapshot -> 11-30 on the 7 entries the checker listed (published never stamped). Method not re-read (nightly 11-29 read it, 0 moves).
+- check-refresh --manifest: only the partial-run startedAt line; source churn vs HEAD: no letter changed.
+
 ## 2026-11-30 (local attended run, ~02:50 UTC, 11-29 evening Pacific) — Archon 80/80 (4 M+ moves)
 
 - Archon only (partial run; manifest left alone). Riley cleared Archon's verification page in Brave on their own; Brave (device id, navigator.brave object) then loaded all nine lane pages with `__NEXT_DATA__`, `lastUpdated` 2026-11-29T12:00:00Z on each. archon-capture: raid letters 27/7/6 from the Heroic throughput lists, 0 changed; M+ letters 27/7/6 from the score lists, 4 changed, all one step (Devourer A->S, Augmentation B->A, Survival B->A, Demonology B->A). Source churn archon:mplus 4 (0 two-step); 2 consensus tier moves. Ten snapshot stamps -> 11-29 as the checker listed. M+ titles carry the Season 2 cue; raid titles name Midnight with no season cue (as before).

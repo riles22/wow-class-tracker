@@ -1,14 +1,6 @@
 {
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
-  "videos": [
-    {
-      "id": "H9_jQoOTRz8",
-      "creator": "Zorthas",
-      "title": "3 Class Changes I'm Expecting for Season 3",
-      "published": "2026-11-29",
-      "queuedAt": "2026-11-29"
-    }
-  ],
+  "videos": [],
   "skipped": [
     {
       "id": "02rLfzEKLq4",
@@ -3313,6 +3305,13 @@
       "title": "This is WHY Sub Rogue is KING in M+!! +22 kings rest",
       "reason": "Transcript read in full 2026-11-14 (yt-dlp auto-captions, 32-minute video, 348 caption words): a +22 key-run POV with no commentary. Every caption is in-game NPC dialogue or stray sound; he never speaks about Subtlety, so the title's claim has no spoken read behind it. Nothing for takes[].",
       "verifiedAt": "2026-11-14"
+    },
+    {
+      "id": "H9_jQoOTRz8",
+      "creator": "Zorthas",
+      "title": "3 Class Changes I'm Expecting for Season 3",
+      "reason": "Transcript read in full 2026-11-30 (yt-dlp auto-captions, about 6 minutes): speculative predictions for Season 3, which has no PTR or development notes yet (he expects them around Dec 3). He predicts Prismatic Bolt bad-luck protection for Arcane Mage, another Augmentation Evoker rework or tier set, and a funnel nerf for Assassination Rogue (likely) and Al'araji Havoc (50/50). These are guesses about future tuning, not a read of the live Season 2 meta, and he publishes no tier list or rank order, so nothing for metaNotes[] or creator-predictions.json.",
+      "verifiedAt": "2026-11-30"
     }
   ],
   "seen": [

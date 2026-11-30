@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-11-30 (local scheduled run, ~15:00 UTC) — ledger unchanged; 0 feed entries; no 12.2 PTR
+
+- `fetch-official-notes.mjs`: 12.1 and 12.1.5 hotfix threads unchanged; only checkedAt stamps moved; check-official-notes --base=HEAD passes. Wowhead news RSS and the official forum: no new class tuning, hotfix or PTR build to log. 12.1.7 releases 2026-12-01 (topic 2419657); no consolidated 12.1.7 notes in the feed yet. No Season 3 / 12.2 PTR thread. A Zorthas video expects the S3 development notes around Dec 3 (a lead only).
+
 ## 2026-11-29 (nightly, ~18:55 UTC) — ledger unchanged; 0 feed entries; no 12.2 PTR
 
 - fetch-official-notes: both sources success (2336376 post 1 v56; 2382684 post 1 v24, updated 11-25 00:35 UTC). Pending identical to the ledger apart from checkedAt, 0 unresolved; installed; check-official-notes --base=HEAD passes.

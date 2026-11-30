@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-11-30 (local scheduled run, ~15:00 UTC) — queue 1 -> 0; 0 takes, 0 metaNotes
+
+- Drained the one queued video, Zorthas `H9_jQoOTRz8` "3 Class Changes I'm Expecting for Season 3" (11-29), with anonymous yt-dlp captions (the 11-29 429 did not recur). It is speculative Season 3 predictions (Arcane Prismatic Bolt bad-luck protection, an Augmentation rework or tier set, funnel nerfs to Assassination and Al'araji Havoc), not a read of the live meta and not a tier list, so it went to `skipped[]` with the reason; nothing for metaNotes[] or creator-predictions.json.
+
 ## 2026-11-29 (nightly, ~18:55 UTC) — 44/44 feeds; queue 0 -> 1; 0 takes, 0 metaNotes
 
 - 44/44 RSS feeds HTTP 200 (seen-set 1389). Supadata summary verdict ok, 0 requested (queue was empty; 6 counted in the 30-day window). New since the local run: Zorthas H9_jQoOTRz8 "3 Class Changes I'm Expecting for Season 3" (general creator, published 18:20 UTC; description: the 3 specs most likely to get changes in Midnight Season 3) passes the nightly keyword filter and has no transcript yet, so it was QUEUED for the transcript step (possible metaNote material; judge on transcript). Other uploads were WoW: Forever streams/guides (Psybear, Supatease, Dalaran Gaming LaX_pfeF_YQ, MadSkillzzTV, Shindigg, Bansherz, Shadarek), a Critcake key stream and items already triaged by earlier runs; all left unseen.
