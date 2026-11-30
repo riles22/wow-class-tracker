@@ -50,19 +50,14 @@
     {
       "key": "method",
       "label": "Method tier lists (raid + M+)",
-      "comment": "Publisher-date verification added 2026-09-15 after the audit found fresh captures hiding the pages' August publication dates. Read each page's own Last Updated line independently of snapshot; both pages participate in trusted pre-agent evidence. The 45-day publication-age window matches Icy Veins' live editorial cadence; the UI still exposes older publisher dates immediately. Publication age does not change source membership or renew captures.",
+      "comment": "Publisher-date verification added 2026-09-15 after the audit found fresh captures hiding the pages' August publication dates. Read each page's own Last Updated line independently of snapshot; both pages participate in trusted pre-agent evidence. The 45-day publication-age window matches Icy Veins' live editorial cadence; the UI still exposes older publisher dates immediately. Publication age does not change source membership or renew captures. Owner decision 2026-11-29: the raid page stays in the registry although it still self-dates 2026-08-10 (dropping it moved 9 of 40 raid consensus letters), with no new acceptedStale. The lapsed 2026-10-27 entry, whose pre-decision was to drop the page at its 2026-11-15 reviewBy, was removed as superseded, so method-published stays a plain key on the heartbeat's Monday reminder.",
       "maxAgeDays": 4,
       "date": {
         "type": "pages",
         "sourceId": "method"
       },
       "published": {
-        "maxAgeDays": 45,
-        "acceptedStale": {
-          "since": "2026-10-27",
-          "reason": "Renewed by the 2026-10-27 owner decision. The raid tier list still self-dates 2026-08-10 (read live 2026-10-27; the nightly reads Method cleanly every night) and was not re-dated for 12.1.5, live since 2026-10-13; the M+ list re-dated 2026-10-14 and is current. This gives Method until reviewBy to publish a 12.1.5 raid update. Owner pre-decision: if the raid page still self-dates 2026-08-10 at reviewBy, drop it from the registry (Method's raid letters leave the consensus, the M+ page stays) instead of renewing again.",
-          "reviewBy": "2026-11-15"
-        }
+        "maxAgeDays": 45
       },
       "rows": {
         "type": "ratings",
