@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-11-30 (local attended run, ~02:50 UTC, 11-29 evening Pacific) — Archon 80/80 (4 M+ moves)
+
+- Archon only (partial run; manifest left alone). Riley cleared Archon's verification page in Brave on their own; Brave (device id, navigator.brave object) then loaded all nine lane pages with `__NEXT_DATA__`, `lastUpdated` 2026-11-29T12:00:00Z on each. archon-capture: raid letters 27/7/6 from the Heroic throughput lists, 0 changed; M+ letters 27/7/6 from the score lists, 4 changed, all one step (Devourer A->S, Augmentation B->A, Survival B->A, Demonology B->A). Source churn archon:mplus 4 (0 two-step); 2 consensus tier moves. Ten snapshot stamps -> 11-29 as the checker listed. M+ titles carry the Season 2 cue; raid titles name Midnight with no season cue (as before).
+
 ## 2026-11-29 (nightly, ~18:55 UTC) — Method 80/80 (0 moves); IV, Wowhead, Archon blocked
 
 - Method (browser-header curl, HTTP 200): raid 40/40 (S6 A11 B17 C6), M+ 40/40 (S6 A12 B18 C4), Devourer present, bodies rank Midnight Season 2; 0 letter changes; snapshot -> 11-29, published unchanged (M+ 10-14, raid 08-10).
