@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-01 (local scheduled run, ~15:15 UTC) — ledger unchanged; 0 feed entries; no 12.2 PTR
+
+- `fetch-official-notes.mjs`: 12.1 (138 sections) and 12.1.5 (23 sections) hotfix threads unchanged; only checkedAt stamps moved; check-official-notes passes. Topic 2382684 still titled "Hotfixes - November 24" (v24, updated 11-25). Forum search: no new hotfix compilation topic, no 12.1.7 class tuning post, no Season 3 / 12.2 PTR thread. 12.1.7 release day; its notes carry no class tuning (CLAUDE.md), so nothing to log.
+
 ## 2026-11-30 (nightly, ~23:45 UTC) — ledger unchanged; 0 feed entries; no 12.2 PTR
 
 - Official ledger: live-hotfixes (2336376) post 1 v56 and live-hotfixes-1215 (2382684) post 1 v24 unchanged; pending differed only in checkedAt, installed; check-official-notes passes. No new "Midnight Hotfixes" compilation topic.

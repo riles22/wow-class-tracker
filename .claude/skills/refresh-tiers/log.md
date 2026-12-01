@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-01 (local scheduled run, ~15:10 UTC) — IV 80/80, Wowhead 80/80, Archon 80/80; 0 letter moves
+
+- Icy Veins (home curl, browser headers): 6 pages 200, one tier-list table each, 80 non-null, Devourer present, Season 2 cue in the bodies. All six pages are now TITLED "Midnight (12.1.7)" / "Patch 12.1.7" (no "PTR"; 12.1.7 is in-season and goes live 12-01) and all six JSON-LD `dateModified` read 2026-11-30, so `published` moved to 11-30 on all six (was raid 10-25/10-11/08-29, M+ 10-25/10-12/10-12). Recorded `seasonVerified: s2` unchanged, per the in-season-patch rule. 0 letter moves; snapshot -> 12-01.
+- Wowhead (Brave, device id 1dc1b761, navigator.brave object; `[tier-list=rows]` from the page scripts): 6 pages, one block each, 80/80, titles Midnight Season 2; dateModified raid 10-12/11-03/10-12, M+ 10-22/10-13/10-23 = stored published; 0 letter moves; snapshot -> 12-01.
+- Archon (Brave, `src/archon-capture.mjs` snippet, no challenge): 9 pages, raid lastUpdated 11-30 (Heroic) / 12-01 (Mythic), M+ 12-01; checker exit 0, 0 letter changes; 10 snapshot stamps -> 12-01 as the checker listed. Transfer note: javascript_tool output clips at ~1 KB, so each page's capture JSON was written into the page body and read back with get_page_text (full text, hashes verified by the checker).
+- check-refresh --manifest: source churn vs HEAD "no letter changed"; only the expected partial-run startedAt line.
+
 ## 2026-11-30 (nightly, ~23:45 UTC) — Method 80/80 (0 moves); IV, Wowhead, Archon blocked
 
 - Method: both pages 200 by browser-header curl; raid 40 (S6 A11 B17 C6), M+ 40 (S6 A12 B18 C4), dungeon blocks rejected by roster match, Devourer present, s2. 0 letter changes; page dates M+ 2026-10-14, raid 2026-08-10. Snapshot 11-30.
