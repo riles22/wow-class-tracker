@@ -24,6 +24,8 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+- 2026-12-02 (nightly re-run, ~08:20 UTC) · Method (curl, HTTP 200): raid 40/40 (S6 A11 B17 C6), M+ 40/40 (S6 A12 B18 C4), body s2 (meta tags still TWW S3), Devourer present, 0 letter changes; page dates M+ 10-14, raid 08-10; snapshot already 12-02. Icy Veins Cloudflare 403, Wowhead AWS WAF 202, Archon Cloudflare 403 (+ human verification per source-health): nothing parsed, letters and dates kept. 0 seasonVerified changes.
+
 - 2026-12-02 (nightly, ~03:20 UTC) · Method (curl, HTTP 200): raid 40/40 (S6 A11 B17 C6), M+ 40/40 (S6 A12 B18 C4), s2, Devourer present, 0 letter changes; page dates M+ 10-14, raid 08-10; snapshot -> 12-02. Icy Veins 6/6 Cloudflare 403, Wowhead 6/6 AWS WAF 202, Archon Cloudflare 403 / human verification: nothing parsed, letters and dates kept. 0 seasonVerified changes (freeze-season not needed).
 
 ## 2026-12-02 (nightly re-run, ~04:30 UTC) — Method 80/80 (0 moves); IV, Wowhead, Archon blocked

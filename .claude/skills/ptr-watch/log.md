@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-02 (nightly re-run, ~08:20 UTC) — ledger unchanged; 0 feed entries; no PTR cycle open
+
+- Official ledger: live-hotfixes 2336376 post 1 v56 and live-hotfixes-1215 2382684 post 1 v24 unchanged; pending differed only in checkedAt; installed; check-official-notes --base=HEAD passes.
+- Wowhead RSS (40 items, newest news=384046 puzzle-solver site), news index page 1 and blue tracker swept: nothing new since the 04:30 run — no class tuning, no new "Midnight Hotfixes" compilation, 12.1.7 notes have no class section. 12.2 PTR opens 12-03 (owner action). Writeup step read-only; uncovered: Demonology Warlock only.
+
 ## 2026-12-02 (nightly re-run, ~04:30 UTC) — ledger unchanged; 0 feed entries; no PTR cycle open
 
 - Official ledger: live-hotfixes 2336376 post 1 v56, live-hotfixes-1215 2382684 post 1 v24, both unchanged; pending differed only in checkedAt; installed; check-official-notes passes.
