@@ -209,6 +209,31 @@ locally, and distill them into cited per-spec takes in `data/creator-takes.json`
    in that lens is superseded as usual. **Never edit an old take or metaNote to reframe
    it**: its text, date and `patchContext` stay as written, and `superseded: true` is the
    only change it ever receives.
+   **The next season's PTR: 12.2 "Eclipse"** (added 2026-12-01; applies to `takes[]` and
+   `metaNotes[]` alike). Midnight "Eclipse" is patch 12.2 and brings Season 3, and its PTR
+   opens 2026-12-03 (Blizzard's "Eclipse" overview of 2026-12-01, news 24315285; the
+   number is from Blizzard's PTR forum category, `midnight-1220-eclipse`).
+   A creator's read of Eclipse material (the PTR, its development notes, Blizzard's
+   announcement) is a different subject from a live read. Its `patchContext` opens with
+   exactly **"12.2 PTR — …"** and then names the lens, as in "12.2 PTR — raid outlook" or
+   "12.2 PTR — M+ outlook". Write those eight characters as they are, not "Eclipse PTR",
+   "Season 3 PTR", "12.2.0 PTR" or "12.2 PTR preview — NOT LIVE": "12.2 PTR" is the marker
+   `expertRead` (src/render.mjs) matches once `PHASES.ptr.marker` is set to it, so a take
+   written this way now joins the expert panel when the cycle opens, and one written any
+   other way never does. It is never a "Season 2 live — …" read and never "Season 3 live":
+   Season 3 has not started, and 12.1.7 is the live game. It **supersedes nothing in the
+   creator's live lens**: their "Season 2 live — …" take in the same bracket stays live
+   beside it (the 12.1.5 preview precedent), and a later Season 2 live read does not
+   supersede it either, because the two describe different patches for as long as 12.2 is
+   not live. Inside the 12.2 PTR lens the usual rule holds: a newer "12.2
+   PTR — …" take supersedes that creator's older one in the same bracket. Speculation or
+   a wishlist about Season 3 is not a read of Eclipse material and yields no 12.2 take
+   (Obli's 2026-11-24 wishlist video is the precedent: only his closing live read was
+   recorded). This rule frames takes and nothing else. While `PHASES.ptr` is null no PTR
+   cycle is open (the owner opens it by `docs/122-ptr-cycle-runbook.md`): never change
+   `PHASES` or `SNAPSHOT_PHASE`, never write `spec.ptr`, and log no Eclipse build to
+   `data/ptr-builds.json` (ptr-watch). Takes are never reframed, so an Eclipse video
+   framed "Season 2 live" would be a permanent provenance error.
 4a. **Drop the weaker lane record — also EVERY time you add a take or metaNote.** Distilling a
    video makes its take/metaNote url that video's record, so if the same id is still sitting in
    `seen[]`, `skipped[]` or `videos[]`, remove it from that lane **in the same edit**. The lanes
@@ -247,7 +272,13 @@ locally, and distill them into cited per-spec takes in `data/creator-takes.json`
    never "Season 2 PTR — …", for post-launch takes; PTR phrasing on a new take mislabels
    its provenance and misleads the bracket-scope regexes' era context. For 12.1.5 and 12.1.7
    (patches inside Season 2) the same rule keys on the patch's release date (the later of
-   `PHASES.livePatch.since` and `LABEL_FLIP_DUE` once passed): see step 4. Validation requires the creator be a `generalCreators`
+   `PHASES.livePatch.since` and `LABEL_FLIP_DUE` once passed): see step 4. **The one new note
+   that does say "PTR" is a read of the next season's PTR**, Midnight "Eclipse" (12.2,
+   Season 3): its `patchContext` opens with exactly "12.2 PTR — …" ("12.2 PTR — raid
+   outlook", "12.2 PTR — M+ outlook"), it is never "Season 2 live — …" and never "Season 3
+   live", and it supersedes nothing in that creator's live lens: their "Season 2 live — …"
+   note for the same (spec, lens) stays live beside it (step 4, "The next season's PTR").
+   Validation requires the creator be a `generalCreators`
    entry, keeping the firewall intact. **Curate honestly**: capture only genuine spec-level
    reads — if the creator says a spec merely topped ONE fight because the fight favors its
    role (not a spec-strength call), that's a fight artifact, NOT a meta note; drop it or
