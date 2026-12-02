@@ -1,6 +1,21 @@
 {
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
-  "videos": [],
+  "videos": [
+    {
+      "id": "mJJgyaX5Lsk",
+      "creator": "Shadarek",
+      "title": "How Havoc Demon Hunter does 440k+ Boss DPS in Ruby Life Pools",
+      "published": "2026-11-26",
+      "queuedAt": "2026-12-02"
+    },
+    {
+      "id": "oq6IpaKsMFM",
+      "creator": "Megasett",
+      "title": "talebound? raid testing with 2 day notice? no class changes?",
+      "published": "2026-12-01",
+      "queuedAt": "2026-12-02"
+    }
+  ],
   "skipped": [
     {
       "id": "02rLfzEKLq4",

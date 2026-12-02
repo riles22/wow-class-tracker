@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-02 (nightly re-run, ~04:30 UTC) — 44/44 feeds; queue 0 -> 2; 0 takes, 0 metaNotes
+
+- RSS 44/44 feeds 200; no upload newer than the ~03:20 nightly's sweep. Supadata verdict ok, 0 requested. Queued two keyword-matching Midnight spec videos for transcript verification (titles alone cannot rule out a spec read): Shadarek mJJgyaX5Lsk "How Havoc Demon Hunter does 440k+ Boss DPS in Ruby Life Pools" (11-26), Megasett oq6IpaKsMFM "talebound? raid testing with 2 day notice? no class changes?" (12-01). Everything else from the earlier entry stays unseen (S3 gear news, WoW: Forever, PvP, stream VODs).
+
 ## 2026-12-02 (nightly, ~03:20 UTC) — 44/44 feeds; queue 0 -> 0; 0 takes, 0 metaNotes
 
 - RSS: 44/44 feeds 200. Supadata verdict ok, 0 requested (queue empty; 4 counted in 30-day window). New since the 11-30 nightly: a wave of Season 3 / 12.2 "Eclipse" announcement videos, all gear-and-systems news (Fabled gear, new stats, vault/M+ loot) by their titles and descriptions: YoDaTV 9BR3k-WKhPg, Kalamazi -tsbPfg2IHY, Musguete F2EpH9SBCuE, Dratnos CDVCEcNkrVg, izen 3yHY_n-i12I, Tactyks 5SZYxTwcFv0, Baze r4u3fKDJCAM, AutomaticJak sTZgKV3JK18, Sha Jh0NekRwrow, Critcake H0PXvbH8LMs, Megasett oq6IpaKsMFM ("no class changes?"). Blizzard's 12.2 overview carries no class tuning, and gear-level claims never mint takes, so none was queued. Also Maximum stream restreams (YRYFBPrz-1Y, CKT0vK05t54), Whispyr/Bansherz/Shindigg streams, Shadarek Omnium Folio guide, Supatease Forever/PvP shorts, Dalaran Gaming PvP duels. All left unseen; 0 queued. Revisit class-specific 12.2 PTR reads once the PTR opens 12-03.

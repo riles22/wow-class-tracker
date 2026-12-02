@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-02 (nightly re-run, ~04:30 UTC) — ledger unchanged; 0 feed entries; no PTR cycle open
+
+- Official ledger: live-hotfixes 2336376 post 1 v56, live-hotfixes-1215 2382684 post 1 v24, both unchanged; pending differed only in checkedAt; installed; check-official-notes passes.
+- Wowhead RSS (40 items, newest news=384045 01 Dec 21:30), news index page 1 and blue tracker swept: no class tuning, no new "Midnight Hotfixes" compilation topic. 12.1.7 known-issues topic 2435304 (v3, updated 12-02 03:07Z) has no class section (DK Runeforge bug topic 2435584 is a known issue, not tuning). Forum hotfix search hits are WoW: Forever stamina/food threads. 12.2 PTR opens 12-03: opening a cycle is an owner action.
+
 ## 2026-12-02 (nightly, ~03:20 UTC) — ledger unchanged; 0 feed entries; 12.2 PTR announced for 12-03 (owner action)
 
 - Official ledger: live-hotfixes (2336376) post 1 v56 and live-hotfixes-1215 (2382684) post 1 v24 unchanged; pending differed only in checkedAt, installed; check-official-notes --base=HEAD passes. No new "Midnight Hotfixes" compilation topic on the blue tracker.
