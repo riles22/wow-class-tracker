@@ -286,11 +286,13 @@ no-staleness-gate policy still holds *within* whichever scope you pick.
 
 1. **`ptr-watch`** — now in its BETWEEN-CYCLES posture (see the ⚑ block at the top of
    its SKILL.md, added at the 2026-08-18 launch): Wowhead news RSS + official forums for
-   **live 12.1.5 tuning** (12.1.5 went live inside Season 2 at the owner launch commit;
+   **live 12.1.7 tuning** (12.1.7 went live inside Season 2 on 2026-12-01, after 12.1.5;
+   the owner launch commit moved the chip;
    hotfix round-ups → `kind: "hotfix"`, scheduled passes with their own forum topic →
    `kind: "build"`, both with `realm: "live"`, which every new entry must record; the
-   consolidated 12.1.5 notes → one `kind: "patch-notes"` entry with `patch: "12.1.5"`).
-   The 12.1.5 notes-only preview lane was retired at that launch. While `PHASES.ptr` is
+   consolidated 12.1.7 notes → one `kind: "patch-notes"` entry with `patch: "12.1.7"`, only
+   if they carry class changes, per the ptr-watch skill).
+   The 12.1.5 notes-only preview lane was retired at the 12.1.5 launch. While `PHASES.ptr` is
    null no PTR material for a future in-season patch enters the feed: its PTR builds, PTR
    hotfix rounds and consolidated notes posted before its launch go in the run report,
    never `data/ptr-builds.json`; a local run has only the skill to hold that rule.

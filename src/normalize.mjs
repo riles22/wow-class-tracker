@@ -49,7 +49,7 @@ export function consensusTier(score, scales) {
                      seasonLabels[liveSeason] (pinned by test); this map exists so a column
                      of NEXT-season letters can be labelled with its own patch instead of
                      inheriting the live one.
-     · livePatch   — a patch released INSIDE the live season (12.1.5 inside Season 2):
+     · livePatch   — a patch released INSIDE the live season (12.1.7 inside Season 2):
                      display-only on the page (validate.mjs also reads it, through
                      displayedLivePatch, as the feed's live patch ceiling), null until it
                      ships. See the field below. Every season
@@ -80,12 +80,16 @@ export const PHASES = {
   liveSince: "2026-08-18",
   /* The tracked patch's display name — the masthead chip and footer read it via the
      build-time era tokens (build.mjs). It outlives `ptr` (the branding stays after the
-     ptr lane sunsets), which is why it does not live inside it. */
-  patchName: "Curse of Ula'tek",
+     ptr lane sunsets), which is why it does not live inside it. It names the patch the chip
+     shows: 12.1's subtitle "Curse of Ula'tek" through 12.1 and 12.1.5 (which had none of its
+     own), then "Echoes of the Worldcore" from the 12.1.7 launch commit (owner decision
+     2026-11-30). An in-season patch with no subtitle of its own leaves it unchanged. */
+  patchName: "Echoes of the Worldcore",
   /* The patch that is live INSIDE the live season, when it is not the season's opening
      patch: `{ label, since }` (since = the ISO date it went live), null until then. Added
-     2026-09-25 for 12.1.5, which is a mid-season patch within Season 2, not a new season.
-     DISPLAY-ONLY on the page, and deliberately narrow. Exactly three build-time era tokens
+     2026-09-25 for 12.1.5, which is a mid-season patch within Season 2, not a new season;
+     it read 12.1.5 from 2026-10-13 and 12.1.7 from 2026-12-01 (each set by that patch's
+     launch commit). DISPLAY-ONLY on the page, and deliberately narrow. Exactly three build-time era tokens
      read it (build.mjs `eraTokensFor`): the masthead chip, its phone form and the "Live:"
      stamp. Nothing that names DATA reads it: the baseline line, the column qualifiers, lag
      chips and frozen-lane text stay on liveLabel, and the drawer headings ("Current numbers
@@ -96,13 +100,13 @@ export const PHASES = {
      (wcl-live.mjs) never move within a season. Off the page two checks read it, and
      neither changes a rendered value: validate.mjs bounds the build feed's live entries by
      the patch the page shows as live (displayedLivePatch below — this field, else
-     liveLabel, outside a launched cycle), so once it is set a live entry may name 12.1.5, and
+     liveLabel, outside a launched cycle), so a live entry may name the patch it holds, and
      check-refresh's label-flip gate below. `since` is the one recorded launch date; the Bloodmallet
      adoption rule (refresh-metrics skill) and the creator-take framing rule (watch-creators
      skill) read it, keyed on the LATER of `since` and LABEL_FLIP_DUE below once that date has
      passed, so the next in-season patch's recorded release date takes over on its day, before
      its launch commit moves `since`. */
-  livePatch: { label: "12.1.5", since: "2026-10-13" },
+  livePatch: { label: "12.1.7", since: "2026-12-01" },
   seasonOrder: ["s1", "s2"],
   seasonLabels: { s1: "12.0.7", s2: "12.1" },
 };
@@ -126,7 +130,9 @@ export const PHASES = {
    Re-armed 2026-11-29 for 12.1.7 (owner decision that day): Blizzard's own announcement of
    2026-11-17 ("Midnight: Echoes of the Worldcore Arrives on December 1", us.forums.blizzard.com
    topic 2419657; its article adds "with regional maintenance") dates the release
-   December 1. The 12.1.7 launch commit sets livePatch (docs/1217-launch-runbook.md). */
+   December 1. The 12.1.7 launch commit set livePatch to 12.1.7 on that day
+   (docs/1217-launch-runbook.md), so the gate is quiet again until the next release date is
+   recorded here. */
 export const LABEL_FLIP_EXPECTED = "12.1.7";
 export const LABEL_FLIP_DUE = "2026-12-01";
 

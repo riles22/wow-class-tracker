@@ -172,12 +172,12 @@ test("PHASES is the single era vocabulary and carries the current cycle", () => 
      appears. The take/era machinery reads as closed (expertRead null, PTR_METRIC_NAMES
      null) and the frozen forecast (B6) carries the pre-launch read through the window. */
   assert.equal(PHASES.ptr, null);
-  /* The in-season patch (12.1.5 inside Season 2), set by the launch commit: display-only on
+  /* The in-season patch (12.1.7 inside Season 2), set by its launch commit: display-only on
      the page, where three build-time era tokens read it and nothing else (off the page,
      validate.mjs's feed patch ceiling and the label-flip gate). A literal pin for the same reason
      as the lines around it — any later edit to it is deliberate and fails here first. */
-  assert.deepEqual(PHASES.livePatch, { label: "12.1.5", since: "2026-10-13" });
-  assert.equal(PHASES.patchName, "Curse of Ula'tek");
+  assert.deepEqual(PHASES.livePatch, { label: "12.1.7", since: "2026-12-01" });
+  assert.equal(PHASES.patchName, "Echoes of the Worldcore");
   /* liveSince is the flip date (2026-08-19 audit, B2): drawer metric rows older than it
      get a visible previous-season tag. It must move WITH liveSeason at every flip, so it
      is pinned here beside it — the flip edit updates both or fails this test. */

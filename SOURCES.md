@@ -156,7 +156,7 @@ shown in each drawer's Source ratings box.
 contract rows were removed at the flip; the fetch recipes are retired in
 `src/fetch-wcl.mjs` awaiting the 12.2 zone ids), and the dev-notes thread is closed.
 What stays LIVE from this layer: the Wowhead RSS discovery lane, now watching for
-**live 12.1.5 tuning** (12.1.5 is live inside Season 2 since the owner launch commit;
+**live 12.1.7 tuning** (12.1.7 is live inside Season 2 since 2026-12-01, after 12.1.5;
 hotfix round-ups → `kind: "hotfix"` feed entries; each new one
 records `realm: "live"`, while older live hotfixes rely on the kind default — the realm,
 not the kind, decides where an entry is shown) and for the

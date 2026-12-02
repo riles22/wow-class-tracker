@@ -1,6 +1,6 @@
 ---
 name: ptr-watch
-description: Watch live patch tuning (12.1.5, live inside Season 2) and the official live hotfix compilation, with revision receipts and a section review ledger. The closed 12.1 forecast and old WCL PTR zones stay dormant. Use when the user says "check the PTR", "any new builds?", "ptr watch", or on a scheduled/loop run.
+description: Watch live patch tuning (12.1.7, live inside Season 2) and the official live hotfix compilation, with revision receipts and a section review ledger. The closed 12.1 forecast and old WCL PTR zones stay dormant. Use when the user says "check the PTR", "any new builds?", "ptr watch", or on a scheduled/loop run.
 ---
 
 # PTR watch — the constant-updates loop
@@ -90,12 +90,13 @@ ledger inventories every class section rather than trusting the latest feed date
 
 ## ⚑ BETWEEN-CYCLES POSTURE (2026-08-18, the 12.1 launch — read this first)
 
-**12.1.5 is LIVE inside Season 2** (since `PHASES.livePatch.since`, set by the owner
-launch commit). It is a mid-season patch, not a forecast cycle: `PHASES.ptr` stays null
-and the frozen forecast stays closed. Its notes and hotfixes are LIVE material now: log
-them per steps 2-3 with `realm: "live"`. The rules below that kept 12.1.5 out of the
-feed applied before its launch; the same rules still bind the NEXT in-season patch while
-it is on the PTR.
+**12.1.7 is LIVE inside Season 2** (since `PHASES.livePatch.since`, 2026-12-01, set by
+the owner launch commit; 12.1.5 was live from 2026-10-13 until then). It is a mid-season
+patch, not a forecast cycle: `PHASES.ptr` stays null and the frozen forecast stays closed.
+Its notes and hotfixes are LIVE material now: log them per steps 2-3 with
+`realm: "live"`. The rules below that kept 12.1.5 and then 12.1.7 out of the feed applied
+before each launch; the same rules still bind the NEXT in-season patch while it is on the
+PTR.
 
 **The 12.1 PTR cycle is CLOSED, not quiet.** 12.1 went live 2026-08-18; the PTR realm,
 its forum thread, and its WCL zones (54 raid / 52 Dummy Dome / 56 M+ / 57 grotto) are
@@ -103,8 +104,8 @@ history. The 12.1.5 notes-only preview (2026-09-05 until the 12.1.5 launch) is r
 too; it never reopened those historical lanes. Until a new forecast cycle is explicitly
 configured:
 
-- **Live lanes (run every time):** step 2's RSS sweep — now filtered for LIVE 12.1.5
-  tuning ("Class Tuning", "Hotfixes", tuning round-ups, the consolidated 12.1.5 notes)
+- **Live lanes (run every time):** step 2's RSS sweep — now filtered for LIVE 12.1.7
+  tuning ("Class Tuning", "Hotfixes", tuning round-ups, the consolidated 12.1.7 notes)
   and for the 12.2 PTR announcement — plus step 3's feed logging and step 4's writeup
   coverage count (read-only while `PHASES.ptr` is null: live notes never enter `spec.ptr`,
   see step 4). The official
@@ -130,9 +131,12 @@ configured:
   covers). No preview source is configured since the 12.1.5 launch, so that material
   does not reach the site before its patch is live, and that is intended. Every `realm: "ptr"` instruction in steps 3, 3a and 3b
   below applies only once the owner opens a forecast cycle (`PHASES.ptr` set).
-- **12.1.5's consolidated patch notes are LOGGABLE now** (the displayed live patch is
-  12.1.5). Log them once, newest first, as `kind: "patch-notes"`, `patch: "12.1.5"`,
-  `realm: "live"`, citing a us/eu Blizzard forums `forumUrl` or a Wowhead `wowheadUrl`;
+- **12.1.7's consolidated patch notes are LOGGABLE now** (the displayed live patch is
+  12.1.7; 12.1.5's are the entry dated 2026-10-13 with `patch: "12.1.5"`). Log them only if they
+  carry class changes: 12.1.7's PTR notes carried no class tuning, so if the shipped notes
+  have no class section there is nothing to log, and the run report says so. Otherwise log
+  them once, newest first, as `kind: "patch-notes"`, `patch: "12.1.7"`, `realm: "live"`,
+  citing a us/eu Blizzard forums `forumUrl` or a Wowhead `wowheadUrl`;
   never worldofwarcraft.blizzard.com, which the host allowlist refuses (widening it is a
   reviewed code edit, not a data workaround). `specsAffected` and `highlights` must agree
   (Midnight roster names, Devourer included), and a set-bonus line bumps `tierSet` as in
