@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-02 (nightly, ~03:20 UTC) — ledger unchanged; 0 feed entries; 12.2 PTR announced for 12-03 (owner action)
+
+- Official ledger: live-hotfixes (2336376) post 1 v56 and live-hotfixes-1215 (2382684) post 1 v24 unchanged; pending differed only in checkedAt, installed; check-official-notes --base=HEAD passes. No new "Midnight Hotfixes" compilation topic on the blue tracker.
+- Wowhead RSS (40 items, newest news=384042 12-02 01:23) + forum blizzard-tracker posts.json swept. 12.1.7 is live: the content update notes (topic 2433723, news=384023) carry no class/set-bonus section, so no patch-notes entry; known-issues topic 2435304 (Linxy, updated 12-01 19:04 PST) has no class content. **12.2 "Eclipse" announced**: overview topic 2434760 / news=384032 (12-01) says the PTR opens Thursday 2026-12-03; Worldcore raid testing schedule topic 2434846 / news=384037 (Heroic 12-03/04, Mythic 12-10/11). Opening the 12.2 forecast cycle (PHASES.ptr, thread key, contract rows, zone probe) is an OWNER action; nothing logged. Season 3 gearing (news=384031) is not class tuning. 0 feed entries. Writeup step read-only (PHASES.ptr null); uncovered: Demonology Warlock only.
+
 ## 2026-12-01 (local scheduled run, ~15:15 UTC) — ledger unchanged; 0 feed entries; no 12.2 PTR
 
 - `fetch-official-notes.mjs`: 12.1 (138 sections) and 12.1.5 (23 sections) hotfix threads unchanged; only checkedAt stamps moved; check-official-notes passes. Topic 2382684 still titled "Hotfixes - November 24" (v24, updated 11-25). Forum search: no new hotfix compilation topic, no 12.1.7 class tuning post, no Season 3 / 12.2 PTR thread. 12.1.7 release day; its notes carry no class tuning (CLAUDE.md), so nothing to log.
