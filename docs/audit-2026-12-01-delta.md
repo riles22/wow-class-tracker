@@ -75,6 +75,8 @@ in the publish gate. Read from the test and `lastSeasonVerifiedCommit`; not exec
 already used near `:224`), and point the "refuses to guess" test at a season id that can
 never exist. Land it before December 20.
 
+**Status:** PR #133 makes this change (opened December 1, after this audit).
+
 ### N2. The churn gate's season exemption can be bought and returned (new)
 
 `checkSourceChurn` exempts a source and bracket whose `seasonVerified` advanced that night
@@ -98,6 +100,10 @@ the day the open commit adds it.
 **Fix:** land the F27 ratchet (a backward or deleted `seasonVerified` is an error with its
 own human ack) in or before the open commit. That closes this without touching the
 exemption.
+
+**Status:** PR #134 adds the ratchet (opened December 1, after this audit). It differs from
+the fix above in one way: it takes no ack. A committed label that is wrong is corrected by a
+person in a reviewed commit to `data/sources.json`.
 
 ### N3. Two classifier misreads re-arm with the cycle (F38, F40)
 
