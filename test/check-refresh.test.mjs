@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { checkManifest, checkFreshness, checkAnomaly, checkRowDrop, checkValueMove, checkPublished, checkSourceChurn, parseChurnAck, seasonAdvanceFor, probeDate, probeRows, ageDays, FLOOR_RESTORE_DUE, labelFlipViolation } from "../src/check-refresh.mjs";
+import { checkManifest, checkFreshness, checkAnomaly, checkRowDrop, checkValueMove, checkPublished, checkSourceChurn, checkSeasonRatchet, parseChurnAck, seasonAdvanceFor, probeDate, probeRows, ageDays, FLOOR_RESTORE_DUE, labelFlipViolation } from "../src/check-refresh.mjs";
 import { LABEL_FLIP_DUE, LABEL_FLIP_EXPECTED } from "../src/normalize.mjs";
 import { PIPELINE_KEYS, ACCEPTED_SUFFIX, acceptanceProblem, misplacedAcceptances } from "../src/check-refresh.mjs";
 
@@ -842,6 +842,92 @@ test("both agent prompts hand a churn breach to the human: the gate's label, ano
       assert.ok(prompt.includes(must), `${name}: the prompt must mention ${must}`);
     }
   }
+});
+
+/* --- season-label ratchet (audit 2026-10-04, F27; delta audit 2026-12-01, N2) ------- */
+
+const ratchetOf = (now, before, order) => checkSeasonRatchet(now, before.sources, order).errors;
+
+test("season ratchet: a label that goes back or disappears fails; forward, unchanged and new labels pass", () => {
+  const head = churnWorld(); // every page s2
+  assert.deepEqual(ratchetOf(churnWorld(), head), [], "unchanged");
+
+  const back = ratchetOf(churnWorld({ method: { raid: "s1" } }), head);
+  assert.equal(back.length, 1, "only the page that moved is named");
+  assert.match(back[0], /^season label regression: method page raid \/ All \(https:\/\/example\.test\/method\/raid\) went back from "s2" to "s1"/);
+  // The message is the agent's whole instruction: no prompt or ack covers this failure.
+  assert.match(back[0], /Restore the committed seasonVerified/);
+  assert.match(back[0], /reviewed commit/);
+
+  const gone = ratchetOf(churnWorld({ icyveins: { mplus: null } }), head);
+  assert.equal(gone.length, 1);
+  assert.match(gone[0], /icyveins page mplus \/ All .* lost its seasonVerified label \(it was "s2"/);
+
+  // Forward is the season machinery working, and a first label has nothing to regress from.
+  assert.deepEqual(ratchetOf(churnWorld(), churnWorld({ method: { raid: "s1" } })), []);
+  assert.deepEqual(ratchetOf(churnWorld(), churnWorld({ method: { raid: null } })), []);
+  // An unknown season at HEAD has no rank to fall from; validation owns unknown ids tonight.
+  assert.deepEqual(ratchetOf(churnWorld(), churnWorld({ method: { raid: "s9" } })), []);
+  // …but a known season replaced by an unknown one is a lost label, whatever the string says.
+  assert.equal(ratchetOf(churnWorld({ method: { raid: "s9" } }), head).length, 1);
+
+  // Ranked by the declared order, never by string: "s10" sorts below "s9" as text.
+  const tenSeasons = Array.from({ length: 10 }, (_, i) => `s${i + 1}`);
+  assert.deepEqual(ratchetOf(churnWorld({ method: { raid: "s10" } }), churnWorld({ method: { raid: "s9" } }), tenSeasons), []);
+  assert.equal(ratchetOf(churnWorld({ method: { raid: "s9" } }), churnWorld({ method: { raid: "s10" } }), tenSeasons).length, 1);
+
+  // No HEAD registry, no baseline: skipped, as the other HEAD guards are.
+  assert.deepEqual(checkSeasonRatchet(churnWorld({ method: { raid: "s1" } }), null).errors, []);
+});
+
+test("season ratchet: every page counts, matched to its HEAD self by full identity", () => {
+  const perBoss = season => ({ bracket: "raid", role: "All", label: "per-boss", url: "https://example.test/method/raid", ancillary: true, ...(season ? { seasonVerified: season } : {}) });
+  const withAncillary = season => { const w = churnWorld(); w.sources[0].pages.push(perBoss(season)); return w; };
+  // An ancillary page feeds no letters, but its season does not go backwards in a refresh either.
+  const errs = ratchetOf(withAncillary("s1"), withAncillary("s2"));
+  assert.equal(errs.length, 1);
+  assert.match(errs[0], /method page raid \/ All \/ per-boss /, "the label tells it from the letter page on the same url");
+  // A metrics source's pages carry the label too.
+  const metricsPage = season => { const w = churnWorld(); w.sources[2].pages = [{ bracket: "mplus", role: "All", url: "https://example.test/murlok", seasonVerified: season }]; return w; };
+  assert.equal(ratchetOf(metricsPage("s1"), metricsPage("s2")).length, 1);
+  // A page or a source that is new tonight has no HEAD self. Gate 0 owns registry structure.
+  assert.deepEqual(ratchetOf(withAncillary("s1"), churnWorld()), []);
+  const newSource = churnWorld();
+  newSource.sources.push({ id: "fresh", kind: "tier-list", scale: "method", pages: churnPages("fresh", { raid: "s1", mplus: "s1" }) });
+  assert.deepEqual(ratchetOf(newSource, churnWorld()), []);
+});
+
+test("season ratchet: an exemption bought with a false advance cannot be returned (N2)", () => {
+  /* The route, replayed on real data on 2026-12-01 with "s3" in the order (0 errors on both
+     nights then): night 1 rewrites a whole list and marks one page s3, which the churn gate
+     exempts as a season advance; night 2 sets the label back, and the rewritten list is in
+     the live consensus. The ratchet fails night 2. Night 1 still passes, as it must: nothing
+     here can tell a false advance from a real one. */
+  const order = ["s1", "s2", "s3"];
+  const head = churnWorld();
+  const night1 = relist(churnWorld({ method: { raid: "s3" } }), "method", "raid", () => "S");
+  assert.deepEqual(churnOf(night1, head, null, order).errors, [], "the advance exempts the rewrite");
+  assert.deepEqual(ratchetOf(night1, head, order), [], "an advance is not a regression");
+
+  const night2 = structuredClone(night1);
+  night2.sources[0].pages.find(p => p.bracket === "raid").seasonVerified = "s2";
+  assert.deepEqual(churnOf(night2, night1, null, order).errors, [], "no letter changes on the way back, so churn is silent");
+  const returned = ratchetOf(night2, night1, order);
+  assert.equal(returned.length, 1);
+  assert.match(returned[0], /method page raid .* went back from "s3" to "s2"/);
+});
+
+test("the season ratchet runs in the manifest gate against HEAD's registry, with no ack and no agent-facing waiver", async () => {
+  const src = await readFile(new URL("../src/check-refresh.mjs", import.meta.url), "utf8");
+  assert.match(src, /const ratchet = checkSeasonRatchet\(data, prevSources\);/, "it takes the data and HEAD's registry, and nothing a human or agent could pass in");
+  assert.match(src, /failures\.push\([^)]*\.\.\.ratchet\.errors[,)]/, "a regression must fail the run");
+  /* Both prompts let a run finish on a "mass-movement anomaly" failure. A label regression
+     must not ride that exception: the remedy is to restore the committed label, which makes
+     the gate pass, so it is an ordinary failure the agent repairs. */
+  const [error] = ratchetOf(churnWorld({ method: { raid: "s1" } }), churnWorld());
+  assert.doesNotMatch(error, /mass-movement anomaly/);
+  const wf = await readFile(new URL("../.github/workflows/nightly.yml", import.meta.url), "utf8");
+  assert.doesNotMatch(wf, /season_ack|SEASON_ACK|season_label_ack/i, "no workflow input waives it");
 });
 
 test("checkValueMove covers sims and Dummy Dome, not just spec.metrics", () => {

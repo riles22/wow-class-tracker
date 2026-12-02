@@ -163,6 +163,15 @@ Fetch the current Midnight tier lists live and merge them into `data/specs.json`
   re-run with (it waives only the pairs it names). Never pass `--churn-ack` yourself. If
   the parse is wrong, re-parse, or revert that source's letters and record `parse_error`.
   Never change `seasonVerified` to earn the exemption.
+- **A page's `seasonVerified` only moves forward in a run** (added 2026-12-01, audit
+  2026-10-04 F27). `check-refresh --manifest` fails with "season label regression" when a
+  page's label is an earlier season than the committed registry records, or is missing
+  where the registry had one. If a page reads as an OLDER season than its committed label
+  (an outlet that previewed the next season and went back, or an earlier run that misread
+  it), do not write the older label: leave the committed value, keep the letters as
+  verified, record the source's row `partial` with the season the page shows, and say so
+  in the run report. Only a person corrects a label backwards, by hand in a reviewed
+  commit. Never delete a label. The gate takes no ack.
 
 ### Parser traps promoted from `log.md` (2026-08-15 context audit)
 
