@@ -27,19 +27,14 @@
     {
       "key": "icyveins",
       "label": "Icy Veins tier lists (raid + M+, all roles)",
-      "comment": "published block added 2026-08-05 (owner-directed, after the seasonVerified/published Gate 0 widening in e65332a made the field agent-writable): the dishonesty-class cross-check against published-evidence/evidence.json is the real point — it catches a rebuilt page behind a repeated stale claim the same night (the 08-02 icyveins-ptr incident shape). maxAgeDays 45 is deliberately loose: these LIVE pages rebuild on patch cadence, not weekly (observed gap ~35 days, oldest page 2026-06-30 at seeding), so a tight number would fire immediately and permanently. 45 stays quiet now and fires ~08-15 only if Icy Veins has not rebuilt its live lists days after 12.1 ships — a genuinely alarm-worthy state. RETIGHTEN once the Season 2 rebuild cadence has been observed (wowmeta-note precedent).",
+      "comment": "published block added 2026-08-05 (owner-directed, after the seasonVerified/published Gate 0 widening in e65332a made the field agent-writable): the dishonesty-class cross-check against published-evidence/evidence.json is the real point — it catches a rebuilt page behind a repeated stale claim the same night (the 08-02 icyveins-ptr incident shape). maxAgeDays 45 is deliberately loose: these LIVE pages rebuild on patch cadence, not weekly (observed gap ~35 days, oldest page 2026-06-30 at seeding), so a tight number would fire immediately and permanently. 45 stays quiet now and fires ~08-15 only if Icy Veins has not rebuilt its live lists days after 12.1 ships — a genuinely alarm-worthy state. RETIGHTEN once the Season 2 rebuild cadence has been observed (wowmeta-note precedent). The published block's acceptedStale of 2026-10-27 (only the raid tank page lagged, self-dating 2026-08-29) was removed at its 2026-12-01 review: all six pages self-dated 2026-11-30 when the 2026-12-01 local run read them for 12.1.7, so icyveins-published is a plain key again.",
       "maxAgeDays": 4,
       "date": {
         "type": "pages",
         "sourceId": "icyveins"
       },
       "published": {
-        "maxAgeDays": 45,
-        "acceptedStale": {
-          "since": "2026-10-27",
-          "reason": "Only the raid tank page lags: it self-dates 2026-08-29 (JSON-LD dateModified, read live from home on 2026-10-27, a full 43-entry list), while the other five Icy Veins tier-list pages re-dated 2026-10-11..10-25 for 12.1.5. The gate reads the oldest page, so one quiet page reds the whole source, and tank lists move least. Accepted to 2026-12-01 by the 2026-10-27 owner decision. This key covers every Icy Veins page, so by reviewBy check that the tank page is still the only one lagging; then renew with a new reason, drop the tank page, or remove this.",
-          "reviewBy": "2026-12-01"
-        }
+        "maxAgeDays": 45
       },
       "rows": {
         "type": "ratings",
@@ -100,13 +95,8 @@
     },
     {
       "key": "archon-encounters",
-      "acceptedStale": {
-        "since": "2026-10-27",
-        "reason": "Renewed by the 2026-10-27 owner decision. The browser lane (owner decision 2026-10-27) reads Archon's six main pages in the owner's browser and is being extended to the three Mythic pages, but not to the nine per-boss and eight per-dungeon pages (17 more page loads a run), so these tiers keep their last verified data from 2026-08-18. The per-boss set predates 12.1.5's raid boss. By reviewBy: bring them into the lane, retire them, or renew with a new reason.",
-        "reviewBy": "2026-12-01"
-      },
-      "label": "Archon per-boss / per-dungeon tiers. ARCHON WALL: see archon-tiers for the measured detail. The nightly's runners still meet it, and the nine per-boss and eight per-dungeon pages stay outside the browser lane (owner decision 2026-10-27), so this row keeps its last verified data (2026-08-18) under its acceptedStale entry, reviewed by 2026-12-01. Assert on __NEXT_DATA__ presence, not the status code (the wall returns 200). Do not attempt to defeat the check and do not backfill from Warcraft Logs (hard rule 3).",
-      "maxAgeDays": 10,
+      "label": "Archon per-boss / per-dungeon tiers. ARCHON WALL: see archon-tiers for the measured detail. The nightly's runners still meet it, and the nine per-boss and eight per-dungeon pages stay outside the browser lane (owner decision 2026-10-27), so this row keeps its last verified data (2026-08-18). That data is Archon's Season 1 tiers: data/encounter-tiers.json is stamped season s1 (asOf 2026-08-17), and the Fight selector shows only a file stamped with the live season, so it has been hidden for all of Season 2. Owner decision 2026-12-01, at the review of the acceptedStale entry that ran 2026-10-27 to 2026-12-01: maxAgeDays is null, so the heartbeat no longer age-checks this row (the wcl-live-raid/mplus precedent of 2026-10-06), and the lapsed entry was removed. The manifest row (blocked, with the nightly's reason) and the row floor still apply. To bring the Fight view back: add these pages to the browser lane, rebuild the file for the live season, and give this row a maxAgeDays again. Assert on __NEXT_DATA__ presence, not the status code (the wall returns 200). Do not attempt to defeat the check and do not backfill from Warcraft Logs (hard rule 3).",
+      "maxAgeDays": null,
       "date": {
         "type": "pages",
         "sourceId": "archon",

@@ -1527,9 +1527,10 @@ entry (a date that is not a real `YYYY-MM-DD`, `reviewBy` before `since`, an emp
 reason, an unknown field, an entry on a pipeline key, or one placed anywhere but those two
 positions) accepts nothing and raises the pipeline key `accepted-stale-invalid`, checked
 every day even while its key is fresh.
-As of 2026-11-29 (owner decisions of 2026-10-27 and 2026-11-29): `archon-encounters` is
-accepted until 2026-12-01 (the per-boss and per-dungeon pages stay outside the browser
-lane); `icyveins-published` until 2026-12-01 (only its raid tank page lags).
+As of 2026-12-01 no requirement carries an `acceptedStale` entry. The last two were
+reviewed that day. `icyveins-published`'s (to 2026-12-01, for its lagging raid tank page)
+was removed because all six Icy Veins pages self-dated 2026-11-30. `archon-encounters`'s
+(to 2026-12-01) was replaced by a null `maxAgeDays` (owner decision 2026-12-01, below).
 `method-published` carries none. Its acceptance ran to 2026-11-15 with a pre-decision to
 drop Method's raid page if it still self-dated 2026-08-10 then; it did, and on 2026-11-29
 the owner chose to keep the page (dropping it moved 9 of 40 raid consensus letters) and
@@ -1543,7 +1544,12 @@ key. `wowmeta` deliberately carries none (owner note 2026-08-21 on its row).
 `wcl-live-raid`/`wcl-live-mplus` no longer age at all: their `maxAgeDays` is null, the
 same form `blizzard-ptr` and `creators` already used, so the heartbeat skips them while
 the manifest row, the WCL evidence cross-check and the row floor still hold them to
-account. (The gear explorer's datasets were a `gearing` block of their own until the
+account. `archon-encounters` joined them on 2026-12-01 (owner decision): its per-boss and
+per-dungeon pages stay outside the browser lane, and `data/encounter-tiers.json` still holds
+Archon's Season 1 tiers, so the Fight selector has been hidden all of Season 2 and a dated
+acceptance would only bring the same question back. Its manifest row and row floor still
+apply; bringing the Fight view back means adding those pages to the lane, rebuilding the
+file for the live season and giving the row a `maxAgeDays` again. (The gear explorer's datasets were a `gearing` block of their own until the
 explorer was removed on 2026-10-28.)
 The A1 blind spot is FIXED (2026-07-24 audit): the history-snapshot
 proof-of-life signal now counts only when strictly newer than the manifest date, so a
