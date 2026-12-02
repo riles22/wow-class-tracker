@@ -23,7 +23,8 @@
 
    Modes (CLI):
      node src/check-refresh.mjs --manifest [--now=ISO] [--ack=REASON] [--value-ack=REASON]
-                                [--churn-ack="SOURCE:BRACKET … REASON"] [--wcl-evidence=PATH]
+                                [--churn-ack="SOURCE:BRACKET … REASON"]
+                                [--season-ack="SOURCE:BRACKET … REASON"] [--wcl-evidence=PATH]
                                 [--published-evidence=PATH]
          Nightly publish gate. Fails (exit 1) on: missing/duplicate manifest rows,
          missing/implausible startedAt, unexplained skips, "success" claims the stored
@@ -32,14 +33,16 @@
          row-count floor breaches, a
          >maxRowDropPct row loss vs the last committed state (HEAD), a metric value
          move past the value limits vs HEAD, one tier-list source rewriting its own
-         letters past the sourceChurn limits vs HEAD, or
+         letters past the sourceChurn limits vs HEAD, a page's seasonVerified label
+         moving backward or disappearing vs HEAD, or
          mass tier movement without a TRUSTED ack. The trusted ack comes ONLY from
          --ack= or the ANOMALY_ACK env var (in CI: a human-supplied workflow_dispatch
          input) — manifest.anomalyAckProposal is surfaced as the agent's evidence for
          that human but never satisfies the gate (re-audit: the AI being gated must
-         not hold the gate's override). The value-move and source-churn guards take
-         their OWN human acks the same way (--value-ack= / VALUE_MOVE_ACK and
-         --churn-ack= / SOURCE_CHURN_ACK), with no fallback between the three.
+         not hold the gate's override). The value-move and source-churn guards and
+         the season-label ratchet take their OWN human acks the same way
+         (--value-ack= / VALUE_MOVE_ACK, --churn-ack= / SOURCE_CHURN_ACK and
+         --season-ack= / SEASON_LABEL_ACK), with no fallback between the four.
          Expected unavailability (unreachable/blocked/
          partial/parse_error WITH a reason) degrades the run but does not fail it.
      node src/check-refresh.mjs --age [--now=ISO]
@@ -861,11 +864,14 @@ export function checkAnomaly(nowState, baselineSpecs, bands, limits, ack) {
    and Method raid on 08-14 changed 20-29 letters each, 10-11 of them two-step. Two limits,
    both deliberate. (1) The exemption covers that night only, so a re-merge landing on a
    LATER night than its flip needs the human ack: that is the 08-15 Icy Veins M+ re-merge
-   above, blocked four nights on a scale edit. (2) seasonVerified is agent-writable and has
-   no ratchet yet (F27), so a false advance could buy an exemption; but it also takes that
-   outlet out of the live consensus (sourceSeasonOk) and into the frozen lane, so letters
-   smuggled that way reach only the forecast term. A backward or deleted label earns
-   nothing here.
+   above, blocked four nights on a scale edit. (2) seasonVerified is agent-writable, so a
+   false advance can still buy the exemption for one night; it also takes that outlet out
+   of the live consensus (sourceSeasonOk) and into the frozen lane, so letters smuggled that
+   way reach only the forecast term. What it can no longer do is come BACK unseen: since
+   2026-12-01 a label that moves backward or disappears is checkSeasonRatchet's error
+   (below; F27, re-raised as N2 of the 2026-12-01 delta audit), so the exemption cannot be
+   bought on one night and returned on the next. A backward or deleted label earns nothing
+   here.
 
    The ack is HUMAN-ONLY and separate from the other two: approving a consensus retune or a
    value rescale must not also waive a corrupted list, and the reverse. It reaches this
@@ -956,6 +962,115 @@ export function checkSourceChurn(config, data, prevData, prevSources, ack = null
   return { errors, notes, acked, pairs };
 }
 
+/* --- seasonVerified ratchet (audit 2026-10-04 F27; delta audit 2026-12-01, N2) --------
+   `seasonVerified` on a registry page is written by the refresh agent (Gate 0 lets it
+   through), and until 2026-12-01 nothing compared it with the last committed value. Two
+   routes that left open, both replayed with 0 errors from every gate:
+     · buy and return. Night 1: rewrite a whole list and move one page s2 → s3; the churn
+       gate above reads a season advance and exempts it. Night 2: set the label back to s2
+       and leave the letters; the rewritten list is back in the live consensus. (Closed
+       while "s3" was not a known season; it opens the day the order gains it.)
+     · plain loss. Every outlet's label regressed to s1, or one source's labels deleted,
+       which drops lists out of the consensus or, for a deletion, back into it unverified.
+   A season label only moves forward. So, against the same HEAD registry the churn gate
+   reads, every page of every source is matched to its HEAD self and it is an ERROR when
+     · its label ranks LOWER than it did (PHASES.seasonOrder, never a string compare);
+     · it carried a label at HEAD and carries none now;
+     · both sides carry different labels and the order cannot rank one of them (validate
+       already rejects an unknown season; a comparison that cannot run must not pass).
+   Not errors: an advance, an unchanged label, a label written for the first time, a page
+   or a source that is new tonight, and a page or a source that left the registry (those
+   are registry structure, which Gate 0 keeps out of the agent's reach).
+   ANCILLARY PAGES ARE RATCHETED TOO. They are outside the season gate (they feed no
+   letters), but refresh-tiers writes the field on them for the record and a record that
+   can silently run backward is not one. All six Archon ancillary pages carry a label.
+   Replayed over every first-parent commit that changed data/sources.json from 2026-07-02
+   to 2026-12-02 (227 commits): 0 would have tripped it. The 49 label changes in that
+   history are 26 first writes (08-05) and 23 advances (the Season 2 flips of 08-09 to
+   08-25); the 08-19 `ancillary` edit and the icyveins-ptr retirement change no label.
+
+   The waiver is a FOURTH human-only token, separate from the other three with no fallback
+   in either direction: season_label_ack workflow input, --season-ack= or SEASON_LABEL_ACK,
+   never an agent-written file. It waives exactly the source:bracket pairs it names. The
+   honest case it exists for is a wrong era-verify corrected on a later night. That night
+   usually re-merges the old letters too, which is the churn gate's business and needs its
+   own source_churn_ack: two judgements, two tokens.
+
+   The error does NOT start "mass-movement anomaly", because it is not one. Both agent
+   prompts name its own label and extend their completion exception to it explicitly: the
+   only way an agent could turn this gate green by itself is to put back a label it has
+   just verified to be wrong, which is the lever the prompts already forbid. */
+
+/* One key per page, stable against a repeated identity: the n-th page with a given
+   identity at HEAD is matched to the n-th one now (the registry holds no repeats today). */
+const pageKeys = pages => {
+  const seen = new Map();
+  return (pages ?? []).map(p => {
+    const id = pageIdentity(p), n = seen.get(id) ?? 0;
+    seen.set(id, n + 1);
+    return `${id}#${n}`;
+  });
+};
+const seasonLabel = p => (typeof p?.seasonVerified === "string" && p.seasonVerified.trim()) ? p.seasonVerified : null;
+const pageName = p => `${p.role ?? "page"}${p.label ? ` "${p.label}"` : ""}${p.ancillary ? " (ancillary)" : ""}`;
+
+/* "method:raid archon:mplus — <reason + citation>": the same shape as the churn ack. A
+   page with no bracket is named source:none. Null for an empty ack. */
+export function parseSeasonAck(ack) {
+  if (typeof ack !== "string" || !ack.trim()) return null;
+  const pairs = new Set();
+  for (const m of ack.matchAll(/(?<![\w./-])([a-z0-9][a-z0-9-]*):(raid|mplus|none)(?![\w-])/gi)) {
+    pairs.add(`${m[1].toLowerCase()}:${m[2].toLowerCase()}`);
+  }
+  return { pairs, reason: ack.trim() };
+}
+
+export function checkSeasonRatchet(sources, prevSources, ack = null, order = PHASES.seasonOrder) {
+  const errors = [], notes = [], acked = [], regressions = [];
+  if (!Array.isArray(prevSources) || !Array.isArray(sources)) return { errors, notes, acked, regressions };
+  const granted = parseSeasonAck(ack);
+  const byPair = new Map();
+  for (const source of sources) {
+    const prevSource = prevSources.find(s => s.id === source.id);
+    if (!prevSource) continue; // a source new tonight has no HEAD self
+    const prevKeys = pageKeys(prevSource.pages);
+    const before = new Map((prevSource.pages ?? []).map((p, i) => [prevKeys[i], p]));
+    const keys = pageKeys(source.pages);
+    (source.pages ?? []).forEach((page, i) => {
+      const prev = before.get(keys[i]);
+      if (!prev) return; // a page new tonight
+      const from = seasonLabel(prev), to = seasonLabel(page);
+      if (from == null || from === to) return; // first write, or unchanged
+      const was = seasonRank(from, order), now = seasonRank(to, order);
+      let kind = null;
+      if (to == null) kind = "removed";
+      else if (was == null || now == null) kind = "unranked";
+      else if (now < was) kind = "backward";
+      if (!kind) return; // an advance
+      const pair = `${source.id}:${page.bracket ?? "none"}`;
+      const found = { pair, page: pageName(page), kind, from, to };
+      regressions.push(found);
+      if (!byPair.has(pair)) byPair.set(pair, []);
+      byPair.get(pair).push(found);
+    });
+  }
+  const say = r => r.kind === "removed" ? `${r.page} ${r.from} → none`
+    : `${r.page} ${r.from} → ${r.to}${r.kind === "unranked" ? " (not rankable by PHASES.seasonOrder)" : ""}`;
+  for (const [pair, found] of byPair) {
+    const what = `${pair} — seasonVerified moved backward or was removed on ${found.length} page${found.length === 1 ? "" : "s"} vs the last committed state: ${found.map(say).join("; ")}`;
+    if (granted?.pairs.has(pair)) { acked.push(what); continue; }
+    errors.push(`season label regression: ${what}. A season label only moves forward. If tonight's value came from a page this run did not verify (blocked, unreachable, a stale or cached copy, a failed parse), restore the committed label; if the committed label was itself a wrong era-verify and tonight's read is the verified one, leave it as verified and a human re-runs the nightly with the season_label_ack input naming ${pair} (plus reason + citation)`);
+  }
+  if (acked.length) notes.push(`season label: ${acked.length} finding(s) approved by human ack — ${granted.reason}`);
+  if (granted && !granted.pairs.size) {
+    notes.push(`season label ack names no source:bracket pair, so it waived nothing — write e.g. "method:raid — <reason + citation>"`);
+  }
+  for (const p of granted?.pairs ?? []) {
+    if (!byPair.has(p)) notes.push(`season label ack names ${p}, where no label moved backward or was removed — nothing to waive there`);
+  }
+  return { errors, notes, acked, regressions };
+}
+
 /* --- CLI --------------------------------------------------------------------------- */
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -963,7 +1078,7 @@ if (isMain) {
   const args = process.argv.slice(2);
   const mode = args.includes("--age") ? "age" : args.includes("--manifest") ? "manifest" : null;
   const now = args.find(a => a.startsWith("--now="))?.slice(6) ?? new Date().toISOString();
-  if (!mode) { console.error('usage: check-refresh.mjs --manifest|--age [--now=ISO] [--ack=REASON] [--value-ack=REASON] [--churn-ack="SOURCE:BRACKET … REASON"] [--wcl-evidence=PATH]'); process.exit(2); }
+  if (!mode) { console.error('usage: check-refresh.mjs --manifest|--age [--now=ISO] [--ack=REASON] [--value-ack=REASON] [--churn-ack="SOURCE:BRACKET … REASON"] [--season-ack="SOURCE:BRACKET … REASON"] [--wcl-evidence=PATH]'); process.exit(2); }
 
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const readJson = async p => JSON.parse(await readFile(path.resolve(root, p), "utf8"));
@@ -1001,6 +1116,10 @@ if (isMain) {
     // outlet's rewritten list (audit 2026-10-04, F2). It waives only the source:bracket
     // pairs it names, so it is never read from the manifest either.
     const churnAck = args.find(a => a.startsWith("--churn-ack="))?.slice(12) ?? process.env.SOURCE_CHURN_ACK ?? null;
+    // The seasonVerified ratchet takes a FOURTH, on the same terms: a label moving backward
+    // is a different judgement from a list being rewritten, so neither ack waives the other
+    // (delta audit 2026-12-01, N2). Named pairs only, never read from the manifest.
+    const seasonAck = args.find(a => a.startsWith("--season-ack="))?.slice(13) ?? process.env.SEASON_LABEL_ACK ?? null;
     const payload = buildPayload(data);
     const baseline = data.historySnapshots?.[0] ?? null;
     const a = baseline
@@ -1019,6 +1138,7 @@ if (isMain) {
       if (prevSrc) { const s = JSON.parse(prevSrc); prevSources = s.sources ?? s; }
     } catch { prevData = null; }
     if (!prevData) console.log("  note: no HEAD baseline readable — row-drop, value-move and source-churn guards skipped");
+    if (!prevSources) console.log("  note: no HEAD data/sources.json readable — season-label ratchet skipped");
     // Published-date evidence: written by src/fetch-published.mjs pre-agent; in CI the
     // publish job downloads the artifact to published-evidence/. Absent for local runs.
     const pubEvidencePath = args.find(a => a.startsWith("--published-evidence="))?.slice(21)
@@ -1040,11 +1160,16 @@ if (isMain) {
     const churn = checkSourceChurn(config, data, prevData, prevSources, churnAck);
     for (const n of churn.notes) console.log("  note: " + n);
     for (const f of churn.acked) console.log("    waived by source-churn ack: " + f);
+    // A season label that moved backward or disappeared, against the same HEAD registry,
+    // with its own ack.
+    const season = checkSeasonRatchet(data.sources, prevSources, seasonAck);
+    for (const n of season.notes) console.log("  note: " + n);
+    for (const f of season.acked) console.log("    waived by season-label ack: " + f);
     const proposal = manifest?.anomalyAckProposal ?? null;
-    if ((a.errors.length || churn.errors.length) && typeof proposal === "string" && proposal.trim()) {
-      console.log(`  note: the agent PROPOSED an ack (not trusted — only a human re-run with the anomaly_ack or source_churn_ack input can approve): ${proposal.trim()}`);
+    if ((a.errors.length || churn.errors.length || season.errors.length) && typeof proposal === "string" && proposal.trim()) {
+      console.log(`  note: the agent PROPOSED an ack (not trusted — only a human re-run with the anomaly_ack, source_churn_ack or season_label_ack input can approve): ${proposal.trim()}`);
     }
-    failures.push(...m.errors, ...a.errors, ...pub.errors, ...drop.errors, ...vals.errors, ...churn.errors);
+    failures.push(...m.errors, ...a.errors, ...pub.errors, ...drop.errors, ...vals.errors, ...season.errors, ...churn.errors);
     for (const d of m.degraded) console.log("  degraded: " + d);
     for (const n of [...m.notes, ...a.notes]) console.log("  note: " + n);
     if (!m.errors.length) console.log(`  movement vs ${baseline?.date ?? "—"}: ${a.total} tier moves (${a.twoBand} of ≥2 bands)`);

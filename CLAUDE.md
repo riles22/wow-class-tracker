@@ -771,7 +771,10 @@ whose pages are split across seasons (mid-rebuild) returns null and the source g
 for that bracket — out of the consensus and out of the forecast, never mixing two seasons
 in one term; and a bracket carrying `seasonVerified` on some pages but not others THROWS,
 because the field is agent-writable and an unwritten one would silently switch 27-46% of
-a raid forecast.
+a raid forecast. Since 2026-12-01 the publish gate also holds the field to a ratchet: a
+label that moves backward or disappears against the committed registry fails the night
+unless a human waives it (the season-label ratchet, under "Run manifest + integrity
+gates").
 
 **Two things consume "ahead", and they are different lanes:**
 - **`nextPatchTierSources`** (= `era: "ptr"` OR season-ahead) is the 12.1 forecast's
@@ -959,8 +962,9 @@ ISO `startedAt` (required — the heartbeat's precision signal; must be a FRESH
 instant, ≤12h old at gate time), `summary`
 (becomes the nightly commit message), and optional `anomalyAckProposal` (the agent's
 cited evidence FOR a human ack — **the anomaly gate itself only accepts the
-human-supplied `anomaly_ack` workflow input**, and the churn gate only its own
-`source_churn_ack`, never anything agent-written; a
+human-supplied `anomaly_ack` workflow input**, the churn gate only its own
+`source_churn_ack`, and the season-label ratchet only its own `season_label_ack`, never
+anything agent-written; a
 manifest carrying the old `anomalyAck` field is rejected outright).
 `node src/check-refresh.mjs --manifest` enforces it in
 the nightly publish gate — "success" claims are cross-checked against the actual stored
@@ -1002,6 +1006,33 @@ prompts' single completion exception covers it. Calibration: 25/10 fires on none
 64 commits that changed `specs.json` from 2026-08-20 to 2026-10-06, but the margin is
 thin (two changed exactly 25 letters, two reached 9 two-step), and the first proposal,
 20/8, fires on four of them.
+
+**The season-label ratchet** (2026-12-01; audit 2026-10-04 F27, re-raised as N2 of the
+2026-12-01 delta audit). `seasonVerified` is written by the refresh agent, and nothing
+used to compare it with the committed value. So the churn gate's season exemption could
+be bought and returned: night 1, rewrite a whole list and move one page s2 to s3 (0
+errors, "exempt"); night 2, set the label back and leave the letters (0 errors, and the
+rewritten list is back in the live consensus). Separately, every outlet's label regressed
+to s1, or one source's labels deleted, passed every gate. `checkSeasonRatchet`
+(check-refresh `--manifest`) now matches every page of every source to its HEAD self, by
+the same page identity the exemption uses, and fails when a label ranks lower than it did
+(`PHASES.seasonOrder`, never a string compare), when a page that carried one has none, or
+when the order cannot rank a changed label. An advance, an unchanged label, a first
+write, and a page or source that is new or gone are not errors. `ancillary: true` pages
+are ratcheted too: they are outside the season gate, but refresh-tiers writes the field
+on them as a record. The exemption itself is unchanged, so night 1 still passes and
+`freeze-season` still writes that outlet's record; what changed is that the label cannot
+come back without a human. The waiver is a FOURTH human-only input, `season_label_ack`
+(`--season-ack=` / `SEASON_LABEL_ACK`), with no fallback to or from the other three,
+forwarded to the same three check-refresh steps, waiving exactly the `source:bracket`
+pairs it names. It exists for a wrong era-verify corrected on a later night; that night
+usually re-merges the old letters as well, which needs `source_churn_ack` too. The error
+starts "season label regression", not "mass-movement anomaly": both agent prompts name it
+and extend their completion exception to it, because the only way an agent could turn
+this gate green alone is to put back a label it has just verified to be wrong. A page the
+run did not verify keeps its committed label. Replayed over the 227 commits that changed
+`data/sources.json` from 2026-07-02 to 2026-12-02, it fires on none: the 49 label changes
+in that history are 26 first writes (08-05) and 23 advances (the Season 2 flips).
 
 ### Tier lists (every `tier-list` source — currently Icy Veins / Method / Wowhead / Archon)
 *(WoWMeta was retyped to `kind: "metrics"` on 2026-07-31 — its letters clustered on player
@@ -1209,7 +1240,8 @@ src/      build.mjs · template.html · render.mjs · normalize.mjs · validate.
           script-free static page with its own default-src 'none' CSP; refuses
           non-current seasons and overwrites) ·
           digest.mjs (per-run change digest) ·
-          check-refresh.mjs (manifest/freshness/anomaly/per-source churn gates) ·
+          check-refresh.mjs (manifest/freshness/anomaly/per-source churn gates and the
+          season-label ratchet) ·
           fetch-wcl.mjs + fetch-transcripts.mjs (deterministic pre-agent stages —
           the only WCL / transcript-API credential holders) ·
           fetch-published.mjs (deterministic pre-agent page-self-date evidence —
@@ -1482,8 +1514,8 @@ instead of publishing a recomposition as spec movement — needs publish's `fetc
 which is why it cannot run agent-side) → `npm test` →
 `npm run build` → `node src/check-refresh.mjs --manifest` (which cross-checks WCL rows
 against the pre-agent evidence artifact and takes its anomaly ack ONLY from the
-human `anomaly_ack` workflow input and its per-source churn ack ONLY from
-`source_churn_ack`), then snapshots, stages
+human `anomaly_ack` workflow input, its per-source churn ack ONLY from
+`source_churn_ack` and its season-label ack ONLY from `season_label_ack`), then snapshots, stages
 explicit paths, commits (title = the manifest summary, sanitized), pushes, and
 dispatches deploy.yml (GITHUB_TOKEN pushes don't auto-trigger workflows). Publish
 checks out CURRENT master (not the trigger sha), subject to the refresh-base guard above.

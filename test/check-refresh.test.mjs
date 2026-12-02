@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { checkManifest, checkFreshness, checkAnomaly, checkRowDrop, checkValueMove, checkPublished, checkSourceChurn, parseChurnAck, seasonAdvanceFor, probeDate, probeRows, ageDays, FLOOR_RESTORE_DUE, labelFlipViolation } from "../src/check-refresh.mjs";
+import { checkManifest, checkFreshness, checkAnomaly, checkRowDrop, checkValueMove, checkPublished, checkSourceChurn, parseChurnAck, seasonAdvanceFor, checkSeasonRatchet, parseSeasonAck, probeDate, probeRows, ageDays, FLOOR_RESTORE_DUE, labelFlipViolation } from "../src/check-refresh.mjs";
 import { LABEL_FLIP_DUE, LABEL_FLIP_EXPECTED } from "../src/normalize.mjs";
 import { PIPELINE_KEYS, ACCEPTED_SUFFIX, acceptanceProblem, misplacedAcceptances } from "../src/check-refresh.mjs";
 
@@ -807,7 +807,7 @@ test("the source-churn ack is a third human-only token, wired through all three 
   assert.match(src, /waived by source-churn ack/, "a human must see WHAT their ack waived");
   // The agents' evidence for a churn breach travels in anomalyAckProposal, so the CLI must
   // print it on a churn-only failure too, not only on a consensus anomaly.
-  assert.match(src, /\(a\.errors\.length \|\| churn\.errors\.length\) && typeof proposal === "string"/);
+  assert.match(src, /\(a\.errors\.length \|\| churn\.errors\.length[^)]*\) && typeof proposal === "string"/);
 
   /* Forwarded to the same three steps as the other two acks (audit 2026-09-04, F8): an ack
      only at publish would leave the primary check failing on the approved change, start a
@@ -842,6 +842,241 @@ test("both agent prompts hand a churn breach to the human: the gate's label, ano
       assert.ok(prompt.includes(must), `${name}: the prompt must mention ${must}`);
     }
   }
+});
+
+/* --- seasonVerified ratchet (audit 2026-10-04 F27; delta audit 2026-12-01, N2) ------- */
+
+const S3_ORDER = ["s1", "s2", "s3"];
+const ratchetOf = (now, before, ack = null, order) => checkSeasonRatchet(now.sources, before.sources, ack, order);
+
+test("season ratchet: a label that moves backward or disappears is an error; nothing else is", () => {
+  const head = churnWorld(); // every page s2
+  // Backward: ranked lower than the committed label.
+  const back = ratchetOf(churnWorld({ method: { raid: "s1" } }), head);
+  assert.deepEqual(back.regressions, [{ pair: "method:raid", page: "All", kind: "backward", from: "s2", to: "s1" }]);
+  assert.equal(back.errors.length, 1);
+  assert.match(back.errors[0], /^season label regression: method:raid — .*on 1 page vs the last committed state: All s2 → s1\./);
+  assert.match(back.errors[0], /season_label_ack input naming method:raid/);
+  /* Not a "mass-movement anomaly": the prompts give this failure its own paragraph and name
+     it in their completion exception, rather than borrowing the churn gate's label. */
+  assert.doesNotMatch(back.errors[0], /mass-movement anomaly/);
+
+  // Deleted: carried a label at HEAD, carries none now (absent, null or empty).
+  for (const gone of [undefined, null, "", "  "]) {
+    const now = churnWorld();
+    if (gone === undefined) delete now.sources[1].pages[1].seasonVerified;
+    else now.sources[1].pages[1].seasonVerified = gone;
+    const r = ratchetOf(now, head);
+    assert.deepEqual(r.regressions, [{ pair: "icyveins:mplus", page: "All", kind: "removed", from: "s2", to: null }]);
+    assert.match(r.errors[0], /^season label regression: icyveins:mplus — .*All s2 → none\./);
+  }
+
+  // One error per source:bracket, however many of its pages regressed; other pairs separate.
+  const many = churnWorld();
+  many.sources[0].pages.push({ bracket: "raid", role: "Tank", url: "https://example.test/method/raid-tank", seasonVerified: "s2" });
+  const manyNow = structuredClone(many);
+  manyNow.sources[0].pages[0].seasonVerified = "s1";
+  delete manyNow.sources[0].pages[2].seasonVerified;
+  manyNow.sources[1].pages[0].seasonVerified = "s1";
+  const grouped = ratchetOf(manyNow, many);
+  assert.equal(grouped.regressions.length, 3);
+  assert.equal(grouped.errors.length, 2);
+  assert.match(grouped.errors[0], /method:raid — .*on 2 pages .*All s2 → s1; Tank s2 → none\./);
+  assert.match(grouped.errors[1], /icyveins:raid — /);
+
+  // Not errors: unchanged, an advance, and a label written for the first time.
+  assert.deepEqual(ratchetOf(churnWorld(), head), { errors: [], notes: [], acked: [], regressions: [] });
+  assert.deepEqual(ratchetOf(head, churnWorld({ method: { raid: "s1" }, icyveins: { mplus: "s1" } })).errors, []);
+  assert.deepEqual(ratchetOf(head, churnWorld({ method: { raid: null, mplus: null } })).errors, []);
+  assert.deepEqual(ratchetOf(churnWorld({ method: { raid: null } }), churnWorld({ method: { raid: null } })).errors, []);
+
+  // Not errors: a page new tonight, a page removed, a source new tonight, a source removed.
+  const grown = churnWorld();
+  grown.sources[0].pages.push({ bracket: "raid", role: "Healer", url: "https://example.test/method/raid-healer", seasonVerified: "s1" });
+  grown.sources.push({ id: "wowhead", kind: "tier-list", scale: "method", pages: churnPages("wowhead", { raid: "s1", mplus: null }) });
+  assert.deepEqual(ratchetOf(grown, head).errors, [], "a new page or source has no HEAD self to regress from");
+  assert.deepEqual(ratchetOf(head, grown).errors, [], "a page or source that left the registry is structure, not a label");
+
+  // No HEAD registry: skipped, as the other HEAD guards are.
+  assert.deepEqual(checkSeasonRatchet(head.sources, null), { errors: [], notes: [], acked: [], regressions: [] });
+});
+
+test("season ratchet: ranked by the declared order, ancillary pages included, pages matched by full identity", () => {
+  // Ranked by PHASES.seasonOrder (or the order passed), never by string: "s10" sorts below "s9" as text.
+  const tenSeasons = Array.from({ length: 10 }, (_, i) => `s${i + 1}`);
+  const move = (from, to, order) => ratchetOf(churnWorld({ method: { raid: to } }), churnWorld({ method: { raid: from } }), null, order);
+  assert.deepEqual(move("s9", "s10", tenSeasons).errors, []);
+  assert.equal(move("s10", "s9", tenSeasons).regressions[0].kind, "backward");
+  assert.deepEqual(move("s2", "s3", S3_ORDER).errors, []);
+  assert.equal(move("s3", "s2", S3_ORDER).errors.length, 1);
+
+  // A comparison the order cannot rank fails closed instead of passing as "no evidence".
+  const unknownNow = move("s2", "s3"); // the default order does not hold s3 until the cycle opens
+  assert.equal(unknownNow.regressions[0].kind, "unranked");
+  assert.match(unknownNow.errors[0], /All s2 → s3 \(not rankable by PHASES\.seasonOrder\)/);
+  assert.equal(move("s3", "s2").regressions[0].kind, "unranked");
+  assert.deepEqual(move("s3", "s3").errors, [], "an unchanged label is not compared at all");
+
+  // Ancillary pages feed no letters and are outside the season gate, but the label is a
+  // record refresh-tiers writes on them, so it is held to the same rule.
+  const withAncillary = season => {
+    const w = churnWorld();
+    w.sources[0].pages.push({ bracket: "raid", role: "All", label: "per-boss", url: "https://example.test/method/bosses", ancillary: true,
+      ...(season == null ? {} : { seasonVerified: season }) });
+    return w;
+  };
+  const anc = ratchetOf(withAncillary("s1"), withAncillary("s2"));
+  assert.deepEqual(anc.regressions, [{ pair: "method:raid", page: 'All "per-boss" (ancillary)', kind: "backward", from: "s2", to: "s1" }]);
+  assert.equal(ratchetOf(withAncillary(null), withAncillary("s2")).regressions[0].kind, "removed");
+  assert.deepEqual(ratchetOf(withAncillary("s2"), withAncillary("s1")).errors, []);
+
+  // A page with no bracket is named source:none, so its finding can still be waived by name.
+  const bare = season => [{ id: "guide", kind: "reference", pages: [{ role: "All", url: "https://example.test/guide", seasonVerified: season }] }];
+  const bareRun = ack => checkSeasonRatchet(bare("s1"), bare("s2"), ack);
+  assert.match(bareRun(null).errors[0], /^season label regression: guide:none — /);
+  assert.deepEqual(bareRun("guide:none — reviewed").errors, []);
+
+  // Identity is bracket + role + label + url: the same url under another role is another page.
+  const shared = seasons => [{ id: "iv", kind: "tier-list", pages: ["DPS", "Tank"].map((role, i) =>
+    ({ bracket: "raid", role, url: "https://example.test/iv/raid", seasonVerified: seasons[i] })) }];
+  const roleRun = checkSeasonRatchet(shared(["s2", "s1"]), shared(["s2", "s2"]));
+  assert.deepEqual(roleRun.regressions.map(r => r.page), ["Tank"]);
+  // A repeated identity is matched in order, so one copy cannot hide behind the other.
+  const twins = seasons => [{ id: "iv", kind: "tier-list", pages: seasons.map(s =>
+    ({ bracket: "raid", role: "DPS", url: "https://example.test/iv/raid", seasonVerified: s })) }];
+  assert.equal(checkSeasonRatchet(twins(["s1", "s2"]), twins(["s2", "s2"])).regressions.length, 1);
+  assert.equal(checkSeasonRatchet(twins(["s2", "s1"]), twins(["s2", "s2"])).regressions.length, 1);
+  assert.deepEqual(checkSeasonRatchet(twins(["s2", "s2"]), twins(["s1", "s2"])).errors, []);
+});
+
+test("season label ack: a human names exactly the source:bracket pairs it waives", () => {
+  const head = churnWorld();
+  const now = churnWorld({ method: { raid: "s1", mplus: null }, icyveins: { raid: "s1" } }); // three pairs regress
+  assert.equal(ratchetOf(now, head).errors.length, 3);
+
+  const one = ratchetOf(now, head, "method:raid — the 12-20 read was a preview page, https://example.test/method/raid");
+  assert.deepEqual(one.errors.map(e => e.slice(0, e.indexOf(" — "))),
+    ["season label regression: method:mplus", "season label regression: icyveins:raid"], "pairs it does not name still fail");
+  assert.equal(one.acked.length, 1);
+  assert.match(one.acked[0], /^method:raid — .*All s2 → s1$/);
+  assert.ok(one.notes.some(n => /season label: 1 finding\(s\) approved by human ack — method:raid — the 12-20 read/.test(n)),
+    "what was waived, and why, must be printed");
+
+  assert.deepEqual(ratchetOf(now, head, "METHOD:Raid, method:MPLUS and IcyVeins:raid: corrected, <link>").errors, [], "pairs are case-insensitive");
+
+  const vague = ratchetOf(now, head, "the labels were wrong, trust me");
+  assert.equal(vague.errors.length, 3, "an ack that names no pair waives nothing");
+  assert.ok(vague.notes.some(n => n.includes("names no source:bracket pair")));
+
+  // Near-misses are not pairs, and a pair where nothing regressed waives nothing.
+  const nearMiss = "method:raids https://example.test/method:raid icyveins:mplus";
+  assert.deepEqual([...parseSeasonAck(nearMiss).pairs], ["icyveins:mplus"]);
+  const near = ratchetOf(now, head, nearMiss);
+  assert.equal(near.errors.length, 3);
+  assert.ok(near.notes.some(n => n.includes("icyveins:mplus, where no label moved backward or was removed")));
+  assert.equal(parseSeasonAck("   "), null);
+  assert.equal(parseSeasonAck(undefined), null);
+});
+
+test("season ratchet replays the audit's two nights: the exemption can still be bought, but no longer returned (N2)", () => {
+  /* The order is passed explicitly, with "s3" in it, so this does not wait for the 12.2
+     open commit to add the season to PHASES.seasonOrder. */
+  const night0 = churnWorld(); // committed: every page s2
+  // Night 1: Method's whole raid list is rewritten and its raid page claims Season 3.
+  const night1 = relist(churnWorld({ method: { raid: "s3" } }), "method", "raid", () => "S");
+  const churn1 = churnOf(night1, night0, null, S3_ORDER);
+  assert.deepEqual(churn1.pairs, [{ pair: "method:raid", changed: 30, twoStep: 20, advance: { from: "s2", to: "s3" } }]);
+  assert.deepEqual(churn1.errors, [], "the advance exemption is unchanged: night 1 still passes the churn gate");
+  assert.deepEqual(ratchetOf(night1, night0, null, S3_ORDER).errors, [], "an advance is not the ratchet's business");
+
+  // Night 2: the label goes back to s2 and the rewritten letters stay.
+  const night2 = structuredClone(night1);
+  night2.sources[0].pages[0].seasonVerified = "s2";
+  const churn2 = churnOf(night2, night1, null, S3_ORDER);
+  assert.deepEqual([churn2.pairs, churn2.errors], [[], []], "no letter changed, so the churn gate has nothing to say");
+  const back = ratchetOf(night2, night1, null, S3_ORDER);
+  assert.equal(back.errors.length, 1, "this is the night that used to pass every gate");
+  assert.match(back.errors[0], /^season label regression: method:raid — .*All s3 → s2\./);
+  // Deleting the label instead is caught the same way.
+  const dropped = structuredClone(night1);
+  delete dropped.sources[0].pages[0].seasonVerified;
+  assert.match(ratchetOf(dropped, night1, null, S3_ORDER).errors[0], /method:raid — .*All s3 → none\./);
+
+  /* The honest version: night 1 was a wrong era-verify, and night 2 restores both the label
+     and the old letters. Each gate fires, and each takes its own ack. */
+  const corrected = structuredClone(night0);
+  const churnFix = ack => churnOf(corrected, night1, ack, S3_ORDER).errors.length;
+  const labelFix = ack => ratchetOf(corrected, night1, ack, S3_ORDER).errors.length;
+  assert.deepEqual([churnFix(null), labelFix(null)], [1, 1]);
+  const ack = "method:raid — the s3 read on night 1 was a PTR preview, <link>";
+  assert.deepEqual([churnFix(ack), labelFix(ack)], [0, 0], "one string names the pair for whichever input it is given to…");
+  // …but the two inputs are read separately (the wiring test below): the functions share nothing.
+  assert.deepEqual([churnFix("icyveins:raid — other"), labelFix("method:mplus — other")], [1, 1]);
+
+  // The audit's other shape: every outlet regressed, or one source's labels deleted.
+  const allBack = ratchetOf(churnWorld({ method: { raid: "s1", mplus: "s1" }, icyveins: { raid: "s1", mplus: "s1" } }), night0);
+  assert.equal(allBack.errors.length, 4);
+  assert.equal(ratchetOf(churnWorld({ method: { raid: null, mplus: null } }), night0).errors.length, 2);
+});
+
+test("the season-label ack is a fourth human-only token, wired through all three gate steps", async () => {
+  const src = await readFile(new URL("../src/check-refresh.mjs", import.meta.url), "utf8");
+  assert.match(src, /checkSeasonRatchet\(data\.sources, prevSources, seasonAck\)/);
+  const seasonLine = src.split("\n").find(l => l.includes("const seasonAck"));
+  assert.ok(seasonLine && seasonLine.includes("SEASON_LABEL_ACK") && seasonLine.includes('"--season-ack="'),
+    "the ratchet reads its own flag and env input: " + seasonLine);
+  // No fallback to another token, and never the agent-written manifest.
+  for (const other of ["ANOMALY_ACK", "VALUE_MOVE_ACK", "SOURCE_CHURN_ACK", "trustedAck", "valueAck", "churnAck", "manifest", "proposal"]) {
+    assert.ok(!seasonLine.includes(other), `the season-label ack must not read ${other}: ${seasonLine}`);
+  }
+  // …and no other gate reads this one.
+  for (const name of ["const trustedAck", "const valueAck", "const churnAck"]) {
+    const line = src.split("\n").find(l => l.includes(name));
+    assert.ok(line && !line.includes("SEASON_LABEL_ACK") && !line.includes("seasonAck"), line);
+  }
+  assert.doesNotMatch(src, /checkSourceChurn\([^)]*seasonAck/);
+  assert.match(src, /failures\.push\([^)]*\.\.\.season\.errors/, "a label regression must fail the run");
+  assert.match(src, /waived by season-label ack/, "a human must see WHAT their ack waived");
+  // The agents' evidence travels in anomalyAckProposal, so the CLI prints it on this failure too.
+  assert.match(src, /\(a\.errors\.length \|\| churn\.errors\.length \|\| season\.errors\.length\) && typeof proposal === "string"/);
+
+  const wf = await readFile(new URL("../.github/workflows/nightly.yml", import.meta.url), "utf8");
+  const inputs = wf.slice(wf.indexOf("workflow_dispatch:"), wf.indexOf("\nconcurrency:"));
+  assert.match(inputs, /\n      season_label_ack:\r?\n/, "the separate input must be dispatchable");
+  const envLine = "SEASON_LABEL_ACK: ${{ inputs.season_label_ack }}";
+  for (const name of ["Check primary agent completion", "Final deterministic completion gate", '"Gate 3: refresh contract']) {
+    const start = wf.indexOf(`- name: ${name}`);
+    assert.ok(start >= 0, name);
+    const next = wf.indexOf("\n      - name:", start + 1);
+    assert.ok(wf.slice(start, next < 0 ? undefined : next).includes(envLine), `${name} must receive the season-label ack`);
+  }
+  assert.equal(wf.split(envLine).length - 1, 3, "…and no other step, least of all an agent step, may see it");
+  assert.equal(wf.split("inputs.season_label_ack").length - 1, 3, "the input is read nowhere else");
+});
+
+test("both agent prompts hand a season-label regression to the human, and may finish on it", async () => {
+  /* The agent is the only writer of seasonVerified in a nightly, so it could always turn
+     this gate green by putting back a label it has just verified to be wrong. Both prompts
+     forbid that, so both must also say what to do instead: recognise the gate's label,
+     send the evidence to anomalyAckProposal for the season_label_ack input, and treat the
+     standing failure as one the completion contract allows. */
+  const [error] = ratchetOf(churnWorld({ method: { raid: "s1" } }), churnWorld()).errors;
+  const label = error.slice(0, error.indexOf(":"));
+  assert.equal(label, "season label regression");
+  const wf = (await readFile(new URL("../.github/workflows/nightly.yml", import.meta.url), "utf8")).replace(/\s+/g, " ");
+  for (const name of ["Primary full refresh", "Recovery pass for incomplete refresh"]) {
+    const start = wf.indexOf(`- name: ${name}`);
+    assert.ok(start >= 0, name);
+    const prompt = wf.slice(wf.indexOf("prompt: |", start), wf.indexOf(" - name:", start + 1));
+    for (const must of [`"${label}"`, "anomalyAckProposal", "season_label_ack", "source:bracket", "--season-ack", "restore the committed label"]) {
+      assert.ok(prompt.includes(must), `${name}: the prompt must mention ${must}`);
+    }
+  }
+  // The primary's COMPLETION CONTRACT names the failure inside its one exception…
+  const contract = wf.slice(wf.indexOf("COMPLETION CONTRACT: the run is NOT COMPLETE"));
+  assert.match(contract.slice(0, contract.indexOf("NEVER buy a green gate")), /with ONE exception: .*or on a "season label regression" for a label you verified tonight/);
+  // …and the recovery prompt extends its exception to it by name.
+  assert.match(wf, /The same exception covers check-refresh's "season label regression" failure/);
 });
 
 test("checkValueMove covers sims and Dummy Dome, not just spec.metrics", () => {

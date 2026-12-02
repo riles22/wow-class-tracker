@@ -26,7 +26,8 @@ runs (2026-07-31), which were sound but left drift the next nightly had to absor
 - **Human-acked fixes**: a change the nightly's gates would rightly block — like the
   07-30 Archon Popularity repair, a 40-row ~100% value move — is exactly what a local
   run is for. The human review replaces the `value_move_ack` input (or `anomaly_ack`, or
-  `source_churn_ack` for one outlet's rebuilt list). **Say so in the
+  `source_churn_ack` for one outlet's rebuilt list, or `season_label_ack` for a
+  `seasonVerified` label corrected backward). **Say so in the
   commit message**: name what was corrupt, what the fix is, and how it was verified.
   That commit message is the ack record; without it the history shows a mass value move
   with no explanation, indistinguishable from the corruption it fixed.
@@ -34,7 +35,8 @@ runs (2026-07-31), which were sound but left drift the next nightly had to absor
   any of these inputs: if `check-refresh --manifest` prints a finding one of them would
   waive, do not push. Report it with the evidence the nightly agents would put in
   `anomalyAckProposal` (for a churn breach: each `source:bracket` pair, the outlet's page
-  and the page's own date) and stop.
+  and the page's own date; for a `season label regression`: each pair, the page, and what
+  the page says about its season) and stop.
 
 ## The procedure
 
@@ -154,6 +156,12 @@ heartbeat key goes red once the stored `snapshot` is more than 4 days old (`maxA
    ack (see "Human-acked fixes"). A scheduled run is unattended and cannot ack: restore
    with `git checkout -- data/specs.json data/sources.json`, carry on with the rest of the
    run, and put the pairs, the counts and the page dates at the top of the report.
+   A failure that starts `season label regression: icyveins:` (added 2026-12-01) means a
+   page's `seasonVerified` went backward or was dropped against HEAD. If the page was not
+   verified this run, restore its committed label and re-run the check. If it was, and it
+   really describes the earlier season, the same two paths apply: Riley's go-ahead recorded
+   in the commit message, or, unattended, the same `git checkout` restore and the pair, the
+   page and its own words about its season at the top of the report.
 
 **Browser lane, every local run** (owner decisions 2026-10-27). The runners draw Wowhead's
 AWS WAF challenge and Archon's human-verification page, so the nightly refreshes neither;

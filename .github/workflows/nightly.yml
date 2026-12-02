@@ -9,8 +9,9 @@ run-name: "Nightly tracker refresh (${{ inputs.agent_model || 'claude-opus-5-5' 
 #     They receive authenticated receipts and an encrypted caption handoff,
 #     never provider API keys. Their completion checks are advisory to publish.
 #   publish: fresh trusted code verifies collector outputs after the agent overlay,
-#     reruns all gates and publishes explicit paths. Human-only anomaly/value
-#     approvals and stale-base/rejected-push safeguards remain.
+#     reruns all gates and publishes explicit paths. Human-only anomaly, value,
+#     source-churn and season-label approvals and stale-base/rejected-push
+#     safeguards remain.
 # Captions cross jobs encrypted with TRANSCRIPT_HANDOFF_KEY, which has no provider
 # access. No plaintext caption files or provider keys enter collector artifacts.
 #
@@ -51,6 +52,17 @@ on:
           reason + citation, e.g. "method:mplus — Method rebuilt its M+ list for the
           new season, <link>". It waives only the pairs it names, and it is separate
           from anomaly_ack and value_move_ack for the same reason those two are.
+          Leave empty for normal runs; scheduled runs can never carry an ack.
+        required: false
+        default: ""
+      season_label_ack:
+        description: >-
+          Human approval for a page's seasonVerified label moving BACKWARD or being
+          removed (the season-label ratchet), which is how a wrong era-verify gets
+          corrected. Name each approved source:bracket pair, then the reason + citation,
+          e.g. "wowhead:mplus — last night's s3 was a preview page, <link>". It waives
+          only the pairs it names and is separate from the other three acks: if the same
+          night also re-merges that outlet's letters, source_churn_ack is needed too.
           Leave empty for normal runs; scheduled runs can never carry an ack.
         required: false
         default: ""
@@ -519,6 +531,24 @@ jobs:
             With the evidence recorded, this failure is the mass-movement anomaly case the
             COMPLETION CONTRACT below lets you finish on.
 
+            A SEASON LABEL MOVING BACKWARD OR GOING MISSING: check-refresh fails with "season
+            label regression" when a page's seasonVerified in data/sources.json ranks lower
+            than the committed value, or a page that carried one now has none; each message
+            names its pair as source:bracket and lists the pages. A season label only moves
+            forward. If you did NOT verify that page tonight (blocked, unreachable, a stale
+            or cached copy, a failed parse), restore the committed label: an unverified page
+            keeps everything it had. If you DID verify it and the page really describes the
+            earlier season (the committed label was a wrong era-verify), keep tonight's
+            value and record the evidence in "anomalyAckProposal": for EACH pair, the pair,
+            the page URL, the page's own words about its season and its own date if it
+            shows one; then the value the human would give the season_label_ack workflow
+            input, written as "<pair> [<pair> ...] — <reason>, <page URL>". If that night
+            also re-merges the outlet's letters and the churn check above fails, keep both
+            in that one string and say which input each part is for. NEVER ack it yourself
+            (no --season-ack flag, no ack environment variable), and never delete a label.
+            With the evidence recorded, the COMPLETION CONTRACT below lets you finish on
+            this failure too.
+
             Run `npm run test:quiet` and npm run build before finishing (test:quiet is the
             same suite through a compact reporter — it reports the pass/fail/skip counts and
             full diagnostics for anything red; the deterministic gate re-runs the verbose
@@ -540,7 +570,8 @@ jobs:
             REWRITTEN with this run's outcomes and `node src/check-refresh.mjs --manifest`
             passes — with ONE exception: if the gate fails ONLY on its mass-movement
             anomaly check for movement you did not cause (a season transition recomposing
-            the consensus is the known case), record the evidence in "anomalyAckProposal",
+            the consensus is the known case), or on a "season label regression" for a
+            label you verified tonight (above), record the evidence in "anomalyAckProposal",
             leave every observation exactly as you verified it, and finish — the
             publish-side gates and the human ack decide from there. NEVER buy a green
             gate by editing observations (e.g. reverting a seasonVerified value you
@@ -567,6 +598,7 @@ jobs:
           ANOMALY_ACK: ${{ inputs.anomaly_ack }}
           VALUE_MOVE_ACK: ${{ inputs.value_move_ack }}
           SOURCE_CHURN_ACK: ${{ inputs.source_churn_ack }}
+          SEASON_LABEL_ACK: ${{ inputs.season_label_ack }}
         run: |
           set -euo pipefail
           if git diff --quiet -- data/run-manifest.json; then
@@ -676,6 +708,20 @@ jobs:
             and never change a seasonVerified value to earn the exemption a real season
             advance gets.
 
+            The same exception covers check-refresh's "season label regression" failure (a
+            page's seasonVerified in data/sources.json ranks lower than the committed value,
+            or a page that carried one now has none; each message names its source:bracket
+            pair), in one case only. A season label only moves forward. If that page was NOT
+            verified tonight (blocked, unreachable, a stale or cached copy, a failed parse),
+            restore the committed label and the failure is gone. If it WAS verified and
+            really describes the earlier season (the committed label was a wrong
+            era-verify), keep tonight's value and give "anomalyAckProposal", for EACH pair,
+            the pair, the page URL, the page's own words about its season and its own date,
+            then the value the human would give the season_label_ack input
+            ("<pair> [<pair> ...] — <reason>, <page URL>"), each part naming its input when
+            the churn check fails too. Never ack it yourself (no --season-ack flag, no ack
+            environment variable), and never delete a label.
+
             SINGLE-SHOT SESSION — the proven cause of every lost night: the moment you end
             your turn, this session is over and you are NEVER woken again. Do NOT run
             anything in the background to "wait" for (background agents/tasks, completion
@@ -691,6 +737,7 @@ jobs:
           ANOMALY_ACK: ${{ inputs.anomaly_ack }}
           VALUE_MOVE_ACK: ${{ inputs.value_move_ack }}
           SOURCE_CHURN_ACK: ${{ inputs.source_churn_ack }}
+          SEASON_LABEL_ACK: ${{ inputs.season_label_ack }}
         run: |
           set -euo pipefail
           if git diff --quiet -- data/run-manifest.json; then
@@ -992,12 +1039,14 @@ jobs:
           # HUMAN-ONLY overrides: empty on scheduled runs; a person supplies them
           # via Run workflow after reviewing what the gate blocked. The agent-written
           # manifest can only PROPOSE (anomalyAckProposal), which check-refresh prints
-          # for that person — it never satisfies any gate. The three are separate
+          # for that person — it never satisfies any gate. The four are separate
           # inputs so approving a tier retune cannot waive unrelated value findings,
-          # and a churn ack waives only the source:bracket pairs it names.
+          # and the churn and season-label acks waive only the source:bracket pairs
+          # they name.
           ANOMALY_ACK: ${{ inputs.anomaly_ack }}
           VALUE_MOVE_ACK: ${{ inputs.value_move_ack }}
           SOURCE_CHURN_ACK: ${{ inputs.source_churn_ack }}
+          SEASON_LABEL_ACK: ${{ inputs.season_label_ack }}
         run: |
           # The agents must have REWRITTEN the manifest this run. An unchanged file
           # means the run free-rode on the previous record instead of doing

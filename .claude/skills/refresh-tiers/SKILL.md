@@ -163,6 +163,21 @@ Fetch the current Midnight tier lists live and merge them into `data/specs.json`
   re-run with (it waives only the pairs it names). Never pass `--churn-ack` yourself. If
   the parse is wrong, re-parse, or revert that source's letters and record `parse_error`.
   Never change `seasonVerified` to earn the exemption.
+- **A season label only moves forward: the season-label ratchet** (added 2026-12-01, delta
+  audit N2). `check-refresh --manifest` fails with `season label regression: <source:bracket>`
+  when a page's `seasonVerified` ranks lower than the committed value, or a page that
+  carried one now has none. Ancillary pages count. It compares against HEAD, so it is about
+  what step 2 wrote in this run. Two cases, and they need opposite handling. If the page
+  was NOT verified this run (blocked, unreachable, a stale or cached copy, a failed
+  parse), restore the committed label: "unverifiable → skip that source" means every
+  stored field of it stays, the label included, and a label is never deleted. If the page
+  WAS verified and really describes the earlier season, the committed label was a wrong
+  era-verify: keep tonight's value and put the evidence in `anomalyAckProposal` (each
+  `source:bracket` pair, the page URL, the page's own words about its season and its own
+  date), then the `season_label_ack` value a human would re-run with. It waives only the
+  pairs it names and is separate from `source_churn_ack`: if the same run re-merges that
+  outlet's old letters, the churn gate fires as well and each needs its own ack. Never
+  pass `--season-ack` yourself. A first write and an advance are not findings.
 
 ### Parser traps promoted from `log.md` (2026-08-15 context audit)
 
