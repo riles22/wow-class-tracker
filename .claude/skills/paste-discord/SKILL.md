@@ -106,7 +106,12 @@ content.
   Frame it as watch-creators step 4 does: `patchContext` "Season 2 live (12.1.7) — …" by that
   step's release-date rule (never "PTR", never a new season), `date` = the day the source said
   it, `sentiment` = the source's own read, `bracket` when the source names one, and supersede
-  that creator's older take in the same lens.
+  that creator's older take in the same lens. **The one exception is a read of the next
+  season's PTR**, Midnight "Eclipse" (12.2, Season 3; PTR opens 2026-12-03): its
+  `patchContext` opens with exactly "12.2 PTR — …", it is never "Season 2 live — …" and never
+  "Season 3 live", and it supersedes nothing in the author's live lens, so their live take
+  stays beside it (watch-creators step 4, "The next season's PTR"). It still writes no
+  `spec.ptr` while `PHASES.ptr` is null.
 - **`metaNotes[]`**, only when the author is a `generalCreators[]` entry and the read has a
   `TAKE_HOSTS` link. That is rare for a class-Discord post.
 - Either one renders in the spec drawer as a cited live-era read and moves no forecast:

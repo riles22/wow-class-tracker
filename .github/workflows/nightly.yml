@@ -455,6 +455,14 @@ jobs:
             blocking, and record pending videos rather than hammering. Creator opinions never
             move tiers.
 
+            CREATOR FRAMING (watch-creators step 4): a take or metaNote that reads the
+            next season's PTR, Midnight "Eclipse" (patch 12.2, Season 3; PTR opens
+            2026-12-03), opens its patchContext with exactly "12.2 PTR — …". It is never
+            a "Season 2 live — …" read and never "Season 3 live", and it supersedes
+            nothing in that creator's live lens: their live take stays beside it. Reads
+            of the live game keep "Season 2 live (12.1.7) — …". No PTR cycle is open, so
+            this adds no feed entry, no spec ptr writeup and no PHASES change.
+
             YOUTUBE TRANSCRIPTS: you hold NO transcript credentials. A deterministic step may
             have pre-fetched queued videos into transcript-fetch/ (summary.json + one
             <videoId>.json per video; chunk offsets are MILLISECONDS). Distill takes/metaNotes
@@ -611,6 +619,13 @@ jobs:
             workarounds. Run node src/check-wcl-metrics.mjs --manifest data/run-manifest.json.
             Same for YouTube transcripts: distill only the pre-fetched transcript-fetch/
             files, maintain the queue honestly, and never fetch transcripts yourself.
+            CREATOR FRAMING (watch-creators step 4): a take or metaNote that reads the
+            next season's PTR, Midnight "Eclipse" (patch 12.2, Season 3; PTR opens
+            2026-12-03), opens its patchContext with exactly "12.2 PTR — …". It is never
+            a "Season 2 live — …" read and never "Season 3 live", and it supersedes
+            nothing in that creator's live lens: their live take stays beside it. Reads
+            of the live game keep "Season 2 live (12.1.7) — …". No PTR cycle is open, so
+            this adds no feed entry, no spec ptr writeup and no PHASES change.
 
             ARCHON: read source-health/evidence.json for this run's public-route checks.
             Never bypass a verification challenge or turn a successful HTTP response into
