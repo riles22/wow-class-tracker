@@ -201,7 +201,16 @@ test("the notes lane leaves all 80 consensus/frozen forecast cells and model inp
   const data = await loadData(root);
   const without = buildPayload({ ...data, officialNotes: null });
   const withNotes = buildPayload({ ...data, officialNotes: resolved(evidence(OFFICIAL_NOTE_SOURCES), OFFICIAL_NOTE_SOURCES) });
-  assert.equal(PHASES.ptr, null, "12.1.5 going live must not reopen the old forecast cycle");
+  /* This test is about the notes lane, and the three deepEquals below are the proof at any
+     phase. It also used to assert PHASES.ptr === null, which made opening the next cycle a
+     red here for a reason that has nothing to do with notes. What it meant is kept, in the
+     form that survives a 12.2 open: the notes lane never opens or closes a cycle, and
+     between cycles the forecast column is still the frozen artifact
+     (test/normalize.test.mjs pins the PHASES vocabulary itself). */
+  assert.deepEqual(withNotes.meta.phases, without.meta.phases, "the notes lane must not move the era vocabulary");
+  if (PHASES.ptr == null) {
+    assert.ok(without.meta.frozenForecast, "between cycles the forecast column is the frozen artifact");
+  }
   assert.deepEqual(withNotes.specs, without.specs);
   assert.deepEqual(withNotes.meta, without.meta);
   assert.deepEqual(withNotes.ptrBuilds, without.ptrBuilds);

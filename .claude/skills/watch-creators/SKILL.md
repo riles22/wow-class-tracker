@@ -44,13 +44,23 @@ locally, and distill them into cited per-spec takes in `data/creator-takes.json`
    2026-08-08) — the two transcript sources have wildly different costs:
    · **LOCAL run (yt-dlp): replace the keyword filter with a DATE bound.** Do not judge on
      the title — judge on whether the video could possibly contain current-cycle content.
-     Fetch every unseen video **published on or after the current CYCLE's opening
-     build** — the OLDEST date in `data/ptr-builds.json`, which is 2026-06-18 for the
-     12.1 cycle. (Since the 2026-08-18 launch the "cycle" spans the 12.1 PTR *and* the
-     live season it became — the computed bound is unchanged and still correct; when a
-     12.2 feed starts, the bound moves with the new file automatically.)
+     Fetch every unseen video **published on or after the current CYCLE's start**, and
+     read that start from one of two places (re-keyed 2026-12-01, runbook Phase 1 item 9):
+     · **While a PTR cycle is open (`PHASES.ptr` is set): `PHASES.ptr.since`**, the start
+       date the open commit records in `src/normalize.mjs`. It is the same date the
+       forecast's evidence window opens on. Print it with
+       `node -e "import('./src/normalize.mjs').then(m => console.log(m.openCycle()?.since))"`.
+       An open cycle with no `since` is a defect (a test pins the field): report it, and
+       do not fall back to the feed file.
+     · **Between cycles (`PHASES.ptr` is null, as now): the OLDEST date in
+       `data/ptr-builds.json`**, which is 2026-06-18. The 12.1 PTR and the live season it
+       became are one stretch of content, so that bound is still right for Season 2.
+     The feed file cannot bound an open cycle. It is not replaced when a cycle opens:
+     12.2's builds join 12.1's in the same file, so its oldest date stays 2026-06-18, and
+     a 12.2 sweep read from it would fetch six months of 12.1 video. (This paragraph said
+     the bound "moves with the new file automatically" until 2026-12-01. It does not.)
      Ignore anything older, because a video that predates the cycle cannot discuss it.
-     **Take the date, do not take an index.** That file is stored NEWEST-FIRST, so
+     **For the feed date, take the date, do not take an index.** That file is stored NEWEST-FIRST, so
      `builds[0]` is the most recent entry (the newest hotfix round-up, post-launch) and using it would bound the
      sweep two months too late and silently drop most of the cycle — this line said "the
      FIRST entry" until 2026-08-14 and meant the opposite of what it read as. Derive it:

@@ -3,10 +3,87 @@
    filesystem access. */
 
 import {
-  aheadSeasonFor, consensusFor, frozenLettersFor, isLiveEra, nextPatchTierSources,
-  PHASES, scoreFor
+  aheadSeasonFor, consensusFor, cycleAdmits, frozenLettersFor, isLiveEra, nextPatchTierSources,
+  openCycle, PHASES, scoreFor
 } from "./normalize.mjs";
 import { officialNotesView } from "./official-notes.mjs";
+
+/* THE PTR METRIC-NAME CONTRACT, in one place (2026-08-08).
+   These strings are LOOKUP KEYS: they must match data/specs.json byte for byte, or the series
+   silently resolves to nothing — no error, no empty state, just a row that never appears. The
+   template used to hand-type its own second copy of all eight (the Ladder series pickers), so
+   the contract lived in two files that no test compared. Renaming a metric, or flipping
+   PHASES.ptr at 12.1 launch, would have updated one and quietly broken the other.
+   Now derived once from a cycle marker. PTR_METRIC_NAMES (below, beside SNAPSHOT_PHASE) is
+   this for PHASES.ptr.marker and ships in the payload as meta.ptrMetricNames, which is what
+   the template reads. Null for a null marker — the callers already treat an absent series
+   as "no such measurement", which is the honest rendering. */
+export const ptrMetricNamesFor = m => m == null ? null : {
+  mplusTesting: {
+    DPS: `Median rDPS (${m} M+ testing)`,
+    Tank: `Median rDPS (${m} M+ testing, tank)`,
+    Healer: `Median HPS (${m} M+ testing)`
+  },
+  raidTestingScore: {
+    DPS: `${m} raid testing score (normalized)`,
+    Tank: `${m} raid testing score (normalized)`,
+    Healer: `${m} raid testing score (normalized)`
+  },
+  robydoby: {
+    DPS: `99th pct DPS (${m} Mythic raid testing, Robydoby)`,
+    Tank: null,
+    Healer: `99th pct HPS (${m} Mythic raid testing, Robydoby)`
+  },
+  venomousAbyssPool: { DPS: `Median raw DPS (${m} Venomous Abyss, pooled)`, Tank: null, Healer: null },
+  dummy1T: { DPS: `Median raw DPS (${m} Dummy Dome, 1T)`, Tank: null, Healer: null },
+  dummy5T: { DPS: `Median raw DPS (${m} Dummy Dome, 5T)`, Tank: null, Healer: null },
+  mplusKeysPool: { DPS: `Median raw DPS (${m} M+ keys, pooled)`, Tank: null, Healer: null }
+};
+
+/* WHAT THE FORECAST MAY READ, for one era vocabulary (2026-12-01, audit 2026-10-04 F8).
+   Every forecast input used to answer to PHASES.ptr being set and nothing else, so opening
+   a cycle re-armed the model on the PREVIOUS cycle's evidence. Simulated for 12.2 on
+   2026-12-01 (`ptr` set, no other change): 29 of 80 forecast cells left the live consensus
+   letter with no 12.2 evidence anywhere. This is the one object every forecast function
+   takes its era from, built once per payload:
+   · marker       the open cycle's data key, null between cycles. Creator takes are matched
+                  on it (expertRead), which is what closes that lane between cycles.
+   · cycle        normalize.mjs openCycle: { marker, patch, since } or null. The evidence
+                  window. cycleAdmits(cycle, date) is the one test: between cycles it admits
+                  everything, so nothing here changes a value while PHASES.ptr is null;
+                  with a cycle open it admits only dates on or after `since`.
+   · names        ptrMetricNamesFor(marker): the series keys the page ships and the M+
+                  testing lookup uses. Null between cycles.
+   · storedMarker the marker carried by the PTR series the data files hold: the open
+                  cycle's, else the closed cycle that became the live season
+                  (`${liveLabel} PTR`). The raid testing score and the Dummy Dome sample
+                  floor are looked up by it. Both were string literals naming "12.1 PTR"
+                  until this landed, which a 12.2 series would have missed silently; between
+                  cycles this resolves to the same string the literals held.
+   What each lane does with it:
+     writeups (spec.ptr)   counted when ptr.asOf is in the window (outlookFor, projectionFor)
+     Dummy Dome (ptrDummy) scored when its asOf is in the window (dummyDomeScores)
+     build feed            the tally and the drawer's PTR list read entries with realm "ptr"
+                           and the cycle's patch (outlookFor, specBuildChanges)
+     meta reads            notes dated in the window (projectionFor)
+     testing series        keyed by marker, so a new cycle starts with none
+     creator takes         keyed by marker in patchContext, and deliberately NOT by date: a
+                           take framed "12.2 PTR" before the cycle opens is 12.2 evidence
+                           and joins the panel when the marker is set. */
+export function forecastScope(phases = PHASES) {
+  const marker = phases?.ptr?.marker ?? null;
+  return {
+    marker,
+    cycle: openCycle(phases),
+    names: ptrMetricNamesFor(marker),
+    storedMarker: marker ?? `${phases.liveLabel} PTR`
+  };
+}
+const DEFAULT_SCOPE = forecastScope(PHASES);
+/* The writeup a forecast may read: the spec's own, when it belongs to the open cycle. An
+   undated writeup cannot show that it does, so with a cycle open it is not read. */
+const cycleWriteup = (spec, scope) =>
+  spec.ptr && cycleAdmits(scope.cycle, spec.ptr.asOf) ? spec.ptr : null;
 
 /* `seasonFinal` is data/season-final.json — each source's LAST letters about the live
    season, used only where an outlet has already moved on. Absent (null) reproduces the
@@ -159,8 +236,13 @@ export function metricRanks(specs) {
 const SUPPORT_SPECS = new Set(["Evoker|Augmentation"]);
 const dummyMeasurable = s => s.role === "DPS" && !SUPPORT_SPECS.has(`${s.class}|${s.spec}`);
 
-export function dummyDomeScores(specs) {
-  const dps = specs.filter(s => dummyMeasurable(s) && s.ptrDummy?.targets && Object.keys(s.ptrDummy.targets).length);
+export function dummyDomeScores(specs, scope = DEFAULT_SCOPE) {
+  /* Only rows that belong to the open cycle are scored (2026-12-01, audit F8). A stored row
+     from a closed cycle keeps its raw medians but gets no percentile, composite or rank:
+     projectionFor reads the composite, and one percentile field must never mix two
+     cycles' dummies. Between cycles nothing is filtered (cycleAdmits). */
+  const dps = specs.filter(s => dummyMeasurable(s) && s.ptrDummy?.targets && Object.keys(s.ptrDummy.targets).length
+    && cycleAdmits(scope.cycle, s.ptrDummy.asOf));
   if (!dps.length) return specs;
   const allCounts = [...new Set(dps.flatMap(s => Object.keys(s.ptrDummy.targets)))].sort((a, b) => a - b);
   /* SAMPLE-SIZE FLOOR (2026-08-03, external audit). Every ordinary metric loses its rank
@@ -173,10 +255,13 @@ export function dummyDomeScores(specs) {
      the sample size is recoverable without a data migration. It is the population of the
      raw-DPS series rather than of the rDPS cut — a different statistic over the same
      players — so treat it as a faithful proxy; if the two series ever diverge in coverage,
-     carry n on ptrDummy itself instead of inferring it here. */
+     carry n on ptrDummy itself instead of inferring it here.
+     The row name follows the cycle the stored rows belong to (scope.storedMarker): it was
+     the literal "12.1 PTR" until 2026-12-01, which a 12.2 Dummy Dome would never match, and
+     an unmatched row reads as "unknown n" and waves every thin cut through. */
   const enoughParses = (spec, count) => {
     const m = (spec.metrics ?? []).find(x =>
-      x.name === `Median raw DPS (12.1 PTR Dummy Dome, ${count}T)`);
+      x.name === `Median raw DPS (${scope.storedMarker} Dummy Dome, ${count}T)`);
     return m?.n == null || m.n >= MIN_RANK_N; // unknown n stays in; a KNOWN thin cut drops out
   };
   /* The REFERENCE FIELD contains only cuts that clear the floor (rank v3, 2026-08-04
@@ -422,12 +507,27 @@ export function comparePatchVersions(a, b) {
   return 0;
 }
 
-export function specBuildChanges(spec, ptrBuilds) {
+/* Is this feed entry a PTR entry of the given cycle? Realm is the resolved one (explicit,
+   else the kind default) and the patch must be the cycle's own: validate.mjs requires
+   `patch` on every realm "ptr" entry dated on or after BUILD_REALM_REQUIRED_FROM, so every
+   entry a new cycle logs carries it, and an older entry without one belongs to no cycle
+   that can still open. */
+const cyclePtrEntry = (build, cycle) =>
+  buildRealmOf(build) === "ptr" && build.patch != null && build.patch === cycle.patch;
+
+/* `cycle` (normalize.mjs openCycle, optional) scopes the PTR lane to the open cycle: a
+   realm "ptr" entry of another patch is dropped, so the drawer's "PTR development notes"
+   list holds the open cycle's builds and not the last one's. Live entries and patch notes
+   are never dropped. Omitted (null), every entry is read, which is what validate.mjs's
+   coverage and tier-set gates need: they check each entry against itself, whatever cycle
+   it belongs to. buildPayload passes the cycle. */
+export function specBuildChanges(spec, ptrBuilds, cycle = null) {
   const prefix = `${spec.spec} ${spec.class} `;
   const full = `${spec.spec} ${spec.class}`;
   const classLevel = `${spec.class} (`;
   const out = [];
   for (const b of ptrBuilds?.builds ?? []) {
+    if (cycle && buildRealmOf(b) === "ptr" && !cyclePtrEntry(b, cycle)) continue;
     const affected = b.specsAffected ?? [];
     const namedHere = affected.includes(full);
     // "Class (…)" is not automatically the whole class. Only the explicit whole-class
@@ -518,13 +618,13 @@ export const takeInBracket = (t, bracket) => {
   return bracket === "raid" ? mentionsRaid : mentionsMplus;
 };
 
-export function expertRead(spec, takes = [], bracket = null) {
+export function expertRead(spec, takes = [], bracket = null, scope = DEFAULT_SCOPE) {
   const mine = (takes ?? []).filter(t =>
     t.class === spec.class && t.spec === spec.spec && !t.superseded &&
-    // Same era test the drawer uses: keyed on the CURRENT phase's marker (PHASES.ptr),
-    // never a bare "PTR" substring — after launch, "12.1 PTR" takes describe the live
-    // season, and only the NEXT cycle's marker reads as future-era again.
-    PHASES.ptr != null && String(t.patchContext ?? "").includes(PHASES.ptr.marker) &&
+    // Same era test the drawer uses: keyed on the CURRENT phase's marker (PHASES.ptr, via
+    // scope.marker), never a bare "PTR" substring — after launch, "12.1 PTR" takes describe
+    // the live season, and only the NEXT cycle's marker reads as future-era again.
+    scope.marker != null && String(t.patchContext ?? "").includes(scope.marker) &&
     takeInBracket(t, bracket));
   if (!mine.length) return null;
   const byCreator = new Map();
@@ -541,7 +641,7 @@ export function expertRead(spec, takes = [], bracket = null) {
   return { raw: +raw.toFixed(3), shrunk: +shrunk.toFixed(3), creators, takes: mine.length, newest };
 }
 
-export function outlookFor(spec, ptrBuilds, takes = []) {
+export function outlookFor(spec, ptrBuilds, takes = [], scope = DEFAULT_SCOPE) {
   const builds = ptrBuilds?.builds ?? [];
   if (!builds.length) return null;
   const full = `${spec.spec} ${spec.class}`;
@@ -566,8 +666,15 @@ export function outlookFor(spec, ptrBuilds, takes = []) {
 
      The consequence to be honest about: this tally measures the DIRECTION OF TUNING
      ACROSS THE PTR, not the shipping delta. The shipping delta lives in the patch notes,
-     which the drawer now presents on their own terms. */
-  const scored = builds.filter(b => (b.kind ?? "build") !== "patch-notes");
+     which the drawer now presents on their own terms.
+
+     With a cycle OPEN the tally reads that cycle's PTR entries and nothing else
+     (2026-12-01, audit F8): realm "ptr" and the cycle's patch. Until then it counted the
+     whole feed, so a 12.2 cycle would have opened with every spec already tallied over 44
+     entries from 12.1's PTR and from live Season 2 tuning, none of which says anything
+     about 12.2. Between cycles the filter is off and the stored arrows keep their values. */
+  const scored = builds.filter(b => (b.kind ?? "build") !== "patch-notes" &&
+    (scope.cycle == null || cyclePtrEntry(b, scope.cycle)));
   const mentioned = scored.filter(b => (b.specsAffected ?? []).some(e =>
     e === full || e.startsWith(classLevel))).length;
   let buffs = 0, nerfs = 0;
@@ -586,7 +693,9 @@ export function outlookFor(spec, ptrBuilds, takes = []) {
   // Policy (Riley, 2026-07-06): writeups are attributed distillations of cited
   // theorycrafters and count as confirmed on landing — the verdict always drives the
   // outlook. Honesty lives in the mandatory source attribution, not a review gate.
-  const verdict = spec.ptr?.verdict ?? null;
+  // Only a writeup of the OPEN cycle is read (cycleWriteup): a 12.1 verdict left on file
+  // says nothing about 12.2 and must not set its arrow.
+  const verdict = cycleWriteup(spec, scope)?.verdict ?? null;
   /* Direction ladder, best evidence first (v7, 2026-08-02):
        1. the writeup verdict — a theorycrafter's whole-spec written read
        2. the expert take consensus — specialists, corroboration-shrunk
@@ -598,7 +707,7 @@ export function outlookFor(spec, ptrBuilds, takes = []) {
      because a per-claim sentiment is not a whole-spec read.
      EXPERT_MIN keeps a split or barely-there panel from casting a direction it does not
      actually have; those specs fall through to the tally exactly as before. */
-  const expert = expertRead(spec, takes);
+  const expert = expertRead(spec, takes, null, scope);
   const expertDecides = !verdict && expert != null && Math.abs(expert.shrunk) >= EXPERT_MIN;
   let direction = null, source = null;
   if (verdict === "Positive") { direction = "up"; source = "verdict"; }
@@ -609,8 +718,11 @@ export function outlookFor(spec, ptrBuilds, takes = []) {
   else if (mentioned) { direction = "flat"; source = "tally"; }
   if (!direction) return null;
   // Zone-54 raid-testing rank joins the basis STRING for context (never the direction —
-  // tiny-n testing data stays informative, not a driver).
-  const testing = (spec.metrics ?? []).find(m => m.name === "12.1 PTR raid testing score (normalized)");
+  // tiny-n testing data stays informative, not a driver). The series key comes from the
+  // name contract (ptrMetricNamesFor), keyed on the cycle the stored series belong to; it
+  // was a "12.1 PTR" literal until 2026-12-01 and would have missed a 12.2 series.
+  const testingName = ptrMetricNamesFor(scope.storedMarker).raidTestingScore[spec.role];
+  const testing = testingName == null ? null : (spec.metrics ?? []).find(m => m.name === testingName);
   // Writeups auto-confirm, so a verdict distilled before three tuning passes still drives
   // the ARROW. It no longer drives the projection shift when undated — v5 made an undated
   // verdict contribute zero (see projectionFor) — and this comment claimed otherwise until
@@ -954,10 +1066,18 @@ const consensusComparableWith = snap => versionOf(snap, "consensusVersion") === 
 // and every post-flip snapshot is permanently stamped with it, so never change it again:
 // the boundary the report card finds is the first non-"12.1-ptr" snapshot.
 export const SNAPSHOT_PHASE = "12.1-live";
-/* The date by which SNAPSHOT_PHASE must no longer read "12.1-ptr". Season 2 opens
-   2026-08-18 (12.1 itself lands 08-11); a couple of days of slack absorbs a delayed
-   launch without nagging.
+/* The date by which SNAPSHOT_PHASE must no longer be a PTR phase (one ending "-ptr"), or
+   null while no such date is known. NULL SINCE 2026-12-01, which keeps the gate inert, the
+   way LABEL_FLIP_DUE works in normalize.mjs: the 12.1 flip is done, and Blizzard has not
+   dated Season 3. OWNER ACTION for the 12.2 cycle: once the Season 3 opening date is
+   announced, set this to that date plus a couple of days of slack (a delayed launch should
+   not nag), and move it if the launch slips. The gate (check-refresh.mjs
+   `phaseFlipViolation`) tests any phase ending "-ptr", so it needs no edit per cycle; until
+   2026-12-01 it compared against the literal "12.1-ptr" and would have stayed silent on a
+   missed 12.2 flip. For 12.1 this was "2026-08-20": Season 2 opened 2026-08-18 (12.1
+   itself landed 08-11).
 
+   The 12.1 record, which is the reasoning every later flip reuses.
    FLIP ON 2026-08-18, NOT AT PATCH LAUNCH (owner decision, 2026-08-08). The two dates are
    different events and the repo previously carried both readings — docs/s2-transition-scope.md
    said "launch day", the ptr-watch log said flip ~Aug 18. Settled on S2 open, for two reasons.
@@ -979,41 +1099,12 @@ export const SNAPSHOT_PHASE = "12.1-live";
    forever, which is exactly the kind of failure the rest of this repo refuses to allow.
    `check-refresh --age` therefore fails red once this date passes with the flip
    undone, turning the one silent failure into a loud one. */
-export const PHASE_FLIP_DUE = "2026-08-20";
+export const PHASE_FLIP_DUE = null;
 
-// Derived from the phase marker so the 12.2 cycle re-points these by config.
-/* THE PTR METRIC-NAME CONTRACT, in one place (2026-08-08).
-   These strings are LOOKUP KEYS: they must match data/specs.json byte for byte, or the series
-   silently resolves to nothing — no error, no empty state, just a row that never appears. The
-   template used to hand-type its own second copy of all eight (the Ladder series pickers), so
-   the contract lived in two files that no test compared. Renaming a metric, or flipping
-   PHASES.ptr at 12.1 launch, would have updated one and quietly broken the other.
-   Now derived once from PHASES.ptr.marker and shipped in the payload as meta.ptrMetricNames,
-   which is what the template reads. Null when there is no PTR phase — the callers already
-   treat an absent series as "no such measurement", which is the honest rendering. */
-export const PTR_METRIC_NAMES = PHASES.ptr ? (m => ({
-  mplusTesting: {
-    DPS: `Median rDPS (${m} M+ testing)`,
-    Tank: `Median rDPS (${m} M+ testing, tank)`,
-    Healer: `Median HPS (${m} M+ testing)`
-  },
-  raidTestingScore: {
-    DPS: `${m} raid testing score (normalized)`,
-    Tank: `${m} raid testing score (normalized)`,
-    Healer: `${m} raid testing score (normalized)`
-  },
-  robydoby: {
-    DPS: `99th pct DPS (${m} Mythic raid testing, Robydoby)`,
-    Tank: null,
-    Healer: `99th pct HPS (${m} Mythic raid testing, Robydoby)`
-  },
-  venomousAbyssPool: { DPS: `Median raw DPS (${m} Venomous Abyss, pooled)`, Tank: null, Healer: null },
-  dummy1T: { DPS: `Median raw DPS (${m} Dummy Dome, 1T)`, Tank: null, Healer: null },
-  dummy5T: { DPS: `Median raw DPS (${m} Dummy Dome, 5T)`, Tank: null, Healer: null },
-  mplusKeysPool: { DPS: `Median raw DPS (${m} M+ keys, pooled)`, Tank: null, Healer: null }
-}))(PHASES.ptr.marker) : null;
+// Derived from the phase marker so the 12.2 cycle re-points these by config: the name
+// contract itself is ptrMetricNamesFor, at the top of this file. Null between cycles.
+export const PTR_METRIC_NAMES = DEFAULT_SCOPE.names;
 
-const PTR_MPLUS_SERIES = PTR_METRIC_NAMES?.mplusTesting ?? {};
 function rankPct(spec, bracket, name) {
   const m = (spec.metrics ?? []).find(x => x.bracket === bracket && x.name === name);
   if (!m || m.rank == null || !m.of || m.of < 2) return null;
@@ -1058,7 +1149,7 @@ export function ptrTierRead(spec, bracket, sources, scales) {
     label: publishers.length === 1 ? publishers[0].label : `${publishers.length} next-patch lists`
   };
 }
-export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [], takes = [], empiricalAnchor = null) {
+export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [], takes = [], empiricalAnchor = null, scope = DEFAULT_SCOPE) {
   const prior = spec.consensus?.[bracket]?.score ?? null;
   /* RAID EMPIRICAL COVERAGE (v10, 2026-08-07). The zone-54 series was the only raid
      empirical input and it reaches the projection for NOBODY: MIN_RANK_N is 10 and every
@@ -1102,13 +1193,21 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
      projections() from the live consensus. A caller with no dataset — a unit test on a
      synthetic spec — has no meaningful axis, so the identity anchor (no shift) is correct
      there and is the default. */
+  /* Both series keys come from the one name contract (ptrMetricNamesFor), so a new cycle
+     reads its own series and starts with none. The raid key was a "12.1 PTR" literal until
+     2026-12-01 (audit F8): with a 12.2 cycle open it would have kept reading the closed
+     cycle's score and missed a 12.2 series silently. It is keyed on scope.storedMarker,
+     which is the open cycle's marker and, between cycles, the same string the literal
+     held; the M+ key stays on scope.names, null between cycles, exactly as before. */
   const rawTesting = bracket === "raid"
-    ? rankPct(spec, "raid", "12.1 PTR raid testing score (normalized)")
-    : rankPct(spec, "mplus", PTR_MPLUS_SERIES[spec.role]);
+    ? rankPct(spec, "raid", ptrMetricNamesFor(scope.storedMarker).raidTestingScore[spec.role])
+    : rankPct(spec, "mplus", scope.names?.mplusTesting?.[spec.role]);
   const testing = rawTesting == null || empiricalAnchor == null
     ? rawTesting
     : rawTesting - 50 + empiricalAnchor;
-  const dummy = spec.ptrDummy?.score ?? null; // DPS-only composite, already 0–100
+  // DPS-only composite, already 0–100. dummyDomeScores scores only the open cycle's rows;
+  // the window is tested again here so a composite computed elsewhere cannot slip past it.
+  const dummy = cycleAdmits(scope.cycle, spec.ptrDummy?.asOf) ? (spec.ptrDummy?.score ?? null) : null;
   const empParts = [[testing, 2], [dummy, 1]].filter(([v]) => v != null);
   const emp = empParts.length
     ? empParts.reduce((s, [v, w]) => s + v * w, 0) / empParts.reduce((s, [, w]) => s + w, 0)
@@ -1163,7 +1262,8 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
   const topPublisher = publisherShares[0] ?? null;
   const sharedPublisherPct = topPublisher ? Math.round(topPublisher.pct) : null;
   const outlook = spec.outlook ?? null;
-  const verdict = spec.ptr?.verdict ?? null;
+  const writeup = cycleWriteup(spec, scope); // the open cycle's writeup only (audit F8)
+  const verdict = writeup?.verdict ?? null;
   /* (v8) The expert read is BRACKET-SCOPED here (2026-08-04 external audit): the outlook
      ARROW stays a whole-spec read (outlookFor, unscoped — one arrow per spec is the
      display contract), but the projection is a per-bracket forecast, and pooling every
@@ -1171,7 +1271,7 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
      score. The per-bracket ladder below mirrors outlookFor's — verdict > expert > tally —
      re-derived with the scoped panel, so a spec whose takes are all M+-scoped can be
      expert-driven in one bracket and tally-driven in the other. */
-  const expert = outlook ? expertRead(spec, takes, bracket) : null;
+  const expert = outlook ? expertRead(spec, takes, bracket, scope) : null;
   const expertDrives = !verdict && expert != null && Math.abs(expert.shrunk) >= EXPERT_MIN;
   const bal = (outlook?.buffs ?? 0) - (outlook?.nerfs ?? 0);
   let dir = null;
@@ -1204,7 +1304,7 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
      one line or five: Elemental Shaman lost a full band on a single nerf line while
      Guardian's 4/0 was worth exactly the same. A dated verdict still earns the full 7 —
      it is a theorycrafter's whole-spec read, not a line count. */
-  const datedVerdict = !!verdict && !!spec.ptr?.asOf;
+  const datedVerdict = !!verdict && !!writeup?.asOf;
   const shiftDir = datedVerdict || !verdict ? dir : null; // undated verdict → no shift
   /* (v7) When the expert panel set the direction, it also sets the magnitude — scaled by
      the same corroboration-shrunk strength, so one take moves less than five agreeing
@@ -1229,6 +1329,10 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
     // ABOVE every ISO date in a descending localeCompare and would silently win the
     // "newest read" nudge. Validation enforces the date; this filter is defence in depth.
     .filter(n => n.class === spec.class && n.spec === spec.spec && n.sentiment && n.date && !n.superseded)
+    // …and it must be dated inside the open cycle (audit F8). The lane has no era field: a
+    // read from the last cycle, or of the live season before this one opened, is not a
+    // read of the coming patch. Between cycles nothing is filtered.
+    .filter(n => cycleAdmits(scope.cycle, n.date))
     .filter(n => {
       const pc = String(n.patchContext ?? "");
       // "Mythic raid" must not read as M+. The bare /mythic/ alternative matched it —
@@ -1520,13 +1624,13 @@ export function empiricalAnchors(specs) {
   return out;
 }
 
-export function projections(specs, scales, creatorTakes, sources = []) {
+export function projections(specs, scales, creatorTakes, sources = [], scope = DEFAULT_SCOPE) {
   const metaNotes = creatorTakes?.metaNotes ?? [];
   const takes = creatorTakes?.takes ?? [];
   const anchors = empiricalAnchors(specs);
   for (const spec of specs) {
-    const raid = projectionFor(spec, "raid", scales, metaNotes, sources, takes, anchors.raid);
-    const mplus = projectionFor(spec, "mplus", scales, metaNotes, sources, takes, anchors.mplus);
+    const raid = projectionFor(spec, "raid", scales, metaNotes, sources, takes, anchors.raid, scope);
+    const mplus = projectionFor(spec, "mplus", scales, metaNotes, sources, takes, anchors.mplus, scope);
     if (raid || mplus) spec.projection = { raid, mplus };
   }
   return specs;
@@ -1984,10 +2088,28 @@ export function seasonFinalMeta(seasonFinal, liveSeason = PHASES.liveSeason) {
    · next cycle opens (PHASES.ptr non-null again, e.g. 12.2): the artifact stands down —
      without this, the 12.2 `--frozen` would freeze the OLD artifact's cells instead of
      the live 12.2 projections, because snapshot.mjs reads payload projections.
+   · a LATER cycle's grading window with no freeze of its own declared (2026-12-01, the
+     "12.2-cycle note" in docs/s2-flip-runbook.md): the newest artifact on disk is then the
+     PREVIOUS cycle's, and the three rules above would switch it back on the moment the
+     Season 3 flip lands, publishing the 12.1 forecast as the 12.2 one. An artifact
+     therefore renders only while the running phase belongs to the artifact's own patch
+     (phasePatch: "12.1-ptr" and "12.1-live" are both 12.1). A missed 12.2 `--frozen`
+     then leaves the column on the live computation, which is wrong in a visible way (a
+     forecast that already knows the answer, with no frozen banner and no report card)
+     rather than a silent one.
+     The flip runbook proposed a snapshot-based form ("the artifact's phase must equal the
+     phase of the newest snapshot whose phase differs from the current one"). Not used:
+     loadData reads the newest 120 snapshots, and the last "12.1-ptr" snapshot (2026-08-17)
+     leaves that window in mid-December 2026. Past that point the history can no longer
+     answer, and either default is wrong: refuse, and today's legitimate 12.1 activation
+     switches off; allow, and the hole is open again. The phase strings carry the same fact
+     with no window, and a test pins their `<patch>-<state>` shape.
    The overrides exist for tests (module constants cannot be moved from a test); callers
-   never pass them. */
+   pass `ptr` only when they build a payload for another era vocabulary (buildPayload). */
+export const phasePatch = phase => String(phase ?? "").split("-")[0];
 export function frozenForecastActive(artifact, { snapshotPhase = SNAPSHOT_PHASE, ptr = PHASES.ptr } = {}) {
-  return artifact?.kind === "frozen-forecast" && artifact.phase !== snapshotPhase && !ptr;
+  return artifact?.kind === "frozen-forecast" && artifact.phase !== snapshotPhase && !ptr
+    && phasePatch(artifact.phase) !== "" && phasePatch(artifact.phase) === phasePatch(snapshotPhase);
 }
 
 /* Wholesale and honest substitution: a spec absent from the artifact renders no forecast
@@ -2027,24 +2149,32 @@ export function publicationPayload(payload) {
   };
 }
 
-export function buildPayload({ specs, sources, scales, community, ptrBuilds, creatorTakes, encounterTiers, historySnapshot, historySnapshots, seasonFinal = null, frozenForecast = null, officialNotes = null, wclCoverage = null, now = null }) {
-  const scored = dummyDomeScores(metricRanks(fightLabels(decorateSpecs(specs, sources, scales, seasonFinal))));
+/* `phases` is the era vocabulary the forecast lane reads: PHASES for every real caller.
+   The synthetic-cycle test passes its own, to prove on the real data that a freshly opened
+   cycle forecasts nothing but the live consensus (audit F8). It moves the forecast lane
+   only: the cycle scope, the frozen-forecast stand-down and the two payload fields that
+   name the era (meta.phases, meta.ptrMetricNames). The consensus, the season gate and the
+   frozen letter lane keep reading PHASES itself, so a `phases` that changes liveSeason is
+   not supported here. */
+export function buildPayload({ specs, sources, scales, community, ptrBuilds, creatorTakes, encounterTiers, historySnapshot, historySnapshots, seasonFinal = null, frozenForecast = null, officialNotes = null, wclCoverage = null, now = null, phases = PHASES }) {
+  const scope = phases === PHASES ? DEFAULT_SCOPE : forecastScope(phases);
+  const scored = dummyDomeScores(metricRanks(fightLabels(decorateSpecs(specs, sources, scales, seasonFinal))), scope);
   // Prefer the full history (skip snapshots identical to the present state); fall back to
   // the single-snapshot param for callers/tests that pass one directly.
   const baseline = historySnapshots ? pickBaseline(scored, historySnapshots) : (historySnapshot ?? null);
   const decorated = movementFor(scored, scales, baseline);
   for (const spec of decorated) {
-    const outlook = outlookFor(spec, ptrBuilds, creatorTakes?.takes ?? []);
+    const outlook = outlookFor(spec, ptrBuilds, creatorTakes?.takes ?? [], scope);
     if (outlook) spec.outlook = outlook;
-    const changes = specBuildChanges(spec, ptrBuilds);
+    const changes = specBuildChanges(spec, ptrBuilds, scope.cycle);
     if (changes.length) spec.buildChanges = changes;
   }
   // after consensus/ranks/dummy/outlook — it consumes all four, plus the era:"ptr" tier
   // lists it reads straight off spec.ratings via the registry
-  projections(decorated, scales, creatorTakes, sources);
+  projections(decorated, scales, creatorTakes, sources, scope);
   projectionMovementFor(decorated, scales, baseline); // MUST follow projections() — see its comment
 
-  const frozenActive = frozenForecastActive(frozenForecast);
+  const frozenActive = frozenForecastActive(frozenForecast, { ptr: phases.ptr });
   if (frozenActive) applyFrozenForecast(decorated, frozenForecast);
   const latestBuild = ptrBuilds?.builds?.[0]?.date ?? null;
   /* The stamp's label must follow the entry's KIND: post-launch the newest feed entry is
@@ -2103,7 +2233,7 @@ export function buildPayload({ specs, sources, scales, community, ptrBuilds, cre
          the season's name (the drawer headings since 2026-09-26, via seasonOrder), never
          the patch, so the field is kept out of the page entirely rather than left for
          some later prose to pick up. It also keeps the launch edit off the payload. */
-      phases: (({ livePatch, ...shipped }) => shipped)(PHASES),
+      phases: (({ livePatch, ...shipped }) => shipped)(phases),
       /* Present ONLY while the frozen artifact is the forecast column's render source
          (post-flip, pre-sunset). The template keys every frozen-mode surface change on
          this — null means the live projection machinery is authoritative, which is every
@@ -2119,7 +2249,7 @@ export function buildPayload({ specs, sources, scales, community, ptrBuilds, cre
       seasonFinal: seasonFinalMeta(seasonFinal),
       // The single source of truth for PTR series lookup keys — see PTR_METRIC_NAMES.
       // The template reads these instead of hand-typing a second copy that can drift.
-      ptrMetricNames: PTR_METRIC_NAMES,
+      ptrMetricNames: scope.names,
       projectionVersion: PROJECTION_VERSION,
       rankVersion: RANK_VERSION,
       consensusVersion: CONSENSUS_VERSION

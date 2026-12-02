@@ -211,6 +211,41 @@ Nothing in the pipeline changes. The existing rules already cover this window:
 Done means: with `ptr` set in a scratch copy, `npm run test:quiet` is green and the
 synthetic-cycle test passes; with `ptr` null, the built page is byte-identical to today's.
 
+**Status, 2026-12-01.** Item 0 is on master. Items 1 to 5, 8 and 9 are built in the change
+that added this paragraph: `openCycle` and `cycleAdmits` (`src/normalize.mjs`),
+`forecastScope` and `phasePatch` (`src/render.mjs`), `phaseFlipViolation`
+(`src/check-refresh.mjs`), and the acceptance test in `test/build.test.mjs` ("a cycle that
+opens with no evidence of its own forecasts the live consensus"). Items 6 and 7 are open.
+Three things read differently from the wording above:
+
+- With `ptr` set in a scratch copy the suite is green apart from two pins that are red on
+  purpose and are rewritten in the open commit: the `PHASES` vocabulary pin
+  (`test/normalize.test.mjs`) and the `CLAUDE.md` take-coverage pin. That count is without
+  Playwright. With it, a page built with the cycle open reds two UI invariants more, and
+  both are red on any open cycle, with or without this change: "a settled forecast report
+  is reachable" (the template shows the "X of Y right" chip only while the frozen artifact
+  is the forecast column, so it disappears for the length of an open cycle; an owner
+  call for item 6 or the open commit) and "a spec with takes but no writeup" (no
+  writeup-less spec holds a live take naming a PTR on today's data; the open commit clears
+  the writeups, which changes that fixture). Four more go from pass to skip while the
+  cycle has no evidence of its own, each naming its reason: the movers strip, the
+  12.0.7-only view, the frozen-column fixture's movers line (it stays a pass, minus that
+  line) and the build-feed lanes.
+- With `ptr` null the built page is the same as before except for the season vocabulary it
+  ships: `meta.phases` now lists "s3" (item 3), which also changes the script hash in the
+  page's CSP. Nothing rendered moves.
+- The meta nudge is windowed by date, as item 1 says, and the lane has no era field. So a
+  "Season 2 live" read dated on or after `since` still counts toward the ±3 within-tier
+  nudge of a 12.2 cell, and a "12.2 PTR" read dated before `since` does not. Item 0 gave
+  those notes a marker to key on; whether the nudge should use it is a model question for
+  item 7.
+
+The metric-name test's empty-cycle allowance ends when the first series carrying the
+cycle's marker lands, and the full walk then needs every name in `ptrMetricNamesFor` to
+resolve. That contract still lists 12.1's families (one is a 12.1 dungeon), so the recipe
+commit that lands the first 12.2 series revises it in the same change, or the nightly's
+test gate reds on the night the data arrives.
+
 ### Phase 2: the open commit (one reviewed PR, from a worktree)
 
 Trigger (decision 2): Phase 1 merged, and Blizzard's first Eclipse development-notes post

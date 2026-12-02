@@ -68,7 +68,13 @@ export const PHASES = {
      patch is on the PTR (build.mjs's "PTR:"/"Live:" stamp keys on that suffix) and drops it
      at launch, "12.2". Anything that needs the cycle's PATCH strips a trailing " PTR" first,
      so both forms mean 12.2: the build feed's ceiling for realm "ptr" entries (validate.mjs)
-     and the frozen forecast's target season (snapshot.mjs predictionSeason). */
+     and the frozen forecast's target season (snapshot.mjs predictionSeason).
+     An open cycle also carries `since`: the ISO date the cycle opened, which is the date of
+     Blizzard's first development-notes post for it, so the full shape is
+     `{ marker: "12.2 PTR", label: "12.2 PTR", since: "YYYY-MM-DD" }`. The forecast reads
+     only evidence that belongs to the open cycle (openCycle and cycleAdmits below), and
+     `since` is what dates that. Without it an open cycle admits no dated evidence at all,
+     and a normalize test reds until it is recorded. */
   ptr: null,
   /* The date liveSeason went live (ISO). Drawer metric rows whose asOf predates it are
      measurements of the PREVIOUS season and get a visible per-row era tag, because the
@@ -107,8 +113,14 @@ export const PHASES = {
      passed, so the next in-season patch's recorded release date takes over on its day, before
      its launch commit moves `since`. */
   livePatch: { label: "12.1.7", since: "2026-12-01" },
-  seasonOrder: ["s1", "s2"],
-  seasonLabels: { s1: "12.0.7", s2: "12.1" },
+  /* "s3" (12.2, Midnight "Eclipse") was appended on 2026-12-01, ahead of the 12.2 cycle
+     and of the season itself: liveSeason stays "s2". It has to exist before either. An
+     outlet that publishes its Season 3 lists early can only be recorded as ahead
+     (`seasonVerified: "s3"`) once the id is declared, and validation rejects it otherwise;
+     Wowhead published Season 2 nine days early. And the 12.2 forecast's target season
+     (snapshot.mjs predictionSeason) is found by its label here. */
+  seasonOrder: ["s1", "s2", "s3"],
+  seasonLabels: { s1: "12.0.7", s2: "12.1", s3: "12.2" },
 };
 
 /* The label-flip heartbeat gate (12.1.5 owner decision 6). The same shape as
@@ -150,6 +162,44 @@ export function displayedLivePatch(phases = PHASES) {
   if (label != null && !label.includes("PTR")) return label;
   return phases.livePatch?.label ?? phases.liveLabel;
 }
+
+/* THE OPEN PTR CYCLE, as the forecast reads it (2026-12-01, audit 2026-10-04 F8).
+   Until this existed, setting PHASES.ptr re-armed the forecast machinery on whatever PTR
+   evidence the data files still held. Simulated for 12.2 on 2026-12-01: 29 of 80 forecast
+   cells left the live consensus letter with no 12.2 evidence anywhere, moved by 12.1
+   writeups, Dummy Dome rows dated 2026-08-10, a tally over the 12.1 build feed and meta
+   reads from the 12.1 cycle. Each of those inputs now answers to the cycle that is open.
+
+   Null between cycles. Otherwise:
+   · marker: the cycle's frozen data key ("12.2 PTR"). Metric names and creator-take
+             framing carry it, which is what already scopes those two lanes.
+   · patch:  the cycle's patch ("12.2"): the label with a trailing " PTR" stripped, the
+             same reading validate.mjs and snapshot.mjs predictionSeason use, so it holds
+             after launch drops the suffix. Feed entries are matched on it.
+   · since:  PHASES.ptr.since when it is a real ISO date, else null. */
+const CYCLE_DATE = /^\d{4}-\d{2}-\d{2}$/;
+export function openCycle(phases = PHASES) {
+  const ptr = phases?.ptr;
+  if (!ptr) return null;
+  const since = typeof ptr.since === "string" && CYCLE_DATE.test(ptr.since) &&
+    !Number.isNaN(Date.parse(`${ptr.since}T00:00:00Z`)) ? ptr.since : null;
+  return {
+    marker: ptr.marker ?? null,
+    patch: String(ptr.label ?? ptr.marker ?? "").replace(/\s+PTR$/i, ""),
+    since
+  };
+}
+
+/* Does a dated piece of PTR evidence belong to this cycle? Two rules, and they point
+   opposite ways on purpose:
+   · no cycle (null): everything is admitted. Between cycles nothing is scoped, so the
+     page and every stored snapshot keep the values they have always had.
+   · a cycle is open: only a date on or after `since` is admitted. A cycle with no `since`
+     and a piece of evidence with no date both FAIL CLOSED, because the alternative is the
+     defect this replaces: a closed cycle's evidence read as the open one's. */
+export const cycleAdmits = (cycle, date) =>
+  cycle == null ||
+  (cycle.since != null && typeof date === "string" && date.slice(0, 10) >= cycle.since);
 
 export const isLiveEra = source => (source.era ?? "live") === "live";
 /* Position of a season on the declared timeline; null when the id is unknown. */

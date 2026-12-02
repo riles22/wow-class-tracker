@@ -563,7 +563,32 @@ export function labelFlipViolation(now, { due = LABEL_FLIP_DUE, expected = LABEL
     `If the release slipped, move LABEL_FLIP_DUE instead.`;
 }
 
-export function checkFreshness(config, manifest, data, now, { labelFlip = {} } = {}) {
+/* The season flip (the SNAPSHOT_PHASE gate; constants in render.mjs). Returns the
+   violation text, or null. One question: is the snapshot phase still a PTR phase after
+   PHASE_FLIP_DUE?
+   · due null                         → inert (no season date recorded, or no cycle open)
+   · phase does not end "-ptr"        → silent at any date. Flipping the phase is the one
+                                        action that silences it, and it stays silent.
+   · phase ends "-ptr", today > due   → violation, fingerprint key `snapshot-phase`
+   Until 2026-12-01 the test was `SNAPSHOT_PHASE === "12.1-ptr"`, which is one cycle's
+   value: a 12.2 cycle running on "12.2-ptr" past its Season 3 flip would never have been
+   reported. Any phase ending "-ptr" now answers to the date. The date is strictly after
+   `due` (the flip day itself is not late), as it was for 12.1.
+   A malformed due date is reported rather than compared, as in labelFlipViolation: a typo
+   there would otherwise make the gate fire never, or always. The defaults read the real
+   constants; tests pass fixtures. */
+export function phaseFlipViolation(now, { phase = SNAPSHOT_PHASE, due = PHASE_FLIP_DUE } = {}) {
+  if (due == null) return null;
+  if (!ISO_DATE.test(String(due))) {
+    return `PHASE_FLIP_DUE is ${JSON.stringify(due)}, not an ISO date — fix it in src/render.mjs (null keeps the gate inert)`;
+  }
+  if (!/-ptr$/.test(String(phase)) || dateOf(now) <= due) return null;
+  return `SNAPSHOT_PHASE is still "${phase}" past ${due} — flip it in src/render.mjs to the live phase of that patch. ` +
+    `Until then every snapshot is tagged pre-launch and the forecast report card cannot find the boundary it grades the frozen projection against. ` +
+    `If the season slipped, move PHASE_FLIP_DUE instead.`;
+}
+
+export function checkFreshness(config, manifest, data, now, { labelFlip = {}, phaseFlip = {} } = {}) {
   const violations = [], report = [], keys = [];
   const nowDate = dateOf(now);
   const nowMs = ISO_INSTANT.test(String(now)) ? Date.parse(now) : utc(nowDate);
@@ -612,9 +637,11 @@ export function checkFreshness(config, manifest, data, now, { labelFlip = {} } =
   /* The one-shot launch flip. SNAPSHOT_PHASE is an owner action with no other detector:
      if it is missed, post-launch snapshots keep the pre-launch tag, the report card can
      never locate the boundary it grades against, and nothing downstream can infer it
-     later. Checked here because the heartbeat runs daily and already knows how to shout. */
-  if (SNAPSHOT_PHASE === "12.1-ptr" && dateOf(nowDate) > PHASE_FLIP_DUE) {
-    violations.push(`SNAPSHOT_PHASE is still "12.1-ptr" past ${PHASE_FLIP_DUE} — flip it in src/render.mjs to the live Season-2 id. Until then every snapshot is tagged pre-launch and the forecast report card cannot find the boundary it grades the frozen projection against.`);
+     later. Checked here because the heartbeat runs daily and already knows how to shout.
+     Any PTR phase answers to the date, not one cycle's literal (phaseFlipViolation above). */
+  const phaseFlipFinding = phaseFlipViolation(nowDate, phaseFlip);
+  if (phaseFlipFinding) {
+    violations.push(phaseFlipFinding);
     keys.push("snapshot-phase");
   }
   // The in-season patch label: the same one-shot shape, keyed on the live patch still

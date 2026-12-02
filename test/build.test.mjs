@@ -287,6 +287,7 @@ test("every PTR metric-name key resolves against real data (2026-08-08)", async 
 
   const known = new Set();
   for (const spec of data.specs) for (const m of spec.metrics ?? []) known.add(m.name);
+  const marker = payload.meta.phases?.ptr?.marker;
 
   // Every non-null key must name a series that actually exists in the data.
   const unresolved = [];
@@ -296,10 +297,18 @@ test("every PTR metric-name key resolves against real data (2026-08-08)", async 
       if (!known.has(name)) unresolved.push(`${series}.${role} → ${JSON.stringify(name)}`);
     }
   }
-  assert.deepEqual(unresolved, [], "PTR series keys that match no metric in data/specs.json");
+  /* A cycle that has just opened has no series of its own yet (2026-12-01): no stored
+     metric carries its marker, so every key is unresolved and that is the honest state,
+     not drift. The page renders each as "no such measurement". The walk re-arms the day
+     the first series carrying the marker lands. The recipe commit that lands it has to
+     bring the name contract (ptrMetricNamesFor) to what the new cycle actually collects in
+     the same change: the contract still lists 12.1's families, one of them a 12.1 dungeon. */
+  const cycleHasSeries = marker != null && [...known].some(name => name.includes(marker));
+  if (cycleHasSeries) {
+    assert.deepEqual(unresolved, [], "PTR series keys that match no metric in data/specs.json");
+  }
 
   // And they must carry the current phase's marker — the launch flip has to move them.
-  const marker = payload.meta.phases?.ptr?.marker;
   if (marker) {
     for (const byRole of Object.values(names)) {
       for (const name of Object.values(byRole)) {
@@ -307,6 +316,113 @@ test("every PTR metric-name key resolves against real data (2026-08-08)", async 
       }
     }
   }
+});
+
+test("a cycle that opens with no evidence of its own forecasts the live consensus: every cell, prior-only (audit F8)", async () => {
+  /* THE ACCEPTANCE TEST for opening a PTR cycle (2026-12-01, audit 2026-10-04 F8;
+     docs/122-ptr-cycle-runbook.md Phase 1). Opening a cycle is one edit to PHASES.ptr, and
+     it used to re-arm the forecast on whatever the LAST cycle left on file. Simulated for
+     12.2 on 2026-12-01 against that day's data: 29 of 80 forecast cells left the live
+     consensus letter with no 12.2 evidence anywhere, moved by 12.1 writeups, 12.1 Dummy
+     Dome rows, a tally over 12.1 PTR builds and live Season 2 tuning, and meta reads of the
+     live season.
+     So: open a cycle that nothing on file can belong to, a marker no take or series
+     carries and a start date after every stored date, and build the real data through it.
+     The forecast then has to be the live consensus and say so. This runs against whatever
+     data is committed, so it holds on every night between cycles, and it is the check to
+     run before an open commit. */
+  const { PHASES } = await import("../src/normalize.mjs");
+  const data = await loadData(ROOT);
+  const phases = { ...PHASES, ptr: { marker: "99.9 PTR", label: "99.9 PTR", since: "2999-01-01" } };
+  const payload = buildPayload({ ...data, phases });
+  assert.deepEqual(payload.meta.phases.ptr, phases.ptr, "the synthetic cycle reached the payload");
+  assert.equal(payload.meta.frozenForecast, null, "an open cycle renders the live computation, not the frozen artifact");
+
+  const bands = data.scales.consensus.bands;
+  const bandOf = score => bands.find(b => score >= b.min)?.tier ?? null;
+  let cells = 0, priorOnly = 0, onConsensusLetter = 0;
+  for (const spec of payload.specs) {
+    const who = `${spec.spec} ${spec.class}`;
+    assert.equal(spec.outlook, undefined, `${who}: an outlook arrow with no evidence of this cycle`);
+    assert.equal(spec.ptrDummy?.score, undefined, `${who}: a Dummy Dome composite from a closed cycle`);
+    assert.equal(spec.ptrDummy?.rank, undefined, `${who}: a Dummy Dome rank from a closed cycle`);
+    assert.deepEqual((spec.buildChanges ?? []).filter(c => c.realm === "ptr"), [],
+      `${who}: the PTR list holds another cycle's builds`);
+    for (const bracket of ["raid", "mplus"]) {
+      const consensus = spec.consensus?.[bracket];
+      const p = spec.projection?.[bracket] ?? null;
+      const cell = `${who} ${bracket}`;
+      if (consensus?.score == null) {
+        // no live letter to carry forward; only a next-patch list could make a forecast
+        if (p) assert.ok(p.parts.ptrList != null, `${cell}: a forecast from nothing`);
+        continue;
+      }
+      cells++;
+      assert.ok(p, `${cell}: no forecast although a live consensus exists`);
+      assert.equal(p.parts.testing, null, `${cell}: a testing percentile`);
+      assert.equal(p.parts.dummy, null, `${cell}: a Dummy Dome term`);
+      assert.equal(p.parts.shift, 0, `${cell}: an outlook shift`);
+      assert.equal(p.parts.expertShrunk, null, `${cell}: an expert panel`);
+      assert.equal(p.parts.expertAdjRequested, 0, `${cell}: an expert adjustment`);
+      assert.equal(p.parts.nudgeRequested, 0, `${cell}: a meta nudge`);
+      /* A next-patch tier list (an era:"ptr" source, or an outlet already publishing next
+         season's letters) is evidence of the coming patch whenever it was fetched, and is
+         the one input left. None exists as this is written; a cell one reaches is checked
+         for the inputs above and not for its letter. */
+      if (p.parts.ptrList != null) continue;
+      priorOnly++;
+      assert.equal(p.confidence, "prior-only", `${cell}: nothing moved it, and it must say so`);
+      assert.equal(p.score, Math.round(consensus.score), `${cell}: the forecast is the live consensus score`);
+      assert.equal(p.tier, bandOf(p.score), `${cell}: banded like any other score`);
+      /* The forecast bands the ROUNDED score and the consensus the exact mean, so a mean
+         within half a point under a band edge could read one letter apart. That is how
+         every prior-only cell has always behaved, and it is not what this test is about. */
+      if (bandOf(consensus.score) === bandOf(Math.round(consensus.score))) {
+        assert.equal(p.tier, consensus.tier, `${cell}: the forecast letter is the live consensus letter`);
+        onConsensusLetter++;
+      }
+    }
+  }
+  assert.ok(cells > 0, "no consensus cell at all: this test proved nothing");
+  // Stated for the reader of a red run; all three are 80 on 2026-12-01.
+  assert.ok(priorOnly <= cells && onConsensusLetter <= priorOnly,
+    `cells ${cells}, prior-only ${priorOnly}, on the consensus letter ${onConsensusLetter}`);
+  if (!payload.specs.some(s => ["raid", "mplus"].some(b => s.projection?.[b]?.parts.ptrList != null))) {
+    assert.equal(priorOnly, cells, "with no next-patch list every cell is prior-only");
+  }
+
+  /* And a cycle that records no start date reads nothing either: with no `since`, no dated
+     item can be shown to belong to it. (An undated open is refused by the PHASES pin in
+     test/normalize.test.mjs; this is the model failing closed underneath it.) */
+  const undated = buildPayload({ ...data, phases: { ...PHASES, ptr: { marker: "99.9 PTR", label: "99.9 PTR" } } });
+  for (const spec of undated.specs) {
+    assert.equal(spec.outlook, undefined, `${spec.spec} ${spec.class}: an outlook with no cycle start on record`);
+    for (const bracket of ["raid", "mplus"]) {
+      const p = spec.projection?.[bracket];
+      if (p && p.parts.ptrList == null) assert.equal(p.confidence, "prior-only");
+    }
+  }
+});
+
+test("a frozen artifact of another patch never becomes the forecast column (stale-artifact guard)", async () => {
+  /* docs/s2-flip-runbook.md, "12.2-cycle note". After the Season 3 flip the column is the
+     12.2 cycle's own artifact. If that freeze is missed, the newest artifact on disk is
+     still 12.1's, and it must not come back as the Season 3 forecast. */
+  const { SNAPSHOT_PHASE, phasePatch } = await import("../src/render.mjs");
+  const { PHASES } = await import("../src/normalize.mjs");
+  const data = await loadData(ROOT);
+  const closed = { ...PHASES, ptr: null };
+  const ownPatch = { ...data.frozenForecast, phase: `${phasePatch(SNAPSHOT_PHASE)}-ptr` };
+  const otherPatch = { ...data.frozenForecast, phase: "0.0-ptr" };
+  if (ownPatch.phase !== SNAPSHOT_PHASE) {
+    assert.ok(buildPayload({ ...data, frozenForecast: ownPatch, phases: closed }).meta.frozenForecast,
+      "the running patch's own pre-launch artifact is the column between cycles");
+  }
+  const stale = buildPayload({ ...data, frozenForecast: otherPatch, phases: closed });
+  assert.equal(stale.meta.frozenForecast, null, "another patch's artifact must not activate the frozen lane");
+  assert.equal(JSON.stringify(stale.specs),
+    JSON.stringify(buildPayload({ ...data, frozenForecast: null, phases: closed }).specs),
+    "and must not alter a single spec");
 });
 
 test("payload decorates every spec with consensus for both brackets", async () => {

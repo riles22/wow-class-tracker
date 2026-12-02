@@ -250,8 +250,28 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   **Since the flip the RENDERED "Ours: 12.1" column is the FROZEN 2026-08-11 artifact,
   not a live recomputation** — `frozenForecastActive` (render.mjs) switches the lane so
   post-launch data cannot leak into the graded record; the live computation resumes as
-  the next cycle's forecast when a new PTR opens. Tune weights
-  in code only — never hand-write `spec.projection`.
+  the next cycle's forecast when a new PTR opens. An artifact renders only while the
+  running phase belongs to its own patch (`phasePatch`, 2026-12-01): after the Season 3
+  flip a missed 12.2 freeze cannot bring the 12.1 artifact back as the forecast column.
+  Tune weights in code only — never hand-write `spec.projection`.
+  **A cycle reads only its own evidence** (2026-12-01, audit 2026-10-04 F8;
+  `docs/122-ptr-cycle-runbook.md` Phase 1). Every input above used to answer to
+  `PHASES.ptr` being set and nothing else, so opening a cycle re-armed the model on the
+  last cycle's files: simulated for 12.2 on 2026-12-01, 29 of 80 cells left the live
+  consensus letter with no 12.2 evidence anywhere. An open cycle now records its start,
+  **`PHASES.ptr.since`**, and `forecastScope(phases)` (render.mjs) is the one object every
+  forecast function takes its era from. With a cycle open: a writeup counts when its
+  `ptr.asOf` is on or after `since`; a `ptrDummy` row is scored when its `asOf` is; the
+  outlook tally and the drawer's PTR list read feed entries with resolved `realm: "ptr"`
+  and the cycle's `patch`; a meta read counts when dated on or after `since`; the testing
+  series are keyed by the cycle's marker through `ptrMetricNamesFor` (the raid score was a
+  "12.1 PTR" string literal in two places). An undated item, or a cycle with no `since`,
+  reads as outside the window. Creator takes stay keyed on the marker in `patchContext`
+  and are deliberately not date-filtered: a take framed "12.2 PTR — …" before the open
+  joins the panel when the marker is set. Between cycles (`ptr` null) nothing is filtered
+  and every stored value is what it was. The acceptance test is in `test/build.test.mjs`:
+  a synthetic cycle nothing on file can belong to must forecast the live consensus on
+  every cell, at confidence "prior-only". Run it green before any open commit.
   **Confidence is a RATIO, not a count** (v3, 2026-07-31): signals present ÷ signals
   *obtainable* for that spec+bracket — all → high, more than half → medium, any → low,
   none → prior-only. A raw count breaks whenever a signal type arrives with near-universal
@@ -384,7 +404,12 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   (the daily heartbeat) fails red once `PHASE_FLIP_DUE` passes with the flip undone, so
   the one action nothing else can detect after the fact now announces itself. The gate
   tests the phase VALUE, so flipping it silences the check permanently — it cannot become
-  a standing nag. Update `PHASE_FLIP_DUE` alongside the flip if launch slips. The first non-`12.1-ptr` snapshot is the endpoint
+  a standing nag. Update `PHASE_FLIP_DUE` alongside the flip if launch slips. Since
+  2026-12-01 the gate is `phaseFlipViolation` (check-refresh.mjs) and covers any phase
+  ending `-ptr`, where it used to compare against the literal `"12.1-ptr"` and would have
+  stayed silent on a missed 12.2 flip. **`PHASE_FLIP_DUE` is `null`**, which keeps the gate
+  inert the way a null `LABEL_FLIP_DUE` does: Season 3 has no announced date. Setting it
+  is an owner step of the 12.2 open (a date that is not ISO reds as `snapshot-phase`). The first non-`12.1-ptr` snapshot is the endpoint
   the forecast report card grades the frozen pre-launch projection against, so nothing
   downstream can infer the boundary if this is missed. Recorded here because a code
   comment is invisible to whoever notices 12.1 going live (2026-07-24 audit, X3).
@@ -765,7 +790,10 @@ The flag is registry structure — Gate-0 protected, added only as a reviewed hu
 compared for equality alone, so "behind" and "ahead" were the same fact — then Wowhead
 published its Season-2 lists early and every surface said it was *lagging*. `PHASES` now
 carries **`seasonOrder`** (oldest first, declared — never string-compared, or "s10" sorts
-below "s2") and **`seasonLabels`**; `aheadSeasonFor(source, bracket, liveSeason)` returns
+below "s2") and **`seasonLabels`** (`s3`, label "12.2", was declared on 2026-12-01, ahead
+of its cycle: a page that turns out to describe Season 3 can be recorded as ahead instead
+of failing validation, and `--frozen` can resolve the 12.2 season; `liveSeason` did not
+move); `aheadSeasonFor(source, bracket, liveSeason)` returns
 the season an outlet has moved ahead to, or null. Two refusals are deliberate: a bracket
 whose pages are split across seasons (mid-rebuild) returns null and the source goes DARK
 for that bracket — out of the consensus and out of the forecast, never mixing two seasons
@@ -1165,7 +1193,10 @@ gotcha live in the refresh-metrics skill.
 Title-filtering before a transcript fetch is **run-mode dependent**, because the two
 transcript sources cost wildly different amounts. A **local run uses yt-dlp and must NOT
 keyword-filter** — fetch every unseen video from a tracked creator and let the transcript
-decide, bounded by DATE instead of title: only videos published on or after the **cycle's
+decide, bounded by DATE instead of title: only videos published on or after the cycle's
+start. **While a PTR cycle is open that is `PHASES.ptr.since`** (re-keyed 2026-12-01); the
+feed file is not replaced when a cycle opens, so its oldest date stays 2026-06-18 and
+cannot bound a 12.2 sweep. **Between cycles, as now, it is the cycle's
 OPENING build — the OLDEST date in `data/ptr-builds.json`**, 2026-06-18 for 12.1, since a
 video predating the cycle cannot discuss it. Take the DATE, never an index: that file is
 stored newest-first, so `builds[0]` is the most RECENT build and reading it as the bound
@@ -1174,8 +1205,9 @@ That bound is load-bearing. Dropping the title
 filter alone exposes **435 unseen videos**, not the ~42 the change was reasoning about,
 because every newly-added creator has their ENTIRE 15-entry RSS feed unseen (Tactyks 15/15,
 J-Funk 15/15, Dorki 15/15, and eleven more) and RSS reaches back years; 182 of those predate
-the 12.1 cycle outright. The cycle bound cuts the sweep to ~253 and reads from the build
-feed, so it moves with the cycle automatically at 12.2. If a sweep is still too large take
+the 12.1 cycle outright. The cycle bound cuts the sweep to ~253. (This said the bound
+"moves with the cycle automatically at 12.2" until 2026-12-01; read from the feed it does
+not, which is why an open cycle reads `since`.) If a sweep is still too large take
 newest-first — never re-introduce keyword filtering as the limiter.
 The title is a bad predictor: the 2026-08-08 local run filtered 42 of 47 videos on
 titles and thereby skipped **Tactyks and J-Funk entirely**, the two creators added days
