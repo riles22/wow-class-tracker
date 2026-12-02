@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { expertRead, EXPERT_MIN, dataHealth, fightLabels, metricRanks, outlookFor, movementFor, projectionMovementFor, snapshotStateOf, pickBaseline, dummyDomeScores, classifyHighlight, projectionFor, ptrTierRead, historySeries, specBuildChanges, PROJECTION_VERSION, RANK_VERSION, CONSENSUS_VERSION } from "../src/render.mjs";
+import { expertRead, EXPERT_MIN, dataHealth, fightLabels, metricRanks, outlookFor as outlookForScoped, movementFor, projectionMovementFor, snapshotStateOf, pickBaseline, dummyDomeScores as dummyDomeScoresScoped, classifyHighlight, projectionFor as projectionForScoped, ptrTierRead, historySeries, specBuildChanges, PROJECTION_VERSION, RANK_VERSION, CONSENSUS_VERSION } from "../src/render.mjs";
+import { forecastScope, ptrMetricNamesFor, frozenForecastActive, phasePatch, SNAPSHOT_PHASE } from "../src/render.mjs";
 import { BUILD_REALMS, buildRealmOf, feedEntryLabel, comparePatchVersions, PATCH_VERSION } from "../src/render.mjs";
 import { retainedRatings } from "../src/render.mjs";
 import { PHASES } from "../src/normalize.mjs";
@@ -17,6 +18,28 @@ import { PHASES } from "../src/normalize.mjs";
    the day a 12.2 marker lands in PHASES.ptr. */
 const CYCLE_OPEN = PHASES.ptr != null;
 const MARKER = PHASES.ptr?.marker ?? "12.1 PTR"; // fixture text; matches nothing while closed
+
+/* The fixtures below test the model's ARITHMETIC, not its evidence window. Since
+   2026-12-01 an open cycle admits only its own evidence (PHASES.ptr.since: writeups and
+   Dummy Dome rows dated on or after it, PTR-realm feed entries naming its patch, meta
+   notes dated on or after it), and these fixtures are undated or dated in mid-2026 by
+   design. So they run through wrappers that keep everything about the real scope (the
+   marker, the series names) and drop only the window. Between cycles there is no window
+   and the wrappers change nothing. The window has its own tests at the end of this file,
+   which pass an explicit scope. */
+const MODEL_SCOPE = { ...forecastScope(PHASES), cycle: null };
+const outlookFor = (spec, ptrBuilds, takes = [], scope = MODEL_SCOPE) =>
+  outlookForScoped(spec, ptrBuilds, takes, scope);
+const projectionFor = (spec, bracket, scales, metaNotes = [], sources = [], takes = [], anchor = null, scope = MODEL_SCOPE) =>
+  projectionForScoped(spec, bracket, scales, metaNotes, sources, takes, anchor, scope);
+const dummyDomeScores = (specs, scope = MODEL_SCOPE) => dummyDomeScoresScoped(specs, scope);
+/* Series names come from the one name contract, keyed the way the model keys them: the
+   open cycle's marker, else the closed cycle's stored one. A fixture that spelled
+   "12.1 PTR …" out would stop resolving the day a 12.2 marker lands. The literal spelling
+   is pinned once, in "the series-name contract" below. */
+const NAMES = ptrMetricNamesFor(MARKER);
+const RAID_TESTING = NAMES.raidTestingScore.DPS;
+const dummyRowName = count => `Median raw DPS (${MARKER} Dummy Dome, ${count}T)`;
 
 /* Stamp a fixture snapshot as current-version. An UNSTAMPED snapshot means version 1 —
    every snapshot written before the markers existed came from the v1 formulas — so a
@@ -405,7 +428,7 @@ test("projectionFor: full-signal math is exact and transparent", () => {
   const spec = {
     class: "X", spec: "Full", role: "DPS",
     consensus: { raid: { score: 80 } },
-    metrics: [{ bracket: "raid", name: "12.1 PTR raid testing score (normalized)", rank: 1, of: 27 }],
+    metrics: [{ bracket: "raid", name: RAID_TESTING, rank: 1, of: 27 }],
     ptrDummy: { score: 90 },
     // buffs/nerfs are part of the real outlook shape and, since v5, decide the shift's
     // MAGNITUDE. A bare {direction} is a shape outlookFor never emits for a verdict-less
@@ -443,7 +466,7 @@ test("projectionFor: prior-only, PTR-only, and no-data cases stay honest", () =>
   assert.equal(priorOnly.score, 62); // weights renormalize to the one component
   assert.equal(priorOnly.confidence, "prior-only");
   const ptrOnly = projectionFor({ class:"X", spec:"Q", role:"DPS",
-    metrics: [{ bracket:"raid", name:"12.1 PTR raid testing score (normalized)", rank: 27, of: 27 }] }, "raid", PROJ_SCALES);
+    metrics: [{ bracket:"raid", name: RAID_TESTING, rank: 27, of: 27 }] }, "raid", PROJ_SCALES);
   assert.equal(ptrOnly.score, 0); // bottom of the testing field, nothing else
   assert.equal(ptrOnly.confidence, "low");
   assert.equal(projectionFor({ class:"X", spec:"R", role:"DPS" }, "raid", PROJ_SCALES), null, "nothing to project from → null, not a guess");
@@ -488,8 +511,8 @@ test("projectionFor: M+ uses the role's own zone-56 series; shifts clamp to 0–
     class:"X", spec:"H", role:"Healer",
     consensus: { mplus: { score: 4 } },
     metrics: [
-      { bracket:"mplus", name:"Median HPS (12.1 PTR M+ testing)", rank: 7, of: 7 },
-      { bracket:"mplus", name:"Median rDPS (12.1 PTR M+ testing)", rank: 1, of: 27 } // wrong series — must be ignored for healers
+      { bracket:"mplus", name: NAMES.mplusTesting.Healer, rank: 7, of: 7 },
+      { bracket:"mplus", name: NAMES.mplusTesting.DPS, rank: 1, of: 27 } // wrong series — must be ignored for healers
     ],
     outlook: { direction: "down" }
   };
@@ -499,7 +522,7 @@ test("projectionFor: M+ uses the role's own zone-56 series; shifts clamp to 0–
   assert.equal(p.tier, "C");
   const tank = {
     class:"X", spec:"T", role:"Tank",
-    metrics: [{ bracket:"mplus", name:"Median rDPS (12.1 PTR M+ testing, tank)", rank: 1, of: 6 }]
+    metrics: [{ bracket:"mplus", name: NAMES.mplusTesting.Tank, rank: 1, of: 6 }]
   };
   if (CYCLE_OPEN) {
     assert.equal(projectionFor(tank, "mplus", PROJ_SCALES).score, 100); // top of the tank field
@@ -1055,7 +1078,7 @@ test("confidence is a ratio against obtainable signals, not a raw count", () => 
   // so the same fixture presents outlook + PTR list = 2 of 4 — honestly "low".
   const healerAll = projectionFor({
     ...base, role: "Healer",
-    metrics: [{ bracket: "mplus", name: "Median HPS (12.1 PTR M+ testing)", rank: 1, of: 7 }],
+    metrics: [{ bracket: "mplus", name: NAMES.mplusTesting.Healer, rank: 1, of: 7 }],
     outlook: { direction: "up" },
     ratings: { mplus: { "icyveins-ptr": "A" } }
   }, "mplus", PTR_PROJ_SCALES, [], PTR_SRC, [tk]);
@@ -1072,7 +1095,7 @@ test("confidence is a ratio against obtainable signals, not a raw count", () => 
   // closed cycle loses only the take slot: 3 of 4 → medium.
   const dpsRaid = projectionFor({
     ...base, role: "DPS",
-    metrics: [{ bracket: "raid", name: "12.1 PTR raid testing score (normalized)", rank: 1, of: 27 }],
+    metrics: [{ bracket: "raid", name: RAID_TESTING, rank: 1, of: 27 }],
     ptrDummy: { score: 90 }, outlook: { direction: "up" }
   }, "raid", PTR_PROJ_SCALES, [], PTR_SRC, [tk]);
   assert.equal(dpsRaid.confidence, CYCLE_OPEN ? "high" : "medium"); // 4 of 4 (3 of 4 closed)
@@ -1310,7 +1333,7 @@ test("projectionFor: the expert read either decides or adjusts, never both", () 
   const base = {
     class: "X", spec: "E", role: "DPS",
     consensus: { raid: { score: 80 } },
-    metrics: [{ bracket: "raid", name: "12.1 PTR raid testing score (normalized)", rank: 1, of: 27 }],
+    metrics: [{ bracket: "raid", name: RAID_TESTING, rank: 1, of: 27 }],
     ptrDummy: { score: 90 }
   };
   // Expert-driven: magnitude scales with the shrunk strength instead of the line count,
@@ -1372,7 +1395,7 @@ test("projectionFor: an outlook the model refused to apply is not counted as evi
   const base = {
     class: "X", spec: "C", role: "DPS",
     consensus: { raid: { score: 60 } },
-    metrics: [{ bracket: "raid", name: "12.1 PTR raid testing score (normalized)", rank: 5, of: 27 }],
+    metrics: [{ bracket: "raid", name: RAID_TESTING, rank: 5, of: 27 }],
     outlook: { direction: "down", buffs: 0, nerfs: 2 }
   };
   // An UNDATED verdict contributes no shift (v5) — so it must not count toward confidence
@@ -1517,9 +1540,9 @@ test("dummyDomeScores: tie-aware midranks, and thin cuts do not vote", () => {
   // field) but must not vote in the headline composite — the guard every other metric has.
   const mk = (spec, v, n1) => ({ class: "C", spec, role: "DPS",
     ptrDummy: { targets: { "1": v, "2": v, "3": v } },
-    metrics: [{ name: "Median raw DPS (12.1 PTR Dummy Dome, 1T)", n: n1 },
-              { name: "Median raw DPS (12.1 PTR Dummy Dome, 2T)", n: 50 },
-              { name: "Median raw DPS (12.1 PTR Dummy Dome, 3T)", n: 50 }] });
+    metrics: [{ name: dummyRowName(1), n: n1 },
+              { name: dummyRowName(2), n: 50 },
+              { name: dummyRowName(3), n: 50 }] });
   const field = [mk("x", 100, 1), mk("y", 200, 50), mk("z", 300, 50)];
   dummyDomeScores(field);
   assert.deepEqual(field[0].ptrDummy.coverage.thin, [1], "the n=1 cut is named as thin");
@@ -1647,7 +1670,7 @@ test("projectionFor: when the expert panel drives, it is one signal, not two", (
 test("dummyDomeScores: a thin cut leaves everyone else's denominator", () => {
   const mk = (spec, targets, thinAt1 = false) => ({ class: "T", spec, role: "DPS",
     ptrDummy: { targets },
-    metrics: thinAt1 ? [{ name: "Median raw DPS (12.1 PTR Dummy Dome, 1T)", n: 3 }] : [] });
+    metrics: thinAt1 ? [{ name: dummyRowName(1), n: 3 }] : [] });
   const specs = [
     mk("A", { "1": 300, "2": 300, "3": 300 }),
     mk("B", { "1": 200, "2": 200, "3": 200 }),
@@ -1864,12 +1887,13 @@ test("empiricalAnchors is load-bearing: the v12 percentile recentring cannot be 
   //    reverting the fix looks like, and before this test it moved 39 scores in silence.
   const metaNotes = data.creatorTakes?.metaNotes ?? [];
   const takes = data.creatorTakes?.takes ?? [];
-  let changed = 0;
+  let changed = 0, withPercentile = 0;
   for (const spec of payload.specs) {
     for (const bracket of ["raid", "mplus"]) {
       const withAnchor = projectionFor(spec, bracket, data.scales, metaNotes, data.sources, takes, anchors[bracket]);
       const without = projectionFor(spec, bracket, data.scales, metaNotes, data.sources, takes, null);
       if (withAnchor?.score !== without?.score) changed++;
+      if (withAnchor?.parts?.testing != null) withPercentile++;
     }
   }
   /* Only meaningful while a PTR cycle is open. The anchor recentres the PTR EMPIRICAL
@@ -1885,7 +1909,14 @@ test("empiricalAnchors is load-bearing: the v12 percentile recentring cannot be 
      five reds at the flip state. Guard, don't weaken: while a cycle IS open, both must hold. */
   const { PHASES } = await import("../src/normalize.mjs");
   if (PHASES.ptr) {
-    assert.ok(changed > 0, "removing the anchor changed no projection score — the recentring is not wired in");
+    /* A cycle that has just opened holds no testing series yet (they are keyed by its
+       marker), so there is no percentile to recentre and nothing may move. The assertion
+       re-arms on the first cell that carries one (2026-12-01). */
+    if (withPercentile === 0) {
+      assert.equal(changed, 0, "no cell carries a percentile term, yet removing the anchor moved a score");
+    } else {
+      assert.ok(changed > 0, "removing the anchor changed no projection score — the recentring is not wired in");
+    }
 
     /* 4. And the BUILT payload must be the anchored computation, not the unanchored one.
        Without this, a revert that leaves projectionFor intact but makes projections() pass
@@ -2075,4 +2106,190 @@ test("retainedRatings: a page never season-checked feeds the mean, so it is name
     { source: "g", name: "G", kind: "verified", dates: ["2026-09-01"],
       brackets: { raid: { cells: 3, of: 3, minShare: 0.5, maxShare: 0.5 } } },
   ]);
+});
+
+/* ---- the open cycle's evidence window (2026-12-01, audit 2026-10-04 F8) -------------
+   Opening a cycle used to re-arm the forecast on the previous cycle's evidence. Each lane
+   now answers to the cycle that is open. These tests pass their scope explicitly, so they
+   say the same thing whether or not PHASES.ptr is set. */
+const CYCLE_122 = { marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" };
+const OPEN_122 = forecastScope({ ...PHASES, ptr: CYCLE_122 });
+const NO_SINCE_122 = forecastScope({ ...PHASES, ptr: { marker: "12.2 PTR", label: "12.2 PTR" } });
+const CLOSED_SCOPE = forecastScope({ ...PHASES, ptr: null });
+
+test("the series-name contract: one marker spells every PTR series", () => {
+  const n = ptrMetricNamesFor("12.1 PTR");
+  assert.equal(n.raidTestingScore.DPS, "12.1 PTR raid testing score (normalized)");
+  assert.equal(n.raidTestingScore.Healer, n.raidTestingScore.DPS, "one raid series, all roles");
+  assert.equal(n.mplusTesting.DPS, "Median rDPS (12.1 PTR M+ testing)");
+  assert.equal(n.mplusTesting.Tank, "Median rDPS (12.1 PTR M+ testing, tank)");
+  assert.equal(n.mplusTesting.Healer, "Median HPS (12.1 PTR M+ testing)");
+  assert.equal(n.dummy1T.DPS, "Median raw DPS (12.1 PTR Dummy Dome, 1T)");
+  assert.equal(ptrMetricNamesFor("12.2 PTR").raidTestingScore.Tank, "12.2 PTR raid testing score (normalized)");
+  assert.equal(ptrMetricNamesFor(null), null, "no marker, no keys");
+});
+
+test("forecastScope: closed reads the stored cycle's series and filters nothing; open reads its own cycle", () => {
+  assert.deepEqual(CLOSED_SCOPE,
+    { marker: null, cycle: null, names: null, storedMarker: `${PHASES.liveLabel} PTR` });
+  assert.equal(OPEN_122.marker, "12.2 PTR");
+  assert.deepEqual(OPEN_122.cycle, { marker: "12.2 PTR", patch: "12.2", since: "2026-12-03" });
+  assert.equal(OPEN_122.storedMarker, "12.2 PTR", "an open cycle looks up its own series");
+  assert.equal(OPEN_122.names.mplusTesting.DPS, "Median rDPS (12.2 PTR M+ testing)");
+  // the label drops " PTR" at launch; the cycle is still the same patch
+  assert.equal(forecastScope({ ...PHASES, ptr: { ...CYCLE_122, label: "12.2" } }).cycle.patch, "12.2");
+  // a cycle with no recorded start has no window anything can be shown to fall inside
+  assert.equal(NO_SINCE_122.cycle.since, null);
+});
+
+const WINDOW_BUILDS = { builds: [
+  { date: "2026-12-04", kind: "build", realm: "ptr", patch: "12.2", forumPostNumber: 2,
+    specsAffected: ["Arms Warrior"], highlights: ["Arms Warrior Mortal Strike damage increased by 10%."] },
+  // a PTR build of another patch that happens to fall inside the window
+  { date: "2026-12-05", kind: "build", realm: "ptr", patch: "12.1.7", forumPostNumber: 9,
+    specsAffected: ["Arms Warrior"], highlights: ["Arms Warrior Slam damage reduced by 5%."] },
+  // live Season 2 tuning: real, but not about the coming patch
+  { date: "2026-12-04", kind: "build", realm: "live", forumPostNumber: 5,
+    specsAffected: ["Arms Warrior"], highlights: ["Arms Warrior Execute damage reduced by 8%."] },
+  // the closed cycle's PTR builds: kind default realm, no patch recorded
+  { date: "2026-07-01", forumPostNumber: 4,
+    specsAffected: ["Arms Warrior"], highlights: ["Arms Warrior Overpower damage reduced by 10%."] },
+  { date: "2026-08-07", kind: "patch-notes", patch: "12.1",
+    specsAffected: ["Arms Warrior"], highlights: ["Arms Warrior Mortal Strike damage increased by 4%."] }
+] };
+const ARMS = extra => ({ class: "Warrior", spec: "Arms", role: "DPS", ...extra });
+
+test("evidence window: the tally reads only the open cycle's PTR builds", () => {
+  const closed = outlookForScoped(ARMS(), WINDOW_BUILDS, [], CLOSED_SCOPE);
+  assert.deepEqual([closed.buffs, closed.nerfs, closed.direction], [1, 3, "down"],
+    "between cycles every build and live entry counts, patch notes excepted");
+  const open = outlookForScoped(ARMS(), WINDOW_BUILDS, [], OPEN_122);
+  assert.deepEqual([open.buffs, open.nerfs, open.direction, open.builds], [1, 0, "up", 1],
+    "the 12.2 PTR build is the only vote");
+  // the same feed with no 12.2 entry has nothing to say about 12.2
+  const none = { builds: WINDOW_BUILDS.builds.slice(1) };
+  assert.equal(outlookForScoped(ARMS(), none, [], OPEN_122), null);
+  // an entry is placed by its realm and patch, not by its date: no `since` is needed
+  assert.equal(outlookForScoped(ARMS(), WINDOW_BUILDS, [], NO_SINCE_122).buffs, 1);
+});
+
+test("evidence window: the drawer's PTR list holds the open cycle's builds; live entries and patch notes stay", () => {
+  const all = specBuildChanges(ARMS(), WINDOW_BUILDS);
+  assert.equal(all.length, 5, "no cycle passed (validate.mjs's gates): every entry is read");
+  const open = specBuildChanges(ARMS(), WINDOW_BUILDS, OPEN_122.cycle);
+  assert.deepEqual(open.map(e => [e.date, e.realm, e.kind]), [
+    ["2026-12-04", "ptr", "build"],
+    ["2026-12-04", "live", "build"],
+    ["2026-08-07", "live", "patch-notes"]
+  ]);
+});
+
+test("evidence window: a writeup counts only when it is dated inside the open cycle", () => {
+  const feed = { builds: [{ date: "2026-07-01", specsAffected: [], highlights: [] }] };
+  const writeup = asOf => ARMS({ ptr: { verdict: "Positive", ...(asOf ? { asOf } : {}) } });
+  for (const asOf of ["2026-08-09", null]) {
+    assert.equal(outlookForScoped(writeup(asOf), feed, [], CLOSED_SCOPE).source, "verdict",
+      "between cycles the stored writeup still sets the arrow");
+    assert.equal(outlookForScoped(writeup(asOf), feed, [], OPEN_122), null,
+      `a writeup dated ${asOf ?? "nowhere"} says nothing about 12.2`);
+  }
+  for (const asOf of ["2026-12-03", "2026-12-20"]) {
+    const o = outlookForScoped(writeup(asOf), feed, [], OPEN_122);
+    assert.deepEqual([o.direction, o.source], ["up", "verdict"], `${asOf} is inside the window`);
+  }
+  assert.equal(outlookForScoped(writeup("2026-12-20"), feed, [], NO_SINCE_122), null,
+    "with no recorded start, nothing can be shown to belong to the cycle");
+
+  // and so the projection, fed the arrow the same scope produced (as buildPayload feeds it)
+  const cell = asOf => {
+    const spec = { ...writeup(asOf), consensus: { raid: { score: 60 } } };
+    const outlook = outlookForScoped(spec, feed, [], OPEN_122);
+    return projectionForScoped(outlook ? { ...spec, outlook } : spec, "raid", PROJ_SCALES, [], [], [], null, OPEN_122);
+  };
+  assert.equal(cell("2026-12-20").parts.shift, 10, "a dated verdict of this cycle earns the full shift");
+  assert.equal(cell("2026-08-09").score, 60);
+  assert.equal(cell("2026-08-09").parts.shift, 0);
+  assert.equal(cell("2026-08-09").confidence, "prior-only");
+});
+
+test("evidence window: Dummy Dome rows of a closed cycle are neither scored nor read", () => {
+  const row = (spec, v, asOf) => ({ class: "X", spec, role: "DPS",
+    ptrDummy: { source: "warcraftlogs", ...(asOf ? { asOf } : {}), targets: { "1": v, "5": v } } });
+  const mixed = () => [row("New1", 300, "2026-12-04"), row("New2", 100, "2026-12-10"),
+    row("Old", 999, "2026-08-10"), row("Undated", 999, null)];
+  const open = dummyDomeScoresScoped(mixed(), OPEN_122);
+  const by = (specs, n) => specs.find(s => s.spec === n).ptrDummy;
+  assert.equal(by(open, "New1").score, 100);
+  assert.equal(by(open, "New1").of, 2, "the field is the open cycle's rows only");
+  assert.equal(by(open, "New2").score, 0, "the closed cycle's bigger numbers do not set the scale");
+  for (const n of ["Old", "Undated"]) {
+    assert.equal(by(open, n).score, undefined, `${n}: no composite`);
+    assert.equal(by(open, n).perCount, undefined, `${n}: no percentile`);
+    assert.equal(by(open, n).targets["1"], 999, `${n}: the raw medians are untouched`);
+  }
+  assert.equal(by(dummyDomeScoresScoped(mixed(), CLOSED_SCOPE), "Old").of, 4, "between cycles all four are one field");
+  assert.equal(by(dummyDomeScoresScoped(mixed(), NO_SINCE_122), "New1").score, undefined);
+
+  // projectionFor refuses a stale composite even if one is still on the row
+  const cell = asOf => projectionForScoped({ class: "X", spec: "D", role: "DPS",
+    consensus: { raid: { score: 60 } }, ptrDummy: { score: 90, asOf } },
+    "raid", PROJ_SCALES, [], [], [], null, OPEN_122);
+  assert.equal(cell("2026-08-10").parts.dummy, null);
+  assert.equal(cell("2026-08-10").score, 60);
+  assert.equal(cell("2026-12-04").parts.dummy, 90);
+});
+
+test("evidence window: the testing series are keyed by the open cycle's marker", () => {
+  const spec = name => ({ class: "X", spec: "T", role: "DPS", consensus: { raid: { score: 60 } },
+    metrics: [{ bracket: "raid", name, rank: 1, of: 27 }] });
+  const read = (name, scope) => projectionForScoped(spec(name), "raid", PROJ_SCALES, [], [], [], null, scope);
+  assert.equal(read("12.1 PTR raid testing score (normalized)", OPEN_122).parts.testing, null,
+    "the closed cycle's raid score is not a 12.2 measurement");
+  assert.equal(read("12.2 PTR raid testing score (normalized)", OPEN_122).parts.testing, 100);
+  if (PHASES.liveLabel === "12.1") {
+    assert.equal(read("12.1 PTR raid testing score (normalized)", CLOSED_SCOPE).parts.testing, 100,
+      "between cycles the stored key still resolves, as the literal it replaced did");
+  }
+});
+
+test("evidence window: a meta read counts only when dated inside the open cycle; takes are keyed by marker, not date", () => {
+  const spec = { class: "X", spec: "N", role: "DPS", consensus: { raid: { score: 60 } } };
+  const notes = date => ["a", "b"].map(creator =>
+    ({ class: "X", spec: "N", creator, sentiment: "positive", date }));
+  const nudge = (date, scope) =>
+    projectionForScoped(spec, "raid", PROJ_SCALES, notes(date), [], [], null, scope).parts.nudgeRequested;
+  assert.equal(nudge("2026-11-24", CLOSED_SCOPE), 3, "between cycles two agreeing creators nudge");
+  assert.equal(nudge("2026-11-24", OPEN_122), 0, "a read from before the cycle opened is not a read of 12.2");
+  assert.equal(nudge("2026-12-03", OPEN_122), 3);
+  assert.equal(nudge("2026-12-20", NO_SINCE_122), 0);
+
+  // A take framed for the coming patch before the cycle opened joins the panel once the
+  // marker is set: the lane is keyed on patchContext, deliberately not on the date.
+  const take = { class: "X", spec: "N", creator: "early", sentiment: "buff",
+    date: "2026-11-20", patchContext: "12.2 PTR first look" };
+  assert.equal(expertRead(spec, [take], null, OPEN_122)?.creators, 1);
+  assert.equal(expertRead(spec, [{ ...take, patchContext: "12.1 PTR" }], null, OPEN_122), null,
+    "a closed cycle's take does not");
+  assert.equal(expertRead(spec, [take], null, CLOSED_SCOPE), null, "and between cycles the lane is closed");
+});
+
+test("frozenForecastActive: an artifact renders only while the running phase belongs to its own patch", () => {
+  /* The stale-artifact guard (docs/s2-flip-runbook.md, "12.2-cycle note"). After the 12.2
+     flip the 12.2 cycle's own artifact is the forecast column. If that freeze was missed,
+     the newest artifact on disk is still 12.1's, and "phase moved on, no cycle open" was
+     true of it too: it would have become the forecast column again, a 12.1 forecast in a
+     Season 3 column. An artifact answers to its patch's phases and no other. */
+  const of121 = { kind: "frozen-forecast", phase: "12.1-ptr", date: "2026-08-11", cells: {} };
+  const of122 = { kind: "frozen-forecast", phase: "12.2-ptr", date: "2027-01-01", cells: {} };
+  assert.equal(frozenForecastActive(of121, { snapshotPhase: "12.1-live", ptr: null }), true);
+  assert.equal(frozenForecastActive(of121, { snapshotPhase: "12.2-ptr", ptr: null }), false);
+  assert.equal(frozenForecastActive(of121, { snapshotPhase: "12.2-live", ptr: null }), false,
+    "a missed 12.2 freeze must not bring the 12.1 forecast back");
+  assert.equal(frozenForecastActive(of122, { snapshotPhase: "12.2-live", ptr: null }), true);
+  assert.equal(frozenForecastActive(of122, { snapshotPhase: "12.2-ptr", ptr: null }), false, "its own running phase");
+  assert.equal(frozenForecastActive({ kind: "frozen-forecast", date: "2026-08-11", cells: {} },
+    { snapshotPhase: "12.1-live", ptr: null }), false, "an artifact that names no phase belongs to none");
+  assert.deepEqual(["12.1-ptr", "12.1-live", "12.2-ptr", "", null].map(phasePatch), ["12.1", "12.1", "12.2", "", ""]);
+  // today's pair: the real phase and the 12.1 artifact's phase are the same patch
+  assert.equal(phasePatch(SNAPSHOT_PHASE), phasePatch(`${phasePatch(SNAPSHOT_PHASE)}-ptr`));
 });

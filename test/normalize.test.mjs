@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { scoreFor, consensusTier, consensusFor, isLiveEra, ptrTierSources, PHASES, sourceSeasonOk,
-  seasonRank, aheadSeasonFor, nextPatchTierSources, frozenLettersFor } from "../src/normalize.mjs";
+  seasonRank, aheadSeasonFor, nextPatchTierSources, frozenLettersFor,
+  openCycle, cycleAdmits } from "../src/normalize.mjs";
 
 const scales = {
   scales: {
@@ -241,7 +242,8 @@ const mk = (id, pages, extra = {}) => ({ id, name: id, kind: "tier-list", scale:
 test("seasonRank orders the declared seasons and refuses an unknown id", () => {
   assert.equal(seasonRank("s1"), 0);
   assert.equal(seasonRank("s2"), 1);
-  assert.equal(seasonRank("s3"), null, "an undeclared season must not sort — it must be visible as unknown");
+  assert.equal(seasonRank("s3"), 2, "s3 was declared on 2026-12-01, ahead of the 12.2 cycle");
+  assert.equal(seasonRank("s99"), null, "an undeclared season must not sort — it must be visible as unknown");
   // Declared, never string-compared: "s10" would sort below "s2" lexically.
   assert.equal(seasonRank("s10", ["s1", "s2", "s10"]), 2);
 });
@@ -360,6 +362,63 @@ test("an era:ptr list stays a next-patch input regardless of season", () => {
   // (retype or merge icyveins-ptr); this test states the behaviour so the flip cannot
   // silently inherit it.
   assert.equal(nextPatchTierSources([ptr], "mplus", "s2").length, 1);
+});
+
+test("the declared seasons: s3 (12.2) is known ahead of its cycle, and liveSeason has not moved", () => {
+  /* A literal pin, like the PHASES pin above: appending a season is a deliberate edit that
+     fails here first. "s3" went in on 2026-12-01, before the 12.2 cycle and before Season 3,
+     for two readers that need the id early: validation accepts `seasonVerified: "s3"` only
+     once it is declared (an outlet that publishes Season 3 early must be recordable as
+     ahead, not fail the night), and the 12.2 forecast's target season is found by label
+     (snapshot.mjs predictionSeason). Declaring it moves nothing: liveSeason is still "s2",
+     and every reader keys on liveSeason's own position, never on the last entry. */
+  assert.deepEqual(PHASES.seasonOrder, ["s1", "s2", "s3"]);
+  assert.deepEqual(PHASES.seasonLabels, { s1: "12.0.7", s2: "12.1", s3: "12.2" });
+  assert.equal(seasonRank(PHASES.liveSeason), 1, "declaring the next season must not move the live one");
+  // No registry page verifies s3 yet, so nothing is ahead and nothing leaves the consensus.
+  const ahead = mk("w", [{ bracket: "raid", seasonVerified: "s3" }]);
+  assert.equal(aheadSeasonFor(ahead, "raid"), "s3", "an early Season 3 page reads as ahead of the live season");
+  assert.equal(sourceSeasonOk(ahead, "raid"), false);
+});
+
+test("openCycle and cycleAdmits: no cycle admits everything, an open cycle only its own dates", () => {
+  // Between cycles: null, and nothing is scoped. This is what keeps the page unchanged
+  // while PHASES.ptr is null.
+  assert.equal(openCycle({ ...PHASES, ptr: null }), null);
+  for (const date of ["2026-08-10", "2031-01-01", undefined, null]) assert.equal(cycleAdmits(null, date), true);
+
+  // An open cycle: marker, patch (the label with " PTR" stripped, before and after launch
+  // drops the suffix) and the recorded start date.
+  const onPtr = openCycle({ ...PHASES, ptr: { marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" } });
+  assert.deepEqual(onPtr, { marker: "12.2 PTR", patch: "12.2", since: "2026-12-03" });
+  assert.equal(openCycle({ ...PHASES, ptr: { marker: "12.2 PTR", label: "12.2", since: "2026-12-03" } }).patch, "12.2");
+  assert.equal(openCycle({ ...PHASES, ptr: { marker: "12.2 PTR", since: "2026-12-03" } }).patch, "12.2",
+    "a missing label falls back to the marker, as validate.mjs's cycle patch does");
+  assert.equal(cycleAdmits(onPtr, "2026-12-03"), true, "the opening day is inside the cycle");
+  assert.equal(cycleAdmits(onPtr, "2026-12-04T10:00:00Z"), true, "a timestamp is read by its date");
+  assert.equal(cycleAdmits(onPtr, "2026-12-02"), false);
+  assert.equal(cycleAdmits(onPtr, "2026-08-10"), false, "a closed cycle's evidence is not this cycle's");
+
+  // Fail closed, both ways: undated evidence, and a cycle with no usable start date.
+  for (const date of [undefined, null, "", 20261204]) assert.equal(cycleAdmits(onPtr, date), false);
+  for (const since of [undefined, null, "Dec 3", "2026-13-45", 20261203]) {
+    const cycle = openCycle({ ...PHASES, ptr: { marker: "12.2 PTR", label: "12.2 PTR", since } });
+    assert.equal(cycle.since, null, `since ${JSON.stringify(since)} is not a date`);
+    assert.equal(cycleAdmits(cycle, "2031-01-01"), false, "a cycle with no start date admits nothing");
+  }
+});
+
+test("an open cycle records the date it opened", () => {
+  /* Inert while PHASES.ptr is null. The commit that opens a cycle sets `since` to the date
+     of Blizzard's first development-notes post for it; without one the forecast admits no
+     dated evidence for the whole cycle (cycleAdmits fails closed), which is safe and
+     silent, so this is where it is made loud. Not in the future: evidence cannot predate
+     the day it is read. */
+  if (PHASES.ptr == null) return;
+  assert.match(String(PHASES.ptr.since), /^\d{4}-\d{2}-\d{2}$/, "PHASES.ptr.since must be the ISO date the cycle opened");
+  assert.equal(openCycle().since, PHASES.ptr.since);
+  assert.ok(PHASES.ptr.since <= new Date().toISOString().slice(0, 10), "the cycle cannot have opened after today");
+  assert.ok(PHASES.ptr.since > PHASES.liveSince, "a cycle opens after the season it follows went live");
 });
 
 test("PHASES.seasonOrder contains liveSeason and every season the labels declare", () => {

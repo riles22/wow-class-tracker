@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { checkManifest, checkFreshness, checkAnomaly, checkRowDrop, checkValueMove, checkPublished, checkSourceChurn, checkSeasonRatchet, parseChurnAck, seasonAdvanceFor, probeDate, probeRows, ageDays, FLOOR_RESTORE_DUE, labelFlipViolation } from "../src/check-refresh.mjs";
 import { LABEL_FLIP_DUE, LABEL_FLIP_EXPECTED } from "../src/normalize.mjs";
 import { PIPELINE_KEYS, ACCEPTED_SUFFIX, acceptanceProblem, misplacedAcceptances } from "../src/check-refresh.mjs";
+import { phaseFlipViolation } from "../src/check-refresh.mjs";
 
 /* Small synthetic world: one tier-list source (two pages), one metrics source, one
    probe-less feed requirement — enough to exercise every gate rule without the repo's
@@ -721,8 +722,10 @@ test("source churn: a season advance exempts that source+bracket on the night it
   assert.equal(breachOf("s1", "s2"), 0);
   assert.equal(breachOf("s2", "s1"), 1, "a backward move is no advance");
   assert.equal(breachOf(null, "s2"), 1, "a label appearing from nothing is no evidence of an advance");
-  assert.equal(breachOf("s1", "s3"), 1, "a season PHASES.seasonOrder does not know has no rank");
-  assert.equal(breachOf("s2", "s3", ["s1", "s2", "s3"]), 0, "…until the order declares it");
+  // "s99" is a fixture id no real order declares ("s3" was the example here until
+  // 2026-12-01, when PHASES.seasonOrder gained it for the 12.2 cycle).
+  assert.equal(breachOf("s1", "s99"), 1, "a season PHASES.seasonOrder does not know has no rank");
+  assert.equal(breachOf("s2", "s99", ["s1", "s2", "s99"]), 0, "…until the order declares it");
   // Ranked by the declared order, never by string: "s10" sorts below "s9" as text.
   const tenSeasons = Array.from({ length: 10 }, (_, i) => `s${i + 1}`);
   assert.equal(breachOf("s9", "s10", tenSeasons), 0);
@@ -968,22 +971,77 @@ test("checkValueMove covers sims and Dummy Dome, not just spec.metrics", () => {
 
 /* ---- the one-shot launch flip (2026-08-02) ---- */
 
-test("age gate: the flip landed, so no SNAPSHOT_PHASE nag even past the due date", () => {
-  // Pre-flip this asserted the OPPOSITE: "12.1-ptr" past PHASE_FLIP_DUE was a violation.
-  // The 08-18 flip commit moved SNAPSHOT_PHASE off "12.1-ptr", and the gate tests the
-  // phase VALUE (pinned by regex below), so it is silent at any date from here on —
-  // flipping is the one action that may silence it, and it did.
-  const after = checkFreshness(config, goodManifest(), freshData(), "2026-08-25");
-  assert.ok(!after.violations.some(v => v.includes("SNAPSHOT_PHASE")), after.violations.join("\n"));
-  assert.ok(!after.fingerprint.includes("snapshot-phase"));
+/* Every fixture names its own phase and due date (the label-flip gate's pattern below), so
+   these exercise the same thing whatever SNAPSHOT_PHASE and PHASE_FLIP_DUE read today:
+   between cycles, with a cycle open, or after the next flip. The dates and phases are the
+   12.1 flip's real ones (Season 2 opened 2026-08-18, due 2026-08-20). */
+const PHASE_KEY = "snapshot-phase";
+const phaseFlipAt = (now, phaseFlip) => checkFreshness(config, goodManifest(), freshData(), now, { phaseFlip });
+
+test("age gate: a PTR phase past its due date is a violation, for any cycle", () => {
+  const due = "2026-08-20";
+  // Until 2026-12-01 the gate compared against the literal "12.1-ptr", so the second
+  // phase here would never have been reported: a missed 12.2 flip was invisible.
+  for (const phase of ["12.1-ptr", "12.2-ptr"]) {
+    const r = phaseFlipAt("2026-08-25", { phase, due });
+    assert.ok(r.fingerprint.split(",").includes(PHASE_KEY), `fingerprint ${r.fingerprint}`);
+    const v = r.violations.find(x => x.includes("SNAPSHOT_PHASE"));
+    assert.ok(v.includes(`SNAPSHOT_PHASE is still "${phase}" past 2026-08-20`), v);
+    assert.match(v, /src\/render\.mjs/);
+  }
 });
 
-test("age gate: the flip is NOT nagged before its due date", () => {
+test("age gate: the flip is NOT nagged before its due date, nor on it", () => {
   // Season 2 opens 08-18 and the due date carries slack for a delayed launch. A gate
   // that fires early trains the owner to ignore it, which is worse than no gate.
-  const before = checkFreshness(config, goodManifest(), freshData(), "2026-08-12");
-  assert.ok(!before.violations.some(v => v.includes("SNAPSHOT_PHASE")), before.violations.join("\n"));
-  assert.ok(!before.fingerprint.includes("snapshot-phase"));
+  for (const now of ["2026-08-12", "2026-08-20", "2026-08-20T19:23:00Z"]) {
+    const before = phaseFlipAt(now, { phase: "12.1-ptr", due: "2026-08-20" });
+    assert.ok(!before.violations.some(v => v.includes("SNAPSHOT_PHASE")), before.violations.join("\n"));
+    assert.ok(!before.fingerprint.includes(PHASE_KEY));
+  }
+});
+
+test("age gate: once flipped, the check goes quiet forever", () => {
+  // Guards against the gate becoming a permanent nag after a correct flip: the condition
+  // is on the phase VALUE, so a live phase passes at any date, with any due date on file.
+  for (const phase of ["12.1-live", "12.2-live"]) {
+    for (const now of ["2026-08-25", "2027-06-01"]) {
+      const r = phaseFlipAt(now, { phase, due: "2026-08-20" });
+      assert.ok(!r.violations.some(v => v.includes("SNAPSHOT_PHASE")), r.violations.join("\n"));
+      assert.ok(!r.fingerprint.includes(PHASE_KEY));
+    }
+  }
+  assert.equal(phaseFlipViolation("2027-06-01", { phase: "12.1-live", due: "2026-08-20" }), null);
+});
+
+test("age gate: inert while no due date is recorded, even on a PTR phase", () => {
+  // PHASE_FLIP_DUE is null until Blizzard dates the season (the LABEL_FLIP_DUE pattern).
+  // A cycle may run on a PTR phase for weeks before that date exists; that is not lateness.
+  for (const now of ["2026-12-05", "2027-06-01"]) {
+    const r = phaseFlipAt(now, { phase: "12.2-ptr", due: null });
+    assert.ok(!r.fingerprint.includes(PHASE_KEY), r.violations.join("\n"));
+  }
+  assert.equal(phaseFlipViolation("2027-06-01", { phase: "12.2-ptr", due: null }), null);
+});
+
+test("age gate: a malformed due date is reported, never string-compared", () => {
+  const r = phaseFlipAt("2026-12-05", { phase: "12.2-ptr", due: "Mar 3" });
+  assert.ok(r.fingerprint.split(",").includes(PHASE_KEY));
+  assert.ok(r.violations.some(v => /PHASE_FLIP_DUE is "Mar 3", not an ISO date/.test(v)), r.violations.join("\n"));
+});
+
+test("age gate: the real constants are a null or ISO due date and a <patch>-<state> phase", async () => {
+  /* The two real constants, pinned for shape only. The gate reads the "-ptr" suffix, and
+     frozenForecastActive reads the patch before the first "-" (render.mjs phasePatch), so
+     a phase string of another shape would silence one and switch the other off. With the
+     real constants the heartbeat is clean unless a cycle is open past a recorded date. */
+  const { PHASE_FLIP_DUE, SNAPSHOT_PHASE } = await import("../src/render.mjs");
+  assert.ok(PHASE_FLIP_DUE === null || /^\d{4}-\d{2}-\d{2}$/.test(PHASE_FLIP_DUE), `PHASE_FLIP_DUE is ${JSON.stringify(PHASE_FLIP_DUE)}`);
+  assert.match(SNAPSHOT_PHASE, /^\d+(\.\d+)+-(ptr|live)$/);
+  if (!/-ptr$/.test(SNAPSHOT_PHASE) || PHASE_FLIP_DUE === null) {
+    const r = checkFreshness(config, goodManifest(), freshData(), "2099-01-01");
+    assert.ok(!r.fingerprint.includes(PHASE_KEY), r.violations.join("\n"));
+  }
 });
 
 /* The dated floor-restore gate (2026-08-19 audit, D1) — same one-shot shape as the
@@ -1009,16 +1067,6 @@ test("age gate: a below-full floor is nagged past its restore date, and only the
   assert.ok(!restored.violations.some(v => v.includes("minSuccessfulSources")), restored.violations.join("\n"));
   const absent = checkFreshness(config, goodManifest(), freshData(), "2027-01-01");
   assert.ok(!absent.fingerprint.includes("min-sources-floor"));
-});
-
-test("age gate: once flipped, the check goes quiet forever", async () => {
-  // Guards against the gate becoming a permanent nag after a correct flip: the condition
-  // is on the phase VALUE, not the date, so a live-season id passes at any future date.
-  const { PHASE_FLIP_DUE } = await import("../src/render.mjs");
-  assert.match(PHASE_FLIP_DUE, /^\d{4}-\d{2}-\d{2}$/);
-  const src = await readFile(new URL("../src/check-refresh.mjs", import.meta.url), "utf8");
-  assert.match(src, /SNAPSHOT_PHASE === "12\.1-ptr" && dateOf\(nowDate\) > PHASE_FLIP_DUE/,
-    "the gate must test the phase VALUE, so flipping it silences the check permanently");
 });
 
 /* ---- the in-season label flip (12.1.5 owner decision 6) ----

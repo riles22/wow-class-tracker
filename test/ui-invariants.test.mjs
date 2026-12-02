@@ -375,7 +375,7 @@ ui("closed drawers contribute no keyboard tab stops", async page => {
   assert.equal(state.leaky, 0, "every closed drawer must be inert");
 });
 
-ui("the Into-12.1 movers strip is era-gated, ranked, and drills through", async page => {
+ui("the Into-12.1 movers strip is era-gated, ranked, and drills through", async (page, t) => {
   const data = payload();
   const expected = [];
   for (const s of data.specs) for (const b of ["raid", "mplus"]) {
@@ -383,6 +383,17 @@ ui("the Into-12.1 movers strip is era-gated, ranked, and drills through", async 
     if (p?.score != null && c?.score != null && p.tier && c.tier && p.tier !== c.tier) {
       expected.push({ cls: s.class, spec: s.spec, delta: p.score - c.score });
     }
+  }
+  /* A cycle that has just opened reads only its own evidence (2026-12-01, audit F8), and
+     until some lands every forecast cell sits on its consensus letter: there is nothing to
+     rank. The strip must then list no one, and the rest of this invariant has no fixture.
+     Between cycles the strip compares the frozen record, so an empty list there is a
+     failure, as before. */
+  if (!expected.length && data.meta.phases.ptr) {
+    assert.equal(await page.evaluate(() => document.querySelectorAll("#movers .mvr").length), 0,
+      "no forecast cell differs from its consensus letter, yet the strip lists movers");
+    t.skip("a PTR cycle is open and no forecast cell has left its consensus letter: no movers to rank");
+    return;
   }
   assert.ok(expected.length > 0, "expected the forecast to disagree with the consensus somewhere");
 
@@ -1564,7 +1575,15 @@ test("the FROZEN forecast column renders in the post-flip live view, labelled as
 
       // the movers strip — a projection surface — is visible in the live view under FROZEN_FC
       const movers = await page.evaluate(() => document.getElementById("movers")?.hidden ?? null);
-      if (movers != null) assert.equal(movers, false, "the movers strip must render for the frozen record");
+      /* The strip lists cells whose forecast letter differs from the consensus letter. This
+         fixture doctors the BUILT page, and a page built while a cycle is open with no
+         evidence of its own yet has no such cell (audit F8), so the strip is rightly empty
+         there. The assertion holds wherever the page has something to list. */
+      const hasMover = data.specs.some(s => ["raid", "mplus"].some(b => {
+        const p = s.projection?.[b], c = s.consensus?.[b];
+        return p?.score != null && c?.score != null && p.tier && c.tier && p.tier !== c.tier;
+      }));
+      if (movers != null && hasMover) assert.equal(movers, false, "the movers strip must render for the frozen record");
 
       // the ALWAYS-VISIBLE viewnote (the touch-legibility surface — title attributes do
       // not exist on a phone) must describe the record as a record, never as a live
@@ -1652,6 +1671,16 @@ ui("a 12.0.7-only view hides every PTR-derived summary surface", async (page, t)
   }));
   const hasSomething = both.badges > 0
     || /Dummy Dome shifts|specs with fresh info|latest PTR build/.test(both.summary);
+  /* A cycle that has just opened has no evidence of its own yet (2026-12-01, audit F8): no
+     outlook, no scored Dummy Dome row, no PTR build in any drawer. Then there is nothing
+     PTR-derived to hide and the lane is empty, which is a skip. A page that does hold such
+     evidence and shows none of it still fails below. */
+  const cycleHasEvidence = payload().specs.some(s => s.outlook || s.ptrDummy?.rank != null ||
+    (s.buildChanges ?? []).some(c => c.realm === "ptr"));
+  if (!hasSomething && !cycleHasEvidence) {
+    t.skip("the open cycle has no evidence of its own yet: nothing PTR-derived to hide");
+    return;
+  }
   assert.ok(hasSomething,
     "fixture has no PTR-derived surfaces in the both-era view — nothing to gate, test is vacuous");
 
@@ -2242,12 +2271,22 @@ ui("official previews keep their attribution and not-live label in mobile spec d
    the 08-15 live "Class Tuning Incoming" post under "PTR development notes". Real data, real
    drawer: both entries are located by their own fresh-item id and must sit under the right
    lane heading. Appended at the end, like every invariant added since the NEW-badge pair. */
-ui("build-feed lanes: the 07-16 PTR hotfix sits in the PTR lane and the 08-15 live tuning post in the live lane", async page => {
+ui("build-feed lanes: the 07-16 PTR hotfix sits in the PTR lane and the 08-15 live tuning post in the live lane", async (page, t) => {
   const data = payload();
   const phases = data.meta.phases;
   const seasonName = `Season ${(phases.seasonOrder ?? []).indexOf(phases.liveSeason) + 1}`;
   const has = (s, date, kind) => (s.buildChanges ?? []).findIndex(b => b.date === date && (b.kind ?? "build") === kind);
   const index = data.specs.findIndex(s => has(s, "2026-07-16", "hotfix") >= 0 && has(s, "2026-08-15", "build") >= 0);
+  /* With a cycle open the drawer's PTR lane holds that cycle's builds only (2026-12-01,
+     audit F8), so the 12.1 PTR hotfix round this invariant is named for is in no drawer and
+     the cross-realm fixture does not exist. That absence is the scoping working; the
+     live-only view's own invariants for an open cycle come with the realm gate (audit F76). */
+  if (index < 0 && phases.ptr) {
+    assert.ok(!data.specs.some(s => has(s, "2026-07-16", "hotfix") >= 0),
+      "the closed cycle's 07-16 PTR hotfix is still in a drawer while another cycle is open");
+    t.skip("a PTR cycle is open: the closed cycle's PTR builds are out of the PTR lane, so no cross-realm fixture exists");
+    return;
+  }
   assert.ok(index >= 0, "fixture must hold a spec carrying both the 07-16 hotfix and the 08-15 tuning post — if none exists the invariant is vacuous");
   const target = data.specs[index];
   const ptrIdx = has(target, "2026-07-16", "hotfix"), liveIdx = has(target, "2026-08-15", "build");

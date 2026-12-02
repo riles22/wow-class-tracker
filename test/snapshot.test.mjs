@@ -28,6 +28,30 @@ async function sandbox() {
   return dir;
 }
 
+/* Move the forecast in a way that holds at every phase: give one spec a different raid
+   letter from every list that rates it. A source letter feeds the consensus, which the
+   snapshot state stores exactly and every forecast cell takes its prior from. These tests
+   flipped a stored writeup verdict until 2026-12-01. A writeup moves a forecast only while
+   it belongs to the cycle the forecast is for, so with the next cycle open the stored
+   12.1 verdicts move nothing and both tests would have gone red for want of a change. */
+async function moveForecast(dir) {
+  const specsPath = path.join(dir, "data", "specs.json");
+  const specs = JSON.parse(await readFile(specsPath, "utf8"));
+  const victim = specs.find(s => Object.values(s.ratings?.raid ?? {}).some(t => t != null));
+  assert.ok(victim, "fixture needs a spec carrying a raid letter");
+  let moved = 0;
+  for (const [source, tier] of Object.entries(victim.ratings.raid)) {
+    if (tier == null) continue;
+    // another letter the same list uses, so the scale check in validation still passes
+    const other = specs.map(s => s.ratings?.raid?.[source]).find(t => t != null && t !== tier);
+    if (other == null) continue;
+    victim.ratings.raid[source] = other;
+    moved++;
+  }
+  assert.ok(moved > 0, "fixture could not move a single raid letter");
+  await writeFile(specsPath, JSON.stringify(specs, null, 2) + "\n");
+}
+
 const readSnap = async (dir, date) =>
   JSON.parse(await readFile(path.join(dir, "data", "history", `${date}.json`), "utf8"));
 
@@ -148,12 +172,7 @@ test("re-freezing a date whose artifact would DIFFER is refused", async () => {
     await snapshot(dir, "2026-08-11", { frozen: true });
 
     // Perturb the underlying data so the artifact's hash and cells would change.
-    const specsPath = path.join(dir, "data", "specs.json");
-    const specs = JSON.parse(await readFile(specsPath, "utf8"));
-    const victim = specs.find(s => s.ptr && s.ptr.verdict);
-    assert.ok(victim, "fixture needs a spec carrying a ptr verdict");
-    victim.ptr.verdict = victim.ptr.verdict === "Positive" ? "Negative" : "Positive";
-    await writeFile(specsPath, JSON.stringify(specs, null, 2) + "\n");
+    await moveForecast(dir);
 
     const historyBefore = await readFile(path.join(dir, "data", "history", "2026-08-11.json"), "utf8");
     const artifactBefore = await readFile(path.join(dir, "data", "forecasts", "frozen-2026-08-11.json"), "utf8");
@@ -188,11 +207,7 @@ test("an ordinary re-snapshot SKIPS (exit clean) when a freeze declaration's sta
     await snapshot(dir, "2026-08-11", { frozen: true });
     const before = await readFile(path.join(dir, "data", "history", "2026-08-11.json"), "utf8");
 
-    const specsPath = path.join(dir, "data", "specs.json");
-    const specs = JSON.parse(await readFile(specsPath, "utf8"));
-    const victim = specs.find(s => s.ptr && s.ptr.verdict);
-    victim.ptr.verdict = victim.ptr.verdict === "Positive" ? "Negative" : "Positive";
-    await writeFile(specsPath, JSON.stringify(specs, null, 2) + "\n");
+    await moveForecast(dir);
 
     const res = await snapshot(dir, "2026-08-11");     // must NOT throw — publish runs this
     assert.equal(res.skippedFrozenDate, true, "the collision must be reported as a skip");
