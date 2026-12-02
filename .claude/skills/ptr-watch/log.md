@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-02 (local scheduled run, ~15:30 UTC) — ledger unchanged; 0 feed entries; no 12.2 PTR yet
+
+- `fetch-official-notes.mjs`: live-hotfixes 2336376 post 1 v56 (138 sections) and live-hotfixes-1215 2382684 post 1 v24 (23 sections) unchanged; pending equal to the ledger apart from checkedAt, installed; check-official-notes passes.
+- Wowhead RSS (40 items, newest news=384024 12-02 09:00 CST, Talebound rewards) and forum blizzard-tracker posts.json (newest 12-02 03:04Z, the DK Runeforge bug topic 2435584): nothing since the 08:20 nightly. No retail class tuning, no new "Midnight Hotfixes" compilation topic, no 12.2 PTR build or notes (PTR announced for 12-03; opening the cycle is an owner action). 0 feed entries.
+
 ## 2026-12-02 (nightly re-run, ~08:20 UTC) — ledger unchanged; 0 feed entries; no PTR cycle open
 
 - Official ledger: live-hotfixes 2336376 post 1 v56 and live-hotfixes-1215 2382684 post 1 v24 unchanged; pending differed only in checkedAt; installed; check-official-notes --base=HEAD passes.

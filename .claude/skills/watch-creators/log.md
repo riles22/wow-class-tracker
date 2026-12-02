@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-02 (local scheduled run, ~15:30 UTC) — queue 1 -> 0; 0 takes, 0 metaNotes
+
+- The one queued video, Megasett `oq6IpaKsMFM` "talebound? raid testing with 2 day notice? no class changes?", is not a video yet: yt-dlp reports `live_status: is_upcoming`, no duration, "This live event will begin in a few moments". No captions can exist, which is what the nightly's Supadata HTTP 400 (review-required) was. Purged from `videos[]` per the live-stream rule and left UNSEEN, so the VOD is judged once it exists.
+- One anonymous caption probe (Dratnos `CDVCEcNkrVg`, a 12.2 announcement video) drew HTTP 429 on the subtitle download, not retried: the caption flag is back (it was clear on 11-30). No breadth sweep; the 12.2 announcement wave stays unseen. The in-browser lane is queue-only and the queue is empty. Nothing queued.
+
 ## 2026-12-02 (nightly re-run, ~08:20 UTC) — 44/44 feeds; queue 2 -> 1; 0 takes, 0 metaNotes
 
 - Supadata: 2 requested. mJJgyaX5Lsk (Shadarek, Ruby Life Pools Havoc 440k) fetched and read: single-boss whelp-funnel + potion-window technique in a high organised key, a fight/group artifact, not a spec read -> skipped[]. oq6IpaKsMFM (Megasett) review-required (HTTP 400, no auto retry) -> stays queued.

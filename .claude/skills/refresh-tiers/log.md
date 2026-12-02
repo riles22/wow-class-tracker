@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-02 (local scheduled run, ~15:30 UTC) — IV 80/80, Wowhead 80/80 (0 moves each); Archon 80/80, 4 raid letter moves
+
+- Icy Veins (home curl, browser headers): 6 pages 200, one tier-list table each, 80 non-null, Devourer present, Season 2 cue; titles still "Midnight (12.1.7)" / "Patch 12.1.7"; dateModified 2026-11-30 on all six = stored published; 0 letter moves; snapshot -> 12-02.
+- Archon (Brave, device id 1dc1b761, navigator.brave object; `src/archon-capture.mjs` snippet, no challenge): 9 pages, Heroic raid lastUpdated 12-01, Mythic raid and M+ 12-02; checker exit 0. Raid letters: Augmentation Evoker A -> B, Protection Paladin A -> S, Blood Death Knight B -> A, Brewmaster Monk C -> B; M+ 0 changes. 10 snapshot stamps -> 12-02 as the checker listed. Raid pages carry no "Season N" text cue (M+ pages read "Season 2"); era taken from the Midnight titles and the full S2 roster, as on 12-01.
+- Wowhead (Brave, `[tier-list=rows]` from the page scripts): 6 pages, one block each, 80/80, titles Midnight Season 2; dateModified raid 10-12/11-03/10-12, M+ 10-22/10-13/10-23 = stored published; 0 letter moves; snapshot -> 12-02.
+- check-refresh --manifest passed: source churn vs HEAD archon:raid 4 (0 two-step); movement 3 consensus tier moves (0 of two bands). 0 seasonVerified changes; freeze-season: nothing to freeze. Method not re-read (nightly 08:20 read it, 0 moves).
+
 - 2026-12-02 (nightly re-run, ~08:20 UTC) · Method (curl, HTTP 200): raid 40/40 (S6 A11 B17 C6), M+ 40/40 (S6 A12 B18 C4), body s2 (meta tags still TWW S3), Devourer present, 0 letter changes; page dates M+ 10-14, raid 08-10; snapshot already 12-02. Icy Veins Cloudflare 403, Wowhead AWS WAF 202, Archon Cloudflare 403 (+ human verification per source-health): nothing parsed, letters and dates kept. 0 seasonVerified changes.
 
 - 2026-12-02 (nightly, ~03:20 UTC) · Method (curl, HTTP 200): raid 40/40 (S6 A11 B17 C6), M+ 40/40 (S6 A12 B18 C4), s2, Devourer present, 0 letter changes; page dates M+ 10-14, raid 08-10; snapshot -> 12-02. Icy Veins 6/6 Cloudflare 403, Wowhead 6/6 AWS WAF 202, Archon Cloudflare 403 / human verification: nothing parsed, letters and dates kept. 0 seasonVerified changes (freeze-season not needed).
