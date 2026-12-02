@@ -69,7 +69,10 @@ locally, and distill them into cited per-spec takes in `data/creator-takes.json`
      Expect this to grow the `skipped[]` lane fast, which is the point: a verified skip is
      a durable record that costs one fetch once, whereas a title guess costs the take
      forever.
-   · **NIGHTLY (Supadata): KEEP the keyword filter** — class/spec/Midnight/12.1/Season.
+   · **NIGHTLY (Supadata): KEEP the keyword filter** — class/spec/Midnight/12.1/12.2/Eclipse/Season.
+     ("12.2" and "Eclipse" joined the list on 2026-12-01, owner decision: a video titled
+     only for the next patch, with no class or spec name, was otherwise cut before step 4's
+     "12.2 PTR — …" framing rule could apply to it.)
      Provider requests are metered and `PER_RUN_CAP = 25` is the per-run guard.
      Durable usage tracking and an optional configured rolling allowance govern
      the nightly; do not assume a current subscription from older free-plan prose.
@@ -129,7 +132,7 @@ locally, and distill them into cited per-spec takes in `data/creator-takes.json`
    queue is drained by Supadata using metered requests, so queueing every
    title-irrelevant video a local run happened to fail on would spend the nightly's quota
    on exactly the content the nightly filter exists to avoid. Locally: fetch broadly, queue
-   narrowly — if yt-dlp fails on a video whose title carries no class/spec/12.1/Season
+   narrowly — if yt-dlp fails on a video whose title carries no class/spec/12.1/12.2/Eclipse/Season
    signal, record it in log.md and move on rather than queueing it.
    **When you transcript-verify a video and distil NOTHING from it, move it to the
    `skipped[]` lane in the same file** — `{id, creator, title, reason, verifiedAt}`, where
@@ -256,7 +259,7 @@ locally, and distill them into cited per-spec takes in `data/creator-takes.json`
    goes, because "transcript read, nothing to distil" is no longer true of it.
 4b. **General-coverage creators** (`community.json` top-level `generalCreators` — e.g.
    izen): a cross-class PTR-NEWS lane, NOT a specialist take lane. Poll their RSS the same
-   way, title-filter for 12.1/PTR/Season relevance. **Never distill specialist per-spec
+   way, title-filter for 12.1/12.2/Eclipse/PTR/Season relevance. **Never distill specialist per-spec
    `takes[]` from them** (they're outside the take-authority model; validation rejects a
    `takes[]` attribution to a general creator). Instead:
    (a) **META-OUTLOOK NOTES** — when a video gives per-spec season/meta reads (which specs
