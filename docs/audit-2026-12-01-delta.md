@@ -143,7 +143,10 @@ over the last 20 heartbeats, per a sub-agent) widen the real window, but that is
 Two consecutive misses are still always caught.
 
 **Decision needed:** move the cron later, measure against the scheduled slot, or accept it
-and correct `CLAUDE.md`. October recommended moving the cron.
+and correct `CLAUDE.md`. October recommended moving the cron. A miss is caught only when the
+heartbeat runs more than two hours after the previous day's newest start (24 hours plus that
+gap has to exceed the 26-hour limit), so with starts as late as 23:42 UTC the slot has to be
+later than 01:42 UTC.
 
 ### N6. Two skill logs are close to the Read limit (F11 recurring)
 
@@ -327,7 +330,7 @@ exist. Sub-agent only.
 
 | # | Decision | Recommendation |
 |---|---|---|
-| 1 | Heartbeat margin (N5) | Move the cron later, to about 23:53 UTC, so it follows the latest observed nightly start |
+| 1 | Heartbeat margin (N5) | Move the cron to about 02:00 UTC, more than two hours after the latest observed nightly start (23:42). A slot at 23:53 would still miss a failure after any start later than 21:53 |
 | 2 | WoWMeta (F19) | Date rows by the payload's Last-Modified and correct the label; if upstream stays frozen into January, stop age-checking it |
 | 3 | The parked September 23 takes (F45) | Lift them as a reviewed data change before the cycle's creator sweep, or drop the branch |
 | 4 | Agent environment and transcripts (F24, F25) | Set the scrub flag and redact tool results; caption volume rises with the cycle |
