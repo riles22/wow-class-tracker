@@ -130,8 +130,9 @@ test("freezeSeason refuses to freeze an outlet that is merely BEHIND", { skip: !
      worse failure: once every outlet has flipped (the S2 transition, which is exactly when
      this invariant matters most) the derived set is EMPTY and the test passes vacuously,
      guarding nothing. Constructing the laggard keeps the guard permanent and independent of
-     registry drift — the same throwaway-copy mutation the split test below already uses.
-     Note the walk still runs against REAL git history, so reverting the gate fails loudly
+     registry drift. With the gate intact no walk happens here at all (a BEHIND bracket is
+     skipped before the walk), so this test does not age with the history's length.
+     Note that with the gate reverted the walk runs against REAL git history, so reverting the gate fails loudly
      either way: it freezes real letters for an outlet that qualifies at HEAD, or throws
      "Refusing to guess" for one that never described s2. */
   const dir = await mkdtemp(path.join(tmpdir(), "freeze-test-"));
@@ -161,59 +162,82 @@ test("freezeSeason refuses to freeze an outlet that is merely BEHIND", { skip: !
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
-test("freezeSeason DOES freeze a bracket whose pages are split mid-rebuild", { skip: !deepHistory }, async () => {
+test("freezeSeason DOES freeze a bracket whose pages are split mid-rebuild", async () => {
   /* `aheadSeasonFor` returns null for a split bracket (never mix two seasons in one forecast
      term) — but that is a different question from whether to preserve the outlet's last
      single-season letters. consensusFor has already dropped it, so skipping the freeze would
      recompose the mean and publish a registry decision as spec movement (measured on a staged
      Archon raid flip: 40 cells lose a contributor, 9 published letters move).
 
-     The split is CONSTRUCTED on both sides — subject derived, and every page of the bracket
-     written explicitly. Writing only `raidPages[0].seasonVerified = "s2"` and trusting the
-     comment "the rest stay s1" was true when this was authored and silently stops being a
-     split the moment that outlet flips: with every archon page already s2, setting one to s2
-     changes nothing, the bracket reads AHEAD rather than split, and the assertion goes red for
-     a reason that is not a defect. Measured 2026-08-14 by simulating the pre-flip end state
-     (all four outlets on s2). Same lesson as the two fixtures above it in this file. */
+     The history is SYNTHETIC (since 2026-12-01). Until then this test copied the real `.git`,
+     staged the split on a copy of the real registry and asked freezeSeason for the newest
+     commit whose pages all said "s1" — a commit that only ever gets OLDER. Measured
+     2026-12-01: 432 first-parent commits back for the test's subject (Icy Veins raid), against
+     MAX_WALK = 500, with master growing about 2.84 commits a day. At 500 the walk throws
+     "Refusing to guess", and since Gate 1 runs this suite, every nightly publish would have
+     failed from about 2026-12-25 for a reason that says nothing about the code. Raising the
+     bound only moves the date. This is the lesson already written on the synthetic walk test
+     below, applied to the last test here that depended on the distance to a past season.
+
+     Three commits: the bracket whole on s1, then one page moved to s2 with different letters,
+     then an unrelated commit with the split still in place. The freeze point is therefore two
+     commits behind HEAD, and the assertions hold the record to that commit and its letters —
+     which the real-history version never checked. It also runs in a shallow checkout. */
   const dir = await mkdtemp(path.join(tmpdir(), "freeze-split-"));
   try {
-    await cp(path.join(ROOT, "data"), path.join(dir, "data"), { recursive: true });
-    await cp(path.join(ROOT, ".git"), path.join(dir, ".git"), { recursive: true });
-    const srcPath = path.join(dir, "data", "sources.json");
-    const reg = JSON.parse(await readFile(srcPath, "utf8"));
-    const subject = reg.find(s => s.kind === "tier-list" && (s.era ?? "live") === "live" &&
-      s.pages?.filter(p => p.bracket === "raid").length > 1);
-    assert.ok(subject, "fixture needs a live-era tier list with a multi-page raid bracket to split");
-    const raidPages = subject.pages.filter(p => p.bracket === "raid");
-    for (const p of raidPages) p.seasonVerified = "s1";   // the bracket sits on the live season…
-    raidPages[0].seasonVerified = "s2";                   // …except one page that has moved on
-    await writeFile(srcPath, JSON.stringify(reg, null, 2) + "\n");
+    const run = (...args) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
+    run("init", "-q", "-b", "master");
+    run("config", "user.email", "test@example.invalid");
+    run("config", "user.name", "test");
+    const registry = seasons => [{ id: "x", kind: "tier-list", pages: seasons.map((seasonVerified, i) =>
+      ({ bracket: "raid", role: i ? "Healer" : "DPS", url: `https://example.invalid/x-${i}`, snapshot: "2026-01-01", seasonVerified })) }];
+    const specs = (fire, holy) => [
+      { class: "Mage", spec: "Fire", role: "DPS", ratings: { raid: { x: fire } } },
+      { class: "Priest", spec: "Holy", role: "Healer", ratings: { raid: { x: holy } } }
+    ];
+    await mkdir(path.join(dir, "data"), { recursive: true });
+    const commit = async (files, message) => {
+      for (const [name, value] of Object.entries(files)) {
+        await writeFile(path.join(dir, "data", name), JSON.stringify(value, null, 2) + "\n");
+      }
+      run("add", "-A"); run("commit", "-qm", message);
+      return run("rev-parse", "HEAD").trim();
+    };
+    const whole = await commit({ "sources.json": registry(["s1", "s1"]), "specs.json": specs("A", "B") },
+      "x/raid whole on s1");
+    await commit({ "sources.json": registry(["s2", "s1"]), "specs.json": specs("S", "C") },
+      "x/raid split: the DPS page moved to s2, letters changed");
+    await commit({ "note.json": { unrelated: true } }, "unrelated commit, split still in place");
 
-    /* The archive is append-only, so a subject that ALREADY carries a frozen s1 record would
-       land in `kept` and never in `added` — which is what the freeze assertion below measures.
-       The old fixture dodged this by naming archon, the one outlet that happened to be
-       unfrozen; that is the same pin this rewrite removes. Drop the subject's record instead,
-       so the freeze is genuinely exercised whoever the subject turns out to be. */
-    const archivePath = path.join(dir, ARCHIVE);
-    const arch = JSON.parse(await readFile(archivePath, "utf8").catch(() => "{}"));
-    for (const bySource of Object.values(arch)) delete bySource?.[subject.id];
-    await writeFile(archivePath, JSON.stringify(arch, null, 2) + "\n");
-
-    const pair = `${subject.id}/raid`;
     const res = await freezeSeason(dir, { liveSeason: "s1", today: "2026-08-12" });
-    assert.ok(res.split.includes(pair), "a split bracket must be reported as split, not behind");
-    assert.ok(!res.behind.includes(pair), "a split bracket is leaving, not lagging");
-    assert.ok(res.added.some(a => a.source === subject.id && a.bracket === "raid"),
-      "a split bracket must be frozen so the consensus keeps its composition while it rebuilds");
+    assert.deepEqual(res.split, ["x/raid"], "a split bracket must be reported as split");
+    assert.deepEqual(res.behind, [], "a split bracket is leaving, not lagging");
+    assert.deepEqual(res.added, [{ source: "x", bracket: "raid", sha: whole, letters: 2 }],
+      "a split bracket must be frozen, from the newest commit whose pages all described the season");
+    const record = JSON.parse(await readFile(path.join(dir, ARCHIVE), "utf8")).s1.x.raid;
+    assert.equal(record.fromCommit, whole, "the record must name the commit it was lifted from");
+    assert.deepEqual(record.letters, { "Mage|Fire": "A", "Priest|Holy": "B" },
+      "the frozen letters are the last ones published about s1, not the letters at HEAD");
+
+    // Append-only: a second run keeps the record and writes nothing.
+    const again = await freezeSeason(dir, { liveSeason: "s1", today: "2026-08-13" });
+    assert.deepEqual(again.kept, ["x/raid"]);
+    assert.deepEqual(again.added, []);
+    assert.equal(again.wrote, false, "a re-run must not rewrite the archive");
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
 test("the walk refuses to guess when no commit describes the season", { skip: !deepHistory }, () => {
-  // No commit has ever described a season "s3", so there is no honest freeze point. The
-  // failure mode this guards against is writing an EMPTY record, which would drop the
-  // source from the consensus while looking like a successful freeze.
+  /* The failure mode this guards against is writing an EMPTY record, which would drop the
+     source from the consensus while looking like a successful freeze.
+
+     The season id is one no commit can ever carry: validation rejects a `seasonVerified`
+     outside PHASES.seasonOrder. It was the literal "s3" until 2026-12-01, which is the NEXT
+     real season — the first nightly to record Wowhead's raid pages at s3 would have put a
+     qualifying commit inside the 50-commit window, the walk would have returned it, and this
+     assertion would have failed the following night's publish. */
   assert.throws(
-    () => lastSeasonVerifiedCommit("wowhead", "raid", { cwd: ROOT, liveSeason: "s3", max: 50 }),
+    () => lastSeasonVerifiedCommit("wowhead", "raid", { cwd: ROOT, liveSeason: "never-a-season", max: 50 }),
     /Refusing to guess/);
   // An unknown source id is the same class of error, never a silent empty.
   assert.throws(
