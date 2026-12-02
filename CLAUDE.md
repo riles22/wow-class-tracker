@@ -1003,6 +1003,26 @@ prompts' single completion exception covers it. Calibration: 25/10 fires on none
 thin (two changed exactly 25 letters, two reached 9 two-step), and the first proposal,
 20/8, fires on four of them.
 
+**The season-label ratchet** (2026-12-01; audit 2026-10-04 F27, delta audit 2026-12-01 N2).
+`seasonVerified` is agent-writable, and the label alone decides whether a whole list is in
+a bracket's consensus. `checkSeasonRatchet` (check-refresh `--manifest`) compares every
+registry page with its HEAD self and fails when a label went back to an earlier season
+(ranked by `PHASES.seasonOrder`) or lost a label it had. Forward moves, first labels and
+pages new that night pass. Before it, Method going from s2 to s1 made 9 consensus moves on
+2026-12-01 and passed every gate, and a deleted label changed nothing that night but would
+have re-admitted a lagging outlet at the next season flip. It also closes a route through
+the churn gate's exemption: a rewritten list plus one page marked s3 passes as a season
+advance, and setting the label back the next night would have put that list in the live
+consensus with 0 errors (replayed with "s3" in the order). Now the label cannot return, so
+the list stays out of the live consensus. There is no ack and no workflow input. The agent
+restores the committed label, keeps the letters as verified and records the row `partial`
+with the season the page shows; if the committed label is the wrong one, a person corrects
+`data/sources.json` by hand in a reviewed commit and checks that source's letters against
+the page, and removes any `data/season-final.json` record the wrong night froze. Replayed
+over the 227 commits that changed `sources.json` from 2026-07-02 to 2026-12-02 (49 label
+changes), it fires on none. It does not catch a false advance itself: nothing here can
+tell a real s3 page from a page wrongly marked s3.
+
 ### Tier lists (every `tier-list` source — currently Icy Veins / Method / Wowhead / Archon)
 *(WoWMeta was retyped to `kind: "metrics"` on 2026-07-31 — its letters clustered on player
 count, not performance, and its HTML transport served a 130-day-old prerender. It now
@@ -1209,7 +1229,7 @@ src/      build.mjs · template.html · render.mjs · normalize.mjs · validate.
           script-free static page with its own default-src 'none' CSP; refuses
           non-current seasons and overwrites) ·
           digest.mjs (per-run change digest) ·
-          check-refresh.mjs (manifest/freshness/anomaly/per-source churn gates) ·
+          check-refresh.mjs (manifest/freshness/anomaly/per-source churn/season-label gates) ·
           fetch-wcl.mjs + fetch-transcripts.mjs (deterministic pre-agent stages —
           the only WCL / transcript-API credential holders) ·
           fetch-published.mjs (deterministic pre-agent page-self-date evidence —

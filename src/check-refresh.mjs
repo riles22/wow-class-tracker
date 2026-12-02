@@ -32,7 +32,8 @@
          row-count floor breaches, a
          >maxRowDropPct row loss vs the last committed state (HEAD), a metric value
          move past the value limits vs HEAD, one tier-list source rewriting its own
-         letters past the sourceChurn limits vs HEAD, or
+         letters past the sourceChurn limits vs HEAD, a page's seasonVerified going
+         back or disappearing vs HEAD (no ack: corrected by a reviewed commit), or
          mass tier movement without a TRUSTED ack. The trusted ack comes ONLY from
          --ack= or the ANOMALY_ACK env var (in CI: a human-supplied workflow_dispatch
          input) — manifest.anomalyAckProposal is surfaced as the agent's evidence for
@@ -861,11 +862,12 @@ export function checkAnomaly(nowState, baselineSpecs, bands, limits, ack) {
    and Method raid on 08-14 changed 20-29 letters each, 10-11 of them two-step. Two limits,
    both deliberate. (1) The exemption covers that night only, so a re-merge landing on a
    LATER night than its flip needs the human ack: that is the 08-15 Icy Veins M+ re-merge
-   above, blocked four nights on a scale edit. (2) seasonVerified is agent-writable and has
-   no ratchet yet (F27), so a false advance could buy an exemption; but it also takes that
-   outlet out of the live consensus (sourceSeasonOk) and into the frozen lane, so letters
-   smuggled that way reach only the forecast term. A backward or deleted label earns
-   nothing here.
+   above, blocked four nights on a scale edit. (2) seasonVerified is agent-writable, so a
+   false advance could buy an exemption; but it also takes that outlet out of the live
+   consensus (sourceSeasonOk) and into the frozen lane, so letters smuggled that way reach
+   only the forecast term, and checkSeasonRatchet below stops the label going back to
+   return them (since 2026-12-01; before that the return passed). A backward or deleted
+   label earns nothing here.
 
    The ack is HUMAN-ONLY and separate from the other two: approving a consensus retune or a
    value rescale must not also waive a corrupted list, and the reverse. It reaches this
@@ -956,6 +958,60 @@ export function checkSourceChurn(config, data, prevData, prevSources, ack = null
   return { errors, notes, acked, pairs };
 }
 
+/* --- season-label ratchet (audit 2026-10-04, F27; delta audit 2026-12-01, N2) --------
+   `seasonVerified` is agent-writable (Gate 0 allows it), and the label alone decides
+   whether a whole list is in a bracket's consensus. So within a refresh it may only move
+   FORWARD along PHASES.seasonOrder. Against the last committed registry (HEAD), a page
+   whose label went back to an earlier season, or lost a label it had, is an error. What
+   each direction did before this check, with no letter changing:
+     · BACK (s2 → s1) drops the outlet from the live consensus. Replayed in the October
+       audit, Method made 12 consensus moves that way, Wowhead 18 and Archon 24, all under
+       the anomaly limits.
+     · DELETED reads as "never checked", which sourceSeasonOk treats as current: nothing
+       changes that night, and a lagging outlet is re-admitted at the next season flip.
+     · BACK is also how an exemption is returned. The churn gate above exempts a
+       source+bracket on the night its label advances, so a rewritten list plus one page
+       marked s3 passes; setting the label back the next night would put that list in the
+       live consensus. Replayed 2026-12-01 with "s3" in the order, on Method raid, Icy
+       Veins raid and Wowhead M+: 0 errors on both nights. With this check the second
+       night fails, so a list that rode an advance stays out of the live consensus.
+   It covers every page, ancillary ones included: no page's season goes backwards in a
+   refresh, and one rule is easier to hold than two. A page with no label or an unknown
+   season at HEAD has nothing to regress from, and a page new tonight has no HEAD self.
+
+   There is no ack, on purpose. A backward label is a correction to the registry, and the
+   honest case (an era-verify that read a page as the next season one night and reads it
+   correctly the next) is exactly the one a person should look at, because the wrong night
+   also froze that outlet's letters into the append-only data/season-final.json. The agent
+   restores the committed label and reports what the page shows; the label is corrected by
+   hand in a reviewed commit, after which HEAD carries it and this check is quiet.
+
+   Not covered: a FALSE ADVANCE itself. Nothing here can tell a real s3 page from a page
+   wrongly marked s3; that needs evidence from the page (audit F26). */
+export function checkSeasonRatchet(data, prevSources, order = PHASES.seasonOrder) {
+  const errors = [];
+  if (!Array.isArray(prevSources)) return { errors };
+  for (const source of data.sources ?? []) {
+    const prevSource = prevSources.find(s => s.id === source.id);
+    if (!prevSource) continue;
+    const before = new Map((prevSource.pages ?? []).map(p => [pageIdentity(p), p.seasonVerified]));
+    for (const p of source.pages ?? []) {
+      if (!before.has(pageIdentity(p))) continue;
+      const from = before.get(pageIdentity(p));
+      const was = seasonRank(from, order);
+      if (was == null) continue; // unlabelled or unknown at HEAD: nothing to regress from
+      const now = seasonRank(p.seasonVerified, order);
+      if (now != null && now >= was) continue;
+      const page = [p.bracket, p.role, p.label].filter(Boolean).join(" / ");
+      const what = p.seasonVerified == null
+        ? `lost its seasonVerified label (it was "${from}" in the last committed registry)`
+        : `went back from "${from}" to "${p.seasonVerified}" against the last committed registry`;
+      errors.push(`season label regression: ${source.id} page ${page} (${p.url ?? "no url"}) ${what}. A refresh may only move a page's season forward: a backward or deleted label moves a whole list in or out of the consensus with no letter changing. Restore the committed seasonVerified for that page, leave the letters as verified, and record the source's row as partial with the season the page shows. If the committed label is the wrong one, a person corrects data/sources.json by hand in a reviewed commit, checking that source's letters against the page first`);
+    }
+  }
+  return { errors };
+}
+
 /* --- CLI --------------------------------------------------------------------------- */
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -1019,6 +1075,7 @@ if (isMain) {
       if (prevSrc) { const s = JSON.parse(prevSrc); prevSources = s.sources ?? s; }
     } catch { prevData = null; }
     if (!prevData) console.log("  note: no HEAD baseline readable — row-drop, value-move and source-churn guards skipped");
+    if (!prevSources) console.log("  note: no HEAD registry readable — season-label ratchet skipped");
     // Published-date evidence: written by src/fetch-published.mjs pre-agent; in CI the
     // publish job downloads the artifact to published-evidence/. Absent for local runs.
     const pubEvidencePath = args.find(a => a.startsWith("--published-evidence="))?.slice(21)
@@ -1040,11 +1097,14 @@ if (isMain) {
     const churn = checkSourceChurn(config, data, prevData, prevSources, churnAck);
     for (const n of churn.notes) console.log("  note: " + n);
     for (const f of churn.acked) console.log("    waived by source-churn ack: " + f);
+    // A page's season label may only move forward against that same HEAD registry. No ack:
+    // a backward label is corrected by hand in a reviewed commit (see checkSeasonRatchet).
+    const ratchet = checkSeasonRatchet(data, prevSources);
     const proposal = manifest?.anomalyAckProposal ?? null;
     if ((a.errors.length || churn.errors.length) && typeof proposal === "string" && proposal.trim()) {
       console.log(`  note: the agent PROPOSED an ack (not trusted — only a human re-run with the anomaly_ack or source_churn_ack input can approve): ${proposal.trim()}`);
     }
-    failures.push(...m.errors, ...a.errors, ...pub.errors, ...drop.errors, ...vals.errors, ...churn.errors);
+    failures.push(...m.errors, ...a.errors, ...pub.errors, ...drop.errors, ...vals.errors, ...ratchet.errors, ...churn.errors);
     for (const d of m.degraded) console.log("  degraded: " + d);
     for (const n of [...m.notes, ...a.notes]) console.log("  note: " + n);
     if (!m.errors.length) console.log(`  movement vs ${baseline?.date ?? "—"}: ${a.total} tier moves (${a.twoBand} of ≥2 bands)`);
