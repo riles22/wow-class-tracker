@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-03 (local scheduled run, ~16:10 UTC) — ledger unchanged; 0 feed entries; no 12.2 PTR notes yet
+
+- `fetch-official-notes.mjs`: live-hotfixes 2336376 post 1 v56 (138 sections) and live-hotfixes-1215 2382684 post 1 v24 (23 sections) unchanged; pending equal to the ledger apart from checkedAt, installed; check-official-notes --base=HEAD passes.
+- Unconfigured 12.1.7 compilation topic 2437078 re-read: post 1 still v1 (created and updated 2026-12-03T02:38:43Z), December 2 section only, which the nightly already logged. Still an owner change to configure.
+- Wowhead RSS (40 items, newest news=384055 12-03 09:00 CST, a WoW: Forever dungeon) and blizzard-tracker posts.json (newest still the 02:38Z hotfix topic): nothing since the 13:00 nightly. No retail class tuning, no 12.2 PTR development notes (Season 3 dungeon testing and Worldcore raid testing are announcements; opening the cycle is an owner action). 0 feed entries.
+
 ## 2026-12-03 (nightly, ~13:00 UTC) — ledger unchanged; 1 live feed entry (Dec 2 hotfixes); NEW compilation topic 2437078; no 12.2 PTR notes yet
 
 - Official ledger: live-hotfixes 2336376 post 1 v56 and live-hotfixes-1215 2382684 post 1 v24 unchanged; pending differed only in checkedAt; installed; check-official-notes --base=HEAD passes.

@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-03 (local scheduled run, ~16:10 UTC) — 44/44 feeds; queue 0 -> 0; 0 takes, 0 metaNotes
+
+- RSS 44/44 feeds HTTP 200; 455 in-cycle videos sit outside the four seen lanes (the handed-forward backlog plus the 12.1.7 / 12.2 announcement wave).
+- One anonymous caption probe (YoDaTV `9BR3k-WKhPg`, a 12.2 "Eclipse" preview) drew HTTP 429 on the subtitle download, not retried: the caption flag is still up, as on 12-02. No breadth sweep. The in-browser lane is queue-only and the queue is empty. Nothing queued, nothing marked seen.
+
 ## 2026-12-03 (nightly, ~13:00 UTC) — 44/44 feeds; queue 0 -> 0; 0 takes, 0 metaNotes
 
 - RSS 44/44 feeds HTTP 200. Supadata verdict ok, 0 requested (queue empty; usage 4 counted + 1 uncertain in the 30-day window).
