@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-03 (nightly, ~13:00 UTC) — 44/44 feeds; queue 0 -> 0; 0 takes, 0 metaNotes
+
+- RSS 44/44 feeds HTTP 200. Supadata verdict ok, 0 requested (queue empty; usage 4 counted + 1 uncertain in the 30-day window).
+- New uploads since the 12-02 runs: Talebound, WoW: Forever, PvP duels, stream VODs, 12.1.7 bug rants, S3 gearing/Fabled news (Obli a1MBho2wdos, Nintern dw9HIItILMA, YoDaTV 9BR3k-WKhPg). None expected to carry a spec-strength read; left unseen.
+- Kalamazi ZAq5Rg_ehwc "12.2 PTR Is Here!" (description: "Raid Testing Tomorrow & Friday"): yt-dlp metadata says "This live event will begin in a few moments" -> no captions can exist; NOT queued, left UNSEEN per the live-stream rule so the VOD is judged once it exists (likely a 12.2 PTR read -> "12.2 PTR — …" framing).
+
 ## 2026-12-02 (local scheduled run, ~15:30 UTC) — queue 1 -> 0; 0 takes, 0 metaNotes
 
 - The one queued video, Megasett `oq6IpaKsMFM` "talebound? raid testing with 2 day notice? no class changes?", is not a video yet: yt-dlp reports `live_status: is_upcoming`, no duration, "This live event will begin in a few moments". No captions can exist, which is what the nightly's Supadata HTTP 400 (review-required) was. Purged from `videos[]` per the live-stream rule and left UNSEEN, so the VOD is judged once it exists.

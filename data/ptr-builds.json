@@ -3,6 +3,25 @@
   "thread": "https://us.forums.blizzard.com/en/wow/t/midnight-curse-of-ulatek-ptr-development-notes/2317811",
   "builds": [
     {
+      "date": "2026-12-02",
+      "kind": "hotfix",
+      "realm": "live",
+      "label": "Live 12.1.7 hotfixes for December 2 — the first hotfix round after 12.1.7 “Echoes of the Worldcore” went live on 2026-12-01: two class bug fixes with no tuning value (a Parry/Dodge-from-stats bug under the bare Classes heading, and the Death Knight Runeforge fix), plus Lorewalking, Omnium Folio and World fixes. Read from the canonical source: Linxy's NEW running hotfix compilation, us.forums topic 2437078 “World of Warcraft: Midnight Hotfixes - December 2”, post 1 at version 1, created 2026-12-03T02:38:43Z (a new compilation topic, not yet a configured official-notes source; reported to the owner), fetched as topic JSON with its heading nesting INTACT and cross-checked line for line against the Wowhead mirror news=384059 (RSS pubDate 2026-12-02 20:40 GMT). The Parry/Dodge line sits directly under “Classes” with no class heading, so it is recorded as a Non-class line rather than attributed to any spec (it is not class-specific; tanks are the players who rely on those stats). The Runeforge line sits under a bare Death Knight heading with no spec block, so it is class-wide across Blood, Frost and Unholy. NO SET BONUS IS TOUCHED (“set bonus”, “-piece” and “tier set” appear zero times; “Venomous Abyss” appears only in the World disconnect fix). Citation: https://us.forums.blizzard.com/en/wow/t/world-of-warcraft-midnight-hotfixes-december-2/2437078/1.",
+      "forumPostNumber": null,
+      "forumUrl": null,
+      "wowheadUrl": "https://www.wowhead.com/news=384059/bug-fixes-for-disconnects-tank-stats-and-runeforge-patch-12-1-7-hotfixes-for",
+      "icyveinsUrl": null,
+      "specsAffected": [
+        "Blood Death Knight",
+        "Frost Death Knight",
+        "Unholy Death Knight"
+      ],
+      "highlights": [
+        "Death Knight (class-wide) — Fixed an issue that prevented Death Knights from being able to Runeforge.",
+        "Non-class: Classes (no class heading) — Fixed an issue where players were not gaining Parry or Dodge from their stats. Lorewalking — Jaina: Tides of War: fixed players being unable to teleport from Mount Hyjal to Theramore. Omnium Folio — fixed the Runic Archive Orb dropping from the Echoes of the Worldcore quest line for characters who had not completed the Omnium Folio introduction quests. World — fixed occasional disconnects in Silvermoon City and in the Venomous Abyss raid."
+      ]
+    },
+    {
       "date": "2026-11-06",
       "kind": "hotfix",
       "realm": "live",

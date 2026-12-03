@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-03 (nightly, ~13:00 UTC) — ledger unchanged; 1 live feed entry (Dec 2 hotfixes); NEW compilation topic 2437078; no 12.2 PTR notes yet
+
+- Official ledger: live-hotfixes 2336376 post 1 v56 and live-hotfixes-1215 2382684 post 1 v24 unchanged; pending differed only in checkedAt; installed; check-official-notes --base=HEAD passes.
+- **NEW "Midnight Hotfixes" compilation topic for 12.1.7: us.forums topic 2437078 "World of Warcraft: Midnight Hotfixes - December 2"** (Linxy, post 1 v1, created 2026-12-03T02:38:43Z; EU mirror 647742), found via forum search.json + blizzard-tracker posts.json + the Wowhead blue tracker. Not a configured official-notes source: adding it is an owner change (new OFFICIAL_NOTE_SOURCES row, contract entry, reviewed ledger block). Reported in the run summary.
+- **Feed entry added** 2026-12-02 `kind: hotfix, realm: live` (no patch field, live-hotfix precedent), wowheadUrl news=384059, topic cited in the label. Read from topic JSON with nesting intact, cross-checked against the Wowhead RSS body. `Death Knight (class-wide)` Runeforge fix (bare DK heading, no spec block) -> specsAffected Blood/Frost/Unholy DK. The Parry/Dodge-from-stats fix sits directly under "Classes" with no class heading -> logged inside the `Non-class:` line, not attributed to any spec. Lorewalking / Omnium Folio / World fixes in the same Non-class line. No set bonus touched.
+- Wowhead RSS (40 items, newest news=384059), news index page 1 and blue tracker swept. 12.2/S3 items are announcements (Eclipse overview, S3 dungeon testing 12-03, Worldcore raid testing Thursday, feedback topic 2436784): PTR material, not logged; no 12.2 PTR development notes posted yet. No PTR cycle open (owner action). Writeup step read-only; uncovered: Demonology Warlock only.
+
 ## 2026-12-02 (local scheduled run, ~15:30 UTC) — ledger unchanged; 0 feed entries; no 12.2 PTR yet
 
 - `fetch-official-notes.mjs`: live-hotfixes 2336376 post 1 v56 (138 sections) and live-hotfixes-1215 2382684 post 1 v24 (23 sections) unchanged; pending equal to the ledger apart from checkedAt, installed; check-official-notes passes.
