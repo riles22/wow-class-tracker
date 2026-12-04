@@ -1,6 +1,126 @@
 {
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
-  "videos": [],
+  "videos": [
+    {
+      "id": "k_wXUnQXscg",
+      "creator": "Dratnos",
+      "title": "Season 3 Patch Notes - PTR Deep Dive",
+      "published": "2026-12-04",
+      "queuedAt": "2026-12-04"
+    },
+    {
+      "id": "WjQkZUP3yLo",
+      "creator": "Dratnos",
+      "title": "Season 3 Tier Sets - PTR Deep Dive",
+      "published": "2026-12-04",
+      "queuedAt": "2026-12-04"
+    },
+    {
+      "id": "NuCFWAhRApo",
+      "creator": "Kalamazi",
+      "title": "WARLOCK NERFED! 12.2 PTR Raid Testing",
+      "published": "2026-12-04",
+      "queuedAt": "2026-12-04"
+    },
+    {
+      "id": "1_zJsLJAe84",
+      "creator": "Kalamazi",
+      "title": "MASSIVE Affliction Overhaul & NEW Tier Sets Unveiled!",
+      "published": "2026-12-04",
+      "queuedAt": "2026-12-04"
+    },
+    {
+      "id": "anDfUdDs66o",
+      "creator": "Jedith",
+      "title": "NEW Demon Hunter Tier Sets in 12.2! (Havoc & Devourer)",
+      "published": "2026-12-04",
+      "queuedAt": "2026-12-04"
+    },
+    {
+      "id": "P5LtIg9w8ss",
+      "creator": "Tactyks",
+      "title": "12.2 PTR IS HERE! NEW TIER SETS, HEROIC WORLDCORE RAID TESTING AND S3 M+ LATER",
+      "published": "2026-12-04",
+      "queuedAt": "2026-12-04"
+    },
+    {
+      "id": "MEsZYhW8rOw",
+      "creator": "Tactyks",
+      "title": "WINNERS & LOSERS of the 12.2 Tank Changes and Tier Bonuses | Midnight Season 3 Eclipse PTR",
+      "published": "2026-12-04",
+      "queuedAt": "2026-12-04"
+    },
+    {
+      "id": "vDTOOiBnuE8",
+      "creator": "YoDaTV",
+      "title": "My First Impression of the Midnight Season 3 PTR...",
+      "published": "2026-12-04",
+      "queuedAt": "2026-12-04"
+    },
+    {
+      "id": "aEOgeEBPS50",
+      "creator": "Nintern",
+      "title": "Collectively Anguishing | Midnight Season 3 Havoc Tier Set Overview",
+      "published": "2026-12-04",
+      "queuedAt": "2026-12-04"
+    },
+    {
+      "id": "OWuW0Z9N2xM",
+      "creator": "Nintern",
+      "title": "Even MORE Collapsing Stars! | Midnight Season 3 Devourer Tier Set Overview",
+      "published": "2026-12-03",
+      "queuedAt": "2026-12-04"
+    },
+    {
+      "id": "VPT0koz09pY",
+      "creator": "VooDooSaurus",
+      "title": "Devourer and Havoc Season Three Tier Sets! How good are they?",
+      "published": "2026-12-04",
+      "queuedAt": "2026-12-04"
+    },
+    {
+      "id": "vXMhQA3Hl38",
+      "creator": "Musguete",
+      "title": "Outlaw Is BACK on Midnight Season 3?!",
+      "published": "2026-12-04",
+      "queuedAt": "2026-12-04"
+    },
+    {
+      "id": "CVIq0U182UY",
+      "creator": "Obli",
+      "title": "The New Season 3 Death Knight tier set bonuses are here! / Midnight Season 3 12.2 PTR",
+      "published": "2026-12-03",
+      "queuedAt": "2026-12-04"
+    },
+    {
+      "id": "ssJufJsj4t0",
+      "creator": "NeekapHere",
+      "title": "12.2 Retribution Tier Sets Revealed! | First Look First Thoughts",
+      "published": "2026-12-03",
+      "queuedAt": "2026-12-04"
+    },
+    {
+      "id": "KBPxTXoNwdg",
+      "creator": "AutomaticJak",
+      "title": "They Stopped Buffing Health and Nerfed Us Instead",
+      "published": "2026-12-03",
+      "queuedAt": "2026-12-04"
+    },
+    {
+      "id": "u0mkFHVn2R8",
+      "creator": "Shadarek",
+      "title": "These Season 3 DH Tier Sets sound GOOD",
+      "published": "2026-12-03",
+      "queuedAt": "2026-12-04"
+    },
+    {
+      "id": "6pVZEuNPKxU",
+      "creator": "Kesslive",
+      "title": "Midnight Season 3 Aug/Dev Evoker Tier Sets and Update",
+      "published": "2026-12-03",
+      "queuedAt": "2026-12-04"
+    }
+  ],
   "skipped": [
     {
       "id": "02rLfzEKLq4",
