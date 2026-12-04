@@ -597,7 +597,10 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   Activating the badge opens the spec drawer and its containing disclosures, scrolls
   to that exact entry and focuses it. Badge selection shares the drawer's visibility
   rules; raw build membership without a rendered scoped line is not a destination.
-  Source dates, the expiry window, and the existing live/PTR gate remain unchanged.
+  Source dates and the expiry window remain unchanged. The badge has no era gate of its
+  own since 2026-12-04 (audit 2026-10-04 F76): takes follow their era and feed entries
+  their realm, so with a cycle open the live-only view badges live content only, where
+  it used to show no badge at all.
 - **The masthead is a 60px command bar** (audit stage 5, Riley's call after seeing it mocked
   against the shipped grid). The 302px masthead and the 100px health banner were 402 of the
   637px that preceded the first spec row; the page now reaches the grid at **363px** and
@@ -928,10 +931,16 @@ Priest's +10% then +5% are superseded by the notes' +16%). The drawer's three la
 it spans that season's patches), then **one "Shipped in {patch}" block per patch, newest
 patch first** — every block but the newest adds that the newer patch notes supersede it
 where they touch the same values — then the PTR history. (Until 2026-09-26 this was a
-single "Shipping/Shipped in 12.1" block and a hotfix-only live lane keyed on kind.) Dormant
-gap, open for the owner: while a PTR cycle is open, the live-only era view still hides the
-WHOLE feed and every NEW badge (`showCycle` in drawerHTML, `newBadgeHTML`), live-realm
-entries included — gates written before the feed could place an entry by realm.
+single "Shipping/Shipped in 12.1" block and a hotfix-only live lane keyed on kind.)
+**The era views place feed entries by realm too** (audit 2026-10-04 F76, owner decision 5
+of 2026-12-01). With a cycle open, the live-only view keeps the live lane, the Shipped
+blocks and their NEW badges and hides only PTR-realm entries; the Both and PTR views show
+the whole feed. One predicate, `feedEntryShown` in template.html, decides for both the
+drawer lanes and the badge, from the payload's resolved realm. Until then, both gates
+(`showCycle` in drawerHTML, `newBadgeHTML`) hid the WHOLE feed and every badge in the
+live-only view during a cycle, live entries included. The tier-set box still follows
+`showCycle`. Between cycles nothing changed, and two fixture-driven "cycle open:" UI
+invariants pin both views.
 **They are excluded from the outlook tally, and being authoritative is exactly why.**
 The tally counts LINES; the notes are one paragraph per spec restating the whole patch, so
 mechanically they are unreadable to it: 34 of 49 lines classify null (a paragraph holding
