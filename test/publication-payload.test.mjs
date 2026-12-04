@@ -6,12 +6,13 @@ import { buildPayload, publicationPayload } from "../src/render.mjs";
 import { loadData } from "../src/validate.mjs";
 import { PHASES } from "../src/normalize.mjs";
 
-/* Run between cycles (the frozen 12.1 lane, no shadow on any spec) and with a synthetic
-   cycle open, where the live computation carries the unpublished v13 shadow
-   (`spec.shadowProjection`, v14 note in render.mjs). The shadow is the one value
-   publication drops from a spec; every other computed value stays. */
-for (const [lane, phases] of [["between cycles", PHASES],
-  ["with a cycle open", { ...PHASES, ptr: { marker: "99.9 PTR", label: "99.9 PTR", since: "2999-01-01" } }]]) {
+/* Run with PHASES as committed (between cycles that renders the frozen 12.1 artifact, and
+   no spec carries a shadow) and with a synthetic cycle open, where the live computation
+   carries the unpublished v13 shadow (`spec.shadowProjection`, v14 note in render.mjs).
+   The shadow is the one value publication drops from a spec; every other computed value
+   stays. */
+for (const [lane, phases] of [["PHASES as committed", PHASES],
+  ["a synthetic cycle open", { ...PHASES, ptr: { marker: "99.9 PTR", label: "99.9 PTR", since: "2999-01-01" } }]]) {
   test(`publication omits superseded prose without mutating archives or computed outputs (${lane})`, async () => {
     const data = await loadData(fileURLToPath(new URL("..", import.meta.url)));
     const archiveBefore = JSON.stringify(data.creatorTakes);
@@ -23,7 +24,7 @@ for (const [lane, phases] of [["between cycles", PHASES],
     assert.deepEqual(published.creatorTakes.takes, data.creatorTakes.takes.filter(t => !t.superseded));
     assert.deepEqual(published.creatorTakes.metaNotes, data.creatorTakes.metaNotes.filter(t => !t.superseded));
     const shadows = analytical.specs.filter(s => s.shadowProjection).length;
-    assert.equal(shadows, phases === PHASES ? 0 : analytical.specs.length,
+    assert.equal(shadows, analytical.meta.frozenForecast ? 0 : analytical.specs.length,
       "the shadow exists exactly when the live computation renders, never under the frozen v13 artifact");
     assert.ok(published.specs.every(s => !("shadowProjection" in s)), "the shadow model never reaches the page");
     assert.deepEqual(published.specs, analytical.specs.map(({ shadowProjection: _s, ...spec }) => spec),
