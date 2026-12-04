@@ -175,7 +175,7 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   the whole point. Writing one take's sentiment into `ptr.verdict` would hand a single
   YouTube video the full dated-verdict outlook shift — Feral has exactly one take — which
   is the "weakest evidence steers" inversion already rejected on the meta nudge. Instead
-  `expertRead()` (render.mjs; the model is at PROJECTION_VERSION 13 — the version log lives
+  `expertRead()` (render.mjs; the model is at PROJECTION_VERSION 14 — the version log lives
   beside the constant and is authoritative, this prose is not) aggregates the whole
   non-superseded PTR-era take set, one vote per creator, shrunk by corroboration.
   **DO NOT TRUST THE COVERAGE NUMBERS BELOW — RECOMPUTE THEM.** They are hand-maintained,
@@ -254,6 +254,19 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   running phase belongs to its own patch (`phasePatch`, 2026-12-01): after the Season 3
   flip a missed 12.2 freeze cannot bring the 12.1 artifact back as the forecast column.
   Tune weights in code only — never hand-write `spec.projection`.
+  **The weights above are v13's. The 12.2 forecast is v14 = "D3"** (2026-12-04, owner
+  decision 4 of 2026-12-01; audit 2026-10-04 F34/F36, pre-registered before any 12.2
+  evidence was read): prior .10, empirical .45, next-patch list .60; the M+ testing
+  percentile reads DPS only (raid keeps every role); the Dummy Dome score is recentred
+  like v12's percentile. `PROJECTION_MODELS` in render.mjs holds both tables. v13 still
+  computes beside it as an **unpublished shadow** (`spec.shadowProjection`, stripped from
+  the page by `publicationPayload`): `snapshot.mjs --frozen` records both, in the
+  artifact (`cells[*].shadow`, `shadowProjectionVersion`) and the history snapshot, and
+  `npm run report-card` prints the shadow's grade on the same rows. D3 beat v13 on the
+  12.1 record only in hindsight (one cycle, ~80 correlated cells, every candidate chosen
+  after the answer was known), so the 12.2 card is the real test. Between cycles nothing
+  published moves: the frozen 12.1 column is v13's own artifact, and history and movement
+  compare against the version the page renders.
   **A cycle reads only its own evidence** (2026-12-01, audit 2026-10-04 F8;
   `docs/122-ptr-cycle-runbook.md` Phase 1). Every input above used to answer to
   `PHASES.ptr` being set and nothing else, so opening a cycle re-armed the model on the

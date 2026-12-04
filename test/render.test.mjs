@@ -5,7 +5,14 @@ import { expertRead, EXPERT_MIN, dataHealth, fightLabels, metricRanks, outlookFo
 import { forecastScope, ptrMetricNamesFor, frozenForecastActive, phasePatch, SNAPSHOT_PHASE } from "../src/render.mjs";
 import { BUILD_REALMS, buildRealmOf, feedEntryLabel, comparePatchVersions, PATCH_VERSION } from "../src/render.mjs";
 import { retainedRatings } from "../src/render.mjs";
+import { PROJECTION_MODELS, SHADOW_PROJECTION_VERSION, projections, publicationPayload, applyFrozenForecast } from "../src/render.mjs";
 import { PHASES } from "../src/normalize.mjs";
+
+/* v14 (D3) is the published model and v13 its unpublished shadow (render.mjs, the v14
+   note). Fixtures that pin v13's exact arithmetic pass V13 on purpose: that arithmetic
+   still runs every build. v14's own arithmetic has its tests at the end of this file. */
+const V13 = PROJECTION_MODELS[13];
+const V14 = PROJECTION_MODELS[14];
 
 /* The specialist-take lane is keyed on the CURRENT cycle's marker (PHASES.ptr) and is
    CLOSED between cycles: post-flip, ptr is null until the 12.2 thread appears, no take
@@ -30,8 +37,8 @@ const MARKER = PHASES.ptr?.marker ?? "12.1 PTR"; // fixture text; matches nothin
 const MODEL_SCOPE = { ...forecastScope(PHASES), cycle: null };
 const outlookFor = (spec, ptrBuilds, takes = [], scope = MODEL_SCOPE) =>
   outlookForScoped(spec, ptrBuilds, takes, scope);
-const projectionFor = (spec, bracket, scales, metaNotes = [], sources = [], takes = [], anchor = null, scope = MODEL_SCOPE) =>
-  projectionForScoped(spec, bracket, scales, metaNotes, sources, takes, anchor, scope);
+const projectionFor = (spec, bracket, scales, metaNotes = [], sources = [], takes = [], anchor = null, scope = MODEL_SCOPE, model = undefined) =>
+  projectionForScoped(spec, bracket, scales, metaNotes, sources, takes, anchor, scope, model);
 const dummyDomeScores = (specs, scope = MODEL_SCOPE) => dummyDomeScoresScoped(specs, scope);
 /* Series names come from the one name contract, keyed the way the model keys them: the
    open cycle's marker, else the closed cycle's stored one. A fixture that spelled
@@ -446,10 +453,13 @@ test("projectionFor: full-signal math is exact and transparent", () => {
   // so the full-signal math below stays exactly the pre-take arithmetic.
   const takes = [{ class: "X", spec: "Full", creator: "watcher", sentiment: "neutral",
     date: "2026-07-20", patchContext: MARKER }];
-  const p = projectionFor(spec, "raid", PROJ_SCALES, notes, [], takes);
-  // emp = (100*2 + 90*1)/3 = 96.67; base = (.35*80 + .45*96.67)/.80 = 89.375;
+  const p = projectionFor(spec, "raid", PROJ_SCALES, notes, [], takes, null, MODEL_SCOPE, V13);
+  // v13: emp = (100*2 + 90*1)/3 = 96.67; base = (.35*80 + .45*96.67)/.80 = 89.375;
   // tally balance 3 → +10 (v9 scale), no nudge → 99.375 → 99
   assert.equal(p.score, 99);
+  // v14: base = (.10*80 + .45*96.67)/.55 = 93.64, +10 → clamped at 100. No anchor here, so
+  // the Dummy Dome is not recentred (the identity anchor, as for the testing term).
+  assert.equal(projectionFor(spec, "raid", PROJ_SCALES, notes, [], takes).score, 100);
   assert.equal(p.tier, "S");
   // Cycle open: testing + dummy + outlook + expert = 4 of 4 signals. Closed: the take
   // lane cannot be consulted, so the same fixture honestly reads 3 of 4.
@@ -1034,15 +1044,17 @@ test("ptrTierRead: reads era-gated lists only, and TBD stays absent rather than 
   assert.equal(ptrTierRead(spec, "raid", PTR_SRC, PTR_PROJ_SCALES), null);
 });
 
-test("projectionFor: the PTR tier list enters the base at w=0.30 and is named in the basis", () => {
+test("projectionFor: the PTR tier list enters the base at its model weight (v13 .30, v14 .60) and is named in the basis", () => {
   const spec = {
     class: "X", spec: "P", role: "Healer",
     consensus: { mplus: { score: 60 } },
     ratings: { mplus: { "icyveins-ptr": "S" } }
   };
+  // v13: base = (.35*60 + .30*100) / .65 = 78.46 → 78 (no empirical, no outlook, no note)
+  assert.equal(projectionFor(spec, "mplus", PTR_PROJ_SCALES, [], PTR_SRC, [], null, MODEL_SCOPE, V13).score, 78);
   const p = projectionFor(spec, "mplus", PTR_PROJ_SCALES, [], PTR_SRC);
-  // base = (.35*60 + .30*100) / .65 = 78.46 → 78 (no empirical, no outlook, no note)
-  assert.equal(p.score, 78);
+  // v14: base = (.10*60 + .60*100) / .70 = 94.29 → 94
+  assert.equal(p.score, 94);
   assert.match(p.basis, /Icy Veins \(12\.1 PTR\) S \(100\)/);
   // Same spec with the PTR source withheld: prior only.
   const bare = projectionFor(spec, "mplus", PTR_PROJ_SCALES, [], []);
@@ -1073,17 +1085,23 @@ test("confidence is a ratio against obtainable signals, not a raw count", () => 
   const base = { class: "X", spec: "C", consensus: { mplus: { score: 60 }, raid: { score: 60 } } };
   const tk = { class: "X", spec: "C", creator: "w", sentiment: "neutral",
     date: "2026-07-20", patchContext: MARKER };
-  // Healer M+: obtainable = testing + outlook + takes + PTR list = 4 (no Dummy Dome for
-  // healers). Closed cycle: the zone-56 lookup and the take lane are both unreachable,
-  // so the same fixture presents outlook + PTR list = 2 of 4 — honestly "low".
-  const healerAll = projectionFor({
+  // Healer M+ under v13: obtainable = testing + outlook + takes + PTR list = 4 (no Dummy
+  // Dome for healers). Closed cycle: the zone-56 lookup and the take lane are both
+  // unreachable, so the same fixture presents outlook + PTR list = 2 of 4 — honestly "low".
+  const healerSpec = {
     ...base, role: "Healer",
     metrics: [{ bracket: "mplus", name: NAMES.mplusTesting.Healer, rank: 1, of: 7 }],
     outlook: { direction: "up" },
     ratings: { mplus: { "icyveins-ptr": "A" } }
-  }, "mplus", PTR_PROJ_SCALES, [], PTR_SRC, [tk]);
+  };
+  const healerAll = projectionFor(healerSpec, "mplus", PTR_PROJ_SCALES, [], PTR_SRC, [tk], null, MODEL_SCOPE, V13);
   assert.equal(healerAll.confidence, CYCLE_OPEN ? "high" : "low",
     "everything obtainable for a healer → high (2 of 4 → low while the cycle is closed)");
+  // v14 never reads the M+ testing term for a healer, so it is not obtainable either:
+  // outlook + takes + PTR list = 3. Closed cycle: outlook + PTR list = 2 of 3 → "medium".
+  const healerV14 = projectionFor(healerSpec, "mplus", PTR_PROJ_SCALES, [], PTR_SRC, [tk]);
+  assert.equal(healerV14.parts.obtainable, 3);
+  assert.equal(healerV14.confidence, CYCLE_OPEN ? "high" : "medium");
 
   // One signal of three obtainable must stay "low" — strictly more than half for medium.
   const thin = projectionFor({ ...base, role: "Healer", outlook: { direction: "up" } },
@@ -1341,9 +1359,10 @@ test("projectionFor: the expert read either decides or adjusts, never both", () 
   // panel is computed from the TAKES themselves (bracket-scoped), never read off outlook.
   // Two creators, each averaging +0.5 → raw .5, shrunk .5·(2/4) = .25.
   const panel = [TK("a", "buff"), TK("a", "neutral"), TK("b", "buff"), TK("b", "neutral")];
+  // v13's arithmetic pinned (the expert ladder is model-independent; the base is not).
   const decided = projectionFor(
     { ...base, ptr: null, outlook: { direction: "up", source: "expert", buffs: 5, nerfs: 0 } },
-    "raid", PROJ_SCALES, [], [], panel);
+    "raid", PROJ_SCALES, [], [], panel, null, MODEL_SCOPE, V13);
   // Closed lane: the panel is silent, so the direction falls to the tally and its
   // balance-5 magnitude (+10) applies instead of the panel-scaled +4.
   assert.equal(decided.score, CYCLE_OPEN ? 93 : 99,
@@ -1355,7 +1374,7 @@ test("projectionFor: the expert read either decides or adjusts, never both", () 
   const adjusted = projectionFor(
     { ...base, ptr: { verdict: "Positive", asOf: "2026-07-01" },
       outlook: { direction: "up", source: "verdict", buffs: 5, nerfs: 0 } },
-    "raid", PROJ_SCALES, [], [], bearish);
+    "raid", PROJ_SCALES, [], [], bearish, null, MODEL_SCOPE, V13);
   assert.equal(adjusted.tier, "S", "the letter holds when the adjustment stays inside the band");
   if (CYCLE_OPEN) {
     assert.equal(adjusted.score, 94);
@@ -2292,4 +2311,122 @@ test("frozenForecastActive: an artifact renders only while the running phase bel
   assert.deepEqual(["12.1-ptr", "12.1-live", "12.2-ptr", "", null].map(phasePatch), ["12.1", "12.1", "12.2", "", ""]);
   // today's pair: the real phase and the 12.1 artifact's phase are the same patch
   assert.equal(phasePatch(SNAPSHOT_PHASE), phasePatch(`${phasePatch(SNAPSHOT_PHASE)}-ptr`));
+});
+
+/* ---- v14 (D3) and its v13 shadow (2026-12-04; audit 2026-10-04 F34, F36) ---- */
+
+test("v14 (D3) is the published model and v13 its shadow, on one frozen model table", () => {
+  assert.equal(PROJECTION_VERSION, 14);
+  assert.equal(SHADOW_PROJECTION_VERSION, 13);
+  assert.deepEqual({ ...V14.weights }, { prior: 0.10, empirical: 0.45, list: 0.60 });
+  assert.deepEqual({ ...V13.weights }, { prior: 0.35, empirical: 0.45, list: 0.30 });
+  assert.deepEqual([...V14.mplusTestingRoles], ["DPS"]);
+  assert.equal(V13.mplusTestingRoles, null);
+  assert.equal(V14.recentreDummy, true);
+  assert.equal(V13.recentreDummy, false);
+  assert.ok(Object.isFrozen(V14) && Object.isFrozen(V14.weights) && Object.isFrozen(V13.weights),
+    "the weights are code, never mutable state");
+  const spec = { class: "X", spec: "W", role: "DPS", consensus: { raid: { score: 60 } }, ptrDummy: { score: 80 } };
+  assert.deepEqual(projectionFor(spec, "raid", PROJ_SCALES, [], [], [], 62),
+    projectionFor(spec, "raid", PROJ_SCALES, [], [], [], 62, MODEL_SCOPE, V14), "the default model is the published one");
+});
+
+test("v14 reads the M+ testing percentile for DPS only; the raid testing term keeps every role", () => {
+  // A scope whose series names resolve (a marker), with no evidence window.
+  const scope = { ...forecastScope({ ...PHASES, ptr: { marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" } }), cycle: null };
+  const names = ptrMetricNamesFor("12.2 PTR");
+  for (const role of ["DPS", "Healer", "Tank"]) {
+    const spec = { class: "X", spec: role, role, consensus: { mplus: { score: 60 }, raid: { score: 60 } },
+      metrics: [
+        { bracket: "mplus", name: names.mplusTesting[role], rank: 1, of: 7 },
+        { bracket: "raid", name: names.raidTestingScore[role], rank: 1, of: 7 }
+      ] };
+    const m13 = projectionFor(spec, "mplus", PROJ_SCALES, [], [], [], null, scope, V13);
+    const m14 = projectionFor(spec, "mplus", PROJ_SCALES, [], [], [], null, scope, V14);
+    assert.equal(m13.parts.testing, 100, `${role}: v13 reads the M+ testing term`);
+    assert.equal(m13.parts.testingEligible, true);
+    if (role === "DPS") {
+      assert.equal(m14.parts.testing, 100, "DPS: v14 reads it too");
+      assert.equal(m14.parts.testingEligible, true);
+    } else {
+      assert.equal(m14.parts.testing, null, `${role}: v14 refuses the M+ testing term`);
+      assert.equal(m14.parts.testingEligible, false, "…and records the refusal, so null is not read as 'no series'");
+      assert.equal(m14.score, 60, "with nothing else in the blend the prior is the whole base");
+      assert.equal(m14.confidence, "prior-only");
+      assert.doesNotMatch(m14.basis, /M\+ testing/);
+    }
+    const r14 = projectionFor(spec, "raid", PROJ_SCALES, [], [], [], null, scope, V14);
+    assert.equal(r14.parts.testing, 100, `${role}: D3 does not touch the raid term`);
+  }
+});
+
+test("v14 recentres the Dummy Dome composite onto the bracket anchor, as v12 did the testing term (F36)", () => {
+  const spec = { class: "X", spec: "D", role: "DPS", consensus: { raid: { score: 62 } }, ptrDummy: { score: 50 } };
+  const v13 = projectionFor(spec, "raid", PROJ_SCALES, [], [], [], 62, MODEL_SCOPE, V13);
+  const v14 = projectionFor(spec, "raid", PROJ_SCALES, [], [], [], 62);
+  assert.equal(v13.parts.dummy, 50, "v13 leaves the composite on its percentile axis");
+  assert.equal(v14.parts.dummy, 62, "a field-median composite lands on the anchor: the field's mean letter score");
+  assert.equal(v14.score, 62, "(.10*62 + .45*62) / .55");
+  assert.equal(v13.score, 55, "(.35*62 + .45*50) / .80 = 55.25: the mean-50 drag F36 named");
+  assert.match(v14.basis, /Dummy Dome 62/);
+  // No dataset, no axis: the identity anchor, exactly as for the testing term.
+  assert.equal(projectionFor(spec, "raid", PROJ_SCALES, [], [], [], null).parts.dummy, 50);
+});
+
+test("v14 weights the publisher shares it discloses", () => {
+  const sources = [
+    { id: "icyveins", name: "Icy Veins", kind: "tier-list", scale: "icyveins" },
+    { id: "wowhead-ptr", name: "Wowhead (PTR)", kind: "tier-list", era: "ptr", scale: "icyveins-ptr",
+      pages: [{ bracket: "mplus", role: "DPS" }] }
+  ];
+  const spec = { class: "X", spec: "Q", role: "DPS",
+    consensus: { mplus: { score: 60, perSource: [{ source: "icyveins" }] } },
+    ratings: { mplus: { "wowhead-ptr": "S" } } };
+  const share = (p, pub) => p.parts.publisherShares.find(x => x.publisher === pub).pct;
+  const v14 = projectionFor(spec, "mplus", PTR_PROJ_SCALES, [], sources);
+  const v13 = projectionFor(spec, "mplus", PTR_PROJ_SCALES, [], sources, [], null, MODEL_SCOPE, V13);
+  assert.equal(share(v14, "wowhead"), 85.7, ".60 / .70");
+  assert.equal(share(v14, "icyveins"), 14.3, ".10 / .70");
+  assert.equal(share(v13, "wowhead"), 46.2, ".30 / .65");
+});
+
+test("projections() runs both models; the shadow reaches snapshots and never the page", () => {
+  const specs = [{ class: "X", spec: "S", role: "DPS",
+    consensus: { raid: { score: 62 }, mplus: { score: 62 } }, ptrDummy: { score: 90 } }];
+  projections(specs, PROJ_SCALES, null, [], MODEL_SCOPE);
+  const [s] = specs;
+  // the anchor projections() passes is the fixture's own consensus mean, 62
+  assert.deepEqual(s.projection.raid, projectionFor(s, "raid", PROJ_SCALES, [], [], [], 62));
+  assert.deepEqual(s.shadowProjection.raid, projectionFor(s, "raid", PROJ_SCALES, [], [], [], 62, MODEL_SCOPE, V13));
+  assert.notEqual(s.projection.raid.score, s.shadowProjection.raid.score, "the fixture must tell the two models apart");
+  const state = snapshotStateOf(specs)["X|S"];
+  const slim = p => ({ tier: p.tier, score: p.score, confidence: p.confidence });
+  assert.deepEqual(state.projection.raid, slim(s.projection.raid));
+  assert.deepEqual(state.shadowProjection.raid, slim(s.shadowProjection.raid));
+  const page = publicationPayload({ specs, community: null, creatorTakes: null });
+  assert.equal("shadowProjection" in page.specs[0], false, "the shadow is unpublished");
+  assert.deepEqual(page.specs[0].projection, s.projection);
+  assert.ok(specs[0].shadowProjection, "stripping copies: the build's own specs keep the shadow for snapshot.mjs");
+});
+
+test("applyFrozenForecast: the shadow beside a frozen column is the artifact's own, or none", () => {
+  const live = () => [{ class: "X", spec: "S", projection: { raid: { tier: "A", score: 72 }, mplus: null },
+    shadowProjection: { raid: { tier: "B", score: 55 }, mplus: null } }];
+  const bare = applyFrozenForecast(live(), { date: "2026-08-11", cells: { "X|S": { raid: { tier: "S", score: 90 }, mplus: null } } });
+  assert.equal("shadowProjection" in bare[0], false, "a shadow computed today must not sit beside a frozen forecast");
+  const withShadow = applyFrozenForecast(live(), { date: "2027-01-01", cells: { "X|S": {
+    raid: { tier: "S", score: 90 }, mplus: null, shadow: { raid: { tier: "A", score: 80 }, mplus: null } } } });
+  assert.deepEqual(withShadow[0].shadowProjection, { raid: { tier: "A", score: 80 }, mplus: null });
+  assert.equal(withShadow[0].projection.raid.tier, "S");
+});
+
+test("historySeries compares history against the version the page renders, not the code constant", () => {
+  const scales = { consensus: { bands: [{ tier: "S", min: 88 }, { tier: "A", min: 58 }, { tier: "C", min: 0 }] } };
+  const spec = { class: "X", spec: "H" };
+  const snaps = [{ date: "2026-08-10", projectionVersion: 13,
+    specs: { "X|H": { scores: { raid: 60, mplus: 60 }, projection: { raid: { tier: "A", score: 70 }, mplus: null } } } }];
+  assert.deepEqual(historySeries([spec], scales, snaps, 13).specs["X|H"].projRaid, [70],
+    "a v13 frozen column keeps its v13 Timeline line after the v14 bump");
+  assert.deepEqual(historySeries([spec], scales, snaps).specs["X|H"].projRaid, [null],
+    "against the live v14 computation the same point is another formula: a gap, not a splice");
 });

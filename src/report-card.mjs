@@ -336,6 +336,21 @@ export function carryForward(snapshot) {
   return { ...snapshot, specs, carryForward: true };
 }
 
+/* The UNPUBLISHED SHADOW model (2026-12-04; render.mjs, the v14 note; audit 2026-10-04 F34).
+   v14 was pre-registered for the 12.2 cycle with v13 frozen beside it, because every
+   candidate weight was chosen after the 12.1 answer was known. The snapshot that declares
+   a freeze carries both models' cells, and this re-reads the shadow's as the forecast so
+   gradeSnapshot grades it unchanged, under its own projectionVersion. Null when the
+   snapshot holds no shadow (everything frozen before v14). */
+export function shadowOf(snapshot) {
+  if (snapshot?.shadowProjectionVersion == null) return null;
+  const specs = {};
+  for (const [k, v] of Object.entries(snapshot.specs ?? {})) {
+    specs[k] = { ...v, projection: v.shadowProjection ?? null };
+  }
+  return { ...snapshot, specs, projectionVersion: snapshot.shadowProjectionVersion, shadow: true };
+}
+
 export async function loadSnapshots(root = ROOT) {
   const dir = path.join(root, "data", "history");
   const files = (await readdir(dir)).filter(f => f.endsWith(".json")).sort();
@@ -498,6 +513,14 @@ if (isMain) {
     `${c.sufficient ? "" : "  ← PARTIAL: this grades a subset, not the model"}`);
   console.log("");
   console.log("  overall   ", fmt(r.overall));
+  // The unpublished shadow model, graded on the same rows: the out-of-sample comparison
+  // v14 was pre-registered for. Same mode as the published grade, never a separate claim.
+  const shadowSnap = shadowOf(forecast);
+  const shadow = shadowSnap ? gradeSnapshot(shadowSnap, actual, scales, { mode, specs }) : null;
+  if (shadow) {
+    console.log(`  shadow v${shadow.projectionVersion}`, fmt(shadow.overall),
+      `· coverage ${shadow.coverage.graded}/${shadow.coverage.obtainable} (unpublished; frozen beside v${r.projectionVersion})`);
+  }
 
   /* Ranking is what the site is FOR — putting the right specs near the top — and it is
      also the axis where the trivial model can actually lose. In grade mode the same rows
@@ -515,15 +538,18 @@ if (isMain) {
     console.log("\n  ranking (within role — ordering, not letters):");
     console.log("    NDCG averages tied positions; fractional top-k overlap shares boundary slots equally.");
     for (const [key, m] of Object.entries(rk)) {
+      const sh = shadow?.ranking?.[key];
       if (key.endsWith("/top-tier")) {
-        console.log(`    ${key.padEnd(14)} S/A+ recall ${m.recall} (${m.hit}/${m.of})`);
+        console.log(`    ${key.padEnd(14)} S/A+ recall ${m.recall} (${m.hit}/${m.of})` +
+          (sh ? `   vs shadow v${shadow.projectionVersion}: ${sh.recall} (${sh.hit}/${sh.of})` : ""));
         continue;
       }
       const b = base?.[key];
       console.log(`    ${key.padEnd(14)} spearman ${String(m.spearman).padStart(6)} · ` +
         `NDCG@${m.k} ${String(m.ndcg).padStart(5)} · top-${m.k} ${m.topK.overlap}/${m.topK.of}` +
         (m.topK.informative ? "" : " (entire cohort; uninformative)") +
-        (b ? `   vs carry-forward: ${b.spearman} / ${b.ndcg} / ${b.topK.overlap}/${b.topK.of}` : ""));
+        (b ? `   vs carry-forward: ${b.spearman} / ${b.ndcg} / ${b.topK.overlap}/${b.topK.of}` : "") +
+        (sh ? `   vs shadow v${shadow.projectionVersion}: ${sh.spearman} / ${sh.ndcg} / ${sh.topK.overlap}/${sh.topK.of}` : ""));
     }
     if (r.mode !== "grade") console.log("    (baseline comparison appears only for fixed-checkpoint GRADE mode)");
   }
