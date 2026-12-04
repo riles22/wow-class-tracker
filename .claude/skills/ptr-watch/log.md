@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-04 (local scheduled run, ~15:10 UTC) — ledger unchanged; 0 feed entries; 12.2 PTR development notes posted (owner action)
+
+- `fetch-official-notes.mjs`: live-hotfixes 2336376 (138 sections) and live-hotfixes-1215 2382684 (23 sections) unchanged; pending equal to the ledger apart from checkedAt, installed; check-official-notes --base=HEAD passes.
+- Unconfigured 12.1.7 compilation topic 2437078 re-read: post 1 still v1 (2026-12-03T02:38:43Z), December 2 section only. Still an owner change to configure.
+- Wowhead RSS (40 items, newest news=384056 12-04 09:00) and blizzard-tracker posts.json (newest 12-04 00:37Z). No retail class tuning and no new Midnight hotfix compilation since 12-03 (news=384093 is the 12.1.7 UI-settings fix, no class content; 384091/topic 2403040 are WoW: Forever hotfixes). **12.2 "Eclipse" PTR Development Notes are out**: forum topic 2437748 (created 2026-12-03T17:52Z), Wowhead news=384070 "Midnight Season 3 Class Changes", plus S3 tier set bonuses (news=384069, feedback topic 2437755) and the healer-nerf post (news=384073). PTR material while `PHASES.ptr` is null: nothing logged; opening the 12.2 forecast cycle is an owner action. 0 feed entries.
+
 ## 2026-12-03 (local scheduled run, ~16:10 UTC) — ledger unchanged; 0 feed entries; no 12.2 PTR notes yet
 
 - `fetch-official-notes.mjs`: live-hotfixes 2336376 post 1 v56 (138 sections) and live-hotfixes-1215 2382684 post 1 v24 (23 sections) unchanged; pending equal to the ledger apart from checkedAt, installed; check-official-notes --base=HEAD passes.
