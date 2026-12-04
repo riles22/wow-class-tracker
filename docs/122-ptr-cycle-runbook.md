@@ -240,6 +240,19 @@ Three things read differently from the wording above:
   those notes a marker to key on; whether the nudge should use it is a model question for
   item 7.
 
+**Item 6, 2026-12-04.** Built in the change that added this paragraph: `feedEntryShown`
+(`src/template.html`) places each feed entry by its resolved realm for both the drawer
+lanes and the NEW badge. With a cycle open, the live-only view keeps the live lane, the
+Shipped blocks and their badges and hides only PTR-realm entries; the Both and PTR views
+show the whole feed as before. With `ptr` null nothing rendered changes (every drawer,
+badge, the grid and the strip compared in Chromium); the script hash in the CSP moves.
+With `ptr` set in a scratch copy and Playwright present, this branch and master give the
+same result: 4 red (the `PHASES` pin, the take-coverage pin, "a spec with takes but no
+writeup", "a settled forecast report is reachable") and 6 skipped. The 12.0.7-only
+invariant ran on 2026-12-04 rather than skipping, because a live hotfix entry was inside
+the NEW window, and passed under its revised assertions. The settled-report invariant is
+still the owner call above; it now falls to the open commit.
+
 The metric-name test's empty-cycle allowance ends when the first series carrying the
 cycle's marker lands, and the full walk then needs every name in `ptrMetricNamesFor` to
 resolve. That contract still lists 12.1's families (one is a 12.1 dungeon), so the recipe
