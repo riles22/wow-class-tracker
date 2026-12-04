@@ -23,7 +23,9 @@ decision 2026-11-30), so the label-flip heartbeat (`LABEL_FLIP_EXPECTED` 12.1.7,
 `LABEL_FLIP_DUE` 2026-12-01) is quiet. Live 12.1.7 notes and
 hotfixes are logged per ptr-watch with `realm: "live"`. Everything 12.1.5 left in place
 stays, the official-note sources and the pinned 12.1.5 WCL raid partition included, until
-a reviewed after-launch change moves one. `docs/1217-launch-runbook.md` holds the owner
+a reviewed after-launch change moves one. The first did: Blizzard opened a 12.1.7 hotfix
+compilation on 2026-12-03 UTC (topic 2437078), configured as `live-hotfixes-1217` (`since`
+2026-12-01) beside the two older ones. `docs/1217-launch-runbook.md` holds the owner
 decisions of 2026-11-29 and the after-launch steps (a new hotfix thread, the WCL partition
 parity trigger, the Bloodmallet hold).
 
@@ -34,9 +36,10 @@ in-season patch; archived PTR observations retain their old scope. Its launch co
 preview (the `ptr-preview` official-notes source, topic 2344395, which ran from
 2026-09-05): live notes and hotfixes are logged per ptr-watch with
 `realm: "live"`, and the official-note ledger in `data/official-notes.json` tracks the
-live hotfix compilations only: the 12.1 thread (topic 2336376, `live-hotfixes`) and the
+live hotfix compilations only: the 12.1 thread (topic 2336376, `live-hotfixes`), the
 12.1.5 thread Blizzard opened on 2026-10-15 UTC (topic 2382684, `live-hotfixes-1215`,
-added after launch per runbook Phase C1). `docs/1215-launch-runbook.md` holds the launch and
+added after launch per runbook Phase C1) and, since 2026-12-04, the 12.1.7 thread (topic
+2437078, `live-hotfixes-1217`). `docs/1215-launch-runbook.md` holds the launch and
 post-launch checklist, the WCL raid partition switch included. The 2026-09-05 preview
 policy this replaces, and any older paragraph about waiting for 12.2, are history.
 
