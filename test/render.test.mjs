@@ -526,7 +526,8 @@ test("projectionFor: M+ uses the role's own zone-56 series; shifts clamp to 0–
     ],
     outlook: { direction: "down" }
   };
-  const p = projectionFor(healer, "mplus", PROJ_SCALES, [{ class:"X", spec:"H", sentiment:"negative", date:"2026-07-08" }]);
+  // v13 reads every role's M+ series, so the role routing is tested on it; v14 reads DPS only.
+  const p = projectionFor(healer, "mplus", PROJ_SCALES, [{ class:"X", spec:"H", sentiment:"negative", date:"2026-07-08" }], [], [], null, MODEL_SCOPE, V13);
   // emp = HPS pct 0 (last of 7); base = .55*4 + .45*0 = 2.2; −7 −3 → clamped at 0
   assert.equal(p.score, 0);
   assert.equal(p.tier, "C");
@@ -535,12 +536,14 @@ test("projectionFor: M+ uses the role's own zone-56 series; shifts clamp to 0–
     metrics: [{ bracket:"mplus", name: NAMES.mplusTesting.Tank, rank: 1, of: 6 }]
   };
   if (CYCLE_OPEN) {
-    assert.equal(projectionFor(tank, "mplus", PROJ_SCALES).score, 100); // top of the tank field
+    assert.equal(projectionFor(tank, "mplus", PROJ_SCALES, [], [], [], null, MODEL_SCOPE, V13).score, 100); // top of the tank field
   } else {
     // Between cycles PTR_METRIC_NAMES is null, so no zone-56 series can be looked up: a
     // spec whose ONLY input is a PTR M+ cut has nothing to project from — null, not a guess.
-    assert.equal(projectionFor(tank, "mplus", PROJ_SCALES), null);
+    assert.equal(projectionFor(tank, "mplus", PROJ_SCALES, [], [], [], null, MODEL_SCOPE, V13), null);
   }
+  // v14 never reads the tank's M+ cut, open cycle or not: with nothing else it projects nothing.
+  assert.equal(projectionFor(tank, "mplus", PROJ_SCALES), null);
 });
 
 const dd = (spec, targets, role = "DPS") => ({ class: "X", spec, role, ptrDummy: { source: "warcraftlogs", targets } });

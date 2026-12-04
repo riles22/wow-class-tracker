@@ -4,22 +4,36 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { buildPayload, publicationPayload } from "../src/render.mjs";
 import { loadData } from "../src/validate.mjs";
+import { PHASES } from "../src/normalize.mjs";
 
-test("publication omits superseded prose without mutating archives or computed outputs", async () => {
-  const data = await loadData(fileURLToPath(new URL("..", import.meta.url)));
-  const archiveBefore = JSON.stringify(data.creatorTakes);
-  const analytical = buildPayload(data);
-  const before = JSON.stringify(analytical);
-  const published = publicationPayload(analytical);
-  assert.equal(JSON.stringify(data.creatorTakes), archiveBefore);
-  assert.equal(JSON.stringify(analytical), before, "publication must not mutate its analytical input");
-  assert.deepEqual(published.creatorTakes.takes, data.creatorTakes.takes.filter(t => !t.superseded));
-  assert.deepEqual(published.creatorTakes.metaNotes, data.creatorTakes.metaNotes.filter(t => !t.superseded));
-  for (const key of Object.keys(analytical).filter(k => k !== "creatorTakes")) {
-    assert.deepEqual(published[key], analytical[key], `${key} must retain every value, including computed forecasts and history`);
-  }
-  assert.ok(Buffer.byteLength(JSON.stringify(published)) < Buffer.byteLength(before));
-});
+/* Run between cycles (the frozen 12.1 lane, no shadow on any spec) and with a synthetic
+   cycle open, where the live computation carries the unpublished v13 shadow
+   (`spec.shadowProjection`, v14 note in render.mjs). The shadow is the one value
+   publication drops from a spec; every other computed value stays. */
+for (const [lane, phases] of [["between cycles", PHASES],
+  ["with a cycle open", { ...PHASES, ptr: { marker: "99.9 PTR", label: "99.9 PTR", since: "2999-01-01" } }]]) {
+  test(`publication omits superseded prose without mutating archives or computed outputs (${lane})`, async () => {
+    const data = await loadData(fileURLToPath(new URL("..", import.meta.url)));
+    const archiveBefore = JSON.stringify(data.creatorTakes);
+    const analytical = buildPayload({ ...data, phases });
+    const before = JSON.stringify(analytical);
+    const published = publicationPayload(analytical);
+    assert.equal(JSON.stringify(data.creatorTakes), archiveBefore);
+    assert.equal(JSON.stringify(analytical), before, "publication must not mutate its analytical input");
+    assert.deepEqual(published.creatorTakes.takes, data.creatorTakes.takes.filter(t => !t.superseded));
+    assert.deepEqual(published.creatorTakes.metaNotes, data.creatorTakes.metaNotes.filter(t => !t.superseded));
+    const shadows = analytical.specs.filter(s => s.shadowProjection).length;
+    assert.equal(shadows, phases === PHASES ? 0 : analytical.specs.length,
+      "the shadow exists exactly when the live computation renders, never under the frozen v13 artifact");
+    assert.ok(published.specs.every(s => !("shadowProjection" in s)), "the shadow model never reaches the page");
+    assert.deepEqual(published.specs, analytical.specs.map(({ shadowProjection: _s, ...spec }) => spec),
+      "specs must retain every other value, including computed forecasts");
+    for (const key of Object.keys(analytical).filter(k => k !== "creatorTakes" && k !== "specs")) {
+      assert.deepEqual(published[key], analytical[key], `${key} must retain every value, including computed forecasts and history`);
+    }
+    assert.ok(Buffer.byteLength(JSON.stringify(published)) < Buffer.byteLength(before));
+  });
+}
 
 test("credits preserve superseded-only contributors and original first-URL precedence", () => {
   const payload = { community: { classes: [{ creators: [{ name: "Registered", url: "https://example.com/channel" }] }],

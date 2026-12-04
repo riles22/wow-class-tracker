@@ -143,7 +143,9 @@ test("--frozen records the published v14 forecast AND the v13 shadow", async () 
 /* Under the frozen 12.1 lane (real data/forecasts present) the page renders the v13
    artifact, which has no shadow. A snapshot then records what is rendered: version 13 and
    no shadow, so the history series stays the frozen artifact's and gains no new field. */
-test("under the frozen 12.1 lane a snapshot records v13 and no shadow", async () => {
+test("under the frozen 12.1 lane a snapshot records v13 and no shadow", async (t) => {
+  const { PHASES } = await import("../src/normalize.mjs");
+  if (PHASES.ptr != null) return t.skip("a cycle is open, so the frozen 12.1 lane is not rendered");
   const dir = await sandbox();
   try {
     await cp(path.join(ROOT, "data", "forecasts"), path.join(dir, "data", "forecasts"), { recursive: true });
