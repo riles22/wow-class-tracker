@@ -9442,6 +9442,30 @@
       "url": "https://youtu.be/KBPxTXoNwdg?t=1755",
       "claim": "In dungeons he is less sure. Discipline's mana in keys has been especially bad, and on add-free boss fights with heavy rot damage the spec gets only a handful of Void Shields to drive its pets, so dungeon healing is what he is most worried about. He would like the Mythic+ healing modifier tuned further, since it did not seem enough in Season 2, though he allows the incoming changes might make it fine.",
       "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "creator": "Sha",
+      "date": "2026-12-04",
+      "sentiment": "buff",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — tank outlook, \"12.2 Tank Changes & Tier Sets | First Impressions\" (published 2026-12-04), his read of the 12.2 tank class notes and Season 3 tank sets after one day of Mythic+ dungeon testing on the PTR (Brewmaster is the only tank he had tested). The defensive rework is a whole-spec read, so both; he expects Celestial Brew to suit raid and Celestial Infusion to be the more general Mythic+ pick. Supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/hcUMawgtEmE?t=199",
+      "claim": "He calls the Celestial Brew and Celestial Infusion redesign a fairly major defensive rework that is objectively a buff: Brew now raises Stagger and staggers magic damage at the physical rate (he saw Stagger peak around 91% in dungeons), and Infusion is a plain 30% damage-reduction wall for 16 seconds with neither tied to an absorb. His open question is when Brew beats Infusion; it felt weak in Sanguine Depths and good in Uldaman, and he wants to study logs.",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "creator": "Sha",
+      "date": "2026-12-04",
+      "sentiment": "neutral",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"12.2 Tank Changes & Tier Sets | First Impressions\" (published 2026-12-04), his read of the 12.2 tank class notes and Season 3 tank sets after one day of Mythic+ dungeon testing on the PTR (Brewmaster is the only tank he had tested). The set numbers are from his own Mythic+ testing, so M+. Supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/hcUMawgtEmE?t=1004",
+      "claim": "In his Mythic+ testing the Season 3 Brewmaster set came to about 8-9% of his damage (the two-piece Void Brand 1-2%, the four-piece close to 7%), which he calls not terrible, not great and similar to the Season 2 set; he dislikes the Blackout Kick resets feeling random. He ranks it third of the six tank sets, behind Blood and Protection Warrior.",
+      "superseded": false
     }
   ],
   "metaNotes": [

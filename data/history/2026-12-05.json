@@ -1,7 +1,8 @@
 {
   "date": "2026-12-05",
-  "phase": "12.1-live",
-  "projectionVersion": 13,
+  "phase": "12.2-ptr",
+  "projectionVersion": 14,
+  "shadowProjectionVersion": 13,
   "rankVersion": 3,
   "consensusVersion": 6,
   "sourceReceipts": {
@@ -770,14 +771,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "A",
-          "score": 73,
+          "tier": "S",
+          "score": 95,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "A+",
-          "score": 87,
-          "confidence": "high"
+          "tier": "S",
+          "score": 100,
+          "confidence": "low"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "S",
+          "score": 95,
+          "confidence": "low"
+        },
+        "mplus": {
+          "tier": "S",
+          "score": 100,
+          "confidence": "low"
         }
       },
       "sourceRatings": {
@@ -855,14 +868,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 56,
-          "confidence": "low"
+          "tier": "A",
+          "score": 73,
+          "confidence": "prior-only"
         },
         "mplus": {
-          "tier": "B",
-          "score": 57,
-          "confidence": "medium"
+          "tier": "A",
+          "score": 70,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A",
+          "score": 73,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "A",
+          "score": 70,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -922,10 +947,6 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 19,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 17
       },
-      "dummy": {
-        "rank": 7,
-        "score": 57
-      },
       "scores": {
         "raid": 66,
         "mplus": 70
@@ -947,13 +968,25 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 61,
-          "confidence": "medium"
+          "score": 66,
+          "confidence": "prior-only"
         },
         "mplus": {
-          "tier": "A+",
-          "score": 78,
-          "confidence": "medium"
+          "tier": "A",
+          "score": 70,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A",
+          "score": 66,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "A",
+          "score": 70,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -1030,14 +1063,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "A",
-          "score": 66,
-          "confidence": "medium"
+          "tier": "B",
+          "score": 55,
+          "confidence": "prior-only"
         },
         "mplus": {
           "tier": "A",
-          "score": 64,
-          "confidence": "medium"
+          "score": 70,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "B",
+          "score": 55,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "A",
+          "score": 70,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -1098,10 +1143,6 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 19,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 14
       },
-      "dummy": {
-        "rank": 6,
-        "score": 65
-      },
       "scores": {
         "raid": 73,
         "mplus": 81
@@ -1123,13 +1164,25 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 72,
-          "confidence": "medium"
+          "score": 73,
+          "confidence": "prior-only"
         },
         "mplus": {
           "tier": "A+",
-          "score": 83,
-          "confidence": "medium"
+          "score": 81,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A",
+          "score": 73,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "A+",
+          "score": 81,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -1203,13 +1256,25 @@
       "projection": {
         "raid": {
           "tier": "B",
-          "score": 40,
-          "confidence": "low"
+          "score": 43,
+          "confidence": "prior-only"
         },
         "mplus": {
           "tier": "A",
-          "score": 66,
-          "confidence": "medium"
+          "score": 62,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "B",
+          "score": 43,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "A",
+          "score": 62,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -1269,10 +1334,6 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 15,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 4
       },
-      "dummy": {
-        "rank": 9,
-        "score": 44
-      },
       "scores": {
         "raid": 70,
         "mplus": 54
@@ -1293,14 +1354,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 55,
-          "confidence": "medium"
+          "tier": "A",
+          "score": 70,
+          "confidence": "prior-only"
         },
         "mplus": {
+          "tier": "B",
+          "score": 54,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
           "tier": "A",
-          "score": 62,
-          "confidence": "high"
+          "score": 70,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "B",
+          "score": 54,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -1378,14 +1451,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 44,
-          "confidence": "medium"
+          "tier": "C",
+          "score": 33,
+          "confidence": "prior-only"
         },
         "mplus": {
           "tier": "A",
-          "score": 73,
-          "confidence": "medium"
+          "score": 71,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "C",
+          "score": 33,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "A",
+          "score": 71,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -1458,14 +1543,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "A+",
-          "score": 78,
-          "confidence": "medium"
+          "tier": "A",
+          "score": 64,
+          "confidence": "prior-only"
         },
         "mplus": {
-          "tier": "B",
-          "score": 54,
-          "confidence": "medium"
+          "tier": "A+",
+          "score": 84,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A",
+          "score": 64,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "A+",
+          "score": 84,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -1541,13 +1638,25 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 73,
-          "confidence": "medium"
+          "score": 71,
+          "confidence": "prior-only"
         },
         "mplus": {
-          "tier": "C",
-          "score": 32,
-          "confidence": "medium"
+          "tier": "B",
+          "score": 47,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A",
+          "score": 71,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "B",
+          "score": 47,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -1624,13 +1733,25 @@
       "projection": {
         "raid": {
           "tier": "B",
-          "score": 46,
-          "confidence": "medium"
+          "score": 43,
+          "confidence": "prior-only"
         },
         "mplus": {
-          "tier": "C",
-          "score": 38,
-          "confidence": "medium"
+          "tier": "B",
+          "score": 40,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "B",
+          "score": 43,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "B",
+          "score": 40,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -1690,10 +1811,6 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 16,
         "mythicstats|mplus|Top-2000 keys representation": 25
       },
-      "dummy": {
-        "rank": 4,
-        "score": 69
-      },
       "scores": {
         "raid": 70,
         "mplus": 37
@@ -1715,13 +1832,25 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 64,
-          "confidence": "medium"
+          "score": 70,
+          "confidence": "prior-only"
         },
         "mplus": {
-          "tier": "B",
-          "score": 40,
-          "confidence": "high"
+          "tier": "C",
+          "score": 37,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A",
+          "score": 70,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "C",
+          "score": 37,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -1796,14 +1925,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "S",
-          "score": 100,
-          "confidence": "medium"
+          "tier": "A+",
+          "score": 85,
+          "confidence": "prior-only"
         },
         "mplus": {
+          "tier": "B",
+          "score": 48,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
           "tier": "A+",
-          "score": 83,
-          "confidence": "high"
+          "score": 85,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "B",
+          "score": 48,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -1880,14 +2021,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 44,
-          "confidence": "low"
+          "tier": "C",
+          "score": 34,
+          "confidence": "prior-only"
         },
         "mplus": {
           "tier": "A",
-          "score": 60,
-          "confidence": "medium"
+          "score": 64,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "C",
+          "score": 34,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "A",
+          "score": 64,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -1947,10 +2100,6 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 2,
         "mythicstats|mplus|Top-2000 keys representation": 20
       },
-      "dummy": {
-        "rank": 7,
-        "score": 57
-      },
       "scores": {
         "raid": 81,
         "mplus": 54
@@ -1971,14 +2120,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "A",
-          "score": 68,
-          "confidence": "medium"
+          "tier": "A+",
+          "score": 81,
+          "confidence": "prior-only"
         },
         "mplus": {
-          "tier": "A",
-          "score": 67,
-          "confidence": "medium"
+          "tier": "B",
+          "score": 54,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A+",
+          "score": 81,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "B",
+          "score": 54,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -2057,14 +2218,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 54,
-          "confidence": "low"
+          "tier": "C",
+          "score": 39,
+          "confidence": "prior-only"
         },
         "mplus": {
-          "tier": "B",
-          "score": 47,
-          "confidence": "medium"
+          "tier": "A",
+          "score": 60,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "C",
+          "score": 39,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "A",
+          "score": 60,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -2124,10 +2297,6 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 4,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 6
       },
-      "dummy": {
-        "rank": 2,
-        "score": 75
-      },
       "scores": {
         "raid": 81,
         "mplus": 82
@@ -2148,14 +2317,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "A",
-          "score": 64,
-          "confidence": "medium"
+          "tier": "A+",
+          "score": 81,
+          "confidence": "prior-only"
         },
         "mplus": {
           "tier": "A+",
+          "score": 82,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A+",
           "score": 81,
-          "confidence": "medium"
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "A+",
+          "score": 82,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -2235,12 +2416,24 @@
         "raid": {
           "tier": "C",
           "score": 37,
-          "confidence": "low"
+          "confidence": "prior-only"
         },
         "mplus": {
           "tier": "C",
-          "score": 36,
-          "confidence": "medium"
+          "score": 39,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "C",
+          "score": 37,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "C",
+          "score": 39,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -2300,10 +2493,6 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 26,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 22
       },
-      "dummy": {
-        "rank": 11,
-        "score": 27
-      },
       "scores": {
         "raid": 60,
         "mplus": 39
@@ -2324,14 +2513,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 51,
-          "confidence": "medium"
+          "tier": "A",
+          "score": 60,
+          "confidence": "prior-only"
         },
         "mplus": {
-          "tier": "B",
-          "score": 40,
-          "confidence": "medium"
+          "tier": "C",
+          "score": 39,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A",
+          "score": 60,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "C",
+          "score": 39,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -2405,13 +2606,25 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 61,
+          "score": 66,
           "confidence": "low"
         },
         "mplus": {
           "tier": "B",
-          "score": 40,
-          "confidence": "high"
+          "score": 57,
+          "confidence": "low"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A",
+          "score": 66,
+          "confidence": "low"
+        },
+        "mplus": {
+          "tier": "B",
+          "score": 57,
+          "confidence": "low"
         }
       },
       "sourceRatings": {
@@ -2486,14 +2699,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "A",
-          "score": 70,
-          "confidence": "low"
+          "tier": "B",
+          "score": 55,
+          "confidence": "prior-only"
         },
         "mplus": {
-          "tier": "A",
-          "score": 60,
-          "confidence": "medium"
+          "tier": "B",
+          "score": 48,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "B",
+          "score": 55,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "B",
+          "score": 48,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -2574,12 +2799,24 @@
         "raid": {
           "tier": "A",
           "score": 64,
-          "confidence": "low"
+          "confidence": "prior-only"
         },
         "mplus": {
           "tier": "A+",
-          "score": 85,
-          "confidence": "medium"
+          "score": 77,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A",
+          "score": 64,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "A+",
+          "score": 77,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -2654,14 +2891,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "A+",
-          "score": 79,
-          "confidence": "medium"
+          "tier": "A",
+          "score": 62,
+          "confidence": "prior-only"
         },
         "mplus": {
           "tier": "S",
-          "score": 93,
-          "confidence": "high"
+          "score": 98,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A",
+          "score": 62,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "S",
+          "score": 98,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -2734,14 +2983,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 42,
-          "confidence": "medium"
+          "tier": "A+",
+          "score": 78,
+          "confidence": "prior-only"
         },
         "mplus": {
           "tier": "B",
-          "score": 57,
-          "confidence": "high"
+          "score": 48,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A+",
+          "score": 78,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "B",
+          "score": 48,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -2820,14 +3081,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 41,
-          "confidence": "low"
+          "tier": "A",
+          "score": 65,
+          "confidence": "prior-only"
         },
         "mplus": {
-          "tier": "B",
-          "score": 55,
-          "confidence": "medium"
+          "tier": "A+",
+          "score": 77,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A",
+          "score": 65,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "A+",
+          "score": 77,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -2902,14 +3175,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "S",
-          "score": 94,
+          "tier": "A+",
+          "score": 76,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "A",
-          "score": 62,
-          "confidence": "medium"
+          "tier": "B",
+          "score": 45,
+          "confidence": "low"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A+",
+          "score": 76,
+          "confidence": "low"
+        },
+        "mplus": {
+          "tier": "B",
+          "score": 45,
+          "confidence": "low"
         }
       },
       "sourceRatings": {
@@ -2984,14 +3269,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 54,
-          "confidence": "low"
+          "tier": "A+",
+          "score": 84,
+          "confidence": "prior-only"
         },
         "mplus": {
           "tier": "B",
-          "score": 44,
-          "confidence": "medium"
+          "score": 49,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A+",
+          "score": 84,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "B",
+          "score": 49,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -3052,10 +3349,6 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 11,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 5
       },
-      "dummy": {
-        "rank": 13,
-        "score": 19
-      },
       "scores": {
         "raid": 74,
         "mplus": 49
@@ -3076,14 +3369,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 47,
-          "confidence": "medium"
+          "tier": "A+",
+          "score": 74,
+          "confidence": "prior-only"
         },
         "mplus": {
           "tier": "B",
-          "score": 47,
-          "confidence": "medium"
+          "score": 49,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A+",
+          "score": 74,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "B",
+          "score": 49,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -3160,14 +3465,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 45,
-          "confidence": "low"
+          "tier": "A",
+          "score": 68,
+          "confidence": "prior-only"
         },
         "mplus": {
+          "tier": "S",
+          "score": 89,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
           "tier": "A",
-          "score": 72,
-          "confidence": "medium"
+          "score": 68,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "S",
+          "score": 89,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -3226,10 +3543,6 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 26,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 21
       },
-      "dummy": {
-        "rank": 10,
-        "score": 35
-      },
       "scores": {
         "raid": 39,
         "mplus": 71
@@ -3250,14 +3563,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "C",
-          "score": 37,
-          "confidence": "medium"
+          "tier": "B",
+          "score": 43,
+          "confidence": "low"
         },
         "mplus": {
-          "tier": "A",
-          "score": 73,
-          "confidence": "medium"
+          "tier": "A+",
+          "score": 75,
+          "confidence": "low"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "B",
+          "score": 43,
+          "confidence": "low"
+        },
+        "mplus": {
+          "tier": "A+",
+          "score": 75,
+          "confidence": "low"
         }
       },
       "sourceRatings": {
@@ -3317,10 +3642,6 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 3,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 1
       },
-      "dummy": {
-        "rank": 12,
-        "score": 20
-      },
       "scores": {
         "raid": 73,
         "mplus": 93
@@ -3341,14 +3662,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 45,
-          "confidence": "medium"
+          "tier": "A+",
+          "score": 77,
+          "confidence": "low"
         },
         "mplus": {
-          "tier": "B",
-          "score": 52,
-          "confidence": "medium"
+          "tier": "S",
+          "score": 97,
+          "confidence": "low"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A+",
+          "score": 77,
+          "confidence": "low"
+        },
+        "mplus": {
+          "tier": "S",
+          "score": 97,
+          "confidence": "low"
         }
       },
       "sourceRatings": {
@@ -3409,10 +3742,6 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 13,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 12
       },
-      "dummy": {
-        "rank": 3,
-        "score": 71
-      },
       "scores": {
         "raid": 49,
         "mplus": 96
@@ -3434,13 +3763,25 @@
       "projection": {
         "raid": {
           "tier": "B",
-          "score": 56,
-          "confidence": "medium"
+          "score": 49,
+          "confidence": "prior-only"
         },
         "mplus": {
-          "tier": "A+",
-          "score": 83,
-          "confidence": "high"
+          "tier": "S",
+          "score": 96,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "B",
+          "score": 49,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "S",
+          "score": 96,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -3500,10 +3841,6 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 14,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 18
       },
-      "dummy": {
-        "rank": 5,
-        "score": 67
-      },
       "scores": {
         "raid": 49,
         "mplus": 60
@@ -3525,13 +3862,25 @@
       "projection": {
         "raid": {
           "tier": "B",
-          "score": 55,
-          "confidence": "medium"
+          "score": 49,
+          "confidence": "prior-only"
         },
         "mplus": {
+          "tier": "A",
+          "score": 60,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
           "tier": "B",
-          "score": 57,
-          "confidence": "medium"
+          "score": 49,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "A",
+          "score": 60,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -3607,13 +3956,25 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 69,
-          "confidence": "medium"
+          "score": 64,
+          "confidence": "prior-only"
         },
         "mplus": {
+          "tier": "A+",
+          "score": 77,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
           "tier": "A",
-          "score": 73,
-          "confidence": "high"
+          "score": 64,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "A+",
+          "score": 77,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -3691,14 +4052,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 51,
-          "confidence": "medium"
+          "tier": "A",
+          "score": 67,
+          "confidence": "prior-only"
         },
         "mplus": {
-          "tier": "B",
-          "score": 55,
-          "confidence": "medium"
+          "tier": "C",
+          "score": 33,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A",
+          "score": 67,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "C",
+          "score": 33,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -3776,14 +4149,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "A",
-          "score": 64,
-          "confidence": "low"
+          "tier": "A+",
+          "score": 78,
+          "confidence": "prior-only"
         },
         "mplus": {
-          "tier": "B",
-          "score": 49,
-          "confidence": "medium"
+          "tier": "A",
+          "score": 72,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "A+",
+          "score": 78,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "A",
+          "score": 72,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -3862,14 +4247,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "A",
-          "score": 72,
-          "confidence": "low"
+          "tier": "B",
+          "score": 55,
+          "confidence": "prior-only"
         },
         "mplus": {
-          "tier": "A",
-          "score": 63,
-          "confidence": "medium"
+          "tier": "B",
+          "score": 43,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "B",
+          "score": 55,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "B",
+          "score": 43,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -3930,10 +4327,6 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 8,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 16
       },
-      "dummy": {
-        "rank": 1,
-        "score": 93
-      },
       "scores": {
         "raid": 88,
         "mplus": 96
@@ -3954,14 +4347,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "A+",
-          "score": 84,
-          "confidence": "medium"
+          "tier": "S",
+          "score": 88,
+          "confidence": "prior-only"
         },
         "mplus": {
           "tier": "S",
-          "score": 92,
-          "confidence": "high"
+          "score": 96,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
+          "tier": "S",
+          "score": 88,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "S",
+          "score": 96,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -4040,14 +4445,26 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 57,
-          "confidence": "medium"
+          "tier": "C",
+          "score": 34,
+          "confidence": "prior-only"
         },
         "mplus": {
+          "tier": "B",
+          "score": 54,
+          "confidence": "prior-only"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
           "tier": "C",
-          "score": 39,
-          "confidence": "medium"
+          "score": 34,
+          "confidence": "prior-only"
+        },
+        "mplus": {
+          "tier": "B",
+          "score": 54,
+          "confidence": "prior-only"
         }
       },
       "sourceRatings": {
@@ -4121,13 +4538,25 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 72,
+          "score": 71,
           "confidence": "low"
         },
         "mplus": {
+          "tier": "B",
+          "score": 52,
+          "confidence": "low"
+        }
+      },
+      "shadowProjection": {
+        "raid": {
           "tier": "A",
-          "score": 67,
-          "confidence": "medium"
+          "score": 71,
+          "confidence": "low"
+        },
+        "mplus": {
+          "tier": "B",
+          "score": 52,
+          "confidence": "low"
         }
       },
       "sourceRatings": {

@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-05 (nightly, ~18:00 UTC) — 1 video distilled (Sha hcUMawgtEmE → 2 "12.2 PTR" Brewmaster takes); queue 1 -> 0
+
+- 44/44 RSS feeds HTTP 200 (79 transcribable creator entries). Supadata verdict ok, requested 1, fetched 1 (hcUMawgtEmE, 806 chunks).
+- Sha "12.2 Tank Changes & Tier Sets | First Impressions" (2026-12-04): Brewmaster-scoped per his registry entry. Take 1 (bracket both, buff, t=199): Celestial Brew/Infusion redesign objectively a defensive buff, open question when Brew beats Infusion. Take 2 (bracket mplus, neutral he expressed, t=1004): Season 3 Brewmaster set ~8-9% of his M+ damage, "not terrible, not great", ranked 3rd of 6 tank sets. His other-tank reads (Blood best set, Guardian worst) are outside his scope and were not attributed. Sha latest advanced.
+- Unseen, in-cycle videos left unseen (not queued), as the previous run did: raid/boss testing VODs and boss overviews (Obli XCWAXpPE-DI, Kalamazi x7, Bansherz, Tactyks, Dratnos mr7nIDQzak4 boss deep dive, Megasett/Clandon/Whispyr PTR streams, AutomaticJak vXBcbqDjKR0), gear (Dratnos RtKO8XFZCfk, AutomaticJak Y4EfMx5wAw4), Sha m1Dqe6rR5ig stream and uM-FdZPMkZI dungeon pool, PvP duels and Elite-set videos, WoW: Forever content (Dalaran Gaming HkNiznAp6lc, Supatease, Shindigg, Psybear), key runs. Candidates for a local yt-dlp sweep: Whispyr eqnGHrdkbnA/wYU48OUB5dM (PTR Assassination), Kalamazi ZAq5Rg_ehwc, Obli XCWAXpPE-DI. 0 metaNotes.
+
 ## 2026-12-05 (nightly, ~16:50 UTC) — 17 transcripts read; 7 takes (all "12.2 PTR"), 14 skipped; queue 17 -> 1
 
 - Supadata verdict ok: all 17 queued videos fetched. Distilled 3: YoDaTV vDTOOiBnuE8 (Blood buff, Brewmaster buff, Protection Warrior buff; both brackets), Musguete vXMhQA3Hl38 (Outlaw buff, Subtlety buff; both), AutomaticJak KBPxTXoNwdg (Discipline raid buff, Discipline M+ mixed). All framed "12.2 PTR — …", superseding nothing (no earlier 12.2 PTR takes; live takes stay live).
