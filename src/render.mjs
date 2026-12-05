@@ -65,7 +65,8 @@ export const ptrMetricNamesFor = m => m == null ? null : {
      Dummy Dome (ptrDummy) scored when its asOf is in the window (dummyDomeScores)
      build feed            the tally and the drawer's PTR list read entries with realm "ptr"
                            and the cycle's patch (outlookFor, specBuildChanges)
-     meta reads            notes dated in the window (projectionFor)
+     meta reads            notes dated in the window whose patchContext carries its marker
+                           (projectionFor; the marker since the owner decision of 2026-12-04)
      testing series        keyed by marker, so a new cycle starts with none
      creator takes         keyed by marker in patchContext, and deliberately NOT by date: a
                            take framed "12.2 PTR" before the cycle opens is 12.2 evidence
@@ -1398,6 +1399,14 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
     // read from the last cycle, or of the live season before this one opened, is not a
     // read of the coming patch. Between cycles nothing is filtered.
     .filter(n => cycleAdmits(scope.cycle, n.date))
+    // …and it must NAME the cycle (owner decision 2026-12-04). The date alone let a
+    // "Season 2 live — …" read dated after `since` nudge a 12.2 cell. Notes of the next
+    // patch open their patchContext with the cycle's marker ("12.2 PTR — …", the
+    // watch-creators framing rule), the same text expertRead keys takes on. Keyed on the
+    // WINDOW's marker (scope.cycle), so it is part of the evidence window: between cycles
+    // there is none and nothing is filtered; a cycle with no marker admits nothing.
+    .filter(n => scope.cycle == null ||
+      (scope.cycle.marker != null && String(n.patchContext ?? "").includes(scope.cycle.marker)))
     .filter(n => {
       const pc = String(n.patchContext ?? "");
       // "Mythic raid" must not read as M+. The bare /mythic/ alternative matched it —

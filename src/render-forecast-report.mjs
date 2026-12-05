@@ -3,6 +3,7 @@
 import { gradeSnapshot, launchPair, SETTLE_DAYS, carryForward, reportWarnings } from "./report-card.mjs";
 import { createSourcePredictionReport, ledgerFromArtifact } from "./source-predictions.mjs";
 import { createPredictionScorecard } from "./prediction-scorecard.mjs";
+import { phasePatch } from "./render.mjs";
 
 const BRACKETS = ["raid", "mplus"];
 const esc = value => String(value ?? "—").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -101,8 +102,13 @@ export function createForecastReport({ frozenForecast: artifact, historySnapshot
   const compactScorecard = card => card?.mode === "unavailable" || !card ? null : {
     right: card.right, total: card.total, unscored: card.unscored, method: card.method
   };
+  /* `forecastPatch` names the patch the graded forecast was made for, read off the
+     artifact's own phase ("12.1-ptr" is 12.1). The tracker's entry chip stays up while
+     the next cycle is open (owner decision 2026-12-04), so it labels the grade with this
+     rather than "Forecast", which would read as a grade of the cycle's live column. */
   const summary = latest?.grade.consensusVersion.comparable && latest.grade.overall ? {
-    href: "forecast-report.html", forecastDate: artifact.date, actualDate: latest.grade.actualDate,
+    href: "forecast-report.html", forecastDate: artifact.date, forecastPatch: phasePatch(artifact.phase) || null,
+    actualDate: latest.grade.actualDate,
     settleDays: latest.settleDays, coverage: latest.grade.coverage, overall: latest.grade.overall,
     scorecard: compactScorecard(latest.scorecard), baselineScorecard: compactScorecard(latest.baselineScorecard),
     comparable: true

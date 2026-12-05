@@ -2077,7 +2077,14 @@ ui("a settled forecast report is reachable and separate from today's comparison"
   }
   const chip = page.locator('#forecast-grade');
   assert.equal(await chip.isVisible(), true);
-  assert.ok((await chip.innerText()).includes(`${report.scorecard.right} of ${report.scorecard.total} right`));
+  /* The chip stays up while the next cycle is open (owner decision 2026-12-04), beside that
+     cycle's LIVE forecast column, so it names the forecast it grades: the patch read off the
+     frozen artifact, never "Forecast" alone. It must never name the open cycle's patch. */
+  assert.ok(report.forecastPatch, "the summary names the graded forecast's patch");
+  assert.ok((await chip.innerText()).includes(`${report.forecastPatch} forecast: ${report.scorecard.right} of ${report.scorecard.total} right`),
+    `chip names the graded patch: ${await chip.innerText()}`);
+  const cyclePatch = await page.evaluate(() => PHASE.ptr ? String(PHASE.ptr.label ?? PHASE.ptr.marker ?? '').replace(/\s+PTR$/i, '') : null);
+  if(cyclePatch != null) assert.notEqual(report.forecastPatch, cyclePatch, 'the open cycle is not the graded forecast');
   assert.match(await chip.innerText(), /Main-letter match/);
   assert.doesNotMatch(await chip.innerText(), /% exact/);
   assert.ok((await chip.innerText()).includes(report.actualDate));

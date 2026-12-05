@@ -18,6 +18,10 @@ test("the report grades all artifact cells at the fixed settled checkpoint, with
   assert.equal(first.grade.coverage.graded, Object.keys(fixture.frozenForecast.cells).length * 2);
   assert.equal(report.summary.href, "forecast-report.html");
   assert.equal(report.summary.comparable, true);
+  // The tracker's entry chip names the graded forecast by this (owner decision 2026-12-04),
+  // read off the artifact's own phase, so it never follows the live phase or an open cycle.
+  assert.equal(report.summary.forecastPatch, fixture.frozenForecast.phase.split("-")[0]);
+  assert.match(report.summary.forecastPatch, /^\d+(\.\d+)+$/);
   const originalSnapshot = fixture.historySnapshots.find(s => s.date === fixture.frozenForecast.date);
   const options = { mode: "grade", specs: fixture.specs };
   assert.deepEqual(first.grade, gradeSnapshot(originalSnapshot, first.actual, fixture.scales, options),
