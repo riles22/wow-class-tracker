@@ -751,7 +751,9 @@ export function outlookFor(spec, ptrBuilds, takes = [], scope = DEFAULT_SCOPE) {
    A computed forecast, NOT a source — it never feeds consensus (it derives from it),
    is era-gated to PTR views, and carries its full component breakdown for transparency.
 
-   Formula per spec+bracket, everything on one 0–100 axis:
+   Formula per spec+bracket, everything on one 0–100 axis. The weights below are v13's;
+   the published model's live in PROJECTION_MODELS (v14: prior .10 / empirical .45 /
+   list .60, M+ testing DPS-only, Dummy Dome recentred — see the v14 note):
      base  = weighted mean of { live consensus score (w=0.35, v9 — was .55) ,
                                 PTR empirical (w=0.45) ,
                                 external PTR tier list (w=0.30, v9 — was .25) } —
@@ -964,8 +966,60 @@ export function outlookFor(spec, ptrBuilds, takes = [], scope = DEFAULT_SCOPE) {
    ceiling reverts to ±6 on all of them, and on 12 cells the expert adjustment SHRANK. That
    is why 19 of the 28 letter moves are downward — a raid cell that was the 12.0.7 prior
    plus a large specialist nudge is now the prior blended with a real 12.1 letter opinion. */
+/* v14 — 2026-12-04, PRE-REGISTERED for the 12.2 cycle (Riley's decision 4 of 2026-12-01;
+   audit 2026-10-04 F34 and F36, its decision row 18). It landed while PHASES.ptr was null,
+   before any 12.2 evidence was read, and it is the model the 12.2 freeze will carry. It is
+   the audit's "D3", three changes on one model table (PROJECTION_MODELS below):
+     · the M+ testing percentile counts for DPS only. Tanks and healers read none;
+       removing it for them alone lifted M+ tank ordering at +28 from .200 to .754;
+     · base weights prior .35 → .10 and next-patch list .30 → .60 (empirical .45 and its
+       testing:dummy 2:1 unchanged). The 12.0.7 prior correlated with the settled score at
+       r = 0.003 (raid) and 0.069 (M+);
+     · the Dummy Dome composite is recentred onto the bracket's live consensus mean, the
+       v12 units fix applied to the term it missed (F36): a mean-50 percentile averaged
+       onto a letter axis near 60. Location only, like v12.
+   Re-derived for this commit from the frozen 12.1 artifact's own components against the
+   +28 settled consensus (2026-09-15), reproducing the audit's table exactly: v13 33 exact /
+   41 main letter / 0.69 mean band error; D3 46 / 53 / 0.47. Not everywhere better: D3
+   orders M+ tanks at .829 (v13 .200) but raid tanks at .721 (v13 .841).
+   THE CAUTION IS THE AUDIT'S AND IT STANDS: one cycle of about 80 correlated cells, and
+   every candidate was chosen after the answer was known. That is why v13 keeps running
+   beside v14 as an unpublished SHADOW (SHADOW_PROJECTION_VERSION): it is computed on every
+   build, recorded in history snapshots and the frozen artifact, and never rendered, so the
+   12.2 report card grades both out of sample. Only that grade can rank them.
+   Two things D3 does NOT say, decided here and stated so the grade reads them right:
+     · the RAID testing term keeps every role. The audit defined and measured D3 on the M+
+       term; the 12.1 raid series reached no cell (every row under MIN_RANK_N), so D3 carries
+       no evidence about it either way;
+     · confidence follows the model: a signal the model never reads is not obtainable, so
+       a tank or healer M+ cell's denominator drops by one under v14 (the v3 ratio rule —
+       otherwise those cells could never read "high", the defect v3 fixed).
+   Between cycles nothing published moves: the forecast column renders the frozen 12.1
+   artifact (v13), and the Timeline and movement checks compare history against the version
+   actually rendered (buildPayload), not against this constant. */
 export { PHASES };
-export const PROJECTION_VERSION = 13;
+/* The weights and switches of each live projection model, by version. projectionFor reads
+   these from the one row it is handed and nothing else, so the published model and its
+   shadow are the same code on different rows. Weights live here only. */
+export const PROJECTION_MODELS = Object.freeze({
+  13: Object.freeze({
+    version: 13,
+    weights: Object.freeze({ prior: 0.35, empirical: 0.45, list: 0.30 }),
+    mplusTestingRoles: null, // every role reads the M+ testing percentile
+    recentreDummy: false
+  }),
+  14: Object.freeze({
+    version: 14,
+    weights: Object.freeze({ prior: 0.10, empirical: 0.45, list: 0.60 }),
+    mplusTestingRoles: Object.freeze(["DPS"]),
+    recentreDummy: true
+  })
+});
+export const PROJECTION_VERSION = 14;
+/* The unpublished shadow model (v14 note above). Computed beside the published model,
+   stored as `shadowProjection` per spec and `shadowProjectionVersion` per snapshot and
+   artifact, stripped from the page by publicationPayload. Graded by report-card.mjs. */
+export const SHADOW_PROJECTION_VERSION = 13;
 
 /* Rank-map version, stamped beside it. `snapshotStateOf().ranks` feeds movement
    comparison, and its meaning changed in the same commit as PROJECTION_VERSION v2:
@@ -1149,7 +1203,8 @@ export function ptrTierRead(spec, bracket, sources, scales) {
     label: publishers.length === 1 ? publishers[0].label : `${publishers.length} next-patch lists`
   };
 }
-export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [], takes = [], empiricalAnchor = null, scope = DEFAULT_SCOPE) {
+export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [], takes = [], empiricalAnchor = null, scope = DEFAULT_SCOPE, model = PROJECTION_MODELS[PROJECTION_VERSION]) {
+  const W = model.weights;
   const prior = spec.consensus?.[bracket]?.score ?? null;
   /* RAID EMPIRICAL COVERAGE (v10, 2026-08-07). The zone-54 series was the only raid
      empirical input and it reaches the projection for NOBODY: MIN_RANK_N is 10 and every
@@ -1199,7 +1254,10 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
      cycle's score and missed a 12.2 series silently. It is keyed on scope.storedMarker,
      which is the open cycle's marker and, between cycles, the same string the literal
      held; the M+ key stays on scope.names, null between cycles, exactly as before. */
-  const rawTesting = bracket === "raid"
+  // (v14) Whether this model reads the testing term at all for this role and bracket: D3
+  // reads the M+ percentile for DPS only. The raid term is unchanged (see the v14 note).
+  const readsTesting = bracket === "raid" || !model.mplusTestingRoles || model.mplusTestingRoles.includes(spec.role);
+  const rawTesting = !readsTesting ? null : bracket === "raid"
     ? rankPct(spec, "raid", ptrMetricNamesFor(scope.storedMarker).raidTestingScore[spec.role])
     : rankPct(spec, "mplus", scope.names?.mplusTesting?.[spec.role]);
   const testing = rawTesting == null || empiricalAnchor == null
@@ -1207,7 +1265,13 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
     : rawTesting - 50 + empiricalAnchor;
   // DPS-only composite, already 0–100. dummyDomeScores scores only the open cycle's rows;
   // the window is tested again here so a composite computed elsewhere cannot slip past it.
-  const dummy = cycleAdmits(scope.cycle, spec.ptrDummy?.asOf) ? (spec.ptrDummy?.score ?? null) : null;
+  const rawDummy = cycleAdmits(scope.cycle, spec.ptrDummy?.asOf) ? (spec.ptrDummy?.score ?? null) : null;
+  /* (v14, audit F36) The composite is a mean of within-field midrank percentiles, so it
+     sits near 50 by construction, carrying ORDER and no LEVEL, exactly as the testing term
+     did before v12. Recentred onto the same anchor the same way; v13 leaves it raw. */
+  const dummy = rawDummy == null || !model.recentreDummy || empiricalAnchor == null
+    ? rawDummy
+    : rawDummy - 50 + empiricalAnchor;
   const empParts = [[testing, 2], [dummy, 1]].filter(([v]) => v != null);
   const emp = empParts.length
     ? empParts.reduce((s, [v, w]) => s + v * w, 0) / empParts.reduce((s, [, w]) => s + w, 0)
@@ -1223,8 +1287,9 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
      that measured PTR performance and the qualitative 12.1 reads should lead wherever
      they exist. Renormalization is what makes the cut safe: a cell with NO PTR evidence
      still reads 100% prior, so thin-evidence specs are untouched and the reweight moves
-     exactly the cells that have something better to say. */
-  const baseParts = [[prior, 0.35], [emp, 0.45], [ptrList?.score ?? null, 0.30]].filter(([v]) => v != null);
+     exactly the cells that have something better to say. (v14 takes the same road further:
+     prior .10, list .60 — the weights now come from the model row.) */
+  const baseParts = [[prior, W.prior], [emp, W.empirical], [ptrList?.score ?? null, W.list]].filter(([v]) => v != null);
   if (!baseParts.length) return null; // nothing to project from — honest "—"
   const base = baseParts.reduce((s, [v, w]) => s + v * w, 0) / baseParts.reduce((s, [, w]) => s + w, 0);
   const totalW = baseParts.reduce((s, [, w]) => s + w, 0);
@@ -1243,11 +1308,11 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
   const shares = new Map();
   const add = (pub, pct) => shares.set(pub, (shares.get(pub) ?? 0) + pct);
   if (prior != null && ratedLive) {
-    const each = (0.35 / totalW) / ratedLive;
+    const each = (W.prior / totalW) / ratedLive;
     for (const id of consensusIds) add(publisherOf(id), each);
   }
   if (ptrList) {
-    const each = (0.30 / totalW) / ptrList.count;
+    const each = (W.list / totalW) / ptrList.count;
     for (const pub of ptrList.publishers) add(pub, each);
   }
   /* Publisher id -> the outlet name a reader recognises. Prefer the LIVE-era source's name
@@ -1519,7 +1584,8 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
      enforces for the whole projection object. */
   const ptrListPossible = nextPatchTierSources(sources, bracket).some(s =>
     (s.pages ?? []).some(p => p.bracket === bracket && (p.role === spec.role || p.role === "All" || p.role == null)));
-  const available = 3 // PTR testing + tuning outlook + specialist takes: obtainable everywhere
+  const available = 2 // tuning outlook + specialist takes: obtainable everywhere
+    + (readsTesting ? 1 : 0) // PTR testing: everywhere the model reads it (v14: not M+ tanks/healers)
     + (spec.role === "DPS" ? 1 : 0) // Dummy Dome: DPS-only
     + (ptrListPossible ? 1 : 0);    // a next-patch tier list covering this bracket+role
   /* (v10, 2026-08-07) A cell with NO measured PTR term and no PTR tier list is the 12.0.7
@@ -1563,6 +1629,9 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
       topPublisher: topPublisher ? topPublisher.publisher : null,
       topPublisherPct: topPublisher ? topPublisher.pct : null,
       publisherShares: publisherShares.length ? publisherShares : null,
+      // (v14) false where the model does not read the testing term for this role and
+      // bracket, so a null `testing` says "refused", not "no series existed".
+      testingEligible: readsTesting,
       shift, shiftEligible: shiftDir != null,
       expertShrunk: expert ? expert.shrunk : null,
       expertCreators: expert ? expert.creators : null,
@@ -1624,14 +1693,23 @@ export function empiricalAnchors(specs) {
   return out;
 }
 
+/* Both models run on every build: the published one into `spec.projection`, the shadow
+   (v13, unpublished — see the v14 note) into `spec.shadowProjection`, which only
+   snapshotStateOf and snapshot.mjs read and publicationPayload strips from the page. */
 export function projections(specs, scales, creatorTakes, sources = [], scope = DEFAULT_SCOPE) {
   const metaNotes = creatorTakes?.metaNotes ?? [];
   const takes = creatorTakes?.takes ?? [];
   const anchors = empiricalAnchors(specs);
+  const run = (spec, model) => {
+    const raid = projectionFor(spec, "raid", scales, metaNotes, sources, takes, anchors.raid, scope, model);
+    const mplus = projectionFor(spec, "mplus", scales, metaNotes, sources, takes, anchors.mplus, scope, model);
+    return raid || mplus ? { raid, mplus } : null;
+  };
   for (const spec of specs) {
-    const raid = projectionFor(spec, "raid", scales, metaNotes, sources, takes, anchors.raid, scope);
-    const mplus = projectionFor(spec, "mplus", scales, metaNotes, sources, takes, anchors.mplus, scope);
-    if (raid || mplus) spec.projection = { raid, mplus };
+    const published = run(spec, PROJECTION_MODELS[PROJECTION_VERSION]);
+    if (published) spec.projection = published;
+    const shadow = run(spec, PROJECTION_MODELS[SHADOW_PROJECTION_VERSION]);
+    if (shadow) spec.shadowProjection = shadow;
   }
   return specs;
 }
@@ -1672,9 +1750,14 @@ export function snapshotStateOf(specs) {
       raid: (s.consensus?.raid?.perSource ?? []).map(p => p.source),
       mplus: (s.consensus?.mplus?.perSource ?? []).map(p => p.source)
     };
+    const slim = p => p ? { tier: p.tier, score: p.score, confidence: p.confidence } : null;
     if (s.projection) {
-      const slim = p => p ? { tier: p.tier, score: p.score, confidence: p.confidence } : null;
       entry.projection = { raid: slim(s.projection.raid), mplus: slim(s.projection.mplus) };
+    }
+    // The unpublished shadow model, stored the same way so the report card can grade it
+    // (shadowOf in report-card.mjs). Absent while a frozen artifact without one renders.
+    if (s.shadowProjection) {
+      entry.shadowProjection = { raid: slim(s.shadowProjection.raid), mplus: slim(s.shadowProjection.mplus) };
     }
     out[`${s.class}|${s.spec}`] = entry;
   }
@@ -1685,7 +1768,7 @@ export function snapshotStateOf(specs) {
    (oldest → newest). Pre-enrichment snapshots stored only tier LETTERS — those map to
    band-midpoint scores so the line still draws; enriched snapshots (2026-07-09+) carry
    exact consensus scores and the projection's own history (the report-card raw data). */
-export function historySeries(specs, scales, snapshots) {
+export function historySeries(specs, scales, snapshots, projectionVersion = PROJECTION_VERSION) {
   const bands = scales.consensus.bands; // sorted by descending min
   const midOf = tier => {
     const i = bands.findIndex(b => b.tier === tier);
@@ -1709,7 +1792,10 @@ export function historySeries(specs, scales, snapshots) {
   // splicing v1 and v2 scores into one line draws a step the spec never took (the exact
   // thing PROJECTION_VERSION exists to prevent). Consensus scores are unaffected — they
   // come from the sources, not from our formula.
-  const projOk = ordered.map(projComparableWith);
+  // `projectionVersion` is the version the page RENDERS (buildPayload): the frozen
+  // artifact's while that lane is active, else the code's. Comparing against the code
+  // constant alone blanked the v13 line under a v13 frozen column the day v14 landed.
+  const projOk = ordered.map(snap => versionOf(snap, "projectionVersion") === projectionVersion);
   for (const s of specs) {
     const key = `${s.class}|${s.spec}`;
     const row = { raid: [], mplus: [], projRaid: [], projMplus: [] };
@@ -2125,6 +2211,10 @@ export function applyFrozenForecast(specs, artifact) {
     const cell = artifact.cells?.[`${spec.class}|${spec.spec}`] ?? null;
     spec.projection = cell ? { raid: stamp(cell.raid), mplus: stamp(cell.mplus) } : null;
     delete spec.projMovement;
+    // The shadow follows the same rule: the artifact's own shadow cells, or none. A shadow
+    // computed today must never sit beside a frozen forecast as if frozen with it.
+    if (cell?.shadow) spec.shadowProjection = { raid: cell.shadow.raid ?? null, mplus: cell.shadow.mplus ?? null };
+    else delete spec.shadowProjection;
   }
   return specs;
 }
@@ -2141,6 +2231,8 @@ export function publicationPayload(payload) {
   for (const cr of payload.community?.generalCreators ?? []) credit(cr.name, cr.url);
   for (const note of payload.creatorTakes?.metaNotes ?? []) credit(note.creator, note.url);
   return { ...payload,
+    // The shadow projection model is unpublished by design (v14 note): never in the page.
+    specs: (payload.specs ?? []).map(({ shadowProjection: _shadow, ...spec }) => spec),
     creatorCredits: [...byName.values()],
     creatorTakes: payload.creatorTakes ? { ...payload.creatorTakes,
       takes: (payload.creatorTakes.takes ?? []).filter(t => !t.superseded),
@@ -2176,6 +2268,11 @@ export function buildPayload({ specs, sources, scales, community, ptrBuilds, cre
 
   const frozenActive = frozenForecastActive(frozenForecast, { ptr: phases.ptr });
   if (frozenActive) applyFrozenForecast(decorated, frozenForecast);
+  /* The projection version the page actually renders: the artifact's while the frozen lane
+     is active, else the code's. History comparability (the Timeline line, movementScope)
+     keys on this, so bumping PROJECTION_VERSION under a frozen column changes nothing the
+     reader sees (v14, 2026-12-04). */
+  const renderedProjectionVersion = frozenActive ? (frozenForecast.projectionVersion ?? 1) : PROJECTION_VERSION;
   const latestBuild = ptrBuilds?.builds?.[0]?.date ?? null;
   /* The stamp's label must follow the entry's KIND: post-launch the newest feed entry is
      a live-realm hotfix round-up, and "Latest PTR build: <live hotfix date>" was exactly
@@ -2193,7 +2290,7 @@ export function buildPayload({ specs, sources, scales, community, ptrBuilds, cre
   return {
     specs: decorated,
     sources: stampedSources,
-    history: historySeries(decorated, scales, historySnapshots),
+    history: historySeries(decorated, scales, historySnapshots, renderedProjectionVersion),
     scales,
     community: community ?? null,
     ptrBuilds: ptrBuilds ?? null,
@@ -2225,7 +2322,7 @@ export function buildPayload({ specs, sources, scales, community, ptrBuilds, cre
       movementScope: baseline ? {
         consensus: consensusComparableWith(baseline),
         ranks: ranksComparableWith(baseline),
-        projection: projComparableWith(baseline),
+        projection: versionOf(baseline, "projectionVersion") === renderedProjectionVersion,
       } : null,
       /* On the page, livePatch is build-time display only (build.mjs eraTokensFor: chip,
          phone chip, "Live:" stamp); off it, validate.mjs reads it as the feed's patch

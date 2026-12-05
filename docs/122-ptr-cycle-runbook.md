@@ -259,6 +259,24 @@ resolve. That contract still lists 12.1's families (one is a 12.1 dungeon), so t
 commit that lands the first 12.2 series revises it in the same change, or the nightly's
 test gate reds on the night the data arrives.
 
+**Item 7, 2026-12-04.** Built in the change that added this paragraph. `PROJECTION_MODELS`
+(`src/render.mjs`) holds both weight tables: v14 = D3 (prior .10, empirical .45, next-patch
+list .60; the M+ testing percentile reads DPS only, raid keeps every role; the Dummy Dome
+score is recentred like v12's percentile), `PROJECTION_VERSION` 14 and
+`SHADOW_PROJECTION_VERSION` 13. The shadow computes beside the published model
+(`spec.shadowProjection`), never reaches the page (`publicationPayload`), and `--frozen`
+records both, in the artifact (`cells[*].shadow`, `shadowProjectionVersion`) and the
+history snapshot; `npm run report-card` prints the shadow's grade on the same rows. With
+`ptr` null nothing rendered moves: 0 of 80 forecast letters and 0 of 80 consensus letters,
+every score and confidence equal, and the page differs only in `meta.projectionVersion`
+(13 to 14, read by nothing) and the CSP hash. With `ptr` set in a scratch copy (marker
+"12.2 PTR", `since` 2026-12-03, no Playwright) the suite has the same two reds as above,
+the synthetic-cycle test passes, and all 80 cells are prior-only on the consensus letter,
+under v14 and the shadow alike. Two things stay with the owner: raid testing keeps every
+role, because the audit defined D3's role cut on M+ only; and the meta-nudge marker
+question above is not part of D3 and stays open. The nudge is within-tier, so it cannot
+move a graded letter either way.
+
 ### Phase 2: the open commit (one reviewed PR, from a worktree)
 
 Trigger (decision 2): Phase 1 merged, and Blizzard's first Eclipse development-notes post

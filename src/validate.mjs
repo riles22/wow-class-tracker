@@ -1170,13 +1170,20 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
       const specKeySet = new Set((specs ?? []).map(s => `${s.class}|${s.spec}`));
       for (const [key, cell] of Object.entries(ff.cells)) {
         if (!specKeySet.has(key)) errors.push(`${where}: cell "${key}" is not a roster spec`);
-        for (const bracket of ["raid", "mplus"]) {
-          const c = cell?.[bracket];
-          if (c == null) continue;   // a declined bracket is an honest null
-          if (typeof c.tier !== "string" || typeof c.score !== "number" || !Number.isFinite(c.score)) {
-            errors.push(`${where}: cell "${key}" ${bracket} must carry {tier: string, score: finite number} or null`);
+        // The unpublished shadow model's cells (2026-12-04) are held to the same shape: the
+        // report card grades them, so a malformed one would be a silent hole in that grade.
+        for (const [label, host] of [["", cell], [" shadow", cell?.shadow]]) {
+          for (const bracket of ["raid", "mplus"]) {
+            const c = host?.[bracket];
+            if (c == null) continue;   // a declined bracket is an honest null
+            if (typeof c.tier !== "string" || typeof c.score !== "number" || !Number.isFinite(c.score)) {
+              errors.push(`${where}: cell "${key}"${label} ${bracket} must carry {tier: string, score: finite number} or null`);
+            }
           }
         }
+      }
+      if (Object.values(ff.cells).some(cell => cell?.shadow != null) && !Number.isInteger(ff.shadowProjectionVersion)) {
+        errors.push(`${where}: shadow cells need an integer shadowProjectionVersion — the report card grades them under it`);
       }
     }
   }

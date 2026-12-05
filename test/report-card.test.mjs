@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { gradeSnapshot, bandIndexer, launchPair, loadSnapshots, spearman, ndcgAtK, rankingFor, carryForward, reportWarnings,
-  GRADING_VERSION, parseReportArgs, selectReportPair } from "../src/report-card.mjs";
-import { readFile } from "node:fs/promises";
+  GRADING_VERSION, parseReportArgs, selectReportPair, shadowOf } from "../src/report-card.mjs";
+import { readFile, mkdtemp, mkdir, writeFile, copyFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -442,4 +443,66 @@ test("fixed checkpoint selection uses declared cycles, first eligible outcomes, 
   const incomplete = [...history.filter(s => s.date < "2027-02-07"), ...laterCycle];
   assert.equal(selectReportPair(incomplete, { forecastDate: "2027-01-01", settledDate: "2027-03-15" }).mode, "drift",
     "a subsequent season may not supply a missing old checkpoint");
+});
+
+/* v14 (2026-12-04): the 12.2 freeze records the published model AND the v13 shadow, so the
+   card can grade both on the same rows. shadowOf swaps the shadow cells into the
+   projection slot and changes nothing else: consensus, scores and composition stay the
+   frozen snapshot's own, so the two grades differ only by the model. */
+test("shadowOf grades the frozen v13 shadow on the same rows and leaves the published side alone", () => {
+  const forecast = snap("2027-01-01", {
+    "Druid|Balance": { projection: { raid: { tier: "S", score: 90 } }, shadowProjection: { raid: { tier: "B", score: 45 } } },
+    "Mage|Fire": { projection: { raid: { tier: "A", score: 60 } }, shadowProjection: { raid: { tier: "A", score: 62 } } }
+  }, { projectionVersion: 14, shadowProjectionVersion: 13 });
+  const original = structuredClone(forecast);
+  const actual = snap("2027-01-16", {
+    "Druid|Balance": { consensus: { raid: "B" }, scores: { raid: 45 } },
+    "Mage|Fire": { consensus: { raid: "A" }, scores: { raid: 60 } }
+  });
+  const shadow = shadowOf(forecast);
+  assert.equal(shadow.projectionVersion, 13);
+  assert.equal(shadow.shadow, true);
+  assert.deepEqual(shadow.specs["Druid|Balance"].projection, { raid: { tier: "B", score: 45 } });
+  const published = gradeSnapshot(forecast, actual, SCALES);
+  const graded = gradeSnapshot(shadow, actual, SCALES);
+  assert.equal(published.projectionVersion, 14);
+  assert.equal(graded.projectionVersion, 13);
+  assert.equal(published.overall.exact, 1, "v14 hits Fire and misses Balance by three bands");
+  assert.equal(graded.overall.exact, 2, "the shadow hits both");
+  assert.equal(graded.coverage.graded, published.coverage.graded, "same rows on both sides");
+  assert.deepEqual(forecast, original, "deriving the shadow must not mutate the frozen snapshot");
+  assert.equal(shadowOf(snap("2026-08-11", {})), null, "a snapshot without a shadow has nothing to grade");
+});
+
+test("CLI prints the shadow beside the published grade when the frozen snapshot carries one", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "report-card-shadow-"));
+  try {
+    await mkdir(path.join(dir, "src"));
+    await mkdir(path.join(dir, "data", "history"), { recursive: true });
+    await copyFile(path.join(ROOT, "src", "report-card.mjs"), path.join(dir, "src", "report-card.mjs"));
+    await writeFile(path.join(dir, "data", "scales.json"), JSON.stringify(SCALES));
+    await writeFile(path.join(dir, "data", "specs.json"), JSON.stringify([
+      { class: "Druid", spec: "Balance", role: "DPS" }, { class: "Mage", spec: "Fire", role: "DPS" },
+      { class: "Rogue", spec: "Outlaw", role: "DPS" }]));
+    // Three DPS cells: rankingFor needs a cohort of three before it prints a ranking line.
+    const live = { "Druid|Balance": { consensus: { raid: "B" }, scores: { raid: 45 } },
+      "Mage|Fire": { consensus: { raid: "A" }, scores: { raid: 60 } },
+      "Rogue|Outlaw": { consensus: { raid: "S" }, scores: { raid: 90 } } };
+    const cell = (key, p, s) => ({ ...live[key], projection: { raid: p }, shadowProjection: { raid: s } });
+    const write = s => writeFile(path.join(dir, "data", "history", `${s.date}.json`), JSON.stringify(s));
+    await write(snap("2027-01-01", {
+      "Druid|Balance": cell("Druid|Balance", { tier: "S", score: 90 }, { tier: "B", score: 45 }),
+      "Mage|Fire": cell("Mage|Fire", { tier: "A", score: 60 }, { tier: "A", score: 62 }),
+      "Rogue|Outlaw": cell("Rogue|Outlaw", { tier: "B", score: 45 }, { tier: "S", score: 89 })
+    }, { phase: "12.2-ptr", frozen: true, consensusVersion: 2, projectionVersion: 14, shadowProjectionVersion: 13 }));
+    await write(snap("2027-01-02", live, { phase: "12.2-live", consensusVersion: 2 }));
+    await write(snap("2027-01-16", live, { phase: "12.2-live", consensusVersion: 2 }));
+    const out = execFileSync(process.execPath, [path.join(dir, "src", "report-card.mjs")], { cwd: dir, encoding: "utf8" });
+    assert.match(out, /mode: GRADE/);
+    assert.match(out, /projection v14/);
+    assert.match(out, /shadow v13 .*unpublished; frozen beside v14/);
+    assert.match(out, /vs shadow v13:/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

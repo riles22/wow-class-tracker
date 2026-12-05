@@ -8,7 +8,7 @@ import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { loadData } from "./validate.mjs";
-import { buildPayload, snapshotStateOf, PROJECTION_VERSION, RANK_VERSION, CONSENSUS_VERSION, SNAPSHOT_PHASE } from "./render.mjs";
+import { buildPayload, snapshotStateOf, PROJECTION_VERSION, SHADOW_PROJECTION_VERSION, RANK_VERSION, CONSENSUS_VERSION, SNAPSHOT_PHASE } from "./render.mjs";
 import { PHASES } from "./normalize.mjs";
 import { captureSourceReceipts } from "./source-predictions.mjs";
 import { captureCreatorPredictions, validateCreatorPredictions } from "./creator-predictions.mjs";
@@ -120,7 +120,15 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
      v14 onto stored v13 cells, and the report card's version accounting would lie about
      which formula produced them. */
   const projVersion = payload.meta?.frozenForecast?.projectionVersion ?? PROJECTION_VERSION;
+  /* The unpublished shadow model (render.mjs, the v14 note) follows the same rule: while
+     the frozen lane renders, the shadow cells are the artifact's (or absent), so the stamp
+     is the artifact's. Stamped only when some spec carries a shadow, so a snapshot without
+     one never claims a version for cells it does not hold. */
+  const shadowVersion = payload.meta?.frozenForecast
+    ? (data.frozenForecast?.shadowProjectionVersion ?? null) : SHADOW_PROJECTION_VERSION;
+  const hasShadow = shadowVersion != null && payload.specs.some(sp => sp.shadowProjection);
   const snap = { date, phase: SNAPSHOT_PHASE, projectionVersion: projVersion,
+    ...(hasShadow ? { shadowProjectionVersion: shadowVersion } : {}),
     rankVersion: RANK_VERSION, consensusVersion: CONSENSUS_VERSION,
     ...(frozen || carriedFrozen ? { frozen: true } : {}),
     sourceReceipts,
@@ -151,6 +159,11 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
         sourceRatings: sourceRatings[`${sp.class}|${sp.spec}`],
         raid: sp.projection?.raid ?? null,
         mplus: sp.projection?.mplus ?? null,
+        /* The unpublished shadow model's cells, with their full parts, frozen beside the
+           published ones so the report card can grade both out of sample (v14 note in
+           render.mjs; audit 2026-10-04 F34). Never rendered. */
+        ...(hasShadow && sp.shadowProjection
+          ? { shadow: { raid: sp.shadowProjection.raid ?? null, mplus: sp.shadowProjection.mplus ?? null } } : {}),
         /* The consensus this forecast was built on, cell by cell, INCLUDING which
            contributors were frozen (2026-08-09). `sourceDates` below records each source's
            NEWEST page snapshot, which for an outlet that has moved to the next season is
@@ -173,7 +186,9 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
     }
     const artifact = {
       kind: "frozen-forecast", date, phase: SNAPSHOT_PHASE,
-      projectionVersion: PROJECTION_VERSION, rankVersion: RANK_VERSION,
+      projectionVersion: PROJECTION_VERSION,
+      ...(hasShadow ? { shadowProjectionVersion: shadowVersion } : {}),
+      rankVersion: RANK_VERSION,
       consensusVersion: CONSENSUS_VERSION,
       gitSha: sha, dataSha256: hash.digest("hex"),
       targetSeason: predictionSeason(),
@@ -219,7 +234,8 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
        guard exists to protect — the exact failure this change set was written to repair. */
     const substanceOf = (a, withReceipts) => JSON.stringify({
       kind: a.kind, date: a.date, phase: a.phase,
-      projectionVersion: a.projectionVersion, rankVersion: a.rankVersion,
+      projectionVersion: a.projectionVersion, shadowProjectionVersion: a.shadowProjectionVersion,
+      rankVersion: a.rankVersion,
       consensusVersion: a.consensusVersion,
       ...(withReceipts ? { targetSeason: a.targetSeason, sourceReceipts: a.sourceReceipts, creatorPredictions: a.creatorPredictions } : {}),
       cells: Object.fromEntries(Object.entries(a.cells ?? {}).map(([key, cell]) => {

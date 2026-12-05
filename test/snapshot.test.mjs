@@ -116,6 +116,47 @@ test("--frozen writes the immutable artifact alongside the snapshot", async () =
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
+/* v14 (2026-12-04): the freeze records the published model and the v13 shadow side by
+   side, in the artifact and the history snapshot, so the report card can grade both. The
+   sandbox has no data/forecasts, so the frozen 12.1 lane is off and both are computed. */
+test("--frozen records the published v14 forecast AND the v13 shadow", async () => {
+  const dir = await sandbox();
+  try {
+    const res = await snapshot(dir, "2026-08-11", { frozen: true });
+    const art = JSON.parse(await readFile(res.frozenPath, "utf8"));
+    const snap = await readSnap(dir, "2026-08-11");
+    assert.equal(art.projectionVersion, 14);
+    assert.equal(art.shadowProjectionVersion, 13);
+    assert.equal(snap.projectionVersion, 14);
+    assert.equal(snap.shadowProjectionVersion, 13);
+    for (const [key, cell] of Object.entries(art.cells)) {
+      for (const bracket of ["raid", "mplus"]) {
+        assert.ok(cell.shadow?.[bracket]?.tier, `${key} ${bracket}: artifact shadow letter`);
+        assert.ok(cell.shadow[bracket].parts, `${key} ${bracket}: artifact shadow keeps its components`);
+        assert.equal(snap.specs[key].shadowProjection?.[bracket]?.tier, cell.shadow[bracket].tier,
+          `${key} ${bracket}: snapshot and artifact agree on the shadow`);
+      }
+    }
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+/* Under the frozen 12.1 lane (real data/forecasts present) the page renders the v13
+   artifact, which has no shadow. A snapshot then records what is rendered: version 13 and
+   no shadow, so the history series stays the frozen artifact's and gains no new field. */
+test("under the frozen 12.1 lane a snapshot records v13 and no shadow", async (t) => {
+  const { PHASES } = await import("../src/normalize.mjs");
+  if (PHASES.ptr != null) return t.skip("a cycle is open, so the frozen 12.1 lane is not rendered");
+  const dir = await sandbox();
+  try {
+    await cp(path.join(ROOT, "data", "forecasts"), path.join(dir, "data", "forecasts"), { recursive: true });
+    await snapshot(dir, "2026-12-04");
+    const snap = await readSnap(dir, "2026-12-04");
+    assert.equal(snap.projectionVersion, 13);
+    assert.equal(snap.shadowProjectionVersion, undefined);
+    assert.ok(Object.values(snap.specs).every(s => s.shadowProjection === undefined));
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
 test("re-freezing the same date is idempotent when nothing changed", async () => {
   const dir = await sandbox();
   try {
