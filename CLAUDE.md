@@ -239,13 +239,15 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   console.log("no writeup:",s.filter(x=>!x.ptr).map(x=>x.class+" "+x.spec));
   console.log("no raid take:",g("raid")); console.log("no mplus take:",g("mplus"));})'
   ```
-  Coverage as measured at the 12.2 open (2026-12-04): **40** specs have no writeup — the open
-  commit archived the 39 12.1 writeups to `data/ptr-writeups/12.1.json` and cleared every
-  `spec.ptr`, and no 12.2 writeup has landed — and **40** specs have no RAID-scoped take,
-  because no take or meta note on file names "12.2 PTR" yet (the 12.1 takes stay in
-  creator-takes.json under their own marker and do not count for 12.2). Both counts start
-  the cycle at the whole roster and fall as 12.2 writeups and "12.2 PTR — …" takes land; edit
-  them here in the same commit. The raid count is the one that matters, because raid is the
+  Coverage as measured when the open commit took in master's 2026-12-05 nightly (`0928b09`):
+  **40** specs have no writeup — the open commit archived the 39 12.1 writeups to
+  `data/ptr-writeups/12.1.json` and cleared every `spec.ptr`, and no 12.2 writeup has landed
+  — and **34** specs have no RAID-scoped take. That nightly landed the cycle's first seven
+  "12.2 PTR — …" takes, dated 12-03 and 12-04: YoDaTV on Blood, Brewmaster and Protection
+  Warrior, Musguete on Outlaw and Subtlety, and AutomaticJak on Discipline (one raid, one
+  M+), so six specs have one. The 12.1 takes stay in creator-takes.json under their own
+  marker and do not count for 12.2. Both counts started the cycle at the whole roster and
+  fall as 12.2 writeups and "12.2 PTR — …" takes land; edit them here in the same commit. The raid count is the one that matters, because raid is the
   bracket with the least PTR empirical evidence: in 12.1 it took until 08-15 to close the last
   raid gap (Brewmaster Monk, a TANK, in the local drain `a97e260`), and tanks had no PTR raid
   signal of any other kind. (12.1's figures at that point: one spec with no writeup,
