@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-05 (nightly, ~19:00 UTC) — 12.2 posts #1 and #6 LOGGED; ledger unchanged
+
+- Official ledger: 2336376 v56, 2382684 v24, 2437078 v3 unchanged (pending differed only in checkedAt); installed; check-official-notes --base=HEAD passes, 0 unresolved. No new hotfix compilation topic (blue tracker newest Linxy post still "Midnight Hotfixes - December 4", 2437078).
+- 12.2 thread 2437748 (topic JSON, nesting intact): Linxy posts #1 (v4) and #6 (v1), nothing newer. Both logged now that 903d9fe lets real 12.2 entries through the fixture tests: 2026-12-04 post #6 (BM 4-set fix, Frost Mage 4-set Comet cut, Affliction cuts; 3 specs) and 2026-12-03 post #1 (all 40 specs, one line each: class changes then the Season 3 set bonuses verbatim; plus Druid class-wide, Shaman class-wide, hero-tree lines for Keeper of the Grove (Balance/Restoration per its own developers' note), Sunfury, Conduit of the Celestials, Master of Harmony, Voidweaver, Hellcaller; one Non-class line; one PvP-only line). Spec headings nested under a Hero Talents list (Druid Feral/Restoration, Shaman Enhancement/Restoration) were filed as spec lines. No tierSet touched (realm ptr).
+- FLAG for the owner: new-set descriptions classify by their wording. 16 post-#1 spec lines read "buff" in classifyHighlight, and with the cycle open 11 forecast letters moved up, all on specs whose post-#1 content is the Season 3 set alone: Frost DK raid/M+, Havoc raid/M+, Devastation raid/M+, Marksmanship M+, Survival raid, Fire raid/M+, Destruction raid. A new set design is not a tuning direction; whether the tally should skip set-reveal text is a model/code decision.
+- RSS (newest news=384103), blue tracker: nothing newer than the earlier run. Writeups: none (no cited per-spec 12.2 review with a verdict); 40 specs at ptr null. No era-gated 12.2 / Season 3 tier list seen. 12.2 WCL stays probe-only.
+
 ## 2026-12-05 (nightly, ~18:00 UTC) — 12.2 cycle open; posts #1 and #6 distilled but NOT logged (test fixture blocks any real 12.2 PTR entry)
 
 - Official ledger: 2336376 v56, 2382684 v24, 2437078 v3 unchanged (pending differed only in checkedAt); installed; check-official-notes --base=HEAD passes, 0 unresolved. No new hotfix compilation topic (blue tracker's newest Linxy hotfix post is "Midnight Hotfixes - December 4", topic 2437078, already configured). The December 4 live round (news=384112: Housing, Omnium Folio, Quests, Reputation, UI) has no class content; not logged.

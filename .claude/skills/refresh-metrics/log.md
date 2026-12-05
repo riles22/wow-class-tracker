@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-05 (nightly, ~19:00 UTC) — Murlok/Mythicstats applied; SimC unchanged build; Bloodmallet held; WCL 360 + 320
+
+- metrics-fetch: Murlok success 40 rows (source 2026-12-05), Mythicstats period 1092 success 40 rows (sum 100.1, 0 retired); updates.json (80 rows) applied; check-stable-metrics passes.
+- WCL collector (attempted 18:55Z): raid 360/360 success (zone 53 p2), M+ 320/320 (zone 55 p1, +10); nothing retired; check-wcl-metrics passes.
+- SimC MID2_Raid.txt: build 52452189dc (already merged), 24/24 equal stored. Bloodmallet: 24 MID2 charts dated 2026-11-25 (hold date 2026-12-01: 0 on/after) → held; Balance/Augmentation/Devastation error body. WoWMeta snapshotDate 2026-09-15, 0/40 differ. Archon blocked.
+
 ## 2026-12-05 (nightly, ~18:00 UTC) — Murlok/Mythicstats applied; SimC unchanged build; Bloodmallet held; WCL 360 + 320
 
 - metrics-fetch: Murlok success 40 rows (source 2026-12-05), Mythicstats period 1092 success 40 rows (sum 100.1, 0 retired); updates.json (80 rows) applied; check-stable-metrics passes.

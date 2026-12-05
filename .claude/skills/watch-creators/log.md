@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-05 (nightly, ~19:00 UTC) — 0 videos processed; queue 0 -> 0
+
+- 44/44 RSS feeds HTTP 200 (79 transcribable entries). Supadata verdict ok, 0 requested. Only new upload since the ~18:00 run: MadSkillzzTV Jde3I2BHTCY (WoW: Forever leveling stream), not in scope, left unseen. Earlier in-cycle raid-testing VODs, gear and PvP videos stay unseen as the previous run recorded. 0 takes, 0 metaNotes.
+
 ## 2026-12-05 (nightly, ~18:00 UTC) — 1 video distilled (Sha hcUMawgtEmE → 2 "12.2 PTR" Brewmaster takes); queue 1 -> 0
 
 - 44/44 RSS feeds HTTP 200 (79 transcribable creator entries). Supadata verdict ok, requested 1, fetched 1 (hcUMawgtEmE, 806 chunks).
