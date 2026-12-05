@@ -1,6 +1,6 @@
 {
-  "_comment": "12.1 PTR build feed — one entry per PTR build's development notes. Canonical source: the official forum thread (each build = a new reply post; machine-readable via .json Discourse endpoint). Discovered via Wowhead news RSS. Newest first.",
-  "thread": "https://us.forums.blizzard.com/en/wow/t/midnight-curse-of-ulatek-ptr-development-notes/2317811",
+  "_comment": "The patch feed — PTR builds, live tuning, hotfixes and patch notes, newest first (CLAUDE.md, the ptr-builds.json section). `thread` is the OPEN cycle's development-notes thread, each PTR build a new reply post, machine-readable via the .json Discourse endpoint and discovered via Wowhead news RSS: 12.2 'Midnight: Eclipse PTR Development Notes' (topic 2437748) since the 12.2 open commit. 12.1's was topic 2317811 ('Midnight: Curse of Ula'tek PTR Development Notes'); its entries stay below with their own forumUrl.",
+  "thread": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
   "builds": [
     {
       "date": "2026-12-02",

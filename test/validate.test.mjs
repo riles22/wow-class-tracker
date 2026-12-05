@@ -3,11 +3,23 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { validateData, loadData, BUILD_REALM_REQUIRED_FROM } from "../src/validate.mjs";
+import { validateData, loadData, BUILD_REALM_REQUIRED_FROM, tierSetUpkeepBuilds } from "../src/validate.mjs";
 import { PHASES } from "../src/normalize.mjs";
 import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+/* A dataset that holds writeups to mutate. The tests below used the committed writeups as
+   fixtures, and the 12.2 open commit (2026-12-04) archived all 39 to
+   data/ptr-writeups/12.1.json and set every spec.ptr to null. Until the first 12.2 writeup
+   lands, borrow the archived ones back into the CLONE (real shapes, never written to disk);
+   once the cycle has writeups of its own the committed data is used as before. */
+async function withWriteups(data) {
+  if (data.specs.some(s => s.ptr)) return data;
+  const archive = JSON.parse(await readFile(path.join(ROOT, "data/ptr-writeups/12.1.json"), "utf8"));
+  for (const s of data.specs) s.ptr = structuredClone(archive.writeups[`${s.class}|${s.spec}`] ?? null);
+  return data;
+}
 
 test("the repo's real data passes validation", async () => {
   const data = await loadData(ROOT);
@@ -73,7 +85,7 @@ test("validateData enforces https-only URLs and the take-host allowlist", async 
 
 test("host allowlists pin every agent-writable URL field, not just creator takes", async () => {
   const data = await loadData(ROOT);
-  const broken = structuredClone(data);
+  const broken = await withWriteups(structuredClone(data));
   // Each value is a well-formed https URL — only the HOST is wrong, so any error
   // below comes from hostOk, not the https check.
   broken.specs.find(s => s.ptr?.source).ptr.source = "https://evil.example.com/writeup";
@@ -164,7 +176,7 @@ test("PTR metric era stays explicit and correct across active, closed, and later
 
 test("validateData checks encounter-tiers, specsAffected, draft provenance, and full roster", async () => {
   const data = await loadData(ROOT);
-  const broken = structuredClone(data);
+  const broken = await withWriteups(structuredClone(data));
   const [slug, enc] = Object.entries(broken.encounterTiers.raid)[0];
   enc.tiers["Bard|Minstrel"] = "S";
   Object.values(enc.tiers)[0] = enc.tiers[Object.keys(enc.tiers)[1]]; // keep shape valid
@@ -187,7 +199,7 @@ test("validateData checks encounter-tiers, specsAffected, draft provenance, and 
 
 test("validateData catches malformed ptr writeups", async () => {
   const data = await loadData(ROOT);
-  const broken = structuredClone(data);
+  const broken = await withWriteups(structuredClone(data));
   const tracked = broken.specs.find(s => s.ptr);
   tracked.ptr.verdict = "Amazing";
   tracked.ptr.changes = [];
@@ -371,9 +383,10 @@ test("pending transcript lanes: an examined video carries exactly ONE record", a
 test("tier-set upkeep gate: a build highlight naming a spec + set keyword forces tierSet.asOf forward", async () => {
   const data = await loadData(ROOT);
   const broken = structuredClone(data);
-  // Plant a new build whose highlight touches Outlaw Rogue's tier set.
+  // Plant a new build whose highlight touches Outlaw Rogue's tier set. Live realm: since the
+  // 12.2 open a PTR-realm set line owes the live tierSet nothing while a cycle is open.
   broken.ptrBuilds.builds.unshift({
-    date: "2026-07-19", label: "test build", forumPostNumber: 99,
+    date: "2026-07-19", label: "test build", forumPostNumber: 99, realm: "live",
     forumUrl: "https://us.forums.blizzard.com/en/wow/t/x/1/99",
     specsAffected: ["Outlaw Rogue"],
     highlights: ["Outlaw Rogue — The Venomous Abyss 4-set bonus chance increased to 25%."],
@@ -392,7 +405,7 @@ test("tier-set upkeep gate: ignores highlights without a set keyword or naming n
   const data = await loadData(ROOT);
   const broken = structuredClone(data);
   broken.ptrBuilds.builds.unshift({
-    date: "2026-07-19", label: "test build", forumPostNumber: 99,
+    date: "2026-07-19", label: "test build", forumPostNumber: 99, realm: "live",
     forumUrl: "https://us.forums.blizzard.com/en/wow/t/x/1/99",
     specsAffected: ["Outlaw Rogue"],
     highlights: [
@@ -407,7 +420,7 @@ test("tier-set upkeep gate: matches the '(Class — Spec)' suffix form and the p
   const data = await loadData(ROOT);
   const broken = structuredClone(data);
   broken.ptrBuilds.builds.unshift({
-    date: "2026-07-19", label: "test build", forumPostNumber: 99,
+    date: "2026-07-19", label: "test build", forumPostNumber: 99, realm: "live",
     forumUrl: "https://us.forums.blizzard.com/en/wow/t/x/1/99",
     specsAffected: ["Outlaw Rogue"],
     highlights: ["The Venomous Abyss 4-piece bonus chance increased to 25% (Rogue — Outlaw)"],
@@ -415,18 +428,59 @@ test("tier-set upkeep gate: matches the '(Class — Spec)' suffix form and the p
   assert.ok(validateData(broken).some(e => e.includes("Outlaw Rogue tierSet.asOf") && e.includes("2026-07-19")));
 });
 
-test("a new writeup must carry ptr.asOf; the pre-2026-07-26 ones are grandfathered", async () => {
+/* Cycle-aware since the 12.2 open (2026-12-04; runbook 122, "Class sets"). spec.tierSet is
+   the LIVE Season 2 set as fact. While a cycle is open a PTR-realm set line (Season 3
+   bonuses, or 12.2 edits to the Season 2 ones) owes it nothing; a live-realm one still
+   does; and between cycles every entry counts, as it did before this change. */
+test("tier-set upkeep gate: while a cycle is open a PTR-realm set line owes the live tierSet nothing", async () => {
+  const data = await loadData(ROOT);
+  assert.ok(PHASES.ptr, "this test describes the open-cycle state the committed PHASES is in");
+  const ptrLine = {
+    date: "2026-12-31", forumPostNumber: 997, kind: "build", realm: "ptr", patch: "12.2",
+    forumUrl: "https://us.forums.blizzard.com/en/wow/t/x/2437748/997",
+    specsAffected: ["Outlaw Rogue"],
+    highlights: ["Outlaw Rogue — Season 3 class set: 4-set bonus now grants 10% Haste."],
+  };
+  const ptr = structuredClone(data);
+  ptr.ptrBuilds.builds.unshift(structuredClone(ptrLine));
+  assert.deepEqual(validateData(ptr).filter(e => e.includes("tierSet.asOf")), [],
+    "a 12.2 PTR set line must not demand Season 3 bonuses in the live Season 2 field");
+
+  const live = structuredClone(data);
+  const liveLine = structuredClone(ptrLine);
+  liveLine.realm = "live";
+  delete liveLine.patch;
+  live.ptrBuilds.builds.unshift(liveLine);
+  assert.ok(validateData(live).some(e => e.includes("Outlaw Rogue tierSet.asOf") && e.includes("2026-12-31")),
+    "a live-realm set line still obliges tierSet while a cycle is open");
+
+  /* The filter itself, on both sides of the cycle. A hotfix with no realm resolves live and
+     a build with no realm resolves ptr (buildRealmOf), so both defaults are covered. */
+  const builds = [
+    { date: "2026-12-31", kind: "build", realm: "ptr" },
+    { date: "2026-12-30", kind: "build", realm: "live" },
+    { date: "2026-12-29", kind: "build" },
+    { date: "2026-12-28", kind: "hotfix" },
+    { date: "undated", kind: "hotfix" },
+  ];
+  const open = tierSetUpkeepBuilds(builds, PHASES).map(b => b.date);
+  assert.deepEqual(open, ["2026-12-30", "2026-12-28"]);
+  const between = tierSetUpkeepBuilds(builds, { ...PHASES, ptr: null }).map(b => b.date);
+  assert.deepEqual(between, ["2026-12-31", "2026-12-30", "2026-12-29", "2026-12-28"]);
+});
+
+test("a new writeup must carry ptr.asOf; the grandfather list is empty since the 12.2 open", async () => {
   /* Without a date, a read from three weeks ago is presented exactly like last night's,
      and nothing on the page can age it — dataHealth() reads metric/sim/dummy dates and
      never sees writeups. It matters most for the unlinkable ones: a Discord post has no
      page to date, so whoever pastes it is the only possible source of the date, and once
-     the writeup lands the chance to record it is gone. The 29 existing writeups predate
-     the rule and their dates are genuinely unrecoverable (14 cite an undated Wowhead
-     preview, 3 cite Discord), so they are grandfathered rather than back-dated with a
-     guess — hard rule 1. */
+     the writeup lands the chance to record it is gone. The 12.1 writeups that predated
+     the rule had genuinely unrecoverable dates (14 cited an undated Wowhead preview, 3
+     cited Discord), so they were grandfathered rather than back-dated with a guess — hard
+     rule 1 — until the 12.2 open archived them. */
   const data = await loadData(ROOT);
   assert.deepEqual(validateData(data).filter(e => /asOf/.test(e)), [],
-    "the committed data must pass as-is — the grandfather list has to match reality");
+    "the committed data must pass as-is");
 
   // A spec that has no writeup today gets one, undated: rejected.
   const added = structuredClone(data);
@@ -440,16 +494,31 @@ test("a new writeup must carry ptr.asOf; the pre-2026-07-26 ones are grandfather
   fresh.ptr.asOf = "2026-07-26";
   assert.deepEqual(validateData(added).filter(e => /asOf/.test(e)), []);
 
-  // A grandfathered writeup may omit the date, but anything it DOES carry is checked —
-  // the exemption is from having a date, not from having an honest one.
-  const bad = structuredClone(data);
-  const old = bad.specs.find(s => s.ptr && !s.ptr.asOf);
-  assert.ok(old, "expected grandfathered writeups to still exist");
-  old.ptr.asOf = "July 2026";
+  // Any date a writeup DOES carry is checked: the rule is about having an honest date, not
+  // just a date-shaped field.
+  const bad = structuredClone(added);
+  const dated = bad.specs.find(s => s.class === fresh.class && s.spec === fresh.spec);
+  dated.ptr.asOf = "July 2026";
   assert.ok(validateData(bad).some(e => e.includes("ptr.asOf must be YYYY-MM-DD")));
-  old.ptr.asOf = "2027-01-01";
+  dated.ptr.asOf = "2027-01-01";
   assert.ok(validateData(bad).some(e => /ptr\.asOf is future-dated/.test(e)),
     "a writeup cannot be dated after the data it describes");
+
+  /* The grandfather list has been EMPTY since the 12.2 open commit (2026-12-04): it held 19
+     specs, all of them 12.1 writeups, which that commit archived to
+     data/ptr-writeups/12.1.json before clearing spec.ptr. A name left behind would have
+     exempted that spec's first 12.2 writeup from the date the cycle window needs. Checked
+     behaviourally on every formerly grandfathered spec: an undated writeup there is
+     rejected like anywhere else. */
+  const archive = JSON.parse(await readFile(path.join(ROOT, "data/ptr-writeups/12.1.json"), "utf8"));
+  const formerlyExempt = Object.entries(archive.writeups).filter(([, w]) => w.asOf == null).map(([k]) => k);
+  assert.equal(formerlyExempt.length, 19, "the archive holds the 19 undated 12.1 writeups the list used to exempt");
+  const undated = structuredClone(data);
+  for (const s of undated.specs) {
+    if (formerlyExempt.includes(`${s.class}|${s.spec}`)) s.ptr = { verdict: "Mixed", summary: "s", changes: ["c"], sourceLabel: "Someone (Server) — Discord" };
+  }
+  const missing = validateData(undated).filter(e => e.includes("writeup needs ptr.asOf"));
+  assert.equal(missing.length, 19, missing.join("\n"));
 
   // The list is keyed "Class|Spec" while the error prefix is "Class / Spec" — a mismatch
   // there would silently exempt nobody (or everybody), so pin the key format.
@@ -837,7 +906,7 @@ test("tier-set upkeep gate: a CLASS-WIDE set line obliges every spec of that cla
 
   const withClassWide = structuredClone(data);
   withClassWide.ptrBuilds.builds.unshift({
-    date: "2026-12-31", forumPostNumber: 999, kind: "build",
+    date: "2026-12-31", forumPostNumber: 999, kind: "build", realm: "live",
     specsAffected: ["Warrior (class-wide)"],
     highlights: ["Warrior (class-wide) — the Season 2 4-set bonus now also increases Rage generation by 10%."],
   });
@@ -853,7 +922,7 @@ test("tier-set upkeep gate: a CLASS-WIDE set line obliges every spec of that cla
      reason this gate defers to it instead of re-implementing the match. */
   const heroTree = structuredClone(data);
   heroTree.ptrBuilds.builds.unshift({
-    date: "2026-12-31", forumPostNumber: 998, kind: "build",
+    date: "2026-12-31", forumPostNumber: 998, kind: "build", realm: "live",
     specsAffected: ["Warrior (Colossus hero talents)"],
     highlights: ["Warrior (Colossus hero talents) — the 2-set bonus now scales with Demolish."],
   });

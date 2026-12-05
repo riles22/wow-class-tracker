@@ -303,6 +303,14 @@ test('first completed checkpoint remains byte-identical through same-day refresh
     for (const date of ['2026-08-11', '2026-08-18', '2026-09-01']) await cp(
       path.join(ROOT, `data/history/${date}.json`), path.join(dir, `data/history/${date}.json`));
     const first = await snapshot(dir, '2026-09-15');
+    /* The real +28 checkpoint was taken in the 12.1 grading window and carries that window's
+       phase. A snapshot written today carries today's SNAPSHOT_PHASE, which the 12.2 open
+       commit moved to "12.2-ptr": a phase of a THIRD cycle, which launchPair rightly treats
+       as past the 12.1 window, so the fixture would stop being a 12.1 checkpoint at all.
+       Restamp it with the phase the copied 09-01 checkpoint carries ("12.1-live"). */
+    const livePhase = JSON.parse(await readFile(path.join(dir, 'data/history/2026-09-01.json'), 'utf8')).phase;
+    const stamped = JSON.parse(await readFile(first.outPath, 'utf8'));
+    if (stamped.phase !== livePhase) await writeFile(first.outPath, JSON.stringify({ ...stamped, phase: livePhase }, null, 2) + '\n');
     const before = await readFile(first.outPath, 'utf8');
     const file = path.join(dir, 'data/specs.json'), specs = JSON.parse(await readFile(file, 'utf8'));
     specs[0].ratings.mplus.wowhead = specs[0].ratings.mplus.wowhead === 'C' ? 'A' : 'C';

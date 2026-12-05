@@ -4,7 +4,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { aheadSeasonFor, displayedLivePatch, isLiveEra, PHASES, scoreFor } from "./normalize.mjs";
+import { aheadSeasonFor, displayedLivePatch, isLiveEra, openCycle, PHASES, scoreFor } from "./normalize.mjs";
 import { specBuildChanges, BUILD_REALMS, buildRealmOf, PATCH_VERSION, comparePatchVersions } from "./render.mjs";
 import { validateOfficialNotes } from "./official-notes.mjs";
 import { validateWclCoverage } from "./wcl-coverage.mjs";
@@ -25,13 +25,15 @@ const VERDICTS = new Set(["Positive", "Mixed", "Negative"]);
    THIS LIST MAY ONLY SHRINK. Removing a name is how a writeup gets a real date — either
    because someone supplied the source's date, or because the writeup was rewritten from a
    fresh, dated read. Never add to it: a new undated writeup is exactly what the gate exists
-   to stop. */
-const UNDATED_WRITEUPS = new Set([
-  "Death Knight|Unholy", "Demon Hunter|Devourer", "Demon Hunter|Vengeance",
-  "Hunter|Beast Mastery", "Hunter|Marksmanship", "Hunter|Survival", "Mage|Arcane", "Mage|Fire",
-  "Mage|Frost", "Monk|Mistweaver", "Monk|Windwalker", "Paladin|Retribution", "Priest|Discipline", "Priest|Shadow", "Rogue|Assassination",
-  "Rogue|Outlaw", "Rogue|Subtlety", "Shaman|Enhancement", "Warrior|Protection"
-]);
+   to stop.
+
+   EMPTY SINCE THE 12.2 OPEN COMMIT (2026-12-04). It held 19 specs, every one a 12.1
+   writeup; that commit archived all of them, undated ones included, verbatim to
+   data/ptr-writeups/12.1.json and set each spec.ptr to null. A name left here would have
+   exempted that spec's FIRST 12.2 writeup from the date, and an undated writeup is outside
+   the cycle's window (normalize.mjs cycleAdmits), so the drawer would show a read the
+   forecast silently ignores. Every writeup now carries ptr.asOf. */
+const UNDATED_WRITEUPS = new Set([]);
 const KINDS = new Set(["tier-list", "metrics", "notes-feed", "reference", "community"]);
 /* Fight-profile sources whose charts publish a sim tier, and which must therefore RECORD it
    on every profile — see the two checks further down (the per-spec requirement and the pool
@@ -495,7 +497,7 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
       // pipe form used everywhere else (snapshots, movement maps), so build it explicitly.
       if (spec.ptr.asOf != null) isoOk(spec.ptr.asOf, `specs.json: ${key} ptr.asOf`);
       else if (!UNDATED_WRITEUPS.has(`${spec.class}|${spec.spec}`)) {
-        errors.push(`specs.json: ${key} writeup needs ptr.asOf (the date the SOURCE said it — the article's date, or the day you read the Discord post). Only the ${UNDATED_WRITEUPS.size} pre-2026-07-26 writeups listed in UNDATED_WRITEUPS may omit it, and that list may only shrink`);
+        errors.push(`specs.json: ${key} writeup needs ptr.asOf (the date the SOURCE said it — the article's date, or the day you read the Discord post). Only a writeup listed in UNDATED_WRITEUPS may omit it; that list may only shrink, and it has been empty since the 12.2 open commit archived the 12.1 writeups`);
       }
     }
   }
@@ -971,12 +973,13 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
   // interchangeably in blue posts, so match both rather than relying on the feed
   // normalising the wording.
   const SET_KEYWORD = /\b(?:tier|class)[ -]sets?\b|\b[24][ -](?:set|piece)\b|\b[24]\s?pc\b|\bset bonus/i;
+  const upkeepBuilds = tierSetUpkeepBuilds(ptrBuilds?.builds);
   for (const spec of specs) {
     // Both highlight conventions in the wild: the feed's "Spec Class — …" prefix and
     // the skill-documented "(Class — Spec)" suffix (em-dash or hyphen).
     const name = `${spec.spec} ${spec.class}`;
     const names = [name, `(${spec.class} — ${spec.spec})`, `(${spec.class} - ${spec.spec})`];
-    const dated = (ptrBuilds?.builds ?? []).filter(b => ISO_DATE.test(b.date ?? ""));
+    const dated = upkeepBuilds;
     const newestNamed = dated
       .filter(b => (b.highlights ?? []).some(h => typeof h === "string" && names.some(n => h.includes(n)) && SET_KEYWORD.test(h)))
       .reduce((m, b) => (b.date > m ? b.date : m), "");
@@ -1189,6 +1192,23 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
   }
 
   return errors;
+}
+
+/* The feed entries the tier-set upkeep gate reads (cycle-aware since the 12.2 open commit,
+   2026-12-04; docs/122-ptr-cycle-runbook.md, "Class sets"). `spec.tierSet` is the LIVE
+   season's set as fact. While a PTR cycle is open, a set line in a PTR-realm entry describes
+   the NEXT season's bonuses, or PTR edits to the live ones that have not shipped, so it owes
+   the live field no upkeep: those reads go in the cycle's writeup `set2`/`set4` and move to
+   `tierSet` at the season flip. Before this, the gate counted every entry, and the first
+   Eclipse development-notes post (92 set-keyword lines, counted 2026-12-05 UTC: Season 3
+   class-set bonuses and 12.2 edits to the Season 2 ones) would have demanded 12.2 PTR
+   bonuses in the live Season 2 field the night it was logged.
+   Between cycles every dated entry counts, exactly as before, so once the flip sets
+   `PHASES.ptr` back to null the closed cycle's set lines oblige `tierSet` again until the
+   flip commit moves it to the new season's set. A live-realm entry always counts. */
+export function tierSetUpkeepBuilds(builds, phases = PHASES) {
+  const cycleOpen = openCycle(phases) != null;
+  return (builds ?? []).filter(b => ISO_DATE.test(b?.date ?? "") && !(cycleOpen && buildRealmOf(b) === "ptr"));
 }
 
 export async function loadData(root) {

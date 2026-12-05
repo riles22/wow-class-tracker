@@ -86,6 +86,18 @@ const payload = () => {
   return JSON.parse(html.slice(i + 13, j).replace(/;\s*$/, ""));
 };
 
+/* The patch the forecast column names, derived from the payload the way the template's
+   FC_PATCH is (2026-12-04, the 12.2 open): the frozen record's own patch while it is the
+   column, else the open cycle's patch, else the season after the live one. Never a literal,
+   so a cycle open or a flip cannot leave these assertions pinned to the old label. */
+const fcPatchOf = meta => {
+  const ph = meta.phases;
+  if (meta.frozenForecast?.declaredPhase) return String(meta.frozenForecast.declaredPhase).split("-")[0];
+  if (ph.ptr) return String(ph.ptr.label ?? ph.ptr.marker ?? "").replace(/\s+PTR$/i, "");
+  return ph.seasonLabels?.[ph.seasonOrder?.[ph.seasonOrder.indexOf(ph.liveSeason) + 1]] ?? ph.liveLabel;
+};
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 /* NB: node:test treats the PRESENCE of a `skip` key as a skip, whatever its value —
    `{ skip: null }` silently skips the whole file. Only pass the option when skipping. */
 const skipOpts = reason ? { skip: reason } : {};
@@ -224,6 +236,48 @@ ui("era=12.1 PTR renders no live-only metric row", async page => {
     `a 12.1-PTR-only view must not render 12.0.7 metric sections, got ${JSON.stringify(headings)}`);
 });
 
+ui("cycle open: the closed cycle's PTR numbers say they predate it (drawer and Ladder)", async (page, t) => {
+  /* 2026-12-05, the 12.2 open. The 12.1 cycle's "12.1 PTR …" series and its 2026-08 Dummy Dome
+     cuts stay on file with era "ptr", and unlabelled the PTR view showed them as the open
+     cycle's numbers. The forecast never reads them (forecastScope); every surface that shows
+     one must say it predates the cycle, and none may file it under the cycle's own patch. */
+  const data = payload(), cyc = data.meta.phases.ptr;
+  if (!cyc) { t.skip("no PTR cycle is open: no closed cycle's PTR numbers to label"); return; }
+  const preMetric = m => m.era === "ptr" && !m.name.includes(cyc.marker);
+  const index = data.specs.findIndex(s => s.role === "DPS" && (s.metrics ?? []).some(m => m.bracket === "raid" && preMetric(m)));
+  if (index < 0) { t.skip("no closed cycle's DPS raid PTR series on file"); return; }
+  const s = data.specs[index], cyclePatch = cyc.label.replace(/\s+PTR$/i, ""), note = `measured before the ${cyc.label} opened`;
+  await page.evaluate(() => document.querySelector('#eraseg button[data-era="ptr"]').click());
+  await page.waitForTimeout(150);
+  await page.evaluate(index => document.querySelector(`.row[data-idx="${index}"] .spec-txt`).click(), index);
+  await page.waitForFunction(index => document.querySelector(`.row[data-idx="${index}"]`)?.classList.contains("open"), index, { timeout: 5000 });
+  const heads = await page.evaluate(index => [...document.querySelectorAll(`.row[data-idx="${index}"] .drawer .d-h`)]
+    .map(h => h.textContent.replace(/\s+/g, " ").trim()).filter(h => h.startsWith("PTR numbers")), index);
+  const tested = heads.filter(h => /testing\)/.test(h));
+  assert.ok(tested.length > 0, `expected PTR numbers sections in ${s.class} ${s.spec}'s drawer, got ${JSON.stringify(heads)}`);
+  for (const h of tested) {
+    const patch = /\((\d+(?:\.\d+)+) testing\)/.exec(h)?.[1];
+    if (patch === cyclePatch) assert.ok((s.metrics ?? []).some(m => m.name.includes(cyc.marker)),
+      `"${h}" files a series under the open cycle with no ${cyc.marker} row on file`);
+    else assert.ok(h.includes(note), `a closed cycle's section must say it predates the cycle: "${h}"`);
+  }
+  if (s.ptrDummy?.targets && !(cyc.since && String(s.ptrDummy.asOf ?? "") >= cyc.since)) {
+    const dome = heads.find(h => h.startsWith("PTR numbers · Dummy Dome"));
+    assert.ok(dome?.includes(note), `a pre-cycle Dummy Dome cut must say so: "${dome}"`);
+  }
+
+  await page.evaluate(() => document.getElementById("ladderbtn").click());
+  await page.waitForSelector(".lgrp");
+  const fams = await page.evaluate(() => [...document.querySelectorAll(".lgrp > .d-h")].map(h => h.textContent.trim()));
+  assert.ok(!fams.some(f => f.startsWith("PTR · directional") && !f.includes(`(${cyclePatch})`)),
+    `the open cycle's PTR family may hold only its own series, got ${JSON.stringify(fams)}`);
+  const prior = fams.find(f => f.startsWith("Earlier PTR"));
+  assert.ok(prior?.includes(`before the ${cyc.label} opened`), `expected an "Earlier PTR" family for the closed cycle, got ${JSON.stringify(fams)}`);
+  await page.locator(".lgrp").filter({ has: page.locator(".d-h", { hasText: "Earlier PTR" }) }).locator(".fopt").first().click();
+  const cap = await page.locator(".ladder-cap").first().textContent();
+  assert.ok(cap.includes(note) && cap.includes(`not part of the ${cyclePatch} forecast`), `the closed cycle's series caption must say it predates the cycle: "${cap}"`);
+});
+
 ui("the What-changed strip agrees with the arrows the grid actually draws", async page => {
   // The strip narrates the movement baseline; the grid draws ▲▼ per row. If these two
   // disagree the page is contradicting itself on one screen — which is exactly what it
@@ -280,7 +334,8 @@ ui("the What-changed strip agrees with the arrows the grid actually draws", asyn
   // strip went on printing consensus letters over it (audit 2026-07-24, C3).
   await page.evaluate(() => document.querySelector('#srcseg button[data-source="projection"]').click());
   await page.waitForTimeout(200);
-  agrees(await read(), "projection", /Ours: 12\.1/);
+  const oursRe = new RegExp(`Ours: ${reEsc(fcPatchOf(payload().meta))}`);
+  agrees(await read(), "projection", oursRe);
 
   // The lane really does switch when there IS something to narrate — otherwise the whole
   // test could pass on a payload with no movement anywhere, which is the state that broke it.
@@ -336,7 +391,7 @@ ui("the What-changed strip agrees with the arrows the grid actually draws", asyn
       }
     }
     for (const [src, label] of shownLanes) {
-      assert.match(label, src === "consensus" ? /Consensus/ : /Ours: 12\.1/,
+      assert.match(label, src === "consensus" ? /Consensus/ : oursRe,
         `the ${src} strip must name its own lane, not the other one`);
     }
   }
@@ -1155,11 +1210,29 @@ ui("a spec with takes but no writeup says what IS known, not 'pending'", async p
   // live takes) were replaced by his live-era August 25 tuning reads. Requiring "PTR" while
   // a cycle is open keeps the original selection; requiring only a LIVE take between cycles
   // keeps the invariant testable instead of quietly asserting a stale era.
-  const eraOk = data.meta.phases.ptr
-    ? t => (t.patchContext || "").includes("PTR")
+  // With a cycle open the take must name THAT cycle (2026-12-04, the 12.2 open): the drawer
+  // counts takes by PHASE.ptr.marker (takeEra), so a "12.1 PTR — …" take is a live-era read
+  // to a 12.2 page, and selecting on bare "PTR" picked a spec the drawer rightly showed as
+  // having no takes.
+  const marker = data.meta.phases.ptr?.marker;
+  const eraOk = marker
+    ? t => (t.patchContext || "").includes(marker)
     : () => true;
-  const bare = data.specs.find(s => !s.ptr &&
+  let bare = data.specs.find(s => !s.ptr &&
     takes.some(t => t.class === s.class && t.spec === s.spec && !t.superseded && eraOk(t)));
+  /* A cycle opens with no evidence of its own: every writeup cleared and no take framed for
+     it yet, which is exactly the state the 12.2 open commit ships. Rather than skip, plant
+     one cycle-framed take in the page for a writeup-less spec (the drawer is filled lazily on
+     click, so it reads the planted take), and the slot's open-cycle wording still runs. */
+  if (!bare && marker) {
+    bare = data.specs.find(s => !s.ptr);
+    assert.ok(bare, "an open cycle with every spec written up leaves nothing to check here");
+    await page.evaluate(([cls, spec, marker]) => {
+      CREATOR_TAKES.push({ class: cls, spec, creator: "Fixture", date: "2030-01-01", sentiment: "neutral",
+        bracket: "raid", patchContext: `${marker} — raid outlook`, take: "Fixture take.",
+        url: "https://www.youtube.com/watch?v=aaaaaaaaaaa" });
+    }, [bare.class, bare.spec, marker]);
+  }
   assert.ok(bare, "expected a writeup-less spec that carries takes");
   const text = await page.evaluate(([cls, spec]) => {
     const row = [...document.querySelectorAll(".row.clickable")].find(r =>
@@ -1170,6 +1243,8 @@ ui("a spec with takes but no writeup says what IS known, not 'pending'", async p
   }, [bare.class, bare.spec]);
   if (data.meta.phases.ptr) {
     assert.match(text, /cited creator take/, "the slot points at the takes");
+    assert.match(text, new RegExp(`distilled ${reEsc(fcPatchOf(data.meta))} read`),
+      "the slot names the open cycle's patch, never a closed one");
   } else {
     // Post-flip the writeup lane sunsets with the rest of the PTR surfaces (DECISION 3
     // as amended): the drawer shows the live-season baseline slot instead. It must

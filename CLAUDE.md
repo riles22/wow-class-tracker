@@ -14,13 +14,46 @@ maintaining separate procedures. `npm run instructions:check` detects adapter
 drift before both test commands; regenerate after discovery metadata changes with
 `npm run instructions:sync`. Local credentials and scratch remain ignored.
 
+**The 12.2 "Eclipse" PTR forecast cycle is OPEN (since 2026-12-03)**, the open commit of
+`docs/122-ptr-cycle-runbook.md` (Phase 2; its owner decisions of 2026-12-01 are settled).
+Eclipse is patch 12.2 and brings Season 3; Season 2 is still the live season, so
+`liveSeason` "s2", `liveLabel` "12.1", `liveSince` and `livePatch` (12.1.7) do not move
+until the Season 3 flip. `PHASES.ptr` is `{ marker: "12.2 PTR", label: "12.2 PTR", since:
+"2026-12-03" }`: `since` is the creation date of Blizzard's first development-notes post,
+"Midnight: Eclipse PTR Development Notes" (topic 2437748, the feed's `thread` key, post 1
+at 2026-12-03T17:52Z). `patchName` is "Eclipse", so the chip reads "12.2 PTR — ECLIPSE"
+and the stamp "PTR: 12.2". `SNAPSHOT_PHASE` is "12.2-ptr"; `PHASE_FLIP_DUE` stays null
+until Blizzard dates Season 3 (no date announced as of 2026-12-05 UTC; setting it is an
+owner step). What the open changed:
+- **The forecast column is live again**: v14 "D3", with v13 computing as the unpublished
+  shadow. The frozen 12.1 artifact stood down (`frozenForecastActive`), its banner with it;
+  `forecast-report.html` keeps the 12.1 grades, and the "12.1 forecast: X of Y right" chip
+  still links it. With no 12.2 evidence of its own on file the forecast equals the live
+  consensus letter on all 80 cells at confidence "prior-only" (the synthetic-cycle test),
+  and it moves only as 12.2 evidence dated on or after `since` lands.
+- **The 39 12.1 writeups are archived and cleared**: `data/ptr-writeups/12.1.json` holds
+  them verbatim, keyed "Class|Spec", append-only and Gate-0 immutable like
+  `data/season-final.json`; every `spec.ptr` is null, ready for 12.2 writeups (ptr-watch
+  step 4 writes again, with `asOf` on or after `since`).
+- **Eclipse PTR material is loggable**: ptr-watch logs each development-notes build as
+  `kind: "build", realm: "ptr", patch: "12.2"` and PTR hotfix rounds as `kind: "hotfix",
+  realm: "ptr", patch: "12.2"`; creator takes and meta notes framed "12.2 PTR — …" join the
+  expert panel and the meta nudge. Live 12.1.7 tuning keeps `realm: "live"`. A 12.2 PTR
+  set-bonus line owes the live Season 2 `spec.tierSet` nothing: the tier-set upkeep gate
+  counts live-realm entries only while a cycle is open (the `spec.tierSet` bullet).
+- **Still owner-reviewed edits, not agent work** (runbook Phase 3): WCL PTR collection
+  (probe first, then a recipe commit and contract rows), an era-gated 12.2 tier list when
+  an outlet publishes one, and the freeze, launch label and Season 3 flip, each with its
+  own runbook once Blizzard dates the release.
+
 **12.1.7 "Echoes of the Worldcore" is live (since 2026-12-01)** (Blizzard topic 2419657,
 posted 2026-11-17), another in-season patch inside Season 2, not a new season or forecast
 cycle. Its PTR notes (topic 2383391) carry no class tuning and no raid or dungeon change.
-The chip reads "12.1.7 — ECHOES OF THE WORLDCORE" through `PHASES.livePatch` and
+The chip read "12.1.7 — ECHOES OF THE WORLDCORE" through `PHASES.livePatch` and
 `PHASES.patchName` (renamed from 12.1's "Curse of Ula'tek" in the launch commit, owner
-decision 2026-11-30), so the label-flip heartbeat (`LABEL_FLIP_EXPECTED` 12.1.7,
-`LABEL_FLIP_DUE` 2026-12-01) is quiet. Live 12.1.7 notes and
+decision 2026-11-30) until the 12.2 open, when it moved to the cycle. `livePatch` stays
+12.1.7, so the label-flip heartbeat (`LABEL_FLIP_EXPECTED` 12.1.7, `LABEL_FLIP_DUE`
+2026-12-01), which reads `livePatch` rather than the chip, is quiet. Live 12.1.7 notes and
 hotfixes are logged per ptr-watch with `realm: "live"`. Everything 12.1.5 left in place
 stays, the official-note sources and the pinned 12.1.5 WCL raid partition included, until
 a reviewed after-launch change moves one. The first did: Blizzard opened a 12.1.7 hotfix
@@ -29,10 +62,11 @@ compilation on 2026-12-03 UTC (topic 2437078), configured as `live-hotfixes-1217
 decisions of 2026-11-29 and the after-launch steps (a new hotfix thread, the WCL partition
 parity trigger, the Bloodmallet hold).
 
-**12.1.5 went live 2026-10-13**, the first mid-season patch inside Season 2. `PHASES.ptr`
-stays null, and `liveSeason`, `liveLabel`, `SNAPSHOT_PHASE`, `LIVE_LEADERBOARDS`, the live
-S2 rankings and the frozen 12.1 forecast keep their existing inputs through every
-in-season patch; archived PTR observations retain their old scope. Its launch commit retired the 12.1.5 notes-only
+**12.1.5 went live 2026-10-13**, the first mid-season patch inside Season 2. An in-season
+patch never sets `PHASES.ptr` (only a forecast cycle does, as 12.2 now has), and
+`liveSeason`, `liveLabel`, `LIVE_LEADERBOARDS`, the live S2 rankings and the frozen 12.1
+forecast artifact keep their existing inputs through every in-season patch; archived PTR
+observations retain their old scope. Its launch commit retired the 12.1.5 notes-only
 preview (the `ptr-preview` official-notes source, topic 2344395, which ran from
 2026-09-05): live notes and hotfixes are logged per ptr-watch with
 `realm: "live"`, and the official-note ledger in `data/official-notes.json` tracks the
@@ -144,10 +178,11 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   inferred ptr). At build time every metric gets `rank`/`of` — its position within
   (role, bracket, name), #1 = highest value; all current metrics are higher-is-better
   (extend `metricRanks` in render.mjs with a direction flag before adding one that isn't).
-  The UI's Era toggle (which filtered verdicts, writeups, era-tagged metrics and creator
-  takes across Both / 12.0.7 / 12.1 PTR) is HIDDEN while `PHASES.ptr` is null — since the
-  2026-08-18 flip there is no second era to toggle to; it returns when a 12.2 PTR entry
-  is added to `PHASES`.
+  The UI's Era toggle (which filters verdicts, writeups, era-tagged metrics and creator
+  takes across Both / the live baseline / the cycle's PTR) is HIDDEN while `PHASES.ptr` is
+  null, because there is no second era to toggle to; it was hidden from the 2026-08-18
+  flip until the 12.2 open, and with the cycle open it is back, its PTR position labelled
+  "12.2 PTR" from `PHASES.ptr.label`.
 - `fightProfile.targets` maps target count → sim DPS (best build per count). The build
   derives ST/cleave/AoE labels (canonical counts 1/3/8; a spec missing a count gets a
   null label) as **within-role percentiles across DPS specs** (≥70th = strong, ≤30th =
@@ -163,8 +198,14 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   (honest source typing).
   The build computes a 0–100 composite + rank across target counts (`dummyDomeScores`
   in render.mjs, coverage-floored) — never hand-write score/rank/perCount.
-- `ptr` is the per-spec 12.1 writeup: `{ verdict: "Positive|Mixed|Negative", theme,
-  summary, changes[], set2, set4, watch, source|sourceLabel }`. **Writeups are
+- `ptr` is the per-spec writeup of the OPEN cycle: `{ verdict: "Positive|Mixed|Negative",
+  theme, summary, changes[], set2, set4, watch, source|sourceLabel, asOf }`. It is ONE slot,
+  so a new cycle archives the closed cycle's writeups before reusing it (owner decision 3,
+  2026-12-01): the 12.1 writeups are in `data/ptr-writeups/12.1.json`, keyed "Class|Spec",
+  append-only and Gate-0 immutable, and every `spec.ptr` was null at the 12.2 open. `asOf`
+  is required on every writeup (the `UNDATED_WRITEUPS` grandfather list in validate.mjs has
+  been empty since that commit), and only a writeup dated on or after `PHASES.ptr.since`
+  counts toward the forecast. **Writeups are
   attributed distillations and auto-confirm on landing** (policy 2026-07-06: Riley
   defers to the cited theorycrafters — no review gate). The honesty lives in the
   mandatory provenance: every writeup MUST carry `source: <url>` (or
@@ -187,24 +228,31 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   the one that was actually open. Chasing a closed gap wastes a run; missing an open one is
   worse. **BETWEEN CYCLES THE WHOLE LANE IS DORMANT, NOT UNDER-COVERED** (2026-08-19
   audit, E1): `expertRead` era-filters on `PHASES.ptr.marker`, so while `PHASES.ptr` is
-  null (since the 2026-08-18 flip, until the 12.2 thread appears) it returns null for
-  every spec — the one-liner prints all-40 "no take" lists, the pin test below
-  self-disarms, and none of that is data loss (all takes stay intact in
-  creator-takes.json; the coverage claims below re-arm, and get re-verified, when the
-  next cycle opens). The two-line recomputation, meaningful ONLY while a cycle is open:
+  null (as from the 2026-08-18 flip to the 12.2 open) it returns null for every spec —
+  the one-liner prints all-40 "no take" lists, the pin test below self-disarms, and none
+  of that is data loss (all takes stay intact in creator-takes.json). **The 12.2 cycle is
+  open, so the lane is ARMED again and the pin is live**, keyed on "12.2 PTR". The
+  two-line recomputation, meaningful ONLY while a cycle is open:
   ```
   node -e 'const s=require("./data/specs.json"),t=require("./data/creator-takes.json");
   import("./src/render.mjs").then(r=>{const g=b=>s.filter(x=>!r.expertRead(x,t.takes,b)).map(x=>x.class+" "+x.spec);
   console.log("no writeup:",s.filter(x=>!x.ptr).map(x=>x.class+" "+x.spec));
   console.log("no raid take:",g("raid")); console.log("no mplus take:",g("mplus"));})'
   ```
-  Coverage as measured 2026-08-15: **one** spec has no writeup (Demonology Warlock, whose null
-  is deliberate — the source reported no changes, and "nothing changed" is not a verdict), down
-  from nine; every spec carries at least one live take; and **zero** specs have no RAID-scoped
-  take. That last count is the one that matters, because raid is the bracket with almost no PTR
-  empirical evidence — the last gap was Brewmaster Monk, a TANK, in the role this file elsewhere
-  records as having no PTR raid signal of any kind, and the 08-15 local drain (`a97e260`) closed
-  it. **This paragraph is now pinned** by `test/claude-md.test.mjs`, which recomputes the gap
+  Coverage as measured when the open commit took in master's 2026-12-05 nightly (`0928b09`):
+  **40** specs have no writeup — the open commit archived the 39 12.1 writeups to
+  `data/ptr-writeups/12.1.json` and cleared every `spec.ptr`, and no 12.2 writeup has landed
+  — and **34** specs have no RAID-scoped take. That nightly landed the cycle's first seven
+  "12.2 PTR — …" takes, dated 12-03 and 12-04: YoDaTV on Blood, Brewmaster and Protection
+  Warrior, Musguete on Outlaw and Subtlety, and AutomaticJak on Discipline (one raid, one
+  M+), so six specs have one. The 12.1 takes stay in creator-takes.json under their own
+  marker and do not count for 12.2. Both counts started the cycle at the whole roster and
+  fall as 12.2 writeups and "12.2 PTR — …" takes land; edit them here in the same commit. The raid count is the one that matters, because raid is the
+  bracket with the least PTR empirical evidence: in 12.1 it took until 08-15 to close the last
+  raid gap (Brewmaster Monk, a TANK, in the local drain `a97e260`), and tanks had no PTR raid
+  signal of any other kind. (12.1's figures at that point: one spec with no writeup,
+  Demonology Warlock, whose null was deliberate since its source reported no changes, and
+  zero raid gaps.) **This paragraph is now pinned** by `test/claude-md.test.mjs`, which recomputes the gap
   sets and reds when the prose and the data disagree — added after this exact sentence went
   stale for the fourth time, including once in the very commit whose message announced it was
   closing the gap. The durable fix is still a computed digest coverage line
@@ -250,10 +298,21 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   bands, with a confidence tag. **A projection is
   NOT a source**: it never feeds consensus (it derives from it), is era-gated out of
   12.0.7-only views, and every surface carries its component basis string.
-  **Since the flip the RENDERED "Ours: 12.1" column is the FROZEN 2026-08-11 artifact,
-  not a live recomputation** — `frozenForecastActive` (render.mjs) switches the lane so
-  post-launch data cannot leak into the graded record; the live computation resumes as
-  the next cycle's forecast when a new PTR opens. An artifact renders only while the
+  **From the 12.1 flip to the 12.2 open the RENDERED "Ours: 12.1" column was the FROZEN
+  2026-08-11 artifact, not a live recomputation** — `frozenForecastActive` (render.mjs)
+  switches the lane so post-launch data cannot leak into the graded record. **With the
+  12.2 cycle open the live computation is back as the 12.2 forecast** (the column reads
+  "Ours: 12.2"; the artifact stands down because `PHASES.ptr` is set, and the 12.1 grades
+  live on in `forecast-report.html`). Every page label that names the forecast reads
+  `FC_PATCH` (template.html: the frozen record's patch while it is the column, else the
+  open cycle's, else the next season's). Until the open commit 44 literal "12.1"s in them
+  named it outright, so the live 12.2 column would have rendered as "Ours: 12.1". The
+  closed cycle's PTR numbers stay on the page but say whose they are: a PTR metric heading
+  names the patch in its series name ("(12.1 testing)", a literal until then), the Ladder
+  files them under "Earlier PTR", and drawer sections, Dummy Dome box and Ladder caption add
+  "measured before the 12.2 PTR opened on 2026-12-03 — not part of the 12.2 forecast"
+  (`preCycleMetric`/`preCycleDate`; between cycles the page renders exactly as before,
+  compared against `f125adc` on 2026-12-05). An artifact renders only while the
   running phase belongs to its own patch (`phasePatch`, 2026-12-01): after the Season 3
   flip a missed 12.2 freeze cannot bring the 12.1 artifact back as the forecast column.
   Tune weights in code only — never hand-write `spec.projection`.
@@ -268,8 +327,9 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   `npm run report-card` prints the shadow's grade on the same rows. D3 beat v13 on the
   12.1 record only in hindsight (one cycle, ~80 correlated cells, every candidate chosen
   after the answer was known), so the 12.2 card is the real test. Between cycles nothing
-  published moves: the frozen 12.1 column is v13's own artifact, and history and movement
-  compare against the version the page renders.
+  published moved: the frozen 12.1 column was v13's own artifact, and history and movement
+  compare against the version the page renders, so the open commit's first snapshot stamps
+  v14 and the projection timeline restarts there rather than comparing across versions.
   **A cycle reads only its own evidence** (2026-12-01, audit 2026-10-04 F8;
   `docs/122-ptr-cycle-runbook.md` Phase 1). Every input above used to answer to
   `PHASES.ptr` being set and nothing else, so opening a cycle re-armed the model on the
@@ -422,7 +482,13 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   The compact phone preamble still shows source count, snapshot date, retained-source
   dates, the 0–100 definition, S threshold and within-role qualifier. At 375×812 the
   first complete tracker card now fits on the opening screen; older Console
-  measurements below are historical. Archive navigation wraps on phones, and its named
+  measurements below are historical. With a cycle open it fits only because, under
+  760px, the PTR caveat folds to a one-line chip ("PTR read — early evidence, not
+  settled fact"), whose body is a startup clone of the full caveat with its explanation
+  open, and the count drops "· 0 tracked" while no spec has a writeup (owner decision
+  2026-12-05). At the 12.2 open the full caveat (82px on Windows, more on CI's Linux
+  fonts) plus a NEW badge on the first card put the card below 812px and reddened CI's
+  Chromium job; the chip saves 54px. Archive navigation wraps on phones, and its named
   table regions scroll by keyboard.
   [Implementation and verification](docs/ui-ux-audit-fixes-2026-09-09.md).
 - **`SNAPSHOT_PHASE` (`render.mjs`) — the 12.1 flip is DONE** (2026-08-18: `"12.1-ptr"`
@@ -777,7 +843,13 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   beneath. **ptr-watch must update it whenever a build's notes touch a set bonus**
   (asOf = build date, source = the forum post) — the tier-set upkeep gate in
   validate.mjs fails the run when a set-touching build highlight lands without the
-  spec's `tierSet.asOf` catching up.
+  spec's `tierSet.asOf` catching up. **While a PTR cycle is open the gate counts
+  live-realm entries only** (`tierSetUpkeepBuilds`, since the 12.2 open commit): a
+  `realm: "ptr"` set line describes the next season's bonuses, or PTR edits to the live
+  ones, so it goes in the cycle's writeup `set2`/`set4` and moves to `tierSet` at the
+  season flip. Counted 2026-12-05 UTC, the first Eclipse development-notes post carries
+  92 set-keyword lines, which the cycle-blind gate would have forced into the Season 2
+  field. Between cycles every entry counts, as before.
   `data/specs.json` is the only copy again. The gear explorer kept its own mirror of
   `set2/set4/asOf`, compared by a validate.mjs mirror gate from 2026-08-23 and synced by the
   nightly from 2026-09-05; the mirror, the gate and the sync left with that page on
@@ -1231,11 +1303,11 @@ Title-filtering before a transcript fetch is **run-mode dependent**, because the
 transcript sources cost wildly different amounts. A **local run uses yt-dlp and must NOT
 keyword-filter** — fetch every unseen video from a tracked creator and let the transcript
 decide, bounded by DATE instead of title: only videos published on or after the cycle's
-start. **While a PTR cycle is open that is `PHASES.ptr.since`** (re-keyed 2026-12-01); the
-feed file is not replaced when a cycle opens, so its oldest date stays 2026-06-18 and
-cannot bound a 12.2 sweep. **Between cycles, as now, it is the cycle's
-OPENING build — the OLDEST date in `data/ptr-builds.json`**, 2026-06-18 for 12.1, since a
-video predating the cycle cannot discuss it. Take the DATE, never an index: that file is
+start. **While a PTR cycle is open, as now, that is `PHASES.ptr.since`** (re-keyed
+2026-12-01; 2026-12-03 for 12.2); the feed file is not replaced when a cycle opens, so its
+oldest date stays 2026-06-18 and cannot bound a 12.2 sweep. **Between cycles it was the
+cycle's OPENING build — the OLDEST date in `data/ptr-builds.json`**, 2026-06-18 for 12.1,
+since a video predating the cycle cannot discuss it. Take the DATE, never an index: that file is
 stored newest-first, so `builds[0]` is the most RECENT build and reading it as the bound
 would cut the sweep two months short (this sentence said "first entry" until 2026-08-14).
 That bound is load-bearing. Dropping the title
@@ -1288,6 +1360,9 @@ data/     specs.json · sources.json · scales.json · ptr-builds.json · commun
           flip commit touches PHASES; append-only, Gate-0 immutable. Each <season>.json
           renders as the static archive page dist/<season>.html + a footer "Past
           seasons" link — DECISION 6, s2-transition-scope.md) ·
+          ptr-writeups/ (each CLOSED cycle's `spec.ptr` writeups, archived verbatim
+          when the next cycle cleared the slot — `12.1.json` since the 12.2 open commit,
+          keyed "Class|Spec"; append-only, Gate-0 immutable, read by nothing on the page) ·
           history/ (enriched movement/timeline snapshots written by snapshot.mjs)
 src/      build.mjs · template.html · render.mjs · normalize.mjs · validate.mjs ·
           apply-ratings.mjs · apply-metrics.mjs · apply-community-overrides.mjs
@@ -1562,8 +1637,9 @@ It then gates on a
 boundary guard ("Gate 0", 2026-07-18 portfolio audit: the artifact may not alter the
 gate contract `required-sources.json`, `scales.json`, or registry structure in
 `sources.json`/`community.json` beyond their agent-updatable fields — those fail the
-night red; `data/season-final.json` is immutable to the agent for the same reason and by
-the same gate; agent-shipped `data/history/` snapshots are reset so movement/anomaly
+night red; `data/season-final.json`, `data/forecasts/`, `data/season-archive/`,
+`data/predictions/` and `data/ptr-writeups/` are immutable to the agent for the same reason
+and by the same gate; agent-shipped `data/history/` snapshots are reset so movement/anomaly
 baselines always come from committed history) → **`node src/freeze-season.mjs`** (the
 deterministic season freeze: any outlet whose pages flipped season tonight has its final
 live-season letters lifted from git history, so the consensus keeps its composition

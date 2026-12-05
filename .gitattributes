@@ -29,3 +29,6 @@ data/season-archive/*.json   text eol=lf
 # being byte-stable, re-derivable and hash-checkable months later, which a CRLF rewrite at
 # checkout would quietly undermine.
 data/forecasts/*.json        text eol=lf
+# data/ptr-writeups/ (2026-12-04, the 12.2 open commit): each file is one closed cycle's
+# writeups, archived verbatim and append-only, so it gets the same byte-stable pin.
+data/ptr-writeups/*.json     text eol=lf

@@ -22,6 +22,9 @@
 /data/season-final.json @riles22
 /data/forecasts/ @riles22
 /data/season-archive/ @riles22
+# ptr-writeups/ (2026-12-04, the 12.2 open commit): each closed cycle's spec.ptr writeups,
+# archived verbatim when the next cycle cleared them. Append-only and Gate-0 immutable.
+/data/ptr-writeups/ @riles22
 # Applied into community.json at prebuild, so it is a registry edit by another route
 # (audit 2026-07-24, A2 — Gate 0 now applies it before its own boundary diff).
 /data/community-overrides.json @riles22

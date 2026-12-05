@@ -169,16 +169,20 @@ test("PHASES is the single era vocabulary and carries the current cycle", () => 
   // test and updates it in the same commit — the same pattern as SNAPSHOT_PHASE.
   assert.equal(PHASES.liveSeason, "s2");     // flipped 2026-08-18 — Season 2 is live
   assert.equal(PHASES.liveLabel, "12.1");
-  /* Between cycles the ptr lane is NULL — no marker, no label — until the 12.2 thread
-     appears. The take/era machinery reads as closed (expertRead null, PTR_METRIC_NAMES
-     null) and the frozen forecast (B6) carries the pre-launch read through the window. */
-  assert.equal(PHASES.ptr, null);
+  /* The 12.2 "Eclipse" cycle is OPEN (the open commit, docs/122-ptr-cycle-runbook.md
+     Phase 2). Between cycles this lane was NULL — 2026-08-18 to the open — and the take/era
+     machinery read as closed while the frozen 12.1 forecast carried the pre-launch read.
+     `since` is the creation date of Blizzard's first Eclipse development-notes post (topic
+     2437748, 2026-12-03T17:52Z); every forecast input is windowed on it, so it is pinned
+     literally beside the marker, which is a data key for the whole cycle. */
+  assert.deepEqual(PHASES.ptr, { marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" });
   /* The in-season patch (12.1.7 inside Season 2), set by its launch commit: display-only on
      the page, where three build-time era tokens read it and nothing else (off the page,
      validate.mjs's feed patch ceiling and the label-flip gate). A literal pin for the same reason
      as the lines around it — any later edit to it is deliberate and fails here first. */
   assert.deepEqual(PHASES.livePatch, { label: "12.1.7", since: "2026-12-01" });
-  assert.equal(PHASES.patchName, "Echoes of the Worldcore");
+  /* The chip names the open cycle, "12.2 PTR — ECLIPSE" (owner decision 6, 2026-12-01). */
+  assert.equal(PHASES.patchName, "Eclipse");
   /* liveSince is the flip date (2026-08-19 audit, B2): drawer metric rows older than it
      get a visible previous-season tag. It must move WITH liveSeason at every flip, so it
      is pinned here beside it — the flip edit updates both or fails this test. */

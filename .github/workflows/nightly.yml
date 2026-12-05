@@ -420,8 +420,8 @@ jobs:
             handled. This includes edits to older posts. 12.1.7 is LIVE inside
             Season 2: log its live notes and hotfixes per ptr-watch with realm
             live. Never change PHASES or SNAPSHOT_PHASE, never write 12.1.7 into
-            spec ptr verdicts, never reopen forecasts, and never relabel archived
-            12.1 PTR metrics.
+            spec ptr verdicts, never edit a frozen forecast or data/ptr-writeups/,
+            and never relabel archived 12.1 PTR metrics.
             Run node src/check-official-notes.mjs before finishing.
 
             WARCRAFT LOGS: you hold NO WCL credentials. The deterministic collector
@@ -449,19 +449,27 @@ jobs:
             No WCL API/HTML/proxy fetching by the agent.
 
             PTR watch must check the official forum thread and the Wowhead news RSS for new
-            builds (the WCL zone-54/52 parts are evidence-only, per above). Creator watch must
+            builds (the WCL zone-54/52 parts are evidence-only, per above). The 12.2
+            "Eclipse" PTR cycle is OPEN (PHASES.ptr marker "12.2 PTR", since 2026-12-03),
+            so follow ptr-watch's open-cycle posture block: log each development-notes
+            post as kind build, realm ptr, patch 12.2 and each PTR hotfix round as kind
+            hotfix, realm ptr, patch 12.2; write 12.2 spec ptr writeups only from a cited
+            source, with asOf on or after since; a 12.2 PTR set-bonus line never touches
+            the live spec.tierSet; write no 12.2 WCL metric rows. Creator watch must
             poll every configured YouTube feed; use the already-installed yt-dlp (never
             install, upgrade, or replace it or any other package), back off from datacenter
             blocking, and record pending videos rather than hammering. Creator opinions never
             move tiers.
 
             CREATOR FRAMING (watch-creators step 4): a take or metaNote that reads the
-            next season's PTR, Midnight "Eclipse" (patch 12.2, Season 3; PTR opens
+            next season's PTR, Midnight "Eclipse" (patch 12.2, Season 3; PTR open since
             2026-12-03), opens its patchContext with exactly "12.2 PTR — …". It is never
             a "Season 2 live — …" read and never "Season 3 live", and it supersedes
             nothing in that creator's live lens: their live take stays beside it. Reads
-            of the live game keep "Season 2 live (12.1.7) — …". No PTR cycle is open, so
-            this adds no feed entry, no spec ptr writeup and no PHASES change.
+            of the live game keep "Season 2 live (12.1.7) — …". The 12.2 cycle is open,
+            so a "12.2 PTR — …" take joins the forecast's expert panel; a creator video
+            still yields takes only, never a feed entry, a spec ptr writeup or a PHASES
+            change.
 
             YOUTUBE TRANSCRIPTS: you hold NO transcript credentials. A deterministic step may
             have pre-fetched queued videos into transcript-fetch/ (summary.json + one
@@ -620,12 +628,18 @@ jobs:
             Same for YouTube transcripts: distill only the pre-fetched transcript-fetch/
             files, maintain the queue honestly, and never fetch transcripts yourself.
             CREATOR FRAMING (watch-creators step 4): a take or metaNote that reads the
-            next season's PTR, Midnight "Eclipse" (patch 12.2, Season 3; PTR opens
+            next season's PTR, Midnight "Eclipse" (patch 12.2, Season 3; PTR open since
             2026-12-03), opens its patchContext with exactly "12.2 PTR — …". It is never
             a "Season 2 live — …" read and never "Season 3 live", and it supersedes
             nothing in that creator's live lens: their live take stays beside it. Reads
-            of the live game keep "Season 2 live (12.1.7) — …". No PTR cycle is open, so
-            this adds no feed entry, no spec ptr writeup and no PHASES change.
+            of the live game keep "Season 2 live (12.1.7) — …". A creator video yields
+            takes only, never a feed entry, a spec ptr writeup or a PHASES change.
+            The 12.2 "Eclipse" PTR cycle is OPEN (PHASES.ptr marker "12.2 PTR", since
+            2026-12-03): follow ptr-watch's open-cycle posture block. Development-notes
+            posts log as kind build, realm ptr, patch 12.2; PTR hotfix rounds as kind
+            hotfix, realm ptr, patch 12.2; 12.2 spec ptr writeups need a cited source
+            and asOf on or after since; a 12.2 PTR set-bonus line never touches the live
+            spec.tierSet; no 12.2 WCL metric rows.
 
             ARCHON: read source-health/evidence.json for this run's public-route checks.
             Never bypass a verification challenge or turn a successful HTTP response into
@@ -644,8 +658,9 @@ jobs:
             unresolved sections block publication. 12.1.7 is live inside Season 2:
             log its live notes and hotfixes per ptr-watch with realm live, with
             PHASES, SNAPSHOT_PHASE and the frozen forecasts unchanged.
-            Never write 12.1.7 into spec ptr verdicts, never reopen forecasts,
-            and never relabel archived 12.1 PTR metrics.
+            Never write 12.1.7 into spec ptr verdicts, never edit a frozen
+            forecast or data/ptr-writeups/, and never relabel archived 12.1 PTR
+            metrics.
             Run node src/check-official-notes.mjs before finishing.
 
             Rebuild data/run-manifest.json from scratch with a current UTC startedAt and one
@@ -869,9 +884,13 @@ jobs:
           # write one could rewrite a finished season's published record.
           # data/predictions/ preserves reviewed historical publisher/creator receipts.
           # A refresh must never rewrite the evidence underlying an accuracy report.
-          if ! git diff --quiet HEAD -- data/required-sources.json data/scales.json data/season-final.json data/forecasts/ data/season-archive/ data/predictions/; then
-            git --no-pager diff HEAD -- data/required-sources.json data/scales.json data/season-final.json data/forecasts/ data/season-archive/ data/predictions/
-            echo "::error::refresh artifact modified the gate contract, tier scales, the frozen-season archive, a frozen forecast, a season-archive record or historical prediction receipts — these ship only via reviewed commits or the deterministic freeze step"
+          # data/ptr-writeups/ (2026-12-04, the 12.2 open commit) holds each closed cycle's
+          # spec.ptr writeups, archived verbatim when the next cycle cleared the slot (owner
+          # decision 3 of 2026-12-01). Append-only: the record of what the tracker said about
+          # a patch before it shipped, which nothing else retains once spec.ptr is reused.
+          if ! git diff --quiet HEAD -- data/required-sources.json data/scales.json data/season-final.json data/forecasts/ data/season-archive/ data/predictions/ data/ptr-writeups/; then
+            git --no-pager diff HEAD -- data/required-sources.json data/scales.json data/season-final.json data/forecasts/ data/season-archive/ data/predictions/ data/ptr-writeups/
+            echo "::error::refresh artifact modified the gate contract, tier scales, the frozen-season archive, a frozen forecast, a season-archive record, historical prediction receipts or an archived cycle's writeups — these ship only via reviewed commits or the deterministic freeze step"
             exit 1
           fi
           node -e '

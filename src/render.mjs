@@ -1138,13 +1138,22 @@ const consensusComparableWith = snap => versionOf(snap, "consensusVersion") === 
 // card uses to find its endpoint ("first settled S2 consensus") without reading commit
 // history. Flipped "12.1-ptr" -> "12.1-live" 2026-08-18 (the flip commit; the string is
 // the owner decision of 2026-08-15 — the field carries the PATCH phase, not the season,
-// and every post-flip snapshot is permanently stamped with it, so never change it again:
-// the boundary the report card finds is the first non-"12.1-ptr" snapshot.
-export const SNAPSHOT_PHASE = "12.1-live";
+// and every snapshot is permanently stamped with the value of its day). The 12.1 boundary
+// the report card finds is the first non-"12.1-ptr" snapshot, and nothing may restamp the
+// "12.1-live" ones in between: that is what "never change it again" meant for 12.1.
+// Moved "12.1-live" -> "12.2-ptr" by the 12.2 open commit (2026-12-04; runbook Phase 2,
+// the 2026-08-15 naming carried to the next cycle). The 12.1 grade is undisturbed: the
+// report card grades inside the artifact's own cycle (launchPair stops at the first
+// snapshot of a third phase), and both 12.1 checkpoints settled on "12.1-live" snapshots
+// long before. "12.2-ptr" is what the 12.2 `--frozen` artifact will carry, and the Season
+// 3 flip moves it to "12.2-live" (PHASE_FLIP_DUE below gates that once dated).
+export const SNAPSHOT_PHASE = "12.2-ptr";
 /* The date by which SNAPSHOT_PHASE must no longer be a PTR phase (one ending "-ptr"), or
    null while no such date is known. NULL SINCE 2026-12-01, which keeps the gate inert, the
    way LABEL_FLIP_DUE works in normalize.mjs: the 12.1 flip is done, and Blizzard has not
-   dated Season 3. OWNER ACTION for the 12.2 cycle: once the Season 3 opening date is
+   dated Season 3 (re-checked for the 12.2 open commit, 2026-12-05 UTC: no release date
+   announced, so SNAPSHOT_PHASE is "12.2-ptr" with this still null). OWNER ACTION for the
+   12.2 cycle: once the Season 3 opening date is
    announced, set this to that date plus a couple of days of slack (a delayed launch should
    not nag), and move it if the launch slips. The gate (check-refresh.mjs
    `phaseFlipViolation`) tests any phase ending "-ptr", so it needs no edit per cycle; until
