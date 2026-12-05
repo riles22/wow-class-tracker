@@ -279,7 +279,11 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   forecast function takes its era from. With a cycle open: a writeup counts when its
   `ptr.asOf` is on or after `since`; a `ptrDummy` row is scored when its `asOf` is; the
   outlook tally and the drawer's PTR list read feed entries with resolved `realm: "ptr"`
-  and the cycle's `patch`; a meta read counts when dated on or after `since`; the testing
+  and the cycle's `patch`; a meta read counts when dated on or after `since` and its
+  `patchContext` carries the cycle's marker ("12.2 PTR — …"; owner decision 2026-12-04,
+  so a "Season 2 live" read dated inside the window no longer nudges a 12.2 cell, under
+  v14 and its v13 shadow alike; not a `PROJECTION_VERSION` bump, reasoning beside the
+  constant); the testing
   series are keyed by the cycle's marker through `ptrMetricNamesFor` (the raid score was a
   "12.1 PTR" string literal in two places). An undated item, or a cycle with no `since`,
   reads as outside the window. Creator takes stay keyed on the marker in `patchContext`
@@ -404,7 +408,14 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   it never changes frozen data, native source scales or model weights.
 - **UI/UX follow-up (2026-09-09):** the tracker forecast banner uses the same
   main-letter `X of Y right` scorecard as the report; exact-tier statistics remain
-  in technical evidence. Checkpoint shortcuts focus the native Our predictions /
+  in technical evidence. **The banner (`#forecast-grade`) is the page's only link to
+  `forecast-report.html`, and since 2026-12-04 (owner decision) it shows whenever the
+  report has a comparable settled grade, between cycles and during one.** It used to show
+  only while the frozen artifact was the forecast column, so it vanished for the length of
+  every open cycle. It names the graded forecast's own patch, "12.1 forecast: X of Y
+  right", from `meta.forecastReport.forecastPatch` (`phasePatch` of the artifact's
+  `phase`, never a literal), so beside an open cycle's live column it cannot read as that
+  column's grade. Checkpoint shortcuts focus the native Our predictions /
   Creators / Sites disclosures. Compare all uses keyboard-operable sort and spec
   buttons and preserves control focus after filtering; role search includes the
   displayed abbreviations. Supporting text uses readable text tokens in all views.
@@ -995,7 +1006,8 @@ outlook" drawer section — validation requires a `metaNotes` author be a `gener
 entry, so the news-lane generalists stay firewalled out of the specialist `takes[]` /
 consensus layers while their meta commentary still surfaces per spec. One disclosed
 exception: the newest bracket-scoped, non-superseded read nudges the 12.1 projection
-±3, named in that projection's basis string.
+±3, named in that projection's basis string. With a cycle open, only reads dated inside
+it whose `patchContext` names its marker count (the forecast section above).
 
 ## Refresh workflows
 
