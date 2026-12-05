@@ -5,7 +5,7 @@
       "topicId": 2336376,
       "patch": "12.1",
       "era": "live",
-      "checkedAt": "2026-12-04T15:11:40.993Z",
+      "checkedAt": "2026-12-04T19:27:32.799Z",
       "removedSections": [
         {
           "id": "2336376:1:2026-08-18:classes:death-knight:1",
@@ -2656,7 +2656,7 @@
       "topicId": 2382684,
       "patch": "12.1.5",
       "era": "live",
-      "checkedAt": "2026-12-04T15:11:40.993Z",
+      "checkedAt": "2026-12-04T19:27:32.799Z",
       "removedSections": [],
       "posts": [
         {
@@ -3027,6 +3027,59 @@
               "resolution": {
                 "disposition": "irrelevant",
                 "reason": "Reviewed 2026-10-26 (local run) against official hotfix topic 2382684, post 1, version 12 (last edited 2026-10-24T00:19:11.392Z), read from the deterministic receipt text with its list nesting intact and cross-checked against the Wowhead mirror news=383424. Blizzard dates this block October 14; the collector files it under October 15 only because a broken bold leaves the “October 14, 2026” date line inside the last list item of the October 15 Quests block, where the date-heading reader cannot see it. Coverage exists in the new hotfix entry dated 2026-10-14 (official topic 2382684), which keeps Blizzard's date, for this section's scoped changes (Guardian Druid, Restoration Druid: four bug fixes, no tuning value); resolved irrelevant rather than applied because an applied reference must carry the section's own date, and dating the entry October 15 would misdate the fixes. No set bonus is touched. If Blizzard repairs the heading, this section is replaced by a 2026-10-14 one that applies against that entry. Future section edits still require review."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "live-hotfixes-1217": {
+      "topicId": 2437078,
+      "patch": "12.1.7",
+      "era": "live",
+      "checkedAt": "2026-12-04T16:09:33.633Z",
+      "removedSections": [],
+      "posts": [
+        {
+          "id": 31158278,
+          "postNumber": 1,
+          "version": 1,
+          "updatedAt": "2026-12-03T02:38:43.680Z",
+          "bodySha256": "53be34b3397604e99ee057a1952907d867bfde26609e32b9c252a55c102065fe",
+          "sections": [
+            {
+              "id": "2437078:1:2026-12-02:classes:fixed-an-issue-where-players-were-not-gaining-parry-or-dodge-from-their-stats:1",
+              "date": "2026-12-02",
+              "category": "Classes",
+              "class": "Fixed an issue where players were not gaining Parry or Dodge from their stats.",
+              "specKeys": [],
+              "sha256": "a6c374af548c2625b8b55daf6753eefcd138d01ddab22a0327b92e3906454aff",
+              "resolution": {
+                "disposition": "irrelevant",
+                "reason": "Reviewed 2026-12-04 (local, the owner change that configured this compilation as live-hotfixes-1217) against official hotfix topic 2437078 (“World of Warcraft: Midnight Hotfixes - December 2”, Linxy), post 1, version 1 (created and last updated 2026-12-03T02:38:43.680Z), read from the deterministic receipt text with its list nesting intact and from the topic JSON, and cross-checked against the Wowhead mirror news=384059. This line sits directly under the December 2 “Classes” heading with no class heading, so the collector reads its own text as the heading and the section has no spec scope. It fixes Parry and Dodge not being granted from stats for every player, which is not class or spec tuning, and the 2026-12-03 nightly already logged it inside the Non-class line of the 2026-12-02 live hotfix feed entry, attributed to no spec. Resolved irrelevant so it is neither attributed to a spec nor logged twice. No set bonus is touched. Future section edits still require review."
+              }
+            },
+            {
+              "id": "2437078:1:2026-12-02:classes:death-knight:1",
+              "date": "2026-12-02",
+              "category": "Classes",
+              "class": "Death Knight",
+              "specKeys": [
+                "Death Knight|Blood",
+                "Death Knight|Frost",
+                "Death Knight|Unholy"
+              ],
+              "sha256": "2a7a0a7fc7342c0bd737e227454e9466bcbdd10a1c656449b7188ae92ce0acfb",
+              "resolution": {
+                "disposition": "applied",
+                "reason": "Reviewed 2026-12-04 (local, the owner change that configured this compilation as live-hotfixes-1217) against official hotfix topic 2437078 (“World of Warcraft: Midnight Hotfixes - December 2”, Linxy), post 1, version 1 (created and last updated 2026-12-03T02:38:43.680Z), read from the deterministic receipt text with its list nesting intact and from the topic JSON, and cross-checked against the Wowhead mirror news=384059. Bare Death Knight class heading with no spec block, so the section is class-wide across Blood, Frost and Unholy: a Runeforge bug fix with no tuning value. The 2026-12-03 nightly logged it as the class-wide line of the 2026-12-02 live hotfix feed entry, whose label cites this topic. No set bonus is touched. Future section edits still require review.",
+                "references": [
+                  {
+                    "kind": "build",
+                    "date": "2026-12-02",
+                    "highlight": "Death Knight (class-wide) — Fixed an issue that prevented Death Knights from being able to Runeforge."
+                  }
+                ]
               }
             }
           ]

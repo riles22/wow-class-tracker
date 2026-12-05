@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-04 (nightly, ~19:30 UTC) — 44/44 feeds; queue 0 -> 17; 0 takes, 0 metaNotes
+
+- RSS 44/44 feeds HTTP 200. Supadata verdict ok, 0 requested (queue was empty; usage 4 counted + 1 uncertain in the 30-day window).
+- 12.2 "Eclipse" PTR reaction wave since the 12-03 nightly. Queued 17 keyword-matching, in-scope analysis videos for transcript verification (each would frame as "12.2 PTR — …"): Dratnos k_wXUnQXscg (S3 patch notes deep dive), WjQkZUP3yLo (S3 tier sets); Kalamazi NuCFWAhRApo (Warlock nerfed, raid testing), 1_zJsLJAe84 (Affliction overhaul + tier sets); Jedith anDfUdDs66o; Nintern aEOgeEBPS50, OWuW0Z9N2xM; VooDooSaurus VPT0koz09pY; Shadarek u0mkFHVn2R8 (DH tier sets); Tactyks P5LtIg9w8ss, MEsZYhW8rOw (12.2 tank winners/losers — raid scope only, Method M+ firewall); YoDaTV vDTOOiBnuE8; Musguete vXMhQA3Hl38 (Outlaw); Obli CVIq0U182UY (DK sets); NeekapHere ssJufJsj4t0 (Ret sets); AutomaticJak KBPxTXoNwdg (12.2 healer nerf); Kesslive 6pVZEuNPKxU (Aug/Dev sets). Distil only within each creator's `specs` scope.
+- Left unseen: raid-testing stream VODs (Clandon, Whispyr, Megasett, AutomaticJak, Tactyks day 2, MadSkillzzTV, Kalamazi per-boss clips, Sha, Shindigg, Bansherz, Critcake), PvP (Dalaran Gaming, Supatease, izen PvP sets), WoW: Forever, levelling streams, Sha's S3 dungeon pool.
+
 ## 2026-12-04 (local scheduled run, ~15:10 UTC) — queue 0 -> 0; 0 takes, 0 metaNotes
 
 - Queue empty. One anonymous caption probe (YoDaTV `9BR3k-WKhPg`) drew HTTP 429 on the subtitle download, not retried: the caption flag is still up (third day). No breadth sweep; nothing queued, nothing marked seen. RSS feeds not re-polled here (the nightly polls them).

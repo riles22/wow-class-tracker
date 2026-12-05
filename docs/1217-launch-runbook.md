@@ -94,13 +94,19 @@ they carry feed material; on the PTR notes, expect none. Validation refuses `pat
 
 ## After launch
 
-- [ ] **A new hotfix thread.** For 12.1.5 Blizzard opened a new "Midnight Hotfixes" topic
+- [x] **A new hotfix thread.** For 12.1.5 Blizzard opened a new "Midnight Hotfixes" topic
       two days after launch (2382684, 10-15 UTC). Every compilation passes the title
       check, so the collector never notices a new one. When one appears, add it as
       `live-hotfixes-1217` (`patch` "12.1.7", `since` "2026-12-01") in one reviewed PR: the
       `OFFICIAL_NOTE_SOURCES` row in `src/official-notes.mjs`, its ledger block in
       `data/official-notes.json` and its `data/required-sources.json` entry. Keep the older
       rows. If 12.1.7 hotfixes go into 2382684 instead, nothing is added.
+      **Done 2026-12-04:** Blizzard opened topic 2437078 ("Midnight Hotfixes - December 2",
+      EU mirror 647742) on 2026-12-03 UTC, and the 12-03 nightly logged its December 2
+      class fixes as a live feed entry. It is configured as `live-hotfixes-1217` with a
+      reviewed ledger block for post 1 version 1: the Death Knight section applied against
+      that entry, and the headingless Parry/Dodge line irrelevant (carried in its Non-class
+      line).
 - [ ] **WCL raid partition** (decision 4). The partition guard turns
       `wcl-leaderboard-raid` partial with `supersededBy` once WCL lists a newer partition,
       while rows keep coming from the pinned 12.1.5 partition. Run `wcl-probe.yml` and
