@@ -17,13 +17,16 @@ const NOW = new Date("2026-09-05T12:00:00Z");
    The real config is pinned separately at the end of this file. */
 const LIVE = OFFICIAL_NOTE_SOURCES.find(s => s.id === "live-hotfixes");
 const LIVE_1215 = OFFICIAL_NOTE_SOURCES.find(s => s.id === "live-hotfixes-1215");
+const LIVE_1217 = OFFICIAL_NOTE_SOURCES.find(s => s.id === "live-hotfixes-1217");
 const PREVIEW = Object.freeze({ id: "ptr-preview", topicId: 2344395, slug: "midnight-1215-ptr-development-notes", patch: "12.1.5", era: "ptr", mode: "staff-posts" });
 const SOURCES = Object.freeze([LIVE, PREVIEW]);
 const roster = [{ class: "Mage", spec: "Fire" }, { class: "Mage", spec: "Frost" }, { class: "Warrior", spec: "Protection" }];
 const classHTML = `<p><strong>September 4, 2026</strong></p><p><strong>Classes</strong></p><ul><li><strong>Mage</strong><ul><li><strong>Fire</strong><ul><li>Damage increased by 5%.</li></ul></li></ul></li></ul>`;
-/* The 12.1.5 compilation's fixture post is dated inside its own window (since 2026-10-13)
-   and cited by its own feed entry below. NOW gates receipt times only, not section dates. */
-const defaultHTML = source => source.topicId === LIVE_1215.topicId ? classHTML.replace("September 4, 2026", "October 23, 2026") : classHTML;
+/* Each later compilation's fixture post is dated inside its own window (12.1.5 since
+   2026-10-13, 12.1.7 since 2026-12-01) and cited by its own feed entry below. NOW gates
+   receipt times only, not section dates. */
+const FIXTURE_DATES = { [LIVE_1215.topicId]: "October 23, 2026", [LIVE_1217.topicId]: "December 2, 2026" };
+const defaultHTML = source => FIXTURE_DATES[source.topicId] ? classHTML.replace("September 4, 2026", FIXTURE_DATES[source.topicId]) : classHTML;
 function post(source, html = defaultHTML(source), number = 1) {
   return { id: source.topicId + number, topic_id: source.topicId, post_number: number, staff: true, version: 3,
     created_at: "2026-09-03T16:00:00Z", updated_at: "2026-09-05T01:00:00Z", cooked: html };
@@ -33,7 +36,8 @@ function evidence(sources = SOURCES) {
     topicId: s.topicId, patch: s.patch, era: s.era, status: "success", posts: [postReceipt(post(s), s, roster)] }])) };
 }
 const ptrBuilds = { builds: [{ date: "2026-09-04", kind: "hotfix", label: "Official compilation: https://us.forums.blizzard.com/en/wow/t/hotfixes/2336376/1.", specsAffected: ["Fire Mage"], highlights: ["Fire Mage — Damage increased by 5%."] },
-  { date: "2026-10-23", kind: "hotfix", realm: "live", label: "Official compilation: https://us.forums.blizzard.com/en/wow/t/hotfixes/2382684/1.", specsAffected: ["Fire Mage"], highlights: ["Fire Mage — Damage increased by 5%."] }] };
+  { date: "2026-10-23", kind: "hotfix", realm: "live", label: "Official compilation: https://us.forums.blizzard.com/en/wow/t/hotfixes/2382684/1.", specsAffected: ["Fire Mage"], highlights: ["Fire Mage — Damage increased by 5%."] },
+  { date: "2026-12-02", kind: "hotfix", realm: "live", label: "Official compilation: https://us.forums.blizzard.com/en/wow/t/world-of-warcraft-midnight-hotfixes-december-2/2437078/1.", specsAffected: ["Fire Mage"], highlights: ["Fire Mage — Damage increased by 5%."] }] };
 function resolved(e = evidence(), sources = SOURCES) {
   const ledger = pendingLedger(e, undefined, sources);
   for (const source of Object.values(ledger.sources)) for (const p of source.posts) for (const section of p.sections) {
@@ -258,13 +262,16 @@ test("HTTP failure halfway through a staff-post inventory is an outage, not a pa
 });
 
 /* The real configuration: the 12.1 live compilation, joined after the 12.1.5 launch by the
-   compilation Blizzard opened for 12.1.5 (topic 2382684, 2026-10-15; runbook Phase C1).
-   The preview stays retired. */
-test("live config: both hotfix compilations are configured, the preview stays retired, and the refresh contract names exactly them", async () => {
-  assert.deepEqual(OFFICIAL_NOTE_SOURCES.map(s => s.id), ["live-hotfixes", "live-hotfixes-1215"]);
+   compilation Blizzard opened for 12.1.5 (topic 2382684, 2026-10-15; runbook Phase C1), and
+   after the 12.1.7 launch by the one it opened for 12.1.7 (topic 2437078, 2026-12-03 UTC;
+   docs/1217-launch-runbook.md, After launch). The preview stays retired. */
+test("live config: all three hotfix compilations are configured, the preview stays retired, and the refresh contract names exactly them", async () => {
+  assert.deepEqual(OFFICIAL_NOTE_SOURCES.map(s => s.id), ["live-hotfixes", "live-hotfixes-1215", "live-hotfixes-1217"]);
   assert.ok(!OFFICIAL_NOTE_SOURCES.some(s => s.topicId === PREVIEW.topicId), "the retired 12.1.5 PTR notes thread must not return");
-  // `since` is the 12.1.5 launch date (PHASES.livePatch.since), the floor for applied references.
+  // Each `since` is that patch's release date (its PHASES.livePatch.since), the floor for
+  // its applied references. Literals, so the next in-season patch cannot move them.
   assert.deepEqual({ ...LIVE_1215 }, { id: "live-hotfixes-1215", topicId: 2382684, slug: "world-of-warcraft-midnight-hotfixes", patch: "12.1.5", era: "live", mode: "compilation", since: "2026-10-13" });
+  assert.deepEqual({ ...LIVE_1217 }, { id: "live-hotfixes-1217", topicId: 2437078, slug: "world-of-warcraft-midnight-hotfixes", patch: "12.1.7", era: "live", mode: "compilation", since: "2026-12-01" });
   // Both edits are one owner change: a contract entry with no config row would read as a
   // missing receipt in the freshness heartbeat, and a config row with no contract entry
   // would never age.
@@ -286,31 +293,54 @@ test("12.1.5 launch: a current ledger may not keep the retired block, while a ba
   const older = e => checkOfficialNotes({ ledger: current, evidence: e, baseLedger: stale, specs: roster, ptrBuilds, now: NOW }).errors;
   assert.ok(older(evidence()).includes("live-hotfixes-1215: evidence identity/status invalid"));
   assert.ok(older(evidence([LIVE])).includes("Official-note evidence source inventory differs"));
+  // The collector from before the 12.1.7 row (12.1 and 12.1.5 only) is refused the same way.
+  assert.ok(older(evidence([LIVE, LIVE_1215])).includes("Official-note evidence source inventory differs"));
 });
 
-test("12.1.5 compilation: its first ledger block passes the gate only once every section is reviewed", () => {
+for (const id of ["live-hotfixes-1215", "live-hotfixes-1217"]) test(`${id}: its first ledger block passes the gate only once every section is reviewed`, () => {
   const live = evidence(OFFICIAL_NOTE_SOURCES), current = resolved(live, OFFICIAL_NOTE_SOURCES);
-  const base = structuredClone(current); delete base.sources["live-hotfixes-1215"];
-  assert.ok(validateOfficialNotes(base, { specs: roster, ptrBuilds, now: NOW }).includes("official-notes.json: missing live-hotfixes-1215"));
+  const base = structuredClone(current); delete base.sources[id];
+  assert.ok(validateOfficialNotes(base, { specs: roster, ptrBuilds, now: NOW }).includes(`official-notes.json: missing ${id}`));
   const gate = ledger => checkOfficialNotes({ ledger, evidence: live, baseLedger: base, specs: roster, ptrBuilds, now: NOW });
   assert.deepEqual(gate(current), { errors: [], warnings: [] });
   // The collector's block for a source the base ledger lacks marks every section unresolved,
   // so configuring the row without reviewing its sections cannot publish.
   const unreviewed = pendingLedger(live, base);
-  assert.equal(unreviewed.sources["live-hotfixes-1215"].posts[0].sections[0].resolution.disposition, "unresolved");
+  assert.equal(unreviewed.sources[id].posts[0].sections[0].resolution.disposition, "unresolved");
   assert.ok(gate(unreviewed).errors.some(e => e.includes("unresolved")));
 });
 
-test("live config: the collector requests both compilation topics and nothing else", async () => {
+/* The 12.1.7 compilation's first section put a line straight under "Classes" with no class
+   heading (December 2: a Parry/Dodge-from-stats fix). The collector keeps it as a section of
+   its own with no spec scope. It cannot be applied, since an applied reference covers specs;
+   it resolves irrelevant, and the feed carries it as a Non-class line. */
+test("live-hotfixes-1217: a headingless Classes line has no spec scope and resolves only as irrelevant", () => {
+  const dk = [{ class: "Death Knight", spec: "Blood" }, { class: "Death Knight", spec: "Frost" }, { class: "Death Knight", spec: "Unholy" }];
+  const html = `<p><strong>December 2, 2026</strong></p><p><strong>Classes</strong></p><ul><li>Fixed a stat bug for every player.</li><li><strong>Death Knight</strong><ul><li>Fixed a class bug.</li></ul></li></ul>`;
+  const receipt = postReceipt(post(LIVE_1217, html), LIVE_1217, dk);
+  assert.deepEqual(receipt.sections.map(s => [s.date, s.class, s.specKeys.length]), [["2026-12-02", "Fixed a stat bug for every player.", 0], ["2026-12-02", "Death Knight", 3]]);
+  const builds = { builds: [{ date: "2026-12-02", kind: "hotfix", realm: "live", label: "Official compilation: https://us.forums.blizzard.com/en/wow/t/world-of-warcraft-midnight-hotfixes-december-2/2437078/1.",
+    specsAffected: dk.map(s => `${s.spec} ${s.class}`), highlights: ["Death Knight (class-wide) — Fixed a class bug.", "Non-class: Classes (no class heading) — Fixed a stat bug for every player."] }] };
+  const e = { schemaVersion: 1, checkedAt: NOW.toISOString(), sources: { [LIVE_1217.id]: { topicId: LIVE_1217.topicId, patch: LIVE_1217.patch, era: LIVE_1217.era, status: "success", posts: [receipt] } } };
+  const ledger = pendingLedger(e, undefined, [LIVE_1217]), [line, cls] = ledger.sources[LIVE_1217.id].posts[0].sections;
+  cls.resolution = { disposition: "applied", reason: "Verified exact feed entry.", references: [{ kind: "build", date: "2026-12-02", highlight: builds.builds[0].highlights[0] }] };
+  const errors = () => validateOfficialNotes(ledger, { specs: dk, ptrBuilds: builds, requireResolved: true, now: NOW, sources: [LIVE_1217] });
+  line.resolution = { disposition: "applied", reason: "Wrongly applied.", references: [{ kind: "build", date: "2026-12-02", highlight: builds.builds[0].highlights[1] }] };
+  assert.ok(errors().some(m => m.includes("applied section has no recognized spec scope")));
+  line.resolution = { disposition: "irrelevant", reason: "No class heading; carried as a Non-class feed line." };
+  assert.deepEqual(errors(), []);
+});
+
+test("live config: the collector requests every compilation topic and nothing else", async () => {
   const seen = [];
   const result = await fetchOfficialNotes({ specs: roster, now: NOW, fetchJSON: async url => {
     seen.push(url);
     const source = OFFICIAL_NOTE_SOURCES.find(s => url === `https://us.forums.blizzard.com/en/wow/t/${s.topicId}.json`);
     return { id: source.topicId, title: "World of Warcraft: Midnight Hotfixes - October 23", post_stream: { posts: [post(source)], stream: [source.topicId + 1] } };
   } });
-  assert.deepEqual(seen, [2336376, 2382684].map(id => `https://us.forums.blizzard.com/en/wow/t/${id}.json`));
-  assert.deepEqual(Object.values(result.evidence.sources).map(s => s.status), ["success", "success"]);
-  assert.deepEqual(Object.keys(result.pending.sources), ["live-hotfixes", "live-hotfixes-1215"]);
+  assert.deepEqual(seen, [2336376, 2382684, 2437078].map(id => `https://us.forums.blizzard.com/en/wow/t/${id}.json`));
+  assert.deepEqual(Object.values(result.evidence.sources).map(s => s.status), ["success", "success", "success"]);
+  assert.deepEqual(Object.keys(result.pending.sources), ["live-hotfixes", "live-hotfixes-1215", "live-hotfixes-1217"]);
 });
 
 test("HTTP transport rejects challenge HTML, wrong origin and oversized JSON", async () => {
