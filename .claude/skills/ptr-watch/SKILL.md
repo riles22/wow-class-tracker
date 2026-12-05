@@ -1,6 +1,6 @@
 ---
 name: ptr-watch
-description: Watch live patch tuning (12.1.7, live inside Season 2) and the official live hotfix compilation, with revision receipts and a section review ledger. The closed 12.1 forecast and old WCL PTR zones stay dormant. Use when the user says "check the PTR", "any new builds?", "ptr watch", or on a scheduled/loop run.
+description: Watch the open 12.2 "Eclipse" PTR cycle (development-notes builds, PTR hotfix rounds, per-spec writeups) and live 12.1.7 tuning inside Season 2, plus the official live hotfix compilation with revision receipts and a section review ledger. The 12.1 WCL PTR zones stay dormant and 12.2 WCL is probe-only. Use when the user says "check the PTR", "any new builds?", "ptr watch", or on a scheduled/loop run.
 ---
 
 # PTR watch — the constant-updates loop
@@ -90,49 +90,90 @@ ledger inventories every class section rather than trusting the latest feed date
    unresolved sections cannot pass. Never modify the source policy or raise an age
    threshold to clear an outage.
 
-## ⚑ BETWEEN-CYCLES POSTURE (2026-08-18, the 12.1 launch — read this first)
+## ⚑ OPEN-CYCLE POSTURE (2026-12-04, the 12.2 open commit — read this first)
+
+**The 12.2 "Eclipse" PTR forecast cycle is OPEN** (owner decisions of 2026-12-01,
+`docs/122-ptr-cycle-runbook.md`). `PHASES.ptr` is `{ marker: "12.2 PTR", label: "12.2
+PTR", since: "2026-12-03" }`; `since` is the creation date of Blizzard's first
+development-notes post, "Midnight: Eclipse PTR Development Notes" (topic 2437748, which
+is the `thread` key in `data/ptr-builds.json`). Eclipse brings Season 3, but Season 2 is
+still the live season until the Season 3 flip: `liveSeason`, `liveLabel`, `livePatch`
+(12.1.7) and `spec.tierSet` (the Season 2 set) describe the live game. Never edit
+`PHASES`, `SNAPSHOT_PHASE` or the frozen 12.1 artifact; they are owner edits.
 
 **12.1.7 is LIVE inside Season 2** (since `PHASES.livePatch.since`, 2026-12-01, set by
 the owner launch commit; 12.1.5 was live from 2026-10-13 until then). It is a mid-season
-patch, not a forecast cycle: `PHASES.ptr` stays null and the frozen forecast stays closed.
-Its notes and hotfixes are LIVE material now: log them per steps 2-3 with
-`realm: "live"`. The rules below that kept 12.1.5 and then 12.1.7 out of the feed applied
-before each launch; the same rules still bind the NEXT in-season patch while it is on the
-PTR.
+patch, not a forecast cycle. Its notes and hotfixes are LIVE material: log them per steps
+2-3 with `realm: "live"`. An in-season patch never opens a cycle, so the rules below that
+kept 12.1.5 and then 12.1.7 PTR material out of the feed before each launch still bind the
+NEXT in-season patch while it is on the PTR (none is announced).
 
-**The 12.1 PTR cycle is CLOSED, not quiet.** 12.1 went live 2026-08-18; the PTR realm,
-its forum thread, and its WCL zones (54 raid / 52 Dummy Dome / 56 M+ / 57 grotto) are
-history. The 12.1.5 notes-only preview (2026-09-05 until the 12.1.5 launch) is retired
-too; it never reopened those historical lanes. Until a new forecast cycle is explicitly
-configured:
+**The 12.1 PTR cycle is CLOSED, not quiet.** 12.1 went live 2026-08-18; its PTR realm,
+its forum thread (topic 2317811), and its WCL zones (54 raid / 52 Dummy Dome / 56 M+ / 57
+grotto) are history. Its 39 writeups were archived by the open commit to
+`data/ptr-writeups/12.1.json` (append-only, Gate-0 immutable: never edit it) and every
+`spec.ptr` was set to null for 12.2. The 12.1.5 notes-only preview (2026-09-05 until the
+12.1.5 launch) is retired too.
 
-- **Live lanes (run every time):** step 2's RSS sweep — now filtered for LIVE 12.1.7
-  tuning ("Class Tuning", "Hotfixes", tuning round-ups, the consolidated 12.1.7 notes)
-  and for the 12.2 PTR announcement — plus step 3's feed logging and step 4's writeup
-  coverage count (read-only while `PHASES.ptr` is null: live notes never enter `spec.ptr`,
-  see step 4). The official
+- **12.2 PTR lanes (run every time):** step 2's RSS sweep filters for "12.2 PTR" +
+  (Development Notes | Class Tuning | Datamined | Hotfixes), and the thread's Discourse JSON
+  (`thread` + `.json`) is read for new Linxy posts. Each development-notes post is a
+  `kind: "build", realm: "ptr", patch: "12.2"` entry (`forumUrl` = the post,
+  `forumPostNumber` = its number); a PTR hotfix round (a Wowhead round-up, or a standalone
+  blue post per step 3b) is `kind: "hotfix", realm: "ptr", patch: "12.2"`, cited by
+  `wowheadUrl` with no `forumUrl`. The `specsAffected` ↔ `highlights` coverage gate applies
+  exactly as in 12.1 (step 3b: distil every spec the post touches). At the open, posts 1
+  (2026-12-03, the full notes) and 6 (2026-12-04, class adjustments pushed to the PTR by
+  hotfix ahead of raid testing) were the thread's Linxy posts and neither was logged yet.
+  Both are replies in the development-notes thread with their own post URL, so both log
+  as `kind: "build"` (validation refuses a `forumUrl` on a hotfix), newest first, on the
+  first run after the open.
+- **Writeups (step 4) WRITE again**, for 12.2 only: every new `spec.ptr` carries `source`
+  or `sourceLabel` AND `ptr.asOf` (the SOURCE's date; the `UNDATED_WRITEUPS` grandfather
+  list is empty since the open), and only a writeup dated on or after `since` counts
+  toward the forecast. Never restore a 12.1 writeup from the archive.
+- **Tier sets during the cycle.** `spec.tierSet` is the LIVE Season 2 set as fact. A set
+  line in a `realm: "ptr"` entry — the "Season 3 class set bonuses" section, and 12.2 PTR
+  edits to the Season 2 bonuses — is still a highlight (never optional, step 3) but does
+  NOT touch `spec.tierSet` and owes it no upkeep: the tier-set gate counts live-realm
+  entries only. Season 3 bonuses go in the 12.2 writeup's `set2`/`set4` commentary when
+  the spec has a writeup, and move to `tierSet` at the Season 3 flip (an owner step). A
+  LIVE-realm set change still updates `tierSet` exactly as step 3 says.
+- **WCL stays probe-only for 12.2.** Steps 5–7b are the closed 12.1 cycle's recipes; never
+  run them against 12.2 zones and never write a metric row whose name carries "12.2 PTR".
+  12.2 WCL collection starts only with an owner-reviewed recipe commit and contract rows
+  (runbook Phase 3). There are no 12.2 PTR rows in `data/required-sources.json`, so there
+  is nothing to mark in the manifest.
+- **No era-gated 12.2 tier list is registered.** If an outlet publishes a 12.2 or Season 3
+  list, report it (URL, date) in the run report; registering it is an owner edit.
+- **Live lanes (run every time):** the same RSS sweep also filters for LIVE 12.1.7
+  tuning ("Class Tuning", "Hotfixes", tuning round-ups, the consolidated 12.1.7 notes),
+  plus step 3's feed logging. Live notes never enter `spec.ptr` (step 4). The official
   revision-ledger step above also runs every time. Live tuning
   logs as `kind: "hotfix"` (Wowhead round-up = citation, NO forumUrl/forumPostNumber)
   or `kind: "build"` when a scheduled pass has its own citable Blizzard forum topic (a
   "Class Tuning Incoming" post; `forumUrl` = that topic) — and **either way
   with `realm: "live"`**. Kind names the citation, not the realm; `realm` is what places
   the entry in the drawer's live lane (2026-09-26 — six entries were misfiled by kind
-  before it existed). The `specsAffected` ↔ `highlights` coverage gate and the tierSet
-  upkeep gate apply to these exactly as they did to PTR builds.
+  before it existed). The `specsAffected` ↔ `highlights` coverage gate applies to these
+  exactly as to PTR builds, and the tierSet upkeep gate binds exactly these: it counts
+  live-realm entries only, since `tierSet` is the live season's set.
 - **Every new feed entry records `realm`** (`"live"` | `"ptr"`), and every new
   `realm: "ptr"` entry also records `patch` — the patch under test, read off the post:
   validate.mjs fails any entry dated on or after its `BUILD_REALM_REQUIRED_FROM` cutoff
   without them. Read the realm off the source, never off the kind — during an open
   forecast cycle a hotfix round pushed to the PTR is `kind: "hotfix", realm: "ptr"`, and
   a live "Class Tuning Incoming" post is always `kind: "build", realm: "live"`.
-- **While `PHASES.ptr` is null, PTR material never enters `data/ptr-builds.json`.**
-  An in-season patch on the PTR (12.1.5 was one until its launch) is not a forecast
-  cycle, so its PTR builds, development-notes posts and PTR hotfix rounds are not logged
-  as feed entries of ANY kind or realm (this rule binds nightly and local runs alike).
-  Record each one in the run report and this skill's `log.md` (URL, date, what it
-  covers). No preview source is configured since the 12.1.5 launch, so that material
-  does not reach the site before its patch is live, and that is intended. Every `realm: "ptr"` instruction in steps 3, 3a and 3b
-  below applies only once the owner opens a forecast cycle (`PHASES.ptr` set).
+- **Only the OPEN cycle's PTR material enters `data/ptr-builds.json`.** Between cycles
+  (`PHASES.ptr` null, as from 2026-08-18 to the 12.2 open) that meant none at all. With 12.2
+  open, 12.2 PTR builds and hotfix rounds are logged (above); PTR material for an
+  in-season patch on the PTR (12.1.5 was one until its launch) is still never logged as a
+  feed entry of ANY kind or realm, because an in-season patch is not a forecast cycle (this
+  rule binds nightly and local runs alike). Record such material in the run report and
+  this skill's `log.md` (URL, date, what it covers). No preview source is configured since
+  the 12.1.5 launch, so that material does not reach the site before its patch is live,
+  and that is intended. Every `realm: "ptr"` instruction in steps 3, 3a and 3b below
+  applies to the open 12.2 cycle, with `patch: "12.2"`.
 - **12.1.7's consolidated patch notes are LOGGABLE now** (the displayed live patch is
   12.1.7; 12.1.5's are the entry dated 2026-10-13 with `patch: "12.1.5"`). Log them only if they
   carry class changes: 12.1.7's PTR notes carried no class tuning, so if the shipped notes
@@ -170,26 +211,31 @@ configured:
   `kind: "patch-notes"` entry once the displayed live patch has moved, which is not an
   agent action.
 - **Dormant lanes (skip; do NOT mark them unreachable in the manifest — their contract
-  rows were removed at the flip):** steps 5–7b, the four WCL PTR zone sweeps. Their
-  recipes below are kept verbatim for the 12.2 cycle — transport lessons cost weeks to
-  learn. Stored zone-52/54/56 rows in specs.json are the closed cycle's final receipts;
-  never refresh or delete them.
-- **The old thread-rediscovery gotcha is SUSPENDED**: the 12.1 thread going quiet is not a
-  lost thread. The 12.1.5 preview source was retired at its launch. When the 12.2
-  PTR opens, starting the new forecast cycle is
-  an OWNER action (new `PHASES.ptr` entry, new thread key, contract rows, zone probe via
-  `node src/wcl-probe.mjs`), not an agent-side thread-key update.
+  rows were removed at the flip):** steps 5–7b, the four 12.1 WCL PTR zone sweeps. Their
+  recipes below are kept verbatim as transport lessons that cost weeks to learn, NOT as
+  the 12.2 recipe: 12.2 WCL is probe-only until an owner-reviewed recipe lands (above).
+  Stored zone-52/54/56 rows in specs.json are the closed cycle's final receipts; never
+  refresh or delete them.
+- **Thread rediscovery**: the 12.2 thread is topic 2437748 and the `thread` key already
+  points at it (set by the open commit, an owner edit). The 12.1 thread (2317811) going
+  quiet is not a lost thread. If 2437748 goes quiet while Wowhead keeps reporting 12.2
+  tuning, sweep for standalone blue posts and PTR hotfix round-ups (steps 3a/3b) before
+  suspecting a new thread; if Blizzard really opens a new development-notes topic for
+  12.2, report it (URL, first post date) in the run report and `log.md` — moving the
+  `thread` key is an owner edit, not an agent one.
 
 Everything below this block is written in the 12.1-cycle voice; read it through the
-posture above.
+posture above. Where it names the cycle ("12.1 PTR", "12.1 tuning", a "12.1 <spec>"
+article), read the open cycle: "12.2 PTR", patch 12.2.
 
 ## Procedure
 
 1. **Last state**: read `data/ptr-builds.json` (newest build date) and this skill's
    `log.md` (last run).
 2. **New builds?** Fetch the Wowhead news RSS (`wowhead.com/news/rss/all`) and filter
-   titles for "12.1 PTR" + (Development Notes | Class Tuning | Datamined) with pubDate
-   after the newest logged build.
+   titles for the open cycle's marker ("12.2 PTR"; Wowhead also writes "Patch 12.2 PTR")
+   + (Development Notes | Class Tuning | Datamined | Hotfixes) with pubDate after the
+   newest logged PTR-realm entry.
    **RSS transport facts, verified 2026-08-01 — do not re-derive:**
    · Items are `<title>` THEN `<link>`. A regex keyed on `<link>...</link>` followed by
      `<title>` matches ZERO items and looks exactly like an empty feed. Parse per
@@ -308,12 +354,15 @@ posture above.
    the outlook tally, which is intended: it is genuinely not evidence of a direction.
    If a spec's changes ARE one-directional, keep them in one line so they do vote.
 
-4. **Spec writeups**: while scanning the RSS, also flag per-spec 12.1 review/first-look
-   articles ("12.1 <spec> changes/review/tier set...") as writeup material for untracked
-   specs, and distill them into the spec's `ptr` object in `data/specs.json`.
+4. **Spec writeups**: while scanning the RSS, also flag per-spec 12.2 review/first-look
+   articles ("12.2 <spec> changes/review/tier set...", "Season 3 <spec> ...") as writeup
+   material for untracked specs, and distill them into the spec's `ptr` object in
+   `data/specs.json`.
 
    **`spec.ptr` belongs to an OPEN PTR cycle only (`PHASES.ptr` non-null).** It is the
-   cycle's pre-launch writeup; the 12.1 writeups on file are the closed cycle's record.
+   cycle's pre-launch writeup. The closed 12.1 cycle's writeups are archived in
+   `data/ptr-writeups/12.1.json` (never edit or restore them); at the 12.2 open every
+   `spec.ptr` was null.
    Live patch notes, live hotfixes and live tuning passes (12.1.5's included) never go
    into `spec.ptr`: no new writeup, no `changes[]` line, no `watch` edit, no `verdict`
    change. They are feed entries (step 3, `realm: "live"`). While `PHASES.ptr` is null
@@ -322,12 +371,10 @@ posture above.
    "(pre-<date> …)" caveat on an existing `ptr.set2`/`ptr.set4` commentary whose design a
    live set-bonus change replaced; it marks that commentary stale, carries none of the new
    notes' content, and leaves the verdict and source as they are; (2) **provenance
-   repair** of a writeup grandfathered in `UNDATED_WRITEUPS`: adding the `asOf` date (and
-   the URL, if missing) that the writeup's OWN source gave for the read it already
-   carries, and deleting its name from the list in the same edit, with verdict, summary,
-   `changes[]`, `watch` and `set2`/`set4` untouched (paste-discord step 4 applies the same
-   rule). Everything else below in this step (the lanes, the append-to-`changes[]` rule)
-   applies during an open cycle.
+   repair** of a writeup grandfathered in `UNDATED_WRITEUPS` — moot since the 12.2 open,
+   which emptied that list when it archived the 12.1 writeups. Everything else below in
+   this step (the lanes, the append-to-`changes[]` rule) applies during an open cycle,
+   which 12.2 now is.
 
    **Wowhead RSS is a discovery lane, NOT the only one** (2026-08-01). Nine specs sat at
    `ptr: null` for weeks with run after run logging "no article covering any of them
@@ -378,10 +425,10 @@ posture above.
    (URL) or `sourceLabel` (validation enforces it); (b) **every NEW writeup also carries
    `ptr.asOf`** — the date the SOURCE published or said it, which for an article is its
    own publication date, NOT the date you fetched it (added 2026-07-26; validation fails
-   the run without it). The only writeups allowed to omit it are the ones grandfathered in
-   `UNDATED_WRITEUPS` (`src/validate.mjs`), and **that list may only shrink** — if you
-   rewrite one of those from a fresh, dated source, add the date and delete its name from
-   the list in the same edit. Never add a name to it; (c) distill FAITHFULLY — the
+   the run without it). The `UNDATED_WRITEUPS` grandfather list (`src/validate.mjs`) has
+   been EMPTY since the 12.2 open archived the 12.1 writeups, so no writeup may omit it,
+   and a 12.2 writeup counts toward the forecast only when `asOf` is on or after
+   `PHASES.ptr.since`. Never add a name to that list; (c) distill FAITHFULLY — the
    verdict must be the source's own read, never your editorial call; if the source
    gives no clear verdict, don't write a writeup from it. Don't rewrite an existing
    writeup wholesale on tuning-only changes — append to `changes[]` / adjust `watch`,
@@ -505,7 +552,8 @@ posture above.
 
 - **A new patch cycle = a NEW forum thread** (12.0.7 used a different topic id). If the
   thread 404s or goes quiet while Wowhead posts keep coming, re-discover the thread via
-  the Wowhead posts or the PTR forum category listing, then update the `thread` key.
+  the Wowhead posts or the PTR forum category listing (12.2's is category 353), and
+  report it; the `thread` key moves in an owner edit (the posture block above).
 - WebFetch truncates the Discourse `.json` to post 1 — use Bash curl for the full
   `post_stream`, or fetch individual posts at `/t/<topic>/<post_number>`.
 - Wowhead article pages show only relative dates ("Posted N days ago") — take exact
@@ -516,7 +564,7 @@ posture above.
   *(Corrected 2026-09-26: the "only PTR builds" half is superseded — since the 12.1
   launch the feed also carries live hotfix rounds and live tuning passes, and the
   separation now lives in each entry's `realm` field rather than in what is left out.
-  See the between-cycles posture block. The zone-54 half is unchanged.)*
+  See the posture block. The zone-54 half is unchanged.)*
 - Do not rewrite existing spec `ptr` writeups wholesale on tuning-only changes — append
   to `changes[]` / adjust `watch`, and only flip `verdict` when the picture genuinely
   changed (state why in the diff). All of this is for an OPEN cycle's PTR tuning

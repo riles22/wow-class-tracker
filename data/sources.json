@@ -433,16 +433,23 @@
   },
   {
     "id": "blizzard-ptr",
-    "name": "Blizzard 12.1 PTR notes",
+    "name": "Blizzard 12.2 PTR notes",
     "kind": "notes-feed",
     "author": "Blizzard (Linxy) — official PTR development notes",
-    "methodology": "Canonical source for 12.1 tuning: the 'Midnight: Curse of Ula'tek PTR Development Notes' forum thread. Each PTR build's changes arrive as a new reply post (~weekly). Machine-readable via Discourse JSON (append .json). New waves are discovered via the Wowhead news RSS (exact pubDates), filtered for '12.1 PTR' + Development Notes/Class Tuning/Datamined. A new patch cycle means a NEW thread — re-discover per patch.",
-    "url": "https://us.forums.blizzard.com/en/wow/t/midnight-curse-of-ulatek-ptr-development-notes/2317811",
+    "methodology": "Canonical source for 12.2 tuning: the 'Midnight: Eclipse PTR Development Notes' forum thread, opened 2026-12-03. Each PTR build's changes arrive as a new reply post. Machine-readable via Discourse JSON (append .json). New waves are discovered via the Wowhead news RSS (exact pubDates), filtered for '12.2 PTR' + Development Notes/Class Tuning/Datamined. A new patch cycle means a NEW thread — re-discover per patch. The 12.1 cycle's thread ('Midnight: Curse of Ula'tek PTR Development Notes') is closed; its builds stay in the feed.",
+    "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
     "pages": [
       {
         "bracket": null,
         "role": "All",
-        "label": "Official thread",
+        "label": "Official thread (12.2 Eclipse)",
+        "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+        "snapshot": null
+      },
+      {
+        "bracket": null,
+        "role": "All",
+        "label": "12.1 thread (closed cycle)",
         "url": "https://us.forums.blizzard.com/en/wow/t/midnight-curse-of-ulatek-ptr-development-notes/2317811",
         "snapshot": null
       },

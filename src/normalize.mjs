@@ -59,23 +59,27 @@ export function consensusTier(score, scales) {
 export const PHASES = {
   liveSeason: "s2",
   liveLabel: "12.1",
-  /* Season 2 flipped live 2026-08-18 (the runbook commit). `ptr` is null until the 12.2
-     PTR thread appears — a null ptr hides the Era toggle, era-gates every PTR surface out
-     of the page, and IS the PTR sunset (DECISION 3 as amended 2026-08-12; the old
-     `ptrSunset` flag is deleted rather than flipped). When the 12.2 cycle opens, restore
-     the shape `{ marker: "12.2 PTR", label: "12.2 PTR" }` — `marker` is a frozen DATA KEY for
-     the whole cycle, `label` is what the page calls the era: it carries " PTR" while the
-     patch is on the PTR (build.mjs's "PTR:"/"Live:" stamp keys on that suffix) and drops it
-     at launch, "12.2". Anything that needs the cycle's PATCH strips a trailing " PTR" first,
-     so both forms mean 12.2: the build feed's ceiling for realm "ptr" entries (validate.mjs)
-     and the frozen forecast's target season (snapshot.mjs predictionSeason).
-     An open cycle also carries `since`: the ISO date the cycle opened, which is the date of
-     Blizzard's first development-notes post for it, so the full shape is
-     `{ marker: "12.2 PTR", label: "12.2 PTR", since: "YYYY-MM-DD" }`. The forecast reads
-     only evidence that belongs to the open cycle (openCycle and cycleAdmits below), and
-     `since` is what dates that. Without it an open cycle admits no dated evidence at all,
-     and a normalize test reds until it is recorded. */
-  ptr: null,
+  /* Season 2 flipped live 2026-08-18 (the runbook commit), and `ptr` was null from then
+     until the 12.2 open commit — a null ptr hides the Era toggle, era-gates every PTR
+     surface out of the page, and IS the PTR sunset (DECISION 3 as amended 2026-08-12; the
+     old `ptrSunset` flag is deleted rather than flipped).
+     THE 12.2 "ECLIPSE" CYCLE IS OPEN (the open commit, docs/122-ptr-cycle-runbook.md
+     Phase 2; owner decisions 1 and 2 of 2026-12-01). `marker` is a frozen DATA KEY for the
+     whole cycle: takes, metric names and the meta nudge match on it, so it never changes
+     until the cycle closes. `label` is what the page calls the era: it carries " PTR"
+     while the patch is on the PTR (build.mjs's "PTR:"/"Live:" stamp keys on that suffix)
+     and drops it at launch, "12.2" (the launch label, its own runbook). Anything that
+     needs the cycle's PATCH strips a trailing " PTR" first, so both forms mean 12.2: the
+     build feed's ceiling for realm "ptr" entries (validate.mjs) and the frozen forecast's
+     target season (snapshot.mjs predictionSeason).
+     `since` is the ISO date the cycle opened: the creation date of Blizzard's first
+     development-notes post for it, "Midnight: Eclipse PTR Development Notes"
+     (us.forums.blizzard.com topic 2437748, post 1 created 2026-12-03T17:52Z, read live on
+     2026-12-05 UTC). The forecast reads only evidence that belongs to the open cycle
+     (openCycle and cycleAdmits below), and `since` is what dates that. Without it an open
+     cycle admits no dated evidence at all, and a normalize test reds until it is recorded.
+     At the Season 3 flip this goes back to null (liveSeason "s3", liveLabel "12.2"). */
+  ptr: { marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" },
   /* The date liveSeason went live (ISO). Drawer metric rows whose asOf predates it are
      measurements of the PREVIOUS season and get a visible per-row era tag, because the
      box heading names one banner over every era:"live" row — the live season's name since
@@ -89,8 +93,10 @@ export const PHASES = {
      ptr lane sunsets), which is why it does not live inside it. It names the patch the chip
      shows: 12.1's subtitle "Curse of Ula'tek" through 12.1 and 12.1.5 (which had none of its
      own), then "Echoes of the Worldcore" from the 12.1.7 launch commit (owner decision
-     2026-11-30). An in-season patch with no subtitle of its own leaves it unchanged. */
-  patchName: "Echoes of the Worldcore",
+     2026-11-30), then "Eclipse" from the 12.2 open commit: with a cycle open the chip names
+     the cycle ("12.2 PTR — ECLIPSE", owner decision 6 of 2026-12-01), so the name follows
+     it. An in-season patch with no subtitle of its own leaves it unchanged. */
+  patchName: "Eclipse",
   /* The patch that is live INSIDE the live season, when it is not the season's opening
      patch: `{ label, since }` (since = the ISO date it went live), null until then. Added
      2026-09-25 for 12.1.5, which is a mid-season patch within Season 2, not a new season;

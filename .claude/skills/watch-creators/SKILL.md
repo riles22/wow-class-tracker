@@ -1,6 +1,6 @@
 ---
 name: watch-creators
-description: Check tracked YouTube creators for new Midnight/12.1 videos, pull transcripts, and distill per-spec "creator takes" into the tracker's qualitative layer. Use when the user says "check the creators", "any new creator videos?", "update creator takes", or on a scheduled/loop run.
+description: Check tracked YouTube creators for new Midnight videos (Season 2 live and the open 12.2 PTR), pull transcripts, and distill per-spec "creator takes" into the tracker's qualitative layer. Use when the user says "check the creators", "any new creator videos?", "update creator takes", or on a scheduled/loop run.
 ---
 
 # Watch creators — the qualitative layer
@@ -46,15 +46,19 @@ locally, and distill them into cited per-spec takes in `data/creator-takes.json`
      the title — judge on whether the video could possibly contain current-cycle content.
      Fetch every unseen video **published on or after the current CYCLE's start**, and
      read that start from one of two places (re-keyed 2026-12-01, runbook Phase 1 item 9):
-     · **While a PTR cycle is open (`PHASES.ptr` is set): `PHASES.ptr.since`**, the start
-       date the open commit records in `src/normalize.mjs`. It is the same date the
+     · **While a PTR cycle is open (`PHASES.ptr` is set, as now): `PHASES.ptr.since`**,
+       the start date the open commit records in `src/normalize.mjs` (2026-12-03 for the
+       12.2 "Eclipse" cycle, opened 2026-12-04). It is the same date the
        forecast's evidence window opens on. Print it with
        `node -e "import('./src/normalize.mjs').then(m => console.log(m.openCycle()?.since))"`.
        An open cycle with no `since` is a defect (a test pins the field): report it, and
        do not fall back to the feed file.
-     · **Between cycles (`PHASES.ptr` is null, as now): the OLDEST date in
-       `data/ptr-builds.json`**, which is 2026-06-18. The 12.1 PTR and the live season it
-       became are one stretch of content, so that bound is still right for Season 2.
+     · **Between cycles (`PHASES.ptr` is null, as from the 2026-08-18 flip to the 12.2
+       open): the OLDEST date in `data/ptr-builds.json`**, which is 2026-06-18. The 12.1
+       PTR and the live season it became are one stretch of content, so that bound was
+       right for Season 2 until the next cycle opened.
+     A live Season 2 read published before `since` was already in scope of the earlier
+     bound; the open cycle's sweep does not go back for it.
      The feed file cannot bound an open cycle. It is not replaced when a cycle opens:
      12.2's builds join 12.1's in the same file, so its oldest date stays 2026-06-18, and
      a 12.2 sweep read from it would fetch six months of 12.1 video. (This paragraph said
@@ -224,16 +228,19 @@ locally, and distill them into cited per-spec takes in `data/creator-takes.json`
    only change it ever receives.
    **The next season's PTR: 12.2 "Eclipse"** (added 2026-12-01; applies to `takes[]` and
    `metaNotes[]` alike). Midnight "Eclipse" is patch 12.2 and brings Season 3, and its PTR
-   opens 2026-12-03 (Blizzard's "Eclipse" overview of 2026-12-01, news 24315285; the
-   number is from Blizzard's PTR forum category, `midnight-1220-eclipse`).
+   opened 2026-12-03 (Blizzard's "Eclipse" overview of 2026-12-01, news 24315285; the
+   number is from Blizzard's PTR forum category, `midnight-1220-eclipse`; the first
+   development-notes post is topic 2437748). **The tracker's 12.2 cycle is OPEN** (the
+   open commit of 2026-12-04 set `PHASES.ptr` to marker "12.2 PTR", `since` 2026-12-03).
    A creator's read of Eclipse material (the PTR, its development notes, Blizzard's
    announcement) is a different subject from a live read. Its `patchContext` opens with
    exactly **"12.2 PTR — …"** and then names the lens, as in "12.2 PTR — raid outlook" or
    "12.2 PTR — M+ outlook". Write those eight characters as they are, not "Eclipse PTR",
    "Season 3 PTR", "12.2.0 PTR" or "12.2 PTR preview — NOT LIVE": "12.2 PTR" is the marker
-   `expertRead` (src/render.mjs) matches once `PHASES.ptr.marker` is set to it, so a take
-   written this way now joins the expert panel when the cycle opens, and one written any
-   other way never does. It is never a "Season 2 live — …" read and never "Season 3 live":
+   `expertRead` (src/render.mjs) matches, now that `PHASES.ptr.marker` is set to it, so a
+   take written this way joins the 12.2 forecast's expert panel, and one written any other
+   way never does. A metaNote counts toward the forecast's meta nudge only when it is
+   also dated on or after `PHASES.ptr.since` (takes are not date-filtered). It is never a "Season 2 live — …" read and never "Season 3 live":
    Season 3 has not started, and 12.1.7 is the live game. It **supersedes nothing in the
    creator's live lens**: their "Season 2 live — …" take in the same bracket stays live
    beside it (the 12.1.5 preview precedent), and a later Season 2 live read does not
@@ -242,10 +249,11 @@ locally, and distill them into cited per-spec takes in `data/creator-takes.json`
    PTR — …" take supersedes that creator's older one in the same bracket. Speculation or
    a wishlist about Season 3 is not a read of Eclipse material and yields no 12.2 take
    (Obli's 2026-11-24 wishlist video is the precedent: only his closing live read was
-   recorded). This rule frames takes and nothing else. While `PHASES.ptr` is null no PTR
-   cycle is open (the owner opens it by `docs/122-ptr-cycle-runbook.md`): never change
-   `PHASES` or `SNAPSHOT_PHASE`, never write `spec.ptr`, and log no Eclipse build to
-   `data/ptr-builds.json` (ptr-watch). Takes are never reframed, so an Eclipse video
+   recorded). This rule frames takes and nothing else. With the cycle open, a spec writeup
+   (`spec.ptr`) and an Eclipse build entry in `data/ptr-builds.json` belong to ptr-watch
+   (its posture block), never to this skill, and a creator video is not an official post
+   to log a build from. Never change `PHASES` or `SNAPSHOT_PHASE`: those are owner edits
+   (`docs/122-ptr-cycle-runbook.md`). Takes are never reframed, so an Eclipse video
    framed "Season 2 live" would be a permanent provenance error.
 4a. **Drop the weaker lane record — also EVERY time you add a take or metaNote.** Distilling a
    video makes its take/metaNote url that video's record, so if the same id is still sitting in

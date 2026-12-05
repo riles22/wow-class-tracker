@@ -292,12 +292,15 @@ no-staleness-gate policy still holds *within* whichever scope you pick.
    `kind: "build"`, both with `realm: "live"`, which every new entry must record; the
    consolidated 12.1.7 notes → one `kind: "patch-notes"` entry with `patch: "12.1.7"`, only
    if they carry class changes, per the ptr-watch skill).
-   The 12.1.5 notes-only preview lane was retired at the 12.1.5 launch. While `PHASES.ptr` is
-   null no PTR material for a future in-season patch enters the feed: its PTR builds, PTR
-   hotfix rounds and consolidated notes posted before its launch go in the run report,
-   never `data/ptr-builds.json`; a local run has only the skill to hold that rule.
+   The 12.1.5 notes-only preview lane was retired at the 12.1.5 launch. **The 12.2
+   "Eclipse" cycle is OPEN (`PHASES.ptr` set, since 2026-12-03)**: its development-notes
+   builds (topic 2437748, the feed's `thread`) and PTR hotfix rounds ARE feed entries,
+   `realm: "ptr"`, `patch: "12.2"`, and 12.2 writeups go in `spec.ptr` with an `asOf` on or
+   after `since`, per the ptr-watch skill's open-cycle posture. PTR material for an
+   in-season patch would still not enter the feed (an in-season patch is not a cycle); a
+   local run has only the skill to hold that rule.
    Read the deterministic official-notes receipts and resolve every changed class
-   section; leave PHASES and the frozen forecast closed. The four PTR
+   section; never edit PHASES, SNAPSHOT_PHASE or the frozen 12.1 artifact. The four PTR
    WCL zone sweeps (54/52/56/57) are DORMANT — skip them entirely; their contract rows
    were removed at the flip, so they need no manifest excuse. Stored zone rows are the
    closed cycle's final receipts: never refresh, never delete. Supported S2 WCL
@@ -350,7 +353,7 @@ Icy Veins first: refreshed, held for an ack, or still blocked, with the letters 
 per bracket and each page's own date; then the browser lane: each site read, stopped (by
 what) or skipped, Archon's series lines (✓ written, = unchanged, – empty, ✗ refused and
 why) and any value-move finding with how it was acked or held; then builds/hotfixes
-found; 12.2 PTR announcement check; videos processed and queue count before→after;
+found (12.2 PTR builds and hotfix rounds included); videos processed and queue count before→after;
 takes **and** metaNotes added; sources refreshed vs verified-unchanged; whether the
 manifest was rewritten or deliberately left alone and why; what `check-refresh
 --manifest` printed; what was rebuilt; whether you pushed, or held the push and for which
@@ -417,8 +420,9 @@ three lists are empty. Nothing is lost or corrupted; the cost is a wasted agent 
 ## What a local run must never do
 
 - Edit `data/community-overrides.json`, `data/required-sources.json`, `data/scales.json`,
-  `data/season-final.json`, `data/forecasts/`, `data/season-archive/`, workflows, or
-  gatekeeper code as part of a DATA run. Those are reviewed code edits with their own paper
+  `data/season-final.json`, `data/forecasts/`, `data/season-archive/`, `data/predictions/`,
+  `data/ptr-writeups/` (the closed 12.1 cycle's writeups, archived by the 12.2 open
+  commit), workflows, or gatekeeper code as part of a DATA run. Those are reviewed code edits with their own paper
   trail — a data commit that also moves the goalposts is exactly what Gate 0 exists to catch
   in CI, and locally nothing will catch it. **That list is Gate 0's immutable set verbatim**
   (`nightly.yml`, the `git diff --quiet HEAD --` guard); the last three were missing here
