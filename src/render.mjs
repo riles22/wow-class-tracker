@@ -388,6 +388,25 @@ function isBugFixSentence(s) {
    directional lines. A mixed line that voted either way would be a coin flip presented as
    a finding. Specs whose builds are all mixed lines simply fall to "flat" with a basis
    string that shows +0/−0 — visibly no signal, rather than an invented one. */
+/* A NEW set bonus's description is not tuning, so it does not vote (2026-12-05).
+   A cycle's first development notes publish next season's class sets, and the feed logs
+   them verbatim at the end of each spec's consolidated line, after the marker
+   "Season N class set (new design):" (ptr-watch step 3). The text describes a new design
+   and has nothing to compare against, but it is written in the words classifyHighlight
+   reads as buffs ("30% increased damage", "cooldown reduced by 15 seconds"). Eclipse post 1
+   logged all 40 sets that way, and on its first night 14 specs' tally read "buff" off set
+   text alone. Frost DK's only 12.2 line is its set bonus, and its forecast rose a letter in
+   both brackets. Measured on `cff56ab`: cutting the text from the marker on changed 14 of
+   80 forecast letters and reverted all 7 specs whose letters had risen.
+   Only the description is dropped. A later change TO a set ("Season 3 4-Set Bonus: Comet
+   damage reduced by 50%", post 6) carries no "(new design)" marker and votes like any
+   other line, as does whatever the spec's line says before the marker. The drawer shows
+   every line whole; this cut is for scoring only, like the class-wide exclusion. */
+const NEW_SET_DESCRIPTION = /\s*\bSeason \d+ class set \(new design\):/i;
+export function tallyText(h) {
+  const at = h.search(NEW_SET_DESCRIPTION);
+  return at < 0 ? h : h.slice(0, at);
+}
 export function classifyHighlight(h) {
   const verdicts = new Set();
   // Sentences first, so a whole bug-fix sentence can be dropped before any clause inside
@@ -686,7 +705,8 @@ export function outlookFor(spec, ptrBuilds, takes = [], scope = DEFAULT_SCOPE) {
       // Class-wide lines DO reach the drawer's fact list (specBuildChanges scopes them by
       // build membership); they are excluded from SCORING only, which is what this is.
       if (!h.startsWith(`${full} `)) continue;
-      const dir = classifyHighlight(h); // each line counts once, resource-aware
+      // each line counts once, resource-aware; a new set's description is cut (tallyText)
+      const dir = classifyHighlight(tallyText(h));
       if (dir === "buff") buffs++;
       else if (dir === "nerf") nerfs++;
     }
@@ -1018,6 +1038,26 @@ export function outlookFor(spec, ptrBuilds, takes = [], scope = DEFAULT_SCOPE) {
    since no note is dated in the window. Moving `since` back as a counterfactual, the
    date-only rule nudged 2 of 80 cells from 2026-10-13 and 9 of 80 from 2026-08-18, all on
    Season 2 reads, and this rule nudges none; 0 letters either way. */
+/* v14, amended 2026-12-05, the cycle's third day. NOT a version bump, on the precedent just
+   above. The outlook tally no longer scores a NEW set bonus's description (tallyText, beside
+   classifyHighlight). Eclipse post 1 logged next season's 40 class sets verbatim, and their
+   wording read as buffs, so 7 specs' forecast letters rose that night on set text alone.
+   Why the number stays 14:
+     · it is an evidence rule, not a weight: both models take the tally from outlookFor,
+       so it binds the v13 shadow too and the 12.2 card still compares weight tables on
+       identical evidence;
+     · a feed without the "(new design)" marker scores exactly as before, and only post 1
+       carries it. Measured on `903d9fe`'s data, the feed just before post 1: 0 cells,
+       scores, letters or arrows change, with the cycle open and with `ptr` null;
+     · the recorded v14 series it touches is one snapshot: `2026-12-05`, as `cff56ab`
+       rewrote it, the only one taken with post 1 on file. The next snapshot records the
+       correction, and movement reads it as one night's move rather than a model change.
+   Measured on `cff56ab` with the cycle open: 14 of 80 published forecast letters change
+   (the v13 shadow likewise), and cells off the live consensus letter go from 15 to 7. All
+   7 risen specs revert (11 letters). Balance Druid rises in both brackets on its Keeper of
+   the Grove rework line, no longer cancelled by set text, and Frost Mage raid falls on post
+   6's cut to its new 4-set Comet. Outlook arrows: up 20 → 11, flat 20 → 27, down 0 → 2.
+   When the cycle closes with post 1 still on file, the closed tally reads it the same way. */
 export { PHASES };
 /* The weights and switches of each live projection model, by version. projectionFor reads
    these from the one row it is handed and nothing else, so the published model and its

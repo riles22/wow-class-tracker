@@ -136,7 +136,15 @@ grotto) are history. Its 39 writeups were archived by the open commit to
   line in a `realm: "ptr"` entry — the "Season 3 class set bonuses" section, and 12.2 PTR
   edits to the Season 2 bonuses — is still a highlight (never optional, step 3) but does
   NOT touch `spec.tierSet` and owes it no upkeep: the tier-set gate counts live-realm
-  entries only. Season 3 bonuses go in the 12.2 writeup's `set2`/`set4` commentary when
+  entries only. **Write a NEW set's text after the exact marker
+  `Season N class set (new design):`, at the END of the spec's line, after its class
+  changes** (as Eclipse post 1 was logged). The outlook tally drops everything from that
+  marker on (`tallyText` in render.mjs, 2026-12-05): a new design has nothing to compare
+  against, but its wording reads as buffs, and on its first night it lifted 7 specs'
+  forecast letters. A later build that CHANGES a set ("Midnight Season 3 4-Set Bonus:
+  … reduced by 50%") is tuning: write it without that marker so it votes. Never put a
+  class change after the marker, because it would not be counted.
+  Season 3 bonuses go in the 12.2 writeup's `set2`/`set4` commentary when
   the spec has a writeup, and move to `tierSet` at the Season 3 flip (an owner step). A
   LIVE-realm set change still updates `tierSet` exactly as step 3 says.
 - **WCL stays probe-only for 12.2.** Steps 5–7b are the closed 12.1 cycle's recipes; never
