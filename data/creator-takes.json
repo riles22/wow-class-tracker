@@ -9358,6 +9358,90 @@
       "url": "https://youtu.be/RhEhlaQIOw8?t=930",
       "claim": "Obli calls Unholy absolutely fine for Mythic+, with two reservations: its pets are still bugged often enough to make dungeons the place it is hardest to enjoy, and it lacks the funnel damage that he says is all that matters in high keys, which is why he considers Frost simply the better choice there. He also says its two-target cleave remains weak.",
       "superseded": false
+    },
+    {
+      "class": "Death Knight",
+      "spec": "Blood",
+      "creator": "YoDaTV",
+      "date": "2026-12-04",
+      "sentiment": "buff",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — tank outlook, \"My First Impression of the Midnight Season 3 PTR...\" (published 2026-12-04), a six-minute first-impressions summary recorded after the first day of 12.2 raid testing, covering the tank tier sets and class notes. No bracket is named, so both; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/vDTOOiBnuE8?t=56",
+      "claim": "He calls the 12.2 Blood tier set by far the best of the six tank sets. Its four-piece shortens Dancing Rune Weapon, the spec's main defensive and offensive cooldown, which in his own PTR testing came out at roughly a one-minute cooldown, possibly less with better play. Because Blood has been the dominant tank this season, he would not be surprised if Blizzard nerfed the set or the spec before launch.",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "creator": "YoDaTV",
+      "date": "2026-12-04",
+      "sentiment": "buff",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — tank outlook, \"My First Impression of the Midnight Season 3 PTR...\" (published 2026-12-04), a six-minute first-impressions summary recorded after the first day of 12.2 raid testing, covering the tank tier sets and class notes. No bracket is named, so both; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/vDTOOiBnuE8?t=218",
+      "claim": "He picks the redesigned Celestial Infusion, now a flat 30% damage reduction for 16 seconds, as the biggest Brewmaster change and calls it really good: an extra damage-reduction cooldown that also benefits from cooldown reduction. He is unsure it is enough to make Brewmaster the meta tank, but says it may make the spec really tanky, pending PTR testing. He rates its tier set as a small damage add that changes nothing defensively.",
+      "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Protection",
+      "creator": "YoDaTV",
+      "date": "2026-12-04",
+      "sentiment": "buff",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — tank outlook, \"My First Impression of the Midnight Season 3 PTR...\" (published 2026-12-04), a six-minute first-impressions summary recorded after the first day of 12.2 raid testing, covering the tank tier sets and class notes. No bracket is named, so both; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/vDTOOiBnuE8?t=191",
+      "claim": "He is excited for Protection Warrior in 12.2. Its tier set makes Execute hit harder and greatly raises the Sudden Death proc rate (in his testing it felt like spamming Execute), and the reworked tree lets it take Defender's Aegis and Impenetrable Wall together in Mythic+ for a very low Shield Wall cooldown, plus a new talent that turns Execute damage into extra Ignore Pain. His first guess is that Protection Warrior becomes Blizzard's next favoured tank, though he stresses it is very early in the PTR and Blood may end up on top again.",
+      "superseded": false
+    },
+    {
+      "class": "Rogue",
+      "spec": "Outlaw",
+      "creator": "Musguete",
+      "date": "2026-12-04",
+      "sentiment": "buff",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — Rogue first read of the 12.2 PTR development notes, \"Outlaw Is BACK on Midnight Season 3?!\" (published 2026-12-04), a six-minute walk through the Rogue notes on the day they posted. No bracket is named, so both; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/vXMhQA3Hl38?t=272",
+      "claim": "Reading the first 12.2 notes, he says nothing is tested yet but everything points to a good change for Outlaw. He highlights Blade Flurry lasting 15 seconds (was 10) and no longer being capped at eight targets, a new talent that raises Blade Flurry damage by 20% against four or fewer targets and should make the spec more viable in smaller pulls and even single target, and several single-target ability buffs beside a 20% Killing Spree nerf, which he reads as more single-target damage for a spec that lacked it. He counts the Trickster Flawless Form cut (4% to 3%) as a slight nerf.",
+      "superseded": false
+    },
+    {
+      "class": "Rogue",
+      "spec": "Subtlety",
+      "creator": "Musguete",
+      "date": "2026-12-04",
+      "sentiment": "buff",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — Rogue first read of the 12.2 PTR development notes, \"Outlaw Is BACK on Midnight Season 3?!\" (published 2026-12-04), a six-minute walk through the Rogue notes on the day they posted. No bracket is named, so both; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/vXMhQA3Hl38?t=320",
+      "claim": "He notes Subtlety received no changes at all in the first 12.2 notes, and says that from his own PTR testing that day Subtlety is going to be good if nothing changes.",
+      "superseded": false
+    },
+    {
+      "class": "Priest",
+      "spec": "Discipline",
+      "creator": "AutomaticJak",
+      "date": "2026-12-03",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — healer outlook, \"They Stopped Buffing Health and Nerfed Us Instead\" (published 2026-12-03), a 32-minute walk through every healer's first 12.2 notes and tier sets, all of which carry the same 15% healing and absorb reduction; raid half of his Discipline read.",
+      "url": "https://youtu.be/KBPxTXoNwdg?t=1712",
+      "claim": "Taking the 15% healing nerf every healer gets as given, he expects Discipline to be very strong in raid. Penance damage and healing rise 30%, Shadowfiend melee damage rises 150%, Evangelism makes Radiance atonements last longer, and the tier set lets Void Shield guarantee an execute-strength Shadow Word: Death that summons a Voidwraith, so he thinks the sheer volume of pets will give steady output and a strong mana economy despite reduced mana return. His caveat is that it is feast or famine around executes: very strong during one, harder on add-free fights with heavy rot damage.",
+      "superseded": false
+    },
+    {
+      "class": "Priest",
+      "spec": "Discipline",
+      "creator": "AutomaticJak",
+      "date": "2026-12-03",
+      "sentiment": "mixed",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — healer outlook, \"They Stopped Buffing Health and Nerfed Us Instead\" (published 2026-12-03), a 32-minute walk through every healer's first 12.2 notes and tier sets, all of which carry the same 15% healing and absorb reduction; Mythic+ half of his Discipline read.",
+      "url": "https://youtu.be/KBPxTXoNwdg?t=1755",
+      "claim": "In dungeons he is less sure. Discipline's mana in keys has been especially bad, and on add-free boss fights with heavy rot damage the spec gets only a handful of Void Shields to drive its pets, so dungeon healing is what he is most worried about. He would like the Mythic+ healing modifier tuned further, since it did not seem enough in Season 2, though he allows the incoming changes might make it fine.",
+      "superseded": false
     }
   ],
   "metaNotes": [

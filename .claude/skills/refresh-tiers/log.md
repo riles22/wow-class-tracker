@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-05 (nightly, ~16:50 UTC) — Method 80/80, 0 moves; IV/Wowhead/Archon blocked
+
+- Method (curl, browser UA): raid 40/40 S6 A11 B17 C6, M+ 40/40 S6 A12 B18 C4 (8 dungeon names rejected by roster match); bodies Midnight Season 2, Devourer present; 0 changes; snapshot 12-05; published unchanged (10-14 / 08-10).
+- Icy Veins 403 Cloudflare, Wowhead 202 AWS WAF, Archon 403 Cloudflare (+ human verification per source-health). Nothing parsed; letters and the 12-05 local-run dates unchanged.
+
 ## 2026-12-05 (local scheduled run, ~15:10 UTC) — IV 80/80, Wowhead 80/80, Archon 80/80; 0 letter moves
 
 - Icy Veins (home curl, browser headers): 6 pages 200, one tier-list table each (27/7/6 per bracket), 80 non-null, 0 unmatched, Devourer present, Season 2 cue; titles still "Midnight (12.1.7)" / "Patch 12.1.7"; dateModified 2026-11-30 on all six = stored published; 0 letter moves; snapshot -> 12-05.

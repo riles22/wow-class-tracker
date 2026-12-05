@@ -2,123 +2,11 @@
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
   "videos": [
     {
-      "id": "k_wXUnQXscg",
-      "creator": "Dratnos",
-      "title": "Season 3 Patch Notes - PTR Deep Dive",
+      "id": "hcUMawgtEmE",
+      "creator": "Sha",
+      "title": "12.2 Tank Changes & Tier Sets | First Impressions",
       "published": "2026-12-04",
-      "queuedAt": "2026-12-04"
-    },
-    {
-      "id": "WjQkZUP3yLo",
-      "creator": "Dratnos",
-      "title": "Season 3 Tier Sets - PTR Deep Dive",
-      "published": "2026-12-04",
-      "queuedAt": "2026-12-04"
-    },
-    {
-      "id": "NuCFWAhRApo",
-      "creator": "Kalamazi",
-      "title": "WARLOCK NERFED! 12.2 PTR Raid Testing",
-      "published": "2026-12-04",
-      "queuedAt": "2026-12-04"
-    },
-    {
-      "id": "1_zJsLJAe84",
-      "creator": "Kalamazi",
-      "title": "MASSIVE Affliction Overhaul & NEW Tier Sets Unveiled!",
-      "published": "2026-12-04",
-      "queuedAt": "2026-12-04"
-    },
-    {
-      "id": "anDfUdDs66o",
-      "creator": "Jedith",
-      "title": "NEW Demon Hunter Tier Sets in 12.2! (Havoc & Devourer)",
-      "published": "2026-12-04",
-      "queuedAt": "2026-12-04"
-    },
-    {
-      "id": "P5LtIg9w8ss",
-      "creator": "Tactyks",
-      "title": "12.2 PTR IS HERE! NEW TIER SETS, HEROIC WORLDCORE RAID TESTING AND S3 M+ LATER",
-      "published": "2026-12-04",
-      "queuedAt": "2026-12-04"
-    },
-    {
-      "id": "MEsZYhW8rOw",
-      "creator": "Tactyks",
-      "title": "WINNERS & LOSERS of the 12.2 Tank Changes and Tier Bonuses | Midnight Season 3 Eclipse PTR",
-      "published": "2026-12-04",
-      "queuedAt": "2026-12-04"
-    },
-    {
-      "id": "vDTOOiBnuE8",
-      "creator": "YoDaTV",
-      "title": "My First Impression of the Midnight Season 3 PTR...",
-      "published": "2026-12-04",
-      "queuedAt": "2026-12-04"
-    },
-    {
-      "id": "aEOgeEBPS50",
-      "creator": "Nintern",
-      "title": "Collectively Anguishing | Midnight Season 3 Havoc Tier Set Overview",
-      "published": "2026-12-04",
-      "queuedAt": "2026-12-04"
-    },
-    {
-      "id": "OWuW0Z9N2xM",
-      "creator": "Nintern",
-      "title": "Even MORE Collapsing Stars! | Midnight Season 3 Devourer Tier Set Overview",
-      "published": "2026-12-03",
-      "queuedAt": "2026-12-04"
-    },
-    {
-      "id": "VPT0koz09pY",
-      "creator": "VooDooSaurus",
-      "title": "Devourer and Havoc Season Three Tier Sets! How good are they?",
-      "published": "2026-12-04",
-      "queuedAt": "2026-12-04"
-    },
-    {
-      "id": "vXMhQA3Hl38",
-      "creator": "Musguete",
-      "title": "Outlaw Is BACK on Midnight Season 3?!",
-      "published": "2026-12-04",
-      "queuedAt": "2026-12-04"
-    },
-    {
-      "id": "CVIq0U182UY",
-      "creator": "Obli",
-      "title": "The New Season 3 Death Knight tier set bonuses are here! / Midnight Season 3 12.2 PTR",
-      "published": "2026-12-03",
-      "queuedAt": "2026-12-04"
-    },
-    {
-      "id": "ssJufJsj4t0",
-      "creator": "NeekapHere",
-      "title": "12.2 Retribution Tier Sets Revealed! | First Look First Thoughts",
-      "published": "2026-12-03",
-      "queuedAt": "2026-12-04"
-    },
-    {
-      "id": "KBPxTXoNwdg",
-      "creator": "AutomaticJak",
-      "title": "They Stopped Buffing Health and Nerfed Us Instead",
-      "published": "2026-12-03",
-      "queuedAt": "2026-12-04"
-    },
-    {
-      "id": "u0mkFHVn2R8",
-      "creator": "Shadarek",
-      "title": "These Season 3 DH Tier Sets sound GOOD",
-      "published": "2026-12-03",
-      "queuedAt": "2026-12-04"
-    },
-    {
-      "id": "6pVZEuNPKxU",
-      "creator": "Kesslive",
-      "title": "Midnight Season 3 Aug/Dev Evoker Tier Sets and Update",
-      "published": "2026-12-03",
-      "queuedAt": "2026-12-04"
+      "queuedAt": "2026-12-05"
     }
   ],
   "skipped": [
@@ -3439,6 +3327,104 @@
       "title": "How Havoc Demon Hunter does 440k+ Boss DPS in Ruby Life Pools",
       "reason": "Transcript read in full 2026-12-02 (Supadata native captions, about 12.5 minutes): a single-boss technique breakdown of the first Ruby Life Pools boss in a high organised key, where the group deliberately spawns dozens of whelps so Aldrachi Havoc AoE funnels into the boss through Wounded Quarry, plus glaive pooling for the combat-potion window. He says lower keys would not reproduce it. A fight- and group-strategy artifact, not a spec-strength read of Havoc, and no tier list or rank order: nothing for takes[] or creator-predictions.json.",
       "verifiedAt": "2026-12-02"
+    },
+    {
+      "id": "k_wXUnQXscg",
+      "creator": "Dratnos",
+      "title": "Season 3 Patch Notes - PTR Deep Dive",
+      "reason": "Transcript read 2026-12-05 (Supadata native captions, about 58 minutes): a read-through of the 12.2 PTR development notes for every class plus housing, professions and PvP. Within his registered Arms/Fury scope there are only quality-of-life notes (Ignore Pain off the GCD, Ravager range) and no strength read. His one firm call is that Colossus Protection Warrior looks like a huge single-target tier, which is outside his Arms/Fury scope and is flagged in the run log for a human to consider widening, not recorded. Nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "WjQkZUP3yLo",
+      "creator": "Dratnos",
+      "title": "Season 3 Tier Sets - PTR Deep Dive",
+      "reason": "Transcript read 2026-12-05 (Supadata native captions, about 53 minutes): a walk through every class's 12.2 tier-set bonuses. For Arms and Fury (his scope) it is design commentary only (likes the Fury single-target/AoE Void Blast split, calls the Arms set less inspired), with no spec-strength read; overall he rates many sets about eight out of ten. Tier-set design opinions, not a comparative read: nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "NuCFWAhRApo",
+      "creator": "Kalamazi",
+      "title": "WARLOCK NERFED! 12.2 PTR Raid Testing",
+      "reason": "Transcript scanned 2026-12-05 (Supadata native captions, about 4.7-hour 12.2 PTR raid-testing stream): boss mechanics and chat. He says early on he is not concerned with buffs or nerfs yet, only with how the class feels, and praises the Shared Suffering talent rotationally. No Warlock strength read and no tier list: nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "1_zJsLJAe84",
+      "creator": "Kalamazi",
+      "title": "MASSIVE Affliction Overhaul & NEW Tier Sets Unveiled!",
+      "reason": "Transcript read 2026-12-05 (Supadata native captions, about 31 minutes): a 12.2 Affliction rework and Warlock tier-set walkthrough on the PTR. Rotational feel and design (Affliction much more fluid, Destruction set very RNG, Demonology a doom-weaving set he does not love), with no read of any Warlock spec's strength relative to others: nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "anDfUdDs66o",
+      "creator": "Jedith",
+      "title": "NEW Demon Hunter Tier Sets in 12.2! (Havoc & Devourer)",
+      "reason": "Transcript read 2026-12-05 (Supadata native captions, about 15 minutes): a Havoc and Devourer 12.2 tier-set demo. He rates both sets well and expects Annihilator over Void-Scarred and Eye Beam builds without Essence Break, but every statement is about the set itself and hero-tree choice; no read of either spec against others. Tier-set first look, not a strength read: nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "P5LtIg9w8ss",
+      "creator": "Tactyks",
+      "title": "12.2 PTR IS HERE! NEW TIER SETS, HEROIC WORLDCORE RAID TESTING AND S3 M+ LATER",
+      "reason": "Transcript scanned 2026-12-05 (Supadata native captions, about 4.3-hour 12.2 PTR Heroic raid-testing stream): raid callouts, loot and chat. No tank-spec strength read (he defers tank changes to a separate video). Nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "MEsZYhW8rOw",
+      "creator": "Tactyks",
+      "title": "WINNERS & LOSERS of the 12.2 Tank Changes and Tier Bonuses | Midnight Season 3 Eclipse PTR",
+      "reason": "Transcript read 2026-12-05 (Supadata native captions, about 27 minutes): first read of the 12.2 tank notes and tier sets, naming Protection Warrior, Protection Paladin and Blood the clear tier-bonus winners and the Vengeance set his least favourite. The read is not raid-scoped (no bracket lens), and he is firewalled to RAID SCOPE ONLY because he authors the Method M+ list, so it cannot be logged as either a raid or a both-bracket take. Nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "aEOgeEBPS50",
+      "creator": "Nintern",
+      "title": "Collectively Anguishing | Midnight Season 3 Havoc Tier Set Overview",
+      "reason": "Transcript read 2026-12-05 (Supadata native captions, about 5 minutes): a Havoc 12.2 tier-set overview. He calls the set boring in design but is not concerned about Havoc; no strength read and no comparison with other specs. Nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "OWuW0Z9N2xM",
+      "creator": "Nintern",
+      "title": "Even MORE Collapsing Stars! | Midnight Season 3 Devourer Tier Set Overview",
+      "reason": "Transcript read 2026-12-05 (Supadata native captions, about 6 minutes): a Devourer 12.2 tier-set overview. He likes the design and says Devourer's standing has to wait for its class changes; no strength read. Nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "VPT0koz09pY",
+      "creator": "VooDooSaurus",
+      "title": "Devourer and Havoc Season Three Tier Sets! How good are they?",
+      "reason": "Transcript read 2026-12-05 (Supadata native captions, about 12 minutes): Devourer and Havoc 12.2 tier-set demo. Devourer set favours Annihilator; Havoc seems pretty strong on first impressions, but he says it cannot be judged until sims exist. A hedged set first look, not a strength read: nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "CVIq0U182UY",
+      "creator": "Obli",
+      "title": "The New Season 3 Death Knight tier set bonuses are here! / Midnight Season 3 12.2 PTR",
+      "reason": "Transcript read 2026-12-05 (Supadata native captions, about 10 minutes): Frost and Unholy 12.2 tier-set review from his PTR raid testing, very positive on both sets' design and feel (Unholy set about 7% of his damage in one log). Set review only, with no read of either spec against others: nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "ssJufJsj4t0",
+      "creator": "NeekapHere",
+      "title": "12.2 Retribution Tier Sets Revealed! | First Look First Thoughts",
+      "reason": "Transcript read 2026-12-05 (Supadata native captions, about 9 minutes): Retribution 12.2 tier-set first look (appearance, then the set bonuses). He says he has no idea how powerful they will be and that the four-piece raises build questions (Radiant Glory, Templar). No strength read: nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "u0mkFHVn2R8",
+      "creator": "Shadarek",
+      "title": "These Season 3 DH Tier Sets sound GOOD",
+      "reason": "Transcript read 2026-12-05 (Supadata native captions, about 15 minutes): Havoc and Devourer 12.2 tier-set analysis. He estimates the Havoc two-piece roughly doubles Eye Beam damage and beats the current set, and expects the Devourer set to favour Void-Scarred; set-versus-set and hero-tree reasoning, not a read of either spec against others. Nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-05"
+    },
+    {
+      "id": "6pVZEuNPKxU",
+      "creator": "Kesslive",
+      "title": "Midnight Season 3 Aug/Dev Evoker Tier Sets and Update",
+      "reason": "Transcript read 2026-12-05 (Supadata native captions, about 12 minutes): Augmentation and Devastation 12.2 tier-set reactions (no Evoker class changes in the notes). He rates the Augmentation set about eight or nine out of ten and Devastation's about six for its RNG; set ratings, not a read of either spec against others. Nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-05"
     }
   ],
   "seen": [

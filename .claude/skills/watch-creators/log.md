@@ -24,6 +24,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-05 (nightly, ~16:50 UTC) — 17 transcripts read; 7 takes (all "12.2 PTR"), 14 skipped; queue 17 -> 1
+
+- Supadata verdict ok: all 17 queued videos fetched. Distilled 3: YoDaTV vDTOOiBnuE8 (Blood buff, Brewmaster buff, Protection Warrior buff; both brackets), Musguete vXMhQA3Hl38 (Outlaw buff, Subtlety buff; both), AutomaticJak KBPxTXoNwdg (Discipline raid buff, Discipline M+ mixed). All framed "12.2 PTR — …", superseding nothing (no earlier 12.2 PTR takes; live takes stay live).
+- Transcript-verified skips (14): mostly 12.2 tier-set first looks whose reads are set design or set-versus-old-set, not spec-versus-spec (Nintern x2, Shadarek, VooDooSaurus, Jedith, Obli, NeekapHere, Kesslive, Dratnos tier sets), plus Dratnos patch-notes deep dive, Kalamazi Affliction overview and 4.7h raid-testing stream (he says he is not judging buffs/nerfs yet), Tactyks 4.3h raid stream.
+- Tactyks MEsZYhW8rOw (tank winners/losers: Prot Warrior, Prot Paladin, Blood set winners; Vengeance set least favourite) skipped because the read has no raid lens and he is RAID SCOPE ONLY (Method M+ author). Flag for a human: worth recording if he gives a raid-scoped version.
+- Scope note for a human: Dratnos k_wXUnQXscg (t=2746) makes a firm Protection Warrior call (Colossus single-target "huge tier") outside his registered Arms/Fury scope; not recorded.
+- Discovery: 44/44 feeds HTTP 200. 445 unseen in-cycle (budget backlog, unchanged policy); of 56 since 12-03 queued only Sha hcUMawgtEmE (12.2 tank changes first impressions). Left unseen: boss/raid-testing footage and streams (Kalamazi, Bansherz, Whispyr, Tactyks, AutomaticJak, Megasett, Clandon), key runs (Shadarek), gear/trinket and BiS (Dratnos RtKO8XFZCfk, AutomaticJak), Obli raid boss run-through XCWAXpPE-DI, PvP and WoW: Forever.
+
 ## 2026-12-05 (local scheduled run, ~15:10 UTC) — queue 17 -> 17; 0 takes, 0 metaNotes
 
 - One anonymous caption probe (Dratnos `k_wXUnQXscg`, first in the queue) drew HTTP 429 on the subtitle download, not retried: the caption flag still holds. The in-browser lane was NOT used: 17 queued 12.2 PTR videos is more than the "handful" that lane is scoped to (it ties volume to the owner's Google account), and the nightly's Supadata lane can take all 17 under its 25-per-run cap. Queue left intact for tonight's nightly; nothing distilled, skipped or marked seen. RSS feeds not re-polled here (the nightly polls them).
