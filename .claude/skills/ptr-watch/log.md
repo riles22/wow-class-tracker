@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-05 (nightly re-run, ~20:35 UTC) — nothing new; ledger unchanged
+
+- Official ledger: 2336376 v56, 2382684 v24, 2437078 v3 unchanged (pending differed only in checkedAt); installed; check-official-notes --base=HEAD passes, 0 unresolved. No new hotfix compilation topic (blue tracker newest Linxy hotfix post still "Midnight Hotfixes - December 4", 2437078).
+- 12.2 thread 2437748 (topic JSON): Linxy #1 (v4) and #6 (v1) only, both already logged; nothing newer. RSS (newest news=384103), news index, blue tracker: no new 12.2 PTR tuning or standalone blue class post (384100 "Rogue Buffs and Tank Threat Changes" is WoW: Forever, not Midnight). Writeups: none (no cited 12.2 per-spec review with a verdict); 40 specs at ptr null. No era-gated 12.2 / Season 3 list seen. 12.2 WCL stays probe-only.
+
 ## 2026-12-05 (nightly, ~19:00 UTC) — 12.2 posts #1 and #6 LOGGED; ledger unchanged
 
 - Official ledger: 2336376 v56, 2382684 v24, 2437078 v3 unchanged (pending differed only in checkedAt); installed; check-official-notes --base=HEAD passes, 0 unresolved. No new hotfix compilation topic (blue tracker newest Linxy post still "Midnight Hotfixes - December 4", 2437078).

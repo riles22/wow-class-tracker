@@ -868,25 +868,25 @@
       },
       "projection": {
         "raid": {
-          "tier": "A+",
-          "score": 77,
+          "tier": "A",
+          "score": 73,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "A+",
-          "score": 74,
+          "tier": "A",
+          "score": 70,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
-          "tier": "A+",
-          "score": 77,
+          "tier": "A",
+          "score": 73,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "A+",
-          "score": 74,
+          "tier": "A",
+          "score": 70,
           "confidence": "low"
         }
       },
@@ -1063,25 +1063,25 @@
       },
       "projection": {
         "raid": {
-          "tier": "A",
-          "score": 59,
+          "tier": "B",
+          "score": 55,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "A+",
-          "score": 74,
+          "tier": "A",
+          "score": 70,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
-          "tier": "A",
-          "score": 59,
+          "tier": "B",
+          "score": 55,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "A+",
-          "score": 74,
+          "tier": "A",
+          "score": 70,
           "confidence": "low"
         }
       },
@@ -1256,24 +1256,24 @@
       "projection": {
         "raid": {
           "tier": "B",
-          "score": 47,
+          "score": 43,
           "confidence": "low"
         },
         "mplus": {
           "tier": "A",
-          "score": 66,
+          "score": 62,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 47,
+          "score": 43,
           "confidence": "low"
         },
         "mplus": {
           "tier": "A",
-          "score": 66,
+          "score": 62,
           "confidence": "low"
         }
       },
@@ -1354,25 +1354,25 @@
       },
       "projection": {
         "raid": {
-          "tier": "A",
-          "score": 70,
+          "tier": "A+",
+          "score": 74,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "B",
-          "score": 54,
+          "tier": "A",
+          "score": 58,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
-          "tier": "A",
-          "score": 70,
+          "tier": "A+",
+          "score": 74,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "B",
-          "score": 54,
+          "tier": "A",
+          "score": 58,
           "confidence": "low"
         }
       },
@@ -1733,24 +1733,24 @@
       "projection": {
         "raid": {
           "tier": "B",
-          "score": 47,
+          "score": 43,
           "confidence": "low"
         },
         "mplus": {
           "tier": "B",
-          "score": 44,
+          "score": 40,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 47,
+          "score": 43,
           "confidence": "low"
         },
         "mplus": {
           "tier": "B",
-          "score": 44,
+          "score": 40,
           "confidence": "low"
         }
       },
@@ -1831,25 +1831,25 @@
       },
       "projection": {
         "raid": {
-          "tier": "A+",
-          "score": 74,
+          "tier": "A",
+          "score": 70,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "B",
-          "score": 41,
+          "tier": "C",
+          "score": 37,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
-          "tier": "A+",
-          "score": 74,
+          "tier": "A",
+          "score": 70,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "B",
-          "score": 41,
+          "tier": "C",
+          "score": 37,
           "confidence": "low"
         }
       },
@@ -2022,24 +2022,24 @@
       "projection": {
         "raid": {
           "tier": "C",
-          "score": 38,
+          "score": 34,
           "confidence": "low"
         },
         "mplus": {
           "tier": "A",
-          "score": 68,
+          "score": 64,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
           "tier": "C",
-          "score": 38,
+          "score": 34,
           "confidence": "low"
         },
         "mplus": {
           "tier": "A",
-          "score": 68,
+          "score": 64,
           "confidence": "low"
         }
       },
@@ -2121,24 +2121,24 @@
       "projection": {
         "raid": {
           "tier": "A+",
-          "score": 85,
+          "score": 81,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "A",
-          "score": 58,
+          "tier": "B",
+          "score": 54,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
           "tier": "A+",
-          "score": 85,
+          "score": 81,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "A",
-          "score": 58,
+          "tier": "B",
+          "score": 54,
           "confidence": "low"
         }
       },
@@ -2218,25 +2218,25 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 43,
+          "tier": "C",
+          "score": 39,
           "confidence": "low"
         },
         "mplus": {
           "tier": "A",
-          "score": 64,
+          "score": 60,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
-          "tier": "B",
-          "score": 43,
+          "tier": "C",
+          "score": 39,
           "confidence": "low"
         },
         "mplus": {
           "tier": "A",
-          "score": 64,
+          "score": 60,
           "confidence": "low"
         }
       },
@@ -2414,25 +2414,25 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 41,
+          "tier": "C",
+          "score": 37,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "B",
-          "score": 43,
+          "tier": "C",
+          "score": 39,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
-          "tier": "B",
-          "score": 41,
+          "tier": "C",
+          "score": 37,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "B",
-          "score": 43,
+          "tier": "C",
+          "score": 39,
           "confidence": "low"
         }
       },
@@ -2513,25 +2513,25 @@
       },
       "projection": {
         "raid": {
-          "tier": "A",
-          "score": 60,
+          "tier": "B",
+          "score": 56,
           "confidence": "low"
         },
         "mplus": {
           "tier": "C",
-          "score": 39,
+          "score": 35,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
-          "tier": "A",
-          "score": 60,
+          "tier": "B",
+          "score": 56,
           "confidence": "low"
         },
         "mplus": {
           "tier": "C",
-          "score": 39,
+          "score": 35,
           "confidence": "low"
         }
       },
@@ -3466,24 +3466,24 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 68,
+          "score": 72,
           "confidence": "low"
         },
         "mplus": {
           "tier": "S",
-          "score": 89,
+          "score": 93,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
           "tier": "A",
-          "score": 68,
+          "score": 72,
           "confidence": "low"
         },
         "mplus": {
           "tier": "S",
-          "score": 89,
+          "score": 93,
           "confidence": "low"
         }
       },
@@ -3763,24 +3763,24 @@
       "projection": {
         "raid": {
           "tier": "B",
-          "score": 53,
+          "score": 49,
           "confidence": "low"
         },
         "mplus": {
           "tier": "S",
-          "score": 100,
+          "score": 96,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 53,
+          "score": 49,
           "confidence": "low"
         },
         "mplus": {
           "tier": "S",
-          "score": 100,
+          "score": 96,
           "confidence": "low"
         }
       },
@@ -4053,24 +4053,24 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 67,
+          "score": 63,
           "confidence": "low"
         },
         "mplus": {
           "tier": "C",
-          "score": 33,
+          "score": 29,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
           "tier": "A",
-          "score": 67,
+          "score": 63,
           "confidence": "low"
         },
         "mplus": {
           "tier": "C",
-          "score": 33,
+          "score": 29,
           "confidence": "low"
         }
       },
@@ -4247,25 +4247,25 @@
       },
       "projection": {
         "raid": {
-          "tier": "A",
-          "score": 59,
+          "tier": "B",
+          "score": 55,
           "confidence": "low"
         },
         "mplus": {
           "tier": "B",
-          "score": 47,
+          "score": 43,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
-          "tier": "A",
-          "score": 59,
+          "tier": "B",
+          "score": 55,
           "confidence": "low"
         },
         "mplus": {
           "tier": "B",
-          "score": 47,
+          "score": 43,
           "confidence": "low"
         }
       },

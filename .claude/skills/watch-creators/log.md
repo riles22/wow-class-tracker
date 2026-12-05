@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-05 (nightly re-run, ~20:35 UTC) — 0 videos processed; queue 0 -> 0
+
+- 44/44 RSS feeds HTTP 200 (79 transcribable entries). Supadata verdict ok, 0 requested. New since the ~19:00 run: Bansherz o92NWjLb228 (raid testing VOD), Maximum MSpqQfHG07Q and Hopeful rUF1M7GfMJo streams, Tactyks 6lkT1CJywe4 (S3 M+/tank testing stream; Method M+ firewall anyway), Critcake K6FfOK6rY0M and Shadarek kZJsevHlgSU key runs, Psybear dci2m1Wq0fw / izen wY9RlIjbqK0 (WoW: Forever tuning), all left unseen. Sha FYAA4wo3rhs "12.2 PTR Testing | Brewmaster & Tanks" (stream-style description, like m1Dqe6rR5ig): yt-dlp metadata probe hit the runner bot wall, so live status is unknown; NOT queued, left UNSEEN for the next run to judge once it is surely a VOD (a possible Brewmaster "12.2 PTR" raid read). 0 takes, 0 metaNotes.
+
 ## 2026-12-05 (nightly, ~19:00 UTC) — 0 videos processed; queue 0 -> 0
 
 - 44/44 RSS feeds HTTP 200 (79 transcribable entries). Supadata verdict ok, 0 requested. Only new upload since the ~18:00 run: MadSkillzzTV Jde3I2BHTCY (WoW: Forever leveling stream), not in scope, left unseen. Earlier in-cycle raid-testing VODs, gear and PvP videos stay unseen as the previous run recorded. 0 takes, 0 metaNotes.
