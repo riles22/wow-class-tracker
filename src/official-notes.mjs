@@ -19,9 +19,14 @@ import { createHash } from "node:crypto";
    stays configured: its post 1 can still be edited, and dropping the row would drop its
    reviewed ledger history. Every compilation passes the title check, so the collector never
    notices a newer thread by itself; adding the next one is again an owner edit. */
+/* Live 12.1.7 hotfixes arrive in a third compilation, opened 2026-12-03 UTC (topic 2437078,
+   first titled "Midnight Hotfixes - December 2"; docs/1217-launch-runbook.md, After launch).
+   It joined the same three places, with `since` the 12.1.7 release date
+   (PHASES.livePatch.since). Both older compilations stay configured for the reason above. */
 export const OFFICIAL_NOTE_SOURCES = Object.freeze([
   { id: "live-hotfixes", topicId: 2336376, slug: "world-of-warcraft-midnight-hotfixes", patch: "12.1", era: "live", mode: "compilation", since: "2026-08-18" },
   { id: "live-hotfixes-1215", topicId: 2382684, slug: "world-of-warcraft-midnight-hotfixes", patch: "12.1.5", era: "live", mode: "compilation", since: "2026-10-13" },
+  { id: "live-hotfixes-1217", topicId: 2437078, slug: "world-of-warcraft-midnight-hotfixes", patch: "12.1.7", era: "live", mode: "compilation", since: "2026-12-01" },
 ]);
 export const noteHash = value => createHash("sha256").update(typeof value === "string" ? value : JSON.stringify(value)).digest("hex");
 export const noteUrl = (source, postNumber = 1) => `https://us.forums.blizzard.com/en/wow/t/${source.slug}/${source.topicId}/${postNumber}`;

@@ -6,7 +6,8 @@
     "maxAgeHours": 48,
     "sources": [
       "live-hotfixes",
-      "live-hotfixes-1215"
+      "live-hotfixes-1215",
+      "live-hotfixes-1217"
     ]
   },
   "minSuccessfulSources": 5,

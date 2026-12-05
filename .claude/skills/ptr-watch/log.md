@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-04 (nightly, ~19:30 UTC) — ledger unchanged; 0 feed entries; 12.2 PTR class tuning seen, not logged
+
+- Official ledger: live-hotfixes 2336376 post 1 v56 (138 sections) and live-hotfixes-1215 2382684 post 1 v24 (23 sections) unchanged; pending differed only in checkedAt; installed; check-official-notes --base=HEAD passes.
+- Unconfigured 12.1.7 compilation topic 2437078 re-read: post 1 still v1 (2026-12-03T02:38:43Z), December 2 section only (later posts are players plus Linxy's pin action). Still an owner change to configure.
+- Wowhead RSS (40 items, newest news=384097 12-04 12:21) and blizzard-tracker posts.json (newest 12-04 18:39Z): no live 12.1.7 class tuning and no new Midnight hotfix compilation. 12.2 PTR material only: news=384096 "Mage and Warlock Nerfs in Latest Patch 12.2 PTR Class Tuning" (12-04), Linxy reply in Eclipse dev-notes topic 2437748 (12-04 18:01Z), Worldcore boss feedback topics. `PHASES.ptr` is null: nothing logged; opening the 12.2 cycle is an owner action. Writeup step read-only.
+
 ## 2026-12-04 (local scheduled run, ~15:10 UTC) — ledger unchanged; 0 feed entries; 12.2 PTR development notes posted (owner action)
 
 - `fetch-official-notes.mjs`: live-hotfixes 2336376 (138 sections) and live-hotfixes-1215 2382684 (23 sections) unchanged; pending equal to the ledger apart from checkedAt, installed; check-official-notes --base=HEAD passes.

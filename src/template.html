@@ -2053,11 +2053,10 @@ function drawerHTML(s){
      promised "patch changes" on every row. Deliberately NOT applied to the ptr writeup
      lane (the decided flip consequence — see the baseline-view branch below) or to
      ptrDummy (genuinely PTR data, sunset with the cycle).
-     Known gap since realm placement (2026-09-26), dormant while PHASE.ptr is null: the
-     feed can now hold LIVE-realm entries during a cycle too, and this gate still hides the
-     whole feed — live lane and Shipped blocks included — in the live-only view. Whether
-     live-realm entries should escape it is an owner question, not a silent change; the
-     between-cycles invariant pins the current design. */
+     The tuning feed no longer follows this gate as a whole (audit 2026-10-04 F76, owner
+     decision 5 of 2026-12-01): each entry follows feedEntryShown, by its realm, so the
+     live-only view keeps the live lane and the Shipped blocks during a cycle and drops only
+     PTR-realm entries. The tier-set box still follows showCycle. */
   const showCycle = showPtr || !PHASE.ptr;
   // Hover-only info (outlook basis, movement history) restated as text so touch and
   // keyboard users can reach what mouse users see in tooltips. Additive.
@@ -2090,7 +2089,7 @@ function drawerHTML(s){
   // Inner content only — the .drawer shell is emitted empty by rowHTML and filled lazily
   // on open, so render() rebuilds ~1.3K visible nodes instead of ~9.3K (85% was drawers).
   return `<div class="drawer-in"><div class="drawer-grid">
-     <div>${left}${previewNotesHTML(s)}${showCycle?buildChangesHTML(s):""}${metricsHTML(s)}${showPtr?ptrDummyHTML(s):""}${timelineHTML(s)}</div>
+     <div>${left}${previewNotesHTML(s)}${buildChangesHTML(s)}${metricsHTML(s)}${showPtr?ptrDummyHTML(s):""}${timelineHTML(s)}</div>
      <div>${cmpBtnHTML(s)}${tierset}${profileHTML(s)}${sourceBreakdownHTML(s)}${takesHTML(s)}${metaNotesHTML(s)}${communityHTML(s)}</div>
    </div></div>`;
 }
@@ -2119,12 +2118,21 @@ function buildEntryHTML(b, s){
    `realm`, else the kind default — build → ptr, anything else → live); this mirror only
    serves entries assembled in the browser without one. */
 const realmOf = b => b.realm ?? ((b.kind ?? "build") === "build" ? "ptr" : "live");
+/* Which feed entries the current era view shows: the drawer's tuning lanes and the NEW
+   badge read the same rule (audit 2026-10-04 F76, owner decision 5 of 2026-12-01).
+   Between cycles every view shows the whole feed. With a cycle open, the PTR and Both
+   views show the whole feed, and the live-only view keeps the live-realm entries (live
+   tuning, live hotfixes, patch notes) and hides only the PTR-realm ones. Until this rule,
+   the live-only view hid the whole feed and every NEW badge during a cycle, live entries
+   included: both gates predated realm placement. */
+const feedEntryShown = b => state.era !== "live" || !PHASE.ptr || realmOf(b) === "live";
 /* Dotted patch versions compared numerically ("12.1" < "12.1.5" < "12.10") — the client
    copy of render.mjs comparePatchVersions, used only to order the Shipped blocks. */
 const patchCmp = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
   for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]??0)-(y[i]??0); if(d) return d<0?-1:1; } return 0; };
 function buildChangesHTML(s){
-  const bc = s.buildChanges || [];
+  // Filtered for the era view only; entry ids still index the full s.buildChanges.
+  const bc = (s.buildChanges || []).filter(feedEntryShown);
   if(!bc.length) return "";
   /* Three lanes, newest authority first (2026-08-19 audit, A1; realm-placed 2026-09-26).
      Lanes follow the entry's REALM, not its kind: kind describes the citation, so placing
@@ -2177,7 +2185,6 @@ const NEW_WINDOW_DAYS = 3;
 { const el = document.getElementById("newwindow"); if(el) el.textContent = NEW_WINDOW_DAYS; } // legend stays in sync
 function freshTargetId(s, kind, index){ return `fresh-${slugOf(s)}-${kind}-${index}`; }
 function newInfoFor(s){
-  if(state.era === "live" && PHASE.ptr) return null;
   const now = Date.now();
   let best = null;
   const consider = (dateStr, label, kind, targetId, identity) => {
@@ -2190,7 +2197,7 @@ function newInfoFor(s){
   for(const t of visibleTakesFor(s))
     consider(t.date, `${t.creator} take`, "take", freshTargetId(s,"take",CREATOR_TAKES.indexOf(t)), [t.url,t.creator,t.claim,t.patchContext]);
   for(const [index,b] of (s.buildChanges||[]).entries()){
-    if(!b.lines?.length) continue;
+    if(!b.lines?.length || !feedEntryShown(b)) continue;
     // Labelled by REALM (2026-09-26) — the client copy of render.mjs feedEntryLabel. By kind
     // alone a live "Class Tuning Incoming" pass announced itself as "PTR development notes".
     const kind = b.kind ?? "build", onLive = realmOf(b) === "live";
@@ -2202,15 +2209,13 @@ function newInfoFor(s){
   return best;
 }
 function newBadgeHTML(s){
-  /* Era-gated ONLY while a PTR cycle is running (audit 2026-08-14, amended 2026-08-19
-     audit A3). The gate was written when, during a cycle, both of newInfoFor's inputs —
-     creator takes and the build feed — were next-patch content, so a live-only view hid
-     the badge. Between cycles the same inputs are LIVE-season content arriving daily
-     (hotfix rounds, fresh takes), and the permanent live-pin was silencing the freshness
-     cue forever. Since realm placement (2026-09-26) the feed can also carry live-realm
-     entries DURING a cycle, which this gate still hides in the live-only view — the same
-     dormant, owner-level question as drawerHTML's showCycle gate. */
-  if(state.era === "live" && PHASE.ptr) return "";
+  /* No era gate of its own (audit 2026-10-04 F76, owner decision 5 of 2026-12-01). The
+     badge points at the newest item the drawer shows in this view, so it follows the same
+     rules: takes by visibleTakesFor (their era), feed entries by feedEntryShown (their
+     realm). It used to return nothing in the live-only view whenever a cycle was open, a
+     gate written when both of its inputs were next-patch content during a cycle (audit
+     2026-08-14, amended 2026-08-19 A3). Since realm placement (2026-09-26) the feed also
+     carries live-realm entries during a cycle, and the gate hid their badges with them. */
   const ni = newInfoFor(s);
   return ni ? `<button type="button" class="newbadge" data-fresh-target="${ni.targetId}" aria-controls="drawer-${slugOf(s)}" title="Show new — ${esc(ni.label)} · ${esc(ni.date)}" aria-label="Show new information for ${esc(s.spec)} ${esc(s.class)}: ${esc(ni.label)} · ${esc(ni.date)}">NEW</button>` : "";
 }
@@ -3573,11 +3578,11 @@ function renderChanges(){
   const ptrOk = state.era !== "live";
   /* Split gate (2026-08-19 audit, A3): Dummy Dome and the latest-PTR-build mention are
      genuinely PTR content and stay behind the strict era gate (dormant between cycles).
-     The fresh-info lane's inputs become LIVE-season content between cycles — hotfix
-     rounds, new takes — so it follows the same rule as the NEW badge it counts. */
-  const cycleOk = state.era !== "live" || !PHASE.ptr;
+     The fresh-info lane counts the NEW badges, so it takes no gate of its own: newInfoFor
+     already reads only what the view shows, and in the live-only view during a cycle that
+     is live takes and live-realm feed entries (audit 2026-10-04 F76). */
   const dummyMoves = ptrOk ? SPECS.filter(s=>s.ptrDummy?.rankDelta) : [];
-  const freshSpecs = cycleOk ? SPECS.filter(s=>newInfoFor(s)) : [];
+  const freshSpecs = SPECS.filter(s=>newInfoFor(s));
   const fresh = freshSpecs.length;
   /* Nothing to narrate has TWO meanings and they must not look the same (2026-08-15).
      Either nothing moved — honest stability, and hiding the strip is correct — or the
@@ -3609,7 +3614,7 @@ function renderChanges(){
       ? ` <span class="mnote">(${x.m.scoreDelta>0?"+":""}${x.m.scoreDelta} pts)</span>` : "";
     return `<button type="button" class="chjump" data-cls="${esc(x.s.class)}" data-spec="${esc(x.s.spec)}"><b>${esc(x.s.spec)} ${esc(x.s.class)}</b> <span class="mnote">${esc(label)}</span> ${x.b==="raid"?"Raid":"M+"} ${esc(x.m.was)} → ${esc(tierNow(x.s,x.b))} <span class="mv" data-d="${x.m.delta>0?'up':'down'}" title="${esc(label)} ${x.b==="raid"?"raid":"M+"} tier ${x.m.delta>0?'rose':'fell'} since ${esc(fmtDate(x.m.since))}${x.m.scoreDelta!=null?`, score ${x.m.scoreDelta>0?"+":""}${x.m.scoreDelta}`:""}">${x.m.delta>0?'▲':'▼'}</span>${sd} <span class="mnote">since ${esc(fmtDate(x.m.since))}</span></button>`;
   };
-  host.innerHTML = `<details class="changes"><summary><b>What changed</b> <span class="mnote">${esc(label)}${META.movementSince?` · since ${esc(fmtDate(META.movementSince))}`:""}</span> — <span class="mv" data-d="up">▲${ups}</span> <span class="mv" data-d="down">▼${downs}</span> tier moves${ptrOk?` · ${dummyMoves.length} Dummy Dome shifts`:""}${cycleOk?` · ${fresh} specs with fresh info`:""}${ptrOk&&META.latestPtrBuild?` · latest PTR build ${esc(fmtDate(META.latestPtrBuild))}`:""}</summary>
+  host.innerHTML = `<details class="changes"><summary><b>What changed</b> <span class="mnote">${esc(label)}${META.movementSince?` · since ${esc(fmtDate(META.movementSince))}`:""}</span> — <span class="mv" data-d="up">▲${ups}</span> <span class="mv" data-d="down">▼${downs}</span> tier moves${ptrOk?` · ${dummyMoves.length} Dummy Dome shifts`:""} · ${fresh} specs with fresh info${ptrOk&&META.latestPtrBuild?` · latest PTR build ${esc(fmtDate(META.latestPtrBuild))}`:""}</summary>
     <div class="chlist">${moves.map(line).join("") || `<span class='mnote'>No ${esc(label)} tier moves since the baseline.</span>`}
     ${dummyMoves.map(s=>`<button type="button" class="chjump" data-cls="${esc(s.class)}" data-spec="${esc(s.spec)}"><b>${esc(s.spec)} ${esc(s.class)}</b> Dummy Dome rank ${s.ptrDummy.rankDelta>0?'climbed':'fell'} ${Math.abs(s.ptrDummy.rankDelta)} <span class="mnote">(now #${s.ptrDummy.rank}/${s.ptrDummy.of})</span></button>`).join("")}</div>
     ${freshSpecs.length?`<details class="chfresh"><summary>${freshSpecs.length} specs with fresh info</summary><div class="chlist">${freshSpecs.map(s=>`<button type="button" class="chjump" data-cls="${esc(s.class)}" data-spec="${esc(s.spec)}"><b>${esc(s.spec)} ${esc(s.class)}</b> <span class="mnote">new take or tuning in the last ${NEW_WINDOW_DAYS} days</span></button>`).join("")}</div></details>`:""}
