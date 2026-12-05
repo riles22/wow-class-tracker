@@ -1,7 +1,9 @@
 # Spec Tracker
 
-Currently covering: **12.1 "Curse of Ula'tek" / Season 2 — LIVE** (patch 11 Aug 2026,
-Season 2 opened 18 Aug 2026; Season 1's final standings live on as a frozen archive page).
+Currently covering: **Season 2 — LIVE on patch 12.1.7 "Echoes of the Worldcore"** (Season 2
+opened 18 Aug 2026 with 12.1; 12.1.5 and 12.1.7 followed inside the season), and the
+**12.2 "Eclipse" PTR**, open since 3 Dec 2026, which the tracker's own forecast now reads.
+Season 1's final standings live on as a frozen archive page.
 
 [![Deploy](https://github.com/riles22/wow-class-tracker/actions/workflows/deploy.yml/badge.svg)](https://github.com/riles22/wow-class-tracker/actions/workflows/deploy.yml)
 
@@ -18,14 +20,13 @@ Made by **[riles22](https://github.com/riles22)**. A personal project — if you
 
 - **Consensus tiers** from every tier-list source in `sources.json` (currently Icy Veins,
   Method, Wowhead and Archon — four editorial tier lists), each mapped onto one 0–100 axis and
-  averaged, with a divergence marker where the sources disagree. A toggle switches from the
+  averaged, with a ± marker where the sources are 40 or more points apart. A toggle switches from the
   consensus to any single source. Only real tier lists count here: WoWMeta was retyped to a
   metrics source in July 2026 once its letters were found to cluster on player count rather
   than performance, and it now contributes a number instead of a grade.
-- **Era toggle** — during a PTR cycle, view the live season, the next patch's read, or
-  both at once. Between cycles (as now, since the 18 Aug flip) there is only one era, so
-  the toggle hides and every surface shows the live season; it returns when the 12.2 PTR
-  opens.
+- **Era toggle** — during a PTR cycle (as now, for 12.2), view the live season, the next
+  patch's read, or both at once. Between cycles there is only one era, so the toggle hides
+  and every surface shows the live season.
 - **Numbers that stay numbers.** Only real tier lists feed the letter consensus; measured
   data is shown as figures and never converted to grades — Warcraft Logs median rDPS/HPS,
   Archon 95th-percentile throughput and M+ score, Murlok top-50 rating ceilings, and
@@ -35,19 +36,23 @@ Made by **[riles22](https://github.com/riles22)**. A personal project — if you
   consolidated "Shipped in {patch}" launch notes as the authority beneath (newest patch
   first), and the PTR development history that led there — plus the Season 2 tier-set
   bonuses as fact.
-- **"Ours: 12.1" forecast — a FROZEN record** — the tracker's own pre-launch forecast
-  tier list (raid + M+), declared frozen 2026-08-11 and rendered as a record: live
-  consensus baseline blended with PTR testing percentiles and Dummy Dome composites,
-  nudged by the tuning outlook and cited meta reads, every cell carrying its full
-  component math and a confidence tag. A projection, not a source — it never feeds the
-  consensus — and once the S2 consensus settles, a report card grades it.
-- **Timeline sparklines** — every drawer charts the spec's consensus score (and our 12.1
-  projection) across the daily history snapshots — the story of the meta, not just today.
+- **"Ours: 12.2" forecast** — the tracker's own forecast tier list (raid + M+) for the
+  coming patch: the live consensus, blended with PTR testing logs, Dummy Dome composites
+  and outside next-patch tier lists as each one appears, nudged by the tuning outlook and
+  cited creator reads. Every cell carries its component math and a confidence tag, and the
+  page names which inputs are not in it yet. A projection, not a source — it never feeds
+  the consensus.
+- **Forecast report card** — the 12.1 forecast was frozen before launch (2026-08-11) and
+  graded against the settled Season 2 consensus: 41 of 80 main letters right at +28 days,
+  against 27 for keeping the old tiers and 44 for Wowhead's own pre-launch list. The 12.2
+  forecast is frozen and graded the same way after its launch.
+- **Timeline sparklines** — every drawer charts the spec's consensus score (and the
+  forecast) across the history snapshots — the story of the meta, not just today.
 - **Deep links, watchlist & compare** — every view is a shareable URL; star your specs
   (saved in-browser) and pin up to three side by side.
 - **Movement arrows** (▲▼) versus the last snapshot where anything actually changed —
-  per tier and per metric, for the consensus and for our own 12.1 forecast.
-- **"Into 12.1 — biggest movers"** — the specs whose forecast tier differs most from their
+  per tier and per metric, for the consensus and for our own forecast.
+- **"Into 12.2 — biggest movers"** — the specs whose forecast tier differs most from their
   live consensus, ranked both ways, so the season-over-season shift is one glance.
 - **Fight view** — pick a raid boss or M+ dungeon and the matching tier column swaps to
   Archon's per-encounter tiers (single-source by design, and labelled as Archon).

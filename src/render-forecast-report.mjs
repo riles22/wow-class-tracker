@@ -111,6 +111,15 @@ export function createForecastReport({ frozenForecast: artifact, historySnapshot
     actualDate: latest.grade.actualDate,
     settleDays: latest.settleDays, coverage: latest.grade.coverage, overall: latest.grade.overall,
     scorecard: compactScorecard(latest.scorecard), baselineScorecard: compactScorecard(latest.baselineScorecard),
+    /* Site lists made with the same information cutoff and graded on the same cells
+       (2026-12-05, visitor audit). The chip showed "41 of 80 right" with nothing beside it,
+       which reads as a coin flip; the report shows keeping the old tiers got 27 and
+       Wowhead's own pre-launch list got 44. A list covering fewer cells is left out here
+       (Icy Veins' PTR list rated 40 of 80) because its count would not compare. */
+    sameCutoffSites: (latest.sourcePredictions?.cohorts ?? [])
+      .filter(c => c.comparisonGroup === "same-cutoff" && compactScorecard(c.scorecard)
+        && c.scorecard.method === latest.scorecard?.method && c.scorecard.total === latest.scorecard?.total)
+      .map(c => ({ label: c.label, date: c.date, right: c.scorecard.right, total: c.scorecard.total })),
     comparable: true
   } : null;
   return { artifact, forecast, checkpoints, summary };

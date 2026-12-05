@@ -1243,7 +1243,7 @@ ui("a spec with takes but no writeup says what IS known, not 'pending'", async p
   }, [bare.class, bare.spec]);
   if (data.meta.phases.ptr) {
     assert.match(text, /cited creator take/, "the slot points at the takes");
-    assert.match(text, new RegExp(`distilled ${reEsc(fcPatchOf(data.meta))} read`),
+    assert.match(text, new RegExp(`written up ${reEsc(fcPatchOf(data.meta))} for this spec`),
       "the slot names the open cycle's patch, never a closed one");
   } else {
     // Post-flip the writeup lane sunsets with the rest of the PTR surfaces (DECISION 3
