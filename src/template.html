@@ -2092,10 +2092,23 @@ function communityHTML(s){
   </div></div>`;
 }
 
-function tierSetHTML(s){
-  const ts = s.tierSet, p = s.ptr;
+/* The tier-set box (owner decisions of 2026-12-05). spec.tierSet is the LIVE season's set as
+   fact, so the heading names that season (seasonNameOf, never a literal: the Season 3 flip
+   relabels it with no edit) and stamps it "live · as of <asOf>", the date linked to the source
+   the set was last read from. Until 2026-12-05 it read "datamined <asOf> · may still tune",
+   which described the 12.1 cycle's PTR set. Of the 40 sources on file that day only 7 were
+   datamines (the rest are Blizzard development notes, live tuning posts, hotfix rounds and item
+   pages), and the set has been live since 2026-08-18.
+   During a cycle the writeup's set2/set4 and watch are the CYCLE's set lines: Season 3
+   bonuses, or PTR edits to the live ones (ptr-watch skill, "Tier sets during the cycle"). They
+   carry the cycle's label and follow the era view (showPtr), so the live-only view keeps the
+   live set and drops only them, as the feed drops only PTR-realm entries (feedEntryShown).
+   Between cycles the writeup lines render as before: unlabelled, in every view. */
+function tierSetHTML(s, showPtr){
+  const ts = s.tierSet, p = (PHASE.ptr && !showPtr) ? null : s.ptr;
   if(!ts && !(p && (p.set2 || p.set4 || p.watch))) return "";
-  // Show the actual datamined bonus (tierSet) with the writeup's commentary beneath it.
+  const cycleTag = PHASE.ptr ? `${esc(PHASE.ptr.label)}: ` : "";
+  // Show the live bonus (tierSet) with the writeup's commentary beneath it.
   // If the commentary predates the datamined bonus (it reviews a since-replaced design,
   // marked by a trailing "(pre-<date> …)"/"(Reviews the pre-… )" clause), surface that
   // reconciliation FIRST as a badge — otherwise the reader meets stale numbers before
@@ -2109,13 +2122,19 @@ function tierSetHTML(s){
     }
     const commentary = note
       ? `${pre?`<span class="mnote" style="display:block;margin-top:3px;color:var(--accent)">⚠ ${esc(pre)}</span>`:""}`
-        + `<span class="mnote" style="display:block;margin-top:3px">▸ ${esc(body)}</span>`
+        + `<span class="mnote" style="display:block;margin-top:3px">▸ ${cycleTag}${esc(body)}</span>`
       : "";
     return `<div class="setrow"><span class="pc">${pc}</span><span class="pct">${bonus?esc(bonus):"—"}${commentary}</span></div>`;
   };
-  const src = ts?.source
-    ? ` <a href="${esc(safeHref(ts.source))}" target="_blank" rel="noopener" class="mnote" style="text-transform:none;letter-spacing:0">datamined${ts.asOf?` ${esc(ts.asOf)}`:""} · may still tune</a>` : "";
-  return `<p class="d-h">Season 2 tier set${src}</p><div class="setbox">
+  /* " · " before "live" on purpose: foldDrawerColumn cuts the collapsed summary at the first
+     " ·", so it reads "<season> tier set" and the full stamp stays visible once opened. */
+  const asOf = ts?.asOf ? `as of ${esc(ts.asOf)}` : "";
+  const cite = ts?.source
+    ? ` · <a href="${esc(safeHref(ts.source))}" target="_blank" rel="noopener">${asOf || "source"}</a>`
+    : asOf ? ` · ${asOf}` : "";
+  const stamp = ts ? ` <span class="mnote" style="text-transform:none;letter-spacing:0">· live${cite}</span>` : "";
+  const season = seasonNameOf(PHASE.liveSeason) ?? PHASE.liveLabel;
+  return `<p class="d-h">${esc(season)} tier set${stamp}</p><div class="setbox">
     ${piece("2&nbsp;pc", ts?.set2, p?.set2)}
     ${piece("4&nbsp;pc", ts?.set4, p?.set4)}
   </div>${p?.watch?`<div class="watch"><b>Watch</b>${esc(p.watch)}</div>`:""}`;
@@ -2123,19 +2142,19 @@ function tierSetHTML(s){
 function drawerHTML(s){
   const p = s.ptr;
   const showPtr = state.era !== "live";
-  /* The CURRENT-CYCLE content lane (2026-08-19 audit, A1/A2). During a PTR cycle the
-     official-tuning feed and the next season's tier set are next-patch content and follow
-     the era view (showPtr). Between cycles they are LIVE-season facts — the launch notes,
-     the live hotfix rounds, the set bonuses of the season being played — and gating them
-     on a toggle that no longer exists made them permanently invisible while the masthead
-     promised "patch changes" on every row. Deliberately NOT applied to the ptr writeup
-     lane (the decided flip consequence — see the baseline-view branch below) or to
-     ptrDummy (genuinely PTR data, sunset with the cycle).
-     The tuning feed no longer follows this gate as a whole (audit 2026-10-04 F76, owner
-     decision 5 of 2026-12-01): each entry follows feedEntryShown, by its realm, so the
-     live-only view keeps the live lane and the Shipped blocks during a cycle and drops only
-     PTR-realm entries. The tier-set box still follows showCycle. */
-  const showCycle = showPtr || !PHASE.ptr;
+  /* The CURRENT-CYCLE content lane (2026-08-19 audit, A1/A2). Between cycles the tuning
+     feed and the tier set are LIVE-season facts — the launch notes, the live hotfix rounds,
+     the set bonuses of the season being played — and gating them on a toggle that no longer
+     exists made them permanently invisible while the masthead promised "patch changes" on
+     every row. Deliberately NOT applied to the ptr writeup lane (the decided flip
+     consequence — see the baseline-view branch below) or to ptrDummy (genuinely PTR data,
+     sunset with the cycle).
+     During a cycle neither follows the era view as a whole any more. Each feed entry follows
+     feedEntryShown, by its realm (audit 2026-10-04 F76, owner decision 5 of 2026-12-01), and
+     the tier-set box shows the live set in every view with only the cycle's set lines
+     following showPtr (owner decision 2026-12-05, tierSetHTML). Until then a `showCycle`
+     gate hid the whole box from the live-only view during a cycle, because the next
+     season's set lines rode in it. */
   // Hover-only info (outlook basis, movement history) restated as text so touch and
   // keyboard users can reach what mouse users see in tooltips. Additive.
   const signals = [];
@@ -2163,7 +2182,7 @@ function drawerHTML(s){
        <p class="d-summary"><span class="theme">${PHASE.liveLabel} baseline view</span><br>${PHASE.ptr
          ? `Live-season data only — switch Era to ${PHASE.ptr.label} (or Both) for the change read.`
          : `Live-season data.`}</p>${signalHTML}`;
-  const tierset = showCycle ? tierSetHTML(s) : "";
+  const tierset = tierSetHTML(s, showPtr);
   // Inner content only — the .drawer shell is emitted empty by rowHTML and filled lazily
   // on open, so render() rebuilds ~1.3K visible nodes instead of ~9.3K (85% was drawers).
   return `<div class="drawer-in"><div class="drawer-grid">
