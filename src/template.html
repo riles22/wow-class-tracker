@@ -678,6 +678,28 @@ try {
     border:1px solid color-mix(in srgb,var(--accent) 26%,transparent); border-radius:8px
   }
   .ptrcaveat b{color:var(--accent); font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase}
+  /* Phones: the caveat is a one-line chip (2026-12-05, owner decision), like the health
+     banner. With a cycle open it took 82px on Windows and more on CI's Linux fonts, and
+     with a NEW badge on the first card that pushed the card below the 812px opening
+     screen the phone invariant requires. The chip's summary still states the claim; its
+     body is a CLONE of the full caveat with the explanation already open (filled at
+     startup, the legend sheet's rule), so the two presentations cannot drift. */
+  .cv-fold{display:none}
+  .cv-fold > summary{display:flex; align-items:center; gap:8px; cursor:pointer; list-style:none; padding:6px 0}
+  .cv-fold > summary::-webkit-details-marker{display:none}
+  .cv-fold > summary::before{content:"▸"; font-size:9px; color:var(--accent); transition:transform .15s}
+  .cv-fold[open] > summary::before{transform:rotate(90deg)}
+  .cv-fold > summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
+  .cv-key{color:var(--ink)}
+  .cv-body{padding:0 0 8px}
+  .ptrcaveat .cv-body .caveat-more > summary{display:none}
+  html[data-reduce-motion="true"] .cv-fold > summary::before{transition:none}
+  @media(pointer:coarse){ .cv-fold > summary{min-height:44px} }
+  @media(max-width:759px){
+    .ptrcaveat{padding:0 12px}
+    .ptrcaveat > .cv-wide{display:none}
+    .ptrcaveat > .cv-fold{display:block}
+  }
   /* Data-health banner (H1): honest, visible marker that a subset of empirical data is
      frozen upstream while the header's "latest snapshot" reflects the nightly-fresh
      tiers/sims. Amber, full-bleed under the masthead, only shown when a series is stale. */
@@ -1233,7 +1255,7 @@ try {
   <!-- Deliberately NOT a disclosure: template history records that hiding this buried the
        honesty disclaimer from first-time visitors. Condensed in place instead — the claim
        stays visible, the three sentences of explanation fold. -->
-  <div class="ptrcaveat" id="ptrcaveat"><b>PTR read</b> — everything <span class="fcpatch"></span> on this page is <b style="text-transform:none;letter-spacing:0;font-family:inherit;font-size:inherit;color:var(--ink)">early evidence, not settled fact</b>. <details class="caveat-more"><summary>what that means</summary>Sim numbers (Bloodmallet, SimC) desync between PTR and live and run immature rotations. PTR log cuts (Warcraft Logs PTR zones, Robydoby) are real player parses, but on tiny, tuning-in-flux samples (n often &lt;100). Treat all of it as directional until ~2 weeks of live logs confirm it.</details></div>
+  <div class="ptrcaveat" id="ptrcaveat"><details class="cv-fold"><summary><span class="cv-line"><b>PTR read</b> — <span class="cv-key">early evidence, not settled fact</span></span></summary><div class="cv-body"></div></details><span class="cv-wide"><b>PTR read</b> — everything <span class="fcpatch"></span> on this page is <b style="text-transform:none;letter-spacing:0;font-family:inherit;font-size:inherit;color:var(--ink)">early evidence, not settled fact</b>. <details class="caveat-more"><summary>what that means</summary>Sim numbers (Bloodmallet, SimC) desync between PTR and live and run immature rotations. PTR log cuts (Warcraft Logs PTR zones, Robydoby) are real player parses, but on tiny, tuning-in-flux samples (n often &lt;100). Treat all of it as directional until ~2 weeks of live logs confirm it.</details></span></div>
 
   <!-- BELOW the PTR caveat, deliberately. The biggest forecast movers are precisely the
        rows driven hardest by tiny-n PTR cuts, so headlining them above their own caveat
@@ -1630,6 +1652,17 @@ const FC_PATCH = FROZEN_FC?.declaredPhase ? String(FROZEN_FC.declaredPhase).spli
   : seasonLabelOf(SEASON_ORDER[SEASON_ORDER.indexOf(PHASE.liveSeason) + 1]);
 // The static lede and legend carry an empty .fcpatch span for the same label.
 document.querySelectorAll(".fcpatch").forEach(el => { el.textContent = FC_PATCH; });
+{
+  // The phone chip's body is the full caveat, cloned after .fcpatch is filled, with the
+  // explanation open and its own "what that means" summary hidden (see .cv-fold).
+  const cv = document.getElementById("ptrcaveat");
+  const body = cv?.querySelector(".cv-body"), wide = cv?.querySelector(".cv-wide");
+  if (body && wide) {
+    body.innerHTML = wide.innerHTML;
+    const more = body.querySelector("details");
+    if (more) more.open = true;
+  }
+}
 {
   /* Old letters still count in full (audit 2026-10-04, F13). render.mjs retainedRatings
      names them from the actual cells and registry dates and measures each one's share of
@@ -2647,7 +2680,7 @@ function render(){
   // there is" — which is how a phone tester read the DPS filter and reported specs missing
   // (feedback 2026-08-05). Matches the #toolstatus phrasing below; unfiltered stays plain.
   document.getElementById('count').textContent =
-    `${shown}${shown < SPECS.length ? ` of ${SPECS.length}` : ''} spec${shown!==1?'s':''}${state.ptrOnly || !PHASE.ptr ? '' : ` · ${ptrShown} tracked`}`;
+    `${shown}${shown < SPECS.length ? ` of ${SPECS.length}` : ''} spec${shown!==1?'s':''}${state.ptrOnly || !PHASE.ptr || !ptrShown ? '' : ` · ${ptrShown} tracked`}`;
   {
     const st = document.getElementById('toolstatus');
     if(st){

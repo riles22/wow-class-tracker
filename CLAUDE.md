@@ -482,7 +482,13 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   The compact phone preamble still shows source count, snapshot date, retained-source
   dates, the 0–100 definition, S threshold and within-role qualifier. At 375×812 the
   first complete tracker card now fits on the opening screen; older Console
-  measurements below are historical. Archive navigation wraps on phones, and its named
+  measurements below are historical. With a cycle open it fits only because, under
+  760px, the PTR caveat folds to a one-line chip ("PTR read — early evidence, not
+  settled fact"), whose body is a startup clone of the full caveat with its explanation
+  open, and the count drops "· 0 tracked" while no spec has a writeup (owner decision
+  2026-12-05). At the 12.2 open the full caveat (82px on Windows, more on CI's Linux
+  fonts) plus a NEW badge on the first card put the card below 812px and reddened CI's
+  Chromium job; the chip saves 54px. Archive navigation wraps on phones, and its named
   table regions scroll by keyboard.
   [Implementation and verification](docs/ui-ux-audit-fixes-2026-09-09.md).
 - **`SNAPSHOT_PHASE` (`render.mjs`) — the 12.1 flip is DONE** (2026-08-18: `"12.1-ptr"`
