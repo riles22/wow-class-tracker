@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-05 (local scheduled run, ~15:10 UTC) — IV 80/80, Wowhead 80/80, Archon 80/80; 0 letter moves
+
+- Icy Veins (home curl, browser headers): 6 pages 200, one tier-list table each (27/7/6 per bracket), 80 non-null, 0 unmatched, Devourer present, Season 2 cue; titles still "Midnight (12.1.7)" / "Patch 12.1.7"; dateModified 2026-11-30 on all six = stored published; 0 letter moves; snapshot -> 12-05.
+- Wowhead (Brave, device id 1dc1b761, navigator.brave object; `[tier-list=rows]` from the page HTML after unescaping `\/`, block end found at the next `[/tier-list`): 6 pages, one block each, 80/80, titles Midnight Season 2; dateModified raid 12-02/11-03/12-02, M+ 10-22/10-13/10-23 = stored published; 0 letter moves; snapshot -> 12-05.
+- Archon (Brave, `src/archon-capture.mjs` snippet, no challenge, output written to a `<pre>` and read with get_page_text): 9 pages; lastUpdated 12-04 except M+ DPS and Mythic raid healer 12-05; checker exit 0, all nine hashes verified. 0 letter changes in both brackets (the Feral/Guardian/Vengeance raid letters held at the 12-04 values). 10 snapshot stamps -> 12-05 as the checker listed.
+- check-refresh --manifest after each site: source churn vs HEAD "no letter changed"; only the expected stale-startedAt failure. 0 seasonVerified changes; freeze-season: nothing to freeze. Method not re-read (the nightly reads it).
+
 ## 2026-12-04 (nightly, ~19:30 UTC) — Method 80/80, 0 moves; IV/Wowhead/Archon blocked
 
 - Method (browser-header curl, HTTP 200): raid 40/40 (S6 A11 B17 C6), M+ 40/40 (S6 A12 B18 C4); bodies rank Midnight Season 2 (meta tags still say TWW Season 3, body wins), Devourer present; 0 letter changes; snapshot 12-04; page dates M+ 2026-10-14, raid 2026-08-10.

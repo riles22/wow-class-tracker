@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-05 (local scheduled run, ~15:10 UTC) — 12.1.7 compilation edited to v3 (Dec 4, no class content); 0 feed entries
+
+- `fetch-official-notes.mjs`: live-hotfixes 2336376 (138 sections) and live-hotfixes-1215 2382684 (23 sections) unchanged apart from checkedAt. live-hotfixes-1217 2437078 post 1 is now **v3** (updated 2026-12-05T02:24:36Z, retitled "Midnight Hotfixes - December 4"): the new December 4 block is Housing, Omnium Folio, Quests, Reputation and UI only (read from the topic JSON), the same 2 class sections with unchanged hashes keep their resolutions. Pending installed; check-official-notes --base=HEAD passes.
+- Wowhead RSS (newest news=384113 12-05 09:00) : no live 12.1.7 class tuning; news=384112 is the Dec 4 Midnight hotfixes (the post above, no class content). 12.2 PTR material only (384113 PvP sets, 384106 dungeon journal, 384102 titles, 384098 trinkets, 384096 Mage/Warlock PTR tuning from 12-04) and WoW: Forever items. `PHASES.ptr` is null: nothing logged; opening the 12.2 cycle is an owner action. 0 feed entries.
+
 ## 2026-12-04 (nightly, ~19:30 UTC) — ledger unchanged; 0 feed entries; 12.2 PTR class tuning seen, not logged
 
 - Official ledger: live-hotfixes 2336376 post 1 v56 (138 sections) and live-hotfixes-1215 2382684 post 1 v24 (23 sections) unchanged; pending differed only in checkedAt; installed; check-official-notes --base=HEAD passes.

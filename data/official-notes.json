@@ -5,7 +5,7 @@
       "topicId": 2336376,
       "patch": "12.1",
       "era": "live",
-      "checkedAt": "2026-12-04T19:27:32.799Z",
+      "checkedAt": "2026-12-05T15:11:16.735Z",
       "removedSections": [
         {
           "id": "2336376:1:2026-08-18:classes:death-knight:1",
@@ -2656,7 +2656,7 @@
       "topicId": 2382684,
       "patch": "12.1.5",
       "era": "live",
-      "checkedAt": "2026-12-04T19:27:32.799Z",
+      "checkedAt": "2026-12-05T15:11:16.735Z",
       "removedSections": [],
       "posts": [
         {
@@ -3037,15 +3037,15 @@
       "topicId": 2437078,
       "patch": "12.1.7",
       "era": "live",
-      "checkedAt": "2026-12-04T16:09:33.633Z",
+      "checkedAt": "2026-12-05T15:11:16.735Z",
       "removedSections": [],
       "posts": [
         {
           "id": 31158278,
           "postNumber": 1,
-          "version": 1,
-          "updatedAt": "2026-12-03T02:38:43.680Z",
-          "bodySha256": "53be34b3397604e99ee057a1952907d867bfde26609e32b9c252a55c102065fe",
+          "version": 3,
+          "updatedAt": "2026-12-05T02:24:36.452Z",
+          "bodySha256": "979eb7915483e05b41a14f4d2fadf144a279f916eabb570586224f85412d66ed",
           "sections": [
             {
               "id": "2437078:1:2026-12-02:classes:fixed-an-issue-where-players-were-not-gaining-parry-or-dodge-from-their-stats:1",

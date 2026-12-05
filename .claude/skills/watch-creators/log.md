@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-05 (local scheduled run, ~15:10 UTC) — queue 17 -> 17; 0 takes, 0 metaNotes
+
+- One anonymous caption probe (Dratnos `k_wXUnQXscg`, first in the queue) drew HTTP 429 on the subtitle download, not retried: the caption flag still holds. The in-browser lane was NOT used: 17 queued 12.2 PTR videos is more than the "handful" that lane is scoped to (it ties volume to the owner's Google account), and the nightly's Supadata lane can take all 17 under its 25-per-run cap. Queue left intact for tonight's nightly; nothing distilled, skipped or marked seen. RSS feeds not re-polled here (the nightly polls them).
+
 ## 2026-12-04 (nightly, ~19:30 UTC) — 44/44 feeds; queue 0 -> 17; 0 takes, 0 metaNotes
 
 - RSS 44/44 feeds HTTP 200. Supadata verdict ok, 0 requested (queue was empty; usage 4 counted + 1 uncertain in the 30-day window).
