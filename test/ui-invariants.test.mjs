@@ -1614,10 +1614,12 @@ test("the FROZEN forecast column renders in the post-flip live view, labelled as
    assertion: between cycles, CURRENT-cycle content must be reachable in the live view. */
 ui("between cycles, a post-launch hotfix and the tier set are reachable in the live drawer", async (page, t) => {
   const data = payload();
-  // Only meaningful between cycles — during a PTR cycle the live view hides the lane by
-  // design and the era toggle offers the way in (the mirror of the guard two tests down).
-  // Out of scope is a reported skip, never a silent pass (2026-10-04 audit, F71).
-  if (data.meta.phases.ptr) { t.skip("a PTR cycle is open: the live view hides this lane by design"); return; }
+  // Only meaningful between cycles. During a PTR cycle the live view still hides the
+  // tier-set box (next season's set commentary rides in it) while its live-realm feed
+  // entries stay (audit 2026-10-04 F76), which the fixture-driven "cycle open:" invariants
+  // at the end of this file pin. Out of scope is a reported skip, never a silent pass
+  // (2026-10-04 audit, F71).
+  if (data.meta.phases.ptr) { t.skip("a PTR cycle is open: the live view hides the tier-set box by design (the live lanes are pinned by the cycle-open invariants)"); return; }
   const liveSince = data.meta.phases.liveSince ?? "";
   const target = data.specs.find(s =>
     (s.buildChanges ?? []).some(b => b.kind === "hotfix" && (!liveSince || b.date >= liveSince)) &&
@@ -1687,18 +1689,30 @@ ui("a 12.0.7-only view hides every PTR-derived summary surface", async (page, t)
   await page.evaluate(() => document.querySelector('#eraseg button[data-era="live"]').click());
   await page.waitForTimeout(200);
 
-  const live = await page.evaluate(() => ({
+  const live = await page.evaluate(() => {
     // Scoped OUT of .legend: that block carries a static NEW swatch explaining the badge,
     // which is legend chrome rather than a claim about any spec.
-    badges: [...document.querySelectorAll(".newbadge")].filter(el => !el.closest(".legend")).length,
-    summary: document.querySelector("#changes summary")?.textContent ?? "",
-  }));
-  assert.equal(live.badges, 0,
-    "the NEW badge is fed by creator takes and the PTR build feed — it must not render in a 12.0.7-only view");
+    const targets = [...document.querySelectorAll(".newbadge")].filter(el => !el.closest(".legend"))
+      .map(el => el.dataset.freshTarget);
+    // Every PTR-side item a badge could point at, by the ids the drawer gives them.
+    const ptrIds = new Set();
+    for (const s of SPECS) {
+      (s.buildChanges ?? []).forEach((b, i) => { if (realmOf(b) !== "live") ptrIds.add(freshTargetId(s, "tuning", i)); });
+      CREATOR_TAKES.forEach((t, i) => { if (t.class === s.class && t.spec === s.spec && takeEra(t) === "ptr") ptrIds.add(freshTargetId(s, "take", i)); });
+    }
+    return { badges: targets.length, ptrTargets: targets.filter(id => ptrIds.has(id)),
+      summary: document.querySelector("#changes summary")?.textContent ?? "" };
+  });
+  /* Since audit 2026-10-04 F76 the live-only view keeps NEW badges for LIVE content (live
+     takes, live-realm feed entries), so a badge here is not a leak; one pointing at a
+     PTR-realm entry or a PTR-era take is. The fresh-info count counts those same badges. */
+  assert.deepEqual(live.ptrTargets, [],
+    "a NEW badge in the 12.0.7-only view points at PTR content (a PTR-realm feed entry or a PTR-era take)");
   assert.ok(!/Dummy Dome shifts/.test(live.summary),
     `"What changed" leaked Dummy Dome (zone-52 PTR data) into the live-only view: "${live.summary.trim()}"`);
-  assert.ok(!/specs with fresh info/.test(live.summary),
-    `"What changed" leaked PTR take/build freshness into the live-only view: "${live.summary.trim()}"`);
+  const fresh = live.summary.match(/(\d+) specs with fresh info/);
+  if (fresh) assert.equal(Number(fresh[1]), live.badges,
+    `"What changed" counts fresh info the live-only view does not badge: "${live.summary.trim()}"`);
   assert.ok(!/latest PTR build/.test(live.summary),
     `"What changed" leaked the PTR build date into the live-only view: "${live.summary.trim()}"`);
 });
@@ -1982,11 +1996,15 @@ ui("NEW requires a visible scoped item within the unchanged freshness window", a
     const missing=newInfoFor(s);
     s.buildChanges=[{kind:'build',date:'2030-01-15',lines:[]}];
     const empty=newInfoFor(s);
+    /* The live-only view shows the live take the PTR view hid, so the badge finds it there
+       (audit 2026-10-04 F76: the badge reads what the view's drawer shows, and no longer
+       goes blank in the live-only view while a cycle is open). */
     state.era='live';
-    const hidden=newBadgeHTML(s);
-    return {missing,empty,hidden,window:NEW_WINDOW_DAYS};
+    const live=newInfoFor(s);
+    const liveBadge=newBadgeHTML(s);
+    return {missing,empty,live:live&&{label:live.label,date:live.date},liveBadge:liveBadge.includes('Fixture take · 2030-01-15'),window:NEW_WINDOW_DAYS};
   });
-  assert.deepEqual(seen,{missing:null,empty:null,hidden:'',window:3});
+  assert.deepEqual(seen,{missing:null,empty:null,live:{label:'Fixture take',date:'2030-01-15'},liveBadge:true,window:3});
 });
 
 ui("supporting labels and comparison names meet small-text contrast", async page => {
@@ -2280,7 +2298,8 @@ ui("build-feed lanes: the 07-16 PTR hotfix sits in the PTR lane and the 08-15 li
   /* With a cycle open the drawer's PTR lane holds that cycle's builds only (2026-12-01,
      audit F8), so the 12.1 PTR hotfix round this invariant is named for is in no drawer and
      the cross-realm fixture does not exist. That absence is the scoping working; the
-     live-only view's own invariants for an open cycle come with the realm gate (audit F76). */
+     live-only view's own invariants for an open cycle are the fixture-driven "cycle open:"
+     pair at the end of this file (audit F76). */
   if (index < 0 && phases.ptr) {
     assert.ok(!data.specs.some(s => has(s, "2026-07-16", "hotfix") >= 0),
       "the closed cycle's 07-16 PTR hotfix is still in a drawer while another cycle is open");
@@ -2436,4 +2455,91 @@ ui("the masthead stamp follows the newest feed entry's realm, not the phase", as
   assert.equal(seen.noRealmMidCycle, "Latest PTR build:");
   assert.equal(seen.noRealmBetweenCycles, "Latest class tuning:");
   assert.equal(seen.notes, "Launch notes:");
+});
+
+/* With a cycle open, the era views place feed entries by REALM (audit 2026-10-04 F76; owner
+   decision 5 of 2026-12-01, docs/122-ptr-cycle-runbook.md Phase 1 item 6). The live-only
+   view used to hide the whole feed and every NEW badge during a cycle, live entries
+   included, because both gates predated realm placement. Now it keeps live-realm entries
+   (live tuning, live hotfixes, patch notes) and their badges and hides only PTR-realm
+   entries; the Both and PTR views keep the whole feed, as before. Fixture-driven, because
+   no cycle is open in real data between cycles. Two entries disagree with their kind's
+   default realm on purpose (a live "build", a PTR "hotfix"), so a gate keyed on kind
+   rather than on the resolved realm fails here. */
+const CYCLE_FEED_NOW = "2030-01-15T12:00:00Z";
+const openCycleFeedFixture = now => {
+  Date.now = () => Date.parse(now);
+  PHASE.ptr = { label: "Test PTR", marker: "test-ptr", since: "2030-01-01" }; PHASE.ptrSunset = false;
+  const L = t => [{ text: t, classWide: false }];
+  const [a, b] = SPECS;
+  a.buildChanges = [
+    { kind: "build", realm: "ptr", patch: "12.2", date: "2030-01-15", forumUrl: "https://example.com/ptr-build", forumPostNumber: 3, lines: L("PTR build change") },
+    { kind: "hotfix", realm: "live", date: "2030-01-14", wowheadUrl: "https://www.wowhead.com/news=2", lines: L("Live hotfix change") },
+    { kind: "build", realm: "live", date: "2030-01-13", forumUrl: "https://example.com/live-tuning", lines: L("Live class tuning change") },
+    { kind: "hotfix", realm: "ptr", date: "2030-01-12", wowheadUrl: "https://www.wowhead.com/news=3", lines: L("PTR hotfix change") },
+    { kind: "patch-notes", realm: "live", patch: "12.1.7", date: "2030-01-10", forumUrl: "https://example.com/notes-1217", lines: L("Shipped change") },
+  ];
+  b.buildChanges = [
+    { kind: "build", realm: "ptr", patch: "12.2", date: "2030-01-15", forumUrl: "https://example.com/ptr-only", lines: L("PTR-only change") },
+  ];
+};
+const readCycleView = era => {
+  state.era = era; render();
+  const [a, b] = SPECS;
+  const box = document.createElement("div");
+  box.innerHTML = drawerHTML(a);
+  const badge = i => {
+    const el = document.querySelector(`.row[data-idx="${i}"] .newbadge`);
+    return el ? { target: el.dataset.freshTarget, title: el.title } : null;
+  };
+  return {
+    ids: a.buildChanges.map((_, i) => !!box.querySelector(`#${freshTargetId(a, "tuning", i)}`)),
+    heads: [...box.querySelectorAll(".d-sec > .d-h")].map(h => h.textContent.replace(/\s+/g, " ").trim()),
+    text: box.textContent,
+    a: badge(0), b: badge(1),
+    ptrBuild: freshTargetId(a, "tuning", 0), liveHotfix: freshTargetId(a, "tuning", 1), bPtr: freshTargetId(b, "tuning", 0),
+    strip: (document.querySelector("#changes summary")?.textContent ?? "").replace(/\s+/g, " ").trim(),
+  };
+};
+
+ui("cycle open: the live-only view keeps live-realm feed entries and their NEW badges, and hides PTR-realm entries", async page => {
+  await page.locator('#reduce-motion').focus();
+  await page.keyboard.press('Space');
+  await page.evaluate(openCycleFeedFixture, CYCLE_FEED_NOW);
+  const v = await page.evaluate(readCycleView, "live");
+  assert.deepEqual(v.ids, [false, true, true, false, true],
+    "live-only view: the live hotfix, the live class-tuning post and the patch notes render, and neither PTR-realm entry does");
+  assert.ok(v.heads.some(h => /^Live .* tuning/.test(h)), `the live lane renders: ${v.heads.join(" | ")}`);
+  assert.ok(v.heads.some(h => /^Shipped in 12\.1\.7\b/.test(h)), `the patch-notes block renders: ${v.heads.join(" | ")}`);
+  assert.ok(!v.heads.some(h => /How it got here/.test(h)), `the PTR lane must not render: ${v.heads.join(" | ")}`);
+  assert.ok(!/PTR build change|PTR hotfix change/.test(v.text), "no PTR-realm line reaches the live-only drawer");
+  assert.equal(v.a?.target, v.liveHotfix, "the badge points at the newest LIVE entry, not the newer PTR build the view hides");
+  assert.match(v.a.title, /live hotfix · 2030-01-14/);
+  assert.equal(v.b, null, "a spec whose only fresh entry is PTR-realm has no badge in the live-only view");
+  assert.match(v.strip, /\b1 specs with fresh info/, `the fresh-info count follows the badges: "${v.strip}"`);
+
+  // The badge leads to something the view shows: activating it opens the drawer on that entry.
+  await page.locator('.row[data-idx="0"] button.newbadge').click();
+  const target = page.locator(`#${v.liveHotfix}`);
+  await target.waitFor({ state: "visible", timeout: 5000 });
+  assert.equal(await page.evaluate(() => document.activeElement.id), v.liveHotfix);
+  assert.ok((await target.innerText()).includes("Live hotfix change"));
+  const drawer = await page.locator('.row[data-idx="0"] .drawer').evaluate(el => el.textContent);
+  assert.ok(drawer.includes("Live class tuning change") && drawer.includes("Shipped change"), "the opened drawer holds the live entries");
+  assert.ok(!/PTR build change|PTR hotfix change/.test(drawer), "the opened drawer holds no PTR-realm entry");
+});
+
+ui("cycle open: the Both and PTR views keep the whole feed and badge its newest entry, PTR-realm included", async page => {
+  await page.evaluate(openCycleFeedFixture, CYCLE_FEED_NOW);
+  for (const era of ["both", "ptr"]) {
+    const v = await page.evaluate(readCycleView, era);
+    assert.deepEqual(v.ids, [true, true, true, true, true], `${era} view: every feed entry renders`);
+    assert.ok(v.heads.some(h => /^Live .* tuning/.test(h)), `${era} view, live lane: ${v.heads.join(" | ")}`);
+    assert.ok(v.heads.some(h => /^Shipped in 12\.1\.7\b/.test(h)), `${era} view, patch notes: ${v.heads.join(" | ")}`);
+    assert.ok(v.heads.some(h => /^How it got here — PTR development notes/.test(h)), `${era} view, PTR lane: ${v.heads.join(" | ")}`);
+    assert.equal(v.a?.target, v.ptrBuild, `${era} view: the badge points at the newest entry, the PTR build`);
+    assert.match(v.a.title, /PTR development notes · 2030-01-15/);
+    assert.equal(v.b?.target, v.bPtr, `${era} view: a PTR-only spec keeps its badge`);
+    assert.match(v.strip, /\b2 specs with fresh info/, `${era} view: "${v.strip}"`);
+  }
 });
