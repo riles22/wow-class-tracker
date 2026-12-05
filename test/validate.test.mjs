@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { validateData, loadData, BUILD_REALM_REQUIRED_FROM, tierSetUpkeepBuilds } from "../src/validate.mjs";
 import { PHASES } from "../src/normalize.mjs";
+import { comparePatchVersions } from "../src/render.mjs";
 import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -1140,12 +1141,66 @@ test("ptr-builds: realm is required from the cutoff and must be live or ptr", as
   assert.ok(!validateData(data).some(realmErr));
 });
 
+/* The feed tests that set a SYNTHETIC PTR cycle plant one entry in a copy of the real feed
+   and judge it under that cycle, whose patch they derive from the live one. While a real
+   cycle is open the feed also carries that cycle's own PTR entries (patch "12.2" from the
+   Eclipse open), which can be newer than the synthetic cycle's patch and then fail its
+   ceiling, so a test expecting no errors goes red on the first real entry. That is what
+   held Eclipse posts 1 and 6 out of the 2026-12-05 nightly: it wrote them, validation
+   passed, and these tests would have failed its publish gate. The backdrop therefore drops
+   every entry newer than the live patch; the real feed itself is still validated in full
+   by `npm run validate` and the realm test above. */
+const livePatchLabel = () => PHASES.livePatch?.label ?? PHASES.liveLabel;
+const feedBackdrop = builds => builds.filter(b =>
+  !(typeof b.patch === "string" && comparePatchVersions(b.patch, livePatchLabel()) > 0));
+const plantInFeed = (data, entry) => {
+  const c = structuredClone(data);
+  c.ptrBuilds.builds = [entry, ...feedBackdrop(c.ptrBuilds.builds)];
+  return validateData(c, { fullRoster: true });
+};
+
+test("ptr-builds: the synthetic-cycle backdrop drops an open cycle's entries and nothing else", async () => {
+  /* Guards the helper itself, with a real-shaped cycle entry planted in the feed (patch one
+     minor above the live patch, as "12.2" sits above 12.1.7). */
+  const data = await loadData(ROOT);
+  const live = livePatchLabel();
+  const [major, minor] = live.split(".").map(Number);
+  const cycleEntry = {
+    date: BUILD_REALM_REQUIRED_FROM, kind: "build", realm: "ptr", patch: `${major}.${minor + 1}`, label: "x",
+    forumPostNumber: 1, forumUrl: "https://us.forums.blizzard.com/en/wow/t/x/1",
+    specsAffected: ["Shaman (class-wide)"], highlights: ["Shaman (class-wide) something happened."]
+  };
+  const withCycle = structuredClone(data);
+  withCycle.ptrBuilds.builds.unshift(cycleEntry);
+  const kept = feedBackdrop(withCycle.ptrBuilds.builds);
+  assert.ok(!kept.includes(withCycle.ptrBuilds.builds[0]), "the cycle entry leaves the backdrop");
+  assert.deepEqual(kept, feedBackdrop(data.ptrBuilds.builds), "nothing else differs from the real feed's backdrop");
+  assert.ok(kept.every(b => typeof b.patch !== "string" || comparePatchVersions(b.patch, live) <= 0),
+    "every entry kept is at or below the live patch");
+  assert.ok(withCycle.ptrBuilds.builds.filter(b => !kept.includes(b))
+    .every(b => comparePatchVersions(b.patch, live) > 0), "every entry dropped is newer than it");
+  const hadPtr = PHASES.ptr;
+  try {
+    // Under a synthetic cycle the old clone reds on the cycle entry; the backdrop does not.
+    PHASES.ptr = { marker: `${live}.9 PTR`, label: `${live}.9 PTR` };
+    const planted = { ...cycleEntry, patch: `${live}.9` };
+    const plain = structuredClone(withCycle);
+    plain.ptrBuilds.builds.unshift(planted);
+    assert.ok(validateData(plain, { fullRoster: true }).some(e => e.includes(`newer than the open PTR cycle's patch "${live}.9"`)),
+      "without the backdrop a real cycle entry fails the synthetic ceiling");
+    assert.deepEqual(plantInFeed(withCycle, planted), []);
+    // the planted entry itself is always judged, whatever its patch
+    PHASES.ptr = null;
+    assert.ok(plantInFeed(withCycle, planted).some(e => e.includes("only while a PTR cycle is open")),
+      "the entry under test is never filtered out");
+  } finally {
+    PHASES.ptr = hadPtr;
+  }
+});
+
 test("ptr-builds: a PTR entry from the cutoff names its patch, so early notes cannot pass as a PTR build", async () => {
   const data = await loadData(ROOT);
-  const errs = entry => {
-    const c = structuredClone(data); c.ptrBuilds.builds.unshift(entry);
-    return validateData(c, { fullRoster: true });
-  };
+  const errs = entry => plantInFeed(data, entry);
   const live = PHASES.livePatch?.label ?? PHASES.liveLabel;
   const dayBefore = new Date(Date.parse(`${BUILD_REALM_REQUIRED_FROM}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
   // The shape a PTR build is logged in (no `patch`), carrying a tuning line that votes in
@@ -1219,10 +1274,7 @@ test("ptr-builds: patch-notes must record a patch no newer than the displayed li
 
 test("ptr-builds: patch notes are live, one spelling per patch, and the patch ceiling binds every kind", async () => {
   const data = await loadData(ROOT);
-  const errs = entry => {
-    const c = structuredClone(data); c.ptrBuilds.builds.unshift(entry);
-    return validateData(c, { fullRoster: true });
-  };
+  const errs = entry => plantInFeed(data, entry);
   const base = { date: BUILD_REALM_REQUIRED_FROM, label: "x", specsAffected: ["Shaman (class-wide)"], highlights: ["Shaman (class-wide) something happened."] };
   const notes = { ...base, kind: "patch-notes", forumUrl: "https://us.forums.blizzard.com/en/wow/t/x/1" };
   const live = PHASES.livePatch?.label ?? PHASES.liveLabel;
@@ -1283,12 +1335,10 @@ test("ptr-builds: an open cycle's ceiling is its label with the trailing \" PTR\
      "12.1 PTR" until launch. The first draft of the ceiling tested the raw label, which
      matched no dotted version, so every PTR entry of an open cycle was refused with an
      error saying no cycle was open. The cycle's patch is derived from the live one, so
-     this holds after later flips. */
+     this holds after later flips. It plants into the backdrop too: it happens to match the
+     12.2 cycle today, but a real cycle two minors ahead would fail its ceiling. */
   const data = await loadData(ROOT);
-  const errs = entry => {
-    const c = structuredClone(data); c.ptrBuilds.builds.unshift(entry);
-    return validateData(c, { fullRoster: true });
-  };
+  const errs = entry => plantInFeed(data, entry);
   const live = PHASES.livePatch?.label ?? PHASES.liveLabel;
   const [major, minor] = live.split(".").map(Number);
   const next = `${major}.${minor + 1}`;
