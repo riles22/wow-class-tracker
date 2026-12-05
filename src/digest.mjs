@@ -1,6 +1,6 @@
 /* Per-run change digest (owner-requested 2026-07-17): compares two committed data
  * states through the SAME derivation the site uses (render.mjs buildPayload) and
- * emits a compact markdown summary — tier moves (consensus, our 12.1 projection,
+ * emits a compact markdown summary — tier moves (consensus, our forecast,
  * and each tier-list source), creator-video activity (distilled / skipped /
  * queued, from the pending-transcripts queue diff), new creator takes/meta
  * notes, official-note revisions, new patch-feed entries (each labelled live or PTR by its
@@ -34,11 +34,26 @@ export function forumTopicOf(url) {
 
 /* ---------- pure diff helpers (unit-tested) ---------- */
 
+/* The patch the forecast column names, derived from the payload exactly as the page's
+   FC_PATCH is (template.html): the frozen record's patch while it is the column, else the
+   open cycle's, else the season after the live one. The digest said "our 12.1" as a literal
+   until 2026-12-05, so the 12.2 cycle's first moves were mailed as 12.1 forecast moves. */
+export function forecastPatchOf(payload) {
+  const meta = payload?.meta ?? {};
+  if (meta.frozenForecast?.declaredPhase) return String(meta.frozenForecast.declaredPhase).split("-")[0];
+  const ph = meta.phases ?? {};
+  if (ph.ptr) return String(ph.ptr.label ?? ph.ptr.marker ?? "").replace(/\s+PTR$/i, "");
+  const order = ph.seasonOrder ?? [];
+  const next = order[order.indexOf(ph.liveSeason) + 1];
+  return ph.seasonLabels?.[next] ?? ph.liveLabel ?? null;
+}
+
 /* Tier movements across both brackets for consensus, projection, and every
    tier-list source. Old/new are buildPayload outputs. */
 export function tierMoves(oldPayload, newPayload) {
   const oldBy = new Map(oldPayload.specs.map(s => [keyOf(s), s]));
   const srcNames = new Map((newPayload.sources ?? []).filter(s => s.kind === "tier-list").map(s => [s.id, s.name]));
+  const ours = ["our", forecastPatchOf(newPayload)].filter(Boolean).join(" ");
   const moves = [];
   for (const s of newPayload.specs) {
     const o = oldBy.get(keyOf(s));
@@ -49,7 +64,7 @@ export function tierMoves(oldPayload, newPayload) {
       if (ct(o.consensus?.[b]) !== ct(s.consensus?.[b]) && (ct(o.consensus?.[b]) || ct(s.consensus?.[b])))
         parts.push(`consensus ${TIER_LABEL[b]} ${ct(o.consensus?.[b]) ?? "—"} → ${ct(s.consensus?.[b]) ?? "—"}`);
       if (ct(o.projection?.[b]) !== ct(s.projection?.[b]) && (ct(o.projection?.[b]) || ct(s.projection?.[b])))
-        parts.push(`our 12.1 ${TIER_LABEL[b]} ${ct(o.projection?.[b]) ?? "—"} → ${ct(s.projection?.[b]) ?? "—"}`);
+        parts.push(`${ours} ${TIER_LABEL[b]} ${ct(o.projection?.[b]) ?? "—"} → ${ct(s.projection?.[b]) ?? "—"}`);
       for (const [id, name] of srcNames) {
         const ov = o.ratings?.[b]?.[id] ?? null, nv = s.ratings?.[b]?.[id] ?? null;
         if (ov !== nv && (ov || nv)) parts.push(`${name} ${TIER_LABEL[b]} ${ov ?? "—"} → ${nv ?? "—"}`);

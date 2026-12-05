@@ -282,8 +282,13 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   across a line's clauses** (2026-08-01): a line carrying both a buff and a nerf returns
   null and does not vote, because the feed's consolidated one-line-per-spec style makes
   mixed lines common and first-clause-wins scored them off whichever change happened to
-  be written first. The zone-54 raid-testing rank is
-  named in the basis string for context but never drives the direction.
+  be written first. **A NEW set bonus's description does not vote** (2026-12-05,
+  `tallyText`): the feed logs next season's sets after the marker "Season N class set
+  (new design):", and the tally drops the text from there on, because set wording reads
+  as buffs with nothing to compare against. That text lifted 7 specs' 12.2 forecast letters
+  on its first night. A later change TO a set carries no marker and votes. The zone-54
+  raid-testing rank is named in the basis string for context but never drives the
+  direction.
 - **12.1 projection ("Ours: 12.1")**: the tracker's OWN forecast tier list for raid+M+,
   computed in `projectionFor` (render.mjs) — live consensus baseline (w .35 since the v9
   owner reweight, 2026-08-04 — the 12.0.7 prior deliberately takes a minority stake)

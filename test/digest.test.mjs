@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { tierMoves, newEntries, verdictChanges, videoActivity, digestMarkdown, officialNoteChanges as realNoteChanges, forumTopicOf } from "../src/digest.mjs";
+import { tierMoves, forecastPatchOf, newEntries, verdictChanges, videoActivity, digestMarkdown, officialNoteChanges as realNoteChanges, forumTopicOf } from "../src/digest.mjs";
 import { OFFICIAL_NOTE_SOURCES } from "../src/official-notes.mjs";
 /* The 12.1.5 notes-only preview was retired at the 12.1.5 launch. The digest's era "ptr"
    lane stays for the next patch's preview, so its tests inject a fixture source with the
@@ -26,17 +26,36 @@ test("tierMoves reports consensus, projection, and tier-list-source moves — ne
     consensus: { raid: { tier: "A" }, mplus: { tier: "A" } },
     projection: { raid: { tier: "A" }, mplus: { tier: "S" } },
     ratings: { raid: { icyveins: "A", wcl: "Y" }, mplus: {} },
-  })]);
+  })], { meta: { phases: { ptr: { marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" } } } });
   const moves = tierMoves(oldP, newP);
   assert.equal(moves.length, 1);
   assert.equal(moves[0].spec, "Outlaw Rogue");
   assert.deepEqual(moves[0].parts, [
     "consensus Raid B → A",
     "Icy Veins Raid B → A",
-    "our 12.1 M+ A → S",
+    "our 12.2 M+ A → S",
   ]);
   // the metrics-kind "wcl" change must not appear (honest source typing)
   assert.ok(!moves[0].parts.some(p => p.includes("WCL")));
+});
+
+test("forecastPatchOf names the forecast the page renders: frozen record, open cycle, next season", () => {
+  // The digest mailed the 12.2 cycle's first moves as "our 12.1" until 2026-12-05.
+  const phases = { liveSeason: "s2", liveLabel: "12.1", seasonOrder: ["s1", "s2", "s3"],
+    seasonLabels: { s1: "12.0.7", s2: "12.1", s3: "12.2" }, ptr: null };
+  // the frozen record's patch while it is the column (template.html FC_PATCH, first branch)
+  assert.equal(forecastPatchOf({ meta: { phases, frozenForecast: { declaredPhase: "12.1-ptr" } } }), "12.1");
+  // an open cycle's label with the trailing " PTR" stripped, and its plain label at launch
+  const open = { ...phases, ptr: { marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" } };
+  assert.equal(forecastPatchOf({ meta: { phases: open } }), "12.2");
+  assert.equal(forecastPatchOf({ meta: { phases: { ...open, ptr: { ...open.ptr, label: "12.2" } } } }), "12.2");
+  // between cycles with no frozen record: the season after the live one
+  assert.equal(forecastPatchOf({ meta: { phases } }), "12.2");
+  // no phase information: no patch, and tierMoves says "our" alone rather than a wrong one
+  assert.equal(forecastPatchOf({}), null);
+  const oldP = payload([spec("Mage", "Fire", { projection: { raid: { tier: "C" } } })]);
+  const newP = payload([spec("Mage", "Fire", { projection: { raid: { tier: "B" } } })]);
+  assert.deepEqual(tierMoves(oldP, newP)[0].parts, ["our Raid C → B"]);
 });
 
 test("tierMoves is silent when nothing changed and for specs absent from the old state", () => {

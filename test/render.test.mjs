@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { expertRead, EXPERT_MIN, dataHealth, fightLabels, metricRanks, outlookFor as outlookForScoped, movementFor, projectionMovementFor, snapshotStateOf, pickBaseline, dummyDomeScores as dummyDomeScoresScoped, classifyHighlight, projectionFor as projectionForScoped, ptrTierRead, historySeries, specBuildChanges, PROJECTION_VERSION, RANK_VERSION, CONSENSUS_VERSION } from "../src/render.mjs";
+import { expertRead, EXPERT_MIN, dataHealth, fightLabels, metricRanks, outlookFor as outlookForScoped, movementFor, projectionMovementFor, snapshotStateOf, pickBaseline, dummyDomeScores as dummyDomeScoresScoped, classifyHighlight, tallyText, projectionFor as projectionForScoped, ptrTierRead, historySeries, specBuildChanges, PROJECTION_VERSION, RANK_VERSION, CONSENSUS_VERSION } from "../src/render.mjs";
 import { forecastScope, ptrMetricNamesFor, frozenForecastActive, phasePatch, SNAPSHOT_PHASE } from "../src/render.mjs";
 import { BUILD_REALMS, buildRealmOf, feedEntryLabel, comparePatchVersions, PATCH_VERSION } from "../src/render.mjs";
 import { retainedRatings } from "../src/render.mjs";
@@ -2193,6 +2193,40 @@ test("evidence window: the tally reads only the open cycle's PTR builds", () => 
   assert.equal(outlookForScoped(ARMS(), none, [], OPEN_122), null);
   // an entry is placed by its realm and patch, not by its date: no `since` is needed
   assert.equal(outlookForScoped(ARMS(), WINDOW_BUILDS, [], NO_SINCE_122).buffs, 1);
+});
+
+/* A cycle's first notes publish next season's class sets; the feed logs each verbatim after
+   "Season N class set (new design):". Eclipse post 1 did, and on 2026-12-05 the tally read
+   set text as buffs and lifted 7 specs' forecast letters (Frost DK's only line is its set). */
+const SET_BUILDS = { builds: [
+  { date: "2026-12-04", kind: "build", realm: "ptr", patch: "12.2", forumPostNumber: 6,
+    specsAffected: ["Fire Mage"],
+    highlights: ["Fire Mage — Midnight Season 3 4-Set Bonus: Meteor damage reduced by 50%."] },
+  { date: "2026-12-03", kind: "build", realm: "ptr", patch: "12.2", forumPostNumber: 1,
+    specsAffected: ["Frost Death Knight", "Arms Warrior", "Fire Mage"],
+    highlights: [
+      "Frost Death Knight — Season 3 class set (new design): 2-Set Bonus: Consuming Killing Machine reduces the cooldown of Empower Rune Weapon by 1.0 seconds. 4-Set Bonus: Howling Blast damage increased by 30%.",
+      "Arms Warrior — Mortal Strike damage reduced by 10%. Season 3 class set (new design): 2-Set Bonus: Execute deals 30% increased damage.",
+      "Fire Mage — Season 3 class set (new design): 2-Set Bonus: Meteor deals 20% increased damage."
+    ] }
+] };
+
+test("the tally skips a new set's description but counts a change to a set", () => {
+  const [dkLine, armsLine] = SET_BUILDS.builds[1].highlights;
+  // the hazard: set text alone reads as a buff, and after the cut it says nothing
+  assert.equal(classifyHighlight(dkLine), "buff");
+  assert.equal(classifyHighlight(tallyText(dkLine)), null);
+  assert.equal(tallyText(armsLine), "Arms Warrior — Mortal Strike damage reduced by 10%.");
+  assert.equal(tallyText("Arms Warrior — Slam damage increased by 5%."), "Arms Warrior — Slam damage increased by 5%.",
+    "a line with no marker is scored whole");
+  const dk = outlookForScoped({ class: "Death Knight", spec: "Frost", role: "DPS" }, SET_BUILDS, [], OPEN_122);
+  assert.deepEqual([dk.buffs, dk.nerfs, dk.direction], [0, 0, "flat"], "named in the notes, no tuning: flat");
+  // class changes before the marker still vote
+  const arms = outlookForScoped(ARMS(), SET_BUILDS, [], OPEN_122);
+  assert.deepEqual([arms.buffs, arms.nerfs, arms.direction], [0, 1, "down"]);
+  // a later change TO a set carries no "(new design)" marker and votes like any line
+  const fire = outlookForScoped({ class: "Mage", spec: "Fire", role: "DPS" }, SET_BUILDS, [], OPEN_122);
+  assert.deepEqual([fire.buffs, fire.nerfs, fire.direction], [0, 1, "down"]);
 });
 
 test("evidence window: the drawer's PTR list holds the open cycle's builds; live entries and patch notes stay", () => {
