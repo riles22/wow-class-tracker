@@ -11,7 +11,7 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/3NTl1fh6tUK+XrWgiteHJOzsAHDEvuRt06lxXbXBeQ=' 'sha256-lYY2GQwrBI5TnSYV2ugNZ2Yz4ssqma1+jui/QRQ6mf8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/3NTl1fh6tUK+XrWgiteHJOzsAHDEvuRt06lxXbXBeQ=' 'sha256-iwyGXM2t5SA4e0W7DoIRa05MkAWBUOg1O45MCDXsgss='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
 <title>Spec Tracker — WoW multi-source spec consensus</title>
@@ -1976,6 +1976,11 @@ function profileHTML(s){
 function ptrDummyHTML(s){
   const d = s.ptrDummy;
   if(!d?.targets || !Object.keys(d.targets).length) return "";
+  /* A cut from before the open cycle (2026-12-04, the 12.2 open). The forecast does not
+     score it (render.mjs cycleAdmits), and this box names no cycle, so the 12.1 cycle's
+     2026-08-10 cuts read as the 12.2 PTR's evidence. It now says when they predate. Between
+     cycles nothing changes. */
+  const preCycle = !!PHASE.ptr && !(PHASE.ptr.since && String(d.asOf ?? "") >= PHASE.ptr.since);
   const counts = Object.keys(d.targets).sort((a,b)=>a-b).map(t=>`${t}T ${Math.round(d.targets[t]/1000)}k`).join(" · ");
   const perCount = d.perCount ? Object.keys(d.perCount).sort((a,b)=>a-b).map(t=>`${t}T ${d.perCount[t]}`).join(" · ") : "";
   const covN = d.coverage ? `${d.coverage.have}/${d.coverage.of} targets` : "";
@@ -1983,7 +1988,7 @@ function ptrDummyHTML(s){
   const headRow = ranked
     ? `<div class="setrow"><span class="pc">Score</span><span class="pct"><b style="font-size:15px">${d.score}</b><span class="mnote"> /100 pctile</span> &nbsp;·&nbsp; <b style="color:var(--accent-2)">#${d.rank}</b>/${d.of} DPS${d.rankDelta?` <span class="mv" data-d="${d.rankDelta>0?'up':'down'}" title="composite rank ${d.rankDelta>0?'climbed':'fell'} ${Math.abs(d.rankDelta)} since ${esc(d.since||"last snapshot")}">${d.rankDelta>0?'▲':'▼'}${Math.abs(d.rankDelta)}</span>`:""} <span class="mnote">· ${esc(covN)}</span>${perCount?`<span class="mnote" style="display:block;margin-top:3px">per-target percentile: ${esc(perCount)}</span>`:""}</span></div>`
     : (perCount ? `<div class="setrow"><span class="pc">Percentiles</span><span class="pct">${esc(perCount)} <span class="mnote">· only ${esc(covN)} logged — no composite rank</span></span></div>` : "");
-  return `<div class="srcbreak"><p class="d-h">PTR numbers · Dummy Dome <span class="mnote" style="text-transform:none;letter-spacing:0">real-player logs · across target counts</span></p>
+  return `<div class="srcbreak"><p class="d-h">PTR numbers · Dummy Dome <span class="mnote" style="text-transform:none;letter-spacing:0">real-player logs · across target counts${preCycle ? ` · measured before the ${esc(PHASE.ptr.label)} opened${PHASE.ptr.since ? ` on ${esc(PHASE.ptr.since)}` : ""} — not part of the ${esc(FC_PATCH)} forecast` : ""}</span></p>
     <div class="setbox">${headRow}
       <div class="mnote"${headRow?' style="margin-top:2px"':''}>Median DPS by target count: ${esc(counts)}${d.asOf?` · WCL ${esc(d.asOf)}`:""}. Score = mean within-role percentile across DPS specs, ranked only for specs logged on all but at most one target count — partial-coverage specs show per-target percentiles only. The real-player counterpart to the sim Fight profile (tiny, tuning-in-flux samples).</div>
     </div></div>`;
