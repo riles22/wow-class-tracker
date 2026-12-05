@@ -329,7 +329,8 @@ exists. `since` is that post's date.
   Existing entries stay.
 - Writeups (decision 3): copy the 39 `spec.ptr` objects to the archive file, keyed by
   class and spec, then set each to null. The archive is append-only and joins Gate 0's
-  immutable set, like `data/season-final.json`. Demonology's null stays null.
+  immutable set, like `data/season-final.json`. Demonology's null stays null. The archive
+  stays repo-only, with no page and no link (owner decision 2026-12-05, "Repo is enough").
 - `test/normalize.test.mjs` pin; the CLAUDE.md posture paragraphs and take-coverage
   paragraph; the ptr-watch, watch-creators and paste-discord skills' "between cycles"
   blocks; both `nightly.yml` agent prompts where they say no cycle is open.

@@ -304,9 +304,13 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   live on in `forecast-report.html`). Every page label that names the forecast reads
   `FC_PATCH` (template.html: the frozen record's patch while it is the column, else the
   open cycle's, else the next season's). Until the open commit 44 literal "12.1"s in them
-  named it outright, so the live 12.2 column would have rendered as "Ours: 12.1"; the
-  "(12.1 testing)" metric headings and the Ladder's PTR series tips stay, because the rows
-  they describe are the 12.1 cycle's. An artifact renders only while the
+  named it outright, so the live 12.2 column would have rendered as "Ours: 12.1". The
+  closed cycle's PTR numbers stay on the page but say whose they are: a PTR metric heading
+  names the patch in its series name ("(12.1 testing)", a literal until then), the Ladder
+  files them under "Earlier PTR", and drawer sections, Dummy Dome box and Ladder caption add
+  "measured before the 12.2 PTR opened on 2026-12-03 — not part of the 12.2 forecast"
+  (`preCycleMetric`/`preCycleDate`; between cycles the page renders exactly as before,
+  compared against `f125adc` on 2026-12-05). An artifact renders only while the
   running phase belongs to its own patch (`phasePatch`, 2026-12-01): after the Season 3
   flip a missed 12.2 freeze cannot bring the 12.1 artifact back as the forecast column.
   Tune weights in code only — never hand-write `spec.projection`.

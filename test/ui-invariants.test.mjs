@@ -236,6 +236,48 @@ ui("era=12.1 PTR renders no live-only metric row", async page => {
     `a 12.1-PTR-only view must not render 12.0.7 metric sections, got ${JSON.stringify(headings)}`);
 });
 
+ui("cycle open: the closed cycle's PTR numbers say they predate it (drawer and Ladder)", async (page, t) => {
+  /* 2026-12-05, the 12.2 open. The 12.1 cycle's "12.1 PTR …" series and its 2026-08 Dummy Dome
+     cuts stay on file with era "ptr", and unlabelled the PTR view showed them as the open
+     cycle's numbers. The forecast never reads them (forecastScope); every surface that shows
+     one must say it predates the cycle, and none may file it under the cycle's own patch. */
+  const data = payload(), cyc = data.meta.phases.ptr;
+  if (!cyc) { t.skip("no PTR cycle is open: no closed cycle's PTR numbers to label"); return; }
+  const preMetric = m => m.era === "ptr" && !m.name.includes(cyc.marker);
+  const index = data.specs.findIndex(s => s.role === "DPS" && (s.metrics ?? []).some(m => m.bracket === "raid" && preMetric(m)));
+  if (index < 0) { t.skip("no closed cycle's DPS raid PTR series on file"); return; }
+  const s = data.specs[index], cyclePatch = cyc.label.replace(/\s+PTR$/i, ""), note = `measured before the ${cyc.label} opened`;
+  await page.evaluate(() => document.querySelector('#eraseg button[data-era="ptr"]').click());
+  await page.waitForTimeout(150);
+  await page.evaluate(index => document.querySelector(`.row[data-idx="${index}"] .spec-txt`).click(), index);
+  await page.waitForFunction(index => document.querySelector(`.row[data-idx="${index}"]`)?.classList.contains("open"), index, { timeout: 5000 });
+  const heads = await page.evaluate(index => [...document.querySelectorAll(`.row[data-idx="${index}"] .drawer .d-h`)]
+    .map(h => h.textContent.replace(/\s+/g, " ").trim()).filter(h => h.startsWith("PTR numbers")), index);
+  const tested = heads.filter(h => /testing\)/.test(h));
+  assert.ok(tested.length > 0, `expected PTR numbers sections in ${s.class} ${s.spec}'s drawer, got ${JSON.stringify(heads)}`);
+  for (const h of tested) {
+    const patch = /\((\d+(?:\.\d+)+) testing\)/.exec(h)?.[1];
+    if (patch === cyclePatch) assert.ok((s.metrics ?? []).some(m => m.name.includes(cyc.marker)),
+      `"${h}" files a series under the open cycle with no ${cyc.marker} row on file`);
+    else assert.ok(h.includes(note), `a closed cycle's section must say it predates the cycle: "${h}"`);
+  }
+  if (s.ptrDummy?.targets && !(cyc.since && String(s.ptrDummy.asOf ?? "") >= cyc.since)) {
+    const dome = heads.find(h => h.startsWith("PTR numbers · Dummy Dome"));
+    assert.ok(dome?.includes(note), `a pre-cycle Dummy Dome cut must say so: "${dome}"`);
+  }
+
+  await page.evaluate(() => document.getElementById("ladderbtn").click());
+  await page.waitForSelector(".lgrp");
+  const fams = await page.evaluate(() => [...document.querySelectorAll(".lgrp > .d-h")].map(h => h.textContent.trim()));
+  assert.ok(!fams.some(f => f.startsWith("PTR · directional") && !f.includes(`(${cyclePatch})`)),
+    `the open cycle's PTR family may hold only its own series, got ${JSON.stringify(fams)}`);
+  const prior = fams.find(f => f.startsWith("Earlier PTR"));
+  assert.ok(prior?.includes(`before the ${cyc.label} opened`), `expected an "Earlier PTR" family for the closed cycle, got ${JSON.stringify(fams)}`);
+  await page.locator(".lgrp").filter({ has: page.locator(".d-h", { hasText: "Earlier PTR" }) }).locator(".fopt").first().click();
+  const cap = await page.locator(".ladder-cap").first().textContent();
+  assert.ok(cap.includes(note) && cap.includes(`not part of the ${cyclePatch} forecast`), `the closed cycle's series caption must say it predates the cycle: "${cap}"`);
+});
+
 ui("the What-changed strip agrees with the arrows the grid actually draws", async page => {
   // The strip narrates the movement baseline; the grid draws ▲▼ per row. If these two
   // disagree the page is contradicting itself on one screen — which is exactly what it
