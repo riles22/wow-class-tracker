@@ -1689,12 +1689,12 @@ test("the FROZEN forecast column renders in the post-flip live view, labelled as
    assertion: between cycles, CURRENT-cycle content must be reachable in the live view. */
 ui("between cycles, a post-launch hotfix and the tier set are reachable in the live drawer", async (page, t) => {
   const data = payload();
-  // Only meaningful between cycles. During a PTR cycle the live view still hides the
-  // tier-set box (next season's set commentary rides in it) while its live-realm feed
-  // entries stay (audit 2026-10-04 F76), which the fixture-driven "cycle open:" invariants
-  // at the end of this file pin. Out of scope is a reported skip, never a silent pass
-  // (2026-10-04 audit, F71).
-  if (data.meta.phases.ptr) { t.skip("a PTR cycle is open: the live view hides the tier-set box by design (the live lanes are pinned by the cycle-open invariants)"); return; }
+  // Only meaningful between cycles: it also pins the retired writeup lane's baseline
+  // placeholder. During a PTR cycle the live view keeps its live-realm feed entries (audit
+  // 2026-10-04 F76) and the live tier-set box without the cycle's set lines (owner decision
+  // 2026-12-05), which the fixture-driven "cycle open:" invariants at the end of this file
+  // pin. Out of scope is a reported skip, never a silent pass (2026-10-04 audit, F71).
+  if (data.meta.phases.ptr) { t.skip("a PTR cycle is open: the live lanes and the live tier-set box are pinned by the cycle-open invariants"); return; }
   const liveSince = data.meta.phases.liveSince ?? "";
   const target = data.specs.find(s =>
     (s.buildChanges ?? []).some(b => b.kind === "hotfix" && (!liveSince || b.date >= liveSince)) &&
@@ -2624,4 +2624,53 @@ ui("cycle open: the Both and PTR views keep the whole feed and badge its newest 
     assert.equal(v.b?.target, v.bPtr, `${era} view: a PTR-only spec keeps its badge`);
     assert.match(v.strip, /\b2 specs with fresh info/, `${era} view: "${v.strip}"`);
   }
+});
+
+/* The tier-set box (owner decisions of 2026-12-05). spec.tierSet is the LIVE season's set,
+   so the heading names the live season and reads "live · as of <asOf>" linked to its source,
+   in every era view; it read "datamined · may still tune" until then. The writeup's
+   set2/set4/watch are the cycle's set lines (Season 3 bonuses or PTR edits), so with a cycle
+   open they carry its label and render only in the Both and PTR views; the live-only view
+   used to hide the whole box instead. Between cycles the writeup lines stay unlabelled and
+   render in every view, exactly as before. Fixture-driven like the feed invariants above. */
+ui("cycle open: the tier-set box shows the live set in every view and labels the cycle's set lines only where PTR content shows", async page => {
+  const seen = await page.evaluate(() => {
+    const s = SPECS[0];
+    s.tierSet = { set2: "Live two-piece", set4: "Live four-piece", asOf: "2029-12-01", source: "https://www.wowhead.com/item=1" };
+    s.ptr = { verdict: "Mixed", theme: "t", summary: "s", changes: [], set2: "Cycle two-piece",
+      set4: "Cycle four-piece", watch: "Cycle watch", source: "https://www.wowhead.com/news=1", asOf: "2030-01-02" };
+    const read = era => {
+      state.era = era; render();
+      const box = document.createElement("div");
+      box.innerHTML = drawerHTML(s);
+      const h = [...box.querySelectorAll(".d-h")].find(e => /tier set/i.test(e.textContent));
+      return { head: h ? h.textContent.replace(/\s+/g, " ").trim() : null,
+        href: h?.querySelector("a")?.getAttribute("href") ?? null,
+        // The tier-set .setbox is the heading's next sibling; the Community box is a .setbox too.
+        lines: [...(h?.nextElementSibling?.querySelectorAll(".setrow .mnote") ?? [])].map(e => e.textContent.trim()),
+        text: box.textContent };
+    };
+    const season = seasonNameOf(PHASE.liveSeason) ?? PHASE.liveLabel;
+    PHASE.ptr = { label: "Test PTR", marker: "test-ptr", since: "2030-01-01" }; PHASE.ptrSunset = false;
+    const open = { live: read("live"), both: read("both"), ptr: read("ptr") };
+    PHASE.ptr = null;
+    const between = { live: read("live"), both: read("both") };
+    return { season, open, between };
+  });
+  const head = `${seen.season} tier set · live · as of 2029-12-01`;
+  for (const [phase, views] of Object.entries({ "cycle open": seen.open, "between cycles": seen.between }))
+    for (const [era, v] of Object.entries(views)) {
+      assert.equal(v.head, head, `${phase}, ${era} view: the box names the live set`);
+      assert.equal(v.href, "https://www.wowhead.com/item=1", `${phase}, ${era} view: the date links the set's source`);
+      assert.ok(v.text.includes("Live two-piece") && v.text.includes("Live four-piece"), `${phase}, ${era} view: the live bonuses render`);
+      assert.ok(!/datamined|may still tune/.test(v.text), `${phase}, ${era} view: no pre-release wording`);
+    }
+  assert.deepEqual(seen.open.live.lines, [], "cycle open, live-only view: none of the cycle's set lines render");
+  assert.ok(!/Cycle (two|four)-piece|Cycle watch/.test(seen.open.live.text), "cycle open, live-only view: no writeup set line or watch");
+  for (const era of ["both", "ptr"]) {
+    assert.deepEqual(seen.open[era].lines, ["▸ Test PTR: Cycle two-piece", "▸ Test PTR: Cycle four-piece"], `cycle open, ${era} view: the cycle's set lines carry its label`);
+    assert.ok(seen.open[era].text.includes("Cycle watch"), `cycle open, ${era} view: the watch line renders`);
+  }
+  for (const era of ["live", "both"])
+    assert.deepEqual(seen.between[era].lines, ["▸ Cycle two-piece", "▸ Cycle four-piece"], `between cycles, ${era} view: the writeup lines render unlabelled, as before`);
 });
