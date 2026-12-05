@@ -65,7 +65,8 @@ export const ptrMetricNamesFor = m => m == null ? null : {
      Dummy Dome (ptrDummy) scored when its asOf is in the window (dummyDomeScores)
      build feed            the tally and the drawer's PTR list read entries with realm "ptr"
                            and the cycle's patch (outlookFor, specBuildChanges)
-     meta reads            notes dated in the window (projectionFor)
+     meta reads            notes dated in the window whose patchContext carries its marker
+                           (projectionFor; the marker since the owner decision of 2026-12-04)
      testing series        keyed by marker, so a new cycle starts with none
      creator takes         keyed by marker in patchContext, and deliberately NOT by date: a
                            take framed "12.2 PTR" before the cycle opens is 12.2 evidence
@@ -997,6 +998,26 @@ export function outlookFor(spec, ptrBuilds, takes = [], scope = DEFAULT_SCOPE) {
    Between cycles nothing published moves: the forecast column renders the frozen 12.1
    artifact (v13), and the Timeline and movement checks compare history against the version
    actually rendered (buildPayload), not against this constant. */
+/* v14, amended 2026-12-04 before the 12.2 cycle opened. NOT a version bump (owner decision
+   of 2026-12-04, the question the v14 PR left open). The ±3 general-creator meta nudge now
+   counts a note only when its patchContext carries the open cycle's marker ("12.2 PTR — …",
+   the watch-creators framing rule), on top of the 2026-12-01 date window; before this, a
+   "Season 2 live — …" read dated after `since` nudged a 12.2 cell. Why the number stays 14:
+     · between cycles no output can move. The filter keys on scope.cycle, which is null
+       while PHASES.ptr is null. Measured on landing: 0 of 80 forecast scores, letters and
+       confidence tags, 0 of 80 consensus letters;
+     · no recorded series spans it. v14 has produced no output under an open cycle: history
+       snapshots and the frozen artifact carry the rendered v13 record, and the 12.2 freeze
+       that will carry v14 comes after this;
+     · it is an evidence-window rule, like the date window (which moved no version either),
+       and it binds the v13 shadow too: both models take the same inputs from projectionFor
+       and differ only in their PROJECTION_MODELS row, so the 12.2 report card still
+       compares weight tables on identical evidence;
+     · the nudge is within-tier, so it moves scores, never letters.
+   Measured with `ptr` set (marker "12.2 PTR"): with `since` 2026-12-03, 0 cells change,
+   since no note is dated in the window. Moving `since` back as a counterfactual, the
+   date-only rule nudged 2 of 80 cells from 2026-10-13 and 9 of 80 from 2026-08-18, all on
+   Season 2 reads, and this rule nudges none; 0 letters either way. */
 export { PHASES };
 /* The weights and switches of each live projection model, by version. projectionFor reads
    these from the one row it is handed and nothing else, so the published model and its
@@ -1398,6 +1419,14 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
     // read from the last cycle, or of the live season before this one opened, is not a
     // read of the coming patch. Between cycles nothing is filtered.
     .filter(n => cycleAdmits(scope.cycle, n.date))
+    // …and it must NAME the cycle (owner decision 2026-12-04). The date alone let a
+    // "Season 2 live — …" read dated after `since` nudge a 12.2 cell. Notes of the next
+    // patch open their patchContext with the cycle's marker ("12.2 PTR — …", the
+    // watch-creators framing rule), the same text expertRead keys takes on. Keyed on the
+    // WINDOW's marker (scope.cycle), so it is part of the evidence window: between cycles
+    // there is none and nothing is filtered; a cycle with no marker admits nothing.
+    .filter(n => scope.cycle == null ||
+      (scope.cycle.marker != null && String(n.patchContext ?? "").includes(scope.cycle.marker)))
     .filter(n => {
       const pc = String(n.patchContext ?? "");
       // "Mythic raid" must not read as M+. The bare /mythic/ alternative matched it —

@@ -2274,16 +2274,30 @@ test("evidence window: the testing series are keyed by the open cycle's marker",
   }
 });
 
-test("evidence window: a meta read counts only when dated inside the open cycle; takes are keyed by marker, not date", () => {
+test("evidence window: a meta read counts only when dated inside the open cycle and naming it; takes are keyed by marker, not date", () => {
   const spec = { class: "X", spec: "N", role: "DPS", consensus: { raid: { score: 60 } } };
-  const notes = date => ["a", "b"].map(creator =>
-    ({ class: "X", spec: "N", creator, sentiment: "positive", date }));
-  const nudge = (date, scope) =>
-    projectionForScoped(spec, "raid", PROJ_SCALES, notes(date), [], [], null, scope).parts.nudgeRequested;
+  const notes = (date, contexts) => ["a", "b"].map((creator, i) =>
+    ({ class: "X", spec: "N", creator, sentiment: "positive", date, patchContext: contexts[i] }));
+  const NAMED = ["12.2 PTR — raid outlook", "12.2 PTR — raid outlook"];
+  const LIVE = ["Season 2 live — raid outlook", "Season 2 live — raid outlook"];
+  const nudge = (date, scope, contexts = NAMED, model = undefined) =>
+    projectionForScoped(spec, "raid", PROJ_SCALES, notes(date, contexts), [], [], null, scope, model).parts.nudgeRequested;
   assert.equal(nudge("2026-11-24", CLOSED_SCOPE), 3, "between cycles two agreeing creators nudge");
+  assert.equal(nudge("2026-11-24", CLOSED_SCOPE, LIVE), 3, "and no marker is asked for");
   assert.equal(nudge("2026-11-24", OPEN_122), 0, "a read from before the cycle opened is not a read of 12.2");
   assert.equal(nudge("2026-12-03", OPEN_122), 3);
   assert.equal(nudge("2026-12-20", NO_SINCE_122), 0);
+  // Owner decision 2026-12-04: inside the window the read must also name the cycle.
+  assert.equal(nudge("2026-12-03", OPEN_122, LIVE), 0, "a live-season read dated in the window is not a read of 12.2");
+  assert.equal(nudge("2026-12-03", OPEN_122, ["12.1 PTR — raid outlook", "12.1 PTR — raid outlook"]), 0,
+    "nor is a closed cycle's");
+  assert.equal(nudge("2026-12-03", OPEN_122, [undefined, undefined]), 0, "a note with no patchContext names nothing");
+  assert.equal(nudge("2026-12-03", OPEN_122, [NAMED[0], LIVE[1]]), 0,
+    "one creator naming the cycle is one voice: the quorum counts only notes that name it");
+  assert.equal(nudge("2026-12-03", forecastScope({ ...PHASES, ptr: { label: "12.2 PTR", since: "2026-12-03" } })), 0,
+    "a cycle with no marker admits no meta read");
+  assert.equal(nudge("2026-12-03", OPEN_122, LIVE, V13), 0, "the v13 shadow reads the same evidence");
+  assert.equal(nudge("2026-12-03", OPEN_122, NAMED, V13), 3);
 
   // A take framed for the coming patch before the cycle opened joins the panel once the
   // marker is set: the lane is keyed on patchContext, deliberately not on the date.

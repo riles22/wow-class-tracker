@@ -207,6 +207,10 @@ Nothing in the pipeline changes. The existing rules already cover this window:
 9. **The creator sweep bound.** watch-creators bounds a local sweep by the oldest date in
    `data/ptr-builds.json`, which is 2026-06-18 and stays so. Re-key it on
    `PHASES.ptr.since` while a cycle is open.
+10. **The two questions items 6 and 7 left** (added 2026-12-04, owner decisions of that
+    day): the forecast scorecard chip stays visible through the cycle, relabeled to name
+    the 12.1 forecast, and the general-creator meta nudge counts only reads that name
+    "12.2 PTR". Item 8 was already the tripwire tests, so this one is numbered 10.
 
 Done means: with `ptr` set in a scratch copy, `npm run test:quiet` is green and the
 synthetic-cycle test passes; with `ptr` null, the built page is byte-identical to today's.
@@ -224,8 +228,8 @@ Three things read differently from the wording above:
   Playwright. With it, a page built with the cycle open reds two UI invariants more, and
   both are red on any open cycle, with or without this change: "a settled forecast report
   is reachable" (the template shows the "X of Y right" chip only while the frozen artifact
-  is the forecast column, so it disappears for the length of an open cycle; an owner
-  call for item 6 or the open commit) and "a spec with takes but no writeup" (no
+  is the forecast column, so it disappears for the length of an open cycle; decided
+  2026-12-04, item 10) and "a spec with takes but no writeup" (no
   writeup-less spec holds a live take naming a PTR on today's data; the open commit clears
   the writeups, which changes that fixture). Four more go from pass to skip while the
   cycle has no evidence of its own, each naming its reason: the movers strip, the
@@ -237,8 +241,7 @@ Three things read differently from the wording above:
 - The meta nudge is windowed by date, as item 1 says, and the lane has no era field. So a
   "Season 2 live" read dated on or after `since` still counts toward the ±3 within-tier
   nudge of a 12.2 cell, and a "12.2 PTR" read dated before `since` does not. Item 0 gave
-  those notes a marker to key on; whether the nudge should use it is a model question for
-  item 7.
+  those notes a marker to key on; the nudge uses it since 2026-12-04 (item 10).
 
 **Item 6, 2026-12-04.** Built in the change that added this paragraph: `feedEntryShown`
 (`src/template.html`) places each feed entry by its resolved realm for both the drawer
@@ -250,8 +253,8 @@ With `ptr` set in a scratch copy and Playwright present, this branch and master 
 same result: 4 red (the `PHASES` pin, the take-coverage pin, "a spec with takes but no
 writeup", "a settled forecast report is reachable") and 6 skipped. The 12.0.7-only
 invariant ran on 2026-12-04 rather than skipping, because a live hotfix entry was inside
-the NEW window, and passed under its revised assertions. The settled-report invariant is
-still the owner call above; it now falls to the open commit.
+the NEW window, and passed under its revised assertions. The settled-report invariant was
+the owner call above, decided the same day (item 10).
 
 The metric-name test's empty-cycle allowance ends when the first series carrying the
 cycle's marker lands, and the full walk then needs every name in `ptrMetricNamesFor` to
@@ -272,10 +275,43 @@ every score and confidence equal, and the page differs only in `meta.projectionV
 (13 to 14, read by nothing) and the CSP hash. With `ptr` set in a scratch copy (marker
 "12.2 PTR", `since` 2026-12-03, no Playwright) the suite has the same two reds as above,
 the synthetic-cycle test passes, and all 80 cells are prior-only on the consensus letter,
-under v14 and the shadow alike. Two things stay with the owner: raid testing keeps every
-role, because the audit defined D3's role cut on M+ only; and the meta-nudge marker
-question above is not part of D3 and stays open. The nudge is within-tier, so it cannot
-move a graded letter either way.
+under v14 and the shadow alike. Raid testing keeps every role, because the audit defined
+D3's role cut on M+ only. The meta-nudge marker question above was not part of D3; it was
+decided the same day (item 10).
+
+**Item 10, 2026-12-04.** Riley answered both questions on 2026-12-04, and the change that
+added this paragraph builds them.
+
+- *The scorecard chip stays.* `#forecast-grade` is the page's only link to
+  `forecast-report.html`. It now shows whenever the report has a comparable settled grade,
+  with a cycle open or not, and reads "12.1 forecast: 41 of 80 right · +28 days". The
+  patch comes from the artifact (`meta.forecastReport.forecastPatch`, `phasePatch` of its
+  `phase`), not a literal, so beside the cycle's live 12.2 column it cannot read as that
+  column's grade. The `.mnote`, the link and the invariant's other assertions are
+  unchanged; the invariant now also checks the label and that it does not name the open
+  cycle's patch.
+- *The meta nudge names the cycle.* With a cycle open, a general-creator meta read counts
+  only when it is dated on or after `since` **and** its `patchContext` carries the marker
+  ("12.2 PTR — …", item 0's framing). The test keys on the window's own marker
+  (`scope.cycle`), so between cycles nothing is filtered, and a cycle with no marker
+  admits no read. It binds v14 and the v13 shadow alike. `PROJECTION_VERSION` stays 14:
+  no output moves between cycles, v14 has produced no recorded output under an open cycle,
+  and it is an evidence-window rule like item 1's (reasoning beside the constant).
+
+Measured. With `ptr` null the built page differs from master only in the template script,
+its CSP hash and the one payload field `meta.forecastReport.forecastPatch` ("12.1"); the
+chip reads "12.1 forecast: …" where it read "Forecast: …"; `forecast-report.html` and
+`s1.html` are byte-identical; 0 of 80 forecast letters, scores and confidence tags and 0
+of 80 consensus letters move. With `ptr` set in a scratch copy (marker "12.2 PTR", `since`
+2026-12-03, Playwright present) the settled-report invariant passes, and the reds left
+are the three the open commit owns: the `PHASES` pin, the take-coverage pin and "a spec
+with takes but no writeup" (725 tests, 714 pass, 3 fail, 8 skipped). Master in the same
+copy has those three plus the settled-report invariant (713 pass, 4 fail, the same 8
+skipped). The meta nudge changes on 0 of 80 cells there, under v14 and the shadow alike,
+because no note is dated on or after 2026-12-03. As a counterfactual with `since` moved
+back, the old date-only rule nudged 2 of 80 cells from 2026-10-13 and 9 of 80 from
+2026-08-18, every one on a Season 2 read (no note on file names "12.2 PTR"); the new rule
+nudges none, and no letter moves in either case.
 
 ### Phase 2: the open commit (one reviewed PR, from a worktree)
 
@@ -300,6 +336,7 @@ exists. `since` is that post's date.
 - `npm run instructions:check`, `npm run test:quiet`, `npm run build`, then open the
   built page: Era toggle present with "12.2 PTR", chip "12.2 PTR — ECLIPSE", no frozen-forecast
   banner, forecast column equal to the consensus letters, no 12.1 writeup shown as current.
+  The settled scorecard chip stays and reads "12.1 forecast: X of Y right" (item 10).
 - The merge touches `nightly.yml`, so `dispatch-nightly.yml` starts a nightly at once.
   Expect the anomaly gate to need a look that night: the forecast lane changes source.
   The anomaly, churn and value-move acks stay human inputs, given per run.

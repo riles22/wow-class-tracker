@@ -1642,11 +1642,17 @@ const FROZEN_FC = META.frozenForecast ?? null;
 }
 const FORECAST_REPORT = META.forecastReport ?? null;
 {
+  /* The page's one link to forecast-report.html. It used to show only while the frozen
+     artifact was the forecast column, so it vanished for the length of every open cycle.
+     It now shows whenever a settled grade exists (owner decision 2026-12-04) and names the
+     graded forecast's own patch, read off the artifact, so with the next cycle's live
+     forecast in the column it cannot read as that forecast's grade. */
   const host = document.getElementById('forecast-grade');
   const report = FORECAST_REPORT;
-  if(FROZEN_FC && report?.forecastDate === FROZEN_FC.date && report.comparable && report.scorecard?.total > 0){
+  if(report?.comparable && report.scorecard?.total > 0){
+    const whose = report.forecastPatch ? `${esc(report.forecastPatch)} forecast` : `Forecast frozen ${esc(report.forecastDate)}`;
     host.hidden = false;
-    host.innerHTML = `<a href="forecast-report.html"><b>Forecast: ${esc(report.scorecard.right)} of ${esc(report.scorecard.total)} right</b> · +${esc(report.settleDays)} days</a> <span class="mnote">Main-letter match · publisher consensus on ${esc(report.actualDate)}.${report.scorecard.unscored ? ` ${esc(report.scorecard.unscored)} predictions unscored.` : ''}</span>`;
+    host.innerHTML = `<a href="forecast-report.html"><b>${whose}: ${esc(report.scorecard.right)} of ${esc(report.scorecard.total)} right</b> · +${esc(report.settleDays)} days</a> <span class="mnote">Main-letter match · publisher consensus on ${esc(report.actualDate)}.${report.scorecard.unscored ? ` ${esc(report.scorecard.unscored)} predictions unscored.` : ''}</span>`;
   }
 }
 const projAvailable = () => state.era !== "live" || !!FROZEN_FC;
