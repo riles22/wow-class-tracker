@@ -189,18 +189,39 @@ export function selectPtrZones(zones, cycle) {
   return rows;
 }
 
-function planCuts(zone, partition) {
-  const cuts = [];
+/* QUERY SHAPES, tried on each selected partition's first encounter before its cuts are read.
+   On 2026-12-05 (run 47615308876) every board on every PTR zone answered "Invalid raid zone
+   specified." to the full shape (partition, difficulty, size) while the live zones answered
+   in the same run. The 12.1 recipes never sent a PTR zone a partition: the zone-54 raid
+   recipe sent difficulty only and the zone-56 M+ and Dummy Dome recipes neither. So every
+   shape is tried and printed, and the partition's cuts use the first shape whose boards
+   hold entries, else the first that answered at all; a partition no shape answers gets no
+   cuts. A shape without difficulty reads one cut per encounter at the zone's default. */
+export const PTR_QUERY_SHAPES = [
+  { key: "partition+difficulty+size", partition: true, difficulty: true, size: true },
+  { key: "difficulty+size", partition: false, difficulty: true, size: true },
+  { key: "difficulty", partition: false, difficulty: true, size: false },
+  { key: "none", partition: false, difficulty: false, size: false },
+];
+function planCuts(zone, partition, shape) {
+  const cuts = [], difficulties = Array.isArray(zone.difficulties) ? zone.difficulties : [];
   for (const encounter of Array.isArray(zone.encounters) ? zone.encounters : []) {
-    for (const difficulty of Array.isArray(zone.difficulties) ? zone.difficulties : []) {
-      const sizes = Array.isArray(difficulty.sizes) ? difficulty.sizes : [];
-      cuts.push({ zone: zone.id, partition: partition.id, partitionName: partition.name, encounter: encounter.id, name: encounter.name,
-        difficulty: difficulty.id, difficultyName: difficulty.name, size: sizes.length === 1 ? sizes[0] : null, keystone: KEYSTONE(zone) });
+    for (const difficulty of shape.difficulty ? difficulties : [null]) {
+      const sizes = Array.isArray(difficulty?.sizes) ? difficulty.sizes : [];
+      cuts.push({ zone: zone.id, partition: partition.id, partitionName: partition.name, encounter: encounter.id, name: encounter.name, shape,
+        difficulty: difficulty?.id ?? null, difficultyName: difficulty?.name ?? "zone default",
+        size: shape.size && sizes.length === 1 ? sizes[0] : null, keystone: KEYSTONE(zone) });
     }
   }
   return cuts;
 }
-const cutArgs = c => `page: 1, partition: ${c.partition}, difficulty: ${c.difficulty}${c.size != null ? `, size: ${c.size}` : ""}`;
+const cutArgs = c => ["page: 1", c.shape.partition ? `partition: ${c.partition}` : null, c.difficulty != null ? `difficulty: ${c.difficulty}` : null,
+  c.size != null ? `size: ${c.size}` : null].filter(Boolean).join(", ");
+/* The control: one closed 12.1 Dummy Dome encounter, sent exactly as the August recipe sent
+   it (metric and page only). If it answers, the API still serves PTR rankings to this
+   client, and a refusal on the open cycle's zones is about those zones. */
+const CONTROL = DUMMY_ENCOUNTERS[0];
+const controlQuery = `{ worldData { encounter(id: ${CONTROL.id}) { id zone { id } c: characterRankings(metric: dps, page: 1) } } }`;
 const boardQuery = c => `{ worldData { encounter(id: ${c.encounter}) { id zone { id } d: characterRankings(metric: dps, ${cutArgs(c)}) h: characterRankings(metric: hps, ${cutArgs(c)}) } } }`;
 const specQuery = (c, specs) => `{ worldData { encounter(id: ${c.encounter}) { id zone { id } ${specs.map((spec, i) =>
   `s${i}: characterRankings(metric: ${metricFor(spec)}, className: ${JSON.stringify(spec.class.replace(/ /g, ""))}, specName: ${JSON.stringify(spec.spec.replace(/ /g, ""))}, ${cutArgs(c)})`).join(" ")} } } }`;
@@ -238,11 +259,11 @@ export async function probePtrCoverage({ zones, ask, roster, phases = PHASES, lo
   log(JSON.stringify({ ptrCoverage: "dummy-dome", reviewedEncounters: dummyIds, cycle: cycle.marker,
     hasCyclePartition: domes.some(d => d.cyclePartitions.length > 0), zones: domes }));
 
-  const cuts = selection.flatMap(row => {
+  const pairs = selection.flatMap(row => {
     const zone = zones.find(z => z.id === row.zone);
-    return row.selected.flatMap(id => planCuts(zone, zone.partitions.find(p => p.id === id)));
+    return row.selected.map(id => ({ zone, partition: zone.partitions.find(p => p.id === id) }));
   });
-  if (!cuts.length) {
+  if (!pairs.length) {
     log(JSON.stringify({ ptrCoverage: "done", cuts: 0, detail: "no zone lists a partition for this cycle" }));
     return { failures };
   }
@@ -253,15 +274,49 @@ export async function probePtrCoverage({ zones, ask, roster, phases = PHASES, lo
     return data;
   };
   await rate("start");
-  for (const cut of cuts) {
+  {
+    const r = await ask(controlQuery), e = r?.json?.data?.worldData?.encounter;
+    if (r?.status !== 200) failures++;
+    log(JSON.stringify({ ptrCoverage: "control", encounter: CONTROL.id, zone: e?.zone?.id ?? null,
+      query: "metric and page only, as the 12.1 Dummy Dome recipe sent it", httpStatus: r?.status ?? null,
+      entries: entriesOf(e?.c), hasMorePages: e?.c?.hasMorePages ?? null, ...blobError(e?.c),
+      ...(r?.json?.errors?.length ? { graphqlErrors: r.json.errors.map(x => String(x?.message ?? "").slice(0, 120)) } : {}) }));
+  }
+  // A 200 carrying an error (in the JSON scalar, or a GraphQL error with no encounter) is a refusal: an answer, not a failure.
+  const readBoard = async cut => {
     const r = await ask(boardQuery(cut)), e = r?.json?.data?.worldData?.encounter;
-    const error = blobError(e?.d).error ?? blobError(e?.h).error;
-    cut.board = { dps: entriesOf(e?.d), hps: entriesOf(e?.h), hasMorePages: e?.d?.hasMorePages === true || e?.h?.hasMorePages === true,
+    const error = blobError(e?.d).error ?? blobError(e?.h).error
+      ?? (!e && r?.json?.errors?.length ? String(r.json.errors[0]?.message ?? "").replace(/[\r\n]+/g, " ").slice(0, 120) : undefined);
+    const board = { dps: entriesOf(e?.d), hps: entriesOf(e?.h), hasMorePages: e?.d?.hasMorePages === true || e?.h?.hasMorePages === true,
       state: r?.status !== 200 ? "unreachable" : error ? "refused" : e?.id !== cut.encounter || e?.zone?.id !== cut.zone ? "mismatch"
         : entriesOf(e?.d) == null || entriesOf(e?.h) == null ? "unreadable" : entriesOf(e.d) + entriesOf(e.h) === 0 ? "empty" : "entries",
       ...(error ? { error } : {}) };
-    if (["unreachable", "mismatch", "unreadable"].includes(cut.board.state)) failures++;
+    if (["unreachable", "mismatch", "unreadable"].includes(board.state)) failures++;
+    return board;
+  };
+  const cuts = [], unshaped = [];
+  for (const { zone, partition } of pairs) {
+    const first = Array.isArray(zone.encounters) ? zone.encounters[0] : undefined, tried = [];
+    for (const shape of PTR_QUERY_SHAPES) {
+      const probes = planCuts(zone, partition, shape).filter(c => c.encounter === first?.id);
+      for (const c of probes) c.board = await readBoard(c);
+      tried.push({ shape, probes });
+    }
+    const pick = tried.find(t => t.probes.some(c => c.board.state === "entries"))
+      ?? tried.find(t => t.probes.some(c => c.board.state === "empty")) ?? null;
+    log(JSON.stringify({ ptrCoverage: "shape", zone: zone.id, partition: partition.id, partitionName: partition.name,
+      encounter: first?.id ?? null, name: first?.name ?? null,
+      tried: tried.map(t => ({ shape: t.shape.key, boards: t.probes.map(c => ({ difficulty: c.difficulty, size: c.size, state: c.board.state,
+        dps: c.board.dps, hps: c.board.hps, ...(c.board.error ? { error: c.board.error } : {}) })) })),
+      chosen: pick?.shape.key ?? null,
+      ...(pick ? {} : { detail: "no query shape answered on this partition's first encounter, so none of its cuts were read" }) }));
+    if (!pick) { unshaped.push({ zone: zone.id, partition: partition.id }); continue; }
+    for (const cut of planCuts(zone, partition, pick.shape)) {
+      cut.board = pick.probes.find(p => p.encounter === cut.encounter && p.difficulty === cut.difficulty)?.board;
+      cuts.push(cut);
+    }
   }
+  for (const cut of cuts.filter(c => !c.board)) cut.board = await readBoard(cut);
   const busy = cuts.filter(c => c.board.state === "entries");
   const batches = Math.ceil(roster.length / LIVE_LEADERBOARDS.batchSize);
   if (busy.length) {
@@ -294,7 +349,7 @@ export async function probePtrCoverage({ zones, ask, roster, phases = PHASES, lo
     const errors = (cut.specs ?? []).filter(s => s.error || s.entries == null)
       .map(s => ({ spec: `${s.spec.class} ${s.spec.spec}`, ...(s.error ? { error: s.error } : {}) }));
     log(JSON.stringify({ ptrCoverage: "cut", zone: cut.zone, partition: cut.partition, partitionName: cut.partitionName,
-      encounter: cut.encounter, name: cut.name, difficulty: cut.difficulty, difficultyName: cut.difficultyName, size: cut.size,
+      encounter: cut.encounter, name: cut.name, shape: cut.shape.key, difficulty: cut.difficulty, difficultyName: cut.difficultyName, size: cut.size,
       ...(cut.keystone ? { keystoneBracket: "every key" } : {}), board: cut.board, minimum,
       atMinimum: specs ? byRole(counted, s => s.entries >= minimum) : null,
       withEntries: specs ? byRole(counted, s => s.entries > 0) : null,
@@ -324,7 +379,7 @@ export async function probePtrCoverage({ zones, ask, roster, phases = PHASES, lo
       return { spec, counts, pooled: counts.reduce((n, v) => n + (v ?? 0), 0) };
     });
     log(JSON.stringify({ ptrCoverage: "summary", zone: first.zone, partition: first.partition, partitionName: first.partitionName,
-      difficulty: first.difficulty, difficultyName: first.difficultyName, size: first.size, encounters: group.length, minimum, roster: of,
+      shape: first.shape.key, difficulty: first.difficulty, difficultyName: first.difficultyName, size: first.size, encounters: group.length, minimum, roster: of,
       unknownCuts: group.length - readable.length,
       everyEncounter: readable.length ? byRole(per, s => s.counts.every(v => v >= minimum)) : null,
       anyEncounter: byRole(per, s => s.counts.some(v => v >= minimum)),
@@ -334,7 +389,7 @@ export async function probePtrCoverage({ zones, ask, roster, phases = PHASES, lo
         atMinimum: known(cut) ? byRole(known(cut).filter(s => s.entries != null), s => s.entries >= minimum) : null })) }));
   }
   log(JSON.stringify({ ptrCoverage: "done", cuts: cuts.length, boardsWithEntries: cuts.filter(c => c.specs).length,
-    specQueries: cuts.filter(c => c.specs).length * batches }));
+    specQueries: cuts.filter(c => c.specs).length * batches, ...(unshaped.length ? { noShapeAnswered: unshaped } : {}) }));
   await rate("end");
   return { failures };
 }
