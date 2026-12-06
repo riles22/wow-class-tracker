@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-06 (local scheduled run, ~15:25 UTC) — 2 videos processed; queue 0 -> 0; 2 takes, 0 metaNotes
+
+- Discovery: 44/44 RSS feeds, seen-set 1409, 77 unseen videos published on or after since 2026-12-03 (mostly streams, key runs and WoW: Forever). Took the short 12.2 analysis videos newest-first. Anonymous yt-dlp captions 429 on eAY6eugya2k (Critcake 12.2 Warrior changes), hb3TOdNKsZc (Baze 12.2 Warrior tier sets), Qnv1p56BjMU (Shindigg 12.2 rogue changes), XCWAXpPE-DI (Obli Season 3 raid), uM-FdZPMkZI (Sha Season 3 dungeon pool): left UNSEEN, not queued (their titles carry the nightly's keywords, so its own discovery picks them up).
+- Distilled HOaLIzxHfd0 (Megasett, 12.2 PTR Mistweaver review, 2026-12-06): two "12.2 PTR" takes, raid mixed and M+ buff. Verified-skipped aVOzG6uaTEM (Musguete Subtlety raid POV, no read). Raid-take gap 34 -> 33 (CLAUDE.md pin updated).
+
 ## 2026-12-05 (nightly re-run, ~20:35 UTC) — 0 videos processed; queue 0 -> 0
 
 - 44/44 RSS feeds HTTP 200 (79 transcribable entries). Supadata verdict ok, 0 requested. New since the ~19:00 run: Bansherz o92NWjLb228 (raid testing VOD), Maximum MSpqQfHG07Q and Hopeful rUF1M7GfMJo streams, Tactyks 6lkT1CJywe4 (S3 M+/tank testing stream; Method M+ firewall anyway), Critcake K6FfOK6rY0M and Shadarek kZJsevHlgSU key runs, Psybear dci2m1Wq0fw / izen wY9RlIjbqK0 (WoW: Forever tuning), all left unseen. Sha FYAA4wo3rhs "12.2 PTR Testing | Brewmaster & Tanks" (stream-style description, like m1Dqe6rR5ig): yt-dlp metadata probe hit the runner bot wall, so live status is unknown; NOT queued, left UNSEEN for the next run to judge once it is surely a VOD (a possible Brewmaster "12.2 PTR" raid read). 0 takes, 0 metaNotes.

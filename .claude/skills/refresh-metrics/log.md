@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-06 (local scheduled run, ~15:15 UTC) — Archon numbers via browser lane, all series written
+
+- Archon (owner's Brave, archon-capture.mjs): Mythic DPS 33 rows asOf 2026-12-06 (median +0.1%, largest -0.9% Fire Mage), Mythic HPS 7 (2026-12-06), Heroic DPS 33 and HPS 7 (2026-12-05), M+ score 40 (DPS/Tank 2026-12-05, Healer 2026-12-06; largest -1.0% Augmentation), raid and M+ Popularity 40 each (largest 0.2 points), survivability 40 tiers asOf 2026-12-06 with 5 changes (Preservation B->A, Mistweaver B->A, Holy Paladin C->B, Guardian B->C, Protection Paladin B->C). No value-move or family-median finding. Manifest left alone (partial run). Nothing else in scope (Bloodmallet/Murlok/Mythicstats/WCL are the nightly's).
+
 ## 2026-12-05 (nightly re-run, ~20:35 UTC) — Murlok/Mythicstats applied; SimC unchanged build; Bloodmallet held; WCL 360 + 320
 
 - Murlok 40 (source 2026-12-05) and Mythicstats period 1092 (40, sum 100.1, 0 retired) applied from collector updates; check-stable-metrics passes. WCL collector success: raid 360, M+ 320, nothing retired; check-wcl-metrics passes. SimC MID2_Raid build 52452189dc unchanged, 24/24 equal. Bloodmallet 24 MID2 charts dated 2026-11-25 (12.1.7 hold, 0 on/after 12-01), values equal stored, Balance/Augmentation/Devastation error body; nothing merged. WoWMeta snapshotDate 2026-09-15, 40/40 equal. Archon numbers blocked.

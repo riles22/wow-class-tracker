@@ -9466,6 +9466,30 @@
       "url": "https://youtu.be/hcUMawgtEmE?t=1004",
       "claim": "In his Mythic+ testing the Season 3 Brewmaster set came to about 8-9% of his damage (the two-piece Void Brand 1-2%, the four-piece close to 7%), which he calls not terrible, not great and similar to the Season 2 set; he dislikes the Blackout Kick resets feeling random. He ranks it third of the six tank sets, behind Blood and Protection Warrior.",
       "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Mistweaver",
+      "creator": "Megasett",
+      "date": "2026-12-06",
+      "sentiment": "mixed",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"Spec Updates, Raid Testing, and Tier Sets (12.2 PTR)\" (published 2026-12-06), a ten-minute review recorded after the first week of 12.2 Heroic raid testing, covering the Season 3 tier set, the class notes and both hero trees. Supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/HOaLIzxHfd0?t=1",
+      "claim": "After Heroic testing he likes the Season 3 set: the two-piece Void Cocoon shields and the four-piece Thunder Focus Tea cooldown reduction (which he measured at about 8.5 seconds with Conduit of the Celestials, more than the tooltip's 5) each came to roughly 6-7% of his healing even with the shield bugged onto himself, though the set locks two talent points he used to move freely. Against that, every healer took a 15% aura nerf, this time including Mistweaver's damage-to-healing conversion, and the Spirit Font rework is a small raid loss. He calls the spec good to play and reads Discipline, Holy Priest and Holy Paladin as the throughput leaders so far, with Restoration Shaman behind; Master of Harmony's changes still leave it well short of Conduit.",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Mistweaver",
+      "creator": "Megasett",
+      "date": "2026-12-06",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Spec Updates, Raid Testing, and Tier Sets (12.2 PTR)\" (published 2026-12-06), a ten-minute review recorded after the first week of 12.2 Heroic raid testing, covering the Season 3 tier set, the class notes and both hero trees. Supersedes nothing in his Season 2 live lens. He had not yet played 12.2 keys.",
+      "url": "https://youtu.be/HOaLIzxHfd0?t=200",
+      "claim": "The change he is most excited about is Spirit Font no longer needing injured targets: it now lands on five allies for its full duration. He expects it to help Mythic+ in both quality of life and throughput, since it keeps its value through jumping health bars and lets the Elusive Mist interaction pre-empt one-shots and give its 6% damage reduction more reliably. He notes he still has to test it in keys.",
+      "superseded": false
     }
   ],
   "metaNotes": [
