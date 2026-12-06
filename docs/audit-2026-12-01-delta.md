@@ -1,7 +1,7 @@
 # Delta audit: December 1, 2026
 
 A follow-up to the comprehensive audit of October 4, 2026 (`docs/audit-2026-10-04.md` on
-branch `claude/audit-2026-10-04`), written two days before Blizzard's 12.2 "Eclipse" PTR
+branch `claude/audit-2026-10-04` until 2026-12-06, now on `master`), written two days before Blizzard's 12.2 "Eclipse" PTR
 opens. It answers three questions: what happened to each October finding, what is wrong in
 the code that landed since, and what state the data sources are in. It is read-only. Nothing
 in the tracker was changed.
