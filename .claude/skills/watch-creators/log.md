@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-06 (nightly, ~18:55 UTC) — 0 videos processed; queue 0 -> 6; 0 takes, 0 metaNotes
+
+- 44/44 RSS feeds HTTP 200 (79 transcribable entries). Supadata verdict ok, 0 requested (queue was empty when the step ran). 84 unseen videos published on or after 2026-12-03.
+- Queued 6 12.2 analysis videos for the next transcript step (nightly keyword filter): Musguete dGHNbzaP0gI (Rogues in Season 3, first-week impressions), Shindigg Qnv1p56BjMU (12.2 rogue changes reaction), Critcake eAY6eugya2k (12.2 Warrior changes), Baze hb3TOdNKsZc (12.2 Warrior tier sets), Obli XCWAXpPE-DI (Season 3 raid run-through) and Sha uM-FdZPMkZI (Season 3 dungeon pool); the first five are the ones the 12-06 local run left for the nightly after its caption 429.
+- Left unseen: PTR testing streams (Kalamazi F4YyVlsnPEM M+ testing, AutomaticJak Bi55plZnxMc, Sha FYAA4wo3rhs/fbi_fbcRv24 "12.2 PTR Testing | Brewmaster & Tanks", live status unknown), raid-testing VODs (Kalamazi x8, Bansherz, Megasett, Whispyr, Clandon, Tactyks), Tactyks 6lkT1CJywe4 (S3 M+, Method M+ firewall), key runs (Shadarek, Bansherz), gear (Dratnos RtKO8XFZCfk, AutomaticJak Y4EfMx5wAw4), PvP, WoW: Forever (Supatease, Shindigg, Psybear, izen, Dalaran Gaming).
+
 ## 2026-12-06 (local scheduled run, ~15:25 UTC) — 2 videos processed; queue 0 -> 0; 2 takes, 0 metaNotes
 
 - Discovery: 44/44 RSS feeds, seen-set 1409, 77 unseen videos published on or after since 2026-12-03 (mostly streams, key runs and WoW: Forever). Took the short 12.2 analysis videos newest-first. Anonymous yt-dlp captions 429 on eAY6eugya2k (Critcake 12.2 Warrior changes), hb3TOdNKsZc (Baze 12.2 Warrior tier sets), Qnv1p56BjMU (Shindigg 12.2 rogue changes), XCWAXpPE-DI (Obli Season 3 raid), uM-FdZPMkZI (Sha Season 3 dungeon pool): left UNSEEN, not queued (their titles carry the nightly's keywords, so its own discovery picks them up).

@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-06 (nightly, ~18:58 UTC) — Murlok/Mythicstats applied; SimC 24 merged; Bloodmallet held; WCL 360 + 320
+
+- Murlok (40, source date 12-06) and Mythicstats (period 1092, 40, sum 100, 0 retired) applied from the collector; check-stable-metrics passes.
+- SimC MID2_Raid.txt: new build 4671ac683d (12.1.7.71319, hotfix 2026-12-05, Last-Modified 06 Dec 07:47); 24 DPS specs, all moved (max 1.71% Shadow Priest), merged at 2026-12-06.
+- Bloodmallet: 24 MID2 charts still dated 2026-11-25, equal stored; 12.1.7 hold (0 of 24 on/after 12-01), nothing merged; Balance/Augmentation/Devastation error body.
+- WoWMeta: snapshotDate 2026-09-15, 0 of 40 differ; nothing merged (partial). Archon numbers blocked (Cloudflare). WCL leaderboards: raid 360 / M+ 320 landed by the collector, no retirements; legacy aggregates unreachable.
+
 ## 2026-12-06 (local scheduled run, ~15:15 UTC) — Archon numbers via browser lane, all series written
 
 - Archon (owner's Brave, archon-capture.mjs): Mythic DPS 33 rows asOf 2026-12-06 (median +0.1%, largest -0.9% Fire Mage), Mythic HPS 7 (2026-12-06), Heroic DPS 33 and HPS 7 (2026-12-05), M+ score 40 (DPS/Tank 2026-12-05, Healer 2026-12-06; largest -1.0% Augmentation), raid and M+ Popularity 40 each (largest 0.2 points), survivability 40 tiers asOf 2026-12-06 with 5 changes (Preservation B->A, Mistweaver B->A, Holy Paladin C->B, Guardian B->C, Protection Paladin B->C). No value-move or family-median finding. Manifest left alone (partial run). Nothing else in scope (Bloodmallet/Murlok/Mythicstats/WCL are the nightly's).

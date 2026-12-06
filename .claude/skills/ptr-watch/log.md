@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-06 (nightly, ~18:55 UTC) — nothing new; ledger unchanged
+
+- Official ledger: 2336376 v56, 2382684 v24, 2437078 v3 unchanged (pending differed only in checkedAt); installed; check-official-notes --base=HEAD passes, 0 unresolved. No new hotfix compilation topic (blue tracker newest Linxy hotfix post still "Midnight Hotfixes - December 4", 2437078).
+- 12.2 thread 2437748 (topic JSON): posts_count 2, Linxy #1 (v4) and #6 (v1) only, both logged. RSS (newest news=384111, weapon models), news index and blue tracker: no new 12.2 PTR build, PTR hotfix round, standalone blue class post or live class tuning. Writeups: none (no cited 12.2 per-spec review); 40 specs at ptr null. No era-gated 12.2 / Season 3 list seen. 12.2 WCL stays probe-only.
+
 ## 2026-12-06 (local scheduled run, ~15:20 UTC) — nothing new; ledger untouched
 
 - Wowhead RSS (40 items) and the 12.2 thread 2437748 (posts 1 v4 and 6 v1, both logged; posts_count 2) show no unlogged 12.2 PTR build or class hotfix since the 12-05 nightly. 384112 "Midnight Hotfixes for December 4th" predates that nightly's ledger check; 2437078 post 1 is still v3 (updated 2026-12-05 02:24Z), as stored. Other new items are WoW: Forever hotfixes and 12.2 cosmetic/datamine news (weapon models, PvP elite sets). No new hotfix compilation topic, no new 12.2 thread, no 12.2 tier list. Official-notes collector not re-run (the nightly owns the receipts).

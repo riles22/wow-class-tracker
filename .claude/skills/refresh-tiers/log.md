@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-06 (nightly, ~18:58 UTC) — Method 0 moves; Icy Veins / Wowhead / Archon blocked
+
+- Method (curl, browser headers): raid 40/40 (S6 A11 B17 C6), M+ 40/40 (S6 A12 B18 C4), Devourer present, Midnight Season 2 body; 0 of 80 letters changed; snapshots to 12-06, published unchanged (M+ 2026-10-14, raid 2026-08-10).
+- Icy Veins 403 on all six (collector and my curl). Wowhead 202 AWS WAF on all six. Archon Cloudflare 403 / human verification. Nothing parsed; stored letters and dates from the 12-06 local run held.
+
 ## 2026-12-06 (local scheduled run, ~15:10 UTC) — IV 80/80, Wowhead 80/80, Archon 80/80; 3 Archon M+ letter moves
 
 - Icy Veins (curl from home, browser UA + Accept + Accept-Language, HTTP 200 all six): 27/7/6 raid, 27/7/6 M+, all non-null, 0 unmatched, Devourer present; titles "Midnight (12.1.7)" / "Patch 12.1.7 / Midnight", s2; dateModified 2026-11-30 on all six (published unchanged); 0 letter moves; snapshot 2026-12-06.
