@@ -1204,6 +1204,32 @@ over the 227 commits that changed `sources.json` from 2026-07-02 to 2026-12-02 (
 changes), it fires on none. It does not catch a false advance itself: nothing here can
 tell a real s3 page from a page wrongly marked s3.
 
+**The degraded-source hold** (2026-12-05, audit 2026-10-04 F3). Hard rule 1 says a source
+the run could not read keeps its stored data, and only the collector-fed families were held
+to it (`check-stable-metrics.mjs`, `check-wcl-metrics.mjs`). `checkDegradedHold`
+(check-refresh `--manifest`) holds every requirement whose row is `unreachable`, `blocked`,
+`parse_error` or `skipped` to HEAD: everything it owns must equal the committed state, its
+data and its registry page fields (`snapshot`, `published`, `seasonVerified`, …) alike.
+What a requirement owns is read off its own probes in `required-sources.json`, never a
+field list: a `pages` date probe owns the pages it matches, `ratings` the source's letters,
+`metrics` and `leaderboardChecks` the rows they match, `fightProfiles`, `ptrDummy` and
+`survivability` those spec fields, `encounterTiers` all of `data/encounter-tiers.json`.
+Registry pages no `pages` probe matches (Archon's three "Mythic rankings" pages, every page
+of a metrics source) belong jointly to that source's requirements without a `pages` probe,
+and anything owned jointly is held only when every owner is strictly degraded. The PTR
+feed and creators have no probes and own nothing here; the closed-cycle PTR series and
+Robydoby belong to no requirement. Absent equals null and key order is ignored. `partial`
+is left out on purpose: it means some of the source landed. Before this, a run that
+changed Icy Veins letters under a `blocked` row, or moved an Archon number 3% under
+all-`blocked` Archon rows, passed every gate (the value-move limit is 60% a row). Replayed
+over the 182 commits that changed `data/run-manifest.json` from 2026-07-14 to 2026-12-05
+(177 of them nightlies), it fires on none of 1,741 strictly degraded pairs, every one of
+which owns data; held to the same rule, 147 of 593 `partial` pairs would have fired. There
+is no ack and no workflow input. The agent restores what the source owns from HEAD, or,
+if the run did read some of it (a page's `published` date, say), records the row `success`
+or `partial` with what it read. A local catch-up that keeps the nightly's manifest prints
+one such line for each source it refreshed (local-run skill, step 5).
+
 ### Tier lists (every `tier-list` source — currently Icy Veins / Method / Wowhead / Archon)
 *(WoWMeta was retyped to `kind: "metrics"` on 2026-07-31 — its letters clustered on player
 count, not performance, and its HTML transport served a 130-day-old prerender. It now
@@ -1417,7 +1443,8 @@ src/      build.mjs · template.html · render.mjs · normalize.mjs · validate.
           script-free static page with its own default-src 'none' CSP; refuses
           non-current seasons and overwrites) ·
           digest.mjs (per-run change digest) ·
-          check-refresh.mjs (manifest/freshness/anomaly/per-source churn/season-label gates) ·
+          check-refresh.mjs (manifest/freshness/anomaly/per-source churn/season-label/
+          degraded-source hold gates) ·
           fetch-wcl.mjs + fetch-transcripts.mjs (deterministic pre-agent stages —
           the only WCL / transcript-API credential holders) ·
           fetch-published.mjs (deterministic pre-agent page-self-date evidence —

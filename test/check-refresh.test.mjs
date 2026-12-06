@@ -5,6 +5,7 @@ import { checkManifest, checkFreshness, checkAnomaly, checkRowDrop, checkValueMo
 import { LABEL_FLIP_DUE, LABEL_FLIP_EXPECTED } from "../src/normalize.mjs";
 import { PIPELINE_KEYS, ACCEPTED_SUFFIX, acceptanceProblem, misplacedAcceptances } from "../src/check-refresh.mjs";
 import { phaseFlipViolation } from "../src/check-refresh.mjs";
+import { checkDegradedHold, heldData, STRICTLY_DEGRADED } from "../src/check-refresh.mjs";
 
 /* Small synthetic world: one tier-list source (two pages), one metrics source, one
    probe-less feed requirement — enough to exercise every gate rule without the repo's
@@ -931,6 +932,191 @@ test("the season ratchet runs in the manifest gate against HEAD's registry, with
   assert.doesNotMatch(error, /mass-movement anomaly/);
   const wf = await readFile(new URL("../.github/workflows/nightly.yml", import.meta.url), "utf8");
   assert.doesNotMatch(wf, /season_ack|SEASON_ACK|season_label_ack/i, "no workflow input waives it");
+});
+
+/* --- degraded-source hold (audit 2026-10-04, F3) ----------------------------------- */
+
+/* One world with every kind of owned data: a letter source (iv), an Archon-like source whose
+   pages split between letter, per-boss, survivability and numbers pages, a sims source, and
+   a probe-less feed. Each requirement's ownership comes from its probes, as in the contract. */
+const holdConfig = { requirements: [
+  { key: "iv", date: { type: "pages", sourceId: "iv" }, rows: { type: "ratings", sourceId: "iv", min: 1 } },
+  { key: "arch-tiers", date: { type: "pages", sourceId: "arch", unlabeledOnly: true }, rows: { type: "ratings", sourceId: "arch", min: 1 } },
+  { key: "arch-enc", date: { type: "pages", sourceId: "arch", labelIncludes: "Per-" }, rows: { type: "encounterTiers", min: 1 } },
+  { key: "arch-surv", date: { type: "pages", sourceId: "arch", labelIncludes: "Survivability" }, rows: { type: "survivability", min: 1 } },
+  { key: "arch-dps", date: { type: "metrics", source: "arch", namePattern: "^95th pct DPS" }, rows: { type: "metrics", source: "arch", namePattern: "^95th pct DPS", min: 1 } },
+  { key: "arch-hps", date: { type: "metrics", source: "arch", namePattern: "^95th pct HPS" }, rows: { type: "metrics", source: "arch", namePattern: "^95th pct HPS", min: 1 } },
+  { key: "sims", date: { type: "fightProfiles", source: "sims" }, rows: { type: "fightProfiles", source: "sims", min: 1 } },
+  { key: "feed", date: null, rows: null }
+] };
+const holdWorld = () => ({
+  sources: [
+    { id: "iv", kind: "tier-list", pages: [
+      { bracket: "raid", role: "DPS", url: "https://example.test/iv/raid", snapshot: "2026-09-27", published: "2026-09-25", seasonVerified: "s2" },
+      { bracket: "mplus", role: "DPS", url: "https://example.test/iv/mplus", snapshot: "2026-09-27", published: "2026-09-25", seasonVerified: "s2" }] },
+    { id: "arch", kind: "tier-list", pages: [
+      { bracket: "raid", role: "DPS", url: "https://example.test/arch/raid", snapshot: "2026-10-01", seasonVerified: "s2" },
+      { bracket: "raid", role: "All", label: "Per-boss tiers", url: "https://example.test/arch/boss", snapshot: "2026-08-18", ancillary: true },
+      { bracket: "raid", role: "All", label: "Survivability tiers", url: "https://example.test/arch/mythic", snapshot: "2026-10-01", ancillary: true },
+      { bracket: "raid", role: "DPS", label: "Mythic rankings — DPS", url: "https://example.test/arch/mythic", snapshot: "2026-10-01", ancillary: true },
+      { bracket: "raid", role: "Healer", label: "Mythic rankings — Healer", url: "https://example.test/arch/mythic-heal", snapshot: "2026-10-01", ancillary: true }] },
+    { id: "sims", kind: "metrics", pages: [{ bracket: "raid", role: "DPS", url: "https://example.test/sims", snapshot: "2026-09-30" }] },
+    { id: "feed", kind: "notes-feed", pages: [] }
+  ],
+  specs: [
+    { class: "Mage", spec: "Fire", role: "DPS",
+      ratings: { raid: { iv: "A", arch: "B" }, mplus: { iv: "S", arch: "A" } },
+      metrics: [{ source: "arch", bracket: "raid", name: "95th pct DPS (Mythic)", value: 3057, unit: "DPS", n: 900, asOf: "2026-10-01" }],
+      survivability: { tier: "A", source: "arch", asOf: "2026-10-01" },
+      fightProfile: { source: "sims", asOf: "2026-09-30", tier: "MID2", targets: { "1": 100000, "3": 180000 } } },
+    { class: "Priest", spec: "Holy", role: "Healer",
+      ratings: { raid: { iv: "B", arch: null }, mplus: { iv: "A" } },
+      metrics: [{ source: "arch", bracket: "raid", name: "95th pct HPS (Mythic)", value: 410000, unit: "HPS", n: 300, asOf: "2026-10-01" }],
+      survivability: { tier: "S", source: "arch", asOf: "2026-10-01" } }
+  ],
+  encounterTiers: { asOf: "2026-08-18", season: "s1", raid: { boss: { tiers: { "Mage|Fire": "A" } } }, mplus: {} }
+});
+const holdManifest = (results = {}) => ({ sources: holdConfig.requirements.map(r => ({ source: r.key, result: results[r.key] ?? "success" })) });
+const ARCH_KEYS = ["arch-tiers", "arch-enc", "arch-surv", "arch-dps", "arch-hps"];
+const allOf = (keys, result) => Object.fromEntries(keys.map(k => [k, result]));
+const holdOf = (results, now, before = holdWorld()) =>
+  checkDegradedHold(holdConfig, holdManifest(results), now, { specs: before.specs, encounterTiers: before.encounterTiers }, before.sources);
+const edited = fn => { const w = holdWorld(); fn(w); return w; };
+
+test("degraded-source hold: the audit's two replays fail red (F3)", () => {
+  // 1. Icy Veins letters changed while its row says blocked, its snapshot left alone.
+  const letters = edited(w => { w.specs[0].ratings.mplus.iv = "A"; w.specs[1].ratings.raid.iv = "A"; });
+  const iv = holdOf({ iv: "blocked" }, letters);
+  assert.equal(iv.errors.length, 1);
+  assert.match(iv.errors[0], /^degraded source changed: "iv" blocked in the manifest, yet 2 of the values it owns differ/);
+  assert.match(iv.errors[0], /Mage Fire mplus letter: "S" → "A"/);
+  assert.match(iv.errors[0], /Priest Holy raid letter: "B" → "A"/);
+  // The message is the whole instruction (no ack exists): restore, or record what was read.
+  assert.match(iv.errors[0], /restore its letters, numbers and registry page fields from the committed copy/);
+  assert.match(iv.errors[0], /record the row as success or partial with what it read/);
+
+  // 2. A +3% Archon edit (3057 -> 3148.7) while every Archon row says blocked. The value-move
+  //    guard tolerates it by design (0.6 per row), which is why this check exists.
+  const plus3 = edited(w => { w.specs[0].metrics[0].value = 3148.7; });
+  const arch = holdOf(allOf(ARCH_KEYS, "blocked"), plus3);
+  assert.equal(arch.errors.length, 1);
+  assert.match(arch.errors[0], /"arch-dps" blocked .* Mage Fire raid "95th pct DPS \(Mythic\)": value 3057 → 3148\.7/);
+  const before = holdWorld();
+  assert.deepEqual(checkValueMove({ maxValueMovePct: 0.6 }, plus3, { specs: before.specs }).errors, []);
+});
+
+test("degraded-source hold: an unchanged degraded source passes, and a changed partial or success one passes", () => {
+  for (const result of STRICTLY_DEGRADED) {
+    const r = holdOf(allOf(holdConfig.requirements.map(q => q.key), result), holdWorld());
+    assert.deepEqual(r.errors, [], `every row ${result}, nothing changed`);
+    assert.equal(r.held.length, holdConfig.requirements.length);
+  }
+  assert.deepEqual([...STRICTLY_DEGRADED].sort(), ["blocked", "parse_error", "skipped", "unreachable"]);
+  // partial means some of the source landed, so its data may move (66 of 534 partial pairs
+  // did in the audit's replay); success is the date gate's business.
+  const refreshed = edited(w => {
+    w.specs[0].ratings.mplus.iv = "A";
+    w.sources[0].pages[0].snapshot = "2026-10-05";
+    w.specs[0].metrics[0] = { ...w.specs[0].metrics[0], value: 3300, asOf: "2026-10-05" };
+  });
+  for (const result of ["partial", "success"]) {
+    assert.deepEqual(holdOf({ iv: result, "arch-dps": result }, refreshed).errors, [], result);
+  }
+});
+
+test("degraded-source hold: every strict result holds the source's registry page fields, not only its data", () => {
+  for (const result of STRICTLY_DEGRADED) {
+    const restamped = edited(w => { w.sources[0].pages[1].snapshot = "2026-10-05"; w.sources[0].pages[1].published = "2026-10-04"; });
+    const [error, ...rest] = holdOf({ iv: result }, restamped).errors;
+    assert.equal(rest.length, 0);
+    assert.match(error, new RegExp(`"iv" ${result} .*iv page mplus / DPS: published "2026-09-25" → "2026-10-04", snapshot "2026-09-27" → "2026-10-05"`));
+  }
+  // seasonVerified is a page field like any other.
+  assert.match(holdOf({ "arch-tiers": "blocked" }, edited(w => { w.sources[1].pages[0].seasonVerified = "s3"; })).errors[0],
+    /arch page raid \/ DPS: seasonVerified "s2" → "s3"/);
+});
+
+test("degraded-source hold: encounter tiers, survivability and fight profiles are held too", () => {
+  const enc = holdOf({ "arch-enc": "blocked" }, edited(w => { w.encounterTiers.raid.boss.tiers["Mage|Fire"] = "S"; }));
+  assert.equal(enc.errors.length, 1);
+  assert.match(enc.errors[0], /"arch-enc" blocked .*data\/encounter-tiers\.json: raid changed/);
+  const surv = holdOf({ "arch-surv": "parse_error" }, edited(w => { w.specs[1].survivability.tier = "A"; }));
+  assert.match(surv.errors[0], /"arch-surv" parse_error .*Priest Holy survivability: tier "S" → "A"/);
+  const sims = holdOf({ sims: "unreachable" }, edited(w => { w.specs[0].fightProfile.targets["1"] = 101000; }));
+  assert.match(sims.errors[0], /"sims" unreachable .*Mage Fire fight profile: targets changed/);
+  // Removing or adding owned data is a change as well.
+  assert.match(holdOf({ "arch-surv": "blocked" }, edited(w => { delete w.specs[1].survivability; })).errors[0],
+    /Priest Holy survivability: removed/);
+  assert.match(holdOf({ "arch-hps": "blocked" }, edited(w => { w.specs[0].metrics.push({ source: "arch", bracket: "raid", name: "95th pct HPS (Mythic)", value: 1, asOf: "2026-10-05" }); })).errors[0],
+    /Mage Fire raid "95th pct HPS \(Mythic\)": added/);
+});
+
+test("degraded-source hold: a page no pages probe names is held only when every owner is degraded", () => {
+  /* Archon's "Mythic rankings" pages belong to its number families jointly. One family that
+     landed may have stamped its page, so a mixed night passes; a night with every owner
+     degraded holds them. The survivability page shares the url but has its own probe. */
+  const stamped = edited(w => { w.sources[1].pages[4].snapshot = "2026-10-05"; });
+  assert.deepEqual(holdOf({ "arch-hps": "blocked" }, stamped).errors, [], "arch-dps landed");
+  const both = holdOf({ "arch-dps": "blocked", "arch-hps": "skipped" }, stamped).errors;
+  assert.equal(both.length, 1);
+  assert.match(both[0], /^degraded source changed: "arch-dps" blocked, "arch-hps" skipped in the manifest, yet 1 of the values they own jointly differ .*arch page raid \/ Healer \/ Mythic rankings — Healer: snapshot/);
+  // The survivability entry on the same url is arch-surv's alone.
+  const surv = holdOf({ "arch-surv": "blocked" }, edited(w => { w.sources[1].pages[2].snapshot = "2026-10-05"; })).errors;
+  assert.match(surv[0], /"arch-surv" blocked .*Survivability tiers: snapshot/);
+  // A metrics source's pages are its own requirement's.
+  assert.equal(holdOf({ sims: "blocked" }, edited(w => { w.sources[2].pages[0].snapshot = "2026-10-05"; })).errors.length, 1);
+});
+
+test("degraded-source hold: absent and null compare equal, key order is ignored, and a probe-less row owns nothing", () => {
+  const rewritten = edited(w => {
+    w.specs[1].ratings.raid.arch = undefined;           // explicit null → absent
+    w.specs[1].ratings.mplus.arch = null;               // absent → explicit null
+    const m = w.specs[0].metrics[0];
+    w.specs[0].metrics[0] = Object.fromEntries(Object.entries(m).reverse());
+  });
+  assert.deepEqual(holdOf(allOf(holdConfig.requirements.map(r => r.key), "blocked"), rewritten).errors, []);
+  // The feed has no probe, so it holds nothing here (ptr-watch has its own ledger checks).
+  assert.equal([...heldData(holdConfig, holdWorld()).values()].filter(d => d.owners.has("feed")).length, 0);
+  // No HEAD baseline: skipped, as the other HEAD guards are.
+  assert.deepEqual(checkDegradedHold(holdConfig, holdManifest({ iv: "blocked" }), holdWorld(), null, null), { errors: [], held: [] });
+  // A probe type this map does not know fails closed rather than holding nothing.
+  assert.throws(() => heldData({ requirements: [{ key: "x", date: null, rows: { type: "mystery" } }] }, holdWorld()), /unknown probe type "mystery"/);
+});
+
+test("degraded-source hold: the real contract maps every probed requirement to data it owns", async () => {
+  const read = async f => JSON.parse(await readFile(new URL(`../data/${f}`, import.meta.url), "utf8"));
+  const [contract, specs, sources, encounterTiers] = await Promise.all(
+    ["required-sources.json", "specs.json", "sources.json", "encounter-tiers.json"].map(read));
+  const held = [...heldData(contract, { specs, sources, encounterTiers }).entries()];
+  for (const req of contract.requirements) {
+    const owned = held.filter(([, d]) => d.owners.has(req.key)).length;
+    if (req.date || req.rows) assert.ok(owned > 0, `${req.key} has a probe but owns nothing the hold can compare`);
+    else assert.equal(owned, 0, `${req.key} has no probe, so it owns nothing`);
+  }
+  // Each audit family is covered: four letter lists, Archon numbers, encounter tiers,
+  // survivability, Bloodmallet, SimC and WoWMeta.
+  const ownsKind = (key, prefix) => held.some(([id, d]) => id.startsWith(prefix) && d.owners.has(key));
+  for (const key of ["icyveins", "method", "wowhead", "archon-tiers"]) assert.ok(ownsKind(key, "rating|") && ownsKind(key, "page|"), key);
+  for (const key of ["archon-metrics", "archon-popularity", "simulationcraft", "wowmeta"]) assert.ok(ownsKind(key, "metric|"), key);
+  assert.ok(ownsKind("archon-encounters", "encounterTiers"));
+  assert.ok(ownsKind("archon-survivability", "survivability|"));
+  assert.ok(ownsKind("bloodmallet", "fightProfile|"));
+});
+
+test("the degraded-source hold runs in the manifest gate on the STORED data, with no ack", async () => {
+  const src = await readFile(new URL("../src/check-refresh.mjs", import.meta.url), "utf8");
+  assert.match(src, /const hold = checkDegradedHold\(config, manifest, stored, prevData, prevSources\);/);
+  assert.match(src, /failures\.push\([^)]*\.\.\.hold\.errors[,)]/, "a changed held source must fail the run");
+  /* buildPayload adds rank/of/rankDelta to the loaded metric objects, so the hold must read a
+     copy taken before it runs: against HEAD every metric would otherwise look changed. */
+  const cli = src.slice(src.indexOf("if (isMain)"));
+  const at = s => { const i = cli.indexOf(s); assert.ok(i >= 0, s); return i; };
+  assert.ok(at("const stored = structuredClone(") < at("validateData(data") && at("const stored = structuredClone(") < at("buildPayload(data)"));
+  // An ordinary failure the agent repairs: not the prompts' mass-movement exception, no input.
+  const [error] = holdOf({ iv: "blocked" }, edited(w => { w.specs[0].ratings.raid.iv = "S"; })).errors;
+  assert.doesNotMatch(error, /mass-movement anomaly/);
+  const wf = await readFile(new URL("../.github/workflows/nightly.yml", import.meta.url), "utf8");
+  assert.doesNotMatch(wf, /hold_ack|HOLD_ACK|degraded_ack/i, "no workflow input waives it");
 });
 
 test("checkValueMove covers sims and Dummy Dome, not just spec.metrics", () => {

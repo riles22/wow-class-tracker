@@ -81,9 +81,19 @@ runs (2026-07-31), which were sound but left drift the next nightly had to absor
    npm run test:quiet && npm run build
    node src/check-refresh.mjs --manifest   # informational — see below
    ```
-   On a partial run, `--manifest` will fail on exactly one line — `startedAt … is Nh
-   old — not a fresh write from this run`. That failure is expected and correct (you
-   did not do a full refresh). **Anything else it prints is real** and must be either
+   On a partial run, `--manifest` fails on two kinds of line, both expected and correct.
+   One is `startedAt … is Nh old — not a fresh write from this run` (you did not do a full
+   refresh). The others start `degraded source changed:`, one for each source this run
+   refreshed whose row in the kept manifest still says `unreachable`, `blocked`,
+   `parse_error` or `skipped`, because the nightly could not read it and you did (Icy
+   Veins and the browser lane, usually). Check each against your own work: it must name
+   only requirements you refreshed, and the values it lists must be the ones you wrote.
+   Replayed, the 2026-12-05 local run (Icy Veins, Wowhead and the whole Archon lane) gets
+   11: `icyveins`, `wowhead`, `archon-tiers`, `archon-survivability`, the six Archon number
+   families one line each, and one line naming those six together for the "Mythic
+   rankings" pages they share. A
+   line naming a source you did not touch is real: something changed a source the
+   nightly marked unreadable. **Anything else it prints is real too** and must be either
    fixed or explainable before pushing; it is the same output the nightly gate reads.
    For a metric collection, also run `node src/check-stable-metrics.mjs` against the
    fresh isolated receipts before committing. For an official-note pass, run
