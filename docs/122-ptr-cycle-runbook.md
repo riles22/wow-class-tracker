@@ -382,6 +382,9 @@ Notes on the lanes that need hands:
   probe prints that read itself: per-spec entry counts on each chosen zone's encounters
   and difficulties against `MIN_RANK_N`, the zones it chose and why, and whether Dummy
   Dome lists a 12.2 partition (`docs/wcl-supported-collection.md`, "PTR coverage").
+  Its first run refused every PTR board for the partition argument the 12.1 recipes never
+  sent, so it now tries four query shapes per zone and reads one control encounter on the
+  closed 12.1 Dummy Dome; the same paragraph records both.
 - **Sims.** Bloodmallet and SimulationCraft keep describing the live tier. A Season 3
   sim tier is a flip-time adoption, wholesale, as `MID1` to `MID2` was.
 

@@ -133,6 +133,18 @@ collector's query (page 1, dps for DPS and tanks, hps for healers, zero-amount e
 skipped) against `MIN_RANK_N` (10), per encounter and as summaries of every encounter, any
 encounter and pooled. The hourly budget is read before the spec counts, which are withheld
 when it cannot cover them. The job's timeout is 25 minutes for this section.
+The first run on master (2026-12-05, run 47615308876) read no counts: every board on every
+PTR zone answered "Invalid raid zone specified." while zones 53 and 55 answered in the same
+run, and a refusal is an answer, so the run was green. The 12.1 recipes never sent a PTR
+zone a partition (zone 54's raid recipe sent difficulty only; zone 56's M+ and the Dummy
+Dome recipe sent neither), so since then the probe tries four query shapes on each selected
+partition's first encounter: partition, difficulty and size; difficulty and size;
+difficulty; none. It prints every try and reads the partition's cuts with the first shape
+whose boards hold entries, else the first that answered; a shape without difficulty reads
+one cut per encounter at the zone's default. A partition no shape answers gets no cuts and
+is named in the `done` line. A control read of the closed 12.1 Dummy Dome (encounter 3591,
+metric and page only, as the August recipe sent it) says whether the API still serves PTR
+rankings to this client at all.
 
 **A switch is one reviewed recipe commit, never an agent edit.** The 12.1.5 switch
 (October 26; the full checklist is step C2 of `docs/1215-launch-runbook.md`) made these

@@ -34,7 +34,7 @@ const page = (count, extra = {}) => ({ page: 1, count, hasMorePages: false, rank
   ({ class: "X", spec: "Y", amount: 1, name: "PRIVATE-PLAYER-NAME", report: { code: "PRIVATE-REPORT-ID" }, ...extra })) });
 const budgetOk = () => ({ limitPerHour: 3600, pointsSpentThisHour: 0, pointsResetIn: 3000 });
 function fakeQuery({ zones = zonesToday(), kithix = () => page(0), aliases = () => page(0), boards = () => [page(0), page(0)],
-  rate = budgetOk, record = [] } = {}) {
+  rate = budgetOk, control = () => page(3), record = [] } = {}) {
   return async expression => {
     record.push(expression);
     if (expression.includes("expansions")) return ok({ worldData: { expansions: [{ id: 7, name: "Midnight", zones }] } });
@@ -50,6 +50,10 @@ function fakeQuery({ zones = zonesToday(), kithix = () => page(0), aliases = () 
         const answer = boards(cut);
         if (answer?.status) return answer;
         [encounter.d, encounter.h] = answer;
+      }
+      if (expression.includes(" c: characterRankings(")) {
+        encounter.c = control(cut);
+        if (encounter.c?.status) return encounter.c;
       }
       for (const m of expression.matchAll(/(s\d+): characterRankings\(metric: (\w+), className: ("[^"]+"), specName: ("[^"]+")/g)) {
         encounter[m[1]] = aliases({ ...cut, metric: m[2], className: JSON.parse(m[3]), specName: JSON.parse(m[4]) });
@@ -224,14 +228,34 @@ test("PTR coverage on the 12-04 zone shape: selection by partition label, the 12
   const dome = json.find(l => l.ptrCoverage === "dummy-dome");
   assert.equal(dome.hasCyclePartition, false);
   assert.deepEqual(dome.zones.map(z => [z.zone, z.partitions.map(p => p.name)]), [[52, ["12.1 PTR", "12.1.5 PTR"]]]);
-  // Nothing outside the chosen zones is queried: not the frozen live 12.2 zones, not 12.1's.
-  const ids = ptrIds(zones), touched = new Set(record.flatMap(q => [...q.matchAll(/encounter\(id: ?(\d+)\)/g)].map(m => Number(m[1]))));
+  // Nothing outside the chosen zones is queried: not the frozen live 12.2 zones, not 12.1's,
+  // except the one control read on the closed 12.1 Dummy Dome (below).
+  const ids = ptrIds(zones), touched = new Set(record.filter(q => !q.includes(" c: characterRankings("))
+    .flatMap(q => [...q.matchAll(/encounter\(id: ?(\d+)\)/g)].map(m => Number(m[1]))));
   for (const zone of zones.filter(z => [63, 59, 56, 54, 52].includes(z.id))) assert.ok(zone.encounters.every(e => !touched.has(e.id)), `zone ${zone.id}`);
 
+  // The control reads the closed 12.1 Dummy Dome as the August recipe did.
+  const control = json.find(l => l.ptrCoverage === "control");
+  assert.deepEqual([control.encounter, control.zone, control.httpStatus, control.entries], [DUMMY_ENCOUNTERS[0].id, 52, 200, 3]);
+  assert.ok(record.includes(`{ worldData { encounter(id: ${DUMMY_ENCOUNTERS[0].id}) { id zone { id } c: characterRankings(metric: dps, page: 1) } } }`));
+  // Every shape is tried on each partition's first encounter; WCL answers the full one here, and it holds entries.
+  const shapes = json.filter(l => l.ptrCoverage === "shape");
+  assert.deepEqual(shapes.map(l => [l.zone, l.encounter, l.chosen]), [[64, 161195, "partition+difficulty+size"], [62, 53549, "partition+difficulty+size"],
+    [60, 53540, "partition+difficulty+size"], [51, 53159, "partition+difficulty+size"]]);
+  const tried = shapes.find(l => l.zone === 60).tried;
+  assert.deepEqual(tried.map(t => [t.shape, t.boards.map(b => [b.difficulty, b.size, b.state])]), [
+    ["partition+difficulty+size", [[5, 20, "entries"], [4, null, "entries"], [3, null, "empty"], [1, null, "empty"]]],
+    ["difficulty+size", [[5, 20, "entries"], [4, null, "entries"], [3, null, "empty"], [1, null, "empty"]]],
+    ["difficulty", [[5, null, "entries"], [4, null, "entries"], [3, null, "empty"], [1, null, "empty"]]],
+    ["none", [[null, null, "empty"]]]]);
+
   // The cuts: every listed difficulty, the one listed size or none, every key, on the selected partition.
-  const boardQueries = queriesFor(record, ids).filter(q => q.includes(" d: characterRankings("));
+  const allBoards = queriesFor(record, ids).filter(q => q.includes(" d: characterRankings("));
+  const boardQueries = allBoards.filter(q => q.includes("partition: 1,"));
   assert.equal(boardQueries.length, 8 * 4 + 1 * 4 + 8 * 1 + 1 * 4);
-  assert.ok(boardQueries.every(q => q.includes("partition: 1,") && !q.includes("bracket:")));
+  // The other shapes, read once each on the first encounter; the chosen shape's first-encounter boards are not read twice.
+  assert.equal(allBoards.length - boardQueries.length, 3 + 9 + 9 + 9);
+  assert.ok(allBoards.every(q => !q.includes("bracket:")));
   const azhemoth = boardQueries.filter(q => q.includes("encounter(id: 53540)"));
   assert.deepEqual(azhemoth.map(q => [q.match(/difficulty: (\d+)/)[1], q.match(/size: (\d+)/)?.[1] ?? null]), [["5", "20"], ["4", null], ["3", null], ["1", null]]);
   assert.ok(boardQueries.filter(q => q.includes("encounter(id: 161195)")).every(q => q.includes("difficulty: 10, size: 5)")));
@@ -243,7 +267,7 @@ test("PTR coverage on the 12-04 zone shape: selection by partition label, the 12
 
   const cut = (zone, encounter, difficulty) => json.find(l => l.ptrCoverage === "cut" && l.zone === zone && l.encounter === encounter && l.difficulty === difficulty);
   const mythic = cut(60, 53540, 5);
-  assert.deepEqual([mythic.partitionName, mythic.size, mythic.board.state, mythic.minimum], ["12.2 PTR", 20, "entries", MIN_RANK_N]);
+  assert.deepEqual([mythic.partitionName, mythic.shape, mythic.size, mythic.board.state, mythic.minimum], ["12.2 PTR", "partition+difficulty+size", 20, "entries", MIN_RANK_N]);
   assert.deepEqual(mythic.atMinimum, roles(27, 0, 6));
   assert.deepEqual(mythic.withEntries, roles(27, 7, 6));
   assert.deepEqual([mythic.predatingCycle, mythic.oldestRun, mythic.newestRun, mythic.capped], [0, "2026-12-04", "2026-12-04", 0]);
@@ -289,7 +313,8 @@ test("PTR coverage: a refused board is reported, not counted; a transport failur
   const boards = ({ zoneId, difficulty }) => zoneId === 62 && difficulty === 1 ? [{ error: "Invalid difficulty\nspecified" }, page(0)]
     : zoneId === 51 && difficulty === 4 ? { status: 503 } : [page(0), page(0)];
   const { failures, json } = await probe({ zones, boards, phases: CYCLE });
-  assert.equal(failures, 1);
+  // The 503 meets the three shapes that send a difficulty, on the lair's one encounter: three transport failures.
+  assert.equal(failures, 3);
   const lfr = json.find(l => l.ptrCoverage === "cut" && l.zone === 62 && l.difficulty === 1);
   assert.deepEqual([lfr.board.state, lfr.board.error, lfr.atMinimum], ["refused", "Invalid difficulty specified", null]);
   assert.equal(json.find(l => l.ptrCoverage === "cut" && l.zone === 51 && l.difficulty === 4).board.state, "unreachable");
@@ -304,9 +329,73 @@ test("Dummy Dome is found by its reviewed encounters, and a partition for the cy
   assert.equal(line.hasCyclePartition, true);
   assert.deepEqual(line.zones[0].cyclePartitions, [{ id: 3, name: "12.2 PTR" }]);
   assert.deepEqual(json.find(l => l.ptrCoverage === "zone" && l.zone === 52).selected, [3]);
-  const domeQueries = queriesFor(record, new Set(dome.encounters.map(e => e.id)));
-  assert.equal(domeQueries.length, 5);
-  assert.ok(domeQueries.every(q => q.includes("partition: 3, difficulty: 3)")));
+  const domeBoards = queriesFor(record, new Set(dome.encounters.map(e => e.id))).filter(q => q.includes(" d: characterRankings("));
+  assert.equal(domeBoards.length, 5 + 3);
+  assert.equal(domeBoards.filter(q => q.includes("partition: 3, difficulty: 3)")).length, 5);
+});
+
+/* The 2026-12-05 run (47615308876): every PTR board refused the full shape with "Invalid
+   raid zone specified." while the live zones answered. The fixtures refuse what the run
+   refused and answer what the 12.1 recipes sent. */
+const REFUSAL = "Invalid raid zone specified.";
+const ptrZone = zoneId => [64, 62, 60, 51].includes(zoneId);
+
+test("PTR coverage: a zone that refuses a partition is read with the first shape that answers, and no chosen query sends one", async () => {
+  const zones = zonesPtr();
+  const boards = ({ zoneId, encounterId, partition, difficulty }) => ptrZone(zoneId) && partition != null ? [{ error: REFUSAL }, { error: REFUSAL }]
+    : zoneId === 60 && encounterId === 53540 && difficulty === 4 ? [page(30), page(5)] : [page(0), page(0)];
+  const aliases = cut => page(cut.partition == null && cut.zoneId === 60 ? 11 : 0, { startTime: IN_CYCLE });
+  const { failures, json, record } = await probe({ zones, boards, aliases, phases: CYCLE });
+  assert.equal(failures, 0);
+  const shapes = json.filter(l => l.ptrCoverage === "shape");
+  assert.deepEqual(shapes.map(l => [l.zone, l.chosen]), [[64, "difficulty+size"], [62, "difficulty+size"], [60, "difficulty+size"], [51, "difficulty+size"]]);
+  const raid = shapes.find(l => l.zone === 60).tried[0];
+  assert.deepEqual(raid.boards.map(b => [b.state, b.error]), Array(4).fill(["refused", REFUSAL]));
+  // The chosen cuts send no partition: not on a board, not in a spec batch.
+  const ids = ptrIds(zones), reads = queriesFor(record, ids);
+  // Only the full shape's tries carry one: zone 64's one dungeon difficulty, then four each.
+  assert.equal(reads.filter(q => q.includes("partition:")).length, 1 + 4 + 4 + 4);
+  const heroic = json.find(l => l.ptrCoverage === "cut" && l.zone === 60 && l.encounter === 53540 && l.difficulty === 4);
+  assert.deepEqual([heroic.shape, heroic.size, heroic.board.state, heroic.atMinimum], ["difficulty+size", null, "entries", roles(27, 7, 6)]);
+  const specBatches = reads.filter(q => q.includes(" s0: characterRankings("));
+  assert.equal(specBatches.length, Math.ceil(roster.length / LIVE_LEADERBOARDS.batchSize));
+  assert.ok(specBatches.every(q => q.includes("page: 1, difficulty: 4)")));
+  assert.equal(json.find(l => l.ptrCoverage === "summary" && l.zone === 60 && l.difficulty === 4).shape, "difficulty+size");
+});
+
+test("PTR coverage: a zone that refuses a difficulty too is read at its default, and a zone no shape answers is named, not counted", async () => {
+  const zones = zonesPtr();
+  const boards = ({ zoneId, partition, difficulty }) => zoneId === 62 || (ptrZone(zoneId) && (partition != null || difficulty != null))
+    ? [{ error: REFUSAL }, page(0)] : zoneId === 60 ? [page(12), page(2)] : [page(0), page(0)];
+  const { failures, json, record } = await probe({ zones, boards, phases: CYCLE });
+  assert.equal(failures, 0);
+  const shapes = json.filter(l => l.ptrCoverage === "shape");
+  assert.deepEqual(shapes.map(l => [l.zone, l.chosen]), [[64, "none"], [62, null], [60, "none"], [51, "none"]]);
+  const lair = shapes.find(l => l.zone === 62);
+  assert.deepEqual(lair.tried.map(t => t.boards.length), [4, 4, 4, 1]);
+  assert.ok(lair.tried.every(t => t.boards.every(b => b.state === "refused")));
+  // One cut per encounter at the zone's default difficulty; the lair gets none.
+  const cuts = json.filter(l => l.ptrCoverage === "cut");
+  assert.equal(cuts.filter(l => l.zone === 62).length, 0);
+  const raid = cuts.filter(l => l.zone === 60);
+  assert.deepEqual(raid.map(l => [l.shape, l.difficulty, l.difficultyName, l.size, l.board.state]), Array(8).fill(["none", null, "zone default", null, "entries"]));
+  assert.deepEqual(json.filter(l => l.ptrCoverage === "summary" && l.zone === 60).map(l => [l.shape, l.encounters]), [["none", 8]]);
+  // The lair was read 13 times and never again; the raid's other 7 encounters once each.
+  const lairReads = queriesFor(record, new Set([53549]));
+  assert.equal(lairReads.length, 13);
+  assert.equal(queriesFor(record, new Set(WORLDCORE.map(e => e.id))).filter(q => q.includes(" d: ")).length, 13 + 7);
+  assert.deepEqual(json.find(l => l.ptrCoverage === "done").noShapeAnswered, [{ zone: 62, partition: 1 }]);
+});
+
+test("PTR coverage: the control's refusal is reported, not counted; a transport failure is counted", async () => {
+  const zones = zonesPtr();
+  const refused = await probe({ zones, phases: CYCLE, control: () => ({ error: REFUSAL }) });
+  assert.equal(refused.failures, 0);
+  const line = refused.json.find(l => l.ptrCoverage === "control");
+  assert.deepEqual([line.httpStatus, line.entries, line.error], [200, null, REFUSAL]);
+  const down = await probe({ zones, phases: CYCLE, control: () => ({ status: 502 }) });
+  assert.equal(down.failures, 1);
+  assert.equal(down.json.find(l => l.ptrCoverage === "control").httpStatus, 502);
 });
 
 test("between cycles the PTR section only says so", async () => {
