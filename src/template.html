@@ -293,6 +293,9 @@ try {
   @media(min-width:760px){
     .note.standalone{max-width:none}
     .score-note .notestamp{display:none}
+    /* One count line on desktop: #toolstatus states the spec count right above the note, and
+       the stamp beside it the snapshot date. The phone keeps both in the note. */
+    .score-note .count, .score-note .count-sep, .toolstatus .ts-snap{display:none}
   }
   /* one-line caption under the controls, only when the active view needs disclosing */
   .viewnote{
@@ -1266,7 +1269,7 @@ try {
        screens before the first spec, so the explanation has to earn every line. The full
        band table lives in the legend; the number a reader is staring at lives here.
        Keep 88 in sync with data/scales.json `consensus.bands`. -->
-  <div class="note standalone score-note"><span class="count" id="count"></span> · <b>Overall 0–100</b>: 100 means every source's top tier; <b>S from 88 up</b>. Tiers compare <b>within role</b>. <span class="divmark">±</span> sources disagree<span class="spreadnote"></span>.<span class="notestamp" id="notestamp"></span></div>
+  <div class="note standalone score-note"><span class="count" id="count"></span><span class="count-sep"> · </span><b>Overall 0–100</b>: 100 means every source's top tier; <b>S from 88 up</b>. Tiers compare <b>within role</b>. <span class="divmark">±</span> sources disagree<span class="spreadnote"></span>.<span class="notestamp" id="notestamp"></span></div>
 
   <!-- Deliberately NOT a disclosure: template history records that hiding this buried the
        honesty disclaimer from first-time visitors. Condensed in place instead — the claim
@@ -2833,8 +2836,13 @@ function render(){
       // lag phrasing that would tell a visitor the opposite of what happened.
       const frozenNote = frozenIds.size
         ? ` (${[...frozenIds].map(nameOf).join(', ')} on final ${PHASE.seasonLabels?.[PHASE.liveSeason] ?? PHASE.liveLabel} letters)` : '';
-      st.textContent = `${shown} of ${SPECS.length} specs · ${countPhrase}` +
-        frozenNote + ` · snapshot ${META.latestSnapshot ?? "—"}`;
+      st.textContent = `${shown} of ${SPECS.length} specs · ${countPhrase}` + frozenNote;
+      /* The date in its own span so desktop can hide it: the stamp beside it already says
+         "Latest snapshot", and without the repeat the two fit on one line (2026-12-05). The
+         phone keeps it, since the stamp scrolls sideways there. textContent is unchanged. */
+      const snap = document.createElement('span');
+      snap.className = 'ts-snap'; snap.textContent = ` · snapshot ${META.latestSnapshot ?? "—"}`;
+      st.appendChild(snap);
       /* Mirror the two facts that must survive the phone controls fold — how many sources the
          consensus actually averaged, and the snapshot date — into the always-visible note
          directly above the grid. #toolstatus lives inside the fold, and .stamp scrolls out of
