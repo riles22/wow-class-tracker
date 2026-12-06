@@ -1149,7 +1149,7 @@ try {
     <summary class="ctlsum"><span>⚙ Filters &amp; view</span><span class="ctlsum-h">Ratings · Era · Role · Fight · Group · Sort · Starred</span></summary>
   <div class="controls-row">
     <div class="seg" id="srcseg" role="group" aria-label="Which ratings the tier columns show"></div>
-    <div class="seg" id="eraseg" role="group" aria-label="Era" title="Filters verdicts, writeups, era-tagged numbers and creator takes. It does not change the tier columns — those follow the View picker.">
+    <div class="seg" id="eraseg" role="group" aria-label="Era" title="Which patch the spec cards show. The PTR tab also switches the tier columns to our forecast for that patch; Both and the live tab show the letters the View picker names.">
       <button data-era="both" aria-pressed="true">Both</button>
       <button data-era="live" aria-pressed="false" id="eralive">12.0.7</button>
       <button data-era="ptr" aria-pressed="false" id="eraptr">__ERA_PTR_BTN__</button>
@@ -1447,6 +1447,7 @@ function writeHash(){
     const v = state[sk];
     if(v !== STATE_DEFAULTS[sk]) p.set(k, typeof v === "boolean" ? "1" : v);
   }
+  if(ptrTabLens() && state.source === STATE_DEFAULTS.source) p.set("src", state.source);
   if(hashSpec) p.set("spec", hashSpec);
   for(const [name, o] of Object.entries(OV_REG)){
     if(!o.isOpen()) continue;
@@ -1477,6 +1478,12 @@ function applyHash(){
   // "both" — must not resurrect retired PTR surfaces with the toggle hidden and no way back.
   const ERAS = (PHASE.ptr && !PHASE.ptrSunset) ? ["both","live","ptr"] : ["live"];
   if(!ERAS.includes(state.era)) state.era = ERAS.includes("both") ? "both" : "live";
+  // The PTR tab's letters are the forecast unless the link names another lens; leaving the
+  // tab then returns to the default lens, as it would after a click into it.
+  if(ptrTabLens()){
+    if(!p.has("src")) state.source = "projection";
+    lensBeforePtr = STATE_DEFAULTS.source;
+  }
   // A stale ptr=1 deep link must not filter by the hidden "PTR-tracked only" lane —
   // same convention as the era clamp above (2026-08-19 audit, B3).
   if(!PHASE.ptr || PHASE.ptrSunset) state.ptrOnly = false;
@@ -1602,6 +1609,27 @@ const eraOk = era => state.era === "both" || state.era === era;
    drops the live feed lanes, the live set, the Fight profile, Source ratings and a closed
    cycle's PTR numbers there, and opens the cycle's takes and forecast. Both keeps all of it. */
 const cycleOnlyView = () => !!PHASE.ptr && state.era === "ptr";
+/* The PTR tab's tier columns show our forecast for the cycle (owner decision 2026-12-05,
+   "Yes, switch them"): the tab kept the live consensus letters, which left it showing 12.1
+   letters over cards that keep to 12.2. Entering the tab moves the lens to the forecast and
+   remembers the one it replaced; leaving it puts that lens back, unless the reader picked
+   another one inside the tab, which then stays. Only while the live computation is the
+   forecast: a frozen record is a graded artifact, not this cycle's read, and between cycles
+   there is no PTR tab. */
+const ptrTabLens = () => cycleOnlyView() && !FROZEN_FC;
+let lensBeforePtr = null;
+function setEra(era){
+  const was = state.era;
+  state.era = era;
+  if(ptrTabLens() && was !== "ptr"){
+    lensBeforePtr = state.source;
+    state.source = "projection";
+  } else if(era !== "ptr" && was === "ptr"){
+    if(lensBeforePtr != null && state.source === "projection") state.source = lensBeforePtr;
+    lensBeforePtr = null;
+  }
+  if(typeof syncSrcControls === "function") syncSrcControls();
+}
 /* The CLOSED cycle's PTR rows (2026-12-05, the 12.2 open). The 12.1 cycle's series ("12.1 PTR
    …" metrics, the 2026-08 Dummy Dome cuts) stay on file with era "ptr", so with a cycle open
    the PTR view showed them as the open cycle's numbers. The forecast never reads them
@@ -2816,7 +2844,7 @@ function render(){
         : ptrListView
           ? `<b>${esc(srcName)}</b> — someone else's <b>${esc(PHASE.ptr?.label ?? "PTR")}</b> letters, shown as their own column. Never averaged into the ${esc(PHASE.liveLabel)} consensus; one weighted input to <b>Ours: ${esc(FC_PATCH)} ✦</b>.`
         : eraPtr
-          ? `The tier columns still show ${letters} — the era changes what the spec cards show, not the letters. For a ${esc(FC_PATCH)} read of the letters, pick <b>Ours: ${esc(FC_PATCH)} ✦</b>.`
+          ? `The tier columns show ${letters}, which you picked. This tab's own letters are <b>Ours: ${esc(FC_PATCH)} ✦</b>, our ${esc(FC_PATCH)} forecast.`
           : "";
     }
   }
@@ -3653,7 +3681,7 @@ document.getElementById('livelinks').insertAdjacentHTML('beforeend',
 /* ---------- controls wiring ---------- */
 document.getElementById('eraseg').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
-  state.era = b.dataset.era;
+  setEra(b.dataset.era);
   document.querySelectorAll('#eraseg button').forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false'));
   render();
 });
@@ -4136,7 +4164,7 @@ document.getElementById("brandhome")?.addEventListener("click", e => {
 function openSpecFromOverlay(cls, spec){
   document.querySelectorAll(".finder-ov.open").forEach(o=>o.classList.remove("open"));
   document.body.style.overflow="";
-  state.role="All"; state.ptrOnly=false; state.starOnly=false; state.era=(PHASE.ptr && !PHASE.ptrSunset)?"both":"live"; state.fight=""; state.q="";
+  state.role="All"; state.ptrOnly=false; state.starOnly=false; setEra((PHASE.ptr && !PHASE.ptrSunset)?"both":"live"); state.fight=""; state.q="";
   document.getElementById('staronly').checked=false;
   document.querySelectorAll('#roleseg button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.role==="All"?'true':'false'));
   document.querySelectorAll('#eraseg button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.era==="both"?'true':'false'));

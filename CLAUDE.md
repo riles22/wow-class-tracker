@@ -180,7 +180,8 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   (extend `metricRanks` in render.mjs with a direction flag before adding one that isn't).
   The UI's Era toggle (which filters verdicts, writeups, era-tagged metrics, creator takes and,
   with a cycle open, the drawer's feed lanes and live sections, across Both / the live
-  baseline / the cycle's PTR) is HIDDEN while `PHASES.ptr` is
+  baseline / the cycle's PTR, and in the PTR position also switches the tier columns to our
+  forecast) is HIDDEN while `PHASES.ptr` is
   null, because there is no second era to toggle to; it was hidden from the 2026-08-18
   flip until the 12.2 open, and with the cycle open it is back, its PTR position labelled
   "12.2 PTR" from `PHASES.ptr.label`.
@@ -1123,8 +1124,17 @@ which stay in Both with their "measured before" note), and opens the cycle's for
 and meta outlook. `cycleOnlyView()` in template.html is the one test. The opening line counts
 what the cycle's notes give the spec ("12.2 PTR: a new Season 3 tier set and 2 other
 changes", `cycleChangeCount`) where it said "No 12.2 analysis has surfaced" beside 50 lines
-of Blizzard notes. The grid letters are unchanged by the era; the PTR view's note above the
-grid says so and names the live patch (it said "12.0.7" outright until this change).
+of Blizzard notes.
+**The PTR view's tier columns are our forecast for the cycle** (owner decision 2026-12-05,
+"Yes, switch them"; they had stayed the live consensus, so 12.1 letters sat over cards that
+keep to 12.2). `setEra` in template.html moves the lens to "Ours" on entering the tab and
+remembers the one it replaced; leaving restores it, unless the reader picked another lens
+inside the tab, which stays. A deep link with `era=ptr` and no `src` opens on the forecast,
+and an explicit consensus pick in the tab is written to the URL so a reload keeps it. Only
+while the live computation is the forecast (`ptrTabLens`: a cycle open and no frozen record
+as the column). Both and the live tab show whatever the View picker names, as before. The
+note above the grid speaks only when the reader has picked other letters in the tab, and
+names the live patch (it said "12.0.7" outright until the change before this one).
 **They are excluded from the outlook tally, and being authoritative is exactly why.**
 The tally counts LINES; the notes are one paragraph per spec restating the whole patch, so
 mechanically they are unreadable to it: 34 of 49 lines classify null (a paragraph holding

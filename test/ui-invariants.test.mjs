@@ -2774,3 +2774,75 @@ ui("cycle open: the live set box shows where live content does, and the cycle's 
     assert.equal(seen.between[era].cycleHead, null, `between cycles, ${era} view: no cycle box`);
   }
 });
+
+/* The PTR tab's tier columns show our forecast for the cycle (owner decision 2026-12-05, "Yes,
+   switch them"). They kept the live consensus letters, so a tab whose cards keep to 12.2 sat
+   under 12.1 letters. Entering the tab moves the lens to the forecast; leaving it restores the
+   lens the reader had, unless they picked another one inside the tab, which then stays. A deep
+   link with era=ptr and no src opens on the forecast too. */
+const PTR_LENS_SKIP = "no live cycle forecast: the PTR tab has no letters of its own";
+const lensOf = page => page.evaluate(() => ({
+  source: state.source,
+  pressed: document.querySelector('#srcseg button[aria-pressed="true"]')?.dataset.source ?? null,
+  note: document.getElementById("viewnote")?.hidden ? "" : (document.getElementById("viewnote")?.textContent ?? ""),
+  hash: location.hash,
+}));
+const clickEra = (page, era) => page.evaluate(era => document.querySelector(`#eraseg button[data-era="${era}"]`).click(), era);
+
+ui("cycle open: the PTR tab shows the forecast letters, and leaving it restores the reader's lens", async (page, t) => {
+  const data = payload();
+  if (!data.meta.phases.ptr || data.meta.frozenForecast) { t.skip(PTR_LENS_SKIP); return; }
+  const spec = data.specs.find(s => s.consensus?.raid?.tier && s.projection?.raid?.tier);
+  assert.ok(spec, "expected a spec with both a consensus and a forecast");
+  const consensus = [spec.consensus.raid.tier, spec.consensus.mplus.tier];
+  const forecast = [spec.projection.raid.tier, spec.projection.mplus.tier];
+
+  await clickEra(page, "ptr");
+  await page.waitForTimeout(120);
+  let v = await lensOf(page);
+  assert.equal(v.source, "projection", "entering the PTR tab moves the lens to the forecast");
+  assert.equal(v.pressed, "projection", "the Ours button is the lit one");
+  assert.deepEqual(await tiersOf(page, spec.class, spec.spec), forecast, "the tier columns show the forecast letters");
+  assert.match(v.hash, /src=projection/, "the URL says which letters are on screen");
+
+  await clickEra(page, "both");
+  await page.waitForTimeout(120);
+  v = await lensOf(page);
+  assert.equal(v.source, "consensus", "leaving the tab restores the consensus the reader had");
+  assert.deepEqual(await tiersOf(page, spec.class, spec.spec), consensus);
+
+  // A reader who picks other letters inside the tab keeps them on the way out.
+  await clickEra(page, "ptr");
+  await page.waitForTimeout(120);
+  await page.evaluate(() => document.querySelector('#srcseg button[data-source="consensus"]').click());
+  await page.waitForTimeout(120);
+  v = await lensOf(page);
+  assert.deepEqual(await tiersOf(page, spec.class, spec.spec), consensus, "an explicit pick in the tab wins");
+  assert.match(v.note, new RegExp(`which you picked\\. This tab's own letters are Ours: ${fcPatchOf(data.meta).replace(/\./g, "\\.")}`),
+    `the note says the reader chose these letters: "${v.note}"`);
+  assert.doesNotMatch(v.note, /12\.0\.7/, "the note names the live patch, never a Season 1 one");
+  assert.match(v.hash, /src=consensus/, "the URL keeps the explicit pick");
+
+  // Starting from the forecast in Both, a round trip through the tab keeps it.
+  await page.evaluate(() => document.querySelector('#srcseg button[data-source="projection"]').click());
+  await clickEra(page, "both");
+  await page.waitForTimeout(80);
+  await clickEra(page, "ptr");
+  await page.waitForTimeout(80);
+  await clickEra(page, "live");
+  await page.waitForTimeout(120);
+  v = await lensOf(page);
+  assert.equal(v.source, "consensus", "the live-only tab has no forecast, so its letters are the consensus");
+});
+
+ui("cycle open: an era=ptr deep link with no src opens on the forecast letters", async (page, t) => {
+  const data = payload();
+  if (!data.meta.phases.ptr || data.meta.frozenForecast) { t.skip(PTR_LENS_SKIP); return; }
+  const spec = data.specs.find(s => s.consensus?.raid?.tier && s.projection?.raid?.tier);
+  const v = await lensOf(page);
+  assert.equal(v.source, "projection", "era=ptr alone reads as the tab's own letters");
+  assert.deepEqual(await tiersOf(page, spec.class, spec.spec), [spec.projection.raid.tier, spec.projection.mplus.tier]);
+  await clickEra(page, "both");
+  await page.waitForTimeout(120);
+  assert.equal((await lensOf(page)).source, "consensus", "leaving the tab returns to the default lens");
+}, "#era=ptr");
