@@ -45,7 +45,7 @@
       "title": "Logging in as Feral crashes the game",
       "detail": "Workaround: choose to ignore future errors when prompted.",
       "reported": "2026-12-03",
-      "sourceLabel": "Crazymeow 4 (Dreamgrove #feral-tc) — Discord",
+      "sourceLabel": "Dreamgrove #feral-tc — Discord",
       "status": "open"
     },
     {
@@ -56,7 +56,7 @@
       "patch": "12.2",
       "title": "A Swipe that reaches the Void Slash energy threshold fires its shadow damage at once, and neither that Swipe nor the next is empowered",
       "reported": "2026-12-03",
-      "sourceLabel": "Crazymeow 4 (Dreamgrove #feral-tc) — Discord",
+      "sourceLabel": "Dreamgrove #feral-tc — Discord",
       "status": "open"
     },
     {
@@ -68,7 +68,7 @@
       "title": "Season 3 4-set buff (Void Shrouded Claws) adds its previous duration on each application, so it can be stretched to days",
       "detail": "It drops past a threshold of roughly 25 to 34 days, or on a talent change.",
       "reported": "2026-12-03",
-      "sourceLabel": "Crazymeow 4 (Dreamgrove #feral-tc) — Discord",
+      "sourceLabel": "Dreamgrove #feral-tc — Discord",
       "status": "open"
     }
   ]

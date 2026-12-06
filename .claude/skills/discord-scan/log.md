@@ -15,5 +15,8 @@ the server does not mark.
   Seiryoku (Peak of Serenity, WW Vet) and Clandon (Warcraft Priests, Disc Team), all
   `mixed`; six bugs (`hpal-s3-2set-uncapped`, `hpal-vigilance-divine-protection`,
   `disc-s3-swd-cooldown`, `feral-login-crash`, `feral-swipe-void-slash`,
-  `feral-s3-4set-duration`). Content-filter gaps: one result chunk each in Dreamgrove, The
+  `feral-s3-4set-duration`). The three Feral bugs are cited "Dreamgrove #feral-tc" with no
+  reporter: their author's role was not recorded, so the PR 153 review caught the name and
+  it was removed. A later scan that confirms an expert role on the profile may name them.
+  Content-filter gaps: one result chunk each in Dreamgrove, The
   Fel Hammer and Wyrmrest Temple went unread. Roles left Unclear: see the table in SKILL.md.
