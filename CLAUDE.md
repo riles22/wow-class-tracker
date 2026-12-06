@@ -178,8 +178,9 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   inferred ptr). At build time every metric gets `rank`/`of` — its position within
   (role, bracket, name), #1 = highest value; all current metrics are higher-is-better
   (extend `metricRanks` in render.mjs with a direction flag before adding one that isn't).
-  The UI's Era toggle (which filters verdicts, writeups, era-tagged metrics and creator
-  takes across Both / the live baseline / the cycle's PTR) is HIDDEN while `PHASES.ptr` is
+  The UI's Era toggle (which filters verdicts, writeups, era-tagged metrics, creator takes and,
+  with a cycle open, the drawer's feed lanes and live sections, across Both / the live
+  baseline / the cycle's PTR) is HIDDEN while `PHASES.ptr` is
   null, because there is no second era to toggle to; it was hidden from the 2026-08-18
   flip until the 12.2 open, and with the cycle open it is back, its PTR position labelled
   "12.2 PTR" from `PHASES.ptr.label`.
@@ -671,7 +672,11 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   Riley chose `<details>` over tabs specifically so find-in-page and a whole-read screenshot
   still reach the content — every section is PRESENT, just closed. **Source ratings opens
   by default** (2026-12-05, visitor audit): it is the answer to "why this letter", and
-  one click to reach it was one too many. Its dates say which date they are: "published X"
+  one click to reach it was one too many. A section opens when it carries `.dopen`: Source
+  ratings, and with a cycle open the cycle's changes and its tier set, plus in the PTR view
+  the forecast, takes and meta outlook. The first version keyed on
+  `.srcbreak:not(.projbreak)`, which opened Fight profile, Dummy Dome, Timeline, Creator
+  takes, Meta outlook and Community too; a UI invariant now pins which sections open in the live-only and Both views. Its dates say which date they are: "published X"
   when the page dates itself, and "published X, checked Y" once the two are more than
   `dataHealth.tierStaleDays` apart, so Method's Aug 10 raid page no longer reads as current.
   **The fold is applied in the DOM after assembly (`foldDrawerColumn`), not at the fifteen
@@ -897,6 +902,15 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   season flip. Counted 2026-12-05 UTC, the first Eclipse development-notes post carries
   92 set-keyword lines, which the cycle-blind gate would have forced into the Season 2
   field. Between cycles every entry counts, as before.
+  **The next season's set has a box of its own while a cycle is open** (`cycleSetHTML`,
+  owner decision 2026-12-05). It is read off the feed at page time (`cycleSetOf`): the
+  newest "Season N class set (new design): 2-Set Bonus: … 4-Set Bonus: …" line in the
+  spec's cycle entries, plus each later line naming one of that set's bonuses ("Midnight
+  Season 3 4-Set Bonus: …"), shown under its piece as "Changed {date}". The writeup's
+  `set2`/`set4`/`watch` sit in that box with the cycle's label, and the live box holds
+  `spec.tierSet` alone. The cycle's box opens with the drawer and shows in the Both and
+  PTR views; the live box shows in the live-only and Both views. Nothing is stored: the
+  set stays in the feed until the season flip moves it to `tierSet`.
   `data/specs.json` is the only copy again. The gear explorer kept its own mirror of
   `set2/set4/asOf`, compared by a validate.mjs mirror gate from 2026-08-23 and synced by the
   nightly from 2026-09-05; the mirror, the gate and the sync left with that page on
@@ -1085,13 +1099,32 @@ where they touch the same values — then the PTR history. (Until 2026-09-26 thi
 single "Shipping/Shipped in 12.1" block and a hotfix-only live lane keyed on kind.)
 **The era views place feed entries by realm too** (audit 2026-10-04 F76, owner decision 5
 of 2026-12-01). With a cycle open, the live-only view keeps the live lane, the Shipped
-blocks and their NEW badges and hides only PTR-realm entries; the Both and PTR views show
-the whole feed. One predicate, `feedEntryShown` in template.html, decides for both the
-drawer lanes and the badge, from the payload's resolved realm. Until then, both gates
+blocks and their NEW badges and hides only PTR-realm entries; the Both view shows the
+whole feed; and **the PTR view shows the PTR-realm entries only** (owner decision
+2026-12-05, which replaced decision 5's "the Both and PTR views show the whole feed" for
+the PTR view: "if you are looking at the 12.2 PTR tab, you should mainly see stuff for
+12.2"). One predicate, `feedEntryShown` in template.html, decides for both the
+drawer lanes and the badge, from the payload's resolved realm. Until decision 5, both gates
 (`showCycle` in drawerHTML, `newBadgeHTML`) hid the WHOLE feed and every badge in the
-live-only view during a cycle, live entries included. The tier-set box still follows
-`showCycle`. Between cycles nothing changed, and two fixture-driven "cycle open:" UI
-invariants pin both views.
+live-only view during a cycle, live entries included. Between cycles nothing changed, and
+fixture-driven "cycle open:" UI invariants pin all three views.
+**With a cycle open, its entries lead the drawer** (owner decision 2026-12-05, after Riley
+found no 12.2 content in the cards): a fourth lane, "{cycle label} changes" (`cycleEntry`:
+realm `ptr` while a cycle is open, which render.mjs `specBuildChanges` already limits to the
+cycle's patch), comes first and opens with the drawer, in the Both and PTR views. Before it
+the cycle's notes sat last and folded under "How it got here — PTR development notes", a
+heading written for a patch that had shipped. A line describing the next season's set
+("Season N class set (new design):") keeps what it says before the marker and points at the
+tier-set box for the bonuses instead of repeating them. Between cycles there is no such lane
+and every PTR-realm entry is "How it got here" history, as before.
+**The PTR view keeps to the cycle** (same decision): beyond the feed, it drops the live set,
+the Fight profile, Source ratings and a closed cycle's PTR numbers (metrics and Dummy Dome,
+which stay in Both with their "measured before" note), and opens the cycle's forecast, takes
+and meta outlook. `cycleOnlyView()` in template.html is the one test. The opening line counts
+what the cycle's notes give the spec ("12.2 PTR: a new Season 3 tier set and 2 other
+changes", `cycleChangeCount`) where it said "No 12.2 analysis has surfaced" beside 50 lines
+of Blizzard notes. The grid letters are unchanged by the era; the PTR view's note above the
+grid says so and names the live patch (it said "12.0.7" outright until this change).
 **They are excluded from the outlook tally, and being authoritative is exactly why.**
 The tally counts LINES; the notes are one paragraph per spec restating the whole patch, so
 mechanically they are unreadable to it: 34 of 49 lines classify null (a paragraph holding

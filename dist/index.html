@@ -11,7 +11,7 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/3NTl1fh6tUK+XrWgiteHJOzsAHDEvuRt06lxXbXBeQ=' 'sha256-QNUcy74awagiolJbIZ5rZBE1q/q1+B4/mla3pTdQ+Lw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/3NTl1fh6tUK+XrWgiteHJOzsAHDEvuRt06lxXbXBeQ=' 'sha256-EFe3ImxCbAAesReoTydpLEnzfE7bJlsBLQIFcN01jTc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
 <title>Spec Tracker — WoW multi-source spec consensus</title>
@@ -1599,6 +1599,10 @@ const FROZEN_SOURCES = (() => {
 const metricEra = m => m.era ?? (PHASE.ptr && m.name.includes(PHASE.ptr.marker) ? "ptr" : "live");
 const takeEra = t => (PHASE.ptr && (t.patchContext||"").includes(PHASE.ptr.marker)) ? "ptr" : "live";
 const eraOk = era => state.era === "both" || state.era === era;
+/* The PTR view with a cycle open keeps to that cycle (owner decision 2026-12-05): the drawer
+   drops the live feed lanes, the live set, the Fight profile, Source ratings and a closed
+   cycle's PTR numbers there, and opens the cycle's takes and forecast. Both keeps all of it. */
+const cycleOnlyView = () => !!PHASE.ptr && state.era === "ptr";
 /* The CLOSED cycle's PTR rows (2026-12-05, the 12.2 open). The 12.1 cycle's series ("12.1 PTR
    …" metrics, the 2026-08 Dummy Dome cuts) stay on file with era "ptr", so with a cycle open
    the PTR view showed them as the open cycle's numbers. The forecast never reads them
@@ -1951,8 +1955,11 @@ function sourceBreakdownHTML(s){
   // Our computed 12.1 forecast, PTR views only — full component math shown so the
   // number is auditable, never oracular. Not a source; never feeds consensus.
   const projLine = p => p ? `<b>${esc(p.tier)}</b> (${p.score}/100, confidence ${esc(p.confidence)}) <span class="mnote">— ${esc(p.basis)}</span>` : "—";
+  /* The PTR view keeps to the cycle (owner decision 2026-12-05): the source letters describe
+     the live season, so that view shows the cycle's forecast, opened, and not the ratings. */
+  const ptrView = cycleOnlyView();
   const proj = (s.projection && projAvailable())
-    ? `<div class="srcbreak projbreak"><p class="d-h">Our ${esc(FC_PATCH)} forecast ${FROZEN_FC ? `<span class="mnote">FROZEN pre-launch record, declared ${esc(FROZEN_FC.date)} — what the report card grades, not a live computation</span>` : `<span class="mnote">computed by this site from the sources above plus PTR data — not a source, and it never feeds the consensus</span>`}</p><div class="setbox">
+    ? `<div class="srcbreak projbreak${ptrView ? " dopen" : ""}"><p class="d-h">Our ${esc(FC_PATCH)} forecast ${FROZEN_FC ? `<span class="mnote">· FROZEN pre-launch record, declared ${esc(FROZEN_FC.date)} — what the report card grades, not a live computation</span>` : `<span class="mnote">· computed by this site from the live source ratings plus PTR data — not a source, and it never feeds the consensus</span>`}</p><div class="setbox">
         <div class="setrow"><span class="pc" style="color:var(--gold)">Raid</span><span class="pct">${projLine(s.projection.raid)}</span></div>
         <div class="setrow"><span class="pc" style="color:var(--gold)">M+</span><span class="pct">${projLine(s.projection.mplus)}</span></div>
       </div></div>`
@@ -1965,8 +1972,8 @@ function sourceBreakdownHTML(s){
   }).filter(Boolean).join(" · ");
   const toolRow = tools ? `<div class="setrow"><span class="pc">Tools</span><span class="pct">${tools}</span></div>` : "";
   if(!rows && !surv && !proj && !toolRow) return "";
-  const sourcesBox = (rows || surv || toolRow)
-    ? `<div class="srcbreak"><p class="d-h">Source ratings</p><div class="setbox">${rows}${surv}${toolRow}</div></div>` : "";
+  const sourcesBox = (rows || surv || toolRow) && !ptrView
+    ? `<div class="srcbreak srcratings dopen"><p class="d-h">Source ratings</p><div class="setbox">${rows}${surv}${toolRow}</div></div>` : "";
   return sourcesBox + proj;
 }
 
@@ -2027,7 +2034,9 @@ function leaderboardSampleHTML(m){
 }
 
 function metricsHTML(s){
-  const list = (s.metrics || []).filter(m=>eraOk(metricEra(m)));
+  /* The PTR view keeps to the open cycle (owner decision 2026-12-05): a closed cycle's PTR
+     series stays in the Both view, where it says it predates the cycle, and leaves this one. */
+  const list = (s.metrics || []).filter(m=>eraOk(metricEra(m)) && !(metricEra(m)==="ptr" && state.era==="ptr" && preCycleMetric(m)));
   if(!list.length) return "";
   // Freshest asOf in this spec's numbers box; a row trailing it by the frozen threshold
   // gets the muted "stale" treatment so a mid-outage 07-09 median reads as visibly old.
@@ -2088,6 +2097,8 @@ function metricsHTML(s){
 function profileHTML(s){
   const fp = s.fightProfile;
   if(!fp || !fp.labels) return "";
+  // Live-season sims: out of the PTR view while a cycle is open (owner decision 2026-12-05).
+  if(cycleOnlyView()) return "";
   const chip = (k,label) => fp.labels[k] ? `<span class="fchip" data-l="${esc(fp.labels[k])}">${label} ${esc(fp.labels[k])}</span>` : "";
   const counts = Object.keys(fp.targets||{}).sort((a,b)=>a-b)
     .map(t=>`${t}T ${Math.round(fp.targets[t]/1000)}k`).join(" · ");
@@ -2106,6 +2117,7 @@ function ptrDummyHTML(s){
      2026-08-10 cuts read as the 12.2 PTR's evidence. It now says when they predate. Between
      cycles nothing changes. */
   const preCycle = preCycleDate(d.asOf);
+  if(preCycle && cycleOnlyView()) return ""; // the PTR view keeps to the open cycle (2026-12-05)
   const counts = Object.keys(d.targets).sort((a,b)=>a-b).map(t=>`${t}T ${Math.round(d.targets[t]/1000)}k`).join(" · ");
   const perCount = d.perCount ? Object.keys(d.perCount).sort((a,b)=>a-b).map(t=>`${t}T ${d.perCount[t]}`).join(" · ") : "";
   const covN = d.coverage ? `${d.coverage.have}/${d.coverage.of} targets` : "";
@@ -2127,7 +2139,7 @@ function takesHTML(s){
   if(!takes.length) return "";
   const rows = takes.map(t=>
     `<div class="setrow fresh-item" id="${freshTargetId(s,"take",CREATOR_TAKES.indexOf(t))}" tabindex="-1" role="group" aria-label="${esc(t.creator)} take · ${esc(t.date||"")}"><span class="pc" data-sent="${esc(t.sentiment||"")}">${esc(t.sentiment||"take")}</span><span class="pct">${esc(t.claim)} <span class="mnote">— <a href="${esc(safeHref(t.url))}" target="_blank" rel="noopener">${esc(t.creator)}, ${esc(t.date||"")}</a>${t.patchContext?` · ${esc(t.patchContext)}`:""}</span></span></div>`).join("");
-  return `<div class="srcbreak"><p class="d-h">Creator takes <span class="mnote">(opinion, cited — never feeds tiers)</span></p><div class="setbox">${rows}</div></div>`;
+  return `<div class="srcbreak${cycleOnlyView() ? " dopen" : ""}"><p class="d-h">Creator takes <span class="mnote">(opinion, cited — never feeds tiers)</span></p><div class="setbox">${rows}</div></div>`;
 }
 
 /* Meta outlook: per-spec season/meta reads from the general PTR-news creators (e.g. izen).
@@ -2140,7 +2152,7 @@ function metaNotesHTML(s){
   if(!notes.length) return "";
   const rows = notes.map(n=>
     `<div class="setrow"><span class="pc" data-sent="${esc(n.sentiment||"")}">${esc(n.sentiment||"note")}</span><span class="pct">${esc(n.note)} <span class="mnote">— <a href="${esc(safeHref(n.url))}" target="_blank" rel="noopener">${esc(n.creator)}, ${esc(n.date||"")}</a>${n.patchContext?` · ${esc(n.patchContext)}`:""}</span></span></div>`).join("");
-  return `<div class="srcbreak"><p class="d-h">Meta outlook <span class="mnote">(general patch-news creators — cross-class opinion, cited; never feeds source tiers or consensus — when two or more creators' newest reads agree they nudge our ${esc(FC_PATCH)} projection ±3 within its tier, disclosed in its basis)</span></p><div class="setbox">${rows}</div></div>`;
+  return `<div class="srcbreak${cycleOnlyView() ? " dopen" : ""}"><p class="d-h">Meta outlook <span class="mnote">(general patch-news creators — cross-class opinion, cited; never feeds source tiers or consensus — when two or more creators' newest reads agree they nudge our ${esc(FC_PATCH)} projection ±3 within its tier, disclosed in its basis)</span></p><div class="setbox">${rows}</div></div>`;
 }
 
 function communityHTML(s){
@@ -2171,13 +2183,39 @@ function communityHTML(s){
    pages), and the set has been live since 2026-08-18.
    During a cycle the writeup's set2/set4 and watch are the CYCLE's set lines: Season 3
    bonuses, or PTR edits to the live ones (ptr-watch skill, "Tier sets during the cycle"). They
-   carry the cycle's label and follow the era view (showPtr), so the live-only view keeps the
-   live set and drops only them, as the feed drops only PTR-realm entries (feedEntryShown).
-   Between cycles the writeup lines render as before: unlabelled, in every view. */
-function tierSetHTML(s, showPtr){
-  const ts = s.tierSet, p = (PHASE.ptr && !showPtr) ? null : s.ptr;
+   carry the cycle's label and render in the cycle's own box (cycleSetHTML, below), which
+   follows the era view as the feed does (feedEntryShown): the live-only view shows this box
+   alone, Both shows both, and the PTR view only the cycle's (owner decision 2026-12-05).
+   Between cycles the writeup lines render here as before: unlabelled, in every view. */
+/* The cycle's own set box (owner decision 2026-12-05): with a cycle open, the next season's
+   set as the cycle's notes describe it (cycleSetOf), opened, with each later edit to a bonus
+   beneath it and the writeup's set lines and watch under that. It shows in the Both and PTR
+   views and never in the live-only one, where the live set stays alone. Until then the
+   Season 3 set was written in the feed and shown nowhere as a set: the box held only the
+   live Season 2 set. Between cycles this returns nothing and tierSetHTML is as it was. */
+function cycleSetHTML(s){
+  if(!PHASE.ptr || state.era === "live") return "";
+  const set = cycleSetOf(s), p = s.ptr;
+  const wrote = p && (p.set2 || p.set4 || p.watch);
+  if(!set && !wrote) return "";
+  const cycleTag = `${esc(PHASE.ptr.label)}: `;
+  const note = t => t ? `<span class="mnote" style="display:block;margin-top:3px">▸ ${cycleTag}${esc(t)}</span>` : "";
+  const edit = e => `<span class="mnote" style="display:block;margin-top:3px">Changed ${esc(fmtDate(e.date))}${e.url ? ` (<a href="${esc(safeHref(e.url))}" target="_blank" rel="noopener">notes</a>)` : ""}: ${esc(e.text)}</span>`;
+  const piece = (n, bonus, writeup) => (bonus || writeup)
+    ? `<div class="setrow"><span class="pc">${n}&nbsp;pc</span><span class="pct">${bonus ? esc(bonus) : "—"}${(set?.edits ?? []).filter(e => e.piece === n).map(edit).join("")}${note(writeup)}</span></div>` : "";
+  /* " · " after the name on purpose: the collapsed summary is cut there and reads
+     "Season 3 tier set", while the opened heading says whose notes and that it is not live. */
+  const season = set ? `Season ${esc(set.season)}` : esc(PHASE.ptr.label);
+  const from = set ? ` · ${esc(PHASE.ptr.label)}, not live · ${set.url ? `<a href="${esc(safeHref(set.url))}" target="_blank" rel="noopener">development notes, ${esc(fmtDate(set.date))}</a>` : `development notes, ${esc(fmtDate(set.date))}`}` : ` · not live`;
+  return `<p class="d-h dopen">${season} tier set <span class="mnote" style="text-transform:none;letter-spacing:0">${from}</span></p><div class="setbox">
+    ${piece("2", set?.set2, p?.set2)}
+    ${piece("4", set?.set4, p?.set4)}
+  </div>${p?.watch?`<div class="watch"><b>Watch</b>${esc(p.watch)}</div>`:""}`;
+}
+function tierSetHTML(s){
+  if(cycleOnlyView()) return "";
+  const ts = s.tierSet, p = PHASE.ptr ? null : s.ptr;
   if(!ts && !(p && (p.set2 || p.set4 || p.watch))) return "";
-  const cycleTag = PHASE.ptr ? `${esc(PHASE.ptr.label)}: ` : "";
   // Show the live bonus (tierSet) with the writeup's commentary beneath it.
   // If the commentary predates the datamined bonus (it reviews a since-replaced design,
   // marked by a trailing "(pre-<date> …)"/"(Reviews the pre-… )" clause), surface that
@@ -2192,7 +2230,7 @@ function tierSetHTML(s, showPtr){
     }
     const commentary = note
       ? `${pre?`<span class="mnote" style="display:block;margin-top:3px;color:var(--accent)">⚠ ${esc(pre)}</span>`:""}`
-        + `<span class="mnote" style="display:block;margin-top:3px">▸ ${cycleTag}${esc(body)}</span>`
+        + `<span class="mnote" style="display:block;margin-top:3px">▸ ${esc(body)}</span>`
       : "";
     return `<div class="setrow"><span class="pc">${pc}</span><span class="pct">${bonus?esc(bonus):"—"}${commentary}</span></div>`;
   };
@@ -2221,10 +2259,15 @@ function drawerHTML(s){
      sunset with the cycle).
      During a cycle neither follows the era view as a whole any more. Each feed entry follows
      feedEntryShown, by its realm (audit 2026-10-04 F76, owner decision 5 of 2026-12-01), and
-     the tier-set box shows the live set in every view with only the cycle's set lines
-     following showPtr (owner decision 2026-12-05, tierSetHTML). Until then a `showCycle`
+     the live set and the cycle's set have a box each, placed by the same rule (owner
+     decisions of 2026-12-05, tierSetHTML and cycleSetHTML). Until then a `showCycle`
      gate hid the whole box from the live-only view during a cycle, because the next
-     season's set lines rode in it. */
+     season's set lines rode in it.
+     With a cycle open the PTR view keeps to the cycle (owner decision 2026-12-05): the live
+     feed lanes, the live set, the Fight profile, Source ratings and a closed cycle's PTR
+     numbers leave it, and Both keeps everything. The opening line counts what the cycle's
+     notes give the spec rather than saying no analysis has surfaced, which read as "nothing
+     on 12.2" beside 50 lines of Blizzard notes. */
   // Hover-only info (outlook basis, movement history) restated as text so touch and
   // keyboard users can reach what mouse users see in tooltips. Additive.
   const signals = [];
@@ -2232,11 +2275,17 @@ function drawerHTML(s){
   if(s.movement?.raid) signals.push(`Raid tier was ${s.movement.raid.was} on ${s.movement.raid.since}`);
   if(s.movement?.mplus) signals.push(`M+ tier was ${s.movement.mplus.was} on ${s.movement.mplus.since}`);
   const signalHTML = signals.length ? `<p class="mnote" style="margin:0 0 10px">${signals.map(esc).join("<br>")}</p>` : "";
+  // What the open cycle's own notes give this spec, for the opening line (2026-12-05).
+  const cyc = PHASE.ptr ? cycleChangeCount(s) : null;
+  const cycParts = !cyc ? [] : [
+    cyc.set ? `a new Season ${esc(cyc.set.season)} tier set${cyc.edits ? ` (changed ${cyc.edits===1 ? "once" : `${cyc.edits} times`} since)` : ""}` : "",
+    cyc.other ? `${cyc.other} ${cyc.set ? "other " : ""}change${cyc.other===1 ? "" : "s"}` : ""
+  ].filter(Boolean);
   const left = (p && showPtr) ? `
        <p class="d-summary">${p.theme?`<span class="theme">${esc(p.theme)}</span><br>`:""}${esc(p.summary)}${draftSrcHTML(p)}</p>
        ${signalHTML}<p class="d-h">Key changes</p>
        <ul class="d-list">${(p.changes||[]).map(c=>`<li>${esc(c)}</li>`).join("")}</ul>` : showPtr ? `
-       <p class="d-summary"><span class="theme">No ${PHASE.ptr?.label ?? PHASE.liveLabel} writeup yet</span><br>${(()=>{
+       <p class="d-summary"><span class="theme">${cycParts.length ? `${esc(PHASE.ptr.label)}: ${cycParts.join(" and ")}` : `No ${esc(PHASE.ptr?.label ?? PHASE.liveLabel)} writeup yet`}</span><br>${(()=>{
          // "Pending fetch" implied nothing was known, which was false for every one of
          // these specs: they all carry cited creator takes, and since v7 the takes'
          // corroboration-weighted aggregate steers the 12.1 outlook above. Say what IS
@@ -2246,15 +2295,20 @@ function drawerHTML(s){
          // aggregate steers the outlook above", jargon about a line that sits BELOW it.
          const takesNote = tk
            ? `No theorycrafter has written up ${esc(FC_PATCH)} for this spec yet, but ${tk} cited creator take${tk===1?"":"s"} ${tk===1?"covers":"cover"} it (Creator takes, right column)${s.outlook ? `${tk===1?" and feeds":" and together feed"} the ${esc(FC_PATCH)} outlook below` : ""}.`
-           : `No ${esc(FC_PATCH)} analysis has surfaced for this spec yet: no writeup, no creator takes.`;
-         return state.era==="ptr"
-           ? takesNote + ` Only PTR-era numbers are shown in this view — switch Era to Both for the ${PHASE.liveLabel} baseline alongside.`
-           : takesNote;
+           : cycParts.length
+             ? `No theorycrafter has written up ${esc(FC_PATCH)} for this spec yet, and no creator take covers it.`
+             : `No ${esc(FC_PATCH)} analysis has surfaced for this spec yet: no official notes, no writeup, no creator takes.`;
+         const official = cycParts.length
+           ? `From Blizzard's ${esc(PHASE.ptr.label)} development notes, listed below${cyc.set ? `; the set's bonuses are in the Season ${esc(cyc.set.season)} tier set box` : ""}. `
+           : "";
+         return official + takesNote + (state.era==="ptr"
+           ? ` This view keeps to the ${esc(PHASE.ptr?.label ?? "PTR")}; Both adds ${esc(seasonNameOf(PHASE.liveSeason) ?? PHASE.liveLabel)}'s live data.`
+           : "");
        })()}</p>${signalHTML}` : `
        <p class="d-summary"><span class="theme">${PHASE.liveLabel} baseline view</span><br>${PHASE.ptr
          ? `Live-season data only — switch Era to ${PHASE.ptr.label} (or Both) for the change read.`
          : `Live-season data.`}</p>${signalHTML}`;
-  const tierset = tierSetHTML(s, showPtr);
+  const tierset = cycleSetHTML(s) + tierSetHTML(s);
   // Inner content only — the .drawer shell is emitted empty by rowHTML and filled lazily
   // on open, so render() rebuilds ~1.3K visible nodes instead of ~9.3K (85% was drawers).
   return `<div class="drawer-in"><div class="drawer-grid">
@@ -2279,9 +2333,18 @@ function previewNotesHTML(s){
     <p class="d-summary">${esc(n.summary)}</p>
     <p class="mnote"><a href="${esc(safeHref(n.url))}" target="_blank" rel="noopener">Official notes · ${esc(n.date)}</a> · revision ${esc(String(n.revision))}. Notes only; live rankings and the frozen forecast are unchanged by this preview.</p>`).join("")}</section>`;
 }
-function buildEntryHTML(b, s){
+const feedLineHTML = l => `<li${l.classWide?' class="cw"':''}>${l.classWide?'<span class="cwchip">class-wide</span>':''}${esc(l.text)}</li>`;
+/* A cycle line that describes the next season's set keeps what it says before the set, and
+   points at the tier-set box for the bonuses rather than repeating a paragraph there. */
+const cycleLineHTML = l => {
+  const n = splitNewSet(l.text);
+  if(!n) return feedLineHTML(l);
+  return (n.before ? feedLineHTML({ ...l, text: `— ${n.before}` }) : "")
+    + `<li class="cw"><span class="cwchip">tier set</span>New Season ${esc(n.season)} set: both bonuses are in the Season ${esc(n.season)} tier set box.</li>`;
+};
+function buildEntryHTML(b, s, lineHTML = feedLineHTML){
   return `<div class="fresh-item" id="${freshTargetId(s,"tuning",s.buildChanges.indexOf(b))}" tabindex="-1" role="group" aria-label="Official ${esc(b.kind||"build")} notes · ${esc(b.date)}"><p class="d-h" style="margin:10px 0 4px;text-transform:none;letter-spacing:0">${esc(fmtDate(b.date))}${b.kind==="hotfix"?` · <span class="cwchip">hotfix</span>`:""}${b.forumUrl?` · <a href="${esc(safeHref(b.forumUrl))}" target="_blank" rel="noopener">${b.kind==="patch-notes"?"patch notes":`forum post${b.forumPostNumber!=null?` #${esc(String(b.forumPostNumber))}`:""}`}</a>`:b.wowheadUrl?` · <a href="${esc(safeHref(b.wowheadUrl))}" target="_blank" rel="noopener">${b.kind==="patch-notes"?"patch notes":"hotfix round-up"}</a>`:""}</p>
-    <ul class="d-list">${b.lines.map(l=>`<li${l.classWide?' class="cw"':''}>${l.classWide?'<span class="cwchip">class-wide</span>':''}${esc(l.text)}</li>`).join("")}</ul></div>`;
+    <ul class="d-list">${b.lines.map(lineHTML).join("")}</ul></div>`;
 }
 /* Where an entry happened. The payload resolves it (render.mjs buildRealmOf: an explicit
    `realm`, else the kind default — build → ptr, anything else → live); this mirror only
@@ -2289,12 +2352,73 @@ function buildEntryHTML(b, s){
 const realmOf = b => b.realm ?? ((b.kind ?? "build") === "build" ? "ptr" : "live");
 /* Which feed entries the current era view shows: the drawer's tuning lanes and the NEW
    badge read the same rule (audit 2026-10-04 F76, owner decision 5 of 2026-12-01).
-   Between cycles every view shows the whole feed. With a cycle open, the PTR and Both
-   views show the whole feed, and the live-only view keeps the live-realm entries (live
-   tuning, live hotfixes, patch notes) and hides only the PTR-realm ones. Until this rule,
-   the live-only view hid the whole feed and every NEW badge during a cycle, live entries
+   Between cycles every view shows the whole feed. With a cycle open, the Both view shows
+   the whole feed, the live-only view keeps the live-realm entries (live tuning, live
+   hotfixes, patch notes) and hides the PTR-realm ones, and the PTR view does the reverse:
+   it keeps the PTR-realm entries and hides the live ones (owner decision 2026-12-05,
+   "if you are looking at the 12.2 PTR tab, you should mainly see stuff for 12.2"; until
+   then it showed the whole feed, Season 2's live lanes first). Until decision 5, the
+   live-only view hid the whole feed and every NEW badge during a cycle, live entries
    included: both gates predated realm placement. */
-const feedEntryShown = b => state.era !== "live" || !PHASE.ptr || realmOf(b) === "live";
+const feedEntryShown = b => !PHASE.ptr || state.era === "both"
+  || (state.era === "ptr" ? realmOf(b) === "ptr" : realmOf(b) === "live");
+/* With a cycle open, every PTR-realm entry in a drawer belongs to that cycle: render.mjs
+   specBuildChanges drops another patch's PTR entries before the page sees them. */
+const cycleEntry = b => !!PHASE.ptr && realmOf(b) === "ptr";
+/* The next season's set as Blizzard's notes describe it. The feed logs a new set after the
+   marker "Season N class set (new design):" (render.mjs NEW_SET_DESCRIPTION, which keeps
+   that text out of the outlook tally), with "2-Set Bonus: … 4-Set Bonus: …" behind it. A
+   later edit to one bonus names it, "Midnight Season 3 4-Set Bonus: …", with no marker. */
+const NEW_SET_MARK = /\s*\bSeason (\d+) class set \(new design\):\s*/i;
+const SET_EDIT_MARK = /\bSeason (\d+) ([24])-Set Bonus:\s*/i;
+function splitNewSet(text){
+  const m = NEW_SET_MARK.exec(text);
+  if(!m) return null;
+  const set = text.slice(m.index + m[0].length);
+  return {
+    season: m[1],
+    // What the line says before the set, without the "— " the spec-name prefix leaves.
+    before: text.slice(0, m.index).replace(/^\s*[—–-]\s*/, "").trim(),
+    set2: (/2-Set Bonus:\s*([\s\S]*?)\s*(?=4-Set Bonus:|$)/i.exec(set)?.[1] ?? "").trim() || null,
+    set4: (/4-Set Bonus:\s*([\s\S]*)$/i.exec(set)?.[1] ?? "").trim() || null,
+  };
+}
+/* The open cycle's set for one spec: the newest new-design description in its drawer, and
+   every later line that edits one of that set's bonuses, oldest first. Null when the
+   cycle's notes give the spec no new set. */
+function cycleSetOf(s){
+  if(!PHASE.ptr) return null;
+  const entries = (s.buildChanges || []).filter(cycleEntry);
+  let set = null;
+  for(const b of entries){ // newest first
+    for(const l of b.lines){ const n = splitNewSet(l.text); if(n && !set) set = { ...n, date: b.date, url: b.forumUrl || b.wowheadUrl || null }; }
+  }
+  if(!set) return null;
+  const edits = [];
+  for(const b of entries){
+    if(String(b.date) < String(set.date)) continue;
+    for(const l of b.lines){
+      if(NEW_SET_MARK.test(l.text)) continue;
+      const m = SET_EDIT_MARK.exec(l.text);
+      if(m && m[1] === set.season) edits.push({ piece: m[2], text: l.text.slice(m.index + m[0].length).trim(), date: b.date, url: b.forumUrl || b.wowheadUrl || null });
+    }
+  }
+  edits.sort((x, y) => String(x.date).localeCompare(String(y.date)));
+  return { ...set, edits };
+}
+/* What the open cycle's official notes give one spec, counted for the drawer's opening line:
+   whether it has a new set, how many later edits that set took, and how many other lines. */
+function cycleChangeCount(s){
+  let other = 0;
+  for(const b of (s.buildChanges || []).filter(cycleEntry))
+    for(const l of b.lines){
+      const n = splitNewSet(l.text);
+      if(n){ if(n.before) other++; continue; }
+      if(!SET_EDIT_MARK.test(l.text)) other++;
+    }
+  const set = cycleSetOf(s);
+  return { set, edits: set?.edits.length ?? 0, other };
+}
 /* Dotted patch versions compared numerically ("12.1" < "12.1.5" < "12.10") — the client
    copy of render.mjs comparePatchVersions, used only to order the Shipped blocks. */
 const patchCmp = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
@@ -2313,7 +2437,18 @@ function buildChangesHTML(s){
   const liveName = seasonNameOf(PHASE.liveSeason) ?? PHASE.liveLabel;
   const ships = bc.filter(b=>b.kind==="patch-notes");
   const live = bc.filter(b=>b.kind!=="patch-notes" && realmOf(b)==="live");
-  const history = bc.filter(b=>b.kind!=="patch-notes" && realmOf(b)!=="live");
+  /* The open cycle's notes come FIRST and open (owner decision 2026-12-05, after "the 12.2
+     data on each spec card doesn't really show up"). They sat last, folded, under "How it
+     got here — PTR development notes", a heading written for a patch that had shipped, so
+     the 12.2 notes read as 12.1's history. Between cycles there is no cycle lane and every
+     PTR-realm entry is that history, as before. */
+  const cycle = bc.filter(b=>b.kind!=="patch-notes" && cycleEntry(b));
+  const history = bc.filter(b=>b.kind!=="patch-notes" && realmOf(b)!=="live" && !cycleEntry(b));
+  const cycleBlock = cycle.length ? `<div class="d-sec cyclesec dopen">
+      <p class="d-h">${esc(PHASE.ptr.label)} changes <span class="mnote" style="text-transform:none;letter-spacing:0">· Blizzard's development notes for this spec, newest first — on the PTR, not live</span></p>
+      ${cycle.map(b=>buildEntryHTML(b,s,cycleLineHTML)).join("")}
+      <p class="mnote">Verbatim lines from the ${esc(PHASE.ptr.label)} development notes. They can change again before ${esc(FC_PATCH)} ships; the outlook tally counts them, except the new tier set's own description.</p>
+    </div>` : "";
   /* Joined with " and ", never " · ": foldDrawerColumn cuts every collapsed summary at the
      first " ·"/" —"/" (", so a " · " join kept only the first kind and dropped the rest.
      Hotfixes come first, so a lane holding both reads "Live … tuning hotfixes and class
@@ -2342,7 +2477,7 @@ function buildChangesHTML(s){
       ${history.map(b=>buildEntryHTML(b,s)).join("")}
       <p class="mnote">Verbatim PTR notes in date order. These are the development path${ships.length?", and their figures are intermediate — superseded by the patch notes above":", not a statement of final values"}. The outlook tally counts these lines${live.length?" and the live entries above":""}, not the consolidated notes.</p>
     </div>` : "";
-  return liveBlock + shipBlocks + histBlock;
+  return cycleBlock + liveBlock + shipBlocks + histBlock;
 }
 
 /* "New" freshness cue — is there fresh info for this spec within the last few days of the
@@ -2670,7 +2805,9 @@ function render(){
       // so it must not itself say "consensus" while a single-source view is on screen —
       // six of the seven ptr-era views are a named tier list, not the consensus.
       const srcName = TIER_SOURCES.find(s => s.id === state.source)?.name;
-      const letters = srcName ? `<b>${esc(srcName)}'s 12.0.7 tiers</b>` : `the <b>12.0.7 consensus</b>`;
+      // The live patch, read from PHASE (2026-12-05): this said "12.0.7" outright, a
+      // Season 1 label still on screen in the 12.2 PTR view of Season 2's letters.
+      const letters = srcName ? `<b>${esc(srcName)}'s ${esc(PHASE.liveLabel)} tiers</b>` : `the <b>${esc(PHASE.liveLabel)} consensus</b>`;
       note.innerHTML = projView
         ? (FROZEN_FC
           // The one always-visible projection disclosure (title attributes do not exist on
@@ -2680,7 +2817,7 @@ function render(){
         : ptrListView
           ? `<b>${esc(srcName)}</b> — someone else's <b>${esc(PHASE.ptr?.label ?? "PTR")}</b> letters, shown as their own column. Never averaged into the ${esc(PHASE.liveLabel)} consensus; one weighted input to <b>Ours: ${esc(FC_PATCH)} ✦</b>.`
         : eraPtr
-          ? `The tier columns still show ${letters} — era filters verdicts, writeups and PTR numbers, not the letters. For a ${esc(FC_PATCH)} read, pick <b>Ours: ${esc(FC_PATCH)} ✦</b>.`
+          ? `The tier columns still show ${letters} — the era changes what the spec cards show, not the letters. For a ${esc(FC_PATCH)} read of the letters, pick <b>Ours: ${esc(FC_PATCH)} ✦</b>.`
           : "";
     }
   }
@@ -2948,11 +3085,14 @@ function foldDrawerColumn(col){
     }
     const d = document.createElement("details");
     d.className = "dfold";
-    /* Source ratings opens with the drawer (2026-12-05, visitor audit): it answers the first
-       question a reader brings — who rates this spec what, and when — and it was folded shut
-       beside a left column that opened on what the spec does NOT have yet. Every other
-       section stays folded, so the accordion's page-weight win is kept. */
-    if(g.els.some(el => el.matches(".srcbreak:not(.projbreak)"))) d.open = true;
+    /* A section marked .dopen opens with the drawer: the ones that answer the first question
+       a reader brings to the view (2026-12-05). Source ratings (who rates this spec what, and
+       when) outside the PTR view; with a cycle open, the cycle's changes and its new tier set,
+       and in the PTR view the cycle's forecast. Every other section stays folded, so the
+       accordion's page-weight win is kept. The first version keyed this on
+       ".srcbreak:not(.projbreak)", which also matched Fight profile, Dummy Dome, Creator
+       takes, Meta outlook, Community and Timeline, so all of them opened too. */
+    if(g.els.some(el => el.classList.contains("dopen"))) d.open = true;
     const sum = document.createElement("summary");
     sum.textContent = label;
     d.appendChild(sum);
