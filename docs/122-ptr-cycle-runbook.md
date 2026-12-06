@@ -419,7 +419,7 @@ is the template and its lessons carry over.
 - The simulated page was not built or opened; the lane table's "re-arms by itself" rows
   for the template rest on the code and on the 12.1 cycle having run this way.
 - The audit's model ablation (F34) was not re-run here; its numbers are quoted from
-  `docs/audit-2026-10-04.md` on branch `claude/audit-2026-10-04`.
+  `docs/audit-2026-10-04.md` (on its own branch until 2026-12-06, now on `master`).
 - No WCL probe was run: the PTR is not open.
 - Whether the nightly's anomaly gate passes on the night of the open commit.
 
