@@ -1,8 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { runProbe, KITHIX } from "../src/wcl-probe.mjs";
+import { runProbe, KITHIX, ptrPartitionVerdict } from "../src/wcl-probe.mjs";
 import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
+import { DUMMY_ENCOUNTERS } from "../src/fetch-wcl.mjs";
+import { MIN_RANK_N } from "../src/render.mjs";
+import { PHASES } from "../src/normalize.mjs";
 
 /* The probe is dispatch-only and credentialed; these tests drive it with a mocked query.
    zonesToday() mirrors the partitions and difficulties the 2026-10-26 probe recorded for
@@ -27,20 +30,31 @@ function zonesToday() {
       difficulties: [{ id: 10, name: "Dungeon", sizes: [5] }], encounters: mplus.encounters },
   ];
 }
-const page = count => ({ page: 1, count, hasMorePages: false, rankings: Array.from({ length: count }, () =>
-  ({ class: "X", spec: "Y", amount: 1, name: "PRIVATE-PLAYER-NAME", report: { code: "PRIVATE-REPORT-ID" } })) });
-function fakeQuery({ zones = zonesToday(), kithix = () => page(0), aliases = () => page(0), record = [] } = {}) {
+const page = (count, extra = {}) => ({ page: 1, count, hasMorePages: false, rankings: Array.from({ length: count }, () =>
+  ({ class: "X", spec: "Y", amount: 1, name: "PRIVATE-PLAYER-NAME", report: { code: "PRIVATE-REPORT-ID" }, ...extra })) });
+const budgetOk = () => ({ limitPerHour: 3600, pointsSpentThisHour: 0, pointsResetIn: 3000 });
+function fakeQuery({ zones = zonesToday(), kithix = () => page(0), aliases = () => page(0), boards = () => [page(0), page(0)],
+  rate = budgetOk, record = [] } = {}) {
   return async expression => {
     record.push(expression);
     if (expression.includes("expansions")) return ok({ worldData: { expansions: [{ id: 7, name: "Midnight", zones }] } });
+    if (expression.includes("rateLimitData")) { const r = rate(); return r?.status ? r : ok({ rateLimitData: r }); }
     const spaced = expression.match(/encounter\(id: (\d+)\)/), compact = expression.match(/encounter\(id:(\d+)\)/);
     const id = Number((spaced ?? compact)[1]);
-    const zoneId = id === KITHIX.id ? 53 : LIVE_LEADERBOARDS.brackets.find(c => c.encounters.some(e => e.id === id)).zoneId;
+    const zoneId = zones.find(z => z.encounters.some(e => e.id === id)).id;
     const encounter = { id, zone: { id: zoneId } };
     if (spaced) {
-      const partition = Number(expression.match(/partition: (\d+)/)[1]);
-      for (const m of expression.matchAll(/(s\d+): characterRankings\(metric: \w+, className: ("[^"]+"), specName: ("[^"]+")/g))
-        encounter[m[1]] = aliases({ partition, encounterId: id, className: JSON.parse(m[2]), specName: JSON.parse(m[3]) });
+      const arg = name => { const v = expression.match(new RegExp(`${name}: (\\d+)`)); return v ? Number(v[1]) : null; };
+      const cut = { zoneId, encounterId: id, partition: arg("partition"), difficulty: arg("difficulty"), size: arg("size") };
+      if (expression.includes(" d: characterRankings(")) {
+        const answer = boards(cut);
+        if (answer?.status) return answer;
+        [encounter.d, encounter.h] = answer;
+      }
+      for (const m of expression.matchAll(/(s\d+): characterRankings\(metric: (\w+), className: ("[^"]+"), specName: ("[^"]+")/g)) {
+        encounter[m[1]] = aliases({ ...cut, metric: m[2], className: JSON.parse(m[3]), specName: JSON.parse(m[4]) });
+        if (encounter[m[1]]?.status) return encounter[m[1]];
+      }
     } else {
       const arg = name => { const v = expression.match(new RegExp(`${name}:(\\d+)`)); return v ? Number(v[1]) : null; };
       encounter.characterRankings = id === KITHIX.id ? kithix(arg("partition"), arg("difficulty"), arg("size")) : page(3);
@@ -49,9 +63,10 @@ function fakeQuery({ zones = zonesToday(), kithix = () => page(0), aliases = () 
     return ok({ worldData: { encounter } });
   };
 }
-async function probe(options) {
+async function probe(options = {}) {
   const lines = [], record = [];
-  const result = await runProbe({ query: fakeQuery({ ...options, record }), roster, log: line => lines.push(line), pause: async () => {} });
+  const result = await runProbe({ query: fakeQuery({ ...options, record }), roster, log: line => lines.push(line), pause: async () => {},
+    ...(options.phases ? { phases: options.phases } : {}) });
   const json = lines.slice(1).map(line => JSON.parse(line));
   return { ...result, lines, record, json };
 }
@@ -134,4 +149,177 @@ test("a refused combination is reported, not counted; a transport failure is cou
   assert.equal(refused.json.find(l => l.encounter === KITHIX.id && l.difficulty === 1).error, "Invalid partition specified");
   const down = await probe({ kithix: (partition, difficulty) => partition === 2 && difficulty === 4 ? { status: 503 } : page(0) });
   assert.equal(down.failures, 1);
+});
+
+/* PTR coverage. zonesPtr() adds the zones the 2026-12-04 probe (run 47357982058) listed
+   for the 12.2 cycle, with their partitions, difficulties and encounters as recorded
+   there, plus the frozen and closed-cycle zones selection must leave alone. Zone 51 is the
+   trap: a 12.1 lair zone, still not frozen, with a bare "PTR" partition and one
+   encounter, the same shape as the 12.2 lair (zone 62). Only the dates tell them apart.
+   The cycle is passed in rather than read from PHASES, so these tests outlive the flip. */
+const CYCLE = { ...PHASES, ptr: { marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" } };
+const IN_CYCLE = Date.parse("2026-12-04T15:00:00Z"), BEFORE = Date.parse("2026-07-20T15:00:00Z");
+const raidDifficulties = mythicSize => [{ id: 5, name: "Mythic", sizes: [mythicSize] }, { id: 4, name: "Heroic", sizes: [] },
+  { id: 3, name: "Normal", sizes: [] }, { id: 1, name: "LFR", sizes: [] }];
+const dungeon = [{ id: 10, name: "Dungeon", sizes: [5] }], keystone = { min: 2, max: 30, bucket: 1, type: "Keystone Level" };
+const named = list => list.map(([id, name]) => ({ id, name }));
+const WORLDCORE = named([[53540, "Azhemoth"], [53541, "Keth'rezar, Oblivion's Grasp"], [53542, "Forgewatcher Eccutus"], [53543, "Vixilath"],
+  [53544, "The Oracle"], [53545, "Gemellus Prime"], [53546, "Echo of Archaedas"], [53547, "Xal'atath"]]);
+const SEASON3 = named([[161195, "Iron Docks"], [162811, "Magisters' Terrace"], [162874, "Maisara Caverns"], [112284, "Sanguine Depths"],
+  [60725, "The Stonecore"], [161841, "The Underrot"], [63062, "Thraegar's Stand"], [162451, "Uldaman: Legacy of Tyr"]]);
+const listed = (id, name) => ({ id, name, compactName: name, default: true });
+function zonesPtr() {
+  return [...zonesToday(),
+    { id: 64, name: "Mythic+ Season 3 (PTR)", frozen: false, partitions: [listed(1, "PTR")], difficulties: dungeon, encounters: SEASON3, brackets: keystone },
+    { id: 63, name: "Mythic+ Season 3", frozen: true, partitions: [listed(1, "Season 3")], difficulties: dungeon,
+      encounters: SEASON3.map(e => ({ ...e, id: e.id + 1_000_000 })), brackets: keystone },
+    { id: 62, name: "The Gearhold (PTR)", frozen: false, partitions: [listed(1, "PTR")], difficulties: raidDifficulties(25),
+      encounters: named([[53549, "Noctinaxx"]]), brackets: null },
+    { id: 60, name: "The Worldcore (PTR)", frozen: false, partitions: [listed(1, "12.2 PTR")], difficulties: raidDifficulties(20), encounters: WORLDCORE, brackets: null },
+    { id: 59, name: "The Worldcore", frozen: true, partitions: [listed(1, "12.2")], difficulties: raidDifficulties(20),
+      encounters: WORLDCORE.map(e => ({ ...e, id: e.id - 50_000 })), brackets: { min: 314, max: 389, bucket: 3, type: "Item Level" } },
+    { id: 56, name: "Mythic+ Season 2 (PTR)", frozen: true, partitions: [listed(1, "PTR")], difficulties: dungeon,
+      encounters: named([[62993, "Altar of Fangs"]]), brackets: keystone },
+    { id: 54, name: "The Venomous Abyss (PTR)", frozen: true, partitions: [listed(1, "12.1 PTR"), listed(2, "12.1.5 PTR")],
+      difficulties: raidDifficulties(20), encounters: named([[53470, "Nek'zali the Soulcoiler"]]), brackets: null },
+    { id: 52, name: "Dummy Dome", frozen: false, partitions: [listed(1, "12.1 PTR"), listed(2, "12.1.5 PTR")],
+      difficulties: [{ id: 3, name: "Normal", sizes: [] }], brackets: null,
+      encounters: [...DUMMY_ENCOUNTERS.map(e => ({ id: e.id, name: `${e.targets} target` })), { id: 3594, name: "Hazardous Healer" }] },
+    { id: 51, name: "Sporefall (PTR)", frozen: false, partitions: [listed(1, "PTR")], difficulties: raidDifficulties(25),
+      encounters: named([[53159, "Rotmire"]]), brackets: null },
+  ];
+}
+const specOf = ({ className, specName }) => roster.find(s => s.class.replace(/ /g, "") === className && s.spec.replace(/ /g, "") === specName);
+const dps = roster.filter(s => s.role === "DPS");
+const ptrIds = zones => new Set(zones.filter(z => [64, 62, 60, 51].includes(z.id)).flatMap(z => z.encounters.map(e => e.id)));
+const queriesFor = (record, ids) => record.filter(q => { const m = q.match(/encounter\(id: (\d+)\)/); return m && ids.has(Number(m[1])); });
+const roles = (DPS, Healer, Tank) => ({ DPS, Healer, Tank });
+
+test("PTR coverage on the 12-04 zone shape: selection by partition label, the 12.1 cuts, and counts as the collector counts", async () => {
+  const zones = zonesPtr(), [zeroed] = dps;
+  // Boards with entries: Azhemoth on Mythic and Heroic, every Season 3 dungeon, and the 12.1 lair.
+  const boards = ({ zoneId, encounterId, difficulty }) => (zoneId === 60 && encounterId === 53540 && [5, 4].includes(difficulty))
+    || zoneId === 64 || (zoneId === 51 && difficulty === 5) ? [page(40), page(7)] : [page(0), page(0)];
+  const aliases = cut => {
+    const spec = specOf(cut);
+    if (cut.zoneId === 60) return cut.difficulty === 4 ? page(3, { startTime: IN_CYCLE })
+      : page({ DPS: 12, Healer: 4, Tank: 10 }[spec.role], { startTime: IN_CYCLE });
+    if (cut.zoneId === 51) return page(20, { startTime: BEFORE });
+    const board = page({ DPS: 30, Healer: 12, Tank: 9 }[spec.role], { startTime: IN_CYCLE, bracketData: 10, hardModeLevel: 10 });
+    board.rankings.slice(20).forEach(r => { r.bracketData = r.hardModeLevel = 12; });
+    // One DPS spec's Iron Docks page lists 12 entries, 3 of them with no damage: 9 count.
+    if (spec === zeroed && cut.encounterId === 161195) { board.rankings = board.rankings.slice(0, 12); board.count = 12; board.rankings.slice(9).forEach(r => { r.amount = 0; }); }
+    return board;
+  };
+  const { failures, json, record, lines } = await probe({ zones, boards, aliases, phases: CYCLE });
+  assert.equal(failures, 0);
+
+  // What was chosen, and why, one line per zone with a PTR-labelled partition.
+  const chosen = json.filter(l => l.ptrCoverage === "zone").map(l => [l.zone, l.shape, l.encounters, l.selected, l.excluded ?? null,
+    l.partitions.map(p => p.verdict).join()]);
+  assert.deepEqual(chosen, [[64, "keystone", 8, [1], null, "unlabeled"], [62, "single-encounter", 1, [1], null, "unlabeled"],
+    [60, "multi-encounter", 8, [1], null, "cycle"], [56, "keystone", 1, [], "frozen", "unlabeled"],
+    [54, "single-encounter", 1, [], "frozen", "other-patch,other-patch"], [52, "multi-encounter", 5, [], "no partition for this cycle", "other-patch,other-patch"],
+    [51, "single-encounter", 1, [1], null, "unlabeled"]]);
+  const dome = json.find(l => l.ptrCoverage === "dummy-dome");
+  assert.equal(dome.hasCyclePartition, false);
+  assert.deepEqual(dome.zones.map(z => [z.zone, z.partitions.map(p => p.name)]), [[52, ["12.1 PTR", "12.1.5 PTR"]]]);
+  // Nothing outside the chosen zones is queried: not the frozen live 12.2 zones, not 12.1's.
+  const ids = ptrIds(zones), touched = new Set(record.flatMap(q => [...q.matchAll(/encounter\(id: ?(\d+)\)/g)].map(m => Number(m[1]))));
+  for (const zone of zones.filter(z => [63, 59, 56, 54, 52].includes(z.id))) assert.ok(zone.encounters.every(e => !touched.has(e.id)), `zone ${zone.id}`);
+
+  // The cuts: every listed difficulty, the one listed size or none, every key, on the selected partition.
+  const boardQueries = queriesFor(record, ids).filter(q => q.includes(" d: characterRankings("));
+  assert.equal(boardQueries.length, 8 * 4 + 1 * 4 + 8 * 1 + 1 * 4);
+  assert.ok(boardQueries.every(q => q.includes("partition: 1,") && !q.includes("bracket:")));
+  const azhemoth = boardQueries.filter(q => q.includes("encounter(id: 53540)"));
+  assert.deepEqual(azhemoth.map(q => [q.match(/difficulty: (\d+)/)[1], q.match(/size: (\d+)/)?.[1] ?? null]), [["5", "20"], ["4", null], ["3", null], ["1", null]]);
+  assert.ok(boardQueries.filter(q => q.includes("encounter(id: 161195)")).every(q => q.includes("difficulty: 10, size: 5)")));
+  const specQueries = queriesFor(record, ids).filter(q => q.includes(" s0: characterRankings("));
+  assert.equal(specQueries.length, (2 + 8 + 1) * Math.ceil(roster.length / LIVE_LEADERBOARDS.batchSize));
+  const metrics = specQueries.flatMap(q => [...q.matchAll(/metric: (\w+), className: ("[^"]+"), specName: ("[^"]+")/g)]
+    .map(m => [specOf({ className: JSON.parse(m[2]), specName: JSON.parse(m[3]) }).role, m[1]]));
+  assert.deepEqual([...new Set(metrics.map(m => m.join()))].sort(), ["DPS,dps", "Healer,hps", "Tank,dps"]);
+
+  const cut = (zone, encounter, difficulty) => json.find(l => l.ptrCoverage === "cut" && l.zone === zone && l.encounter === encounter && l.difficulty === difficulty);
+  const mythic = cut(60, 53540, 5);
+  assert.deepEqual([mythic.partitionName, mythic.size, mythic.board.state, mythic.minimum], ["12.2 PTR", 20, "entries", MIN_RANK_N]);
+  assert.deepEqual(mythic.atMinimum, roles(27, 0, 6));
+  assert.deepEqual(mythic.withEntries, roles(27, 7, 6));
+  assert.deepEqual([mythic.predatingCycle, mythic.oldestRun, mythic.newestRun, mythic.capped], [0, "2026-12-04", "2026-12-04", 0]);
+  assert.equal(Object.keys(mythic.entries).length, 40);
+  assert.equal(mythic.entries["Priest Holy"], 4);
+  const empty = cut(60, 53541, 5);
+  assert.deepEqual([empty.board.state, empty.entries, empty.atMinimum], ["empty", undefined, roles(0, 0, 0)]);
+  const docks = cut(64, 161195, 10);
+  assert.deepEqual([docks.keystoneBracket, docks.size, docks.atMinimum], ["every key", 5, roles(26, 7, 0)]);
+  assert.equal(docks.entries[`${zeroed.class} ${zeroed.spec}`], 9);
+  assert.deepEqual(docks.keyLevels, { 10: 26 * 20 + 9 + 7 * 12 + 6 * 9, 12: 26 * 10 });
+  // The 12.1 lair is chosen by its label, and its dates say whose it is.
+  const lair = cut(51, 53159, 5);
+  assert.deepEqual([lair.atMinimum, lair.predatingCycle, lair.newestRun], [roles(27, 7, 6), 40 * 20, "2026-07-20"]);
+
+  const summary = (zone, difficulty) => json.find(l => l.ptrCoverage === "summary" && l.zone === zone && l.difficulty === difficulty);
+  const raid = summary(60, 5);
+  assert.deepEqual([raid.encounters, raid.unknownCuts, raid.everyEncounter, raid.anyEncounter, raid.pooled],
+    [8, 0, roles(0, 0, 0), roles(27, 0, 6), roles(27, 0, 6)]);
+  assert.deepEqual(raid.perEncounter.map(e => e.board), ["entries", ...Array(7).fill("empty")]);
+  assert.deepEqual(summary(60, 4).pooled, roles(0, 0, 0));
+  const mplus = summary(64, 10);
+  assert.deepEqual([mplus.encounters, mplus.everyEncounter, mplus.anyEncounter, mplus.pooled], [8, roles(26, 7, 0), roles(27, 7, 0), roles(27, 7, 6)]);
+  assert.deepEqual(json.filter(l => l.ptrCoverage === "rate").map(l => l.at), ["start", "before spec counts", "end"]);
+  assert.ok(!lines.join("\n").includes("PRIVATE-"));
+});
+
+test("PTR coverage withholds the spec counts when the hourly budget cannot cover them", async () => {
+  const zones = zonesPtr();
+  const { failures, json, record } = await probe({ zones, phases: CYCLE, boards: ({ zoneId }) => zoneId === 64 ? [page(40), page(7)] : [page(0), page(0)],
+    rate: () => ({ limitPerHour: 3600, pointsSpentThisHour: 3400, pointsResetIn: 900 }) });
+  assert.equal(failures, 1);
+  const budget = json.find(l => l.ptrCoverage === "budget");
+  assert.deepEqual([budget.ok, budget.need, budget.room], [false, 8 * 40 * LIVE_LEADERBOARDS.estimatedPointsPerCut + LIVE_LEADERBOARDS.budgetReserve, 200]);
+  assert.equal(queriesFor(record, ptrIds(zones)).filter(q => q.includes(" s0: ")).length, 0);
+  const docks = json.find(l => l.ptrCoverage === "cut" && l.encounter === 161195);
+  assert.deepEqual([docks.board.state, docks.atMinimum], ["withheld", null]);
+  assert.equal(json.find(l => l.ptrCoverage === "summary" && l.zone === 64).unknownCuts, 8);
+});
+
+test("PTR coverage: a refused board is reported, not counted; a transport failure is counted", async () => {
+  const zones = zonesPtr();
+  const boards = ({ zoneId, difficulty }) => zoneId === 62 && difficulty === 1 ? [{ error: "Invalid difficulty\nspecified" }, page(0)]
+    : zoneId === 51 && difficulty === 4 ? { status: 503 } : [page(0), page(0)];
+  const { failures, json } = await probe({ zones, boards, phases: CYCLE });
+  assert.equal(failures, 1);
+  const lfr = json.find(l => l.ptrCoverage === "cut" && l.zone === 62 && l.difficulty === 1);
+  assert.deepEqual([lfr.board.state, lfr.board.error, lfr.atMinimum], ["refused", "Invalid difficulty specified", null]);
+  assert.equal(json.find(l => l.ptrCoverage === "cut" && l.zone === 51 && l.difficulty === 4).board.state, "unreachable");
+});
+
+test("Dummy Dome is found by its reviewed encounters, and a partition for the cycle is selected like any other", async () => {
+  const zones = zonesPtr(), dome = zones.find(z => z.id === 52);
+  dome.partitions.push(listed(3, "12.2 PTR"));
+  const { failures, json, record } = await probe({ zones, phases: CYCLE });
+  assert.equal(failures, 0);
+  const line = json.find(l => l.ptrCoverage === "dummy-dome");
+  assert.equal(line.hasCyclePartition, true);
+  assert.deepEqual(line.zones[0].cyclePartitions, [{ id: 3, name: "12.2 PTR" }]);
+  assert.deepEqual(json.find(l => l.ptrCoverage === "zone" && l.zone === 52).selected, [3]);
+  const domeQueries = queriesFor(record, new Set(dome.encounters.map(e => e.id)));
+  assert.equal(domeQueries.length, 5);
+  assert.ok(domeQueries.every(q => q.includes("partition: 3, difficulty: 3)")));
+});
+
+test("between cycles the PTR section only says so", async () => {
+  const zones = zonesPtr();
+  const { failures, json, record } = await probe({ zones, phases: { ...PHASES, ptr: null } });
+  assert.equal(failures, 0);
+  assert.deepEqual(json.filter(l => l.ptrCoverage).map(l => l.ptrCoverage), ["skipped"]);
+  assert.equal(record.filter(q => q.includes("rateLimitData")).length, 0);
+  assert.equal(queriesFor(record, ptrIds(zones)).length, 0);
+});
+
+test("partition verdicts read the label, not the zone", () => {
+  const cycle = { patch: "12.2" };
+  assert.deepEqual(["12.2 PTR", "PTR", "12.1 PTR", "12.1.5 PTR", "12.2.5 PTR", "12.2", "Season 3", null].map(n => ptrPartitionVerdict(n, cycle)),
+    ["cycle", "unlabeled", "other-patch", "other-patch", "other-patch", null, null, null]);
 });

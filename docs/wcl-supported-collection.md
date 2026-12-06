@@ -117,6 +117,23 @@ zone 53 partition, difficulty and size, including size omitted. For each raid pa
 adds per-spec Kith'ix counts at Mythic size 20. For a partition the guard reports it also
 prints the reviewed bosses' parity counts, never querying Kith'ix a second time.
 
+**PTR coverage (added 2026-12-05 for the 12.2 cycle; probe only).** While `PHASES.ptr` is
+set, the probe also counts per-spec ranked entries on the open cycle's PTR zones, so the
+owner can read them before any PTR recipe is written. It chooses zones by partition label,
+never by zone name or id: a zone that is not frozen, at each partition whose label names
+the cycle's patch ("12.2 PTR") or no patch ("PTR"). A label naming another patch is a
+closed cycle's. A bare "PTR" label cannot date itself (zone 51, a 12.1 lair zone, still
+listed one beside the 12.2 lair on 2026-12-04), so every cut also counts entries that
+predate `PHASES.ptr.since`. It prints each candidate zone with its verdicts, and whether
+Dummy Dome (found by the reviewed 12.1 encounter ids) lists a partition for the cycle. The
+cuts mirror the retired 12.1 recipes: every listed difficulty at its one listed size, or
+with size omitted, and M+ with no keystone bracket plus each cut's key levels. Each board
+is read once unfiltered; an empty one skips its spec batches. Spec counts use the
+collector's query (page 1, dps for DPS and tanks, hps for healers, zero-amount entries
+skipped) against `MIN_RANK_N` (10), per encounter and as summaries of every encounter, any
+encounter and pooled. The hourly budget is read before the spec counts, which are withheld
+when it cannot cover them. The job's timeout is 25 minutes for this section.
+
 **A switch is one reviewed recipe commit, never an agent edit.** The 12.1.5 switch
 (October 26; the full checklist is step C2 of `docs/1215-launch-runbook.md`) made these
 changes:

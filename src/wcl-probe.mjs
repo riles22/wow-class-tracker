@@ -6,12 +6,16 @@
    Kith'ix (3513) ranked-entry counts per partition, difficulty and size; per raid
    partition, Kith'ix's per-spec counts at the reviewed Mythic cut; and, on each raid
    partition that verdict reports, per-spec parity counts for the other reviewed bosses.
-   Its 2026-10-26 run met the owner's trigger for the 12.1.5 raid switch. */
+   Its 2026-10-26 run met the owner's trigger for the 12.1.5 raid switch.
+   While a PTR cycle is open it also counts, per spec, what that cycle's PTR zones hold
+   (probePtrCoverage below), and says whether Dummy Dome has a partition for the cycle. */
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { oauthToken, gql } from "./fetch-wcl.mjs";
+import { DUMMY_ENCOUNTERS, oauthToken, gql } from "./fetch-wcl.mjs";
 import { LIVE_LEADERBOARDS, partitionSupersession, rankingQuery } from "./wcl-live.mjs";
+import { openCycle, PHASES } from "./normalize.mjs";
+import { MIN_RANK_N } from "./render.mjs";
 
 export const KITHIX = { id: 3513, name: "Kith'ix" };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -20,7 +24,7 @@ const entriesOf = cut => Array.isArray(cut?.rankings) ? cut.rankings.filter(r =>
 // WCL reports a bad partition/size inside the JSON scalar with HTTP 200 ("Invalid partition specified").
 const blobError = cut => typeof cut?.error === "string" ? { error: cut.error.replace(/[\r\n]+/g, " ").slice(0, 120) } : {};
 
-export async function runProbe({ query, roster, log = console.log, pause = () => sleep(LIVE_LEADERBOARDS.pauseMs) }) {
+export async function runProbe({ query, roster, log = console.log, pause = () => sleep(LIVE_LEADERBOARDS.pauseMs), phases = PHASES }) {
   let failures = 0;
   const ask = async expression => { await pause(); return query(expression); };
   const transportOk = r => r?.status === 200 && !r.json?.errors;
@@ -53,6 +57,8 @@ export async function runProbe({ query, roster, log = console.log, pause = () =>
       if (!ok) failures++;
     }
   }
+
+  failures += (await probePtrCoverage({ zones, ask, roster, phases, log })).failures;
 
   // Kith'ix: where WCL files it (zone, partition, difficulty, size) decides whether the
   // one-config raid recipe can hold it; a null size is the query with size omitted,
@@ -125,6 +131,212 @@ export async function runProbe({ query, roster, log = console.log, pause = () =>
     }
     return counts;
   }
+}
+
+/* PTR coverage (docs/122-ptr-cycle-runbook.md Phase 3, the WCL lane's first step: probe
+   only). It counts what a PTR recipe would have to work with, per spec, before one is
+   written; the recipe and its contract rows are owner-reviewed edits made after reading
+   these numbers. Read-only, like the rest of the probe, and it prints counts and dates,
+   never a player or report.
+   SELECTION is by partition label and the zone's own listing, never by zone name or id:
+   live and PTR zones shared names in the 12.1 cycle. A zone that is not frozen is a
+   candidate for each partition whose label names the open cycle's patch ("12.2 PTR") or
+   names no patch ("PTR"). A label naming another patch ("12.1 PTR") is a closed cycle's.
+   A bare "PTR" label cannot say which cycle it belongs to (on 2026-12-04 zone 51, a 12.1
+   lair zone, still listed one beside the 12.2 lair's), so every cut also counts how many
+   of its entries predate PHASES.ptr.since: a closed cycle's zone shows them all predating.
+   Each candidate is printed with its verdicts, encounter count and shape, so a person can
+   check the choice. Dummy Dome is found by the reviewed 12.1 encounter ids
+   (DUMMY_ENCOUNTERS), and the probe says whether it lists a partition for the cycle.
+   CUTS mirror the 12.1 recipes retired on 2026-08-18 (fetch-wcl.mjs): every difficulty
+   the zone lists, at its one listed size (Mythic 20) or with size omitted where it lists
+   none, as the zone-54 recipe read Heroic; M+ with no keystone bracket, as the zone-56
+   recipe pooled every key, plus each cut's key levels. Each (encounter, difficulty) board
+   is read once unfiltered, dps and hps: an empty one holds no spec's entries, so its spec
+   batches are skipped. Spec counts use the collector's query shape (page 1, so at most
+   100 entries; dps for DPS and tanks, hps for healers; zero-amount entries skipped) and
+   are compared with MIN_RANK_N (render.mjs), below which a metric gets no rank and so
+   cannot enter the forecast. Before the spec counts it reads the hourly budget, and
+   withholds them (a failure) when the budget cannot cover them. */
+const ROLES = ["DPS", "Healer", "Tank"];
+const metricFor = spec => spec.role === "Healer" ? "hps" : "dps"; // as wcl-live.mjs
+const RATE_QUERY = "{ rateLimitData { limitPerHour pointsSpentThisHour pointsResetIn } }";
+const KEYSTONE = zone => zone?.brackets?.type === "Keystone Level";
+const day = ms => Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 10) : null;
+
+/* "cycle": the label names the open cycle's patch. "other-patch": it names another patch.
+   "unlabeled": a PTR label naming no patch. null: not a PTR label. */
+export function ptrPartitionVerdict(name, cycle) {
+  if (typeof name !== "string" || !/\bPTR\b/i.test(name)) return null;
+  const patch = name.match(/\d+(?:\.\d+)+/)?.[0];
+  return !patch ? "unlabeled" : patch === cycle.patch ? "cycle" : "other-patch";
+}
+
+export function selectPtrZones(zones, cycle) {
+  const rows = [];
+  for (const zone of zones) {
+    const partitions = (Array.isArray(zone?.partitions) ? zone.partitions : [])
+      .map(p => ({ id: p?.id ?? null, name: p?.name ?? null, verdict: ptrPartitionVerdict(p?.name, cycle) })).filter(p => p.verdict);
+    if (!partitions.length) continue;
+    const encounters = Array.isArray(zone.encounters) ? zone.encounters.length : 0;
+    const selected = zone.frozen === false ? partitions.filter(p => p.verdict !== "other-patch").map(p => p.id) : [];
+    rows.push({ zone: zone.id, name: zone.name, frozen: zone.frozen ?? null, encounters,
+      shape: KEYSTONE(zone) ? "keystone" : encounters === 1 ? "single-encounter" : "multi-encounter",
+      difficulties: (Array.isArray(zone.difficulties) ? zone.difficulties : []).map(d => ({ id: d?.id, name: d?.name, sizes: d?.sizes ?? null })),
+      partitions, selected,
+      ...(selected.length ? {} : { excluded: zone.frozen === true ? "frozen" : zone.frozen !== false ? "frozen state not reported" : "no partition for this cycle" }) });
+  }
+  return rows;
+}
+
+function planCuts(zone, partition) {
+  const cuts = [];
+  for (const encounter of Array.isArray(zone.encounters) ? zone.encounters : []) {
+    for (const difficulty of Array.isArray(zone.difficulties) ? zone.difficulties : []) {
+      const sizes = Array.isArray(difficulty.sizes) ? difficulty.sizes : [];
+      cuts.push({ zone: zone.id, partition: partition.id, partitionName: partition.name, encounter: encounter.id, name: encounter.name,
+        difficulty: difficulty.id, difficultyName: difficulty.name, size: sizes.length === 1 ? sizes[0] : null, keystone: KEYSTONE(zone) });
+    }
+  }
+  return cuts;
+}
+const cutArgs = c => `page: 1, partition: ${c.partition}, difficulty: ${c.difficulty}${c.size != null ? `, size: ${c.size}` : ""}`;
+const boardQuery = c => `{ worldData { encounter(id: ${c.encounter}) { id zone { id } d: characterRankings(metric: dps, ${cutArgs(c)}) h: characterRankings(metric: hps, ${cutArgs(c)}) } } }`;
+const specQuery = (c, specs) => `{ worldData { encounter(id: ${c.encounter}) { id zone { id } ${specs.map((spec, i) =>
+  `s${i}: characterRankings(metric: ${metricFor(spec)}, className: ${JSON.stringify(spec.class.replace(/ /g, ""))}, specName: ${JSON.stringify(spec.spec.replace(/ /g, ""))}, ${cutArgs(c)})`).join(" ")} } } }`;
+
+// One spec's page, aggregated: the count, how many predate the cycle, dates and key levels.
+function tally(cut, since) {
+  const rows = Array.isArray(cut?.rankings) ? cut.rankings.filter(r => r?.amount !== 0) : null;
+  if (!rows) return { entries: null };
+  const starts = rows.map(r => r?.startTime).filter(Number.isFinite), keyLevels = {};
+  for (const r of rows) { const level = r?.bracketData ?? r?.hardModeLevel; if (Number.isInteger(level)) keyLevels[level] = (keyLevels[level] ?? 0) + 1; }
+  return { entries: rows.length, capped: cut.hasMorePages === true, starts,
+    predating: since == null ? null : starts.filter(t => t < since).length, keyLevels };
+}
+const byRole = (specs, test) => Object.fromEntries(ROLES.map(role => [role, specs.filter(s => s.spec.role === role && test(s)).length]));
+const addLevels = (into, from) => { for (const [level, n] of Object.entries(from ?? {})) into[level] = (into[level] ?? 0) + n; return into; };
+
+export async function probePtrCoverage({ zones, ask, roster, phases = PHASES, log = console.log }) {
+  const cycle = openCycle(phases);
+  if (!cycle) {
+    log(JSON.stringify({ ptrCoverage: "skipped", detail: "no PTR cycle is open (PHASES.ptr is null)" }));
+    return { failures: 0 };
+  }
+  let failures = 0;
+  const minimum = MIN_RANK_N, since = cycle.since ? Date.parse(`${cycle.since}T00:00:00Z`) : null;
+  const of = Object.fromEntries(ROLES.map(role => [role, roster.filter(s => s.role === role).length]));
+  log(JSON.stringify({ ptrCoverage: "cycle", marker: cycle.marker, patch: cycle.patch, since: cycle.since, minimum, roster: of,
+    rule: "a zone that is not frozen, at each partition whose label names this patch's PTR or no patch",
+    metrics: { DPS: "dps", Tank: "dps", Healer: "hps" } }));
+  const selection = selectPtrZones(zones, cycle);
+  for (const row of selection) log(JSON.stringify({ ptrCoverage: "zone", ...row }));
+  const dummyIds = DUMMY_ENCOUNTERS.map(e => e.id);
+  const domes = zones.filter(z => dummyIds.every(id => (Array.isArray(z?.encounters) ? z.encounters : []).some(e => e?.id === id)))
+    .map(z => ({ zone: z.id, frozen: z.frozen ?? null, partitions: (z.partitions ?? []).map(p => ({ id: p?.id, name: p?.name })),
+      cyclePartitions: (z.partitions ?? []).filter(p => ptrPartitionVerdict(p?.name, cycle) === "cycle").map(p => ({ id: p.id, name: p.name })) }));
+  log(JSON.stringify({ ptrCoverage: "dummy-dome", reviewedEncounters: dummyIds, cycle: cycle.marker,
+    hasCyclePartition: domes.some(d => d.cyclePartitions.length > 0), zones: domes }));
+
+  const cuts = selection.flatMap(row => {
+    const zone = zones.find(z => z.id === row.zone);
+    return row.selected.flatMap(id => planCuts(zone, zone.partitions.find(p => p.id === id)));
+  });
+  if (!cuts.length) {
+    log(JSON.stringify({ ptrCoverage: "done", cuts: 0, detail: "no zone lists a partition for this cycle" }));
+    return { failures };
+  }
+  const rate = async at => {
+    const r = await ask(RATE_QUERY), data = r?.json?.data?.rateLimitData ?? null;
+    if (r?.status !== 200) failures++;
+    log(JSON.stringify({ ptrCoverage: "rate", at, httpStatus: r?.status ?? null, ...(data ?? {}) }));
+    return data;
+  };
+  await rate("start");
+  for (const cut of cuts) {
+    const r = await ask(boardQuery(cut)), e = r?.json?.data?.worldData?.encounter;
+    const error = blobError(e?.d).error ?? blobError(e?.h).error;
+    cut.board = { dps: entriesOf(e?.d), hps: entriesOf(e?.h), hasMorePages: e?.d?.hasMorePages === true || e?.h?.hasMorePages === true,
+      state: r?.status !== 200 ? "unreachable" : error ? "refused" : e?.id !== cut.encounter || e?.zone?.id !== cut.zone ? "mismatch"
+        : entriesOf(e?.d) == null || entriesOf(e?.h) == null ? "unreadable" : entriesOf(e.d) + entriesOf(e.h) === 0 ? "empty" : "entries",
+      ...(error ? { error } : {}) };
+    if (["unreachable", "mismatch", "unreadable"].includes(cut.board.state)) failures++;
+  }
+  const busy = cuts.filter(c => c.board.state === "entries");
+  const batches = Math.ceil(roster.length / LIVE_LEADERBOARDS.batchSize);
+  if (busy.length) {
+    const budget = await rate("before spec counts");
+    const need = busy.length * roster.length * LIVE_LEADERBOARDS.estimatedPointsPerCut + LIVE_LEADERBOARDS.budgetReserve;
+    const room = Number.isFinite(budget?.limitPerHour) && Number.isFinite(budget?.pointsSpentThisHour) ? budget.limitPerHour - budget.pointsSpentThisHour : null;
+    if (!(room >= need)) {
+      failures++;
+      log(JSON.stringify({ ptrCoverage: "budget", ok: false, need, room, boards: busy.length,
+        detail: "spec counts withheld: the hourly budget cannot cover them; dispatch again once pointsResetIn has passed" }));
+      for (const cut of busy) cut.board.state = "withheld";
+    }
+  }
+  for (const cut of cuts.filter(c => c.board.state === "entries")) {
+    cut.specs = [];
+    for (let offset = 0; offset < roster.length; offset += LIVE_LEADERBOARDS.batchSize) {
+      const specs = roster.slice(offset, offset + LIVE_LEADERBOARDS.batchSize);
+      const r = await ask(specQuery(cut, specs)), e = r?.json?.data?.worldData?.encounter;
+      const ok = r?.status === 200 && e?.id === cut.encounter && e?.zone?.id === cut.zone;
+      if (!ok) failures++;
+      specs.forEach((spec, i) => cut.specs.push({ spec, ...(ok ? tally(e[`s${i}`], since) : { entries: null }), ...(ok ? blobError(e[`s${i}`]) : {}) }));
+    }
+  }
+
+  // One line per cut; a board with nothing on it counts every spec as 0.
+  const known = cut => cut.specs ? cut.specs : cut.board.state === "empty" ? roster.map(spec => ({ spec, entries: 0 })) : null;
+  for (const cut of cuts) {
+    const specs = known(cut), counted = specs?.filter(s => s.entries != null) ?? [];
+    const starts = counted.flatMap(s => s.starts ?? []);
+    const errors = (cut.specs ?? []).filter(s => s.error || s.entries == null)
+      .map(s => ({ spec: `${s.spec.class} ${s.spec.spec}`, ...(s.error ? { error: s.error } : {}) }));
+    log(JSON.stringify({ ptrCoverage: "cut", zone: cut.zone, partition: cut.partition, partitionName: cut.partitionName,
+      encounter: cut.encounter, name: cut.name, difficulty: cut.difficulty, difficultyName: cut.difficultyName, size: cut.size,
+      ...(cut.keystone ? { keystoneBracket: "every key" } : {}), board: cut.board, minimum,
+      atMinimum: specs ? byRole(counted, s => s.entries >= minimum) : null,
+      withEntries: specs ? byRole(counted, s => s.entries > 0) : null,
+      ...(cut.specs ? {
+        capped: counted.filter(s => s.capped).length,
+        predatingCycle: since == null ? null : counted.reduce((n, s) => n + s.predating, 0),
+        oldestRun: day(Math.min(...starts)), newestRun: day(Math.max(...starts)),
+        ...(cut.keystone ? { keyLevels: counted.reduce((all, s) => addLevels(all, s.keyLevels), {}) } : {}),
+        entries: Object.fromEntries(cut.specs.map(s => [`${s.spec.class} ${s.spec.spec}`, s.entries])),
+        ...(errors.length ? { errors } : {}) } : {}) }));
+  }
+
+  /* One summary per (zone, partition, difficulty): how many specs of each role reach the
+     floor on every encounter, on at least one, and pooled (page-1 entries summed across
+     encounters, the shape of the 12.1 pooled recipes; a capped page undercounts). A cut
+     whose board could not be read leaves its counts out, and `unknownCuts` says so. */
+  const groups = new Map();
+  for (const cut of cuts) {
+    const key = `${cut.zone}|${cut.partition}|${cut.difficulty}|${cut.size}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(cut);
+  }
+  for (const group of groups.values()) {
+    const [first] = group, readable = group.filter(known);
+    const per = roster.map(spec => {
+      const counts = readable.map(cut => known(cut).find(s => s.spec === spec)?.entries ?? null);
+      return { spec, counts, pooled: counts.reduce((n, v) => n + (v ?? 0), 0) };
+    });
+    log(JSON.stringify({ ptrCoverage: "summary", zone: first.zone, partition: first.partition, partitionName: first.partitionName,
+      difficulty: first.difficulty, difficultyName: first.difficultyName, size: first.size, encounters: group.length, minimum, roster: of,
+      unknownCuts: group.length - readable.length,
+      everyEncounter: readable.length ? byRole(per, s => s.counts.every(v => v >= minimum)) : null,
+      anyEncounter: byRole(per, s => s.counts.some(v => v >= minimum)),
+      pooled: byRole(per, s => s.pooled >= minimum),
+      ...(first.keystone ? { keyLevels: group.flatMap(c => c.specs ?? []).reduce((all, s) => addLevels(all, s.keyLevels), {}) } : {}),
+      perEncounter: group.map(cut => ({ encounter: cut.encounter, name: cut.name, board: cut.board.state,
+        atMinimum: known(cut) ? byRole(known(cut).filter(s => s.entries != null), s => s.entries >= minimum) : null })) }));
+  }
+  log(JSON.stringify({ ptrCoverage: "done", cuts: cuts.length, boardsWithEntries: cuts.filter(c => c.specs).length,
+    specQueries: cuts.filter(c => c.specs).length * batches }));
+  await rate("end");
+  return { failures };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -1510,7 +1510,9 @@ src/      build.mjs · template.html · render.mjs · normalize.mjs · validate.
           counts + full red diagnostics in 63 bytes against TAP's 84KB. No gate uses it and
           `npm test` is deliberately not redefined) ·
           wcl-probe.mjs (dispatch-only WCL/diagnostic probe, no standing role — also carries
-          the S2 zone ENUMERATION the flip's WCL contract swap reads its zone ids from)
+          the S2 zone ENUMERATION the flip's WCL contract swap reads its zone ids from, and,
+          while a PTR cycle is open, per-spec entry counts on that cycle's PTR zones, chosen
+          by partition label; see docs/wcl-supported-collection.md, "PTR coverage")
 test/     normalize · validate · render · build · apply-metrics · apply-ratings ·
           check-refresh · claude-md (pins THIS file's numeric claims against the code and
           data that own them — added 2026-08-15 after an audit found nothing checked

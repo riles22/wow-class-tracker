@@ -378,7 +378,10 @@ Notes on the lanes that need hands:
   shared names last cycle). Which series to collect follows the model decision: a series
   the model does not read is display-only and needs its own reason to exist. Contract rows
   in `data/required-sources.json` and `RAW_RECIPES` are owner-reviewed edits; the agents
-  never add them. The zone-52/54/56 rows stay as 12.1 receipts.
+  never add them. The zone-52/54/56 rows stay as 12.1 receipts. Since 2026-12-05 the
+  probe prints that read itself: per-spec entry counts on each chosen zone's encounters
+  and difficulties against `MIN_RANK_N`, the zones it chose and why, and whether Dummy
+  Dome lists a 12.2 partition (`docs/wcl-supported-collection.md`, "PTR coverage").
 - **Sims.** Bloodmallet and SimulationCraft keep describing the live tier. A Season 3
   sim tier is a flip-time adoption, wholesale, as `MID1` to `MID2` was.
 
