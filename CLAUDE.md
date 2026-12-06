@@ -748,7 +748,15 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   Since 2026-12-05 the pitch and its toggle share one line at desktop width, the ± clause
   left the pitch (the note above the grid explains ±, with its threshold), and the note's
   snapshot stamp hides at >=760px, where the controls block already shows it; the phone
-  keeps it because the controls fold there.
+  keeps it because the controls fold there. A follow-up the same day left ONE count line on
+  desktop: the note's spec count (`#count`) hides there too, and `#toolstatus` puts its
+  snapshot date in a `.ts-snap` span that hides at >=760px, because the stamp beside it says
+  "Latest snapshot". Without that repeat the stamp and the status share one line (first row
+  512px -> 486px at 1440x900). Both still show on the phone, and `textContent` is unchanged,
+  so the count invariants read what they did. The older-ratings note and the forecast line
+  stay two lines: they measured 824px and 900px in a 1080px column, and even cut to the
+  facts the invariants pin they came to about 1,060px, so one line would drop dates and
+  comparisons the page exists to show.
   **The health banner is a chip** (`.dh-fold`): 100px -> 31px, expanding to the full banner.
   A caveat should not be the largest thing in the header.
   Two mobile traps this hit, both fixed: the bar wrapped to **253px** on a 375px phone until
