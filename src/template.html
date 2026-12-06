@@ -163,9 +163,13 @@ try {
   .title .curse{color:var(--accent)}
   /* .rule and @keyframes sweep retired with the tall masthead (2026-08-22) */
   /* the pitch line — one sentence, always visible, between the controls and the grid */
-  .pitch{max-width:1120px; margin:0 auto; padding:8px 20px 9px}
+  /* One line, premise then "How to read it" (2026-12-05, visitor audit): the two used to
+     stack, and the premise repeated the ± key the score note states beside the grid. The
+     disclosure takes the full width once open. */
+  .pitch{max-width:1120px; margin:0 auto; padding:8px 20px 9px; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:10px}
   .pitchline{margin:0; font-size:12.5px; color:var(--ink-dim)}
-  .pitch .sub{font-size:12.5px; max-width:88ch; margin-top:2px}
+  .pitch .sub{font-size:12.5px; max-width:88ch; margin-top:0}
+  .pitch .sub:has(.sub-more[open]){flex-basis:100%}
   .pitchline b{color:var(--ink)}
   .pitchline b.pm{color:var(--v-mix); font-family:var(--mono)}
   .pitchmore{
@@ -281,6 +285,15 @@ try {
   /* phones pay ~330px for the legend; wide screens do not, so it starts open there */
   @media(max-width:759px){ .sub{font-size:13px; max-width:none} }
   .note.standalone{display:block; font-size:12px; color:var(--ink-faint); margin:6px 0; max-width:78ch}
+  /* Desktop (2026-12-05, visitor audit): the notes above the grid wrapped at 78ch inside a
+     1080px column, two lines each where one fits, and the score note repeated the source
+     count and snapshot date that #toolstatus states directly above it. #notestamp exists for
+     the phone, where #toolstatus sits inside the closed controls fold, so it stays there. */
+  #forecast-grade .fg-vs{color:var(--ink-dim)}
+  @media(min-width:760px){
+    .note.standalone{max-width:none}
+    .score-note .notestamp{display:none}
+  }
   /* one-line caption under the controls, only when the active view needs disclosing */
   .viewnote{
     margin:8px 0 0; padding:7px 12px; font-size:12px; line-height:1.5; color:var(--ink-dim);
@@ -843,6 +856,9 @@ try {
     .row .sparkcell, .row .profcell{display:none}
     .notecell{grid-column:2/4; grid-row:4; white-space:normal; padding:0 13px 9px 0; line-height:1.4}
     .notecell:empty{display:none}
+    /* No notes line (no ± spread, no move): span three lines. Spanning the hidden fourth
+       still adds its 5px row gap, so the rail ran past the card body. */
+    .row:has(> .notecell:empty) .idcell{grid-row:1 / span 3}
     .metaline{grid-column:2; grid-row:3; display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding-bottom:9px}
     .metaline .mtag{display:inline; font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint)}
     /* the patch/fight attribution the hidden .head would otherwise have carried */
@@ -1199,8 +1215,8 @@ try {
      paragraph and the "how to read it" walkthrough fold behind the summary, which is also
      where #tlcount lives (a pinned invariant reads it). -->
 <div class="pitch">
-  <p class="pitchline">Every major tier list, distilled into <b>one consensus</b> — with a <b class="pm">±</b> wherever they disagree.</p>
-  <div class="sub"><details class="sub-more"><summary>How to read it</summary>Where every spec of <b>WoW: Midnight</b> stands — <b>not one site's opinion</b>, but every major tier list distilled into a single consensus with a <b>±</b> wherever they disagree, layered with live numbers, sim profiles, and per-spec patch reads. <span id="tlcount">Several</span> tier lists feed a computed <b>consensus</b>, with a <b>±</b> marker where they disagree — flip between them with <b>View</b>, or pick <b>Ours: <span class="fcpatch"></span>&nbsp;✦</b> for this site's own forecast (a projection, never a source). Filter, sort, or search the roster, and click <b>any row</b> for the full read: patch changes, current numbers with ranks, sim fight profile, and community takes. Two tools up top: <b>📊 The Ladder</b> draws any measured ranking as a chart, and <b>⊞ Compare all</b> is the whole roster against every rating and rank on one screen.<p>A healer's S is best among healers, not across the whole game. Open any row for its per-source breakdown.</p></details></div>
+  <p class="pitchline">Every major tier list, distilled into <b>one consensus</b>.</p>
+  <div class="sub"><details class="sub-more"><summary>How to read it</summary>Where every spec of <b>WoW: Midnight</b> stands — <b>not one site's opinion</b>, but every major tier list distilled into a single consensus, layered with live numbers, sim profiles, and per-spec patch reads. <span id="tlcount">Several</span> tier lists feed a computed <b>consensus</b>, with a <b>±</b> marker where they disagree sharply<span class="spreadnote"></span> — flip between them with <b>View</b>, or pick <b>Ours: <span class="fcpatch"></span>&nbsp;✦</b> for this site's own forecast (a projection, never a source). Filter, sort, or search the roster, and click <b>any row</b> for the full read: patch changes, current numbers with ranks, sim fight profile, and community takes. Two tools up top: <b>📊 The Ladder</b> draws any measured ranking as a chart, and <b>⊞ Compare all</b> is the whole roster against every rating and rank on one screen.<p>A healer's S is best among healers, not across the whole game. Open any row for its per-source breakdown.</p></details></div>
 </div>
 
 <main class="wrap" id="main">
@@ -1218,7 +1234,7 @@ try {
     <div class="grp">
       <span class="lbl" style="margin:0">Tiers</span>
       <span class="grp" id="tierlegend" style="gap:6px"></span>
-      <span class="li"><span class="divmark">±</span><span>sources diverge (consensus)</span></span>
+      <span class="li"><span class="divmark">±</span><span>sources disagree<span class="spreadnote"></span> (consensus)</span></span>
       <!-- the bands the always-visible note above the grid deliberately omits -->
       <span class="li"><span>consensus score → letter: <b>S</b> 88+ · <b>A+</b> 74 · <b>A</b> 58 · <b>B</b> 40 · <b>C</b> below</span></span>
       <span class="li"><span class="conf" data-c="high" style="margin:0">●●●</span><span class="conf" data-c="low" style="margin:0">●○○</span><span>evidence behind our <span class="fcpatch"></span> forecast — three dots means every obtainable PTR signal is present, one means it mostly reflects the <span id="fcbase">__ERA_LIVE_LABEL__</span> baseline</span></span>
@@ -1232,7 +1248,7 @@ try {
       <span class="verdict" data-v="Negative"><span class="dot"></span>Negative</span>
       <span class="li"><span class="olk" data-d="up" style="margin:0">↗</span><span class="olk" data-d="flat" style="margin:0">→</span><span class="olk" data-d="down" style="margin:0">↘</span><span><span class="fcpatch"></span> outlook next to the verdict (from writeup or tuning balance)</span></span>
       <span class="lsep" aria-hidden="true"></span>
-      <span class="li"><span class="newbadge" style="margin:0">NEW</span><span>fresh take / tuning for this spec in the last <span id="newwindow">3</span> days — click NEW to open its newest dated entry</span></span>
+      <span class="li"><span class="newbadge" style="margin:0">NEW</span><span>fresh take / tuning for this spec in the last <span id="newwindow">3</span> days — click NEW to open its newest dated entry. A patch post touching more than <span id="newmaxspecs">20</span> specs is in every drawer but badges none</span></span>
     </div>
     <div class="grp">
       <span class="lbl" style="margin:0">Profile</span>
@@ -1250,7 +1266,7 @@ try {
        screens before the first spec, so the explanation has to earn every line. The full
        band table lives in the legend; the number a reader is staring at lives here.
        Keep 88 in sync with data/scales.json `consensus.bands`. -->
-  <div class="note standalone score-note"><span class="count" id="count"></span> · <b>Overall 0–100</b>: 100 means every source's top tier; <b>S from 88 up</b>. Tiers compare <b>within role</b>. <span class="divmark">±</span> sources disagree.<span class="notestamp" id="notestamp"></span></div>
+  <div class="note standalone score-note"><span class="count" id="count"></span> · <b>Overall 0–100</b>: 100 means every source's top tier; <b>S from 88 up</b>. Tiers compare <b>within role</b>. <span class="divmark">±</span> sources disagree<span class="spreadnote"></span>.<span class="notestamp" id="notestamp"></span></div>
 
   <!-- Deliberately NOT a disclosure: template history records that hiding this buried the
        honesty disclaimer from first-time visitors. Condensed in place instead — the claim
@@ -1319,6 +1335,9 @@ const DATA = __DATA_JSON__;
 const SPECS = DATA.specs;
 const SOURCES = DATA.sources;
 const SCALES = DATA.scales;
+/* The ± threshold, read from data/scales.json, never written down here: every sentence that
+   explains ± names it, so the page cannot describe a threshold the consensus is not using. */
+const SPREAD_MIN = SCALES?.consensus?.spreadThreshold ?? null;
 const META = DATA.meta;
 const COMMUNITY = DATA.community || { classes: [] };
 const PTR_BUILDS = DATA.ptrBuilds || { builds: [] };
@@ -1650,6 +1669,36 @@ const FROZEN_FC = META.frozenForecast ?? null;
 const FC_PATCH = FROZEN_FC?.declaredPhase ? String(FROZEN_FC.declaredPhase).split("-")[0]
   : PHASE.ptr ? String(PHASE.ptr.label ?? PHASE.ptr.marker ?? "").replace(/\s+PTR$/i, "")
   : seasonLabelOf(SEASON_ORDER[SEASON_ORDER.indexOf(PHASE.liveSeason) + 1]);
+/* What the LIVE forecast is actually built from today, read off the cells' own parts
+   (2026-12-05, visitor audit). The disclosure and the button title used to list every input
+   the model CAN take: "PTR raid/M+ testing, Dummy Dome data and the external tier list". On
+   the 12.2 cycle's first days none of the three existed, every cell was the live baseline
+   plus the outlook, and the page described a blend it was not doing. Inputs not yet present
+   are named as such, so the sentence stays true as they arrive. */
+function forecastInputs(){
+  const parts = SPECS.flatMap(s => ["raid", "mplus"].map(b => s.projection?.[b]?.parts)).filter(Boolean);
+  const any = k => parts.some(p => p[k] != null);
+  const optional = [
+    ["testing", "PTR raid/M+ testing logs"],
+    ["dummy", "Dummy Dome data"],
+    ["ptrList", `outside ${FC_PATCH} tier lists`]
+  ];
+  return {
+    present: optional.filter(([k]) => any(k)).map(([, name]) => name),
+    missing: optional.filter(([k]) => !any(k)).map(([, name]) => name),
+    shifted: parts.some(p => p.shift)
+  };
+}
+const listedAnd = xs => xs.length > 2 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs.join(" and ");
+function forecastBasisSentence(){
+  const f = forecastInputs();
+  return `the live consensus${f.present.length ? `, blended with ${listedAnd(f.present)}` : ""}${f.shifted ? `, shifted by the ${FC_PATCH} tuning outlook` : ""}.`
+    + (f.missing.length ? ` Not in it yet: ${listedAnd(f.missing)}.` : "");
+}
+function forecastButtonTitle(){
+  const f = forecastInputs();
+  return `Our computed ${FC_PATCH} forecast: live baseline${f.present.map(x => ` + ${x}`).join("")}${f.shifted ? " + outlook" : ""}. A projection, not a source.`;
+}
 // The static lede and legend carry an empty .fcpatch span for the same label.
 document.querySelectorAll(".fcpatch").forEach(el => { el.textContent = FC_PATCH; });
 {
@@ -1705,8 +1754,15 @@ const FORECAST_REPORT = META.forecastReport ?? null;
   const report = FORECAST_REPORT;
   if(report?.comparable && report.scorecard?.total > 0){
     const whose = report.forecastPatch ? `${esc(report.forecastPatch)} forecast` : `Forecast frozen ${esc(report.forecastDate)}`;
+    /* The count alone reads as a coin flip; the two comparisons the report already makes say
+       what it means (2026-12-05, visitor audit). Both are on the same cells and rule. */
+    const same = c => c && c.total === report.scorecard.total;
+    const versus = [
+      same(report.baselineScorecard) ? `keeping the old tiers: ${esc(report.baselineScorecard.right)}` : null,
+      ...(report.sameCutoffSites ?? []).filter(same).map(c => `${esc(c.label)}'s list (${esc(c.date)}): ${esc(c.right)}`)
+    ].filter(Boolean);
     host.hidden = false;
-    host.innerHTML = `<a href="forecast-report.html"><b>${whose}: ${esc(report.scorecard.right)} of ${esc(report.scorecard.total)} right</b> · +${esc(report.settleDays)} days</a> <span class="mnote">Main-letter match · publisher consensus on ${esc(report.actualDate)}.${report.scorecard.unscored ? ` ${esc(report.scorecard.unscored)} predictions unscored.` : ''}</span>`;
+    host.innerHTML = `<a href="forecast-report.html"><b>${whose}: ${esc(report.scorecard.right)} of ${esc(report.scorecard.total)} right</b> · +${esc(report.settleDays)} days</a>${versus.length ? ` <span class="fg-vs">vs ${versus.join(' · ')}</span>` : ''} <span class="mnote">Main-letter match · publisher consensus on ${esc(report.actualDate)}.${report.scorecard.unscored ? ` ${esc(report.scorecard.unscored)} predictions unscored.` : ''}</span>`;
   }
 }
 const projAvailable = () => state.era !== "live" || !!FROZEN_FC;
@@ -1805,7 +1861,7 @@ function ratingFor(s, bracket){
 
 function tierEl(r, mv){
   const arrow = mv ? `<span class="mv" data-d="${mv.delta>0?'up':'down'}" title="was ${esc(mv.was)} on ${esc(mv.since)}">${mv.delta>0?'▲':'▼'}</span>` : '';
-  const dot = r.div ? '<span class="divmark" title="Sources diverge on this rating" aria-label="sources diverge">±</span>' : '';
+  const dot = r.div ? `<span class="divmark" title="Sources disagree on this rating${SPREAD_MIN != null ? ` by ${SPREAD_MIN}+ points` : ""}" aria-label="sources diverge">±</span>` : '';
   // 0–100 within-tier meter for the two computed views (consensus + our projection).
   // Suppressed in the per-fight view: there the score is an Archon scale value, and a
   // meter labeled "Consensus/Projection score" over an Archon number would be a lie.
@@ -1840,7 +1896,17 @@ function srcDate(src, bracket, role){
   const pages = src.pages || [];
   const p = pages.find(x => x.bracket===bracket && x.role===role)
          || pages.find(x => x.bracket===bracket && (x.role==="All" || x.role==null));
-  return fmtDate(p?.snapshot);
+  /* Say WHICH date (2026-12-05, visitor audit). This printed the snapshot alone, so Method's
+     raid list, which dates itself 2026-08-10, read "Raid S Dec 5": the day we last checked,
+     shown as if it were the day Method rated the spec. A page that states its own date shows
+     it; the check date joins it only when the two are far apart, past the same tier-list
+     threshold the stale banner uses. */
+  if(!p?.snapshot) return "";
+  if(!p.published) return `checked ${fmtDate(p.snapshot)}`;
+  const apart = (Date.parse(p.snapshot) - Date.parse(p.published)) / 86400000;
+  return apart > (DATA.dataHealth?.tierStaleDays ?? 14)
+    ? `published ${fmtDate(p.published)}, checked ${fmtDate(p.snapshot)}`
+    : `published ${fmtDate(p.published)}`;
 }
 function sourceBreakdownHTML(s){
   // Era-gated tier lists drop out of the 12.0.7-only view entirely — same rule as the
@@ -2172,9 +2238,11 @@ function drawerHTML(s){
          // corroboration-weighted aggregate steers the 12.1 outlook above. Say what IS
          // known and where it sits instead of apologising for what isn't.
          const tk = CREATOR_TAKES.filter(t=>t.class===s.class && t.spec===s.spec && !t.superseded && takeEra(t)==="ptr").length;
+         // Plain words (2026-12-05, visitor audit): this read "their corroboration-weighted
+         // aggregate steers the outlook above", jargon about a line that sits BELOW it.
          const takesNote = tk
-           ? `No theorycrafter has published a distilled ${esc(FC_PATCH)} read for this spec — but ${tk} cited creator take${tk===1?"":"s"} cover${tk===1?"s":""} it (right column), and their corroboration-weighted aggregate steers the ${esc(FC_PATCH)} outlook above.`
-           : `No ${esc(FC_PATCH)} analysis has surfaced for this spec yet — no writeup, no creator takes.`;
+           ? `No theorycrafter has written up ${esc(FC_PATCH)} for this spec yet, but ${tk} cited creator take${tk===1?"":"s"} ${tk===1?"covers":"cover"} it (Creator takes, right column)${s.outlook ? `${tk===1?" and feeds":" and together feed"} the ${esc(FC_PATCH)} outlook below` : ""}.`
+           : `No ${esc(FC_PATCH)} analysis has surfaced for this spec yet: no writeup, no creator takes.`;
          return state.era==="ptr"
            ? takesNote + ` Only PTR-era numbers are shown in this view — switch Era to Both for the ${PHASE.liveLabel} baseline alongside.`
            : takesNote;
@@ -2279,8 +2347,38 @@ function buildChangesHTML(s){
    Same-date ties prefer creator takes, then citation/content identity, so feed order
    cannot silently change the destination. Original source dates remain unchanged. */
 const NEW_WINDOW_DAYS = 3;
+/* A feed post that touches more than half the roster is not news about any one spec
+   (2026-12-05, owner choice after the visitor audit). The 12.2 PTR's first development-notes
+   post named all 40 specs, so every row wore NEW for three days and the badge said nothing.
+   Measured over the 43 feed posts on record then: median 7 specs, and 8 posts above 20, the
+   roster-wide ones. Those stay in every drawer and in the feed; they just do not badge.
+   Creator takes are per-spec by construction and always qualify. */
+const NEW_MAX_SPECS = 20;
 { const el = document.getElementById("newwindow"); if(el) el.textContent = NEW_WINDOW_DAYS; } // legend stays in sync
+{ const el = document.getElementById("newmaxspecs"); if(el) el.textContent = NEW_MAX_SPECS; }
+document.querySelectorAll(".spreadnote").forEach(el => { el.textContent = SPREAD_MIN != null ? ` by ${SPREAD_MIN}+ points` : ""; });
 function freshTargetId(s, kind, index){ return `fresh-${slugOf(s)}-${kind}-${index}`; }
+/* How many specs carry this feed post in their drawer, counted off the payload itself, so
+   the count is the post's real reach (class-wide lines included) and not its raw
+   specsAffected list. Identity is the citation, the same fields the badge's tie-break uses. */
+const feedPostKey = b => JSON.stringify([b.date, b.kind ?? "build", b.forumPostNumber ?? null, b.forumUrl ?? null, b.wowheadUrl ?? null]);
+/* Counted once and reused until any spec's feed list changes (by identity or length), since
+   the badge asks this for every entry of every row on each render. */
+let feedReachCache = null;
+function feedPostReach(b){
+  const lists = SPECS.map(x => x.buildChanges || null);
+  const fresh = feedReachCache && feedReachCache.lists.length === lists.length
+    && lists.every((l, i) => l === feedReachCache.lists[i] && (l?.length ?? 0) === feedReachCache.lens[i]);
+  if(!fresh){
+    const reach = new Map();
+    for(const l of lists){
+      const keys = new Set((l || []).filter(c => c.lines?.length).map(feedPostKey));
+      for(const k of keys) reach.set(k, (reach.get(k) || 0) + 1);
+    }
+    feedReachCache = { lists, lens: lists.map(l => l?.length ?? 0), reach };
+  }
+  return feedReachCache.reach.get(feedPostKey(b)) || 0;
+}
 function newInfoFor(s){
   const now = Date.now();
   let best = null;
@@ -2295,6 +2393,7 @@ function newInfoFor(s){
     consider(t.date, `${t.creator} take`, "take", freshTargetId(s,"take",CREATOR_TAKES.indexOf(t)), [t.url,t.creator,t.claim,t.patchContext]);
   for(const [index,b] of (s.buildChanges||[]).entries()){
     if(!b.lines?.length || !feedEntryShown(b)) continue;
+    if(feedPostReach(b) > NEW_MAX_SPECS) continue; // roster-wide post: in the drawer, not a badge
     // Labelled by REALM (2026-09-26) — the client copy of render.mjs feedEntryLabel. By kind
     // alone a live "Class Tuning Incoming" pass announced itself as "PTR development notes".
     const kind = b.kind ?? "build", onLive = realmOf(b) === "live";
@@ -2573,7 +2672,7 @@ function render(){
           // The one always-visible projection disclosure (title attributes do not exist on
           // touch) — it must never describe the frozen record as a live computation.
           ? `<b>Our FROZEN pre-launch ${esc(FC_PATCH)} forecast</b>, declared ${esc(FROZEN_FC.date)} — the record the report card grades, not a live computation. A projection, never a source: it never feeds the consensus.`
-          : `<b>Our own forecast</b> — live consensus blended with PTR raid/M+ testing, Dummy Dome data and the external ${esc(FC_PATCH)} tier list, shifted by the tuning outlook. A projection, not a source: it never feeds the consensus.`)
+          : `<b>Our own forecast</b> — ${esc(forecastBasisSentence())} A projection, not a source: it never feeds the consensus.`)
         : ptrListView
           ? `<b>${esc(srcName)}</b> — someone else's <b>${esc(PHASE.ptr?.label ?? "PTR")}</b> letters, shown as their own column. Never averaged into the ${esc(PHASE.liveLabel)} consensus; one weighted input to <b>Ours: ${esc(FC_PATCH)} ✦</b>.`
         : eraPtr
@@ -2593,7 +2692,7 @@ function render(){
       pb.title = FROZEN_FC
         ? `Our FROZEN pre-launch ${FC_PATCH} forecast, declared ${FROZEN_FC.date} — the record the report card grades. A projection, never a source.`
         : state.era === "live" ? `Our ${FC_PATCH} forecast needs the PTR layer — switch Era to Both or ${PHASE.ptr?.label ?? FC_PATCH}`
-        : `Our computed ${FC_PATCH} forecast — live baseline + PTR testing + Dummy Dome + outlook + meta reads. A projection, not a source.`;
+        : forecastButtonTitle();
     }
     // Era-gating moved from per-source buttons to the select's OPTIONS: a 12.1 PTR list
     // must be unpickable in the 12.0.7-only view, same rule as before the select existed.
@@ -2840,6 +2939,11 @@ function foldDrawerColumn(col){
     }
     const d = document.createElement("details");
     d.className = "dfold";
+    /* Source ratings opens with the drawer (2026-12-05, visitor audit): it answers the first
+       question a reader brings — who rates this spec what, and when — and it was folded shut
+       beside a left column that opened on what the spec does NOT have yet. Every other
+       section stays folded, so the accordion's page-weight win is kept. */
+    if(g.els.some(el => el.matches(".srcbreak:not(.projbreak)"))) d.open = true;
     const sum = document.createElement("summary");
     sum.textContent = label;
     d.appendChild(sum);
@@ -2970,7 +3074,7 @@ srcseg.innerHTML =
       return `<option value="${esc(s.id)}">${esc(s.name)}${esc(suffix)}</option>`;
     }).join("") +
   `</select>` +
-  `<button data-source="projection" class="projbtn" aria-pressed="false" title="Our computed ${esc(FC_PATCH)} forecast — live baseline + PTR testing + Dummy Dome + outlook + meta reads. A projection, not a source.">Ours: ${esc(FC_PATCH)} ✦</button>`;
+  `<button data-source="projection" class="projbtn" aria-pressed="false" title="${esc(FROZEN_FC ? `Our FROZEN pre-launch ${FC_PATCH} forecast, declared ${FROZEN_FC.date}. A projection, never a source.` : forecastButtonTitle())}">Ours: ${esc(FC_PATCH)} ✦</button>`;
 srcseg.addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b || b.disabled) return;
   state.source = b.dataset.source;
@@ -3058,9 +3162,13 @@ if(META.latestSnapshot){
        (PHASE.ptr null) those series are era-gated off every other surface, so announcing
        them as "data feeds gone stale" describes feeds the reader cannot find, about a test
        realm that no longer exists — and worse, one of them was setting the date on the LIVE
-       Warcraft Logs outage clause, because it shares that source and family. During a cycle
-       they are current content and stay in. */
-    const retiredPtr = s => !PHASE.ptr && (s.era ?? "live") === "ptr";
+       Warcraft Logs outage clause, because it shares that source and family.
+       With a cycle open only the cycle's OWN PTR series are current (2026-12-05): a PTR row
+       dated before PHASE.ptr.since belongs to an earlier cycle, the same window every forecast
+       input uses (audit 2026-10-04, F8). Without this, the 12.1 cycle's August cuts came back
+       as "stale" the day the 12.2 cycle opened. */
+    const retiredPtr = s => (s.era ?? "live") === "ptr"
+      && !(PHASE.ptr?.since && String(s.asOf ?? "") >= PHASE.ptr.since);
     return dh.all.filter(s => !retiredPtr(s) && gap(s.asOf, ref) > limit(s));
   })();
   if(!stale.length){ el.hidden = true; return; }
@@ -3126,11 +3234,23 @@ if(META.latestSnapshot){
       ? `${noun}: latest included log ${bold(g.oldest)}; each sample shows its check time`
       : `${noun} last updated ${bold(g.oldest)}`;
   };
-  const groups = [...bySource.values()].sort((a,b)=> b.n-a.n || a.key.localeCompare(b.key));
+  const allGroups = [...bySource.values()].sort((a,b)=> b.n-a.n || a.key.localeCompare(b.key));
+  /* BEHIND vs NO LONGER REFRESHED (2026-12-05, visitor audit). The chip read "24 data series
+     are stale or frozen" while 20 of the 24 were history kept on purpose, so a first-time
+     reader took the site for broken and the four sources that really were behind were lost
+     in the count. Warcraft Logs' historical aggregates ("redistributed" family) have no
+     sanctioned endpoint and keep their last values by owner decision, so they are named as
+     history, still with their dates, and do not count toward the headline. Everything else
+     that is past its threshold is a source expected to refresh that has not. */
+  const retiredFamily = g => g.family === "redistributed";
+  const groups = allGroups.filter(g => !retiredFamily(g));
+  const retiredGroups = allGroups.filter(retiredFamily);
+  const retiredNote = retiredGroups.length
+    ? `No longer refreshed, kept with their own dates: ${retiredGroups.map(clause).join("; ")}. ` : "";
   // Only claim what this function can see. It reads metric dates AND (since 2026-07-31)
   // tier-list page dates, so a frozen tier list is no longer invisible — but a tier
   // date is only as good as its attestation, which the clause states.
-  const tail = `Freshest data we hold is ${esc(dh.latest)}; each row shows its own date. `
+  const tail = retiredNote + `Freshest data we hold is ${esc(dh.latest)}; each row shows its own date. `
     + (oldest ? (FROZEN_FC
         ? `Our ${esc(FC_PATCH)} forecast is the FROZEN pre-launch record (declared ${esc(FROZEN_FC.date)}), not recomputed; its PTR-empirical term came from the ${esc(oldest)} cuts. `
         : `Our ${esc(FC_PATCH)} projection is recomputed nightly, but its PTR-empirical term still comes from the frozen ${esc(oldest)} cuts. `) : "")
@@ -3146,15 +3266,21 @@ if(META.latestSnapshot){
   const tierClauses = groups.filter(g => g.kind === "tier-list").map(clause);
   const rest = groups.filter(g => g.kind !== "tier-list").map(clause);
   const phone = window.matchMedia("(max-width:759px)").matches;
-  const body = (!phone || !rest.length)
-    ? `<b>Heads up</b> ${groups.map(clause).join("; ")}. ` + tail
-    : `<b>Heads up</b> ${[...tierClauses, `${rest.length} more data ${rest.length === 1 ? "feed is" : "feeds are"} stale or frozen`].join("; ")}. `
+  const lead = groups.length ? "<b>Heads up</b> " : "";
+  const body = !groups.length ? tail
+    : (!phone || !rest.length)
+    ? `${lead}${groups.map(clause).join("; ")}. ` + tail
+    : `${lead}${[...tierClauses, `${rest.length} more data ${rest.length === 1 ? "feed is" : "feeds are"} behind`].join("; ")}. `
       + `<details class="dh-why"><summary>Which feeds, and since when</summary>${rest.join("; ")}. ${tail}</details>`;
   /* Chip, not a slab (audit 2026-08-22). At 100px this sat directly under the compressed
      60px bar and became the largest thing in the header — for a caveat, not the data.
      Folded, the claim still states its own size up front and the full banner is one click
-     away; nothing about it is removed. */
-  el.innerHTML = `<details class="dh-fold"><summary><span class="dh-flag">⚑</span> ${stale.length} data ${stale.length === 1 ? "series is" : "series are"} stale or frozen <span class="dh-open">details</span></summary><div class="dh-body">${body}</div></details>`;
+     away; nothing about it is removed. The headline counts SOURCES behind, one per clause,
+     since that is what a reader can act on; retired history is named inside. */
+  const headline = groups.length
+    ? `${groups.length} ${groups.length === 1 ? "source is" : "sources are"} behind`
+    : `${retiredGroups.reduce((t, g) => t + g.n, 0)} older series no longer refreshed`;
+  el.innerHTML = `<details class="dh-fold"><summary><span class="dh-flag">⚑</span> ${headline} <span class="dh-open">details</span></summary><div class="dh-body">${body}</div></details>`;
   el.hidden = false;
 })();
 
@@ -4395,7 +4521,7 @@ function openSpecFromOverlay(cls, spec){
   function tierHtml(c){
     if(c.tier == null) return '<span class="all-none" title="'+esc(c.tip)+'">—</span>';
     return '<span class="tier all-t" data-t="'+esc(c.tier)+'" title="'+esc(c.tip)+'">'+esc(c.tier)+'</span>'
-      + (c.div ? '<span class="divmark" title="Sources diverge">±</span>' : '')
+      + (c.div ? `<span class="divmark" title="Sources disagree${SPREAD_MIN != null ? ` by ${SPREAD_MIN}+ points` : ""}">±</span>` : '')
       + (c.conf ? '<span class="conf" data-c="'+esc(c.conf)+'" title="Evidence strength: '+esc(c.conf)+'">'+(CONF_GLYPH[c.conf]||"")+'</span>' : '');
   }
   function rankHtml(c){

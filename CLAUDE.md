@@ -320,6 +320,11 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   compared against `f125adc` on 2026-12-05). An artifact renders only while the
   running phase belongs to its own patch (`phasePatch`, 2026-12-01): after the Season 3
   flip a missed 12.2 freeze cannot bring the 12.1 artifact back as the forecast column.
+  **The Ours view's intro says what the forecast is made of** (2026-12-05, visitor audit):
+  `forecastInputs()` reads the projection parts on the page and names the inputs present
+  ("the live consensus, shifted by the 12.2 tuning outlook") and the ones not in it yet
+  (testing logs, Dummy Dome, outside 12.2 lists). It used to list every input as if all
+  were feeding it, which on the open's first days none but the outlook did.
   Tune weights in code only — never hand-write `spec.projection`.
   **The weights above are v13's. The 12.2 forecast is v14 = "D3"** (2026-12-04, owner
   decision 4 of 2026-12-01; audit 2026-10-04 F34/F36, pre-registered before any 12.2
@@ -480,7 +485,11 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   every open cycle. It names the graded forecast's own patch, "12.1 forecast: X of Y
   right", from `meta.forecastReport.forecastPatch` (`phasePatch` of the artifact's
   `phase`, never a literal), so beside an open cycle's live column it cannot read as that
-  column's grade. Checkpoint shortcuts focus the native Our predictions /
+  column's grade. Since 2026-12-05 (owner choice after a visitor audit) it also shows what
+  the count is measured against, on the same cells and rule: keeping the old tiers
+  (`baselineScorecard`) and each same-cutoff site list that covers every cell
+  (`meta.forecastReport.sameCutoffSites`, today Wowhead's 44). Alone, "41 of 80" read as a
+  coin flip. Checkpoint shortcuts focus the native Our predictions /
   Creators / Sites disclosures. Compare all uses keyboard-operable sort and spec
   buttons and preserves control focus after filtering; role search includes the
   displayed abbreviations. Supporting text uses readable text tokens in all views.
@@ -561,6 +570,13 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   `ptrDummy` and `fightProfile` date, grouped BY SOURCE so a stalled non-WCL feed is never
   announced as a Warcraft Logs outage. Staleness is relative to the data's own newest
   date — deliberately clock-free, which keeps it honest when page snapshot dates lie.
+  **The chip counts sources BEHIND, not series** (2026-12-05, owner choice after a visitor
+  audit). It read "24 data series are stale or frozen" while 20 of the 24 were history kept
+  on purpose. Now: a PTR series dated before `PHASES.ptr.since` belongs to an earlier cycle
+  and drops out exactly as it does between cycles, and Warcraft Logs' historical aggregates
+  (the `redistributed` family) are named inside the banner as "no longer refreshed, kept
+  with their own dates" rather than counted. The headline counts the remaining clauses, one
+  per source. Template-only; `dataHealth()` itself is unchanged.
 - **`retainedRatings()` (`render.mjs`)** names the older lists that still count in full,
   in the "Older ratings still in the consensus" note above the grid (audit 2026-10-04,
   F13; owner option (a): keep those letters and disclose their share, rather than decay
@@ -627,6 +643,11 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   estimating shrinks the document under the reader and skips rows — it just is not what these
   values are doing. Re-measure with `getBoundingClientRect().height` minus padding+border on a
   PAINTED row; an unpainted one reports the placeholder back at you.
+  **A phone card with no notes line spans its star rail over three lines, not four**
+  (`.row:has(> .notecell:empty) .idcell`, 2026-12-05). The hidden fourth line still added
+  its 5px row gap, so the rail ran 5px past the body on every card without a ± or a move.
+  The phone invariant measures only the first card and caught it once Blood lost its ± at
+  the 40-point threshold.
 - **Page weight and reading order** (same audit, stage 3). Measured before: the desktop
   document was **10,533px**, of which the footer was **7,200px (68%)** and the grid 22%; the
   first spec row sat at **890px**, the whole fold on a 1366x768 laptop. After: **5,382px**,
@@ -648,7 +669,11 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   6,535 -> ~700px.
   (c) **The spec drawer is a collapsed accordion**, 4,443px -> ~350px with everything folded.
   Riley chose `<details>` over tabs specifically so find-in-page and a whole-read screenshot
-  still reach the content — every section is PRESENT, just closed.
+  still reach the content — every section is PRESENT, just closed. **Source ratings opens
+  by default** (2026-12-05, visitor audit): it is the answer to "why this letter", and
+  one click to reach it was one too many. Its dates say which date they are: "published X"
+  when the page dates itself, and "published X, checked Y" once the two are more than
+  `dataHealth.tierStaleDays` apart, so Method's Aug 10 raid page no longer reads as current.
   **The fold is applied in the DOM after assembly (`foldDrawerColumn`), not at the fifteen
   emit sites, and that is deliberate**: the sections are heterogeneous siblings — `.d-sec`,
   `.metrics` and `.srcbreak` carry their own `.d-h` INSIDE, while `.setbox` is preceded by a
@@ -698,7 +723,12 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   Source dates and the expiry window remain unchanged. The badge has no era gate of its
   own since 2026-12-04 (audit 2026-10-04 F76): takes follow their era and feed entries
   their realm, so with a cycle open the live-only view badges live content only, where
-  it used to show no badge at all.
+  it used to show no badge at all. **A feed post that reaches more than `NEW_MAX_SPECS`
+  (20, half the roster) badges no row** (2026-12-05, owner choice after a visitor audit):
+  the 12.2 cycle's first notes post reached all 40 specs and every row wore NEW. Reach is
+  counted off the payload's `buildChanges`, so class-wide lines count. The post stays in
+  every drawer and the feed; creator takes always qualify. Measured then: median 7 specs
+  per post, 8 of 43 posts above 20.
 - **The masthead is a 60px command bar** (audit stage 5, Riley's call after seeing it mocked
   against the shipped grid). The 302px masthead and the 100px health banner were 402 of the
   637px that preceded the first spec row; the page now reaches the grid at **363px** and
@@ -715,6 +745,10 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   **The lede survives, and had to.** It is the only place the premise is stated, so a
   one-line version is always visible in `.pitch` and the full paragraph folds behind
   "How to read it" — which is also where `#tlcount` lives, and a pinned invariant reads it.
+  Since 2026-12-05 the pitch and its toggle share one line at desktop width, the ± clause
+  left the pitch (the note above the grid explains ±, with its threshold), and the note's
+  snapshot stamp hides at >=760px, where the controls block already shows it; the phone
+  keeps it because the controls fold there.
   **The health banner is a chip** (`.dh-fold`): 100px -> 31px, expanding to the full banner.
   A caveat should not be the largest thing in the header.
   Two mobile traps this hit, both fixed: the bar wrapped to **253px** on a 375px phone until
@@ -962,6 +996,11 @@ legitimate host fails the run red and is added there as a reviewed code edit).
 ### `data/scales.json` — tier scales + normalization
 Each scale maps tiers onto one 0–100 axis; consensus = mean of available tier-list scores
 mapped through `consensus.bands`, divergence dot when spread ≥ `spreadThreshold`.
+**`spreadThreshold` is 40 since 2026-12-05** (owner choice after a visitor audit; it was
+22, which marked 66 of 80 cells, 37 of 40 in raid, so ± stopped meaning anything). At 40 it
+marks 24 of 80 on that day's data. Display only: it changes no letter, score or snapshot,
+and the frozen Season 1 archive keeps the 22 it recorded. Every sentence on the page that
+explains ± reads the number from the payload (`SPREAD_MIN`), so it needs no prose edit.
 Adding a tier-list source = config edit here + registry entry + backfill. No code changes.
 **`consensus.bands` is mirrored in prose in two places in `template.html`** (2026-08-05):
 the always-visible note above the grid ("S from 88 up") and the legend's full band line.
