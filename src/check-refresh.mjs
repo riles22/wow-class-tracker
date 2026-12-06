@@ -33,8 +33,10 @@
          >maxRowDropPct row loss vs the last committed state (HEAD), a metric value
          move past the value limits vs HEAD, one tier-list source rewriting its own
          letters past the sourceChurn limits vs HEAD, a page's seasonVerified going
-         back or disappearing vs HEAD (no ack: corrected by a reviewed commit), or
-         mass tier movement without a TRUSTED ack. The trusted ack comes ONLY from
+         back or disappearing vs HEAD (no ack: corrected by a reviewed commit), any
+         data or registry page owned by a source whose row is unreachable/blocked/
+         parse_error/skipped differing from HEAD (no ack: restore it, or record what
+         the run read), or mass tier movement without a TRUSTED ack. The trusted ack comes ONLY from
          --ack= or the ANOMALY_ACK env var (in CI: a human-supplied workflow_dispatch
          input) — manifest.anomalyAckProposal is surfaced as the agent's evidence for
          that human but never satisfies the gate (re-audit: the AI being gated must
@@ -42,7 +44,8 @@
          their OWN human acks the same way (--value-ack= / VALUE_MOVE_ACK and
          --churn-ack= / SOURCE_CHURN_ACK), with no fallback between the three.
          Expected unavailability (unreachable/blocked/
-         partial/parse_error WITH a reason) degrades the run but does not fail it.
+         partial/parse_error WITH a reason) degrades the run but does not fail it,
+         as long as a source that was not read keeps what it owns (see above).
      node src/check-refresh.mjs --age [--now=ISO]
          Heartbeat. Fails when the last refresh signal is older than maxRunAgeHours
          (full-timestamp precision via manifest.startedAt; date-grain fallback for
@@ -1039,6 +1042,178 @@ export function checkSeasonRatchet(data, prevSources, order = PHASES.seasonOrder
   return { errors };
 }
 
+/* --- degraded-source hold (audit 2026-10-04, F3) ------------------------------------
+   Hard rule 1 says a source this run could not read keeps its stored data. Until this
+   check nothing enforced that for the families an agent collects: checkManifest wants
+   only a `detail` on a degraded row and date-checks only success claims, and the HEAD
+   comparison fed only the row-drop and value-move guards, which tolerate small edits by
+   design. Replayed in the audit, a run that changed Icy Veins letters while its row said
+   `blocked` (snapshot left alone, 2 consensus moves) and a +3% edit to an Archon number
+   (3057 -> 3148.7) while every Archon row said `blocked` both passed. The collector-fed
+   families were already pinned to their receipts (check-stable-metrics, check-wcl-metrics);
+   the four letter lists, Archon's numbers, encounter tiers and survivability, Bloodmallet,
+   SimC and WoWMeta were not.
+
+   So for every requirement whose row is STRICTLY degraded (unreachable, blocked,
+   parse_error, skipped) everything it owns must equal the last committed state (HEAD):
+   its data and its registry pages. `partial` is left out on purpose: it means some of the
+   source landed, and the audit counted 66 of 534 partial pairs changing legitimately.
+
+   What a requirement owns is read off its own probes, the ones the row floors, the
+   row-drop guard and the staleness gate already resolve, never a hand-kept field list:
+     · a `pages` date probe owns the registry pages it matches (every field: snapshot,
+       published, seasonVerified, …);
+     · a `ratings` rows probe owns that source's letter in every bracket of every spec;
+     · a `metrics` (or `leaderboardChecks`) probe owns every metric row it matches, whole;
+     · `fightProfiles` owns spec.fightProfile for its source, `ptrDummy` spec.ptrDummy,
+       `survivability` spec.survivability, and `encounterTiers` data/encounter-tiers.json.
+   A source's registry pages that no `pages` probe matches (Archon's three "Mythic rankings"
+   pages, every page of a metrics source) belong jointly to that source's requirements
+   without a `pages` probe of their own. Anything owned jointly is held only when EVERY
+   owner is strictly degraded: one owner that landed may have stamped it. A requirement
+   with no probes (the PTR feed, creators) owns nothing here, and data no requirement's
+   probe matches (closed-cycle PTR series, Robydoby) is outside the check. Absent and null
+   compare equal, and key order is ignored, so a rewrite that changes no value passes.
+
+   There is no ack. The remedy is always one of two honest moves, and the message says
+   both: restore what the source owns from HEAD, or, if the run did read it after all,
+   record the row as success or partial with what it read. A local catch-up that keeps the
+   nightly's manifest (the local-run skill's step 5) prints one of these lines for each
+   source it refreshed, and only those. */
+
+export const STRICTLY_DEGRADED = Object.freeze(new Set(["unreachable", "blocked", "parse_error", "skipped"]));
+
+// JSON with sorted object keys and undefined read as null: equal data compares equal
+// however a merge tool happened to order or omit the keys.
+const canonical = v => JSON.stringify(v ?? null, (_, x) => (x && typeof x === "object" && !Array.isArray(x))
+  ? Object.fromEntries(Object.keys(x).sort().map(k => [k, x[k] ?? null])) : x);
+
+const requirementSource = r => r.date?.sourceId ?? r.date?.source ?? r.rows?.sourceId ?? r.rows?.source ?? null;
+
+/* Every datum the contract's requirements own in `data`: id → { what, owners, value }. */
+export function heldData(config, data) {
+  const held = new Map();
+  const own = (id, what, owner, value) => {
+    const d = held.get(id) ?? { what, owners: new Set(), value };
+    d.owners.add(owner);
+    held.set(id, d);
+  };
+  const reqs = config.requirements ?? [];
+  const specs = data.specs ?? [];
+  const who = s => `${s.class} ${s.spec}`;
+
+  // Registry pages. Identity, not url: one url can back two entries (Archon's Mythic DPS
+  // page is also its survivability page), and a repeated identity is numbered.
+  const pageIds = new Map();
+  for (const src of data.sources ?? []) {
+    const seen = new Map();
+    for (const p of src.pages ?? []) {
+      const base = `page|${src.id}|${pageIdentity(p)}`;
+      const n = seen.get(base) ?? 0;
+      seen.set(base, n + 1);
+      pageIds.set(p, { id: n ? `${base}#${n}` : base, what: `${src.id} page ${[p.bracket ?? "-", p.role ?? "-", p.label].filter(Boolean).join(" / ")}` });
+    }
+  }
+  const claimed = new Set();
+  for (const req of reqs) {
+    if (req.date?.type !== "pages") continue;
+    for (const p of matchPages(req.date, data.sources ?? [])) {
+      const { id, what } = pageIds.get(p);
+      own(id, what, req.key, p);
+      claimed.add(p);
+    }
+  }
+  for (const src of data.sources ?? []) {
+    const mine = reqs.filter(r => requirementSource(r) === src.id);
+    if (!mine.length) continue;
+    const unpaged = mine.filter(r => r.date?.type !== "pages");
+    for (const p of src.pages ?? []) {
+      if (claimed.has(p)) continue;
+      const { id, what } = pageIds.get(p);
+      for (const r of unpaged.length ? unpaged : mine) own(id, what, r.key, p);
+    }
+  }
+
+  for (const req of reqs) {
+    for (const probe of [req.date, req.rows]) {
+      if (!probe) continue;
+      if (probe.type === "ratings") {
+        for (const s of specs) for (const [bracket, letters] of Object.entries(s.ratings ?? {})) {
+          own(`rating|${s.class}|${s.spec}|${bracket}|${probe.sourceId}`, `${who(s)} ${bracket} letter`, req.key, letters?.[probe.sourceId]);
+        }
+      } else if (probe.type === "metrics" || probe.type === "leaderboardChecks") {
+        for (const s of specs) {
+          const seen = new Map();
+          for (const m of s.metrics ?? []) {
+            if (m.source !== probe.source || !new RegExp(probe.namePattern).test(m.name ?? "")) continue;
+            const base = `metric|${s.class}|${s.spec}|${m.source}|${m.bracket}|${m.name}`;
+            const n = seen.get(base) ?? 0;
+            seen.set(base, n + 1);
+            own(n ? `${base}#${n}` : base, `${who(s)} ${m.bracket} "${m.name}"`, req.key, m);
+          }
+        }
+      } else if (probe.type === "fightProfiles") {
+        for (const s of specs) {
+          if (s.fightProfile == null || (probe.source != null && s.fightProfile.source !== probe.source)) continue;
+          own(`fightProfile|${s.class}|${s.spec}`, `${who(s)} fight profile`, req.key, s.fightProfile);
+        }
+      } else if (probe.type === "ptrDummy") {
+        for (const s of specs) if (s.ptrDummy != null) own(`ptrDummy|${s.class}|${s.spec}`, `${who(s)} Dummy Dome`, req.key, s.ptrDummy);
+      } else if (probe.type === "survivability") {
+        for (const s of specs) if (s.survivability != null) own(`survivability|${s.class}|${s.spec}`, `${who(s)} survivability`, req.key, s.survivability);
+      } else if (probe.type === "encounterTiers") {
+        own("encounterTiers", "data/encounter-tiers.json", req.key, data.encounterTiers);
+      } else if (probe.type !== "pages") {
+        // A probe type the floors and dates learn but this map does not would leave that
+        // source's data unheld without a word, so it fails closed as probeDate does.
+        throw new Error(`degraded-source hold: unknown probe type "${probe.type}" (${req.key})`);
+      }
+    }
+  }
+  return held;
+}
+
+// "snapshot \"2026-09-27\" → \"2026-12-05\"", naming at most three changed fields.
+function describeChange(before, after) {
+  if (before == null) return "added";
+  if (after == null) return "removed";
+  const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+  if (!isObj(before) || !isObj(after)) return `${JSON.stringify(before)} → ${JSON.stringify(after)}`;
+  const fields = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort()
+    .filter(k => canonical(before[k]) !== canonical(after[k]));
+  const shown = fields.slice(0, 3).map(k => (isObj(before[k]) || isObj(after[k]))
+    ? `${k} changed` : `${k} ${JSON.stringify(before[k] ?? null)} → ${JSON.stringify(after[k] ?? null)}`);
+  return shown.join(", ") + (fields.length > 3 ? `, +${fields.length - 3} more field(s)` : "");
+}
+
+export function checkDegradedHold(config, manifest, data, prevData, prevSources) {
+  const errors = [], held = [];
+  if (!prevData?.specs || !Array.isArray(prevSources)) return { errors, held };
+  const results = new Map((manifest?.sources ?? []).map(r => [r.source, r.result]));
+  const isHeld = key => STRICTLY_DEGRADED.has(results.get(key));
+  for (const req of config.requirements ?? []) if (isHeld(req.key)) held.push(req.key);
+  if (!held.length) return { errors, held };
+
+  const before = heldData(config, { ...prevData, sources: prevSources });
+  const after = heldData(config, data);
+  const byOwners = new Map();
+  for (const id of new Set([...before.keys(), ...after.keys()])) {
+    const b = before.get(id), a = after.get(id);
+    const owners = [...new Set([...(b?.owners ?? []), ...(a?.owners ?? [])])].sort();
+    if (!owners.every(isHeld)) continue;
+    if (canonical(b?.value) === canonical(a?.value)) continue;
+    const group = owners.join(" ");
+    if (!byOwners.has(group)) byOwners.set(group, { owners, changes: [] });
+    byOwners.get(group).changes.push(`${(a ?? b).what}: ${describeChange(b?.value ?? null, a?.value ?? null)}`);
+  }
+  for (const { owners, changes } of byOwners.values()) {
+    const rows = owners.map(k => `"${k}" ${results.get(k)}`).join(", ");
+    const shown = changes.slice(0, 3).join("; ") + (changes.length > 3 ? `; and ${changes.length - 3} more` : "");
+    errors.push(`degraded source changed: ${rows} in the manifest, yet ${changes.length} of the values ${owners.length > 1 ? "they own jointly" : "it owns"} differ from the last committed state — ${shown}. A source this run could not read keeps its stored data (hard rule 1): restore its letters, numbers and registry page fields from the committed copy, or, if this run did read it, record the row as success or partial with what it read`);
+  }
+  return { errors, held };
+}
+
 /* --- CLI --------------------------------------------------------------------------- */
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -1061,6 +1236,10 @@ if (isMain) {
     console.log(`fingerprint=${fingerprint || "clean"}`);
     failures = violations;
   } else {
+    // The stored files as read, before buildPayload below adds its computed fields to the
+    // same objects (every metric gains rank/of, some rankDelta). The degraded-source hold
+    // compares STORED values with HEAD's, so it must not see those additions.
+    const stored = structuredClone({ specs: data.specs, sources: data.sources, encounterTiers: data.encounterTiers });
     const dataErrors = validateData(data, { fullRoster: true });
     if (dataErrors.length) failures.push(...dataErrors.map(e => "validate: " + e));
     // WCL fetch evidence: written by the deterministic fetch step; in CI the publish
@@ -1101,8 +1280,8 @@ if (isMain) {
       if (prevSpecs) prevData = { specs: JSON.parse(prevSpecs), encounterTiers: prevEnc ? JSON.parse(prevEnc) : null };
       if (prevSrc) { const s = JSON.parse(prevSrc); prevSources = s.sources ?? s; }
     } catch { prevData = null; }
-    if (!prevData) console.log("  note: no HEAD baseline readable — row-drop, value-move and source-churn guards skipped");
-    if (!prevSources) console.log("  note: no HEAD registry readable — season-label ratchet skipped");
+    if (!prevData) console.log("  note: no HEAD baseline readable — row-drop, value-move, source-churn and degraded-source hold guards skipped");
+    if (!prevSources) console.log("  note: no HEAD registry readable — season-label ratchet and degraded-source hold skipped");
     // Published-date evidence: written by src/fetch-published.mjs pre-agent; in CI the
     // publish job downloads the artifact to published-evidence/. Absent for local runs.
     const pubEvidencePath = args.find(a => a.startsWith("--published-evidence="))?.slice(21)
@@ -1127,17 +1306,23 @@ if (isMain) {
     // A page's season label may only move forward against that same HEAD registry. No ack:
     // a backward label is corrected by hand in a reviewed commit (see checkSeasonRatchet).
     const ratchet = checkSeasonRatchet(data, prevSources);
+    // A source the manifest calls unreachable/blocked/parse_error/skipped keeps what it owns,
+    // against the same HEAD data and registry. No ack: restore, or record what was read.
+    const hold = checkDegradedHold(config, manifest, stored, prevData, prevSources);
     const proposal = manifest?.anomalyAckProposal ?? null;
     if ((a.errors.length || churn.errors.length) && typeof proposal === "string" && proposal.trim()) {
       console.log(`  note: the agent PROPOSED an ack (not trusted — only a human re-run with the anomaly_ack or source_churn_ack input can approve): ${proposal.trim()}`);
     }
-    failures.push(...m.errors, ...a.errors, ...pub.errors, ...drop.errors, ...vals.errors, ...ratchet.errors, ...churn.errors);
+    failures.push(...m.errors, ...a.errors, ...pub.errors, ...drop.errors, ...vals.errors, ...ratchet.errors, ...hold.errors, ...churn.errors);
     for (const d of m.degraded) console.log("  degraded: " + d);
     for (const n of [...m.notes, ...a.notes]) console.log("  note: " + n);
     if (!m.errors.length) console.log(`  movement vs ${baseline?.date ?? "—"}: ${a.total} tier moves (${a.twoBand} of ≥2 bands)`);
     if (prevData) {
       const moved = churn.pairs.map(p => `${p.pair} ${p.changed} (${p.twoStep} two-step)`);
       console.log(`  source churn vs HEAD: ${moved.length ? moved.join(", ") : "no letter changed"}`);
+    }
+    if (prevData && prevSources) {
+      console.log(`  degraded-source hold vs HEAD: ${hold.held.length ? `${hold.held.length} held (${hold.held.join(", ")}), ${hold.errors.length ? `${hold.errors.length} changed` : "all unchanged"}` : "no row unreachable, blocked, parse_error or skipped"}`);
     }
   }
 
