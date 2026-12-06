@@ -1265,7 +1265,7 @@ ui("a spec with takes but no writeup says what IS known, not 'pending'", async p
     // as amended): the drawer shows the live-season baseline slot instead. It must
     // still never apologise with "pending" — that claim was false pre-flip and would
     // be meaningless now.
-    assert.match(text, new RegExp(`${data.meta.phases.liveLabel.replace(/\./g, "\\.")} baseline view`),
+    assert.ok(text.includes(`${data.meta.phases.liveLabel} baseline view`),
       "the slot names the live-season baseline");
     assert.match(text, /Live-season data\./);
   }
@@ -2818,7 +2818,7 @@ ui("cycle open: the PTR tab shows the forecast letters, and leaving it restores 
   await page.waitForTimeout(120);
   v = await lensOf(page);
   assert.deepEqual(await tiersOf(page, spec.class, spec.spec), consensus, "an explicit pick in the tab wins");
-  assert.match(v.note, new RegExp(`which you picked\\. This tab's own letters are Ours: ${fcPatchOf(data.meta).replace(/\./g, "\\.")}`),
+  assert.ok(v.note.includes(`which you picked. This tab's own letters are Ours: ${fcPatchOf(data.meta)}`),
     `the note says the reader chose these letters: "${v.note}"`);
   assert.doesNotMatch(v.note, /12\.0\.7/, "the note names the live patch, never a Season 1 one");
   assert.match(v.hash, /src=consensus/, "the URL keeps the explicit pick");
