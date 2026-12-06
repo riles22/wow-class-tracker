@@ -1,0 +1,75 @@
+{
+  "_comment": "Known bugs per spec (owner decision 2026-12-06). Display only: shown in the spec drawer's Known bugs section and as a BUG mark on the row; never read by the consensus, the forecast or the outlook tally. Each entry says where it happens (realm + patch), when and by whom it was reported (source URL, or sourceLabel for a class-Discord post from a server-marked expert or a server's own bug list), and, once fixed, the date and the official post or round-up that announced the fix. Written by the discord-scan and ptr-watch skills; validated by validateKnownBugs in src/validate.mjs.",
+  "bugs": [
+    {
+      "id": "hpal-s3-2set-uncapped",
+      "class": "Paladin",
+      "spec": "Holy",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Season 3 2-set's stored healing can exceed its cap without limit",
+      "detail": "Healing-taken effects and returned overhealing (Divine Hymn, Guardian Spirit) push the stored amount past its third-of-health cap; Clarius calls it game-breaking and easy to abuse.",
+      "reported": "2026-12-04",
+      "sourceLabel": "Clarius (Hammer of Wrath #holy-announcements) — Discord",
+      "status": "open"
+    },
+    {
+      "id": "hpal-vigilance-divine-protection",
+      "class": "Paladin",
+      "spec": "Holy",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Vigilance (fabled gear stat) did not shorten Divine Protection's cooldown in testing",
+      "reported": "2026-12-04",
+      "sourceLabel": "Clarius (Hammer of Wrath #holy-announcements) — Discord",
+      "status": "open"
+    },
+    {
+      "id": "disc-s3-swd-cooldown",
+      "class": "Priest",
+      "spec": "Discipline",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Season 3 set's empowered Shadow Word: Death does not leave Shadow Word: Death's cooldown available",
+      "detail": "Clandon says testing the set means little until this is fixed.",
+      "reported": "2026-12-04",
+      "sourceLabel": "Clandon (Warcraft Priests #disc-general) — Discord",
+      "status": "open"
+    },
+    {
+      "id": "feral-login-crash",
+      "class": "Druid",
+      "spec": "Feral",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Logging in as Feral crashes the game",
+      "detail": "Workaround: choose to ignore future errors when prompted.",
+      "reported": "2026-12-03",
+      "sourceLabel": "Crazymeow 4 (Dreamgrove #feral-tc) — Discord",
+      "status": "open"
+    },
+    {
+      "id": "feral-swipe-void-slash",
+      "class": "Druid",
+      "spec": "Feral",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "A Swipe that reaches the Void Slash energy threshold fires its shadow damage at once, and neither that Swipe nor the next is empowered",
+      "reported": "2026-12-03",
+      "sourceLabel": "Crazymeow 4 (Dreamgrove #feral-tc) — Discord",
+      "status": "open"
+    },
+    {
+      "id": "feral-s3-4set-duration",
+      "class": "Druid",
+      "spec": "Feral",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Season 3 4-set buff (Void Shrouded Claws) adds its previous duration on each application, so it can be stretched to days",
+      "detail": "It drops past a threshold of roughly 25 to 34 days, or on a talent change.",
+      "reported": "2026-12-03",
+      "sourceLabel": "Crazymeow 4 (Dreamgrove #feral-tc) — Discord",
+      "status": "open"
+    }
+  ]
+}

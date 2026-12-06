@@ -12,13 +12,15 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 /* A dataset that holds writeups to mutate. The tests below used the committed writeups as
    fixtures, and the 12.2 open commit (2026-12-04) archived all 39 to
-   data/ptr-writeups/12.1.json and set every spec.ptr to null. Until the first 12.2 writeup
-   lands, borrow the archived ones back into the CLONE (real shapes, never written to disk);
-   once the cycle has writeups of its own the committed data is used as before. */
+   data/ptr-writeups/12.1.json and set every spec.ptr to null. Borrow the archived ones back
+   into every EMPTY slot of the CLONE (real shapes, never written to disk), so the fixtures
+   stay whole as 12.2 writeups land one by one. The first (Holy Paladin, 2026-12-06) cites a
+   Discord post by sourceLabel, so "the cycle has a writeup" no longer means "a writeup with
+   a source URL exists". */
 async function withWriteups(data) {
-  if (data.specs.some(s => s.ptr)) return data;
+  if (data.specs.every(s => s.ptr)) return data;
   const archive = JSON.parse(await readFile(path.join(ROOT, "data/ptr-writeups/12.1.json"), "utf8"));
-  for (const s of data.specs) s.ptr = structuredClone(archive.writeups[`${s.class}|${s.spec}`] ?? null);
+  for (const s of data.specs) if (!s.ptr) s.ptr = structuredClone(archive.writeups[`${s.class}|${s.spec}`] ?? null);
   return data;
 }
 
@@ -1406,4 +1408,71 @@ test("ptr-builds: an open cycle's ceiling is its label with the trailing \" PTR\
   } finally {
     PHASES.ptr = hadPtr;
   }
+});
+
+/* Discord takes and the server mark (owner decision 2026-12-06). A take may cite a class-
+   Discord post by sourceLabel instead of a url, but only from an author whose registry
+   entry records the role the server marks them with. */
+test("a Discord take needs a server-marked author, a Discord sourceLabel and no url", async () => {
+  const data = await loadData(ROOT);
+  const take = {
+    class: "Priest", spec: "Discipline", creator: "Clandon", date: "2026-12-05", sentiment: "mixed",
+    patchContext: "12.2 PTR — test fixture", via: "discord",
+    sourceLabel: "Clandon (Warcraft Priests #disc-questions) — Discord", claim: "Fixture claim.", superseded: false,
+  };
+  const clandon = () => data.community.classes.find(c => c.class === "Priest").creators.find(c => c.name === "Clandon");
+  clandon().discordMark = { server: "Warcraft Priests", role: "Disc Team", verifiedDate: "2026-12-06" };
+  data.creatorTakes.takes.push(take);
+  assert.deepEqual(validateData(data), [], "a marked author's Discord take is valid");
+
+  const run = mutate => { const d = structuredClone(data); mutate(d, d.creatorTakes.takes.at(-1)); return validateData(d); };
+  assert.ok(run((d) => { delete d.community.classes.find(c => c.class === "Priest").creators.find(c => c.name === "Clandon").discordMark; })
+    .some(e => e.includes("has no discordMark")), "an unmarked author may not hold a Discord take");
+  assert.ok(run((d, t) => { t.url = "https://www.youtube.com/watch?v=x"; }).some(e => e.includes("carries a url")));
+  assert.ok(run((d, t) => { t.sourceLabel = "Clandon in Warcraft Priests"; }).some(e => e.includes('needs sourceLabel "<Who>')));
+  assert.ok(run((d, t) => { t.via = "slack"; }).some(e => e.includes('via "slack" invalid')));
+  assert.ok(run((d, t) => { delete t.via; }).some(e => e.includes("has a sourceLabel but no via")));
+});
+
+test("a discordMark names one of the class's servers, a role and a date", async () => {
+  const data = await loadData(ROOT);
+  const entry = data.community.classes.find(c => c.class === "Paladin");
+  const mark = { server: "Hammer of Wrath", role: "Holy Staff", verifiedDate: "2026-12-06" };
+  entry.creators.push({ name: "Fixture Expert", credential: "fixture", specs: ["Holy"], transcribable: false, discordMark: { ...mark }, verifiedDate: "2026-12-06" });
+  assert.deepEqual(validateData(data), [], "a Discord-only expert needs no url");
+  const run = mutate => { const d = structuredClone(data); mutate(d.community.classes.find(c => c.class === "Paladin").creators.at(-1)); return validateData(d); };
+  assert.ok(run(c => { c.discordMark.server = "Skyhold"; }).some(e => e.includes("is not one of this class's registered servers")));
+  assert.ok(run(c => { c.discordMark.role = " "; }).some(e => e.includes("needs the role name")));
+  assert.ok(run(c => { delete c.discordMark.verifiedDate; }).some(e => e.includes("discordMark needs a verifiedDate")));
+  assert.ok(run(c => { c.discordMark.channel = "x"; }).some(e => e.includes('unknown field "channel"')));
+  assert.ok(run(c => { delete c.transcribable; }).some(e => e.includes("must be transcribable: false")));
+  assert.ok(run(c => { delete c.discordMark; }).some(e => e.includes("creator needs name + url")), "without a mark the url is required again");
+});
+
+/* Known bugs (owner decision 2026-12-06): display only, but every entry is dated and
+   sourced at both ends, and validation is the only thing that keeps it so. */
+test("known bugs are dated, sourced, placed and closed with a citation", async () => {
+  const data = await loadData(ROOT);
+  const base = { id: "fixture-bug", class: "Paladin", spec: "Holy", realm: "ptr", patch: "12.2", title: "Fixture bug",
+    reported: "2026-12-04", sourceLabel: "Clarius (Hammer of Wrath #holy-announcements) — Discord", status: "open" };
+  data.knownBugs = { bugs: [{ ...base }] };
+  assert.deepEqual(validateData(data), []);
+  const fixed = { status: "fixed", fixed: "2026-12-05", fixedSource: "https://www.wowhead.com/news/fixture" };
+  const run = patch => { const d = structuredClone(data); Object.assign(d.knownBugs.bugs[0], patch); for (const [k, v] of Object.entries(patch)) if (v === undefined) delete d.knownBugs.bugs[0][k]; return validateData(d); };
+  assert.deepEqual(run(fixed), [], "a fixed bug with its date and announcing post is valid");
+  assert.ok(run({ class: "Bard" }).some(e => e.includes('class "Bard" is not a roster class')));
+  assert.ok(run({ spec: "Frost" }).some(e => e.includes('spec "Frost" is not a Paladin spec')));
+  assert.deepEqual(run({ spec: undefined }), [], "a class-wide bug omits spec");
+  assert.ok(run({ realm: "beta" }).some(e => e.includes('realm "beta" invalid')));
+  assert.ok(run({ patch: "12.2.x" }).some(e => e.includes("patch must be a dotted version")));
+  assert.ok(run({ reported: undefined }).some(e => e.includes("needs a reported date")));
+  assert.ok(run({ source: "https://www.wowhead.com/news/x" }).some(e => e.includes("needs exactly one of source")));
+  assert.ok(run({ sourceLabel: undefined, source: "https://evil.example.com/x" }).some(e => e.includes('host "evil.example.com"')));
+  assert.ok(run({ status: "fixed" }).some(e => e.includes("is fixed and needs fixed")));
+  assert.ok(run({ ...fixed, fixed: "2026-12-01" }).some(e => e.includes("is before reported")));
+  assert.ok(run({ ...fixed, fixedSource: "https://evil.example.com/x" }).some(e => e.includes("fixedSource host")));
+  assert.ok(run({ fixed: "2026-12-05" }).some(e => e.includes("is open but carries fixed")));
+  assert.ok(run({ severity: "high" }).some(e => e.includes('unknown field "severity"')));
+  const dup = structuredClone(data); dup.knownBugs.bugs.push({ ...base });
+  assert.ok(validateData(dup).some(e => e.includes('duplicate bug id "fixture-bug"')));
 });

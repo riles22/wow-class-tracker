@@ -137,7 +137,7 @@ const isRealDate = v => {
 /* opts.fullRoster: enforce the real 40-spec Midnight roster — used by the CLI, the build,
    and the apply-* merge scripts (which operate on the repo's real data), but not by unit
    fixtures, which validate small synthetic datasets. */
-export function validateData({ specs, sources, scales, community, ptrBuilds, creatorTakes, encounterTiers, historySnapshots, pendingTranscripts, seasonFinal, frozenForecast, officialNotes, wclCoverage, sourcePredictions, creatorPredictions }, opts = {}) {
+export function validateData({ specs, sources, scales, community, ptrBuilds, creatorTakes, encounterTiers, historySnapshots, pendingTranscripts, seasonFinal, frozenForecast, officialNotes, wclCoverage, sourcePredictions, creatorPredictions, knownBugs = null }, opts = {}) {
   const errors = [];
   // Every date in the data is a claim about when something was fetched or published —
   // none may sit in the future. +1 day of skew allowed: a nightly UTC run can honestly
@@ -641,14 +641,34 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
       hostOk(site.url, SITE_HOSTS, `community.json: ${entry.class} site "${site.name}"`);
     }
     const seenCreators = new Set();
+    const classServers = new Set([entry.discord?.name, ...(entry.altDiscords ?? []).map(a => a.name)].filter(Boolean));
     for (const creator of entry.creators ?? []) {
-      if (!creator.name || !creator.url) errors.push(`community.json: ${entry.class} creator needs name + url`);
+      /* A server-marked Discord expert (owner decision 2026-12-06: Discord takes count when
+         the class server itself marks the author as an expert) may have no public page at
+         all, so `url` is optional for an entry carrying a `discordMark`, and required for
+         every other entry as before. The mark records what the server shows: which of the
+         class's registered servers, the role name, and the day it was read. */
+      const mark = creator.discordMark;
+      if (!creator.name || (!creator.url && mark == null)) errors.push(`community.json: ${entry.class} creator needs name + url (or a discordMark, for a Discord-only expert)`);
+      if (mark != null) {
+        if (typeof mark !== "object" || Array.isArray(mark)) errors.push(`community.json: ${entry.class} creator "${creator.name}" discordMark must be an object { server, role, verifiedDate }`);
+        else {
+          for (const k of Object.keys(mark)) if (!["server", "role", "verifiedDate"].includes(k)) errors.push(`community.json: ${entry.class} creator "${creator.name}" discordMark has unknown field "${k}"`);
+          if (!classServers.has(mark.server)) errors.push(`community.json: ${entry.class} creator "${creator.name}" discordMark.server "${mark.server}" is not one of this class's registered servers (${[...classServers].join(", ")})`);
+          if (typeof mark.role !== "string" || !mark.role.trim()) errors.push(`community.json: ${entry.class} creator "${creator.name}" discordMark needs the role name the server shows`);
+          if (!mark.verifiedDate) errors.push(`community.json: ${entry.class} creator "${creator.name}" discordMark needs a verifiedDate`);
+          isoOk(mark.verifiedDate, `community.json: ${entry.class} creator "${creator.name}" discordMark.verifiedDate`);
+        }
+        if (!creator.url && creator.transcribable !== false) errors.push(`community.json: ${entry.class} creator "${creator.name}" has no url, so it must be transcribable: false (there is no video lane to poll)`);
+      }
       // Duplicate creators in one class would double-attribute takes (creatorScope below
       // keys on class|name) and double-render in the drawer.
       if (seenCreators.has(creator.name)) errors.push(`community.json: ${entry.class} has duplicate creator "${creator.name}"`);
       seenCreators.add(creator.name);
-      urlOk(creator.url, `community.json: ${entry.class} creator "${creator.name}" url`);
-      hostOk(creator.url, CREATOR_HOSTS, `community.json: ${entry.class} creator "${creator.name}" url`);
+      if (creator.url != null) {
+        urlOk(creator.url, `community.json: ${entry.class} creator "${creator.name}" url`);
+        hostOk(creator.url, CREATOR_HOSTS, `community.json: ${entry.class} creator "${creator.name}" url`);
+      }
       isoOk(creator.verifiedDate, `community.json: ${entry.class} creator "${creator.name}" verifiedDate`);
       // Optional spec scoping: a creator credible on only some of a class's specs.
       // Absent = whole class. Each listed spec must be a real spec of that class.
@@ -687,9 +707,12 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
   // Authority model: a take may only be attributed to a creator registered for that class
   // in community.json, and within their specs scope when one is declared.
   const creatorScope = new Map(); // "class|creator" -> specs[]|null (null = whole class)
+  const discordMarked = new Set(); // "class|creator" whose server marks them as an expert
   for (const entry of community?.classes ?? [])
-    for (const creator of entry.creators ?? [])
+    for (const creator of entry.creators ?? []) {
       creatorScope.set(`${entry.class}|${creator.name}`, creator.specs ?? null);
+      if (creator.discordMark != null) discordMarked.add(`${entry.class}|${creator.name}`);
+    }
   // Since PROJECTION_VERSION v7 the take lane FEEDS THE MODEL (expertRead), so the fields
   // the estimator reads are gated like every other model input (2026-08-04 external audit:
   // a single-field sentiment mutation crossed tier boundaries with nothing failing red).
@@ -697,7 +720,21 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
   const TAKE_BRACKETS = new Set(["raid", "mplus", "both"]);
   for (const take of creatorTakes?.takes ?? []) {
     if (!specKeys.has(`${take.class}|${take.spec}`)) errors.push(`creator-takes.json: take references unknown spec ${take.class} / ${take.spec}`);
-    if (!take.creator || !take.claim || !take.url) errors.push(`creator-takes.json: take for ${take.spec} needs creator + claim + url`);
+    /* Discord takes (owner decision 2026-12-06). A post in a class Discord has no public
+       page, so it is cited by `sourceLabel` ("<Who> (<Server> #channel) — Discord") with
+       `via: "discord"` in place of a url. Only an author the class server itself marks as
+       an expert may hold one: their community.json entry must carry a `discordMark`. The
+       take then joins the forecast's expert panel exactly like a linked one (one vote per
+       creator, corroboration-shrunk) and, like every take, never touches the consensus. */
+    if (take.via != null) {
+      if (take.via !== "discord") errors.push(`creator-takes.json: take for ${take.spec} via "${take.via}" invalid (only "discord", or omit for a linked take)`);
+      else {
+        if (take.url != null) errors.push(`creator-takes.json: Discord take for ${take.spec} carries a url — a Discord take is cited by sourceLabel only`);
+        if (typeof take.sourceLabel !== "string" || !/^\S.* — Discord$/.test(take.sourceLabel)) errors.push(`creator-takes.json: Discord take for ${take.spec} needs sourceLabel "<Who> (<Server> #channel) — Discord"`);
+        if (take.creator && take.class && !discordMarked.has(`${take.class}|${take.creator}`)) errors.push(`creator-takes.json: Discord take for ${take.class}/${take.spec} from "${take.creator}", whose ${take.class} community.json entry has no discordMark — only an author the class server marks as an expert may feed the forecast from Discord`);
+      }
+    } else if (take.sourceLabel != null) errors.push(`creator-takes.json: take for ${take.spec} has a sourceLabel but no via — sourceLabel is for via "discord" takes`);
+    if (!take.creator || !take.claim || (!take.url && take.via !== "discord")) errors.push(`creator-takes.json: take for ${take.spec} needs creator + claim + url (or via "discord" + sourceLabel)`);
     if (take.creator && take.class) {
       const scopeKey = `${take.class}|${take.creator}`;
       if (!creatorScope.has(scopeKey)) errors.push(`creator-takes.json: "${take.creator}" has a ${take.class} take but no ${take.class} entry in community.json`);
@@ -1191,6 +1228,53 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
     }
   }
 
+  errors.push(...validateKnownBugs(knownBugs, { specs, isoOk, urlOk, hostOk }));
+  return errors;
+}
+
+/* --- known bugs (owner decision 2026-12-06) ---
+   data/known-bugs.json lists bugs reported in a spec's class or spec kit, shown in the spec
+   drawer and as a BUG mark on the row. Display only: no forecast, consensus or tally reads
+   it. Every entry says where it happens (realm + patch), when it was reported and by whom
+   (`source` on a citation host, or `sourceLabel` "<Who> (<Server> #channel) — Discord"),
+   and a fixed entry says when and where the fix was announced (an official post or round-up
+   on a citation host), so a reader can check both ends. Optional file: absent = no bugs. */
+const BUG_FIELDS = new Set(["id", "class", "spec", "realm", "patch", "title", "detail", "reported", "source", "sourceLabel", "status", "fixed", "fixedSource"]);
+export function validateKnownBugs(knownBugs, { specs, isoOk, urlOk, hostOk }) {
+  const errors = [];
+  if (knownBugs == null) return errors;
+  const where = "known-bugs.json";
+  if (!Array.isArray(knownBugs.bugs)) { errors.push(`${where}: needs a "bugs" array`); return errors; }
+  const specsOf = new Map();
+  for (const s of specs ?? []) { if (!specsOf.has(s.class)) specsOf.set(s.class, new Set()); specsOf.get(s.class).add(s.spec); }
+  const seen = new Set();
+  for (const bug of knownBugs.bugs) {
+    const id = bug?.id, w = `${where}: bug "${id}"`;
+    if (typeof id !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(id)) { errors.push(`${where}: every bug needs an id of lowercase letters, digits and dashes (got ${JSON.stringify(id)})`); continue; }
+    if (seen.has(id)) errors.push(`${where}: duplicate bug id "${id}"`);
+    seen.add(id);
+    for (const k of Object.keys(bug)) if (!BUG_FIELDS.has(k)) errors.push(`${w} has unknown field "${k}"`);
+    if (!specsOf.has(bug.class)) errors.push(`${w} class "${bug.class}" is not a roster class`);
+    else if (bug.spec != null && !specsOf.get(bug.class).has(bug.spec)) errors.push(`${w} spec "${bug.spec}" is not a ${bug.class} spec (omit spec for a class-wide bug)`);
+    if (!BUILD_REALMS.includes(bug.realm)) errors.push(`${w} realm "${bug.realm}" invalid (live|ptr)`);
+    if (typeof bug.patch !== "string" || !PATCH_VERSION.test(bug.patch)) errors.push(`${w} patch must be a dotted version like "12.2" (got ${JSON.stringify(bug.patch)})`);
+    if (typeof bug.title !== "string" || !bug.title.trim() || bug.title.length > 160) errors.push(`${w} needs a title of 1-160 characters`);
+    if (bug.detail != null && (typeof bug.detail !== "string" || bug.detail.length > 500)) errors.push(`${w} detail must be a string of at most 500 characters`);
+    if (!bug.reported) errors.push(`${w} needs a reported date (the day the source reported it)`);
+    isoOk(bug.reported, `${w} reported`);
+    if (!bug.source === !bug.sourceLabel) errors.push(`${w} needs exactly one of source (a URL) or sourceLabel ("<Who> (<Server> #channel) — Discord")`);
+    if (bug.source != null) { urlOk(bug.source, `${w} source`); hostOk(bug.source, WRITEUP_HOSTS, `${w} source`); }
+    if (bug.sourceLabel != null && (typeof bug.sourceLabel !== "string" || !/^\S.* — Discord$/.test(bug.sourceLabel))) errors.push(`${w} sourceLabel must read "<Who> (<Server> #channel) — Discord"`);
+    if (bug.status === "open") {
+      if (bug.fixed != null || bug.fixedSource != null) errors.push(`${w} is open but carries fixed/fixedSource`);
+    } else if (bug.status === "fixed") {
+      if (!bug.fixed || !bug.fixedSource) errors.push(`${w} is fixed and needs fixed (date) + fixedSource (the post that announced the fix)`);
+      isoOk(bug.fixed, `${w} fixed`);
+      if (bug.fixed && bug.reported && bug.fixed < bug.reported) errors.push(`${w} fixed ${bug.fixed} is before reported ${bug.reported}`);
+      urlOk(bug.fixedSource, `${w} fixedSource`);
+      hostOk(bug.fixedSource, WRITEUP_HOSTS, `${w} fixedSource`);
+    } else errors.push(`${w} status "${bug.status}" invalid (open|fixed)`);
+  }
   return errors;
 }
 
@@ -1252,6 +1336,10 @@ export async function loadData(root) {
   let wclCoverage = null;
   try { wclCoverage = await read("wcl-coverage.json"); }
   catch (error) { if (error?.code !== "ENOENT") throw error; }
+  // Known bugs (2026-12-06) are display-only and optional; corrupt JSON still errors.
+  let knownBugs = null;
+  try { knownBugs = await read("known-bugs.json"); }
+  catch (error) { if (error?.code !== "ENOENT") throw error; }
   let creatorPredictions = null;
   try { creatorPredictions = await read("creator-predictions.json"); }
   catch (error) { if (error?.code !== "ENOENT") throw error; }
@@ -1297,7 +1385,7 @@ export async function loadData(root) {
   } catch (error) { if (error?.code !== "ENOENT") throw error; }
   return { specs, sources, scales, community, ptrBuilds, creatorTakes, encounterTiers,
            historySnapshot: historySnapshots[0] ?? null, historySnapshots, pendingTranscripts,
-           seasonFinal, frozenForecast, officialNotes, wclCoverage, sourcePredictions, creatorPredictions };
+           seasonFinal, frozenForecast, officialNotes, wclCoverage, sourcePredictions, creatorPredictions, knownBugs };
 }
 
 /* SEASON-AHEAD BUT NEVER RE-MERGED — a WARNING, deliberately not an error (audit 2026-08-14).

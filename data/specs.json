@@ -13905,7 +13905,22 @@
         "archon": "S"
       }
     },
-    "ptr": null,
+    "ptr": {
+      "verdict": "Mixed",
+      "theme": "A strong 4-set, a 2-set that mostly overheals, and a bug to watch",
+      "summary": "Clarius's first look at Holy Paladin on the 12.2 PTR covers the new fabled-gear stats and the Season 3 tier set. The 4-set is the highlight: Clarius calls it quite strong and good to play, because its extra Holy Shocks behave like normal ones, and it turns Beacon of Virtue into a strong spot heal with some burst group healing. The 2-set works as written, but most of what it stores will land on Eternal Flame targets who are already full. Holy got no class changes of its own, and Clarius told players not to panic over the 15% healing cut every healer took. Clarius gave no overall grade; Mixed is the tracker owner's reading of the post.",
+      "changes": [
+        "No Holy Paladin class changes in the first 12.2 notes. Every healer's healing was cut 15%, which Clarius says is no reason to panic (2026-12-03).",
+        "Fabled gear stats: Readiness shortens Lay on Hands, Avenging Wrath and Divine Toll cooldowns by 5%; Spirit adds mana regeneration; Vigilance's 10% Divine Protection cooldown cut did not seem to work in testing.",
+        "2-set: stores healing up to a third of the Paladin's maximum health and works as described, giving decent spot healing, but most of it is wasted on Eternal Flame targets who are already topped off. It would be stronger aimed at a random injured ally.",
+        "4-set: its extra Holy Shocks act as full Holy Shocks (2 Holy Power, double the Infusion of Light chance), which makes Beacon of Virtue a great spot heal and a decent burst of group healing."
+      ],
+      "set2": "Works as described and stores up to 33% of maximum health as healing, but most of it is wasted on Eternal Flame targets who are already full. Bug: healing-taken effects and returned overhealing (Divine Hymn, Guardian Spirit) push the stored amount past the cap without limit, which Clarius calls game-breaking and easy to abuse.",
+      "set4": "Quite strong and feels very good to play: its Holy Shocks are full Holy Shocks, and it turns Beacon of Virtue into a great spot heal with decent snap group healing.",
+      "watch": "The uncapped 2-set is the thing to watch: while it lasts, PTR numbers overstate the set, and once it is fixed the 2-set's value depends on whether its healing reaches injured targets. Clarius gave no overall grade, so the Mixed verdict is the tracker's reading of the post, not Clarius's word.",
+      "sourceLabel": "Clarius (Hammer of Wrath #holy-announcements) — Discord",
+      "asOf": "2026-12-04"
+    },
     "metrics": [
       {
         "source": "archon",

@@ -9,7 +9,7 @@ public GitHub Pages site (https://riles22.github.io/wow-class-tracker/) that aut
 on push to `master`; the file also still opens directly in a browser.
 
 This file and `.claude/skills/*/SKILL.md` are the canonical operating instructions.
-`AGENTS.md` and the six tracked `.agents` skill adapters link here instead of
+`AGENTS.md` and the seven tracked `.agents` skill adapters link here instead of
 maintaining separate procedures. `npm run instructions:check` detects adapter
 drift before both test commands; regenerate after discovery metadata changes with
 `npm run instructions:sync`. Local credentials and scratch remain ignored.
@@ -146,8 +146,16 @@ by hand — it is generated.
    run-manifest completeness/honesty/anomaly gates (`src/check-refresh.mjs` vs
    `data/required-sources.json`), explicit path staging, rollback on failure, and the
    run report.)*
-6. Discord content is never fetched (auth + TOS) — `data/community.json` holds curated
-   links only, manually verified. Creator videos are opinion/analysis, not tier data.
+6. **Discord is read only through the `discord-scan` skill** (owner decision 2026-12-06,
+   which replaced "Discord content is never fetched"): a local, signed-in browser read of
+   the class servers in Riley's own Brave, never the nightly, an API, a bot or a token.
+   Riley accepted the account-flag risk. What it reads lands in three lanes and no other:
+   the open cycle's `spec.ptr` writeups, creator takes from authors the server itself
+   marks as experts (`discordMark`, below), and `data/known-bugs.json`. Posts are
+   distilled, never transcribed; raw text stays in the session scratchpad; and a player
+   the server does not mark is never named in the repo (a bug they reported is cited by
+   server and channel). Nothing from Discord writes `ratings` or a consensus letter.
+   Creator videos are opinion/analysis, not tier data.
 
 **`SOURCES.md` is the canonical human-readable source inventory** — every source by
 layer, with honesty rules and access etiquette. Keep it in sync when adding sources.
@@ -242,13 +250,16 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   console.log("no raid take:",g("raid")); console.log("no mplus take:",g("mplus"));})'
   ```
   Coverage as measured by the 2026-12-06 local run:
-  **40** specs have no writeup — the open commit archived the 39 12.1 writeups to
-  `data/ptr-writeups/12.1.json` and cleared every `spec.ptr`, and no 12.2 writeup has landed
-  — and **33** specs have no RAID-scoped take. The 2026-12-05 nightly (`0928b09`) landed the
-  cycle's first seven "12.2 PTR — …" takes, dated 12-03 and 12-04: YoDaTV on Blood,
-  Brewmaster and Protection Warrior, Musguete on Outlaw and Subtlety, and AutomaticJak on
-  Discipline (one raid, one M+); the 12-06 local run added Megasett's Mistweaver raid and M+
-  takes, so seven specs have one. The 12.1 takes stay in creator-takes.json under their own
+  **39** specs have no writeup — the open commit archived the 39 12.1 writeups to
+  `data/ptr-writeups/12.1.json` and cleared every `spec.ptr`, and the cycle's first 12.2
+  writeup is Holy Paladin's, from Clarius's Discord post (2026-12-06, verdict Mixed by owner
+  decision, since the post gave no grade) — and **31** specs have no RAID-scoped take. The
+  2026-12-05 nightly (`0928b09`) landed the cycle's first seven "12.2 PTR — …" takes, dated
+  12-03 and 12-04: YoDaTV on Blood, Brewmaster and Protection Warrior, Musguete on Outlaw and
+  Subtlety, and AutomaticJak on Discipline (one raid, one M+); the 12-06 local run added
+  Megasett's Mistweaver raid and M+ takes, and the 12-06 Discord scan the first three
+  Discord takes (Dr. Iptinu on Restoration Shaman, Seiryoku on Windwalker, Clandon on
+  Discipline), so nine specs have one. The 12.1 takes stay in creator-takes.json under their own
   marker and do not count for 12.2. Both counts started the cycle at the whole roster and
   fall as 12.2 writeups and "12.2 PTR — …" takes land; edit them here in the same commit. The raid count is the one that matters, because raid is the
   bracket with the least PTR empirical evidence: in 12.1 it took until 08-15 to close the last
@@ -1177,6 +1188,40 @@ exception: the newest bracket-scoped, non-superseded read nudges the 12.1 projec
 ±3, named in that projection's basis string. With a cycle open, only reads dated inside
 it whose `patchContext` names its marker count (the forecast section above).
 
+**Discord takes** (owner decision 2026-12-06, "server-marked experts"). A take may come
+from a class-Discord post: it carries `via: "discord"` and `sourceLabel` "<Who> (<Server>
+#channel) — Discord" and no `url`, and it joins the expert panel exactly as a video take
+does (one vote per creator, same shrinkage, same bracket scoping, same healer/tank
+band rule). Its author must be a `classes[].creators` entry carrying **`discordMark`**
+`{ server, role, verifiedDate }`: the role the server itself gives them (Theorycrafter,
+Expert, a spec's Staff or Team, MVP, a spec veteran role), read off their profile in
+that server, and `server` must be the class's `discord.name` or one of its
+`altDiscords`. The scan adds the entry with the mark when it finds a marked author, so
+there is no separate registry step, and the usual spec scope applies. A creator with a
+mark and no link carries no `url` and must be `transcribable: false`. A take whose
+author has no mark fails validation, as does a `sourceLabel` without `via`, or a Discord
+take carrying a `url`. Discord takes so far are all `sentiment: "mixed"` because none of
+the posts graded the spec overall; a buff or nerf sentiment needs the post to say so.
+
+### `data/known-bugs.json` — bugs in a spec's kit (display only)
+`{ _comment, bugs: [...] }`, each `{ id, class, spec?, realm, patch, title, detail?,
+reported, source | sourceLabel, status, fixed?, fixedSource? }` (owner decision
+2026-12-06, "Drawer + row marker"). A bug with no `spec` is class-wide and shows on every
+spec of the class. `realm`/`patch` follow the patch feed's vocabulary and place the bug
+in the era views by the same `feedEntryShown` predicate, so the live-only view never
+shows a 12.2 PTR bug. Exactly one of `source` (a `WRITEUP_HOSTS` URL) or `sourceLabel`
+("… — Discord"); `reported` is the date the source said it. `status: "fixed"` needs
+`fixed` (not before `reported`) and `fixedSource`, the official hotfix or notes post
+that says so; ptr-watch marks a bug fixed from those notes and never deletes one.
+**Bugs never move a letter**: nothing in render.mjs's consensus, projection or outlook
+reads them. The page shows them twice: a "Known bugs" section in the drawer's left
+column (open first, newest first, fixed below with the fix date) and a red **BUG** mark
+in the row beside NEW (`BUG·2` for two) counting the open bugs the current era view
+shows. Activating the mark opens the drawer on that list through the NEW badge's
+`openFreshInfo`. The digest lists new bugs and bugs marked fixed. A UI invariant
+("known bugs: …") pins the count per era view, class-wide reach, the focus target and
+the order.
+
 ## Refresh workflows
 
 ### Run manifest + integrity gates (2026-07-14 security audit + same-day re-audit)
@@ -1650,7 +1695,7 @@ legacy/   original single-file tracker (pre-conversion reference)
           yt-dlp) · CODEOWNERS (declares the human-owned boundary: workflows, gate
           contract, scales, registries, gatekeeper code)
 .claude/skills/   refresh-tiers · refresh-metrics · ptr-watch · watch-creators ·
-                  local-run · paste-discord
+                  local-run · paste-discord · discord-scan
                   (each has the procedure + hard-won gotchas + a log.md memory)
 ```
 

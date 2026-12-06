@@ -184,7 +184,8 @@ const md = s => String(s ?? "")
   .trim();
 
 export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPending = null, newPending = null, noteSources = OFFICIAL_NOTE_SOURCES, skillLogs = [] }) {
-  const takeId = t => `${t.creator}|${t.spec}|${t.url}`;
+  // A Discord take (via "discord", 2026-12-06) has no url: its label, date and claim identify it.
+  const takeId = t => `${t.creator}|${t.spec}|${t.url ?? `${t.sourceLabel}|${t.date}|${t.claim}`}`;
   const noteId = n => `${n.creator}|${n.spec}|${n.patchContext}|${n.url}`;
   /* A post number is unique only WITHIN its topic. Every live "Class Tuning Incoming" pass is
      post 1 of its own topic, so keyed on the number alone each new pass matched the first
@@ -196,6 +197,8 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
   const takesAll = newEntries(oldPayload.creatorTakes?.takes, newPayload.creatorTakes?.takes, takeId);
   const notesAll = newEntries(oldPayload.creatorTakes?.metaNotes, newPayload.creatorTakes?.metaNotes, noteId);
   const takes = takesAll.filter(t => !t.superseded);
+  // Known bugs (2026-12-06): a new entry, or one whose status changed (open -> fixed).
+  const bugs = newEntries(oldPayload.knownBugs, newPayload.knownBugs, b => `${b.id}|${b.status}`);
   const notes = notesAll.filter(n => !n.superseded);
   const builds = newEntries(oldPayload.ptrBuilds?.builds, newPayload.ptrBuilds?.builds, buildId);
   const verdicts = verdictChanges(oldPayload, newPayload);
@@ -247,7 +250,11 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
   }
   if (takes.length) {
     lines.push(`**New creator takes (${takes.length}):**`);
-    lines.push(...cap(takes, 12, t => `- **${md(t.creator)}** on ${md(t.spec)} ${md(t.class)} (${md(t.sentiment)}): ${md(t.claim).slice(0, 140)}${t.url ? ` — [watch](${t.url})` : ""}`), "");
+    lines.push(...cap(takes, 12, t => `- **${md(t.creator)}** on ${md(t.spec)} ${md(t.class)} (${md(t.sentiment)}): ${md(t.claim).slice(0, 140)}${t.url ? ` — [watch](${t.url})` : t.sourceLabel ? ` — ${md(t.sourceLabel)}` : ""}`), "");
+  }
+  if (bugs.length) {
+    lines.push(`**Known bugs, new or fixed (${bugs.length}):**`);
+    lines.push(...cap(bugs, 10, b => `- ${b.status === "fixed" ? `Fixed ${md(b.fixed)}` : "New"} — **${md(b.spec ?? "all specs")} ${md(b.class)}** (${md(b.realm)} ${md(b.patch)}): ${md(b.title).slice(0, 140)}`), "");
   }
   if (notes.length) {
     lines.push(`**New meta-outlook notes (${notes.length}):**`);
@@ -257,7 +264,7 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
   // Row names are written by the refresh agent, and a row matching no requirement is only a
   // note in check-refresh, so they are escaped like any other outside text (F23).
   const degraded = (manifest?.sources ?? []).filter(r => r.result && r.result !== "success");
-  if (!moves.length && !takes.length && !notes.length && !builds.length && !verdicts.length && !officialChanges.length && !videoChange) {
+  if (!moves.length && !takes.length && !notes.length && !bugs.length && !builds.length && !verdicts.length && !officialChanges.length && !videoChange) {
     // "Every source re-verified fresh" was emitted on ANY no-change run, including one
     // where nothing arrived at all — the most comforting possible wording for the least
     // healthy possible night (audit 2026-07-24, A4). Say which it actually was.
@@ -314,6 +321,8 @@ export function payloadAt(rev) {
        season-final.json only entered the tree 2026-08-09. (audit 2026-08-14) */
     seasonFinal: showJsonSoft(rev, "season-final.json"),
     officialNotes: showJsonSoft(rev, "official-notes.json"),
+    // Soft-read: known-bugs.json entered the tree 2026-12-06, and older revs have none.
+    knownBugs: showJsonSoft(rev, "known-bugs.json"),
   };
   // Analytical-only receipt data: buildPayload's public view intentionally omits
   // section hashes and applied live references, which a revision diff needs.

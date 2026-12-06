@@ -2326,7 +2326,7 @@ export function publicationPayload(payload) {
    name the era (meta.phases, meta.ptrMetricNames). The consensus, the season gate and the
    frozen letter lane keep reading PHASES itself, so a `phases` that changes liveSeason is
    not supported here. */
-export function buildPayload({ specs, sources, scales, community, ptrBuilds, creatorTakes, encounterTiers, historySnapshot, historySnapshots, seasonFinal = null, frozenForecast = null, officialNotes = null, wclCoverage = null, now = null, phases = PHASES }) {
+export function buildPayload({ specs, sources, scales, community, ptrBuilds, creatorTakes, encounterTiers, historySnapshot, historySnapshots, seasonFinal = null, frozenForecast = null, officialNotes = null, wclCoverage = null, knownBugs = null, now = null, phases = PHASES }) {
   const scope = phases === PHASES ? DEFAULT_SCOPE : forecastScope(phases);
   const scored = dummyDomeScores(metricRanks(fightLabels(decorateSpecs(specs, sources, scales, seasonFinal))), scope);
   // Prefer the full history (skip snapshots identical to the present state); fall back to
@@ -2376,6 +2376,9 @@ export function buildPayload({ specs, sources, scales, community, ptrBuilds, cre
     officialNotes: officialNotesView(officialNotes),
     wclCoverage,
     creatorTakes: creatorTakes ?? null,
+    // Display only (2026-12-06): the drawer's Known bugs section and the row's BUG mark.
+    // Assembled after every ranking, which none of it may touch.
+    knownBugs: knownBugs?.bugs ?? [],
     encounterTiers: encounterTiers ?? null,
     dataHealth: dataHealth(decorated, sources),
     meta: {

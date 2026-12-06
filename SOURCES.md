@@ -195,7 +195,14 @@ the heartbeat alerts when intake verification is more than 48 hours old.
   Trueshot Lodge (Hunter) · Altered Time (Mage) · Peak of Serenity (Monk) ·
   Hammer of Wrath (Paladin) · Warcraft Priests (Priest) · Ravenholdt (Rogue) ·
   Earthshrine (Shaman) · Council of the Black Harvest (Warlock) · Skyhold (Warrior).
-  **Links only** — Discord content is not fetchable (auth + TOS).
+  Since 2026-12-06 (owner decision, replacing "links only") the **`discord-scan` skill**
+  reads them in Riley's own signed-in browser, locally, after a new PTR build or hotfix;
+  never the nightly, an API or a bot. Three lanes only: the open cycle's writeups,
+  takes from authors the server itself marks as experts (`discordMark` in
+  community.json — Theorycrafter, Expert, a spec's Staff/Team, MVP, a spec veteran role),
+  and **`data/known-bugs.json`** (dated, sourced, display-only bugs: a drawer section
+  and a BUG row mark, never a letter). Distilled, never transcribed; a player the server
+  does not mark is never named.
 - **Verified creators** (1–2 per class, `data/community.json`) — guide authors and
   theorycrafters with dated Midnight content (Kalamazi, AutomaticJak, Azortharion,
   Tettles/Gamz, Bicepspump, Obli, …). The watch-creators skill pulls their video

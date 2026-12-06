@@ -619,6 +619,14 @@ try {
   button.newbadge{cursor:pointer; min-height:24px}
   button.newbadge:focus-visible{outline:2px solid var(--accent-2); outline-offset:3px}
   @media(pointer:coarse){ button.newbadge{min-width:44px; min-height:44px} }
+  /* Known-bug mark (2026-12-06): a compact sibling of NEW. It costs the spec cell ~30px, so
+     a long spec name with both marks ellipsizes rather than pushing the row wider. */
+  .bugbadge{font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.06em; color:#160a24; background:var(--v-neg); border:0; border-radius:4px; padding:2px 4px; flex:none; align-self:center}
+  button.bugbadge{cursor:pointer; min-height:22px}
+  button.bugbadge:focus-visible{outline:2px solid var(--accent-2); outline-offset:3px}
+  @media(pointer:coarse){ button.bugbadge{min-width:44px; min-height:44px} }
+  .setrow .pc[data-bug="open"]{color:var(--v-neg); border-color:color-mix(in srgb,var(--v-neg) 42%,transparent)}
+  .setrow .pc[data-bug="fixed"]{color:var(--v-pos); border-color:color-mix(in srgb,var(--v-pos) 42%,transparent)}
   .fresh-item{scroll-margin-block:calc(var(--controls-h, 0px) + var(--head-h, 0px) + 16px)}
   .fresh-item:focus{outline:2px solid var(--gold); outline-offset:4px; border-radius:3px}
   .cls{font-family:var(--mono); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:none}
@@ -1252,6 +1260,7 @@ try {
       <span class="li"><span class="olk" data-d="up" style="margin:0">↗</span><span class="olk" data-d="flat" style="margin:0">→</span><span class="olk" data-d="down" style="margin:0">↘</span><span><span class="fcpatch"></span> outlook next to the verdict (from writeup or tuning balance)</span></span>
       <span class="lsep" aria-hidden="true"></span>
       <span class="li"><span class="newbadge" style="margin:0">NEW</span><span>fresh take / tuning for this spec in the last <span id="newwindow">3</span> days — click NEW to open its newest dated entry. A patch post touching more than <span id="newmaxspecs">20</span> specs is in every drawer but badges none</span></span>
+      <span class="li"><span class="bugbadge" style="margin:0">BUG</span><span>an open known bug in this spec's kit (BUG·2 = two), dated and sourced — click BUG to open the list. Bugs never move a letter</span></span>
     </div>
     <div class="grp">
       <span class="lbl" style="margin:0">Profile</span>
@@ -1316,7 +1325,7 @@ try {
     </div>
     <div class="credits-block">
       <p class="foot-h">Creators &amp; theorycrafters</p>
-      <p class="fine" style="margin-top:0">The tiers, sims, and takes here are the work of the WoW community. <b style="color:var(--ink-dim)">Creator takes are cited opinions — quoted, linked, and dated; never altered or presented as our own.</b> Full credit and thanks to everyone whose analysis this aggregates:</p>
+      <p class="fine" style="margin-top:0">The tiers, sims, and takes here are the work of the WoW community. <b style="color:var(--ink-dim)">Creator takes are cited opinions — quoted, linked (a class-Discord post, which has no public link, is named by who, server and channel), and dated; never altered or presented as our own.</b> Full credit and thanks to everyone whose analysis this aggregates:</p>
       <div class="creditlist" id="creatorcredits"></div>
       <p class="fine" style="margin-top:13px">Tier &amp; performance data from <a href="https://www.icy-veins.com/" target="_blank" rel="noopener">Icy&nbsp;Veins</a> · <a href="https://www.method.gg/" target="_blank" rel="noopener">Method</a> · <a href="https://www.wowhead.com/" target="_blank" rel="noopener">Wowhead</a> · <a href="https://www.archon.gg/wow" target="_blank" rel="noopener">Archon</a> · <a href="https://www.warcraftlogs.com/" target="_blank" rel="noopener">Warcraft&nbsp;Logs</a> · <a href="https://murlok.io/" target="_blank" rel="noopener">Murlok.io</a> · <a href="https://bloodmallet.com/" target="_blank" rel="noopener">Bloodmallet</a>. This project aggregates and links back to them — it doesn't replace them.</p>
     </div>
@@ -1353,6 +1362,8 @@ const CREATOR_TAKES = (DATA.creatorTakes && DATA.creatorTakes.takes) || [];
    currently has one voice, so the nudge is dormant), only within the evidence-decided
    tier, and always disclosed in that projection's basis string. */
 const META_NOTES = (DATA.creatorTakes && DATA.creatorTakes.metaNotes) || [];
+/* Known bugs (2026-12-06): display only — the drawer section and the row's BUG mark. */
+const KNOWN_BUGS = DATA.knownBugs || [];
 const TIER_SOURCES = SOURCES.filter(s => s.kind === "tier-list");
 /* Era-gated tier lists: sources whose LETTERS describe 12.1, not the patch we are on.
    They are excluded from the consensus at build time (consensusFor) and from the
@@ -2161,11 +2172,16 @@ function ptrDummyHTML(s){
 function visibleTakesFor(s){
   return CREATOR_TAKES.filter(t=>t.class===s.class && t.spec===s.spec && !t.superseded && eraOk(takeEra(t)));
 }
+/* A take from a class Discord (via "discord", owner decision 2026-12-06) has no public page,
+   so it is cited by who, where and when — its sourceLabel — instead of a link. */
+const takeCite = t => t.via === "discord"
+  ? `${esc(t.sourceLabel || t.creator)}, ${esc(t.date||"")}`
+  : `<a href="${esc(safeHref(t.url))}" target="_blank" rel="noopener">${esc(t.creator)}, ${esc(t.date||"")}</a>`;
 function takesHTML(s){
   const takes = visibleTakesFor(s);
   if(!takes.length) return "";
   const rows = takes.map(t=>
-    `<div class="setrow fresh-item" id="${freshTargetId(s,"take",CREATOR_TAKES.indexOf(t))}" tabindex="-1" role="group" aria-label="${esc(t.creator)} take · ${esc(t.date||"")}"><span class="pc" data-sent="${esc(t.sentiment||"")}">${esc(t.sentiment||"take")}</span><span class="pct">${esc(t.claim)} <span class="mnote">— <a href="${esc(safeHref(t.url))}" target="_blank" rel="noopener">${esc(t.creator)}, ${esc(t.date||"")}</a>${t.patchContext?` · ${esc(t.patchContext)}`:""}</span></span></div>`).join("");
+    `<div class="setrow fresh-item" id="${freshTargetId(s,"take",CREATOR_TAKES.indexOf(t))}" tabindex="-1" role="group" aria-label="${esc(t.creator)} take · ${esc(t.date||"")}"><span class="pc" data-sent="${esc(t.sentiment||"")}">${esc(t.sentiment||"take")}</span><span class="pct">${esc(t.claim)} <span class="mnote">— ${takeCite(t)}${t.patchContext?` · ${esc(t.patchContext)}`:""}</span></span></div>`).join("");
   return `<div class="srcbreak${cycleOnlyView() ? " dopen" : ""}"><p class="d-h">Creator takes <span class="mnote">(opinion, cited — never feeds tiers)</span></p><div class="setbox">${rows}</div></div>`;
 }
 
@@ -2339,7 +2355,7 @@ function drawerHTML(s){
   // Inner content only — the .drawer shell is emitted empty by rowHTML and filled lazily
   // on open, so render() rebuilds ~1.3K visible nodes instead of ~9.3K (85% was drawers).
   return `<div class="drawer-in"><div class="drawer-grid">
-     <div>${left}${previewNotesHTML(s)}${buildChangesHTML(s)}${metricsHTML(s)}${showPtr?ptrDummyHTML(s):""}${timelineHTML(s)}</div>
+     <div>${left}${previewNotesHTML(s)}${buildChangesHTML(s)}${bugsHTML(s)}${metricsHTML(s)}${showPtr?ptrDummyHTML(s):""}${timelineHTML(s)}</div>
      <div>${cmpBtnHTML(s)}${tierset}${profileHTML(s)}${sourceBreakdownHTML(s)}${takesHTML(s)}${metaNotesHTML(s)}${communityHTML(s)}</div>
    </div></div>`;
 }
@@ -2579,7 +2595,38 @@ function newBadgeHTML(s){
      2026-08-14, amended 2026-08-19 A3). Since realm placement (2026-09-26) the feed also
      carries live-realm entries during a cycle, and the gate hid their badges with them. */
   const ni = newInfoFor(s);
-  return ni ? `<button type="button" class="newbadge" data-fresh-target="${ni.targetId}" aria-controls="drawer-${slugOf(s)}" title="Show new — ${esc(ni.label)} · ${esc(ni.date)}" aria-label="Show new information for ${esc(s.spec)} ${esc(s.class)}: ${esc(ni.label)} · ${esc(ni.date)}">NEW</button>` : "";
+  return ni ? newBadgeButton(s, ni) : "";
+}
+
+/* Known bugs (owner decision 2026-12-06): data/known-bugs.json, display only. A bug is the
+   spec's when it names the spec or names its class with no spec. The era views place bugs
+   by realm with the same rule as the patch feed (feedEntryShown), so the 12.2 PTR tab shows
+   PTR bugs and the live tab live ones. Open bugs first, newest first; fixed ones keep their
+   fix date and the post that announced it. */
+function bugsFor(s){
+  return KNOWN_BUGS.filter(b => b.class===s.class && (b.spec==null || b.spec===s.spec) && feedEntryShown(b))
+    .sort((a,b) => (a.status==="open" ? 0 : 1) - (b.status==="open" ? 0 : 1) || String(b.reported).localeCompare(String(a.reported)));
+}
+function bugsTargetId(s){ return `bugs-${slugOf(s)}`; }
+function bugsHTML(s){
+  const bugs = bugsFor(s);
+  if(!bugs.length) return "";
+  const where = b => `${b.realm==="ptr" ? `${esc(b.patch)} PTR` : `live ${esc(b.patch)}`}${b.spec==null ? ` · all ${esc(s.class)} specs` : ""}`;
+  const cite = b => b.source ? `<a href="${esc(safeHref(b.source))}" target="_blank" rel="noopener">reported ${esc(fmtDate(b.reported))}</a>` : `${esc(b.sourceLabel)}, ${esc(fmtDate(b.reported))}`;
+  const fixed = b => b.status==="fixed" ? ` · fixed ${b.fixedSource ? `<a href="${esc(safeHref(b.fixedSource))}" target="_blank" rel="noopener">${esc(fmtDate(b.fixed))}</a>` : esc(fmtDate(b.fixed))}` : "";
+  const rows = bugs.map(b =>
+    `<div class="setrow"><span class="pc" data-bug="${esc(b.status)}">${esc(b.status)}</span><span class="pct">${esc(b.title)}${b.detail ? ` <span class="mnote" style="display:block;margin-top:2px">${esc(b.detail)}</span>` : ""}<span class="mnote" style="display:block;margin-top:2px">${where(b)} — ${cite(b)}${fixed(b)}</span></span></div>`).join("");
+  const open = bugs.filter(b => b.status==="open").length;
+  return `<div class="srcbreak"><p class="d-h">Known bugs <span class="mnote">(${open} open · reported by players and theorycrafters, dated and sourced — never moves a letter)</span></p><div class="setbox fresh-item" id="${bugsTargetId(s)}" tabindex="-1" role="group" aria-label="Known bugs, ${esc(s.spec)} ${esc(s.class)}">${rows}</div></div>`;
+}
+function bugBadgeHTML(s){
+  const open = bugsFor(s).filter(b => b.status==="open");
+  if(!open.length) return "";
+  const list = open.map(b => b.title).join("; ");
+  return `<button type="button" class="bugbadge" data-fresh-target="${bugsTargetId(s)}" aria-controls="drawer-${slugOf(s)}" title="${open.length} known bug${open.length===1?"":"s"}: ${esc(list)}" aria-label="Show ${open.length} known bug${open.length===1?"":"s"} for ${esc(s.spec)} ${esc(s.class)}">BUG${open.length>1 ? `·${open.length}` : ""}</button>`;
+}
+function newBadgeButton(s, ni){
+  return `<button type="button" class="newbadge" data-fresh-target="${ni.targetId}" aria-controls="drawer-${slugOf(s)}" title="Show new — ${esc(ni.label)} · ${esc(ni.date)}" aria-label="Show new information for ${esc(s.spec)} ${esc(s.class)}: ${esc(ni.label)} · ${esc(ni.date)}">NEW</button>`;
 }
 
 /* Overall = the mean of the bracket scores that exist UNDER THE ACTIVE LENS — the same
@@ -2714,7 +2761,7 @@ function rowHTML(s, idx, simBar, rank, quals){
      </span>
      <div class="spec-name">
        <span class="cbar" style="background:${color}"></span>
-       <span class="spec-txt">${esc(s.spec)}</span>${newBadgeHTML(s)}
+       <span class="spec-txt">${esc(s.spec)}</span>${newBadgeHTML(s)}${bugBadgeHTML(s)}
      </div>
      <span class="clscell cls" style="color:${CLASS_COLOR_TEXT[s.class] || color}" title="${esc(s.class)}">${esc(s.class)}</span>
      <span class="rolecell" title="${esc(s.role)}">${esc(ROLE_ABBR[s.role] || s.role)}</span>
@@ -3200,7 +3247,7 @@ matrix.addEventListener('click', e=>{
     return;
   }
   const hs = e.target.closest('.hsort'); if(hs){ setSort(hs.dataset.sort); return; }
-  const fresh = e.target.closest('button.newbadge'); if(fresh){ openFreshInfo(fresh); return; }
+  const fresh = e.target.closest('button.newbadge, button.bugbadge'); if(fresh){ openFreshInfo(fresh); return; }
   const cb = e.target.closest('.cmpbtn[data-cmp]');
   if(cb){ // compare toggle lives inside the drawer — handle before the drawer guard
     if(!toggleCompare(cb.dataset.cmp)){ cb.textContent = 'max 3 specs'; setTimeout(syncCmpButtons, 900); }
@@ -3223,7 +3270,7 @@ matrix.addEventListener('keydown', e=>{
   if(e.key!=='Enter' && e.key!==' ') return;
   // drawer links navigate; header/star/compare/NEW buttons activate natively (their click
   // handlers route them) — preventDefault here would swallow the button activation
-  if(e.target.closest('.drawer') || e.target.closest('.hsort') || e.target.closest('.starbtn') || e.target.closest('.cmpbtn') || e.target.closest('.newbadge')) return;
+  if(e.target.closest('.drawer') || e.target.closest('.hsort') || e.target.closest('.starbtn') || e.target.closest('.cmpbtn') || e.target.closest('.newbadge') || e.target.closest('.bugbadge')) return;
   const row = e.target.closest('.row.clickable'); if(row){ e.preventDefault(); toggleRow(row); }
 });
 
