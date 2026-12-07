@@ -2846,3 +2846,56 @@ ui("cycle open: an era=ptr deep link with no src opens on the forecast letters",
   await page.waitForTimeout(120);
   assert.equal((await lensOf(page)).source, "consensus", "leaving the tab returns to the default lens");
 }, "#era=ptr");
+
+/* Known bugs (owner decision 2026-12-06): the row's BUG mark counts the OPEN bugs the era view
+   shows (spec bugs plus class-wide ones, placed by realm like the patch feed), and activating
+   it opens the drawer on the Known bugs list, which keeps fixed bugs below the open ones with
+   their fix date. Fixture-driven, so it does not age with data/known-bugs.json. */
+ui("known bugs: the BUG mark counts the view's open bugs and opens the drawer's list", async page => {
+  const v = await page.evaluate(() => {
+    PHASE.ptr = { label: "Test PTR", marker: "test-ptr", since: "2030-01-01" }; PHASE.ptrSunset = false;
+    const [a, b] = SPECS;
+    const by = "Fixture (Server #channel) — Discord";
+    KNOWN_BUGS.length = 0;
+    KNOWN_BUGS.push(
+      { id: "a-open-ptr", class: a.class, spec: a.spec, realm: "ptr", patch: "12.2", title: "Open PTR bug", reported: "2030-01-10", sourceLabel: by, status: "open" },
+      { id: "a-classwide", class: a.class, realm: "ptr", patch: "12.2", title: "Class-wide PTR bug", reported: "2030-01-11", sourceLabel: by, status: "open" },
+      { id: "a-fixed", class: a.class, spec: a.spec, realm: "ptr", patch: "12.2", title: "Fixed PTR bug", reported: "2030-01-09", sourceLabel: by, status: "fixed", fixed: "2030-01-12", fixedSource: "https://www.wowhead.com/news=9" },
+      { id: "a-live", class: a.class, spec: a.spec, realm: "live", patch: "12.1.7", title: "Live bug", reported: "2030-01-08", source: "https://www.wowhead.com/news=8", status: "open" },
+    );
+    const read = era => {
+      state.era = era; render();
+      const el = i => document.querySelector(`.row[data-idx="${i}"] .bugbadge`);
+      return { a: el(0)?.textContent ?? null, b: el(1)?.textContent ?? null, target: el(0)?.dataset.freshTarget ?? null };
+    };
+    const out = { both: read("both"), live: read("live"), ptr: read("ptr"), target: bugsTargetId(a), sameClass: a.class === b.class };
+    state.era = "both"; render();
+    return out;
+  });
+  assert.equal(v.both.a, "BUG·3", "Both: the spec's two open PTR bugs (one class-wide) and its open live bug; the fixed one is not counted");
+  assert.equal(v.live.a, "BUG", "live-only view: the live bug alone");
+  assert.equal(v.ptr.a, "BUG·2", "PTR view: the two open PTR bugs");
+  for (const era of ["both", "ptr"]) assert.equal(v[era].b, v.sameClass ? "BUG" : null, `${era}: a class-wide bug marks every spec of the class and no other`);
+  assert.equal(v.live.b, null, "live-only view: the class-wide PTR bug is hidden");
+  assert.equal(v.both.target, v.target);
+
+  await page.locator('.row[data-idx="0"] button.bugbadge').click();
+  const target = page.locator(`#${v.target}`);
+  await target.waitFor({ state: "visible", timeout: 5000 });
+  assert.equal(await page.evaluate(() => document.activeElement.id), v.target, "the BUG mark focuses the list");
+  /* Found 2026-12-06 in the preview: without the .fresh-item scroll margin the list
+     scrolled to the viewport's top edge, under the sticky controls bar, which hid 165px
+     of it at 1366x768. A top >= 0 check (the NEW badge's) cannot see that. */
+  const clear = await page.waitForFunction(id => {
+    const top = document.getElementById(id).getBoundingClientRect().top;
+    const bar = document.querySelector(".controls");
+    const barBottom = bar && getComputedStyle(bar).position === "sticky" ? bar.getBoundingClientRect().bottom : 0;
+    return top >= barBottom - 1 && top < innerHeight;
+  }, v.target, { timeout: 5000 }).then(() => true, () => false);
+  assert.ok(clear, "the bugs list lands below the sticky controls bar, not under it");
+  const rows =await target.locator(".setrow").evaluateAll(rs => rs.map(r => r.textContent.replace(/\s+/g, " ").trim()));
+  assert.deepEqual(rows.map(r => r.match(/^(open|fixed)/)?.[1]), ["open", "open", "open", "fixed"], `open bugs first: ${rows.join(" | ")}`);
+  assert.match(rows[0], /Class-wide PTR bug.*all .* specs/, "newest open bug first, marked class-wide");
+  assert.match(rows[2], /Live bug.*live 12\.1\.7/);
+  assert.match(rows[3], /Fixed PTR bug.*fixed/, "the fixed bug keeps its fix date");
+});

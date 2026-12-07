@@ -868,6 +868,21 @@
           "specs": [
             "Brewmaster"
           ]
+        },
+        {
+          "name": "Seiryoku",
+          "credential": "Peak of Serenity WW Vet, the server's Windwalker veterans who help maintain its Windwalker guides",
+          "specs": [
+            "Windwalker"
+          ],
+          "transcribable": false,
+          "discordMark": {
+            "server": "Peak of Serenity",
+            "role": "WW Vet",
+            "verifiedDate": "2026-12-06"
+          },
+          "latest": "12.2 First impressions — Peak of Serenity #wind-discussion (2026-12-03)",
+          "verifiedDate": "2026-12-06"
         }
       ],
       "sites": [
@@ -1005,6 +1020,22 @@
           "specs": [
             "Protection"
           ]
+        },
+        {
+          "name": "Clarius",
+          "credential": "Wowhead Holy Paladin guide author (HolyClarius) and writer of Wowhead's Holy Paladin class-change reviews; Holy Staff and moderator in the Hammer of Wrath Discord",
+          "url": "https://www.wowhead.com/guide/classes/paladin/holy/overview-pve-healer",
+          "specs": [
+            "Holy"
+          ],
+          "transcribable": false,
+          "discordMark": {
+            "server": "Hammer of Wrath",
+            "role": "Holy Staff",
+            "verifiedDate": "2026-12-06"
+          },
+          "latest": "General 12.2.0 Hpal Stuff — Hammer of Wrath #holy-announcements (2026-12-04), landed as the 12.2 Holy Paladin writeup. Wowhead guide last updated 2026-10-13 (patch 12.1.7).",
+          "verifiedDate": "2026-12-06"
         }
       ],
       "sites": [
@@ -1064,7 +1095,12 @@
           ],
           "channelId": "UCxy6bJJ49XFSTxSPiU9wmpw",
           "latest": "Icy Veins Discipline Priest guide last updated Jun 15, 2026 (Patch 12.0.7); byline 'Clandon, Healer in Vindicatum and Owner of Warcraft Priests Class Discord.'",
-          "verifiedDate": "2026-06-15"
+          "verifiedDate": "2026-06-15",
+          "discordMark": {
+            "server": "Warcraft Priests",
+            "role": "Disc Team",
+            "verifiedDate": "2026-12-06"
+          }
         },
         {
           "name": "Niphyr",
@@ -1368,6 +1404,21 @@
           "verifiedDate": "2026-08-10",
           "channelId": "UCH4rkn3ogDSvvtogIz8q0KQ",
           "latest": "Down in the Dummy Dome: The Restoration Shaman Results (2026-08-08)"
+        },
+        {
+          "name": "Dr. Iptinu",
+          "credential": "Earthshrine MVP with the Restoration role, which the server reserves for its moderators and MVPs",
+          "specs": [
+            "Restoration"
+          ],
+          "transcribable": false,
+          "discordMark": {
+            "server": "Earthshrine",
+            "role": "MVP (Restoration)",
+            "verifiedDate": "2026-12-06"
+          },
+          "latest": "Season 3 Tier Set — Earthshrine #restoration (2026-12-04)",
+          "verifiedDate": "2026-12-06"
         }
       ],
       "sites": [

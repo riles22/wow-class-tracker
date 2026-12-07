@@ -46,7 +46,7 @@ runs (2026-07-31), which were sound but left drift the next nightly had to absor
    finish before you start: you would have to wait for it before pushing anyway, and
    starting after it saves redoing the run on top of its commit.
 2. **Do the work through the existing skills** (refresh-tiers / refresh-metrics /
-   ptr-watch / watch-creators / paste-discord). They carry the per-source gotchas; do
+   ptr-watch / watch-creators / paste-discord / discord-scan). They carry the per-source gotchas; do
    not improvise transport recipes here.
 3. **The manifest rule** (this is where the 07-28 run drifted):
    - **Full refresh** (you re-attempted every requirement, like a nightly): rewrite
@@ -139,6 +139,9 @@ the things a datacenter runner physically cannot do:
 - read the browser lane (Wowhead letter pages; Archon's letter pages and its three Mythic
   rankings pages, for letters, numbers and survivability; queued captions) when Claude in
   Chrome is connected (below);
+- scan the class Discords (`discord-scan`) when ptr-watch logged a build or hotfix newer than
+  that skill's last scanned-through date, in the same Brave the browser lane uses (owner
+  decision 2026-12-06; the nightly never does this);
 - verify-and-log what CI already refreshed today rather than rewriting it.
 
 The WCL rows the nightly records `unreachable` are not in scope: nothing reaches them from
@@ -334,8 +337,14 @@ no-staleness-gate policy still holds *within* whichever scope you pick.
    refresh-metrics' WoWMeta recipe. (Until 2026-10-06 this line said to hold WoWMeta while
    it was under review, citing a refresh-tiers log entry pruned long ago.)
 
-The gear explorer, and the guide harvest this list carried as its fourth item, were removed
-from the project on 2026-10-28; there is no gearing step.
+4. **`discord-scan`** (owner decision 2026-12-06), after ptr-watch, and only when ptr-watch
+   found a feed entry dated after the scanned-through date in `discord-scan/log.md`. It needs
+   Brave with Discord signed in; without it, skip and say so. Unattended, it lands takes only
+   from a role in its table's Counts column, writes no writeup without a stated verdict, and
+   lands bugs; everything else goes to the report.
+
+The gear explorer, and the guide harvest this list carried as its fourth item until
+2026-10-28, were removed from the project; there is no gearing step.
 
 ## Orchestration limits (a scheduled run is unattended)
 
@@ -364,7 +373,9 @@ per bracket and each page's own date; then the browser lane: each site read, sto
 what) or skipped, Archon's series lines (✓ written, = unchanged, – empty, ✗ refused and
 why) and any value-move finding with how it was acked or held; then builds/hotfixes
 found (12.2 PTR builds and hotfix rounds included); videos processed and queue count before→after;
-takes **and** metaNotes added; sources refreshed vs verified-unchanged; whether the
+takes **and** metaNotes added; the Discord scan (run or skipped and why, servers read,
+takes, writeups and bugs landed, bugs ptr-watch marked fixed); sources refreshed vs
+verified-unchanged; whether the
 manifest was rewritten or deliberately left alone and why; what `check-refresh
 --manifest` printed; what was rebuilt; whether you pushed, or held the push and for which
 run (id and status), and what you did once it finished.

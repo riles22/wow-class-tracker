@@ -362,6 +362,21 @@ article), read the open cycle: "12.2 PTR", patch 12.2.
    the outlook tally, which is intended: it is genuinely not evidence of a direction.
    If a spec's changes ARE one-directional, keep them in one line so they do vote.
 
+3c. **Known bugs fixed by this post** (`data/known-bugs.json`, owner decision 2026-12-06).
+   For each new build, PTR hotfix round or live hotfix you log, read the open bugs of the
+   same realm and patch and check whether the post says it fixed one ("now works as
+   intended", "fixed an issue where …", "corrected"). When it plainly does, set
+   `status: "fixed"`, `fixed` (the post's date) and `fixedSource` (the post's forum URL, or
+   the Wowhead round-up for a PTR hotfix round). Never delete a bug, never mark one fixed
+   on a post that only touches the same ability, and never ADD a bug from the official
+   notes: bugs come from players and theorycrafters (the discord-scan and paste-discord
+   skills). Bugs are display-only, so this moves no letter. Record in `log.md` which bugs
+   the run closed.
+   **Then the Discord scan.** A local or interactive run that logged a new build or hotfix
+   this run runs the `discord-scan` skill afterwards (the owner's daily `wow-ptr-watch`
+   task does this on its own). The nightly never does: it has no browser and Discord is
+   local-only (hard rule 6).
+
 4. **Spec writeups**: while scanning the RSS, also flag per-spec 12.2 review/first-look
    articles ("12.2 <spec> changes/review/tier set...", "Season 3 <spec> ...") as writeup
    material for untracked specs, and distill them into the spec's `ptr` object in

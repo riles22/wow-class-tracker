@@ -5,10 +5,12 @@ description: Fold manually-pasted theorycrafter content (Discord posts, class-se
 
 # Paste-in — Discord and other unfetchable sources
 
-Hard rule 6 says Discord is **never fetched** (auth + TOS). That rule is about fetching, not
-about knowing: the class Discords are where the best theorycrafting actually happens,
-and Riley reads them. This skill is the sanctioned path for that content — a human reads it,
-pastes it, and it lands with provenance strong enough that a stranger can judge it.
+The class Discords are where the best theorycrafting actually happens. Since 2026-12-06
+(owner decision, hard rule 6) there are two sanctioned paths for that content: the
+**`discord-scan` skill**, which reads the servers itself in Riley's signed-in browser, and
+**this skill**, for what Riley reads and pastes. Both land through the same three lanes
+(writeup, server-marked take, known bug) with provenance strong enough that a stranger can
+judge it, and this skill's rules on dates, verdicts and distilling bind the scan too.
 
 ## What this skill is defending against
 
@@ -77,7 +79,8 @@ If a link exists — a Wowhead article, a HackMD, a forum post — prefer the li
 | The paste is… | Lane | Shape |
 |---|---|---|
 | A spec's overall read of the open PTR cycle's patch (what changed, is it better or worse) — **open cycle only**, see below | `spec.ptr` writeup in `data/specs.json` | `verdict` · `theme` · `summary` · `changes[]` · `set2`/`set4` · `watch` · `sourceLabel`/`source` · **`asOf`** |
-| One cited opinion from a named specialist | `takes[]` in `data/creator-takes.json` | scoped to specs that creator is credible on; needs a `url` on a `TAKE_HOSTS` host |
+| One cited opinion from a named specialist | `takes[]` in `data/creator-takes.json` | scoped to specs that creator is credible on; a `url` on a `TAKE_HOSTS` host, **or** a Discord post by an author the server marks as an expert: `via: "discord"` + `sourceLabel`, no `url` (below) |
+| A bug in a spec's kit (a set bonus not working as written, an ability misbehaving, a crash) | `bugs[]` in `data/known-bugs.json` | `id` · `class` · `spec?` · `realm` · `patch` · `title` · `detail?` · `reported` · `source`/`sourceLabel` · `status: "open"` (below) |
 | A cross-class season/meta read from a general creator | `metaNotes[]` in `data/creator-takes.json` | author must be in `generalCreators[]`; needs a `url` on a `TAKE_HOSTS` host |
 | A tuning change from an official build, hotfix or patch notes | **Not this skill** — `ptr-watch` logs it from the official post (live ones as feed entries with `realm: "live"`, never into `spec.ptr`) | the official post is canonical; Discord is hearsay about it |
 
@@ -110,8 +113,20 @@ writes no `spec.ptr` at all: no new writeup, no `changes[]` line, no `watch` edi
 - **`takes[]`**, when the author is a registered specialist for that class in
   `community.json` (`classes[].creators`, inside their `specs` scope) **and** the same read
   exists in a linkable form on a `TAKE_HOSTS` host (`src/validate.mjs`). Validation requires a
-  `url` on every take, and Discord and Google Docs are not on that list, so a HackMD page, a
-  Wowhead article or a video of the same read qualifies and the Discord post alone does not.
+  `url` on every linked take, and Discord and Google Docs are not on that list, so a HackMD
+  page, a Wowhead article or a video of the same read is cited by its link. **A Discord post
+  alone qualifies when its author is server-marked** (owner decision 2026-12-06): the
+  author's `community.json` creator entry carries `discordMark { server, role,
+  verifiedDate }`, the role the server itself shows on their profile (Theorycrafter, Expert,
+  a spec's Staff or Team, MVP, a spec veteran role; the discord-scan skill has the table per
+  server), and `server` is the class's Discord or one of its `altDiscords`. Then the take
+  carries `via: "discord"` and `sourceLabel` "<Who> (<Server> #channel) — Discord" and no
+  `url`. If the author is not in `community.json` yet, add them with the mark, a `specs`
+  scope matching what they write about, `transcribable: false`, and no `url` unless they
+  have a real one (a guide byline). Riley cannot confirm a role from a paste alone: check
+  the profile in the server, or ask Riley to read it off, before writing the mark.
+  `sentiment` is the post's own overall read; a post that reports changes without grading
+  the spec is `mixed`.
   Frame it as watch-creators step 4 does: `patchContext` "Season 2 live (12.1.7) — …" by that
   step's release-date rule (never "PTR", never a new season), `date` = the day the source said
   it, `sentiment` = the source's own read, `bracket` when the source names one, and supersede
@@ -126,13 +141,26 @@ writes no `spec.ptr` at all: no new writeup, no `changes[]` line, no `watch` edi
   moves no forecast; a "12.2 PTR — …" take joins the 12.2 forecast's expert panel, and a
   "12.2 PTR — …" metaNote dated on or after `since` can nudge it (CLAUDE.md, the forecast's
   evidence window).
-- **Otherwise the run report** (the session's closing report to Riley): an unlinkable live
-  read, or an author not registered for that class and spec, has no honest lane on the site.
+- **Otherwise the run report** (the session's closing report to Riley): an unlinkable read
+  from an author the server does not mark, or an author outside their scope for that spec,
+  has no honest lane on the site.
   (An unlinkable Discord post that is a spec's overall 12.2 read is the writeup lane above,
   with `sourceLabel`.) Report who / where / when, a one-line gist in the tracker's words
   (never the pasted text), and why it did not land. Registering or rescoping the author is
   Riley's edit (Gotchas). Never force the read into `spec.ptr`, `takes[]` or `metaNotes[]`
   to keep it.
+
+**Known bugs** (`data/known-bugs.json`, owner decision 2026-12-06). A bug report lands
+here, never in a writeup's `watch` alone and never as a take. `id` is a short kebab slug,
+unique in the file. `spec` is omitted for a class-wide bug. `realm`/`patch` follow the feed:
+a 12.2 PTR bug is `realm: "ptr", patch: "12.2"`. `title` is one line in the tracker's own
+words (≤160 characters), `detail` optional (≤500). `reported` is the date the source said
+it. Cite `source` (a `WRITEUP_HOSTS` link) when one exists, else `sourceLabel` "… —
+Discord"; the reporter is named only when the server marks them, otherwise the label is
+"<Server> #channel — Discord". Every bug lands `status: "open"`. Only ptr-watch marks one
+`fixed`, from the official notes that fix it. Bugs are display-only and never move a letter,
+so a bug needs no verdict, but it does need the source to describe it as a bug, not a
+complaint about tuning.
 
 ### 4. Write it
 
@@ -147,9 +175,9 @@ take follows watch-creators step 4 for its shape, framing and supersession.
 - **The archived 12.1 writeups take no provenance repair.** `data/ptr-writeups/12.1.json` is
   append-only and Gate-0 immutable. If a paste supplies the real date or link for one of
   them, put it in the run report; nothing in the archive is edited.
-- `sourceLabel` format (writeups only; a take needs a `url`):
-  `"<Who> (<Server>) — Discord"`, e.g. `"Clarius (Hammer of Wrath) — Discord"`. Add the
-  channel when it disambiguates.
+- `sourceLabel` format (writeups, Discord takes and bugs):
+  `"<Who> (<Server> #channel) — Discord"`, e.g. `"Clarius (Hammer of Wrath
+  #holy-announcements) — Discord"`. Validation requires the label to end in " — Discord".
 - The **verdict is the source's**. If the paste doesn't clearly support Positive / Mixed /
   Negative, say so and ask — do not split the difference to make it fit.
 - If the source is uncertain or hedging, that belongs in `watch`, not smoothed out of the

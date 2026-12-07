@@ -9490,6 +9490,42 @@
       "url": "https://youtu.be/HOaLIzxHfd0?t=200",
       "claim": "The change he is most excited about is Spirit Font no longer needing injured targets: it now lands on five allies for its full duration. He expects it to help Mythic+ in both quality of life and throughput, since it keeps its value through jumping health bars and lets the Elusive Mist interaction pre-empt one-shots and give its 6% damage reduction more reliably. He notes he still has to test it in keys.",
       "superseded": false
+    },
+    {
+      "class": "Shaman",
+      "spec": "Restoration",
+      "creator": "Dr. Iptinu",
+      "date": "2026-12-04",
+      "sentiment": "mixed",
+      "patchContext": "12.2 PTR — Season 3 tier set first look (Earthshrine #restoration). No content type is named, so both.",
+      "via": "discord",
+      "sourceLabel": "Dr. Iptinu (Earthshrine #restoration) — Discord",
+      "claim": "The 2-set, a Shadow Conduit Totem cast off Healing Stream or Stormstream Totem, is interesting, fits the theme and is well implemented. The 4-set misses the mark: its stored healing caps near two thirds of the Shaman's own health (about 1 million at item level 380), under a fifth of five health bars on a one-minute cooldown, and tying its release to Nature's Swiftness, which is pressed on cooldown anyway, means it overheals or loses uses.",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Windwalker",
+      "creator": "Seiryoku",
+      "date": "2026-12-03",
+      "sentiment": "mixed",
+      "patchContext": "12.2 PTR — first impressions of the Eclipse notes (Peak of Serenity #wind-discussion), self-described as opinion not yet backed by theorycrafting. No content type is named, so both.",
+      "via": "discord",
+      "sourceLabel": "Seiryoku (Peak of Serenity #wind-discussion) — Discord",
+      "claim": "The 30% Strike of the Windlord buff may not be enough to catch Whirling Dragon Punch, the apex change should bring the apex back into single-target builds, Heart now extends rather than stacks and is easier to manage, and the Shado-Pan Flurry Strikes buff likely is not enough. The set's Rising Sun Kick casts in AoE through Rushing Wind Kick should be fun, but a 35% 4-set proc chance may frustrate; a guaranteed proc would be better.",
+      "superseded": false
+    },
+    {
+      "class": "Priest",
+      "spec": "Discipline",
+      "creator": "Clandon",
+      "date": "2026-12-05",
+      "sentiment": "mixed",
+      "patchContext": "12.2 PTR — first days of testing (Warcraft Priests #disc-general and #disc-questions, 2026-12-04 to 12-05). No content type is named, so both.",
+      "via": "discord",
+      "sourceLabel": "Clandon (Warcraft Priests #disc-questions) — Discord",
+      "claim": "The tier set is very cool and fun, and play shifts back toward the pet package, which is numerically quite strong after the Shadowfiend damage buffs: anyone who enjoyed early Season 1 will enjoy Season 3. Testing still says little, because the set is bugged and the first raid tests were heroic bosses.",
+      "superseded": false
     }
   ],
   "metaNotes": [

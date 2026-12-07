@@ -418,3 +418,16 @@ test("forumTopicOf keys a forum citation by host and topic id", () => {
   assert.notEqual(forumTopicOf("https://eu.forums.blizzard.com/en/wow/t/x/626484"), forumTopicOf("https://us.forums.blizzard.com/en/wow/t/x/626484"));
   assert.equal(forumTopicOf(null), "");
 });
+
+test("digestMarkdown: a new known bug and a bug marked fixed each get a line; an unchanged one does not", () => {
+  const base = payload([spec("Paladin", "Holy", { consensus: { raid: { tier: "A" }, mplus: { tier: "A" } } })]);
+  const bug = (id, status, extra = {}) => ({ id, class: "Paladin", spec: "Holy", realm: "ptr", patch: "12.2", title: `Bug ${id}`, reported: "2030-01-02", sourceLabel: "X (Y #z) — Discord", status, ...extra });
+  const oldPayload = { ...base, knownBugs: [bug("same", "open"), bug("gets-fixed", "open")] };
+  const newPayload = { ...base, knownBugs: [bug("same", "open"), bug("gets-fixed", "fixed", { fixed: "2030-01-05", fixedSource: "https://www.wowhead.com/news=1" }), bug("new-one", "open")] };
+  const md = digestMarkdown({ oldPayload, newPayload, manifest: null, runUrl: null });
+  assert.ok(md.includes("**Known bugs, new or fixed (2):**"), md);
+  assert.ok(md.includes("- Fixed 2030-01-05 — **Holy Paladin** (ptr 12.2): Bug gets-fixed"), md);
+  assert.ok(md.includes("- New — **Holy Paladin** (ptr 12.2): Bug new-one"), md);
+  assert.ok(!md.includes("Bug same"), md);
+  assert.ok(!md.includes("Quiet run"), "a bug change is not a quiet run");
+});
