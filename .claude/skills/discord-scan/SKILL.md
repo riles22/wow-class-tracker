@@ -71,18 +71,18 @@ run never counts an Unclear role.
 |---|---|---|---|---|---|
 | Death Knight | Acherus ⚠ honeypot | 118342632215674881 | — | Moderator, Tier Three Sub | Useful Minion |
 | Death Knight (Blood) | Death's Advance | 1080120217503551599 | — | — | Custodian, Steward, Concierge |
-| Druid | Dreamgrove | 114145367322394624 | Expert, "<Spec> Expert" | Admin, Moderator, Regular | — |
+| Druid | Dreamgrove | 114145367322394624 | Expert, "<Spec> Expert" | Admin, Moderator, Regular | Theorycrafting (held by many non-experts; it seems to open the `-tc` channels) |
 | Demon Hunter | The Fel Hammer ⚠ honeypot | 213770335735119873 | — | Admin | Slayer, Distinguished, Prepared |
-| Evoker | Wyrmrest Temple | 965456344360583188 | — | Admin, Moderator | Aspect, Drake |
-| Hunter | Trueshot Lodge | 129594743393878017 | Theorycrafters & Experts, SimC Maintainer/Developer | Staff, PvP Experts (PvE tracker) | — |
+| Evoker | Wyrmrest Temple | 965456344360583188 | "<Spec> Drake" (staff grant it to knowledgeable, helpful, skilled players and can take it back; owner decision 2026-12-06) | Admin, Moderator | Aspect |
+| Hunter | Trueshot Lodge | 129594743393878017 | Theorycrafters & Experts, SimC Maintainer/Developer, Icy-Veins/Wowhead Guides (the guide writers; owner decision 2026-12-06) | Staff, PvP Experts (PvE tracker), Multispeccer (self-assigned) | — |
 | Mage | Altered Time | 122270271095832576 | Expert | Staff | Contributor |
-| Monk | Peak of Serenity | 114786249750872069 | WW Vet / Veteran (they maintain the PvE guides) | Admin, Mod, Patron | — |
+| Monk | Peak of Serenity | 114786249750872069 | The spec Veterans: WW Vet, BrM Vet, MW Vet (they maintain the PvE guides) | Admin, Mod, Patron | — |
 | Paladin | Hammer of Wrath | 115288062094868481 | Theorycrafters, "<Spec> Staff" | Moderators, Templar (activity role) | Templar Staff |
 | Priest | Warcraft Priests | 118456785047781384 | Shadow Team, Disc Team, Holy Team (the welcome post: spec contributors) | Moderator | — |
-| Rogue | Ravenholdt | 124169701881282560 | — | — | Shadows, Shadowblades, Community Figures, Defias Brotherhood |
+| Rogue | Ravenholdt | 124169701881282560 | — | Build roles such as "Outlaw - HO / Supercharger" (self-assigned) | Shadows, Shadowblades, Community Figures, Defias Brotherhood |
 | Shaman | Earthshrine | 91325323542552576 | MVP with its coloured primary-spec role | — | Moderator's spec role |
 | Warlock | Council of the Black Harvest | 146682622016356353 | — | — | Overlord, Masters, A.I., MVP, Contributors |
-| Warrior | Skyhold | 148872210742771712 | Theorycrafter | Live | Val'kyr, Stormforged |
+| Warrior | Skyhold | 148872210742771712 | Theorycrafter | Live | Val'kyr, Stormforged, SF |
 
 A server's announcement channel for a spec (Hammer of Wrath's `#holy-announcements`, say)
 is posted to by its staff; the role on the poster's profile still decides.
@@ -147,3 +147,9 @@ is posted to by its staff; the role on the poster's profile still decides.
   role; never guess a real name or link another account to them.
 - **One read, one lane.** A marked theorycrafter's overall verdict is a writeup OR a take,
   never both (the forecast reads both lanes, so both would count it twice).
+- **Search dates are UTC; `date` and `reported` are Pacific.** A result's `<time datetime>`
+  is UTC, so a post made after 4 pm Pacific reads as the next day. Take the date from the
+  message id in the jump URL instead: `(BigInt(id) >> 22n) + 1420070400000n` is its epoch
+  milliseconds. Add `after:<day before the window>` to every query to keep paging short; a
+  server's first search sometimes says "No Results" until Enter is pressed again (after the
+  search-focus check).

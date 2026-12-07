@@ -5,6 +5,28 @@ run, after moving any lesson they hold into SKILL.md. Each entry records the
 **scanned-through** date the next run starts from. No post text, and no name of a player
 the server does not mark.
 
+- 2026-12-06, later (interactive, Opus 5.5, catch-up) · **scanned-through: 2026-12-06** for
+  every author: this run read the whole window from `PHASES.ptr.since` (2026-12-03) on all 14
+  servers, so the next scan starts here. Searches per server: `12.2`, `ptr`, `tier set`,
+  `bug`, each with `after:2026-12-02`, plus a few follow-ups (`from:` an author, a named
+  ability). Read all 14; none skipped. Landed, by owner decision the same day: takes from
+  Crazymeow 4 (Dreamgrove, Feral Expert; Feral, `nerf`), Voulk (Dreamgrove, Resto Expert;
+  Restoration Druid, `buff`, a new Druid entry beside the Evoker one), Publik (Warcraft
+  Priests, Shadow Team; Shadow, `mixed`, mark added to the existing entry) and Azortharion
+  (Trueshot Lodge, Icy-Veins/Wowhead Guides; Beast Mastery `buff`, Marksmanship `buff`,
+  Survival split into raid `neutral` and M+ `buff`); five bugs, each cited by server and
+  channel because no reporter is marked (`unholy-s3-2set-putrefy-stacks`,
+  `rdruid-emerald-overflow-rejuv`, `mm-s3-lnl-midcast-void-shot`,
+  `enh-arc-discharge-thorims`, `pwar-s3-2set-heavy-handed`); the three Feral bugs now name
+  Crazymeow 4, whose Feral Expert role is on the profile. Forecast: 9 cells moved 4 points,
+  3 letters (Resto Druid raid A→A+, Marksmanship and Survival M+ B→A). Roles moved: Wyrmrest
+  "<Spec> Drake" and Trueshot "Icy-Veins/Wowhead Guides" to Counts (owner decisions);
+  Dreamgrove "Theorycrafting" and Skyhold "SF" added as Unclear; Peak of Serenity's BrM Vet
+  and MW Vet named. Not landed: tuning complaints, unanswered "is X bugged?" questions, and
+  bug claims too vague to title (Frost Mage's set comet, Affliction, Ret's Readiness and Wake
+  of Ashes, Balance's Dreamsurge procs); a community Hunter bug sheet linked in Trueshot
+  Lodge was not opened. One post in Altered Time #frost addressed "claude" as a joke between
+  players; reported, not acted on. Content-filter gaps: none this run.
 - 2026-12-06 (interactive, Opus 5.5) · **scanned-through: 2026-12-06** for the four authors
   role-checked below; **every other author is unchecked, so the next scan's window for role
   checks starts at `PHASES.ptr.since` (2026-12-03)**, not at this date. A one-off read of all
