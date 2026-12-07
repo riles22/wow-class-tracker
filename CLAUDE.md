@@ -896,6 +896,22 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   `index.html`, `forecast-report.html` and `s1.html`, with no fragment, because the gearing
   deep link was the only relative href that carried one. Any other relative href is still a
   finding.
+- **Tracker switch** (2026-12-07, owner decision): the masthead's identity line carries a
+  two-item switch, `.gameswitch`: "Retail" as plain text (this page) and "Forever" as the
+  page's one link to Riley's WoW: Forever tracker, https://riles22.github.io/wow-forever-tracker/.
+  That tracker is a separate public repo (`riles22/wow-forever-tracker`, local folder
+  `Documents\Projects\WoW Forever Tracker`) with its own data, rules and deploy, and its
+  masthead links back here. The link is the only tie: nothing of either tracker is written
+  into the other, and no gate, nightly step or data file here knows it exists. It must never
+  cost the bar a row. Measured before it shipped, the two-word form wrapped the bar at
+  1000px (60px to 94px) and took a row of its own at 375px (87px to 126px), so under 1100px
+  only the link shows, as a chip the height of the patch chip ("Forever ›"), and from 760 to
+  1099px the search's flex basis drops from 220px to 150px. On phones it fits because the
+  brand mark stays 26px (it used to grow to 32px with a 9px margin under 560px). After the
+  change the bar is the same height as before at 1440, 1024, 800 and 600px and 5px shorter
+  at 375px. A UI invariant pins the href and that the switch shares the identity line at
+  1440, 1024 and 375px. An absolute https href needs no entry in the injection invariant's
+  relative-href allowlist.
 - **Fight view**: `data/encounter-tiers.json` holds Archon per-boss (throughput) and
   per-dungeon (score) tiers — single-source by design, labeled as Archon in the UI; the
   Fight selector swaps the matching tier column. Refresh alongside the tier lists.
