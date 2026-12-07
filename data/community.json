@@ -432,6 +432,38 @@
           "channelId": "UC_0qsnA6yJ_DzEvKsm-XdvQ",
           "latest": "12.1 GUARDIAN DRUID Mythic+ and Raid Guide | Midnight Season 2 (2026-08-12)",
           "verifiedDate": "2026-08-12"
+        },
+        {
+          "name": "Crazymeow 4",
+          "credential": "Dreamgrove Expert and Feral Expert, the roles the server gives its Feral specialists",
+          "specs": [
+            "Feral"
+          ],
+          "transcribable": false,
+          "discordMark": {
+            "server": "Dreamgrove",
+            "role": "Feral Expert",
+            "verifiedDate": "2026-12-06"
+          },
+          "latest": "Known 12.2 PTR Feral bugs — Dreamgrove #feral-tc (2026-12-03); how Feral feels on the PTR — Dreamgrove #feral (2026-12-05)",
+          "verifiedDate": "2026-12-06"
+        },
+        {
+          "name": "Voulk",
+          "credential": "Wowhead healing expert and creator of QE Live; Dreamgrove Expert and Resto Expert",
+          "url": "https://questionablyepic.com/blog/",
+          "specs": [
+            "Restoration"
+          ],
+          "transcribable": false,
+          "discordMark": {
+            "server": "Dreamgrove",
+            "role": "Resto Expert",
+            "verifiedDate": "2026-12-06"
+          },
+          "latest": "First read of the 12.2 notes — Dreamgrove #resto (2026-12-03)",
+          "verifiedDate": "2026-12-06",
+          "scopeNote": "Druid entry added 2026-12-06 for Dreamgrove Discord takes; the Evoker entry carries the video channel, so this one is transcribable:false and is never polled."
         }
       ],
       "sites": [
@@ -609,10 +641,15 @@
           "name": "Azortharion",
           "credential": "Icy Veins Hunter writer",
           "url": "https://hackmd.io/@Azortharion/HunterPatch121-1",
-          "latest": "Patch 12.1 / Initial Changes Breakdown (HackMD)",
-          "verifiedDate": "2026-07-01",
+          "latest": "Season 3 tier set overviews — Trueshot Lodge #beast-mastery-news, #marksmanship-news and #survival-news (2026-12-06)",
+          "verifiedDate": "2026-12-06",
           "transcribable": false,
-          "flagNote": "2026-08-08: set transcribable:false — all live takes cite hackmd.io (Trueshot Lodge) — a written theorycrafter, not a video creator. Previously transcribable with no channelId, so RSS discovery silently skipped him every run while the flag implied a video lane existed."
+          "flagNote": "2026-08-08: set transcribable:false — all live takes cite hackmd.io (Trueshot Lodge) — a written theorycrafter, not a video creator. Previously transcribable with no channelId, so RSS discovery silently skipped him every run while the flag implied a video lane existed.",
+          "discordMark": {
+            "server": "Trueshot Lodge",
+            "role": "Icy-Veins/Wowhead Guides",
+            "verifiedDate": "2026-12-06"
+          }
         },
         {
           "name": "Dalaran Gaming",
@@ -1084,7 +1121,12 @@
           ],
           "channelId": "UCe3T4NdDefzMzebcV2HTtuA",
           "latest": "Shadow Priest Season 2: Everything You Need to Know | Midnight (2026-08-10)",
-          "verifiedDate": "2026-06-22"
+          "verifiedDate": "2026-06-22",
+          "discordMark": {
+            "server": "Warcraft Priests",
+            "role": "Shadow Team",
+            "verifiedDate": "2026-12-06"
+          }
         },
         {
           "name": "Clandon",

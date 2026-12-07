@@ -45,7 +45,7 @@
       "title": "Logging in as Feral crashes the game",
       "detail": "Workaround: choose to ignore future errors when prompted.",
       "reported": "2026-12-03",
-      "sourceLabel": "Dreamgrove #feral-tc — Discord",
+      "sourceLabel": "Crazymeow 4 (Dreamgrove #feral-tc) — Discord",
       "status": "open"
     },
     {
@@ -56,7 +56,7 @@
       "patch": "12.2",
       "title": "A Swipe that reaches the Void Slash energy threshold fires its shadow damage at once, and neither that Swipe nor the next is empowered",
       "reported": "2026-12-03",
-      "sourceLabel": "Dreamgrove #feral-tc — Discord",
+      "sourceLabel": "Crazymeow 4 (Dreamgrove #feral-tc) — Discord",
       "status": "open"
     },
     {
@@ -68,7 +68,65 @@
       "title": "Season 3 4-set buff (Void Shrouded Claws) adds its previous duration on each application, so it can be stretched to days",
       "detail": "It drops past a threshold of roughly 25 to 34 days, or on a talent change.",
       "reported": "2026-12-03",
-      "sourceLabel": "Dreamgrove #feral-tc — Discord",
+      "sourceLabel": "Crazymeow 4 (Dreamgrove #feral-tc) — Discord",
+      "status": "open"
+    },
+    {
+      "id": "unholy-s3-2set-putrefy-stacks",
+      "class": "Death Knight",
+      "spec": "Unholy",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Season 3 2-set: Soul Reaper casts its Putrefies before it consumes the Lesser Ghoul stacks, so the stacks are not spent",
+      "detail": "One stack still yields all three Putrefies; above five stacks the count ends at five. Nothing fires with no stacks.",
+      "reported": "2026-12-05",
+      "sourceLabel": "Acherus #unholy-main — Discord",
+      "status": "open"
+    },
+    {
+      "id": "rdruid-emerald-overflow-rejuv",
+      "class": "Druid",
+      "spec": "Restoration",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Keeper of the Grove's Emerald Overflow does not extend Rejuvenation",
+      "reported": "2026-12-04",
+      "sourceLabel": "Dreamgrove #resto — Discord",
+      "status": "open"
+    },
+    {
+      "id": "mm-s3-lnl-midcast-void-shot",
+      "class": "Hunter",
+      "spec": "Marksmanship",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Season 3 2-set: a Lock and Load proc during a Steady Shot or Aimed Shot cast gives no Void Shot",
+      "reported": "2026-12-04",
+      "sourceLabel": "Trueshot Lodge #mm-ptr — Discord",
+      "status": "open"
+    },
+    {
+      "id": "enh-arc-discharge-thorims",
+      "class": "Shaman",
+      "spec": "Enhancement",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Arc Discharge: the Stormstrike its Lava Lash casts does not trigger Thorim's Invocation",
+      "detail": "Reported as suspected: no Lightning Bolt follows, only the Windstrike, while the same interaction works during Doom Winds.",
+      "reported": "2026-12-06",
+      "sourceLabel": "Earthshrine #enhancement — Discord",
+      "status": "open"
+    },
+    {
+      "id": "pwar-s3-2set-heavy-handed",
+      "class": "Warrior",
+      "spec": "Protection",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Season 3 2-set: Execute triggers no Void Eruption unless Heavy Handed is talented",
+      "detail": "Tested on target dummies by swapping the talent, on two days.",
+      "reported": "2026-12-05",
+      "sourceLabel": "Skyhold #protection — Discord",
       "status": "open"
     }
   ]

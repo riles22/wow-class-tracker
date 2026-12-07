@@ -9526,6 +9526,92 @@
       "sourceLabel": "Clandon (Warcraft Priests #disc-questions) — Discord",
       "claim": "The tier set is very cool and fun, and play shifts back toward the pet package, which is numerically quite strong after the Shadowfiend damage buffs: anyone who enjoyed early Season 1 will enjoy Season 3. Testing still says little, because the set is bugged and the first raid tests were heroic bosses.",
       "superseded": false
+    },
+    {
+      "class": "Druid",
+      "spec": "Feral",
+      "creator": "Crazymeow 4",
+      "date": "2026-12-05",
+      "sentiment": "nerf",
+      "patchContext": "12.2 PTR — how Feral feels on the PTR (Dreamgrove #feral), following their first read of the Season 3 set on 12-03. No content type is named, so both.",
+      "via": "discord",
+      "sourceLabel": "Crazymeow 4 (Dreamgrove #feral) — Discord",
+      "claim": "The Season 3 set is an AoE set built around pressing Swipe, a design they like more than the last several sets, but it is weaker than they first thought and tuned low, and they have little faith in how it will perform.",
+      "superseded": false
+    },
+    {
+      "class": "Druid",
+      "spec": "Restoration",
+      "creator": "Voulk",
+      "date": "2026-12-03",
+      "sentiment": "buff",
+      "patchContext": "12.2 PTR — first read of the Eclipse notes (Dreamgrove #resto). No content type is named, so both.",
+      "via": "discord",
+      "sourceLabel": "Voulk (Dreamgrove #resto) — Discord",
+      "claim": "A quite positive first read: the changes are very good apart from the lack of a new healing cooldown. Apex power moves into base spells, Swiftmend can be cast on others, Regrowth is stronger and key spells gain 15%. The worry is the reworked Keeper of the Grove tree, whose flat healing may be outscaled on hard raid bosses; clearing out the spec's useless talents would be the next thing to fix.",
+      "superseded": false
+    },
+    {
+      "class": "Priest",
+      "spec": "Shadow",
+      "creator": "Publik",
+      "date": "2026-12-03",
+      "sentiment": "mixed",
+      "patchContext": "12.2 PTR — first look at the Eclipse build (Warcraft Priests #shadow-general). No content type is named, so both.",
+      "via": "discord",
+      "sourceLabel": "Publik (Warcraft Priests #shadow-general) — Discord",
+      "claim": "Shadow Word: Madness becomes a damage-over-time effect to manage again, aiming for about 90% uptime now that Maddening Tentacles is gone, and the Mind Blast set likely brings back Thought Harvester's two Mind Blast charges. Halo is no longer its own spell and is tied to Voidform; Archon gains a third choice node, 5% more Voidform damage or a 90-second Voidform, the second awkward beside a two-minute Power Infusion. SimC support for the PTR is in progress.",
+      "superseded": false
+    },
+    {
+      "class": "Hunter",
+      "spec": "Beast Mastery",
+      "creator": "Azortharion",
+      "date": "2026-12-06",
+      "sentiment": "buff",
+      "patchContext": "12.2 PTR — Season 3 tier set overview (Trueshot Lodge #beast-mastery-news). No content type is named, so both.",
+      "via": "discord",
+      "sourceLabel": "Azortharion (Trueshot Lodge #beast-mastery-news) — Discord",
+      "claim": "The Season 3 set is decently strong and gives Beast Mastery the reactivity and unpredictability it needed, built around casting Kill Command as often as possible.",
+      "superseded": false
+    },
+    {
+      "class": "Hunter",
+      "spec": "Marksmanship",
+      "creator": "Azortharion",
+      "date": "2026-12-06",
+      "sentiment": "buff",
+      "patchContext": "12.2 PTR — Season 3 tier set overview (Trueshot Lodge #marksmanship-news). No content type is named, so both.",
+      "via": "discord",
+      "sourceLabel": "Azortharion (Trueshot Lodge #marksmanship-news) — Discord",
+      "claim": "The Season 3 set is numerically quite strong and very fun to play; its scaling into large pulls, and how it plays there, are the weak part.",
+      "superseded": false
+    },
+    {
+      "class": "Hunter",
+      "spec": "Survival",
+      "creator": "Azortharion",
+      "date": "2026-12-06",
+      "sentiment": "neutral",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — Season 3 tier set overview (Trueshot Lodge #survival-news), its single-target read.",
+      "via": "discord",
+      "sourceLabel": "Azortharion (Trueshot Lodge #survival-news) — Discord",
+      "claim": "On single target the Season 3 set is middling, and it is not much fun to play.",
+      "superseded": false
+    },
+    {
+      "class": "Hunter",
+      "spec": "Survival",
+      "creator": "Azortharion",
+      "date": "2026-12-06",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — Season 3 tier set overview (Trueshot Lodge #survival-news), its Mythic+ read.",
+      "via": "discord",
+      "sourceLabel": "Azortharion (Trueshot Lodge #survival-news) — Discord",
+      "claim": "The Season 3 set is pretty strong for Mythic+, though not much fun to play.",
+      "superseded": false
     }
   ],
   "metaNotes": [
