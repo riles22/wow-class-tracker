@@ -867,7 +867,21 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   already computed within (role, bracket, name), so "WCL median" resolves to rDPS / tank
   rDPS / HPS by the row's role. Two absences render differently and must stay that way:
   `·` = no such measurement exists for that role, `—` = it exists but has not landed.
-  Covered by six UI invariants. The overlays (Ladder / Compare / Compare all)
+  Covered by six UI invariants. **It has its own Era switch while a cycle is open**
+  (2026-12-07, owner request): Both / the live patch / the cycle's PTR, the same setting
+  as the page's Era, so the grid behind it, the URL and a card opened from a row follow
+  (`openSpecFromOverlay` keeps the era for this overlay). Each view draws its own columns.
+  The live view is the tier lists and live ranks. The PTR view leads with the forecast,
+  then the consensus under the heading "12.1 consensus", then the cycle's columns
+  (`cycleCols`, keys prefixed `c:`): the forecast's gap to the live consensus in points,
+  the outlook arrow and what set it, expert takes counted by sentiment, the official note
+  lines, and open bugs. Each restates what the row and the drawer already show; none is a
+  source. Both draws all of them. A PTR measurement column shows only once a spec has a
+  row for it (`ptrColHasData`): the series are keyed to the open cycle, so on 2026-12-07
+  the PTR view was the consensus, the forecast and six columns of dashes, and visible text
+  now says no logs are on file. A sort or filter on a column the view does not draw is
+  dropped at render, and until the reader picks a sort the PTR view orders by the
+  forecast. Three more invariants ("Compare all: …") pin all of it, fixture-driven. The overlays (Ladder / Compare / Compare all)
   deep-link via `view=` + short per-overlay params since the 2026-08-03 UI/UX pass;
   exploration state (search text, column filters) deliberately stays out of the URL.
   A `view=` naming an overlay that no longer exists is an inert no-op — the param is
