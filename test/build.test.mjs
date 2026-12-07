@@ -454,3 +454,31 @@ test("meta.latestBuildRealm is the newest feed entry's resolved realm (recorded,
   assert.equal(meta({ ...at, kind: "hotfix" }).latestBuildRealm, "live");
   assert.equal(buildPayload({ ...data, ptrBuilds: { ...data.ptrBuilds, builds: [] } }).meta.latestBuildRealm, null);
 });
+
+/* Audit 2026-12-07: no published page had a description or Open Graph tags, so a pasted
+   link showed a bare title. Every page the build writes must carry its own. */
+test("every published page carries a link preview naming itself", async () => {
+  const { mkdtemp, cp, rm, readdir } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const root = await mkdtemp(path.join(tmpdir(), "tracker-preview-"));
+  try {
+    await cp(path.join(ROOT, "data"), path.join(root, "data"), { recursive: true });
+    await cp(path.join(ROOT, "src"), path.join(root, "src"), { recursive: true });
+    const result = await build(root);
+    const dist = path.dirname(result.outPath);
+    const pages = (await readdir(dist)).filter(f => f.endsWith(".html"));
+    assert.ok(pages.includes("index.html") && pages.includes("forecast-report.html") && pages.length >= 3, `pages built: ${pages}`);
+    const site = "https://riles22.github.io/wow-class-tracker/";
+    for (const name of pages) {
+      const html = await readFile(path.join(dist, name), "utf8");
+      const tag = (attr, key) => html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)">`))?.[1];
+      const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
+      assert.ok((tag("name", "description") ?? "").length >= 60, `${name}: a description`);
+      assert.equal(tag("property", "og:description"), tag("name", "description"), `${name}: one description, twice`);
+      assert.equal(tag("property", "og:title"), title, `${name}: the preview title is the page title`);
+      assert.equal(tag("property", "og:url"), site + (name === "index.html" ? "" : name), `${name}: its own address`);
+      assert.equal(tag("property", "og:image"), site + "favicon-192.png", `${name}: an absolute image`);
+      assert.ok(!/__[A-Z_]+__/.test(html.slice(0, html.indexOf("</head>"))), `${name}: no unreplaced token in the head`);
+    }
+  } finally { await rm(root, { recursive: true, force: true }); }
+});

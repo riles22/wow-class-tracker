@@ -3093,3 +3093,105 @@ ui("Compare all: a PTR measurement column with no rows is not drawn, and the tab
   assert.ok(!cols.includes("m:roby") && !cols.includes("m:d1"), "and only its column");
   assert.equal(await page.locator("#all-eranote").count(), 0, "the no-logs note leaves once a testing column shows");
 });
+
+/* Audit 2026-12-07. The page read its hash at load and never again, so a deep link followed
+   in a tab already on the site changed the address and nothing else. */
+test("a deep link followed in an open tab is applied; an in-page anchor and the page's own writes are not", skipOpts, async () => {
+  await ensureBrowser();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  try {
+    await page.goto("file://" + DIST);
+    await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    await page.evaluate(() => { window.__sameDocument = true; location.hash = "role=Healer"; });
+    await page.waitForFunction(() => !window.__sameDocument && typeof state !== "undefined"
+      && state.role === "Healer" && document.querySelectorAll(".row").length > 0);
+    const roles = await page.$$eval(".row", rows => rows.map(r => SPECS[Number(r.dataset.idx)].role));
+    assert.ok(roles.length > 0 && roles.every(r => r === "Healer"), "the linked filter is on screen");
+
+    await page.evaluate(() => { window.__sameDocument = true; location.hash = "main"; });
+    await page.waitForTimeout(400);
+    assert.equal(await page.evaluate(() => window.__sameDocument), true, "the skip link's anchor does not reload the page");
+
+    await page.click('#roleseg button[data-role="Tank"]');
+    await page.waitForTimeout(400);
+    assert.deepEqual(await page.evaluate(() => ({ same: window.__sameDocument, role: state.role, hash: location.hash })),
+      { same: true, role: "Tank", hash: "#role=Tank" }, "a control still writes the address without a reload");
+  } finally { await page.close(); }
+});
+
+/* Audit 2026-12-07. The forecast note ran to five lines on a phone, which put the PTR view's
+   first card past the opening screen (715 to 831px of 812). The default-view test above
+   never saw it. */
+test("the phone opening screen fits a complete card in the PTR view, with the forecast note as a chip", skipOpts, async t => {
+  const { phases, frozenForecast } = payload().meta;
+  if (!phases.ptr || phases.ptrSunset || frozenForecast) return t.skip("no open cycle with a live forecast column");
+  await ensureBrowser();
+  const page = await browser.newPage({ viewport: { width: 375, height: 812 }, hasTouch: true,
+    ...(ENGINE !== "firefox" ? { isMobile: true } : {}) });
+  try {
+    await page.goto("file://" + DIST + "#era=ptr");
+    await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.evaluate(() => state.source), "projection", "the PTR tab opens on the forecast");
+    const chip = page.locator("#viewnote .vn-fold");
+    assert.equal(await chip.isVisible(), true, "the note is a chip on a phone");
+    assert.equal(await page.locator("#viewnote .vn-wide").isVisible(), false);
+    assert.match(await chip.locator("summary").innerText(), /Our own forecast.*a projection, not a source/);
+    const box = await page.locator(".row").first().boundingBox();
+    assert.ok(box.y + box.height <= 812, `a whole card is visible without scrolling (bottom ${Math.round(box.y + box.height)})`);
+    await chip.locator("summary").click();
+    const body = await chip.locator(".vn-body").innerText();
+    assert.match(body, /live consensus/, "the chip opens to what the forecast is made of");
+    assert.match(body, /never feeds the consensus/);
+    await page.evaluate(() => render());
+    assert.equal(await page.evaluate(() => document.querySelector("#viewnote .vn-fold").open), true, "a re-render keeps it open");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375);
+  } finally { await page.close(); }
+});
+
+test("the forecast note is the full sentence at desktop width", skipOpts, async t => {
+  const { phases, frozenForecast } = payload().meta;
+  if (!phases.ptr || phases.ptrSunset || frozenForecast) return t.skip("no open cycle with a live forecast column");
+  await ensureBrowser();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  try {
+    await page.goto("file://" + DIST + "#src=projection");
+    await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    assert.equal(await page.locator("#viewnote .vn-fold").isVisible(), false);
+    assert.match(await page.locator("#viewnote .vn-wide").innerText(), /Our own forecast — the live consensus.*A projection, not a source: it never feeds the consensus\./);
+  } finally { await page.close(); }
+});
+
+/* Audit 2026-12-07. 74 of the 198 takes the live view showed that day were dated before
+   Season 2 opened, with nothing saying so. */
+test("a take or meta read dated before the live season says so in visible text", skipOpts, async t => {
+  await ensureBrowser();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  try {
+    await page.goto("file://" + DIST);
+    await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    const found = await page.evaluate(() => {
+      const live = (PHASE.ptr && !PHASE.ptrSunset) ? "live" : state.era;
+      setEra(live); render();
+      const isOld = t => !t.superseded && takeEra(t) === "live" && t.date && t.date < PHASE.liveSince;
+      const old = CREATOR_TAKES.find(isOld);
+      if (!old) return null;
+      const s = SPECS.find(x => x.class === old.class && x.spec === old.spec);
+      openRowFor(s.class, s.spec);
+      const mine = CREATOR_TAKES.filter(t => t.class === s.class && t.spec === s.spec && !t.superseded && eraOk(takeEra(t)));
+      const notes = META_NOTES.filter(n => n.class === s.class && n.spec === s.spec && !n.superseded && eraOk(takeEra(n)));
+      const drawer = document.querySelector(".row.open .drawer");
+      const takeRows = [...drawer.querySelectorAll(".setrow.fresh-item[id*='take']")];
+      return { season: seasonNameOf(PHASE.liveSeason),
+        expected: mine.map(t => t.date < PHASE.liveSince),
+        shown: takeRows.map(r => r.querySelector(".seasontag.old")?.textContent ?? null),
+        metaExpected: notes.filter(n => n.date < PHASE.liveSince).length,
+        tags: drawer.querySelectorAll(".setrow .mnote > .seasontag.old").length };
+    });
+    if (!found) return t.skip("no live-view take predates the live season");
+    assert.equal(found.shown.length, found.expected.length, "every visible take has a row");
+    found.expected.forEach((old, i) => assert.equal(found.shown[i], old ? `· before ${found.season}` : null,
+      `take ${i}: ${old ? "marked" : "not marked"}`));
+    assert.equal(found.tags, found.expected.filter(Boolean).length + found.metaExpected, "meta reads carry the same mark");
+  } finally { await page.close(); }
+});

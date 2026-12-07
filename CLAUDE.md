@@ -886,6 +886,19 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   exploration state (search text, column filters) deliberately stays out of the URL.
   A `view=` naming an overlay that no longer exists is an inert no-op — the param is
   dropped and the rest of the link still applies (verified when the Finder was removed).
+- **Site audit fixes** (2026-12-07; `docs/audit-2026-12-07.md`, findings 1 to 5). A
+  `hashchange` listener reloads the page when the address moves to a hash the page did not
+  write itself (`lastHash`) and that is not an in-page anchor, so a deep link followed in a
+  tab already on the site applies; `writeHash` uses `replaceState`, which fires no
+  `hashchange`, so the page's own writes never trigger it. Under 760px the forecast view
+  note is a one-line chip (`.vn-fold`, the PTR caveat's pattern) that opens to what the
+  forecast is made of: the full note put the PTR view's first card at 715 to 831px of an
+  812px screen, and it sits at 673 to 789px now. A take or meta read the live view shows
+  but dated before `PHASES.liveSince` carries a visible "· before Season 2"
+  (`beforeSeasonNote`; display only, and it covers pre-launch PTR reads as well as last
+  season's). All three pages carry a description and Open Graph tags, patch-agnostic on
+  the tracker so no label there can go stale. Four text styles lost an opacity that put
+  them under 4.5:1. Four UI invariants and one build test pin these.
 - **Touch legibility** (2026-08-05, from external mobile feedback): `title` does not
   exist on a phone, and **262 of the page's 288 tooltips sit inside the grid** — so every
   hover-only explanation is invisible on touch. Two consequences were fixed and both must

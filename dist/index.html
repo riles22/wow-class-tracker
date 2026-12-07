@@ -11,10 +11,20 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/3NTl1fh6tUK+XrWgiteHJOzsAHDEvuRt06lxXbXBeQ=' 'sha256-D5bU2Y7ZoeyHamjZD/50jhAALXyO+38PDPXxGTq5T7o='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/3NTl1fh6tUK+XrWgiteHJOzsAHDEvuRt06lxXbXBeQ=' 'sha256-KWwB89QP8prOhuZev5V/efTheEhraBNLAehhsBXYd2Q='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
 <title>Spec Tracker — WoW multi-source spec consensus</title>
+<!-- Link previews (audit 2026-12-07): without these a pasted link showed a bare title.
+     Patch-agnostic on purpose, like the mark below: no label here can go stale. -->
+<meta name="description" content="Every major World of Warcraft tier list for every spec, raid and Mythic+, distilled into one consensus: each source's own letters, the dates they were read, and our own forecast for the next patch.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Spec Tracker">
+<meta property="og:title" content="Spec Tracker — WoW multi-source spec consensus">
+<meta property="og:description" content="Every major World of Warcraft tier list for every spec, raid and Mythic+, distilled into one consensus: each source's own letters, the dates they were read, and our own forecast for the next patch.">
+<meta property="og:url" content="https://riles22.github.io/wow-class-tracker/">
+<meta property="og:image" content="https://riles22.github.io/wow-class-tracker/favicon-192.png">
+<meta name="twitter:card" content="summary">
 <!-- The brand mark, as favicon: three tier bars in the grid's own band colours —
      S gold, A+ violet, A blue. The product drawn as itself. Patch-agnostic, so the mark
      survives every season (approved rebrand option 1a, 2026-08-04 — the earlier rise
@@ -305,6 +315,23 @@ try {
     border:1px solid color-mix(in srgb,var(--gold) 26%,transparent); border-radius:8px; max-width:96ch
   }
   .viewnote b{color:var(--gold)}
+  /* Phones: the forecast note is a one-line chip (audit 2026-12-07), the PTR caveat's
+     pattern. At five lines it put the PTR view's first card 3px past the 812px opening
+     screen. The chip states the claim in text and opens to the full sentence. */
+  .vn-fold{display:none}
+  .vn-fold > summary{display:flex; align-items:center; gap:8px; cursor:pointer; list-style:none}
+  .vn-fold > summary::-webkit-details-marker{display:none}
+  .vn-fold > summary::before{content:"▸"; font-size:9px; color:var(--gold); transition:transform .15s}
+  .vn-fold[open] > summary::before{transform:rotate(90deg)}
+  .vn-fold > summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
+  .vn-body{padding:0 0 8px}
+  html[data-reduce-motion="true"] .vn-fold > summary::before{transition:none}
+  @media(pointer:coarse){ .vn-fold > summary{min-height:44px} }
+  @media(max-width:759px){
+    .viewnote:has(> .vn-fold){padding:0 12px}
+    .viewnote > .vn-wide{display:none}
+    .viewnote > .vn-fold{display:block}
+  }
   .cmp-crossrole{margin:0 0 12px; padding:7px 11px; border-radius:7px; max-width:none;
     background:color-mix(in srgb,var(--v-mix) 9%,transparent);
     border:1px solid color-mix(in srgb,var(--v-mix) 30%,transparent)}
@@ -790,7 +817,7 @@ try {
   .fine code{font-family:var(--mono); background:var(--bg-2); border:1px solid var(--edge); border-radius:4px; padding:1px 6px; color:var(--ink-dim); font-size:11px}
   .credit{margin-top:24px; padding-top:16px; border-top:1px solid var(--edge); text-align:center; font-size:12px; color:var(--ink-faint); letter-spacing:.02em}
   .credit b{font-family:var(--disp); font-weight:600; font-size:14.5px; color:var(--gold); letter-spacing:.05em}
-  .credit .keep{display:block; margin-top:5px; font-size:11px; color:var(--ink-faint); opacity:.85}
+  .credit .keep{display:block; margin-top:5px; font-size:11px; color:var(--ink-faint)}
   .credits-block{margin-top:22px; padding-top:20px; border-top:1px solid var(--edge)}
   .creditlist{display:flex; flex-wrap:wrap; gap:3px 0; margin-top:10px; font-family:var(--mono); font-size:12px; line-height:1.7}
   .creditlist a{color:var(--accent-2)}
@@ -874,7 +901,8 @@ try {
     .metaline{grid-column:2; grid-row:3; display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding-bottom:9px}
     .metaline .mtag{display:inline; font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint)}
     /* the patch/fight attribution the hidden .head would otherwise have carried */
-    .metaline .mqual{font-style:normal; letter-spacing:.02em; text-transform:none; opacity:.75}
+    /* No opacity (audit 2026-12-07): at .75 the qualifier read 3.41:1 at 11px. */
+    .metaline .mqual{font-style:normal; letter-spacing:.02em; text-transform:none}
   }
   /* Desktop: the header row already labels the two tier columns, so the inline
      Raid/M+ labels are hidden — with display:contents the row must contribute
@@ -1316,7 +1344,7 @@ try {
         <!-- Frozen season-archive links (build-time; empty until the first archive is
              frozen — see src/freeze-season-archive.mjs). Footer, not a masthead tab:
              the tab strip is the two LIVE products (Riley, 2026-08-12). -->
-        <p class="fine" style="margin-top:10px">Past seasons: <a href="s1.html">Season 1 (12.0.7) — final standings</a> <span style="opacity:.75">(frozen records — no longer updated)</span></p>
+        <p class="fine" style="margin-top:10px">Past seasons: <a href="s1.html">Season 1 (12.0.7) — final standings</a> <span>(frozen records — no longer updated)</span></p>
       </div>
       <div>
         <p class="foot-h">12.2 PTR build feed</p>
@@ -1461,6 +1489,7 @@ function claimPendingView(name){
   OV_REG[name].openFromHash(params);
 }
 let applyingHash = false;
+let lastHash = location.hash.slice(1); // what this page last wrote, or loaded with
 const HASH_KEYS = { src:"source", era:"era", role:"role", ptr:"ptrOnly", star:"starOnly", sort:"sort", q:"q", fight:"fight" };
 function writeHash(){
   if(applyingHash) return;
@@ -1484,6 +1513,7 @@ function writeHash(){
     if(slugs.length) p.set("cmp", slugs.join(","));
   }
   const h = p.toString();
+  lastHash = h;
   history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
 }
 function applyHash(){
@@ -2188,11 +2218,19 @@ function visibleTakesFor(s){
 const takeCite = t => t.via === "discord"
   ? `${esc(t.sourceLabel || t.creator)}, ${esc(t.date||"")}`
   : `<a href="${esc(safeHref(t.url))}" target="_blank" rel="noopener">${esc(t.creator)}, ${esc(t.date||"")}</a>`;
+/* A take or meta read the live view shows but dated before the live season opened is last
+   season's read, or a pre-launch one (audit 2026-12-07: 74 of 198 that day, the only live
+   take for three specs). Said in visible text, the season chip's rule; display only. */
+function beforeSeasonNote(t){
+  const s = seasonOfDate(t.date);
+  return (!s || s.current || takeEra(t) !== "live") ? ""
+    : ` <span class="seasontag old">· before ${esc(seasonNameOf(PHASE.liveSeason) ?? "the live season")}</span>`;
+}
 function takesHTML(s){
   const takes = visibleTakesFor(s);
   if(!takes.length) return "";
   const rows = takes.map(t=>
-    `<div class="setrow fresh-item" id="${freshTargetId(s,"take",CREATOR_TAKES.indexOf(t))}" tabindex="-1" role="group" aria-label="${esc(t.creator)} take · ${esc(t.date||"")}"><span class="pc" data-sent="${esc(t.sentiment||"")}">${esc(t.sentiment||"take")}</span><span class="pct">${esc(t.claim)} <span class="mnote">— ${takeCite(t)}${t.patchContext?` · ${esc(t.patchContext)}`:""}</span></span></div>`).join("");
+    `<div class="setrow fresh-item" id="${freshTargetId(s,"take",CREATOR_TAKES.indexOf(t))}" tabindex="-1" role="group" aria-label="${esc(t.creator)} take · ${esc(t.date||"")}"><span class="pc" data-sent="${esc(t.sentiment||"")}">${esc(t.sentiment||"take")}</span><span class="pct">${esc(t.claim)} <span class="mnote">— ${takeCite(t)}${t.patchContext?` · ${esc(t.patchContext)}`:""}${beforeSeasonNote(t)}</span></span></div>`).join("");
   return `<div class="srcbreak${cycleOnlyView() ? " dopen" : ""}"><p class="d-h">Creator takes <span class="mnote">(opinion, cited — never feeds tiers)</span></p><div class="setbox">${rows}</div></div>`;
 }
 
@@ -2205,7 +2243,7 @@ function metaNotesHTML(s){
   const notes = META_NOTES.filter(n=>n.class===s.class && n.spec===s.spec && !n.superseded && eraOk(takeEra(n)));
   if(!notes.length) return "";
   const rows = notes.map(n=>
-    `<div class="setrow"><span class="pc" data-sent="${esc(n.sentiment||"")}">${esc(n.sentiment||"note")}</span><span class="pct">${esc(n.note)} <span class="mnote">— <a href="${esc(safeHref(n.url))}" target="_blank" rel="noopener">${esc(n.creator)}, ${esc(n.date||"")}</a>${n.patchContext?` · ${esc(n.patchContext)}`:""}</span></span></div>`).join("");
+    `<div class="setrow"><span class="pc" data-sent="${esc(n.sentiment||"")}">${esc(n.sentiment||"note")}</span><span class="pct">${esc(n.note)} <span class="mnote">— <a href="${esc(safeHref(n.url))}" target="_blank" rel="noopener">${esc(n.creator)}, ${esc(n.date||"")}</a>${n.patchContext?` · ${esc(n.patchContext)}`:""}${beforeSeasonNote(n)}</span></span></div>`).join("");
   return `<div class="srcbreak${cycleOnlyView() ? " dopen" : ""}"><p class="d-h">Meta outlook <span class="mnote">(general patch-news creators — cross-class opinion, cited; never feeds source tiers or consensus — when two or more creators' newest reads agree they nudge our ${esc(FC_PATCH)} projection ±3 within its tier, disclosed in its basis)</span></p><div class="setbox">${rows}</div></div>`;
 }
 
@@ -2893,12 +2931,14 @@ function render(){
       // The live patch, read from PHASE (2026-12-05): this said "12.0.7" outright, a
       // Season 1 label still on screen in the 12.2 PTR view of Season 2's letters.
       const letters = srcName ? `<b>${esc(srcName)}'s ${esc(PHASE.liveLabel)} tiers</b>` : `the <b>${esc(PHASE.liveLabel)} consensus</b>`;
+      const foldOpen = !!note.querySelector(".vn-fold")?.open;
       note.innerHTML = projView
         ? (FROZEN_FC
           // The one always-visible projection disclosure (title attributes do not exist on
           // touch) — it must never describe the frozen record as a live computation.
           ? `<b>Our FROZEN pre-launch ${esc(FC_PATCH)} forecast</b>, declared ${esc(FROZEN_FC.date)} — the record the report card grades, not a live computation. A projection, never a source: it never feeds the consensus.`
-          : `<b>Our own forecast</b> — ${esc(forecastBasisSentence())} A projection, not a source: it never feeds the consensus.`)
+          : `<span class="vn-wide"><b>Our own forecast</b> — ${esc(forecastBasisSentence())} A projection, not a source: it never feeds the consensus.</span>`
+            + `<details class="vn-fold"${foldOpen ? " open" : ""}><summary><span><b>Our own forecast</b> — a projection, not a source</span></summary><div class="vn-body">Made of ${esc(forecastBasisSentence())} It never feeds the consensus.</div></details>`)
         : ptrListView
           ? `<b>${esc(srcName)}</b> — someone else's <b>${esc(PHASE.ptr?.label ?? "PTR")}</b> letters, shown as their own column. Never averaged into the ${esc(PHASE.liveLabel)} consensus; one weighted input to <b>Ours: ${esc(FC_PATCH)} ✦</b>.`
         : eraPtr
@@ -4193,6 +4233,17 @@ function openRowFor(cls, spec, focus=false){
 // the no-JS fallback; the CSP forbids inline handlers, so the listener attaches here.
 // (A second copy of the mark used to sit in the controls row beside "Consensus"; removed
 //  2026-08-05 — one brand mark, in the masthead, is enough.)
+/* A deep link followed in a tab already on the site changes only the fragment, so nothing
+   reloaded and the link did nothing (audit 2026-12-07). writeHash uses replaceState, which
+   fires no hashchange, so this event is always a navigation: a pasted or clicked link, or
+   Back/Forward. One reload applies it through the load path, the brand mark's convention.
+   An in-page anchor (#main, the skip link) is not state, and neither is the hash this page
+   wrote itself. */
+window.addEventListener("hashchange", () => {
+  const h = location.hash.slice(1);
+  if(h === lastHash || (h && document.getElementById(h))) return;
+  location.reload();
+});
 document.getElementById("brandhome")?.addEventListener("click", e => {
   e.preventDefault();
   location.href = location.pathname + location.search;
