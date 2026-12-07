@@ -9417,7 +9417,7 @@
       "patchContext": "12.2 PTR — Rogue first read of the 12.2 PTR development notes, \"Outlaw Is BACK on Midnight Season 3?!\" (published 2026-12-04), a six-minute walk through the Rogue notes on the day they posted. No bracket is named, so both; supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/vXMhQA3Hl38?t=320",
       "claim": "He notes Subtlety received no changes at all in the first 12.2 notes, and says that from his own PTR testing that day Subtlety is going to be good if nothing changes.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Priest",
@@ -9611,6 +9611,30 @@
       "via": "discord",
       "sourceLabel": "Azortharion (Trueshot Lodge #survival-news) — Discord",
       "claim": "The Season 3 set is pretty strong for Mythic+, though not much fun to play.",
+      "superseded": false
+    },
+    {
+      "class": "Rogue",
+      "spec": "Subtlety",
+      "creator": "Musguete",
+      "date": "2026-12-06",
+      "sentiment": "buff",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — \"The Truth About Rogues In Season 3 (First Week Impressions)\" (published 2026-12-06), a seven-minute look at Assassination and Subtlety from his first week of 12.2 PTR testing, AoE and single target clips. \"Season 3\" in the title is the 12.2 PTR, not a live season. No bracket is named, so both. No tier letters or rank list, so there is no predictions panel. Supersedes his 2026-12-04 12.2 PTR Subtlety read from the development notes; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/dGHNbzaP0gI?t=26",
+      "claim": "From his first week on the 12.2 PTR he calls Subtlety very strong: the Season 3 set (2-set: Secret Technique has a 100% chance to grant a second, cooldown-free Secret Technique at 30% damage; 4-set: Secret Technique creates a void clone at 70% damage) feeds straight into its burst window, its single-target damage is \"completely insane\" in his clips, and it does a lot of damage on adds. The talent tree is unchanged from Season 2, and the only rotation change is spending the Disorienting Strikes before the second Secret Technique. He says it is the first week and expects Subtlety to be nerfed.",
+      "superseded": false
+    },
+    {
+      "class": "Rogue",
+      "spec": "Assassination",
+      "creator": "Musguete",
+      "date": "2026-12-06",
+      "sentiment": "mixed",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — \"The Truth About Rogues In Season 3 (First Week Impressions)\" (published 2026-12-06), a seven-minute look at Assassination and Subtlety from his first week of 12.2 PTR testing, AoE and single target clips. \"Season 3\" in the title is the 12.2 PTR, not a live season. No bracket is named, so both. No tier letters or rank list, so there is no predictions panel. His first 12.2 PTR Assassination read; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/dGHNbzaP0gI?t=149",
+      "claim": "On the 12.2 PTR he calls Assassination not bad but behind Subtlety. He likes the Season 3 2-set (Shiv damage increased and a frontal void wave, reduced beyond five targets, so facing matters), but says the 4-set (Envenom has a 6% chance per combo point to reset Shiv's cooldown) \"makes no sense\": it loops the rotation into about three buttons of Shiv on cooldown and leaves little room to apply poisons and bleeds, and he expects Blizzard to change it or add a talent around it. Single target is not bad but lacks burst and only ramps on longer fights, and its AoE is weaker than Subtlety's because it has no instant damage like Secret Technique.",
       "superseded": false
     }
   ],

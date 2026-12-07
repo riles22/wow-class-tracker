@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-07 (local scheduled run, ~15:20 UTC) — 1 video processed; queue 6 -> 5; 2 takes, 0 metaNotes
+
+- Drained the queue with yt-dlp (anonymous, android client): dGHNbzaP0gI (Musguete, "The Truth About Rogues In Season 3 (First Week Impressions)", 2026-12-06) fetched; the next (Qnv1p56BjMU) first failed "Requested format is not available", then drew a caption 429 with --ignore-no-formats-error, so the batch stopped there. The other five (Qnv1p56BjMU, eAY6eugya2k, hb3TOdNKsZc, XCWAXpPE-DI, uM-FdZPMkZI) stay queued for the nightly's Supadata step. No discovery sweep this run.
+- Distilled dGHNbzaP0gI into two "12.2 PTR" takes: Subtlety buff/both (supersedes his 12-04 12.2 PTR Subtlety take) and Assassination mixed/both (4-set Envenom-resets-Shiv loop "makes no sense"). Outlaw: no read (character bugged on the PTR). Raid-take gap 25 -> 24 (CLAUDE.md pin updated).
+
 ## 2026-12-06 (nightly, ~18:55 UTC) — 0 videos processed; queue 0 -> 6; 0 takes, 0 metaNotes
 
 - 44/44 RSS feeds HTTP 200 (79 transcribable entries). Supadata verdict ok, 0 requested (queue was empty when the step ran). 84 unseen videos published on or after 2026-12-03.

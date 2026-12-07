@@ -249,11 +249,11 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   console.log("no writeup:",s.filter(x=>!x.ptr).map(x=>x.class+" "+x.spec));
   console.log("no raid take:",g("raid")); console.log("no mplus take:",g("mplus"));})'
   ```
-  Coverage as measured by the 2026-12-06 local run:
+  Coverage as measured by the 2026-12-07 local run:
   **39** specs have no writeup — the open commit archived the 39 12.1 writeups to
   `data/ptr-writeups/12.1.json` and cleared every `spec.ptr`, and the cycle's first 12.2
   writeup is Holy Paladin's, from Clarius's Discord post (2026-12-06, verdict Mixed by owner
-  decision, since the post gave no grade) — and **25** specs have no RAID-scoped take. The
+  decision, since the post gave no grade) — and **24** specs have no RAID-scoped take. The
   2026-12-05 nightly (`0928b09`) landed the cycle's first seven "12.2 PTR — …" takes, dated
   12-03 and 12-04: YoDaTV on Blood, Brewmaster and Protection Warrior, Musguete on Outlaw and
   Subtlety, and AutomaticJak on Discipline (one raid, one M+); the 12-06 local run added
@@ -261,7 +261,8 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   Discord takes (Dr. Iptinu on Restoration Shaman, Seiryoku on Windwalker, Clandon on
   Discipline), and the 12-06 catch-up scan seven more (Crazymeow 4 on Feral, Voulk on
   Restoration Druid, Publik on Shadow, and Azortharion on Beast Mastery, Marksmanship and
-  Survival, whose single-target and M+ reads are two takes), so fifteen specs have one. The
+  Survival, whose single-target and M+ reads are two takes), and the 12-07 local run
+  Musguete's Assassination take (and a newer Subtlety one), so sixteen specs have one. The
   12.1 takes stay in creator-takes.json under their own
   marker and do not count for 12.2. Both counts started the cycle at the whole roster and
   fall as 12.2 writeups and "12.2 PTR — …" takes land; edit them here in the same commit. The raid count is the one that matters, because raid is the

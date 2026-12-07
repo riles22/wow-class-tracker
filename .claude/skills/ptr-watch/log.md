@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-07 (local scheduled run, ~15:20 UTC) — nothing new; ledger untouched
+
+- 12.2 thread 2437748 still posts_count 2 (Linxy #1 v4, #6 v1, both logged). Compilations unchanged: 2437078 v3, 2382684 v24, 2336376 v56. Wowhead RSS new since the 12-06 nightly: 384104 (12.2 decor), 384119 (WoW: Forever), 384107 (12.2 armor sets) — no class tuning. Blue tracker (Brave): newest Midnight items are the December 4 hotfixes, the 12.1.7 known issues and Eclipse raid/dungeon testing feedback topics; no new compilation topic, no standalone class post. No 12.2 tier list. Official-notes collector not re-run (the nightly owns the receipts). No feed entry newer than discord-scan's scanned-through date (12-06), so no Discord scan.
+
 ## 2026-12-06 (nightly, ~18:55 UTC) — nothing new; ledger unchanged
 
 - Official ledger: 2336376 v56, 2382684 v24, 2437078 v3 unchanged (pending differed only in checkedAt); installed; check-official-notes --base=HEAD passes, 0 unresolved. No new hotfix compilation topic (blue tracker newest Linxy hotfix post still "Midnight Hotfixes - December 4", 2437078).
