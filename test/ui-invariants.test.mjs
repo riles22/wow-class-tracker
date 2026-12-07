@@ -2286,7 +2286,11 @@ ui("source registry keeps credits and page dates distinct in a contained layout"
     const snapshots = source.pages.map(p=>p.snapshot).filter(Boolean).sort();
     // Dated by the newest data held, not the registry pages alone: a metric feed refreshes
     // its numbers without re-stamping them (2026-11-02: Murlok read 09-17 holding 11-01 data).
-    const numbers = dh.all.filter(s=>s.source===source.id && s.kind!=='tier-list').map(s=>s.asOf).sort().at(-1);
+    const community = payload().community ?? {};
+    const numbers = source.kind === 'community'
+      ? [...(community.classes ?? []).flatMap(c => (c.creators ?? []).flatMap(x => [x.verifiedDate, x.discordMark?.verifiedDate])),
+          ...(community.generalCreators ?? []).map(x => x.verifiedDate)].filter(Boolean).sort().at(-1)
+      : dh.all.filter(s=>s.source===source.id && s.kind!=='tier-list').map(s=>s.asOf).sort().at(-1);
     const latest = [snapshots.at(-1), numbers].filter(Boolean).sort().at(-1);
     if (latest) {
       assert.equal(await summary.locator('time').getAttribute('datetime'), latest);
@@ -3122,7 +3126,7 @@ test("a deep link followed in an open tab is applied; an in-page anchor and the 
 /* Audit 2026-12-07. The forecast note ran to five lines on a phone, which put the PTR view's
    first card past the opening screen (715 to 831px of 812). The default-view test above
    never saw it. */
-test("the phone opening screen fits a complete card in the PTR view, with the forecast note as a chip", skipOpts, async t => {
+test("the phone opening screen fits a complete card in the PTR view, with the forecast note in the PTR chip", skipOpts, async t => {
   const { phases, frozenForecast } = payload().meta;
   if (!phases.ptr || phases.ptrSunset || frozenForecast) return t.skip("no open cycle with a live forecast column");
   await ensureBrowser();
@@ -3133,19 +3137,22 @@ test("the phone opening screen fits a complete card in the PTR view, with the fo
     await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.evaluate(() => state.source), "projection", "the PTR tab opens on the forecast");
-    const chip = page.locator("#viewnote .vn-fold");
-    assert.equal(await chip.isVisible(), true, "the note is a chip on a phone");
-    assert.equal(await page.locator("#viewnote .vn-wide").isVisible(), false);
-    assert.match(await chip.locator("summary").innerText(), /Our own forecast.*a projection, not a source/);
+    assert.equal(await page.locator("#viewnote").isVisible(), false, "no second block for the forecast note on a phone");
+    const chip = page.locator("#ptrcaveat .cv-fold"), summary = page.locator("#ptrcaveat .cv-fold > summary");
+    assert.match(await summary.innerText(), /PTR read — our forecast, early evidence, not settled fact/i);
     const box = await page.locator(".row").first().boundingBox();
     assert.ok(box.y + box.height <= 812, `a whole card is visible without scrolling (bottom ${Math.round(box.y + box.height)})`);
-    await chip.locator("summary").click();
-    const body = await chip.locator(".vn-body").innerText();
-    assert.match(body, /live consensus/, "the chip opens to what the forecast is made of");
-    assert.match(body, /never feeds the consensus/);
+    await summary.click();
+    const body = await chip.locator(".cv-fcbody").innerText();
+    assert.match(body, /Our own forecast — the live consensus/i, "the chip opens to what the forecast is made of");
+    assert.match(body, /A projection, not a source: it never feeds the consensus\./);
     await page.evaluate(() => render());
-    assert.equal(await page.evaluate(() => document.querySelector("#viewnote .vn-fold").open), true, "a re-render keeps it open");
+    assert.equal(await chip.evaluate(el => el.open), true, "a re-render keeps it open");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375);
+    // The consensus lens in the same tab is not the forecast, and the chip stops saying so.
+    await page.evaluate(() => { state.source = "consensus"; render(); });
+    assert.equal(await page.locator("#ptrcaveat .cv-fc").isVisible(), false);
+    assert.equal(await page.locator("#ptrcaveat .cv-fcbody").isVisible(), false);
   } finally { await page.close(); }
 });
 
@@ -3157,8 +3164,7 @@ test("the forecast note is the full sentence at desktop width", skipOpts, async 
   try {
     await page.goto("file://" + DIST + "#src=projection");
     await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
-    assert.equal(await page.locator("#viewnote .vn-fold").isVisible(), false);
-    assert.match(await page.locator("#viewnote .vn-wide").innerText(), /Our own forecast — the live consensus.*A projection, not a source: it never feeds the consensus\./);
+    assert.match(await page.locator("#viewnote").innerText(), /Our own forecast — the live consensus.*A projection, not a source: it never feeds the consensus\./);
   } finally { await page.close(); }
 });
 
@@ -3193,5 +3199,31 @@ test("a take or meta read dated before the live season says so in visible text",
     found.expected.forEach((old, i) => assert.equal(found.shown[i], old ? `· before ${found.season}` : null,
       `take ${i}: ${old ? "marked" : "not marked"}`));
     assert.equal(found.tags, found.expected.filter(Boolean).length + found.metaExpected, "meta reads carry the same mark");
+  } finally { await page.close(); }
+});
+
+/* Audit 2026-12-07 (finding 6): the page had one heading, and a row's accessible name was
+   everything inside it, the open drawer included. */
+test("the page has headings to navigate by, and a row names itself", skipOpts, async () => {
+  await ensureBrowser();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  try {
+    await page.goto("file://" + DIST);
+    await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    const heads = await page.$$eval("main h2", hs => hs.map(h => h.textContent.trim()));
+    assert.ok(heads.includes("Spec grid"), "the grid has a heading");
+    assert.ok(heads.some(h => /^Sources/.test(h)) && heads.some(h => /^Creators/.test(h)), `footer sections are headings: ${heads}`);
+    const row = page.locator(".row").first();
+    const facts = await row.evaluate(el => { const s = SPECS[Number(el.dataset.idx)];
+      return { spec: s.spec, cls: s.class, role: s.role, tiers: [...el.querySelectorAll(".tier")].map(t => t.textContent.trim()) }; });
+    const label = await row.getAttribute("aria-label");
+    assert.ok(label.startsWith(`${facts.spec} ${facts.cls}, ${facts.role}. Overall `), label);
+    assert.match(label, new RegExp(`Raid .*${facts.tiers[0].replace(/[+]/g, "\\+")}, Mythic\\+ .*${facts.tiers[1].replace(/[+]/g, "\\+")}\\.$`), "the label carries the letters the row shows");
+    await row.locator(".clscell").click();
+    await page.waitForFunction(() => document.querySelector(".row").getAttribute("aria-expanded") === "true");
+    assert.equal(await page.locator(".row").first().getAttribute("aria-label"), label, "opening the drawer does not change the row's name");
+    const star = await row.locator(".starbtn").boundingBox();
+    // Firefox reports 23.99997 for a 24px box.
+    assert.ok(Math.round(star.width) >= 24 && Math.round(star.height) >= 24,`the star is a 24px target on a mouse (${star.width}x${star.height})`);
   } finally { await page.close(); }
 });

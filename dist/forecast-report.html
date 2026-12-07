@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
 <title>Forecast report card — Spec Tracker</title>
 <meta name="description" content="How many of Spec Tracker's pre-launch tier predictions were right, checked against the settled tier lists and compared with keeping the old tiers and with each site's own list.">
 <meta property="og:type" content="website">
@@ -17,7 +19,7 @@
 .checkpoint-summaries{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px}.checkpoint-summary{min-width:0}.checkpoint-summary h2{margin:0 0 14px}.endpoint{margin:0 0 14px}.checkpoint-details{border-top:1px solid var(--line);padding-top:26px}.result{margin:14px 0 8px}.baseline{margin-top:8px}summary{font-weight:650;padding:7px 0}.source-cohort{border:1px solid var(--line);border-radius:8px;padding:10px 16px}.muted{color:var(--muted)}
 .checkpoint-shortcuts{display:flex;flex-wrap:wrap;gap:4px 18px}.checkpoint-shortcuts a{display:inline-flex;align-items:center;min-height:44px}summary[id]{scroll-margin-top:20px}summary:target{outline:2px solid var(--gold);outline-offset:4px}
 .scoring-rule{max-width:84ch}.coverage{font-size:14px;margin-top:16px}.source-group>summary{font-size:20px}.source-cohort>summary{position:relative;padding-right:170px}.source-title{font-size:17px}.source-date{font-size:14px;color:var(--muted);font-weight:400}.source-count{position:absolute;right:0;top:7px;font-size:20px}.source-scope{display:block;font-size:13px;font-weight:400;color:var(--muted);margin:3px 0 0 18px}.source-methods{border-top:1px solid var(--line);padding-top:8px}.source-methods>summary{font-size:14px}.scorecard-context{font-size:14px;color:var(--muted)}.answer{font-weight:650}.answer-right{color:#a6dfbb}.answer-too-high,.answer-too-low{color:#efd29c}.answer-not-scored{color:var(--muted)}.row-note{display:block;max-width:40ch;white-space:normal;font-weight:400;color:var(--muted)}
-@media(max-width:800px){.checkpoint-summaries{grid-template-columns:1fr;gap:0}}
+@media(max-width:800px){.checkpoint-summaries{grid-template-columns:1fr;gap:0}}@media(pointer:coarse){td>a{display:inline-block;padding:4px 0}}
 @media(max-width:600px){.source-cohort>summary{padding-right:0}.source-count{position:static;display:block;margin-left:18px;font-size:19px}.source-scope{margin-top:1px}.source-date{display:block;margin-left:18px}.source-title{font-size:16px}.source-group>summary{font-size:18px}}
 @media(max-width:600px){.cellcards{overflow-x:visible}.cellcards table,.cellcards tbody,.cellcards tr,.cellcards td{display:block;width:100%;white-space:normal}.cellcards caption{display:block}.cellcards thead{display:none}.cellcards tr{padding:12px;border-top:1px solid var(--line)}.cellcards td{display:grid;grid-template-columns:minmax(115px,1fr) minmax(0,1fr);gap:12px;border:0;padding:4px 0;overflow-wrap:anywhere}.cellcards td::before{content:attr(data-label);color:var(--muted)}.cellcards td:first-child{display:block;font-weight:700;font-size:15px;color:var(--gold);padding-bottom:8px}.cellcards td:first-child::before{display:none}.cellcards td:nth-child(2){padding-bottom:8px}.source-cohort{padding:8px 12px}}
 </style></head><body><main>
