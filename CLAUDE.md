@@ -867,11 +867,58 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   already computed within (role, bracket, name), so "WCL median" resolves to rDPS / tank
   rDPS / HPS by the row's role. Two absences render differently and must stay that way:
   `·` = no such measurement exists for that role, `—` = it exists but has not landed.
-  Covered by six UI invariants. The overlays (Ladder / Compare / Compare all)
+  Covered by six UI invariants. **It has its own Era switch while a cycle is open**
+  (2026-12-07, owner request): Both / the live patch / the cycle's PTR, the same setting
+  as the page's Era, so the grid behind it, the URL and a card opened from a row follow
+  (`openSpecFromOverlay` keeps the era for this overlay). Each view draws its own columns.
+  The live view is the tier lists and live ranks. The PTR view leads with the forecast,
+  then the consensus under the heading "12.1 consensus", then the cycle's columns
+  (`cycleCols`, keys prefixed `c:`): the forecast's gap to the live consensus in points,
+  the outlook arrow and what set it, expert takes counted by sentiment, the official note
+  lines, and open bugs. Each restates what the row and the drawer already show; none is a
+  source. Both draws all of them. A PTR measurement column shows only once a spec has a
+  row for it (`ptrColHasData`): the series are keyed to the open cycle, so on 2026-12-07
+  the PTR view was the consensus, the forecast and six columns of dashes, and visible text
+  now says no logs are on file. A sort or filter on a column the view does not draw is
+  dropped at render, and until the reader picks a sort the PTR view orders by the
+  forecast. Three more invariants ("Compare all: …") pin all of it, fixture-driven. The overlays (Ladder / Compare / Compare all)
   deep-link via `view=` + short per-overlay params since the 2026-08-03 UI/UX pass;
   exploration state (search text, column filters) deliberately stays out of the URL.
   A `view=` naming an overlay that no longer exists is an inert no-op — the param is
   dropped and the rest of the link still applies (verified when the Finder was removed).
+- **Site audit fixes** (2026-12-07; `docs/audit-2026-12-07.md`, findings 1 to 5). A
+  `hashchange` listener reloads the page when the address moves to a hash the page did not
+  write itself (`lastHash`) and that is not an in-page anchor, so a deep link followed in a
+  tab already on the site applies; `writeHash` uses `replaceState`, which fires no
+  `hashchange`, so the page's own writes never trigger it (a test or probe that calls
+  `goto` with a new hash on a loaded page now gets a reload). Under 760px the live
+  forecast's view note is hidden (`.viewnote[data-chip]`) and rides in the PTR caveat
+  chip: the summary gains "our forecast," (`.cv-fc`) and the body opens with the note's
+  sentence (`.cv-fcbody`). As its own block it put the PTR view's first card at 715 to
+  831px of an 812px screen; as a second chip it read 789px on Windows and 839px on CI's
+  Linux fonts, which run about 50px taller above the grid; in the one chip it is 739px on
+  Windows. A take or meta read the live view shows but dated before `PHASES.liveSince`
+  carries a visible "· before Season 2" (`beforeSeasonNote`; display only, and it covers
+  pre-launch PTR reads as well as last season's). All three pages carry a description and
+  Open Graph tags, patch-agnostic on the tracker so no label there can go stale. Four text
+  styles lost an opacity that put them under 4.5:1.
+  Findings 6 to 8, 11 and 12 followed the same day. The footer section labels are `h2`s
+  and the grid has a visually hidden one (`.vh`); the archive page has a `main`. A row
+  carries an `aria-label` (`rowLabel`: spec, class, role, overall, and both letters with
+  their column qualifier), because a `role=button` otherwise takes its name from all of its
+  content, the open drawer included. The star is a 24px target on a mouse (negative margins
+  keep the row height), and `.conf` and `.hqual` are 10px. A community source's "Latest
+  data" is the newest date an entry was checked (`communityNewest`), not its registry
+  pages' capture date. The grade line reads "X of Y right at +28 days · keeping the old
+  tiers: N", and the count says "PTR-tracked", the toggle's own word. The report page has
+  the site icon (its CSP gains `img-src 'self'`, and its link allowlist test names the two
+  icon files) and its table links are 25px tall on touch. Left as they are, on purpose: the
+  163px sticky controls block, the floating Top and Close-all buttons over an open phone
+  drawer, and the Google Fonts requests. Five UI invariants and one build test pin the
+  fixes. Measured that day at 1440x900 with web fonts loaded: first row at 505px with 9
+  whole rows in Both, 457px and 10 in the live view, 578px and 7 in the PTR view, rows 41px
+  tall; the 363px, 486px, 15-spec and 33px figures elsewhere in this file predate the
+  cycle's caveat, the older-ratings note and the grade line.
 - **Touch legibility** (2026-08-05, from external mobile feedback): `title` does not
   exist on a phone, and **262 of the page's 288 tooltips sit inside the grid** — so every
   hover-only explanation is invisible on touch. Two consequences were fixed and both must

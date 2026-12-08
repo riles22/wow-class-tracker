@@ -2286,7 +2286,11 @@ ui("source registry keeps credits and page dates distinct in a contained layout"
     const snapshots = source.pages.map(p=>p.snapshot).filter(Boolean).sort();
     // Dated by the newest data held, not the registry pages alone: a metric feed refreshes
     // its numbers without re-stamping them (2026-11-02: Murlok read 09-17 holding 11-01 data).
-    const numbers = dh.all.filter(s=>s.source===source.id && s.kind!=='tier-list').map(s=>s.asOf).sort().at(-1);
+    const community = payload().community ?? {};
+    const numbers = source.kind === 'community'
+      ? [...(community.classes ?? []).flatMap(c => (c.creators ?? []).flatMap(x => [x.verifiedDate, x.discordMark?.verifiedDate])),
+          ...(community.generalCreators ?? []).map(x => x.verifiedDate)].filter(Boolean).sort().at(-1)
+      : dh.all.filter(s=>s.source===source.id && s.kind!=='tier-list').map(s=>s.asOf).sort().at(-1);
     const latest = [snapshots.at(-1), numbers].filter(Boolean).sort().at(-1);
     if (latest) {
       assert.equal(await summary.locator('time').getAttribute('datetime'), latest);
@@ -2929,4 +2933,328 @@ ui("the tracker switch links the Forever site once and stays on the identity lin
     assert.ok(s.offLine < 12, `${width}px: the switch left the identity line (${Math.round(s.offLine)}px off the name's centre)`);
     assert.equal(s.overflowX, 0, `${width}px: the page scrolls sideways`);
   }
+});
+
+/* Compare all has its own Era switch (2026-12-07). It moves the page's Era, so the grid behind
+   the table, the URL and a card opened from a row all agree with the table. Each view draws its
+   own columns: the live view the tier lists and live ranks, the PTR view the forecast first, then
+   the live consensus named for its patch, then the cycle's columns, and Both all of them. Before
+   it the table could only be switched by closing it, and its PTR view was the consensus, the
+   forecast and up to six columns of dashes for series the open cycle has no logs for.
+   Fixture-driven, so it holds between cycles too. */
+const ALL_CYCLE = { label: "Test PTR", marker: "test-ptr", since: "2030-01-01" };
+const allCols = page => page.$$eval("table.alltab thead tr:first-child th", th => th.map(x => x.dataset.k || "nm"));
+const allCells = (page, cls, spec) => page.evaluate(([cls, spec]) => {
+  const heads = [...document.querySelectorAll("table.alltab thead tr:first-child th")].map(th => th.dataset.k || "nm");
+  const row = [...document.querySelectorAll("table.alltab tbody tr")].find(r => r.dataset.cls === cls && r.dataset.spec === spec);
+  return Object.fromEntries(heads.map((k, i) => [k, row.children[i].textContent.replace(/\s+/g, " ").trim()]));
+}, [cls, spec]);
+
+ui("Compare all: its Era switch moves the page's era, and each view draws its own columns", async page => {
+  const data = payload();
+  const frozen = !!data.meta.frozenForecast;
+  const liveIds = data.sources.filter(s => s.kind === "tier-list" && (s.era ?? "live") === "live").map(s => s.id);
+  await page.evaluate(cycle => { PHASE.ptr = cycle; PHASE.ptrSunset = false; state.era = "both"; }, ALL_CYCLE);
+  await page.click("#allbtn");
+  await page.waitForSelector("table.alltab tbody tr");
+  const pressed = () => page.$eval('#all-era button[aria-pressed="true"]', b => b.dataset.aera);
+  const pick = async era => {
+    // By keyboard: WebKit does not focus a button on a pointer click, and focus is asserted.
+    await page.locator(`#all-era button[data-aera="${era}"]`).focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(era => state.era === era, era);
+  };
+  assert.deepEqual(await page.$$eval("#all-era button", bs => bs.map(b => b.textContent)), ["Both", data.meta.phases.liveLabel, ALL_CYCLE.label],
+    "the switch offers the same three positions as the page's own, named from the phase");
+  assert.equal(await pressed(), "both");
+  const both = await allCols(page);
+  for (const k of ["m:wcl", "consensus", "projection", "c:outlook", "c:takes", "c:notes", "c:bugs", ...liveIds.slice(0, 1)])
+    assert.ok(both.includes(k), `Both draws ${k}: ${both.join(" ")}`);
+  assert.ok(both.indexOf("consensus") < both.indexOf("projection"), "outside the PTR view the consensus leads the forecast");
+
+  await pick("ptr");
+  const ptr = await allCols(page);
+  assert.equal(await pressed(), "ptr");
+  assert.equal(await page.evaluate(() => document.activeElement?.dataset?.aera), "ptr", "the switch keeps keyboard focus through the redraw");
+  assert.deepEqual(ptr.slice(0, 3), ["nm", "projection", "consensus"], "the PTR view leads with the forecast, then the live consensus");
+  assert.equal(ptr.includes("c:delta"), !frozen, "the gap to the live consensus shows while the forecast is a live computation");
+  for (const k of ["c:outlook", "c:takes", "c:notes", "c:bugs"]) assert.ok(ptr.includes(k), `the PTR view draws ${k}`);
+  assert.ok(!ptr.includes("m:wcl") && !ptr.some(k => liveIds.includes(k)), `no live column in the PTR view: ${ptr.join(" ")}`);
+  assert.equal(await page.locator("#all-encounter").count(), 0, "the WCL encounter picker leaves with its column");
+  assert.equal(await page.locator("#all-ov .wcl-coverage:not(.wcl-legend)").count(), 0, "and so does the WCL coverage line");
+  const consHead = await page.$eval('table.alltab thead th[data-k="consensus"]', th => th.textContent);
+  assert.ok(consHead.includes(`${data.meta.phases.liveLabel} consensus`), `the consensus heading names the live patch in the PTR view: "${consHead}"`);
+  const note = await page.$eval("#all-eranote", e => e.textContent);
+  assert.ok(note.includes(`${ALL_CYCLE.label} view.`), `visible text says which view this is: "${note}"`);
+  // The page behind the table moved with it.
+  const behind = await page.evaluate(() => ({ era: state.era, pressed: document.querySelector('#eraseg button[aria-pressed="true"]')?.dataset.era, hash: location.hash }));
+  assert.equal(behind.era, "ptr");
+  assert.equal(behind.pressed, "ptr", "the page's own Era switch shows the same position");
+  assert.match(behind.hash, /era=ptr/);
+  assert.match(behind.hash, /view=all/);
+  assert.doesNotMatch(behind.hash, /(^|[#&])ae=/, "the WCL encounter is not link state while its column is off screen");
+
+  // A sort on a cycle column is link state; leaving for a view without that column drops it.
+  await page.locator('.all-sort[data-k="c:bugs"]').focus();
+  await page.keyboard.press("Enter");
+  assert.match(decodeURIComponent(await page.evaluate(() => location.hash)), /ak=c:bugs/);
+  await pick("live");
+  const live = await allCols(page);
+  assert.ok(live.includes("m:wcl") && live.includes("consensus") && liveIds.every(k => live.includes(k)), `the live view draws the lists and ranks: ${live.join(" ")}`);
+  assert.ok(!live.some(k => k.startsWith("c:")), "no cycle column in the live view");
+  assert.equal(live.includes("projection"), frozen, "the forecast is in the live view only as the frozen record");
+  assert.equal(await page.locator("#all-encounter").count(), 1, "the WCL picker is back with its column");
+  assert.equal(await page.locator("#all-eranote").count(), 0, "the live view carries no PTR note");
+  assert.notEqual(await page.$eval('table.alltab thead th[data-k="consensus"]', th => th.getAttribute("aria-sort")), "none",
+    "a sort the view cannot draw falls back to the consensus");
+  assert.doesNotMatch(await page.evaluate(() => location.hash), /ak=/, "and leaves the URL");
+
+  if (!frozen) {
+    // A filter on a column the next view does not draw must not go on filtering unseen.
+    await pick("both");
+    const total = await page.locator("table.alltab tbody tr").count();
+    const sel = page.locator('.all-fs[data-f="projection"]');
+    await sel.selectOption({ index: 1 });
+    await page.waitForFunction(n => document.querySelectorAll("table.alltab tbody tr").length < n, total);
+    await pick("live");
+    assert.equal(await page.locator("table.alltab tbody tr").count(), total, "the forecast filter left with the forecast column");
+  }
+
+  // A spec picked in the PTR view opens its card in the PTR view.
+  await pick("ptr");
+  const target = await page.locator("table.alltab tbody tr").first().evaluate(r => ({ cls: r.dataset.cls, spec: r.dataset.spec }));
+  await page.locator("table.alltab tbody tr .all-spec").first().focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => !document.querySelector("#all-ov").classList.contains("open"));
+  const landed = await page.evaluate(() => { const r = document.querySelector(".row.open");
+    return { era: state.era, cls: r?.querySelector(".cls")?.textContent, spec: r?.querySelector(".spec-txt")?.textContent }; });
+  assert.deepEqual(landed, { era: "ptr", ...target }, "the card opens on the spec, still in the PTR view");
+});
+
+ui("Compare all: the cycle's columns restate the spec's forecast gap, outlook, takes, notes and bugs", async page => {
+  const data = payload();
+  const frozen = !!data.meta.frozenForecast;
+  const fx = await page.evaluate(cycle => {
+    PHASE.ptr = cycle; PHASE.ptrSunset = false; state.era = "both";
+    const a = SPECS[0], b = SPECS.find(s => s.class !== a.class);
+    const L = t => ({ text: t, classWide: false });
+    a.outlook = { direction: "down", source: "expert", basis: "fixture basis" };
+    b.outlook = null;
+    const take = (creator, sentiment, more = {}) => ({ class: a.class, spec: a.spec, creator, date: "2030-01-02", sentiment,
+      patchContext: "test-ptr — fixture", claim: "Fixture claim", url: "https://youtu.be/fixture", superseded: false, ...more });
+    CREATOR_TAKES.push(take("Fixture One", "buff"), take("Fixture Two", "nerf"), take("Fixture Two", "nerf", { superseded: true }),
+      take("Fixture Three", "buff", { patchContext: "Season 2 live — fixture" }));
+    a.buildChanges = [
+      { kind: "build", realm: "ptr", patch: "12.2", date: "2030-01-15", forumUrl: "https://example.com/ptr", lines: [
+        L("Season 3 class set (new design): 2-Set Bonus: Two. 4-Set Bonus: Four."), L("Fixture change one"), L("Midnight Season 3 4-Set Bonus: Four, edited.") ] },
+      { kind: "hotfix", realm: "live", date: "2030-01-14", wowheadUrl: "https://www.wowhead.com/news=2", lines: [L("Live change")] },
+    ];
+    b.buildChanges = [];
+    const by = "Fixture (Server #channel) — Discord";
+    KNOWN_BUGS.length = 0;
+    KNOWN_BUGS.push(
+      { id: "a-ptr", class: a.class, spec: a.spec, realm: "ptr", patch: "12.2", title: "Open PTR bug", reported: "2030-01-10", sourceLabel: by, status: "open" },
+      { id: "a-fixed", class: a.class, spec: a.spec, realm: "ptr", patch: "12.2", title: "Fixed PTR bug", reported: "2030-01-09", sourceLabel: by, status: "fixed", fixed: "2030-01-12", fixedSource: "https://www.wowhead.com/news=9" },
+      { id: "a-live", class: a.class, spec: a.spec, realm: "live", patch: "12.1.7", title: "Live bug", reported: "2030-01-08", source: "https://www.wowhead.com/news=8", status: "open" },
+    );
+    render();
+    return { a: { cls: a.class, spec: a.spec }, b: { cls: b.class, spec: b.spec } };
+  }, ALL_CYCLE);
+  await page.click("#allbtn");
+  await page.waitForSelector("table.alltab tbody tr");
+
+  let a = await allCells(page, fx.a.cls, fx.a.spec);
+  assert.equal(a["c:bugs"], "2", "Both counts the open PTR bug and the open live one, never the fixed one");
+  await page.click('#all-era button[data-aera="ptr"]');
+  await page.waitForFunction(() => state.era === "ptr");
+  a = await allCells(page, fx.a.cls, fx.a.spec);
+  const b = await allCells(page, fx.b.cls, fx.b.spec);
+  assert.equal(a["c:outlook"], "↘ declining experts", "the outlook cell says the direction and what set it");
+  assert.equal(b["c:outlook"], "—", "no outlook reads as a dash");
+  assert.equal(a["c:takes"], "1 buff · 1 nerf", "takes are the cycle's live ones, counted by sentiment: no superseded take, no live-era take");
+  assert.equal(a["c:notes"], "new set + 1 set edit + 1 change", "the notes cell counts the cycle's lines the way the card's opening line does");
+  assert.equal(b["c:notes"], "—");
+  assert.equal(a["c:bugs"], "1", "the PTR view counts the open PTR bug alone");
+  assert.equal(b["c:bugs"], "0", "no open bug reads as a zero");
+
+  // Sorting by a cycle column orders by its value, best first.
+  await page.locator('.all-sort[data-k="c:bugs"]').focus();
+  await page.keyboard.press("Enter");
+  assert.deepEqual(await page.locator("table.alltab tbody tr").first().evaluate(r => ({ cls: r.dataset.cls, spec: r.dataset.spec })), fx.a,
+    "most open bugs first");
+  assert.equal(await page.$eval('table.alltab thead th[data-k="c:bugs"]', th => th.getAttribute("aria-sort")), "descending");
+
+  if (frozen) return;
+  // The gap is the payload's forecast score minus its consensus score, on every row.
+  const seen = await page.$$eval("table.alltab tbody tr", rows => {
+    const col = [...document.querySelectorAll("table.alltab thead tr:first-child th")].findIndex(th => th.dataset.k === "c:delta");
+    return rows.map(r => ({ cls: r.dataset.cls, spec: r.dataset.spec, txt: r.children[col].textContent.replace(/\s+/g, " ").trim() }));
+  });
+  let checked = 0;
+  for (const row of seen) {
+    const s = data.specs.find(x => x.class === row.cls && x.spec === row.spec);
+    const p = s.projection?.raid, c = s.consensus?.raid;
+    if (!p || !c) { assert.equal(row.txt, "—", `${row.cls} ${row.spec}: nothing to compare`); continue; }
+    const d = Math.round(p.score - c.score);
+    const want = (d === 0 ? "=" : d > 0 ? `+${d}` : `−${Math.abs(d)}`) + (p.tier !== c.tier ? ` ${c.tier}→${p.tier}` : "");
+    assert.equal(row.txt, want, `${row.cls} ${row.spec}: forecast ${p.score} against consensus ${c.score}`);
+    checked++;
+  }
+  assert.ok(checked > 30, `expected most rows to carry a gap, saw ${checked}`);
+});
+
+/* A PTR measurement column shows once a spec has a row for it. The series are keyed to the open
+   cycle, so before its logs land every cell was a dash, and visible text now says so instead. */
+ui("Compare all: a PTR measurement column with no rows is not drawn, and the table says why", async page => {
+  await page.evaluate(cycle => {
+    PHASE.ptr = cycle; PHASE.ptrSunset = false; state.era = "both";
+    for (const s of SPECS) { s.metrics = (s.metrics || []).filter(m => !Object.values(PTRNAMES).some(n => Object.values(n).includes(m.name))); delete s.ptrDummy; }
+  }, ALL_CYCLE);
+  await page.click("#allbtn");
+  await page.waitForSelector("table.alltab tbody tr");
+  const ptrKeys = ["m:roby", "m:ptr", "m:vapool", "m:dummy", "m:d1", "m:d5"];
+  let cols = await allCols(page);
+  assert.ok(!cols.some(k => ptrKeys.includes(k)), `no empty PTR column: ${cols.join(" ")}`);
+  assert.match(await page.$eval("#all-eranote", e => e.textContent), /No Test PTR logs are on file yet/);
+
+  await page.evaluate(() => {
+    for (const role of ["DPS", "Healer", "Tank"]) PTRNAMES.raidTestingScore[role] = "UI test PTR score";
+    SPECS.find(s => s.role === "DPS").metrics.push({ name: "UI test PTR score", bracket: "raid", source: "warcraftlogs", value: 50, unit: "/100", rank: null, n: 5 });
+  });
+  await page.click('#all-bkt button[data-bkt="mplus"]');
+  await page.click('#all-bkt button[data-bkt="raid"]');
+  cols = await allCols(page);
+  assert.ok(cols.includes("m:ptr"), "one landed row brings its column back");
+  assert.ok(!cols.includes("m:roby") && !cols.includes("m:d1"), "and only its column");
+  assert.equal(await page.locator("#all-eranote").count(), 0, "the no-logs note leaves once a testing column shows");
+});
+
+/* Audit 2026-12-07. The page read its hash at load and never again, so a deep link followed
+   in a tab already on the site changed the address and nothing else. */
+test("a deep link followed in an open tab is applied; an in-page anchor and the page's own writes are not", skipOpts, async () => {
+  await ensureBrowser();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  try {
+    await page.goto("file://" + DIST);
+    await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    await page.evaluate(() => { window.__sameDocument = true; location.hash = "role=Healer"; });
+    await page.waitForFunction(() => !window.__sameDocument && typeof state !== "undefined"
+      && state.role === "Healer" && document.querySelectorAll(".row").length > 0);
+    const roles = await page.$$eval(".row", rows => rows.map(r => SPECS[Number(r.dataset.idx)].role));
+    assert.ok(roles.length > 0 && roles.every(r => r === "Healer"), "the linked filter is on screen");
+
+    await page.evaluate(() => { window.__sameDocument = true; location.hash = "main"; });
+    await page.waitForTimeout(400);
+    assert.equal(await page.evaluate(() => window.__sameDocument), true, "the skip link's anchor does not reload the page");
+
+    await page.click('#roleseg button[data-role="Tank"]');
+    await page.waitForTimeout(400);
+    assert.deepEqual(await page.evaluate(() => ({ same: window.__sameDocument, role: state.role, hash: location.hash })),
+      { same: true, role: "Tank", hash: "#role=Tank" }, "a control still writes the address without a reload");
+  } finally { await page.close(); }
+});
+
+/* Audit 2026-12-07. The forecast note ran to five lines on a phone, which put the PTR view's
+   first card past the opening screen (715 to 831px of 812). The default-view test above
+   never saw it. */
+test("the phone opening screen fits a complete card in the PTR view, with the forecast note in the PTR chip", skipOpts, async t => {
+  const { phases, frozenForecast } = payload().meta;
+  if (!phases.ptr || phases.ptrSunset || frozenForecast) return t.skip("no open cycle with a live forecast column");
+  await ensureBrowser();
+  const page = await browser.newPage({ viewport: { width: 375, height: 812 }, hasTouch: true,
+    ...(ENGINE !== "firefox" ? { isMobile: true } : {}) });
+  try {
+    await page.goto("file://" + DIST + "#era=ptr");
+    await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.evaluate(() => state.source), "projection", "the PTR tab opens on the forecast");
+    assert.equal(await page.locator("#viewnote").isVisible(), false, "no second block for the forecast note on a phone");
+    const chip = page.locator("#ptrcaveat .cv-fold"), summary = page.locator("#ptrcaveat .cv-fold > summary");
+    assert.match(await summary.innerText(), /PTR read — our forecast, early evidence, not settled fact/i);
+    const box = await page.locator(".row").first().boundingBox();
+    assert.ok(box.y + box.height <= 812, `a whole card is visible without scrolling (bottom ${Math.round(box.y + box.height)})`);
+    await summary.click();
+    const body = await chip.locator(".cv-fcbody").innerText();
+    assert.match(body, /Our own forecast — the live consensus/i, "the chip opens to what the forecast is made of");
+    assert.match(body, /A projection, not a source: it never feeds the consensus\./);
+    await page.evaluate(() => render());
+    assert.equal(await chip.evaluate(el => el.open), true, "a re-render keeps it open");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375);
+    // The consensus lens in the same tab is not the forecast, and the chip stops saying so.
+    await page.evaluate(() => { state.source = "consensus"; render(); });
+    assert.equal(await page.locator("#ptrcaveat .cv-fc").isVisible(), false);
+    assert.equal(await page.locator("#ptrcaveat .cv-fcbody").isVisible(), false);
+  } finally { await page.close(); }
+});
+
+test("the forecast note is the full sentence at desktop width", skipOpts, async t => {
+  const { phases, frozenForecast } = payload().meta;
+  if (!phases.ptr || phases.ptrSunset || frozenForecast) return t.skip("no open cycle with a live forecast column");
+  await ensureBrowser();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  try {
+    await page.goto("file://" + DIST + "#src=projection");
+    await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    assert.match(await page.locator("#viewnote").innerText(), /Our own forecast — the live consensus.*A projection, not a source: it never feeds the consensus\./);
+  } finally { await page.close(); }
+});
+
+/* Audit 2026-12-07. 74 of the 198 takes the live view showed that day were dated before
+   Season 2 opened, with nothing saying so. */
+test("a take or meta read dated before the live season says so in visible text", skipOpts, async t => {
+  await ensureBrowser();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  try {
+    await page.goto("file://" + DIST);
+    await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    const found = await page.evaluate(() => {
+      const live = (PHASE.ptr && !PHASE.ptrSunset) ? "live" : state.era;
+      setEra(live); render();
+      const isOld = t => !t.superseded && takeEra(t) === "live" && t.date && t.date < PHASE.liveSince;
+      const old = CREATOR_TAKES.find(isOld);
+      if (!old) return null;
+      const s = SPECS.find(x => x.class === old.class && x.spec === old.spec);
+      openRowFor(s.class, s.spec);
+      const mine = CREATOR_TAKES.filter(t => t.class === s.class && t.spec === s.spec && !t.superseded && eraOk(takeEra(t)));
+      const notes = META_NOTES.filter(n => n.class === s.class && n.spec === s.spec && !n.superseded && eraOk(takeEra(n)));
+      const drawer = document.querySelector(".row.open .drawer");
+      const takeRows = [...drawer.querySelectorAll(".setrow.fresh-item[id*='take']")];
+      return { season: seasonNameOf(PHASE.liveSeason),
+        expected: mine.map(t => t.date < PHASE.liveSince),
+        shown: takeRows.map(r => r.querySelector(".seasontag.old")?.textContent ?? null),
+        metaExpected: notes.filter(n => n.date < PHASE.liveSince).length,
+        tags: drawer.querySelectorAll(".setrow .mnote > .seasontag.old").length };
+    });
+    if (!found) return t.skip("no live-view take predates the live season");
+    assert.equal(found.shown.length, found.expected.length, "every visible take has a row");
+    found.expected.forEach((old, i) => assert.equal(found.shown[i], old ? `· before ${found.season}` : null,
+      `take ${i}: ${old ? "marked" : "not marked"}`));
+    assert.equal(found.tags, found.expected.filter(Boolean).length + found.metaExpected, "meta reads carry the same mark");
+  } finally { await page.close(); }
+});
+
+/* Audit 2026-12-07 (finding 6): the page had one heading, and a row's accessible name was
+   everything inside it, the open drawer included. */
+test("the page has headings to navigate by, and a row names itself", skipOpts, async () => {
+  await ensureBrowser();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  try {
+    await page.goto("file://" + DIST);
+    await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    const heads = await page.$$eval("main h2", hs => hs.map(h => h.textContent.trim()));
+    assert.ok(heads.includes("Spec grid"), "the grid has a heading");
+    assert.ok(heads.some(h => /^Sources/.test(h)) && heads.some(h => /^Creators/.test(h)), `footer sections are headings: ${heads}`);
+    const row = page.locator(".row").first();
+    const facts = await row.evaluate(el => { const s = SPECS[Number(el.dataset.idx)];
+      return { spec: s.spec, cls: s.class, role: s.role, tiers: [...el.querySelectorAll(".tier")].map(t => t.textContent.trim()) }; });
+    const label = await row.getAttribute("aria-label");
+    assert.ok(label.startsWith(`${facts.spec} ${facts.cls}, ${facts.role}. Overall `), label);
+    assert.match(label, new RegExp(`Raid .*${facts.tiers[0].replace(/[+]/g, "\\+")}, Mythic\\+ .*${facts.tiers[1].replace(/[+]/g, "\\+")}\\.$`), "the label carries the letters the row shows");
+    await row.locator(".clscell").click();
+    await page.waitForFunction(() => document.querySelector(".row").getAttribute("aria-expanded") === "true");
+    assert.equal(await page.locator(".row").first().getAttribute("aria-label"), label, "opening the drawer does not change the row's name");
+    const star = await row.locator(".starbtn").boundingBox();
+    // Firefox reports 23.99997 for a 24px box.
+    assert.ok(Math.round(star.width) >= 24 && Math.round(star.height) >= 24,`the star is a 24px target on a mouse (${star.width}x${star.height})`);
+  } finally { await page.close(); }
 });

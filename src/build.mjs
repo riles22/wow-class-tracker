@@ -111,7 +111,7 @@ export async function build(root = ROOT) {
       links.push(`<a href="${esc(archive.season)}.html">${esc(archive.seasonName)} (${esc(archive.label)}) — final standings</a>`);
     }
     if (links.length) {
-      archiveLinks = `<p class="fine" style="margin-top:10px">Past seasons: ${links.join(" · ")} <span style="opacity:.75">(frozen records — no longer updated)</span></p>`;
+      archiveLinks = `<p class="fine" style="margin-top:10px">Past seasons: ${links.join(" · ")} <span>(frozen records — no longer updated)</span></p>`;
     }
   } catch (error) {
     if (error?.code !== "ENOENT") throw error;
