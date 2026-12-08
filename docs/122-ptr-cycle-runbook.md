@@ -97,7 +97,9 @@ The 17 red tests, by cause:
   lands.
 - `test/claude-md.test.mjs`, the take-coverage pin: re-arms and finds 40 specs with no
   raid take against prose that says zero. The CLAUDE.md paragraph is rewritten in the
-  open commit.
+  open commit. (Gone since 2026-12-07: the counts are computed by `npm run coverage` and
+  the test refuses a hand-kept one, so the next cycle's open has no coverage prose to
+  rewrite. The pin failed the first nightly that moved a count.)
 - `test/official-notes.test.mjs`, "12.1.5 going live must not reopen the old forecast
   cycle": a guard that is right between cycles and needs a cycle-aware form.
 - 3 in `test/render.test.mjs` (the zone-56 series, the confidence ratio, the empirical

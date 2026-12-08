@@ -105,6 +105,9 @@ policy this replaces, and any older paragraph about waiting for 12.2, are histor
 - `npm run validate` — data checks only
 - `npm run audit:creators` — creator/expert-layer audit (scope, firewall, supersession,
   discovery reachability). A REPORT, not a gate; `--strict` exits 1 on any HIGH finding.
+- `npm run coverage` — the open cycle's gaps, computed from the data: specs with no writeup,
+  no raid-scoped take, no M+-scoped take (`--json` for the lists as data). A REPORT, not a
+  gate; between cycles it says the lane is dormant.
 - `npm run serve` — preview `dist/` at http://localhost:8317 (serves every published
   page: `/` → index.html, `/forecast-report.html` → the forecast report card, `/s1.html` →
   the frozen Season-1 archive; serve.mjs allowlists each by name)
@@ -232,50 +235,36 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   `expertRead()` (render.mjs; the model is at PROJECTION_VERSION 14 — the version log lives
   beside the constant and is authoritative, this prose is not) aggregates the whole
   non-superseded PTR-era take set, one vote per creator, shrunk by corroboration.
-  **DO NOT TRUST THE COVERAGE NUMBERS BELOW — RECOMPUTE THEM.** They are hand-maintained,
-  they go stale within days, and on 2026-08-14 an audit found them not merely out of date but
-  wrong in COMPOSITION: they named three raid gaps that were all already closed while missing
-  the one that was actually open. Chasing a closed gap wastes a run; missing an open one is
-  worse. **BETWEEN CYCLES THE WHOLE LANE IS DORMANT, NOT UNDER-COVERED** (2026-08-19
+  **Coverage is computed, never written here** (owner decision 2026-12-07). `npm run
+  coverage` (`src/coverage.mjs`) prints, for the open cycle, the specs with no writeup, no
+  raid-scoped take and no M+-scoped take, and the nightly digest carries the three counts
+  and the specs that moved that night. This file states no count, and
+  `test/claude-md.test.mjs` fails if one is written back in. It used to hold two, pinned by
+  that test against the data after the sentence had gone stale four times (once naming three
+  raid gaps that were all closed while missing the open one). The pin could not tell a
+  person from the nightly: the nightly ships `data/` and skill logs and never this file, so
+  on 2026-12-07 the first night of the 12.2 cycle that gave a spec its first raid-scoped
+  take (Fury Warrior, 24 to 23) failed publish Gate 1 on the pin, and nothing from that
+  night was published. The agent had corrected the sentence on its own runner, so the
+  refresh job passed and only publish failed. A count nobody keeps cannot go stale and
+  cannot block a publish. Chasing a closed gap wastes a run and missing an open one is
+  worse, so run the command before choosing which specs to chase.
+  **BETWEEN CYCLES THE WHOLE LANE IS DORMANT, NOT UNDER-COVERED** (2026-08-19
   audit, E1): `expertRead` era-filters on `PHASES.ptr.marker`, so while `PHASES.ptr` is
-  null (as from the 2026-08-18 flip to the 12.2 open) it returns null for every spec —
-  the one-liner prints all-40 "no take" lists, the pin test below self-disarms, and none
-  of that is data loss (all takes stay intact in creator-takes.json). **The 12.2 cycle is
-  open, so the lane is ARMED again and the pin is live**, keyed on "12.2 PTR". The
-  two-line recomputation, meaningful ONLY while a cycle is open:
-  ```
-  node -e 'const s=require("./data/specs.json"),t=require("./data/creator-takes.json");
-  import("./src/render.mjs").then(r=>{const g=b=>s.filter(x=>!r.expertRead(x,t.takes,b)).map(x=>x.class+" "+x.spec);
-  console.log("no writeup:",s.filter(x=>!x.ptr).map(x=>x.class+" "+x.spec));
-  console.log("no raid take:",g("raid")); console.log("no mplus take:",g("mplus"));})'
-  ```
-  Coverage as measured by the 2026-12-07 local run:
-  **39** specs have no writeup — the open commit archived the 39 12.1 writeups to
-  `data/ptr-writeups/12.1.json` and cleared every `spec.ptr`, and the cycle's first 12.2
-  writeup is Holy Paladin's, from Clarius's Discord post (2026-12-06, verdict Mixed by owner
-  decision, since the post gave no grade) — and **24** specs have no RAID-scoped take. The
-  2026-12-05 nightly (`0928b09`) landed the cycle's first seven "12.2 PTR — …" takes, dated
-  12-03 and 12-04: YoDaTV on Blood, Brewmaster and Protection Warrior, Musguete on Outlaw and
-  Subtlety, and AutomaticJak on Discipline (one raid, one M+); the 12-06 local run added
-  Megasett's Mistweaver raid and M+ takes, and the 12-06 Discord scan the first three
-  Discord takes (Dr. Iptinu on Restoration Shaman, Seiryoku on Windwalker, Clandon on
-  Discipline), and the 12-06 catch-up scan seven more (Crazymeow 4 on Feral, Voulk on
-  Restoration Druid, Publik on Shadow, and Azortharion on Beast Mastery, Marksmanship and
-  Survival, whose single-target and M+ reads are two takes), and the 12-07 local run
-  Musguete's Assassination take (and a newer Subtlety one), so sixteen specs have one. The
-  12.1 takes stay in creator-takes.json under their own
-  marker and do not count for 12.2. Both counts started the cycle at the whole roster and
-  fall as 12.2 writeups and "12.2 PTR — …" takes land; edit them here in the same commit. The raid count is the one that matters, because raid is the
-  bracket with the least PTR empirical evidence: in 12.1 it took until 08-15 to close the last
-  raid gap (Brewmaster Monk, a TANK, in the local drain `a97e260`), and tanks had no PTR raid
-  signal of any other kind. (12.1's figures at that point: one spec with no writeup,
-  Demonology Warlock, whose null was deliberate since its source reported no changes, and
-  zero raid gaps.) **This paragraph is now pinned** by `test/claude-md.test.mjs`, which recomputes the gap
-  sets and reds when the prose and the data disagree — added after this exact sentence went
-  stale for the fourth time, including once in the very commit whose message announced it was
-  closing the gap. The durable fix is still a computed digest coverage line
-  (`audit-2026-07-24.md`, D12); until that exists the test is the backstop, but recompute rather
-  than read. Since v8 the PROJECTION's
+  null (as from the 2026-08-18 flip to the 12.2 open) it returns null for every spec, and
+  `npm run coverage` says the lane is dormant where a raw recomputation would list all 40
+  specs as gaps. None of that is data loss (all takes stay intact in creator-takes.json).
+  **The 12.2 cycle is open, so the lane is ARMED again**, keyed on "12.2 PTR". The 12.1
+  takes stay in creator-takes.json under their own marker and do not count for 12.2, and
+  both gap lists started the cycle at the whole roster: the open commit archived the 39 12.1
+  writeups to `data/ptr-writeups/12.1.json` and cleared every `spec.ptr`. The cycle's first
+  12.2 writeup is Holy Paladin's, from Clarius's Discord post (2026-12-06, verdict Mixed by
+  owner decision, since the post gave no grade). The raid list is the one that matters,
+  because raid is the bracket with the least PTR empirical evidence: in 12.1 it took until
+  08-15 to close the last raid gap (Brewmaster Monk, a TANK, in the local drain `a97e260`),
+  and tanks had no PTR raid signal of any other kind. (12.1 ended with a single spec lacking
+  a writeup, Demonology Warlock, whose null was deliberate since its source reported no
+  changes, and with no raid gap.) Since v8 the PROJECTION's
   read is **bracket-scoped** (an explicit `bracket: "raid"|"mplus"|"both"` on the take wins;
   else the patchContext text decides via the same regexes as the meta nudge; naming neither
   → both) — a creator's M+ tier-list read no longer moves raid forecasts. The whole-spec
@@ -1591,6 +1580,8 @@ src/      build.mjs · template.html · render.mjs · normalize.mjs · validate.
           script-free static page with its own default-src 'none' CSP; refuses
           non-current seasons and overwrites) ·
           digest.mjs (per-run change digest) ·
+          coverage.mjs (`npm run coverage` — the open cycle's writeup and take gaps,
+          computed; the digest's coverage line and the claude-md test read the same function) ·
           check-refresh.mjs (manifest/freshness/anomaly/per-source churn/season-label/
           degraded-source hold gates) ·
           fetch-wcl.mjs + fetch-transcripts.mjs (deterministic pre-agent stages —
@@ -1614,8 +1605,10 @@ test/     normalize · validate · render · build · apply-metrics · apply-rat
           check-refresh · claude-md (pins THIS file's numeric claims against the code and
           data that own them — added 2026-08-15 after an audit found nothing checked
           CLAUDE.md against reality and it had been calling a 7-band scale 6-band since
-          521ceaf; when it reds, fix the prose, never the assertion) ·
-          community-overrides · digest · escaping · fetch-transcripts ·
+          521ceaf; when it reds, fix the prose, never the assertion. It pins only values
+          the nightly cannot move: since 2026-12-07 it REFUSES a hand-kept coverage count
+          here, because a pin on agent-writable data fails publish the night the data moves) ·
+          community-overrides · coverage · digest · escaping · fetch-transcripts ·
           fetch-wcl · fetch-published · freeze-season · report-card · season-archive ·
           snapshot · ui-invariants (the ONLY tests that execute template.html's
           client JS — they need Playwright, which is deliberately not a dependency, so
@@ -1878,7 +1871,9 @@ checks out CURRENT master (not the trigger sha), subject to the refresh-base gua
 After a successful push, publish runs `src/digest.mjs HEAD^ HEAD` (deterministic
 buildPayload diff: tier/projection/source moves, creator-video activity from the
 pending-transcripts queue diff (distilled / verified-skipped / queued / waiting),
-new takes+metaNotes, new builds, verdict changes, manifest health) and comments it
+new takes+metaNotes, new builds, verdict changes, the open cycle's coverage line (counts
+of specs with no writeup, no raid-scoped take and no M+-scoped take, naming the specs
+that moved), manifest health) and comments it
 on the pinned "Nightly digest" issue — GitHub notification mail is the owner's
 daily change email. A daily
 heartbeat (`freshness.yml`) keeps a single auto-closing alert issue while the
