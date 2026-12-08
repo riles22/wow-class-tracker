@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-08 (local scheduled run, ~15:30 UTC) — Archon numbers via browser lane, all series written
+
+- Archon (Brave, nine pages, no challenge): Mythic 95th DPS 33 rows asOf 12-08 (median +0.1%, largest +1.2% Fury Warrior), Mythic HPS 7 asOf 12-07 (+0.1%, largest +0.3% Holy Paladin), Heroic DPS 33 asOf 12-07 (+0.1%, largest +0.4% Brewmaster Monk), Heroic HPS 7 asOf 12-07 (+0.2%, largest +0.5% Restoration Druid), M+ score 40 asOf 12-08 / 12-07 by page (36 changed, largest +0.4% Balance Druid), Popularity raid 7 / M+ 5 changed (max 0.1 points), survivability 4 changed (Vengeance Demon Hunter B -> A; Windwalker, Subtlety, Marksmanship A -> B). No value-move or family-median findings. Manifest untouched (partial run).
+
 ## 2026-12-08 (nightly, ~03:00 UTC) — Murlok/Mythicstats applied; SimC 24 merged; Bloodmallet held; WCL 360 + 320
 
 - Murlok 40 (source 2026-12-08) and Mythicstats period 1092 (40, sum 100, 0 retired, values unchanged so asOf held) applied from collector updates; check-stable-metrics passes. WCL collector success: raid 360, M+ 320, nothing retired; check-wcl-metrics passes.

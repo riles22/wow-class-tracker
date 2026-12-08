@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-08 (local scheduled run, ~15:10 UTC) — IV 80/80, Wowhead 80/80, Archon 80/80; 4 Archon letter moves
+
+- Icy Veins (curl from home, browser UA + Accept + Accept-Language, HTTP 200 all six): 27/7/6 raid, 27/7/6 M+, 80 non-null, 0 unmatched, one `<table class="tier-list">` per page, Devourer present; titles "Midnight (12.1.7)" / "Patch 12.1.7 / Midnight", Season 2 bodies; dateModified 2026-11-30 on all six (published unchanged); 0 of 80 letters changed; snapshots to 12-08.
+- Wowhead (owner's Brave via Claude in Chrome, ordinary loads, one [tier-list=rows] block per page): 27/7/6/27/7/6 = 80, all "Midnight Season 2" titles; dateModified unchanged (raid DPS/Tank 12-02, raid Healer 11-03, M+ DPS 10-22, Healer 10-13, Tank 10-23); 0 letters changed; snapshots to 12-08.
+- Archon (same browser, archon-capture.mjs, all nine hashes verified, no challenge): raid DPS 1 changed (Feral Druid C -> B), raid Tank 2 (Guardian Druid A -> B, Vengeance Demon Hunter B -> C, both back to their 12-06 letters), M+ DPS 1 (Devourer Demon Hunter A -> S, likewise back); churn archon:raid 3, archon:mplus 1 (0 two-step); lastUpdated 2026-12-07 (Heroic raid, M+ Healer, Mythic Healer) and 2026-12-08 (M+ DPS/Tank, Mythic DPS/Tank). Raid pages carry no "Season N" cue in the body text (title "Midnight", Ula'tek named); M+ pages read "Season 2". No seasonVerified changed; freeze-season had nothing to freeze.
+
 ## 2026-12-08 (nightly, ~03:00 UTC) — Method 0 moves; IV/Wowhead/Archon blocked
 
 - Method (browser-header curl, HTTP 200): raid 40/40 (S6 A11 B17 C6), M+ 40/40 (S6 A12 B18 C4), Devourer A in both, 0 moves; page dates unchanged (raid 2026-08-10, M+ 2026-10-14); snapshot -> 2026-12-08. Icy Veins 403 Cloudflare (5.6 KB), Wowhead 202 AWS WAF (2,020 B), Archon 403 Cloudflare: all left as the 2026-12-07 local run stored them.

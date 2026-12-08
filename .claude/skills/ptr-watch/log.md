@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-08 (local scheduled run, ~15:50 UTC) — nothing new; ledger untouched
+
+- 12.2 thread 2437748: posts_count 3 (Linxy #1 v4, #6 v1, #7 v1), all logged. Compilations as stored: 2437078 post 1 v5 (updated 2026-12-08T02:49Z, the December 7 section the nightly applied; Linxy's reply #19 restates it), 2382684 v24, 2336376 v56. Wowhead RSS new since the nightly: 384108 (12.2 outdoor armor sets), no class tuning; 384130 / 384136 / 384137 (Omnium Folio, December 7 hotfixes, UI settings rollback) predate it. Blue tracker (curl, `data.blueTracker.default`): newest items are the December 7 hotfixes, the 12.1.7 known issues update and the keybinding/Edit Mode restoration notice; no new compilation topic, no standalone class post, no 12.2 PTR hotfix round. No 12.2 / Season 3 tier list seen. Official-notes collector not re-run (the nightly owns the receipts). No known bug closed.
+
 ## 2026-12-08 (nightly, ~03:00 UTC) — 12.2 post #7 and the December 7 live hotfixes LOGGED; ledger section applied
 
 - Official ledger: 2437078 post 1 v3 -> v5 (updated 2026-12-08T02:49Z; topic renamed "Midnight Hotfixes - December 7", matching reply #19). One new section, 2026-12-07 Classes/Hunter (bare class heading): resolved applied against the new 2026-12-07 hotfix/live entry's class-wide line. 2336376 v56 and 2382684 v24 unchanged apart from checkedAt. Installed; check-official-notes --base=HEAD passes, 0 unresolved. No new hotfix compilation topic (blue tracker's "Midnight Hotfixes - 7 December" is the EU mirror of the same).
