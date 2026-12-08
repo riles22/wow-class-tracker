@@ -20,6 +20,9 @@ const FILES = new Map([
   ["/s1.html", { name: "s1.html", type: "text/html; charset=utf-8" }],
   ["/favicon-192.png", { name: "favicon-192.png", type: "image/png" }],
   ["/apple-touch-icon.png", { name: "apple-touch-icon.png", type: "image/png" }],
+  ["/og-card.png", { name: "og-card.png", type: "image/png" }],
+  ["/robots.txt", { name: "robots.txt", type: "text/plain; charset=utf-8" }],
+  ["/sitemap.xml", { name: "sitemap.xml", type: "application/xml; charset=utf-8" }],
 ]);
 
 createServer(async (req, res) => {

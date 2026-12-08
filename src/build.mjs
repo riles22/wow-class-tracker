@@ -16,6 +16,29 @@ import { leaderboardPartitions } from "./wcl-live.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ICON_ASSETS = ["favicon-192.png", "apple-touch-icon.png"];
+/* og-card.png is the 1200x630 link-preview image every page names in og:image
+   (2026-12-08; its source is src/assets/og-card.html, which is not published). */
+const STATIC_ASSETS = [...ICON_ASSETS, "og-card.png"];
+export const SITE_URL = "https://wowspectracker.com/";
+
+/* What a crawler is told (2026-12-08). Both files 404'd until then, so a search engine
+   found the forecast report and the archive only by following the page's own links.
+   The sitemap lists exactly the pages this build wrote; only the tracker carries a
+   lastmod, the newest snapshot date in the source registry, because that is the one
+   page with a date the data owns. */
+export function robotsTxt() {
+  return `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`;
+}
+export function sitemapXml(pages, latestSnapshot) {
+  const lastmod = /^\d{4}-\d{2}-\d{2}$/.test(latestSnapshot ?? "") ? latestSnapshot : null;
+  const urls = pages.map(name => {
+    const index = name === "index.html";
+    return `  <url><loc>${esc(SITE_URL + (index ? "" : name))}</loc>` +
+      `${index && lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
+}
 
 /* ERA TOKENS (2026-08-11, docs/era-prose-scope.md item 1). The static masthead/footer
    prose used to hardcode "12.1 PTR" and "12.0.7 / Season 1" — era literals, which are
@@ -149,14 +172,17 @@ export async function build(root = ROOT) {
   await writeFile(outPath, html);
   if (forecastReportHTML) await writeFile(path.join(root, "dist", "forecast-report.html"), forecastReportHTML);
   else await rm(path.join(root, "dist", "forecast-report.html"), { force: true });
-  await Promise.all(ICON_ASSETS.map(async name => {
-    const icon = await readFile(path.join(root, "src", "assets", name));
-    await writeFile(path.join(root, "dist", name), icon);
+  await Promise.all(STATIC_ASSETS.map(async name => {
+    const asset = await readFile(path.join(root, "src", "assets", name));
+    await writeFile(path.join(root, "dist", name), asset);
   }));
   // Season-archive pages, regenerated from their frozen records every build.
   for (const { name, page } of archivePages) {
     await writeFile(path.join(root, "dist", name), page);
   }
+  const published = ["index.html", ...(forecastReportHTML ? ["forecast-report.html"] : []), ...archivePages.map(p => p.name)];
+  await writeFile(path.join(root, "dist", "robots.txt"), robotsTxt());
+  await writeFile(path.join(root, "dist", "sitemap.xml"), sitemapXml(published, payload.meta.latestSnapshot));
   return {
     outPath,
     specCount: payload.meta.specCount,

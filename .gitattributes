@@ -16,6 +16,10 @@ data/history/*.json text eol=lf
 # CRLF, the hash would no longer match, and the browser would silently refuse to run the
 # app — a blank page from `git clone` alone, with nothing in the diff to explain it.
 dist/*.html text eol=lf
+# robots.txt and sitemap.xml are written LF by the same build (2026-12-08); pinned so a
+# Windows rebuild never shows them as modified.
+dist/robots.txt  text eol=lf
+dist/sitemap.xml text eol=lf
 
 # The pre-staged flip-day test patch must apply byte-exact with `git apply` on the day —
 # an autocrlf rewrite at checkout would make its hunks whitespace-mismatch the LF test

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { build } from "../src/build.mjs";
+import { build, robotsTxt, SITE_URL } from "../src/build.mjs";
 import { buildPayload, buildRealmOf, comparePatchVersions } from "../src/render.mjs";
 import { loadData } from "../src/validate.mjs";
 import { leaderboardPartitions } from "../src/wcl-live.mjs";
@@ -479,8 +479,34 @@ test("every published page carries a link preview naming itself", async () => {
       assert.equal(tag("property", "og:description"), tag("name", "description"), `${name}: one description, twice`);
       assert.equal(tag("property", "og:title"), title, `${name}: the preview title is the page title`);
       assert.equal(tag("property", "og:url"), site + (name === "index.html" ? "" : name), `${name}: its own address`);
-      assert.equal(tag("property", "og:image"), site + "favicon-192.png", `${name}: an absolute image`);
+      // 2026-12-08: the image is the 1200x630 card, shown large. The 192px icon drew a
+      // thumbnail-sized preview on the sites where the link gets pasted.
+      assert.equal(tag("property", "og:image"), site + "og-card.png", `${name}: an absolute image`);
+      assert.equal(tag("name", "twitter:card"), "summary_large_image", `${name}: the large card`);
+      const canonical = html.match(/<link rel="canonical" href="([^"]*)">/g) ?? [];
+      assert.deepEqual(canonical, [`<link rel="canonical" href="${tag("property", "og:url")}">`], `${name}: one canonical link, its own address`);
       assert.ok(!/__[A-Z_]+__/.test(html.slice(0, html.indexOf("</head>"))), `${name}: no unreplaced token in the head`);
     }
+    // The card the pages name is published, at the size they declare.
+    const card = await readFile(path.join(dist, "og-card.png"));
+    assert.deepEqual(card, await readFile(path.join(ROOT, "src", "assets", "og-card.png")), "og-card.png must be copied byte-for-byte");
+    assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630], "og-card.png is 1200x630");
+    const index = await readFile(path.join(dist, "index.html"), "utf8");
+    assert.match(index, /<meta property="og:image:width" content="1200">\s*<meta property="og:image:height" content="630">/);
+    // The title leads with what people search for; the brand follows.
+    assert.match(index.match(/<title>([^<]*)<\/title>/)[1], /^WoW Tier List\b.* — Spec Tracker$/);
+
+    // robots.txt and sitemap.xml (2026-12-08): both 404'd, so a crawler had no list of
+    // pages. The sitemap names every page the build wrote and nothing else.
+    const robots = await readFile(path.join(dist, "robots.txt"), "utf8");
+    assert.equal(robots, robotsTxt());
+    assert.match(robots, /^User-agent: \*\nAllow: \/\n\nSitemap: https:\/\/wowspectracker\.com\/sitemap\.xml\n$/);
+    const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
+    const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]);
+    assert.deepEqual(locs.sort(), pages.map(name => site + (name === "index.html" ? "" : name)).sort());
+    assert.equal(SITE_URL, site);
+    const lastmods = [...sitemap.matchAll(/<url><loc>([^<]*)<\/loc><lastmod>([^<]*)<\/lastmod>/g)].map(m => [m[1], m[2]]);
+    const latest = JSON.parse(index.split("\n").find(l => l.includes("const DATA =")).match(/const DATA = (.*);$/)[1]).meta.latestSnapshot;
+    assert.deepEqual(lastmods, [[site, latest]], "only the tracker carries a lastmod, the newest snapshot date");
   } finally { await rm(root, { recursive: true, force: true }); }
 });
