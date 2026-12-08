@@ -1271,7 +1271,7 @@ take carrying a `url`. Discord takes so far are all `sentiment: "mixed"` because
 the posts graded the spec overall; a buff or nerf sentiment needs the post to say so.
 
 ### `data/known-bugs.json` — bugs in a spec's kit (display only)
-`{ _comment, bugs: [...] }`, each `{ id, class, spec?, realm, patch, title, detail?,
+`{ _comment, checkedThrough?, bugs: [...] }`, each `{ id, class, spec?, realm, patch, title, detail?,
 reported, source | sourceLabel, status, fixed?, fixedSource? }` (owner decision
 2026-12-06, "Drawer + row marker"). A bug with no `spec` is class-wide and shows on every
 spec of the class. `realm`/`patch` follow the patch feed's vocabulary and place the bug
@@ -1288,6 +1288,22 @@ shows. Activating the mark opens the drawer on that list through the NEW badge's
 `openFreshInfo`. The digest lists new bugs and bugs marked fixed. A UI invariant
 ("known bugs: …") pins the count per era view, class-wide reach, the focus target and
 the order.
+**Open bugs are re-checked, and the check leaves a receipt** (owner request 2026-12-08).
+Until then ptr-watch's step 3c left a trace only when it closed a bug, so a run that
+skipped the step and a run that found nothing looked the same, and a Discord scan only
+looked for new posts. Now `checkedThrough` is the date of the newest patch-feed entry the
+open bugs were compared with: ptr-watch compares them with every entry of their realm (and
+PTR patch) dated after it, moves the date and logs the ids, whether or not one closed.
+Validation refuses a date after the newest feed entry. The digest carries one line from it
+(`bugCheckLine` in digest.mjs): "Known bugs: N open, compared with the patch feed through
+…", or, when an entry that could hold a fix is newer than the check, the entries still
+owed. That line is a report, not a gate: a skipped check reaches the owner's morning email
+and blocks nothing. The page does not show the date. Each `discord-scan` goes back to
+where every open bug was reported (its step 3). A fix the server reports with no official
+note behind it does not close the bug, since `fixedSource` is an official citation: the bug
+stays open and its `detail` says "Reported fixed in … on …; no official note says so yet."
+First check 2026-12-08: the eleven open 12.2 PTR bugs against development-notes posts 6
+and 7, none named as fixed.
 
 ## Refresh workflows
 

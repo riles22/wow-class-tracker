@@ -1228,7 +1228,7 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
     }
   }
 
-  errors.push(...validateKnownBugs(knownBugs, { specs, isoOk, urlOk, hostOk }));
+  errors.push(...validateKnownBugs(knownBugs, { specs, isoOk, urlOk, hostOk, ptrBuilds }));
   return errors;
 }
 
@@ -1238,13 +1238,24 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
    it. Every entry says where it happens (realm + patch), when it was reported and by whom
    (`source` on a citation host, or `sourceLabel` "<Who> (<Server> #channel) — Discord"),
    and a fixed entry says when and where the fix was announced (an official post or round-up
-   on a citation host), so a reader can check both ends. Optional file: absent = no bugs. */
+   on a citation host), so a reader can check both ends. Optional file: absent = no bugs.
+   `checkedThrough` (2026-12-08) is ptr-watch's receipt: the date of the newest patch-feed
+   entry the open bugs were compared with. It may not run ahead of the feed, or an entry
+   logged later would read as already compared and the digest would never ask for it. */
 const BUG_FIELDS = new Set(["id", "class", "spec", "realm", "patch", "title", "detail", "reported", "source", "sourceLabel", "status", "fixed", "fixedSource"]);
-export function validateKnownBugs(knownBugs, { specs, isoOk, urlOk, hostOk }) {
+export function validateKnownBugs(knownBugs, { specs, isoOk, urlOk, hostOk, ptrBuilds = null }) {
   const errors = [];
   if (knownBugs == null) return errors;
   const where = "known-bugs.json";
   if (!Array.isArray(knownBugs.bugs)) { errors.push(`${where}: needs a "bugs" array`); return errors; }
+  if (knownBugs.checkedThrough != null) {
+    const through = knownBugs.checkedThrough;
+    isoOk(through, `${where}: checkedThrough`);
+    const newest = (ptrBuilds?.builds ?? []).map(b => b?.date).filter(d => typeof d === "string" && ISO_DATE.test(d)).sort().at(-1) ?? null;
+    if (typeof through === "string" && ISO_DATE.test(through) && newest !== null && through > newest) {
+      errors.push(`${where}: checkedThrough ${through} is after the newest patch-feed entry (${newest}); it is the date of the newest entry the open bugs were compared with`);
+    }
+  }
   const specsOf = new Map();
   for (const s of specs ?? []) { if (!specsOf.has(s.class)) specsOf.set(s.class, new Set()); specsOf.get(s.class).add(s.spec); }
   const seen = new Set();

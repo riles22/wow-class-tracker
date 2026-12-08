@@ -1475,4 +1475,13 @@ test("known bugs are dated, sourced, placed and closed with a citation", async (
   assert.ok(run({ severity: "high" }).some(e => e.includes('unknown field "severity"')));
   const dup = structuredClone(data); dup.knownBugs.bugs.push({ ...base });
   assert.ok(validateData(dup).some(e => e.includes('duplicate bug id "fixture-bug"')));
+  /* checkedThrough (2026-12-08): ptr-watch's receipt. A real date, never ahead of the feed. */
+  const newestEntry = data.ptrBuilds.builds.map(b => b.date).sort().at(-1);
+  const checked = through => { const d = structuredClone(data); d.knownBugs.checkedThrough = through; return validateData(d); };
+  assert.deepEqual(checked(newestEntry), [], "compared through the newest feed entry");
+  assert.deepEqual(checked("2026-06-18"), [], "an older check is behind, not invalid: the digest reports it");
+  assert.ok(checked("Dec 7").some(e => e.includes("checkedThrough must be YYYY-MM-DD")));
+  const dayAfter = new Date(Date.parse(`${newestEntry}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  assert.ok(checked(dayAfter).some(e => e.includes("checkedThrough") && (e.includes("is after the newest patch-feed entry") || e.includes("future-dated"))),
+    "a check cannot be dated after the newest entry it could have read");
 });

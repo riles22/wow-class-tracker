@@ -370,8 +370,23 @@ article), read the open cycle: "12.2 PTR", patch 12.2.
    the Wowhead round-up for a PTR hotfix round). Never delete a bug, never mark one fixed
    on a post that only touches the same ability, and never ADD a bug from the official
    notes: bugs come from players and theorycrafters (the discord-scan and paste-discord
-   skills). Bugs are display-only, so this moves no letter. Record in `log.md` which bugs
-   the run closed.
+   skills). Bugs are display-only, so this moves no letter.
+   **Leave a receipt every run, closed or not** (owner request 2026-12-08; until then only
+   a closed bug left a trace, so a run that skipped this step and a run that found nothing
+   looked the same). `checkedThrough` in `data/known-bugs.json` is the date of the newest
+   feed entry the open bugs were compared with:
+   - Before finishing, compare the open bugs with **every** feed entry of their realm (and,
+     on the PTR, their patch) dated after `checkedThrough`, not only the ones this run
+     logged: an earlier run may have skipped the step, and this is how it catches up. Read
+     the post itself, not the feed's distilled `highlights`.
+   - Then set `checkedThrough` to the date of the newest entry in `data/ptr-builds.json`.
+     Never later: validation refuses a date after the newest entry.
+   - Add one line to `log.md`: the posts read, the ids compared, and what came of each
+     group ("Bugs: post #7 (12-07) against all 11 open 12.2 PTR bugs, none named as
+     fixed"). With no open bug, move the date and say "no open bug".
+   The nightly digest prints the receipt ("Known bugs: N open, compared with the patch feed
+   through …") and, when an entry that could hold a fix is newer than the check, names the
+   entries still owed, so a skipped check reaches the owner's morning email.
    **Then the Discord scan.** A local or interactive run that logged a new build or hotfix
    this run runs the `discord-scan` skill afterwards (the owner's daily `wow-ptr-watch`
    task does this on its own). The nightly never does: it has no browser and Discord is
