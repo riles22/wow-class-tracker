@@ -120,7 +120,10 @@ Never commit config.json or echo the secret (env or file) into logs, commits, or
   (`archon-hps` and `archon-mplus-score` were added by the 2026-07-24 audit, D4 — 47
   published rows had neither a date gate nor a row floor and could vanish silently.)
   If a series ever genuinely can't be parsed, mark just that requirement `parse_error`
-  with a detail; never leave the others stale by coupling.
+  with a detail; never leave the others stale by coupling. (Those are the six NUMERIC
+  keys. Archon's other keys, `archon-tiers`, `archon-survivability` and
+  `archon-encounters`, each owe a row of their own; local-run's browser lane, step 7,
+  lists them all.)
   **`dps`/`hps` are FLOATS** (175006.94183143) — round them, or the diff rewrites every row
   as a long decimal. Each row's **`parses` IS the series' `n`**: omitting it silently DELETES
   `n` from all 80 stored rows (it surfaced as 290 deletions against 170 insertions). Before
@@ -294,9 +297,11 @@ Never commit config.json or echo the secret (env or file) into logs, commits, or
   - The raid endpoint (`/rankings/midnight/raid/all-bosses/5.json`) is live, but its
     `lowerBound` is **DPS throughput** (~180k), a different quantity on a different scale —
     do not merge it under the M+ rating name.
-- **SimulationCraft nightly** (`SimC nightly Patchwerk DPS`; **23** DPS specs since the 2026-09-03
-  wholesale MID2 adoption — Balance, Feral, Augmentation and Devastation have no MID2 profile
-  upstream yet and were DROPPED, not held; each joins the pool on the night it appears):
+- **SimulationCraft nightly** (`SimC nightly Patchwerk DPS`; 23 DPS specs at the 2026-09-03
+  wholesale MID2 adoption — Balance, Feral, Augmentation and Devastation had no MID2 profile
+  upstream and were DROPPED, not held; each joins the pool on the night it appears. Feral
+  did in mid-September, so the pool has been **24** since, read from 45-46 profiles, and
+  Balance, Augmentation and Devastation are still absent as of 2026-12-08):
   - **The report NAME follows the sim tier.** `MID1_Raid` through Season 1; **`MID2_Raid`** since
     the 2026-09-03 adoption (Riley, value_move_ack in a reviewed local run). `MID1_Raid.txt` has
     been a 272-byte in-progress stub carrying the SAME build header as MID2 since 2026-09-01 — it
@@ -362,7 +367,8 @@ Never commit config.json or echo the secret (env or file) into logs, commits, or
     **DONE 2026-09-03: MID2 adopted wholesale** in a reviewed local run with the human
     `value_move_ack` — 23 charts merged (all `tier = MID2`, ptr `"0"`, per-chart timestamps
     09-02/09-03), and the three MID1-only stored profiles (Balance, Feral, Devastation) DROPPED
-    so the pool stays uniform (26 -> 23). The stored pool IS MID2 now: a normal night merges
+    so the pool stays uniform (26 -> 23; 24 since Feral's chart returned with the
+    2026-09-09 re-sim). The stored pool IS MID2 now: a normal night merges
     whatever charts are current (their tier matches), records the specs still returning the
     error body, and needs no ack; a returning spec joins on its night. The row floor (15) and
     row-drop gate (25%) still bound every merge.
@@ -519,6 +525,84 @@ in run-log prose until the log outgrew the Read tool and had to be pruned.
 - **`dpstype=dps` and `dpstype=rdps` return byte-identical tables for the zone-46 healer-DPS
   cut** (verified 2026-08-01), so "Median DPS (Mythic, healer)" carries no methodology ambiguity
   — do not rename it and do not re-derive the question.
+
+### Lessons promoted from `log.md` (2026-12-08 prune)
+
+The 2026-12-08 prune dropped the entries from 2026-09-15 to 2026-11-30 that carried these.
+Most of them made a healthy fetch look like an outage, or an outage look healthy.
+
+- **SimC: fetch `https://www.simulationcraft.org/reports/MID2_Raid.txt`** (the registry
+  host, with the `.html` report beside it). `downloads.simulationcraft.org/nightly/reports/`
+  failed its TLS check (curl exit 60) on 2026-10-06 and again on 2026-11-11, and its
+  `http://` form returns 404. A TLS failure there is not a SimC outage.
+- **SimC: a `DPS Ranking:` line is `<dps> <pct>% <profile>`, and the percent is a decimal**
+  (` 225572 100.0%  Raid`). Match `/^\s*(\d+)\s+[\d.]+%\s+(\S+)/` and end the block at the
+  first line that does not fit. A regex without the percent column takes the percentage
+  as the profile name and maps 0 of 46 lines (2026-09-30); an integer-only `\d+%` fails on
+  `120.7%` (2026-09-17). Both happen on a healthy 1.4 MB fetch and look like a missing
+  ranking block. Print the mapped row count before merging.
+- **SimC: progress lines do not mean the report is in progress** (2026-10-03). A finished
+  `MID2_Raid.txt` also holds `Generating Baseline … n/N` lines; check the counter reaches
+  N/N and that a `DPS Ranking:` block follows. When the `.txt` is a stub of about 272 bytes
+  for a newer run, the `.html` is the PREVIOUS finished run: compare its build HEAD with the
+  stored one, merge nothing as new, and record the row `partial` (2026-12-03).
+- **SimC `asOf`: two bases are on record and no decision chose between them.** Through
+  2026-10-27 runs stamped the report header's own `hotfix YYYY-MM-DD` date, so a re-run on
+  the same hotfix moved values but not the coverage date and the row stayed `partial`. From
+  2026-10-29 the nightlies have stamped the date of the report's `Last-Modified` header
+  ("merged at 2026-10-30" on an unchanged build), which reads `success` on every fresh run;
+  the 24 stored rows carried 2026-12-07 on 2026-12-08 under a header hotfix date of
+  2026-12-05. Never the run date as such. Until the owner picks one, follow the current
+  practice (Last-Modified) and say in the manifest detail which date was used and the
+  header's hotfix date and HEAD.
+- **Bloodmallet: one run held the whole pool on a mid re-sim outside any patch hold, and
+  others did not** (2026-10-28 against 2026-09-23 and 2026-09-30). On 10-28, 22 charts
+  carried the new date while Fire Mage and Subtlety Rogue, both in the stored pool and both
+  retuned the day before, returned the error body on 6 of 6 tries; the run merged nothing
+  so pre- and post-tuning sims would not mix, and that night's re-run found 24 of 24 and
+  adopted them. On 09-23 and 09-30 runs merged the 22-23 charts that existed and left the
+  erroring stored specs at their older dates, as "a normal night" above says. No owner
+  decision settles which is right. Outside the patch-release hold, the written rule is
+  still to merge what exists; when a stored-pool spec errors on the first nights after a
+  tuning pass, name it and its stored date in the manifest detail so a mixed pool is
+  visible. Balance, Augmentation and Devastation are not in the stored pool and never
+  count.
+- **WoWMeta: each selected block's rows are in `block.rankings[]`.** Looking under `data`,
+  `rows` or `entries` gives 0 rows on a healthy fetch (2026-09-17, 2026-09-24). `asOf`
+  stays `manifest.snapshotDate` even when the rankings file's `Last-Modified` is newer
+  (2026-09-22); never take the date from Last-Modified.
+- **Mythicstats: the first receipt of a new weekly period is often `invalid`** ("top-2000
+  population could not be verified", 0 rows). Seen on periods 1081, 1083, 1085, 1087, 1088,
+  1090, 1091 and 1092, each clearing within a night or two with no action. Record
+  `parse_error`, leave the series and its registry page alone, and write no parser in the
+  agent. Ask for a reviewed parser look only if the same period stays invalid for several
+  nights. (A `pending` 404 is the other weekly-roll shape and is `unreachable`.)
+- **Mythicstats: a printed 0 is a real row.** A spec retired earlier lands again when a
+  period prints it, even at 0 (Frost Mage, 2026-09-27), so the row count can rise after a
+  retirement. An omitted spec with no stored row is neither retired nor held. The shares
+  sit under `minValueMagnitude` (100), so the value-move gate never applies to this series.
+- **Murlok `invalid` with "Source date regressed"** (2026-10-02, 2026-10-15): a role page
+  served a `<time datetime>` older than the stored `asOf`. The collector lands 0 rows.
+  Record `parse_error`, merge nothing, never stamp the fetch date, and leave Murlok's
+  registry pages untouched. It cleared by itself the next night both times.
+- **Reading a Warcraft Logs receipt** (2026-09-18 to 2026-11-16):
+  (a) A whole bracket `invalid` with 0 rows and "Zone identity/season/encounter/difficulty/
+  keystone metadata differs from reviewed configuration", while OAuth and GraphQL are
+  healthy, means WCL added an encounter to the pinned zone: `zoneValid()` in
+  `src/wcl-live.mjs` rejects a zone carrying any encounter outside `encounters` and
+  `excludedEncounters`. Kith'ix (3513) appeared in zone 53 on 2026-09-17, four weeks before
+  its patch. Record `parse_error`; `node src/wcl-probe.mjs` lists the zone's encounters;
+  the fix is a reviewed edit to that recipe, never one made in a data run.
+  (b) One cut `invalid` with "Ranking run timestamp is in the future" is a provider clock
+  artifact: that cut keeps its prior row, the bracket is `partial`, and it does not carry
+  to the next night.
+  (c) Verdict `oauth-failed` (HTTP 503 on 2026-10-21) gives no bracket receipts: both
+  leaderboard rows are `unreachable` and the stored rows stay.
+  (d) Sparse cuts under 10 entries are normal on new bosses and still allow `success`.
+- **Archon on the runner: decide by body, not by status.** The M+ route answers HTTP 200
+  with a human-verification page while the raid routes answer 403 (2026-09-19, 2026-10-03).
+  `blocked` means `__NEXT_DATA__` is absent; a status-only check reads the wall as success.
+  Never backfill an Archon family from another source.
 
 After merging: `npm run test:quiet && npm run build`, then `node src/snapshot.mjs` (movement
 baseline; loadData skips baselines identical to the current state, so ordering vs the

@@ -136,6 +136,13 @@ locally, and distill them into cited per-spec takes in `data/creator-takes.json`
    a bridge for the QUEUED BACKLOG (a handful of videos), never for breadth sweeps — an
    unfiltered sweep through the account is exactly the volume shape that flagged the IP.
    Pace `--sleep-requests 3`+ and stop on the first error of any kind.
+   **Since 2026-10-30 the interactive lane runs in Riley's Brave** (the same browser
+   local-run's browser lane uses, through Claude in Chrome), and scheduled local runs use it
+   unattended for the queue. It is not immune: on 2026-10-30 the logged-in player's own
+   pot-bearing request came back 429, and the run stopped there with no retry. Mechanics
+   that cost a run each (2026-12-08): an async snippet needs top-level `await`; with
+   captions already on, clear the resource-timing buffer and toggle captions off and on
+   before looking for the `timedtext` entry.
    (c) **Neither available** → queue it in `data/pending-transcripts.json`
    (`{id, creator, title, published, queuedAt}` — the machine queue the deterministic
    step drains, at most 25 requests/run plus its configured allowance); log.md keeps the
@@ -316,7 +323,7 @@ locally, and distill them into cited per-spec takes in `data/creator-takes.json`
    `managedBy: "overrides"` (MadSkillzzTV's six class entries, as of 2026-10-06) is
    owner-pinned: `apply-community-overrides.mjs` rewrites it from the owner's file at every
    prebuild, so an edit to its `latest` reverts inside the same run (learned 2026-09-05).
-   Record that distillation in `log.md` instead; (d) note processed videoIds in `log.md`'s seen-set like any other creator.
+   Record that distillation in `log.md` instead; (d) their processed videoIds go in the same structured lanes as any other creator's (step 1), never in `log.md` prose. (This item said "note processed videoIds in `log.md`'s seen-set" until 2026-12-08, against step 1.)
 5. `npm run test:quiet && npm run build`; **PREPEND** date · videos processed · takes added · metaNotes added to `log.md` — insert directly under the header block, never `cat >>` at the end. The log is NEWEST-FIRST and says so in its own header; this said "append" until 2026-08-15 and the next nightly re-scrambled three of the four logs by obeying it. If any data/ file changed this run, finish with `node src/snapshot.mjs` (movement baseline; loadData skips baselines identical to the current state, so ordering vs the build is safe).
 
 ## Gotchas
@@ -443,7 +450,10 @@ pruned.
   sub-minute `duration` is a durable fact, so `seen[]`. An ended-live VOD of an already-queued
   premiere is duplicate content, not a second slot. This is not theoretical: `bqVHzvKJCuA` has
   sat queued while still live and spent a Supadata request on at least three nights, against a
-  100-per-month budget already reading `limit-exceeded`.
+  100-per-month budget then reading `limit-exceeded`. (That was the August plan. From
+  mid-September to the end of November every receipt read verdict `ok` or `review-required`
+  with `limit: null` and 14 to 61 counted requests per 30 days; read the allowance off the
+  night's own receipt.)
 - **Two different 429s, and confusing them costs a whole run (2026-08-06 / 2026-08-14).** An
   ISOLATED 429 on one caption download while the info fetch succeeds is transient throttling —
   `MdvcFzV0tmI` landed clean on a retry moments later, **without** `player_client=android`, so
@@ -459,7 +469,9 @@ pruned.
   PO-token requests 429 anonymously); it should decay after 24-72h of zero caption
   traffic or an ISP IP rotation, authenticated requests are exempt (see the
   authenticated fallback in step 2), and a run that hits it spends AT MOST one caption
-  probe before stopping.
+  probe before stopping. **Three statements in this bullet did not hold up after
+  2026-09-24** (the decay, the retry, and the authenticated exemption): see "The timedtext
+  flag is the normal state" in the 2026-12-08 section below, which is the current rule.
 - **Prove any grep/regex triage pass on a known-positive file before trusting it
   (2026-08-08).** An extractor that returns zero hits looks exactly like a batch with nothing in
   it. The first extractor in the 52-transcript sweep scored **zero hits on all 52 files** — a
@@ -481,3 +493,117 @@ pruned.
   touchpad, 15/15 uploads are comedy Shorts). Maxroll-byline candidates stay blocked until
   `maxroll.gg` is added to `CREATOR_HOSTS` in `validate.mjs` — still absent, and a reviewed code
   edit by design.
+
+### Lessons promoted from `log.md` (2026-12-08 prune)
+
+The 2026-12-08 prune dropped the entries from 2026-09-18 to 2026-11-29 that carried these.
+Each was learned by a run that got it wrong or nearly did.
+
+**What to queue and what to skip**
+
+- **WoW: Forever is a different product, and a roster spec in the title does not make it
+  ours (2026-09-21).** Since the Forever beta in September 2026 most tracked creators also
+  publish Forever leveling, PvP, talent and "class tuning" videos; a "Feral Druid Is BROKEN"
+  title and a "Surprise Class Tuning (Shaman Nerfs…)" title were both Forever. Check
+  `media:description` and hashtags (#WoWforever, #wowclassic) before queueing: on 2026-11-11
+  a Forever video was queued on its title and spent a metered request. A title-only Forever
+  judgment leaves the video UNSEEN; it goes to `seen[]` only when the video's own
+  description places it in Forever.
+- **`media:description` decides what to queue, never what to write (2026-09-29).** A video
+  queued on a description promising an Arms comparison never said "Arms" in its transcript,
+  and a description line calling a spec "definitely the weaker" was not distilled when the
+  video had no captions. Titles mislead the same way (a "September 6th" title on the October
+  6 pass; a "12.1.5" title on a live tuning post read aloud): frame the take from what the
+  video says.
+- **Check scope before spending a request (2026-10-15).** A video whose subject is outside
+  the creator's `specs` is not queued (Sha on Guardian, three creators on the Subtlety
+  nerf). In a multi-spec roundup, write takes only for classes the creator has a registry
+  entry for: of a general "5 specs" video only the creator's own class yielded.
+- **A hero-talent or build comparison WITHIN one spec is not a spec-strength read
+  (2026-09-25).** Deathbringer against San'layn, Mountain Thane against Slayer, Trickster
+  against Deathstalker: every comparison is inside the spec, so a sentiment would be the
+  distiller's. Verify by transcript, then `skipped[]`. The same goes for bug explainers and
+  mechanics PSAs. A guide that carries an explicit post-tuning read against other specs
+  does yield (2026-09-23).
+- **A key-run PoV with a log-link description is uncommentated (2026-10-18).** Its captions
+  are NPC lines and party chat, even under a title that asks whether the spec is good. One
+  verified skip per creator settles the shape; leave later uploads of the same shape unseen
+  and unqueued.
+- **On the runner there is no `duration` or `live_status` (2026-09-23).** A yt-dlp
+  `--print` probe hits the same bot wall as captions, and nightly agents re-tested that on
+  at least ten nights; do not run one. Triage live streams and Shorts from the title and
+  `media:description` (a hashtag title with an empty or title-copy description is the Short
+  shape), leave an unprovable Short unqueued and UNSEEN, and let a local run measure it: the
+  info endpoint answers even while captions 429. Only a measured sub-minute duration is a
+  `seen[]` fact (78 s and 148 s are not).
+- **A podcast re-uploaded on a guest's channel is the copy already skipped** (2026-10-04),
+  and **no caption track on a video days old, while a control video lists normally in the
+  same session, is the durable no-caption fact** (2026-09-30): move that video out of
+  `videos[]` so Supadata does not spend on it.
+
+**What counts as a read**
+
+- **The fight-artifact rule covers `takes[]` too (2026-09-21).** "Not very good at this
+  boss", a rank-one parse on one encounter, a showing on the world boss, a single-fight comp
+  aside: none is a standing read. Play rate, participation and "specs seen queuing" are
+  popularity, not strength. A boss PoV yields only when the creator steps back and states a
+  standing verdict himself, and then a one-encounter bright spot stays in the claim text,
+  not in the sentiment.
+- **A baseline or a reprise is not a new take (2026-09-25).** When a spec appears only as
+  the yardstick another spec is measured against, or the creator restates an earlier read in
+  one line with less detail, write nothing: the supersede rule would retire the fuller take
+  for a fragment. Flag it in the log instead.
+- **A read ends where the creator ends it (2026-09-19).** One creator called his spec the
+  worst raid spec, then checked live and corrected himself; the correction is part of the
+  claim. When a creator twice declines to call a change and then leans one way under
+  pressure, the sentiment is `mixed`. A live take never carries the creator's PTR aside.
+- **Boss names are the worst ASR mangle (2026-09-20).** Resolve an encounter name against
+  the encounter names in `data/specs.json` metric names, or write the claim without one.
+  Recurring mangles on record: "Anoli"/"Anholi" (Unholy), "blindfold" (Blightfall), "Ugly"
+  (Obli), "death maneuvers" (Deft Maneuvers).
+- **Prediction panels hold only what the audio states** (step 3a; 2026-09-26 to 2026-10-19).
+  The on-screen list is not readable from a transcript: record only placements spoken with
+  a tier, leave unspoken specs absent, and set `tier: null` with a reason for a
+  relative-only or ambiguous placement. A category chart, a title ("now S Tier") or a
+  Warcraft Logs ranking read aloud is not the creator's panel. An ASR-mangled tier heading
+  resolves only from an explicit spoken sentence.
+
+**Supersession**
+
+- **`both` and a single bracket are different lenses (2026-10-04).** An M+-only take cannot
+  replace a both-brackets read; both stay live. Retire a `both` take only when the new video
+  gives reads in both brackets, or once separate raid and M+ takes have each replaced its
+  half. On 2026-10-28 two `both` Subtlety takes were retired by M+ takes anyway (the same
+  nerf, before and after testing), which also retired those creators' only raid-lens read;
+  the run flagged it as an owner call and no answer is recorded. Do not repeat it.
+- **metaNote lens = bracket AND kind of read (2026-10-06).** A weekly score or play-rate
+  recap, a tuning-pass walkthrough, a damage-profile read, a pre-launch prediction and a
+  week-one impression are distinct lenses. A new note retires that creator's live note of
+  the same kind in the same bracket; a raid-only recap does not retire a raid-and-M+
+  walkthrough. Write an explicit `bracket` on every metaNote, because a title naming both
+  brackets makes the `patchContext` heuristic read every note as both. Check that each
+  supersede target is unique before writing.
+- **Supersede by video date, not by run order (2026-09-19).** A queued video can be older
+  than takes already on file: record its takes `superseded: true` on arrival in any lens
+  where a newer one exists. When a creator posts two videos the same day and the second
+  revises the first, take each spec's read from the video that holds the final word and
+  note the revised first reaction in `patchContext`; same-date supersession stays forbidden.
+
+**Transport**
+
+- **The timedtext flag is the normal state since 2026-09-24, not an incident.** It held on
+  most local runs into December with single clear days (10-21, 10-24, 10-29, 10-31, 11-14,
+  11-30), and the daily probe is itself caption traffic, so the flag may never get the quiet
+  24 to 72 hours the bullet above expects. Per run: one caption probe on the first queued
+  video. If it succeeds, continue, one video per invocation, paced. On a 429, stop, do not
+  retry without the android client (eight such retries from September to November cleared
+  nothing; the retry is right only for a first isolated 429 on a healthy day), go to the
+  in-browser queue-only lane (step 2), and leave the rest to Supadata.
+- **Stop conditions in a caption loop are `^ERROR` and `HTTP Error 4xx`, nothing looser
+  (2026-09-19).** yt-dlp's impersonation WARNING contains the word "errors" and false-stopped
+  a loop whose caption had landed; five days later a loop with no check ran on through three
+  429s. Print metadata in a separate invocation, fetch one video per invocation, and test
+  the output after each.
+- **Poll feeds with parallel `curl -m`** (2026-10-07: an untimed Node fetch hung on one
+  feed), and **print a known-positive self-test of the nightly keyword filter every run**
+  (2026-10-03: the trailing-`\b` trap above recurred there).
