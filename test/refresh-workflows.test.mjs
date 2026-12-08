@@ -364,6 +364,9 @@ gh() {
 // is now bounded and retried, and a kill can only land on a download: the attempts run apt in
 // download-only mode, and the install runs once, after them. The attempts run as root, because
 // a kill from outside Playwright's own sudo left apt-get running (2026-10-26).
+// A retry has to leave the slow mirror, whatever it is called. The first version deleted only
+// the azure.archive.ubuntu.com line; on 2026-12-08 the list's first line was a regional EC2
+// mirror, the edit matched nothing, and every attempt reused it.
 const ciInstallStep = title => {
   const browserJob = job(workflow("ci"), "ui-invariants");
   const start = browserJob.indexOf(`      - name: ${title}\n`);
@@ -380,12 +383,15 @@ const BROWSER_DOWNLOAD = "Download the browser (bounded and retried)";
 // The step's own script under `bash -e`, with timeout, sudo and npx replaced by functions
 // that write a trace. Each npx call under timeout follows the plan: ok; slow = killed at the
 // bound (exit 124); fail = apt gave up (exit 100). `sudo env NAME=value… command` runs the
-// command through the stubs as root and traces the names it sets.
-const runInstall = (script, plan) => {
+// command through the stubs as root and traces the names it sets. grep is the script's one
+// read of the runner's apt mirror list: it answers `canonical` here, so a run does not depend
+// on the machine the test is on.
+const runInstall = (script, plan, { canonical = true } = {}) => {
   const stubs = `
 export PLAYWRIGHT_BROWSER=webkit
 plan=(${plan.join(" ")}) n=0 bounded=0 root=""
 trace="$(mktemp)"
+grep() { echo "grep $*" >> "$trace"; ${canonical ? "true" : "false"}; }
 trap 'echo "TRACE>"; cat "$trace"; echo "<TRACE"; rm -f "$trace"' EXIT
 timeout() { local bounds=""; while [ "\${1#-}" != "$1" ]; do bounds="$bounds $1"; shift; done; echo "limit$bounds $1" >> "$trace"; shift; bounded=1 "$@"; }
 sudo() {
@@ -422,13 +428,17 @@ test("ci.yml's browser job has a backstop timeout that covers its bounded instal
     `the install steps' ${steps} minutes, plus 5 for the build and the tests, must fit the job's timeout`);
 });
 
-test("ci.yml's apt downloads are bounded, retry without the Azure mirror, and leave dpkg to one install after them", t => {
+test("ci.yml's apt downloads are bounded, retry on the canonical mirrors only, and leave dpkg to one install after them", t => {
   const probe = spawnSync("bash", ["-c", "printf ok"], { encoding: "utf8" });
   if (probe.error || probe.stdout !== "ok") return t.skip("bash is not on PATH");
   const { script, budget } = ciInstallStep(SYSTEM_PACKAGES);
   const on = 'sudo tee /etc/apt/apt.conf.d/zz-ci-download-only <<< APT::Get::Download-Only "true";';
   const off = "sudo rm /etc/apt/apt.conf.d/zz-ci-download-only";
-  const drop = "sudo sed -i /azure\\.archive\\.ubuntu\\.com/d /etc/apt/apt-mirrors.txt";
+  const list = "/etc/apt/apt-mirrors.txt";
+  const keep = "\\#^https?://(archive|security)\\.ubuntu\\.com/#!d";
+  const has = "^https?://archive\\.ubuntu\\.com/";
+  const drop = `sudo sed -i -E ${keep} ${list}`;
+  const check = `grep -qsE ${has} ${list}`;
   const install = "unbounded npx playwright install-deps webkit";
   for (const plan of [["ok"], ["slow", "ok"], ["fail", "slow", "ok"]]) {
     const r = runInstall(script, plan);
@@ -439,10 +449,20 @@ test("ci.yml's apt downloads are bounded, retry without the Azure mirror, and le
       `${plan}: each attempt runs as root, so the kill at the bound reaches apt-get`);
     assert.equal(r.trace.filter(line => line === "sudo env PATH").length, plan.length,
       `${plan}: root keeps the runner's PATH, where node and npx are`);
-    assert.equal(r.trace.filter(line => line === drop).length, plan.length - 1, `${plan}: each retry drops the Azure mirror`);
+    assert.equal(r.trace.filter(line => line === check).length, plan.length - 1, `${plan}: each retry reads the mirror list first`);
+    assert.equal(r.trace.filter(line => line === drop).length, plan.length - 1,
+      `${plan}: each retry keeps only the canonical mirrors`);
     assert.deepEqual(r.trace.slice(-2), [off, install], `${plan}: dpkg runs once, after download-only mode is off`);
     assert.equal(r.stdout.match(/::warning::/g)?.length ?? 0, plan.length - 1);
+    assert.doesNotMatch(r.stdout, /::notice::/, `${plan}: the list was changed, so nothing says it was not`);
   }
+  // A list with no archive.ubuntu.com line (or no list at all) is left alone and the log says so.
+  const untouched = runInstall(script, ["slow", "ok"], { canonical: false });
+  assert.equal(untouched.status, 0, untouched.stdout);
+  assert.ok(untouched.trace.includes(check) && !untouched.trace.some(line => line.startsWith("sudo sed ")),
+    "no edit when the list has no archive.ubuntu.com line");
+  assert.match(untouched.stdout, /::notice::No apt mirror list with archive\.ubuntu\.com in it to change; the retry uses the same mirrors\./);
+  assert.deepEqual(untouched.trace.slice(-2), [off, install]);
   const failed = runInstall(script, ["slow", "fail", "slow"]);
   assert.equal(failed.status, 1, failed.stdout);
   assert.match(failed.stdout, /::warning::Attempt 1 of 3 to download the webkit system packages ran past 3 minutes\./);
@@ -451,13 +471,27 @@ test("ci.yml's apt downloads are bounded, retry without the Azure mirror, and le
   assert.ok(!failed.trace.includes(install), "nothing installs after a failed download");
   assert.ok(failed.seconds + 120 <= budget,
     `worst case ${failed.seconds}s, plus 2 minutes for the install, must fit timeout-minutes (${budget}s)`);
-  // The retry's edit removes only the Azure line from the mirror list that the runner image
-  // writes (runner-images configure-apt-sources.sh).
-  const expression = /sudo sed -i '([^']+)' \/etc\/apt\/apt-mirrors\.txt/.exec(script)?.[1];
-  const mirrors = "http://azure.archive.ubuntu.com/ubuntu/\tpriority:1\n"
-    + "https://archive.ubuntu.com/ubuntu/\tpriority:2\nhttps://security.ubuntu.com/ubuntu/\tpriority:3\n";
-  const edited = spawnSync("bash", ["-c", 'sed "$1"', "-", expression], { input: mirrors, encoding: "utf8" });
-  assert.equal(edited.stdout, mirrors.slice(mirrors.indexOf("https://archive")));
+  // The two expressions themselves, run by the real sed and grep on the list the runner image
+  // writes (runner-images configure-apt-sources.sh): the regional mirror first, then the two
+  // canonical hosts. The edit leaves exactly those two whatever the first line names: the
+  // Azure mirror of 2026-10-26, the EC2 ones of 2026-12-08, or one not seen yet. A regional
+  // host that ends in archive.ubuntu.com is not the canonical one.
+  assert.equal(script.match(/\bsed -i\b.*/g)?.length, 1, "one edit of the mirror list");
+  assert.ok(script.includes(`mirrors=${list}\n`) && script.includes(`sudo sed -i -E '${keep}' "$mirrors"`)
+    && script.includes(`grep -qsE '${has}' "$mirrors"`), "the expressions under test are the step's own");
+  const canonical = "https://archive.ubuntu.com/ubuntu/\tpriority:2\nhttps://security.ubuntu.com/ubuntu/\tpriority:3\n";
+  // The expression travels in the environment: as an argument from node, Git Bash on Windows
+  // strips its backslashes, and sed then reads the leading # as a comment.
+  const run = (command, expression, input) => spawnSync("bash", ["-c", `${command} "$EXPRESSION"`],
+    { input, encoding: "utf8", env: { ...process.env, EXPRESSION: expression } });
+  for (const host of ["azure.archive.ubuntu.com", "us-west-2.ec2.archive.ubuntu.com", "us-east-1.ec2.archive.ubuntu.com",
+    "mirror.example.net"]) {
+    const mirrors = `http://${host}/ubuntu/\tpriority:1\n${canonical}`;
+    assert.equal(run("sed -E", keep, mirrors).stdout, canonical, `${host}: only the canonical mirrors are left`);
+    assert.equal(run("grep -qsE", has, mirrors).status, 0, `${host}: the list has archive.ubuntu.com, so it is edited`);
+    assert.equal(run("grep -qsE", has, `http://${host}/ubuntu/\tpriority:1\n`).status, 1,
+      `${host}: a list of only this mirror is left alone`);
+  }
 });
 
 test("ci.yml's browser download is bounded and retried once", t => {
