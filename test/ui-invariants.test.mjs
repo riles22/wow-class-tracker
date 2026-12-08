@@ -3218,7 +3218,10 @@ test("the page has headings to navigate by, and a row names itself", skipOpts, a
       return { spec: s.spec, cls: s.class, role: s.role, tiers: [...el.querySelectorAll(".tier")].map(t => t.textContent.trim()) }; });
     const label = await row.getAttribute("aria-label");
     assert.ok(label.startsWith(`${facts.spec} ${facts.cls}, ${facts.role}. Overall `), label);
-    assert.match(label, new RegExp(`Raid .*${facts.tiers[0].replace(/[+]/g, "\\+")}, Mythic\\+ .*${facts.tiers[1].replace(/[+]/g, "\\+")}\\.$`), "the label carries the letters the row shows");
+    // Compared as strings: a RegExp built from page text would need every metacharacter escaped.
+    const said = /Raid (.*), Mythic\+ (.*)\.$/.exec(label);
+    assert.ok(said && said[1].endsWith(facts.tiers[0]) && said[2].endsWith(facts.tiers[1]),
+      `the label carries the letters the row shows: ${label} vs ${facts.tiers}`);
     await row.locator(".clscell").click();
     await page.waitForFunction(() => document.querySelector(".row").getAttribute("aria-expanded") === "true");
     assert.equal(await page.locator(".row").first().getAttribute("aria-label"), label, "opening the drawer does not change the row's name");
