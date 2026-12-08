@@ -1,35 +1,6 @@
 {
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
-  "videos": [
-    {
-      "id": "i96p53F5kic",
-      "creator": "Kalamazi",
-      "title": "NEW Affliction is Awesome! But Also Quite Bugged",
-      "published": "2026-12-08",
-      "queuedAt": "2026-12-08"
-    },
-    {
-      "id": "-Qp7PgisCRk",
-      "creator": "Obli",
-      "title": "Testing the new Season 3 Unholy DK tier set in Mythic plus!",
-      "published": "2026-12-08",
-      "queuedAt": "2026-12-08"
-    },
-    {
-      "id": "mlvuJ7RBFnY",
-      "creator": "LBNinja7",
-      "title": "Mistweaver's OTHER Build Feels... Great? | 12.2 PTR",
-      "published": "2026-12-08",
-      "queuedAt": "2026-12-08"
-    },
-    {
-      "id": "Wq1_2pImecs",
-      "creator": "Dalaran Gaming",
-      "title": "Outlaw Rogue Is FINALLY Uncapped! (Patch 12.2 PTR Rogue Changes)",
-      "published": "2026-12-08",
-      "queuedAt": "2026-12-08"
-    }
-  ],
+  "videos": [],
   "skipped": [
     {
       "id": "02rLfzEKLq4",
@@ -3473,6 +3444,13 @@
       "creator": "Obli",
       "title": "I tested the New Season 3 Raid - The Worldcore!",
       "reason": "Transcript read 2026-12-08 (local run, in-browser caption lane, about 29 minutes; the intro, the close and every passage naming Frost, Unholy, DK, the set or tuning, 14,403 of 29,423 characters): a boss-by-boss Heroic walk-through of the Season 3 raid on the 12.2 PTR. His Death Knight remarks are per-fight (which spec suits a phase, a passing line that Soul Reaper feels good with the Unholy set, a wish for more Death Grip uses); no overall read of Frost or Unholy for 12.2. Guide-shaped. Nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "mlvuJ7RBFnY",
+      "creator": "LBNinja7",
+      "title": "Mistweaver's OTHER Build Feels... Great? | 12.2 PTR",
+      "reason": "Transcript read (Supadata, 2026-12-08): a 12.2 PTR Master of Harmony build showcase in keys, comparing it with Conduit of the Celestials inside Mistweaver (verdict on that left open) and praising the Season 3 set's shields; no read of Mistweaver against other healers, so a within-spec hero-talent comparison yields no take.",
       "verifiedAt": "2026-12-08"
     }
   ],

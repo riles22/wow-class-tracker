@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-08 (nightly re-run, ~22:10 UTC) — 4 videos processed; queue 4 -> 0; 3 takes, 0 metaNotes
+
+- Supadata verdict ok: 4 requested, 4 fetched (31 counted + 1 uncertain requests in the 30-day window, limit null). 44/44 RSS feeds HTTP 200; keyword self-test passed. No in-scope upload newer than the 21:55 run's list; the unseen set it recorded stays unseen.
+- Distilled (all "12.2 PTR — …", none superseding anything): Kalamazi i96p53F5kic Affliction both/mixed (calls the rework the most fun in ten years, Shared Suffering the key; PTR damage distorted by bugs both ways — Mystic Vulnerability per stack and Fatal Echo procs up, Shared Suffering targeting, the week's-talent CDR and the 4-set lesser Darkglare overwriting the main one down; asks for no tuning around bugs, no strength verdict). Obli -Qp7PgisCRk Unholy mplus/buff (impressed with numbers, single target beat his Frost record, strong execute through the S3 set; calls San'layn the hardest Unholy has been; once says merely "decent" but ends on "doing very well"). Dalaran Gaming Wq1_2pImecs Outlaw mplus/buff (Blade Flurry soft cap makes 8+ target AoE much stronger, a little weaker at five or fewer).
+- skipped[]: LBNinja7 mlvuJ7RBFnY (Master of Harmony vs Conduit inside Mistweaver, set praise, no read against other healers).
+- Bug leads, not logged (known-bugs come from discord-scan/paste-discord): Kalamazi's Affliction list (Mystic Vulnerability counting stacks; Fatal Echo re-applying through Shared Suffering and Shatter Soul; Shared Suffering re-targeting the same units; no Unstable Affliction CDR; lesser Darkglare overriding the main Darkglare's amp); Obli's Fabled gear effects not firing in keys.
+
 ## 2026-12-08 (nightly re-run, ~21:55 UTC) — 0 videos processed; queue 0 -> 4; 0 takes, 0 metaNotes
 
 - 44/44 RSS feeds HTTP 200 (79 transcribable entries). Supadata verdict ok, 0 requested (queue empty when the step ran; 27 counted + 1 uncertain requests in the 30-day window, limit null). Keyword self-test passed (positive and negative).

@@ -24,6 +24,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-08 (nightly re-run, ~22:10 UTC) — Murlok/Mythicstats applied; SimC/WoWMeta unchanged; Bloodmallet held; WCL 360 + 320
+
+- Stable collectors (22:05Z): Murlok success 40 rows (source 2026-12-08T18:10Z), Mythicstats period 1092 success 39 rows; updates.json (79 rows) applied; check-stable-metrics passes.
+- WCL collector (22:03Z): verdict success, raid 360 / M+ 320 landed, retired 0; legacy aggregates unreachable; check-wcl-metrics passes.
+- SimC MID2_Raid.txt: same build (HEAD 2353129550, hotfix 2026-12-05, Last-Modified 08 Dec 07:32 GMT) as the earlier 12-08 merge; 46 ranking lines, 24 specs, 0 diffs.
+- WoWMeta: snapshotDate 2026-09-15, rankings Last-Modified 08 Dec 07:08 GMT; 40/40 identical to stored; nothing merged (partial, lagging date).
+- Bloodmallet: 24 MID2 charts dated 2026-11-25, Balance/Augmentation/Devastation error body; 12.1.7 hold (0 on/after 2026-12-01); nothing merged.
+- Archon: blocked (403 / human verification); numbers unchanged.
+
 ## 2026-12-08 (nightly re-run, ~21:55 UTC) — WoWMeta re-cut merged (lagging date); SimC new build; Mythicstats retired Devastation
 
 - Murlok 40 (source 2026-12-08T18:10Z) and Mythicstats period 1092 (39 rows, sum 100.1; Devastation omitted and RETIRED under the 0.5-point bound, values moved so rows carry 2026-12-08) applied from collector updates; check-stable-metrics passes.

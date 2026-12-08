@@ -9758,6 +9758,42 @@
       "sourceLabel": "Baumritter (Wyrmrest Temple SimCraft/APL Report and #augmentation) — Discord",
       "claim": "He reads the Season 3 Devastation set as essentially a fix for how much Living Flame and Fire Breath matter and for the apex talent's ramp time, and says both the Devastation and Augmentation sets are strong enough that he expects them to be cut back. In his early Flameshaper notes the set already shifts the rotation (the void Living Flame is used as early as possible in Dragonrage, Fire Breath is ranked to the target count and rank 4 is never worth it), and Ruby Embers with Engulfing Blaze is now a very strong pairing because the set amplifies it. He calls everything beyond the set-adjacent spells too preliminary to judge.",
       "superseded": false
+    },
+    {
+      "class": "Warlock",
+      "spec": "Affliction",
+      "creator": "Kalamazi",
+      "date": "2026-12-08",
+      "sentiment": "mixed",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — Affliction rework and bug read, \"NEW Affliction is Awesome! But Also Quite Bugged\" (published 2026-12-08), from his own PTR play plus a bug list he credits to another theorycrafter; he mentions a raid boss's adds and M+ pulls, so both. His first 12.2 PTR read; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/i96p53F5kic?t=29",
+      "claim": "He calls the reworked Affliction the most fun the spec has been in over ten years, crediting Shared Suffering (Unstable Affliction spreading to nearby targets and giving shards when they die) with turning it back into a true damage-over-time spec, and asks Blizzard not to remove it. He warns that current PTR damage is distorted by bugs in both directions: Mystic Vulnerability counts every Agony and Unstable Affliction stack and Fatal Echo procs re-apply through Shared Suffering and Shatter Soul, both giving more damage than intended, while Shared Suffering keeps picking the same targets, Unstable Affliction gives no cooldown reduction with the week's talent, and the 4-set's lesser Darkglare overwrites the main Darkglare's longer damage amp, which he calls the most costly bug. He asks that the spec not be tuned around the bugs and gives no verdict on its strength against other specs.",
+      "superseded": false
+    },
+    {
+      "class": "Death Knight",
+      "spec": "Unholy",
+      "creator": "Obli",
+      "date": "2026-12-08",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Testing the new Season 3 Unholy DK tier set in Mythic plus!\" (published 2026-12-08), a commentated Magisters' Terrace key on the 12.2 PTR as San'layn with the Season 3 set. His first 12.2 PTR read; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/-Qp7PgisCRk?t=570",
+      "claim": "He says he is impressed with Unholy's numbers on the PTR: in his dungeons its single-target damage has beaten his Frost record and he feels he is out-damaging other classes considerably, with very strong execute from keeping Soul Reaper up through the Season 3 set, which he thinks may be too good. Midway he calls single target and AoE simply decent, and he ends on the spec doing very well, but says San'layn is the hardest Unholy has ever been to play, far harder than Rider of the Apocalypse. He notes Soul Reaper's ghoul-stack spending is currently bugged.",
+      "superseded": false
+    },
+    {
+      "class": "Rogue",
+      "spec": "Outlaw",
+      "creator": "Dalaran Gaming",
+      "date": "2026-12-08",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Outlaw Rogue Is FINALLY Uncapped! (Patch 12.2 PTR Rogue Changes)\" (published 2026-12-08), his walkthrough of the 12.2 PTR Outlaw changes with target-dummy testing, framed for Mythic+ pulls. His first 12.2 PTR read; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/Wq1_2pImecs?t=354",
+      "claim": "He calls the rework a really good thing for Outlaw: Blade Flurry is now soft-capped rather than hard-capped at five targets, so its AoE at eight or more targets rises significantly and fits big-pull Mythic+, where Outlaw had fallen behind Assassination and Subtlety. He expects it to be a little weaker at five or fewer targets, about level with the other Rogue specs at two to four, and hopes its sustained damage makes it somewhat competitive. He also likes Better Lucky Than Good removing bad Roll the Bones results and the builder and Dispatch buffs, against a roughly 20% Killing Spree cut.",
+      "superseded": false
     }
   ],
   "metaNotes": [

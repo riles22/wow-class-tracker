@@ -968,24 +968,24 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 66,
+          "score": 62,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "A",
-          "score": 70,
+          "tier": "A+",
+          "score": 74,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
           "tier": "A",
-          "score": 66,
+          "score": 62,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "A",
-          "score": 70,
+          "tier": "A+",
+          "score": 74,
           "confidence": "low"
         }
       },
@@ -2094,7 +2094,7 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 21,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 21,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 20,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 7,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 6,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 5,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 2,
         "mythicstats|mplus|Top-2000 keys representation": 20
@@ -3056,7 +3056,7 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 6,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 6,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 4,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 6,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 7,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 12,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 3
       },

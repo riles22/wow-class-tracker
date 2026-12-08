@@ -116,7 +116,9 @@
       "detail": "Reported as suspected: no Lightning Bolt follows, only the Windstrike, while the same interaction works during Doom Winds.",
       "reported": "2026-12-06",
       "sourceLabel": "Earthshrine #enhancement — Discord",
-      "status": "open"
+      "status": "fixed",
+      "fixed": "2026-12-08",
+      "fixedSource": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/8"
     },
     {
       "id": "pwar-s3-2set-heavy-handed",
