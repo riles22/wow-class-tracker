@@ -16,7 +16,7 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildPayload, feedEntryLabel } from "./render.mjs";
+import { buildPayload, buildRealmOf, feedEntryLabel } from "./render.mjs";
 import { OFFICIAL_NOTE_SOURCES, noteUrl } from "./official-notes.mjs";
 import { LOG_WARN_BYTES, READ_GATE_BYTES, oversizedLogsAt, skillOf } from "./check-skill-logs.mjs";
 import { cycleCoverage, coverageDelta } from "./coverage.mjs";
@@ -219,6 +219,29 @@ export function coverageLine(oldPayload, newPayload) {
     "Computed from the data; `npm run coverage` lists every gap._";
 }
 
+/* The open-bug receipt (2026-12-08). ptr-watch compares the open known bugs with every
+   post it logs and records how far it got in known-bugs.json `checkedThrough`. Until then
+   the only trace of that step was a line in a skill log when a bug closed, so a night that
+   skipped it and a night that found nothing looked the same. A feed entry counts for a bug
+   when it is in the bug's realm (and, on the PTR, its patch) and dated on or after the
+   report. One line: how many are open and through which date they were compared, or, when
+   an entry that could hold a fix is newer than the check, which entries are still owed. */
+export function bugCheckLine(payload) {
+  const open = (payload?.knownBugs ?? []).filter(b => b.status === "open");
+  if (!open.length) return null;
+  const through = payload?.knownBugsChecked ?? null;
+  const couldFix = e => open.some(b => buildRealmOf(e) === b.realm && (b.realm !== "ptr" || e.patch === b.patch) && e.date >= b.reported);
+  const owed = (payload?.ptrBuilds?.builds ?? []).filter(e => (through === null || e.date > through) && couldFix(e));
+  const n = `${open.length} open known bug${open.length === 1 ? "" : "s"}`;
+  if (owed.length) {
+    return `**Open bugs not compared with ${owed.length === 1 ? "a newer post" : `${owed.length} newer posts`}:** ${n}, ` +
+      `${through ? `last compared with the patch feed through ${md(through)}` : "never compared with the patch feed"}; ` +
+      `still owed: ${owed.slice(0, 4).map(e => `${md(e.date)} ${feedEntryLabel(e)}`).join(" · ")}${owed.length > 4 ? ` · and ${owed.length - 4} more` : ""}. ` +
+      `A bug listed as open may be fixed already (ptr-watch step 3c).`;
+  }
+  return through ? `_Known bugs: ${n}, compared with the patch feed through ${md(through)}; none is listed there as fixed._` : null;
+}
+
 export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPending = null, newPending = null, noteSources = OFFICIAL_NOTE_SOURCES, skillLogs = [] }) {
   // A Discord take (via "discord", 2026-12-06) has no url: its label, date and claim identify it.
   const takeId = t => `${t.creator}|${t.spec}|${t.url ?? `${t.sourceLabel}|${t.date}|${t.claim}`}`;
@@ -310,6 +333,8 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
   }
   const coverage = coverageLine(oldPayload, newPayload);
   if (coverage) lines.push(coverage, "");
+  const bugCheck = bugCheckLine(newPayload);
+  if (bugCheck) lines.push(bugCheck, "");
   if (degraded.length) lines.push(`_Health: ${degraded.length} source${degraded.length === 1 ? "" : "s"} degraded (${degraded.map(r => md(r.source)).join(", ")}) — details in the run manifest._`);
   // A skill log past the warning line (check-skill-logs.mjs) is otherwise only a ::warning::
   // annotation nobody reads, and agents prune only when a run happens to notice the size (the
@@ -364,7 +389,8 @@ export function payloadAt(rev) {
   };
   // Analytical-only receipt data: buildPayload's public view intentionally omits
   // section hashes and applied live references, which a revision diff needs.
-  return { ...buildPayload(data), officialNotesLedger: data.officialNotes };
+  // `knownBugsChecked` is the same kind of receipt: the page shows the bugs, not the check.
+  return { ...buildPayload(data), officialNotesLedger: data.officialNotes, knownBugsChecked: data.knownBugs?.checkedThrough ?? null };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

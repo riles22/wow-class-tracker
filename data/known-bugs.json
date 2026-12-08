@@ -1,5 +1,6 @@
 {
-  "_comment": "Known bugs per spec (owner decision 2026-12-06). Display only: shown in the spec drawer's Known bugs section and as a BUG mark on the row; never read by the consensus, the forecast or the outlook tally. Each entry says where it happens (realm + patch), when and by whom it was reported (source URL, or sourceLabel for a class-Discord post from a server-marked expert or a server's own bug list), and, once fixed, the date and the official post or round-up that announced the fix. Written by the discord-scan and ptr-watch skills; validated by validateKnownBugs in src/validate.mjs.",
+  "_comment": "Known bugs per spec (owner decision 2026-12-06). Display only: shown in the spec drawer's Known bugs section and as a BUG mark on the row; never read by the consensus, the forecast or the outlook tally. Each entry says where it happens (realm + patch), when and by whom it was reported (source URL, or sourceLabel for a class-Discord post from a server-marked expert or a server's own bug list), and, once fixed, the date and the official post or round-up that announced the fix. Written by the discord-scan and ptr-watch skills; validated by validateKnownBugs in src/validate.mjs. checkedThrough is ptr-watch's receipt: the date of the newest patch-feed entry (data/ptr-builds.json) the open bugs were compared with; the nightly digest reports it and names any newer entry still owed a check.",
+  "checkedThrough": "2026-12-07",
   "bugs": [
     {
       "id": "hpal-s3-2set-uncapped",

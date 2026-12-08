@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { tierMoves, forecastPatchOf, newEntries, verdictChanges, videoActivity, digestMarkdown, officialNoteChanges as realNoteChanges, forumTopicOf, coverageLine } from "../src/digest.mjs";
+import { tierMoves, forecastPatchOf, newEntries, verdictChanges, videoActivity, digestMarkdown, officialNoteChanges as realNoteChanges, forumTopicOf, coverageLine, bugCheckLine } from "../src/digest.mjs";
 import { OFFICIAL_NOTE_SOURCES } from "../src/official-notes.mjs";
 /* The 12.1.5 notes-only preview was retired at the 12.1.5 launch. The digest's era "ptr"
    lane stays for the next patch's preview, so its tests inject a fixture source with the
@@ -430,6 +430,43 @@ test("digestMarkdown: a new known bug and a bug marked fixed each get a line; an
   assert.ok(md.includes("- New — **Holy Paladin** (ptr 12.2): Bug new-one"), md);
   assert.ok(!md.includes("Bug same"), md);
   assert.ok(!md.includes("Quiet run"), "a bug change is not a quiet run");
+});
+
+/* The open-bug receipt (2026-12-08): how far ptr-watch compared the open bugs with the
+   patch feed, and which entries that could hold a fix are newer than that. */
+test("bugCheckLine: says how far the open bugs were compared, and names a newer post that could hold a fix", () => {
+  const bug = (id, over = {}) => ({ id, class: "Paladin", spec: "Holy", realm: "ptr", patch: "9.9", title: `Bug ${id}`, reported: "2030-01-04", sourceLabel: "X (Y #z) — Discord", status: "open", ...over });
+  const feed = [
+    { date: "2030-01-08", kind: "hotfix", realm: "live", label: "live round" },
+    { date: "2030-01-07", kind: "build", realm: "ptr", patch: "9.9", label: "post 3" },
+    { date: "2030-01-05", kind: "build", realm: "ptr", patch: "9.9", label: "post 2" },
+    { date: "2030-01-05", kind: "build", realm: "ptr", patch: "9.8", label: "another cycle" },
+    { date: "2030-01-02", kind: "build", realm: "ptr", patch: "9.9", label: "post 1, before the report" }
+  ];
+  const at = (bugs, through) => bugCheckLine({ knownBugs: bugs, knownBugsChecked: through, ptrBuilds: { builds: feed } });
+  assert.equal(at([], "2030-01-07"), null, "no open bug, no line");
+  assert.equal(at([bug("a", { status: "fixed" })], null), null, "a fixed bug owes no check");
+  assert.equal(at([bug("a"), bug("b")], "2030-01-07"),
+    "_Known bugs: 2 open known bugs, compared with the patch feed through 2030-01-07; none is listed there as fixed._");
+  // The live round is newer than the check, but no open bug is on the live realm.
+  assert.doesNotMatch(at([bug("a")], "2030-01-07"), /not compared/);
+  const behind = at([bug("a")], "2030-01-05");
+  assert.match(behind, /^\*\*Open bugs not compared with a newer post:\*\* 1 open known bug, last compared with the patch feed through 2030-01-05; still owed: 2030-01-07 PTR development notes\./);
+  const never = at([bug("a")], null);
+  assert.match(never, /2 newer posts/);
+  assert.match(never, /never compared with the patch feed; still owed: 2030-01-07 PTR development notes · 2030-01-05 PTR development notes\./);
+  assert.doesNotMatch(never, /2030-01-02|2030-01-08/, "a post before the report, or on another realm or patch, cannot hold the fix");
+  // A live bug is owed the live round; live entries carry no patch.
+  assert.match(at([bug("l", { realm: "live", patch: "9.8" })], "2030-01-07"), /still owed: 2030-01-08 live hotfix\./);
+});
+
+test("digestMarkdown carries the open-bug receipt, on a quiet night too", () => {
+  const base = payload([spec("Paladin", "Holy", { consensus: { raid: { tier: "A" }, mplus: { tier: "A" } } })]);
+  const bugs = [{ id: "a", class: "Paladin", spec: "Holy", realm: "ptr", patch: "9.9", title: "Bug a", reported: "2030-01-04", sourceLabel: "X (Y #z) — Discord", status: "open" }];
+  const p = { ...base, knownBugs: bugs, knownBugsChecked: "2030-01-07", ptrBuilds: { builds: [{ date: "2030-01-07", kind: "build", realm: "ptr", patch: "9.9", label: "post 3", forumPostNumber: 3, forumUrl: "https://us.forums.blizzard.com/en/wow/t/x/1/3" }] } };
+  const text = digestMarkdown({ oldPayload: p, newPayload: p, manifest: null, runUrl: null });
+  assert.match(text, /Quiet run/);
+  assert.match(text, /_Known bugs: 1 open known bug, compared with the patch feed through 2030-01-07; none is listed there as fixed\._/);
 });
 
 /* The coverage line (2026-12-07): the open cycle's writeup and take gaps, computed, in

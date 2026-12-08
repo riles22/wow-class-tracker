@@ -39,7 +39,8 @@ rule and "distill, never transcribe" are paste-discord's; read
    switch accounts.
 2. **State.** Read `PHASES.ptr` in `src/normalize.mjs` (a closed cycle means no writeups;
    takes and bugs still land under the live season's framing), the newest `log.md` entry's
-   scanned-through date, `data/known-bugs.json` (ids in use), and every `discordMark` in
+   scanned-through date, `data/known-bugs.json` (ids in use, and the open bugs: each is
+   re-checked this scan, Procedure step 3), and every `discordMark` in
    `data/community.json`.
 3. **Window.** From the scanned-through date (inclusive) to today. If no entry has one, from
    `PHASES.ptr.since`.
@@ -100,14 +101,32 @@ is posted to by its staff; the role on the poster's profile still decides.
    - a marked author's read of a spec, even a partial one (take);
    - a reported bug in a spec's kit: a set bonus or ability not working as written, a crash
      (bug). A complaint about tuning is not a bug.
-3. **Role check, for every author whose post might land.** Click the author in the result to
+3. **Re-check every open bug, every scan** (owner request 2026-12-08). A bug on file is not
+   left standing because nobody looked again. For each `status: "open"` bug in
+   `data/known-bugs.json`, on the server its `sourceLabel` names: search the ability or set
+   bonus in that channel from the bug's `reported` date on, and read what came after the
+   report (a reply saying it is fixed, an edit to a pinned bug list, an expert's follow-up).
+   - **The server says it is fixed, and an official post says so too** (the PTR development
+     notes, a hotfix round-up): that is ptr-watch step 3c with its citation. Mark it
+     `fixed` with `fixed` and `fixedSource` exactly as that step does.
+   - **The server says it is fixed and no official post does** (a silent fix, common on the
+     PTR): a bug closes only on an official citation (`fixedSource` is a URL on a citation
+     host), so it stays `open`. Add one sentence to its `detail`, in the tracker's words and
+     inside the 500 characters: "Reported fixed in <Server> #channel on <date>; no official
+     note says so yet." Name nobody the server does not mark. Put it in the report, so
+     Riley can decide.
+   - **Still reported as broken**, or nothing new: leave it as it is.
+   - **Server not read this scan**: its bugs are unchecked; name them in the log.
+   This step never sets `checkedThrough`: that date is ptr-watch's receipt for the official
+   posts, and this is the Discord half.
+4. **Role check, for every author whose post might land.** Click the author in the result to
    jump to the message, click their name in the chat for the profile popout
    (`[class*="userPopout"], [class*="userProfileOuter"], [role="dialog"]`), and read the roles
    there. Match against the table. A Counts role: the author qualifies, and `discordMark` is
    `{ server, role, verifiedDate: <today> }` with the role as the profile shows it ("Holy
    Staff", "MVP (Restoration)"). Anything else: no take; a bug they reported lands cited by
    server and channel only.
-4. **Land it**, through paste-discord's shapes:
+5. **Land it**, through paste-discord's shapes:
    - **Take**: if the author has no `community.json` entry for that class, add one (name,
      credential from the role and any public byline, `specs` = what they write about,
      `transcribable: false`, `discordMark`, a `url` only when they have a real public page).
@@ -125,14 +144,16 @@ is posted to by its staff; the role on the poster's profile still decides.
      feed would log them, a one-line `title` in the tracker's words, `reported` = the post's
      date, `sourceLabel`, `status: "open"`. Check for a duplicate first: the same bug from a
      second reporter is not a second entry.
-5. **Verify**: `npm run validate`, `npm run audit:creators` (HIGH 0), then
+6. **Verify**: `npm run validate`, `npm run audit:creators` (HIGH 0), then
    `npm run test:quiet && npm run build`, and `node src/snapshot.mjs` when data changed. A take or
    writeup that closes a gap needs no prose edit: coverage is computed (`npm run coverage`,
    and a line in the nightly digest), and CLAUDE.md states no count since 2026-12-07.
-6. **Log** (prepend to `log.md`, newest first): date, scanned-through date (today), servers
-   read / skipped (and why), searches run, what landed by id or creator name, roles moved
-   from Unclear, content-filter gaps. No post text, and no unmarked player's name.
-7. **Commit** in a local or scheduled run under local-run's push rule; interactively, show
+7. **Log** (prepend to `log.md`, newest first): date, scanned-through date (today), servers
+   read / skipped (and why), searches run, what landed by id or creator name, every open
+   bug re-checked and what came of it (still open, reported fixed, fixed, not reachable),
+   roles moved from Unclear, content-filter gaps. No post text, and no unmarked player's
+   name.
+8. **Commit** in a local or scheduled run under local-run's push rule; interactively, show
    Riley the diff first (hard rule 5).
 
 ## Gotchas
