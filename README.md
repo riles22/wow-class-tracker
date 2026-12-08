@@ -12,7 +12,7 @@ A multi-source class/spec performance tracker for **World of Warcraft: Midnight*
 single consensus, layered with live-season numbers, per-spec 12.1 change reads, and the
 tracker's own forecast for the coming season — compiled into one self-contained HTML page.
 
-**▶ Live: https://riles22.github.io/wow-class-tracker/**
+**▶ Live: https://wowspectracker.com/**
 
 Made by **[riles22](https://github.com/riles22)**. A personal project — if you fork, share, or repost it, please keep the credit.
 

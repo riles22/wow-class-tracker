@@ -47,11 +47,13 @@ test("build produces the tracker and fetchable launcher icons", async () => {
       { name: "apple-touch-icon.png", rel: "apple-touch-icon", width: 180, height: 180 },
     ];
     for (const icon of icons) {
-      const href = `/wow-class-tracker/${icon.name}`;
+      // The site is served from the root of its own domain (wowspectracker.com, since 2026-12-07).
+      const href = `/${icon.name}`;
       const link = `<link rel="${icon.rel}" type="image/png" sizes="${icon.width}x${icon.height}" href="${href}">`;
       assert.ok(html.includes(link), `missing exact ${icon.name} link`);
-      const liveUrl = new URL(href, "https://riles22.github.io/wow-class-tracker/index.html");
-      assert.equal(liveUrl.pathname, href, `${icon.name} must use the Pages project path explicitly`);
+      const liveUrl = new URL(href, "https://wowspectracker.com/index.html");
+      assert.equal(liveUrl.pathname, href, `${icon.name} must sit at the site root`);
+      assert.ok(!html.includes("/wow-class-tracker/"), "no link may still use the old Pages project path");
 
       const source = await readFile(path.join(ROOT, "src", "assets", icon.name));
       const built = await readFile(path.join(root, "dist", icon.name));
@@ -468,7 +470,7 @@ test("every published page carries a link preview naming itself", async () => {
     const dist = path.dirname(result.outPath);
     const pages = (await readdir(dist)).filter(f => f.endsWith(".html"));
     assert.ok(pages.includes("index.html") && pages.includes("forecast-report.html") && pages.length >= 3, `pages built: ${pages}`);
-    const site = "https://riles22.github.io/wow-class-tracker/";
+    const site = "https://wowspectracker.com/";
     for (const name of pages) {
       const html = await readFile(path.join(dist, name), "utf8");
       const tag = (attr, key) => html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)">`))?.[1];

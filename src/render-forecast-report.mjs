@@ -347,8 +347,8 @@ export function renderForecastReport(report) {
 <meta property="og:site_name" content="Spec Tracker">
 <meta property="og:title" content="Forecast report card — Spec Tracker">
 <meta property="og:description" content="How many of Spec Tracker's pre-launch tier predictions were right, checked against the settled tier lists and compared with keeping the old tiers and with each site's own list.">
-<meta property="og:url" content="https://riles22.github.io/wow-class-tracker/forecast-report.html">
-<meta property="og:image" content="https://riles22.github.io/wow-class-tracker/favicon-192.png">
+<meta property="og:url" content="https://wowspectracker.com/forecast-report.html">
+<meta property="og:image" content="https://wowspectracker.com/favicon-192.png">
 <meta name="twitter:card" content="summary">
 <style>
 :root{color-scheme:dark;--bg:#0c0913;--panel:#171020;--ink:#ede6f5;--muted:#b7a8c9;--gold:#e3c37b;--line:#463052}

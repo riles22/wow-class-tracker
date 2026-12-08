@@ -37,7 +37,7 @@ consensus or advance its capture date.
 
 ### Historical prediction accuracy
 
-The [forecast report](https://riles22.github.io/wow-class-tracker/forecast-report.html)
+The [forecast report](https://wowspectracker.com/forecast-report.html)
 also scores preserved earlier site lists and dated creator panels against fixed settled
 consensus checkpoints. These records add no new independent publisher and never enter the
 live consensus or forecast weights. The report separates equal-cutoff predictions,

@@ -181,7 +181,7 @@ not moved since 2026-08-25 when the lane took them on.
      and change between listings. On 2026-10-27 the label led to another connected browser,
      whose first Archon load drew the verification page; Brave then loaded all nine pages as
      ordinary pages. So `select_browser` by `deviceId`, open a tab on the tracker's own
-     page (https://riles22.github.io/wow-class-tracker/, harmless in any browser), read
+     page (https://wowspectracker.com/, harmless in any browser), read
      `typeof navigator.brave` and close the tab: `"object"` is Brave. Anything else: try
      the next browser. No Brave among them: skip the lane and say so, and never read it
      through another browser.
