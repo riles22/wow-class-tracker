@@ -5,8 +5,19 @@ Ula'tek" — LIVE since 2026-08-18; this file's older sections still speak in th
 voice where they record history).
 Data lives in `data/*.json`; a build step compiles it with `src/template.html` into **one
 self-contained artifact — `dist/index.html`** — a personal project. It's published as a
-public GitHub Pages site (https://riles22.github.io/wow-class-tracker/) that auto-deploys
+public GitHub Pages site (https://wowspectracker.com/) that auto-deploys
 on push to `master`; the file also still opens directly in a browser.
+
+**The site has its own domain since 2026-12-07** (owner decision): `wowspectracker.com`,
+registered at Porkbun, whose DNS holds an ALIAS on the root and a `www` CNAME, both to
+`riles22.github.io`; the WoW: Forever tracker is `forever.wowspectracker.com` (a CNAME
+there too). The domain is a Pages setting on each repo, not a `CNAME` file: a workflow-built
+site ignores that file. The page is now served from the domain's root, so the icon links
+are `/favicon-192.png` and `/apple-touch-icon.png` (they carried the old
+`/wow-class-tracker/` project path) and every absolute address in the templates names the
+domain. The old `riles22.github.io/wow-class-tracker/` address redirects here. Enforce
+HTTPS must stay on: `src/verify-deployment.mjs` refuses a base URL that is not `https:`
+and accepts no redirect, so a deploy verified against an `http://` page URL fails.
 
 This file and `.claude/skills/*/SKILL.md` are the canonical operating instructions.
 `AGENTS.md` and the seven tracked `.agents` skill adapters link here instead of
@@ -934,7 +945,7 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   finding.
 - **Tracker switch** (2026-12-07, owner decision): the masthead's identity line carries a
   two-item switch, `.gameswitch`: "Retail" as plain text (this page) and "Forever" as the
-  page's one link to Riley's WoW: Forever tracker, https://riles22.github.io/wow-forever-tracker/.
+  page's one link to Riley's WoW: Forever tracker, https://forever.wowspectracker.com/.
   That tracker is a separate public repo (`riles22/wow-forever-tracker`, local folder
   `Documents\Projects\WoW Forever Tracker`) with its own data, rules and deploy, and its
   masthead links back here. The link is the only tie: nothing of either tracker is written
