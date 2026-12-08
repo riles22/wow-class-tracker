@@ -1,6 +1,35 @@
 {
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
-  "videos": [],
+  "videos": [
+    {
+      "id": "i96p53F5kic",
+      "creator": "Kalamazi",
+      "title": "NEW Affliction is Awesome! But Also Quite Bugged",
+      "published": "2026-12-08",
+      "queuedAt": "2026-12-08"
+    },
+    {
+      "id": "-Qp7PgisCRk",
+      "creator": "Obli",
+      "title": "Testing the new Season 3 Unholy DK tier set in Mythic plus!",
+      "published": "2026-12-08",
+      "queuedAt": "2026-12-08"
+    },
+    {
+      "id": "mlvuJ7RBFnY",
+      "creator": "LBNinja7",
+      "title": "Mistweaver's OTHER Build Feels... Great? | 12.2 PTR",
+      "published": "2026-12-08",
+      "queuedAt": "2026-12-08"
+    },
+    {
+      "id": "Wq1_2pImecs",
+      "creator": "Dalaran Gaming",
+      "title": "Outlaw Rogue Is FINALLY Uncapped! (Patch 12.2 PTR Rogue Changes)",
+      "published": "2026-12-08",
+      "queuedAt": "2026-12-08"
+    }
+  ],
   "skipped": [
     {
       "id": "02rLfzEKLq4",

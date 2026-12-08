@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-08 (nightly re-run, ~21:55 UTC) — Method 80/80, 0 moves; IV / Wowhead / Archon blocked
+
+- Method (curl, browser headers, HTTP 200): raid 40/40 (S6 A11 B17 C6), M+ 40/40 (S6 A12 B18 C4; 8 dungeon-block entries rejected by roster match), `div.tier__tier` + `data-original-title` looked up whole; body ranks "Midnight Season 2", Devourer present; page self-dates unchanged (raid Last Updated 10 Aug 2026, M+ 14 Oct 2026). 0 letter moves; snapshot already 2026-12-08.
+- Icy Veins raid DPS: HTTP 403 Cloudflare (5.5 KB, 0 tier-list-entry); published-evidence collector 403 on all six. Wowhead raid DPS: HTTP 202 AWS WAF (2,020 bytes). Archon heroic raid DPS: HTTP 403 Cloudflare; source-health collector also 403 raid / human-verification M+. All three keep the letters and dates the 15:10 local browser run stored; nothing written.
+
 ## 2026-12-08 (local scheduled run, ~15:10 UTC) — IV 80/80, Wowhead 80/80, Archon 80/80; 4 Archon letter moves
 
 - Icy Veins (curl from home, browser UA + Accept + Accept-Language, HTTP 200 all six): 27/7/6 raid, 27/7/6 M+, 80 non-null, 0 unmatched, one `<table class="tier-list">` per page, Devourer present; titles "Midnight (12.1.7)" / "Patch 12.1.7 / Midnight", Season 2 bodies; dateModified 2026-11-30 on all six (published unchanged); 0 of 80 letters changed; snapshots to 12-08.

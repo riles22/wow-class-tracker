@@ -24,6 +24,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-08 (nightly re-run, ~21:55 UTC) — WoWMeta re-cut merged (lagging date); SimC new build; Mythicstats retired Devastation
+
+- Murlok 40 (source 2026-12-08T18:10Z) and Mythicstats period 1092 (39 rows, sum 100.1; Devastation omitted and RETIRED under the 0.5-point bound, values moved so rows carry 2026-12-08) applied from collector updates; check-stable-metrics passes.
+- WoWMeta: rankings file Last-Modified Tue 08 Dec 2026 07:08 GMT while manifest.json still says snapshotDate 2026-09-15 (completedAt 2026-09-15T14:25Z). All 40 lowerBound values changed (max move 11.5%) and every `numberOfCharacters` fell sharply (Guardian 96,640 -> 28,580; DPS block totalNumberOfCharacters 328,734). Merged 40 rows (27/7/6, whitelist dps/hps/tank, sortField lowerBound, All Keys, 1 dp) under the source's own 2026-09-15 per the 2026-08-04 rule; row stays partial. The n drop suggests a different population window upstream; worth a human look if it persists.
+- SimC MID2_Raid.txt (www.simulationcraft.org, HTTP 200, 1.45 MB, Last-Modified 08 Dec 07:32 GMT): header 12.1.7.71319 Live (hotfix 2026-12-05, git build HEAD 2353129550, new vs b89849b9d6); baseline counter 45/45, DPS Ranking block 46 lines, 38 DPS profiles -> 24 specs (same set); merged at 2026-12-08 (Last-Modified basis), max move 7.5%.
+- Bloodmallet: 24 MID2 charts (ptr "0") all dated 2026-11-25, before the 12.1.7 hold date 2026-12-01; Balance/Augmentation/Devastation error body on 3 of 3 tries. Nothing merged.
+- WCL collector (21:46Z): raid 360 / M+ 320 success, landed, 0 retired; check-wcl-metrics passes. Archon numbers blocked (Cloudflare 403 / human verification).
+
 ## 2026-12-08 (local scheduled run, ~15:30 UTC) — Archon numbers via browser lane, all series written
 
 - Archon (Brave, nine pages, no challenge): Mythic 95th DPS 33 rows asOf 12-08 (median +0.1%, largest +1.2% Fury Warrior), Mythic HPS 7 asOf 12-07 (+0.1%, largest +0.3% Holy Paladin), Heroic DPS 33 asOf 12-07 (+0.1%, largest +0.4% Brewmaster Monk), Heroic HPS 7 asOf 12-07 (+0.2%, largest +0.5% Restoration Druid), M+ score 40 asOf 12-08 / 12-07 by page (36 changed, largest +0.4% Balance Druid), Popularity raid 7 / M+ 5 changed (max 0.1 points), survivability 4 changed (Vengeance Demon Hunter B -> A; Windwalker, Subtlety, Marksmanship A -> B). No value-move or family-median findings. Manifest untouched (partial run).

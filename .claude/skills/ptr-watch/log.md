@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-08 (nightly re-run, ~21:50 UTC) — nothing new; ledger check times only
+
+- Official-notes collector (21:49Z): 2336376 v56, 2382684 v24, 2437078 v5 (updated 2026-12-08T02:49Z), every section hash identical to the ledger; only the three `checkedAt` stamps moved; check-official-notes passes, 0 unresolved. No new compilation topic.
+- 12.2 thread 2437748 (topic JSON, curl): posts_count 3 (Linxy #1 v4, #6 v1, #7 v1), all logged. Wowhead RSS and news index (curl, `data.news.newsData`) new since the local run: 384147 (Season 3 Delves challenges), 384143 (Season 3 dungeon testing feedback, Dec 8), 384145 (Dungeon Dynamics video), store/Forever items; no class tuning. Blue tracker (`data.blueTracker.default`): SpeedyRogue's Season 3 dungeon testing feedback thread (topics 2443549/649264), the Astalor's Challenge Delves article and the Celebration Bundle; no standalone class post, no 12.2 PTR hotfix round, no live hotfix after December 7. No 12.2 / Season 3 tier list seen. No feed entry added; no PTR cycle change.
+- Writeups: none written (no cited per-spec 12.2 analysis surfaced). `npm run coverage`: no writeup 39 of 40, no raid-scoped take 22, no M+-scoped take 22.
+- Bugs: no feed entry newer than `checkedThrough` 2026-12-07 (newest feed entry 2026-12-07), so no post to read; 12 open bugs unchanged, none closed; date left at 2026-12-07.
+
 ## 2026-12-08 (local scheduled run, ~15:50 UTC) — nothing new; ledger untouched
 
 - 12.2 thread 2437748: posts_count 3 (Linxy #1 v4, #6 v1, #7 v1), all logged. Compilations as stored: 2437078 post 1 v5 (updated 2026-12-08T02:49Z, the December 7 section the nightly applied; Linxy's reply #19 restates it), 2382684 v24, 2336376 v56. Wowhead RSS new since the nightly: 384108 (12.2 outdoor armor sets), no class tuning; 384130 / 384136 / 384137 (Omnium Folio, December 7 hotfixes, UI settings rollback) predate it. Blue tracker (curl, `data.blueTracker.default`): newest items are the December 7 hotfixes, the 12.1.7 known issues update and the keybinding/Edit Mode restoration notice; no new compilation topic, no standalone class post, no 12.2 PTR hotfix round. No 12.2 / Season 3 tier list seen. Official-notes collector not re-run (the nightly owns the receipts). No known bug closed.

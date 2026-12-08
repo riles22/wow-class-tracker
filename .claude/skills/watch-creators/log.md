@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-08 (nightly re-run, ~21:55 UTC) — 0 videos processed; queue 0 -> 4; 0 takes, 0 metaNotes
+
+- 44/44 RSS feeds HTTP 200 (79 transcribable entries). Supadata verdict ok, 0 requested (queue empty when the step ran; 27 counted + 1 uncertain requests in the 30-day window, limit null). Keyword self-test passed (positive and negative).
+- Queued 4 in-scope 12.2 uploads from after the ~03:00 nightly: Kalamazi i96p53F5kic ("NEW Affliction is Awesome! But Also Quite Bugged", 12.2 Affliction; Wowhead byline, no firewall), Obli -Qp7PgisCRk (Season 3 Unholy set tested in a +15, commentated per its description), LBNinja7 mlvuJ7RBFnY (Mistweaver Master of Harmony build on the 12.2 PTR; may turn out to be a within-spec build comparison), Dalaran Gaming Wq1_2pImecs (12.2 PTR Rogue changes, Outlaw).
+- Left unseen: key-run PoVs with log-link descriptions (Bansherz hvaK2fygQTM / RRrwyUoKQ8E, Musguete WqRVj69GZ-M and Short IzeZpOSxpVc), Critcake X79iD7wrkak (+15 Fury key with a short intro; his 12-07 Fury take is on file, so likely a reprise) and 0DILsGKhugg stream, gear (Sha smbu9PIcVWY Fabled gear, NeekapHere LEm3Wq09KX8 Ret weapons, Obli bxz2MmiFDR0 trinkets), news recaps (NeekapHere p562qkcxUN8), streams (AutomaticJak -02b_hoFsno, Hopeful), WoW: Forever (Supatease, Psybear, leak, Dalaran Gaming J4VBByStHy4, Shindigg), plus the earlier in-cycle backlog the previous runs listed.
+
 ## 2026-12-08 (local scheduled run, ~16:00 UTC) — 4 videos processed; queue 4 -> 0; 4 takes, 0 metaNotes
 
 - yt-dlp (anonymous, android client, local 2026.07.04 against the 2026.11.23 pin; not upgraded in-run) drew HTTP 429 on the first caption download (wAznVRWAkOE; one probe, not retried), so all four queued videos were read through the in-browser queue-only lane (Brave, the player's own pot-bearing `timedtext` json3 after toggling captions). Transport notes: an async snippet needs top-level `await` or the tool returns `{}`; with captions already on, clear the resource-timing buffer and toggle captions off and on or no `timedtext` entry shows; putting the flattened text in an `<article>` and reading it with get_page_text returns up to about 48,000 characters in one call.
