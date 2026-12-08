@@ -615,6 +615,21 @@
           "transcribable": false,
           "latest": "WEAK ARTIFACT: his only WoW channel has not uploaded since 2020 and never covered Evoker; newest citable dated artifact is 2024-01, so this verifiedDate is stale by construction. Kept as a who-to-read link only.",
           "verifiedDate": "2026-08-08"
+        },
+        {
+          "name": "Baumritter",
+          "credential": "Wyrmrest Temple Devastation Drake, a role the server's staff grant to knowledgeable Devastation players; posts the server's Devastation SimCraft/APL reports",
+          "specs": [
+            "Devastation"
+          ],
+          "transcribable": false,
+          "discordMark": {
+            "server": "Wyrmrest Temple",
+            "role": "Devastation Drake",
+            "verifiedDate": "2026-12-08"
+          },
+          "latest": "12.2 Flameshaper set and APL notes — Wyrmrest Temple SimCraft/APL Report (2026-12-07)",
+          "verifiedDate": "2026-12-08"
         }
       ],
       "sites": [
@@ -881,7 +896,7 @@
             "Brewmaster"
           ],
           "channelId": "UCPeQmTQuib1DYFmkaTThSoQ",
-          "latest": "Distilled 2026-12-05 from \"12.2 Tank Changes & Tier Sets | First Impressions\" (2026-12-04): calls the 12.2 Celestial Brew/Infusion redesign objectively a defensive buff while unsure when Brew beats Infusion, and measures the Season 3 Brewmaster set at about 8-9% of his Mythic+ damage, ranking it third of six tank sets (hcUMawgtEmE).",
+          "latest": "Distilled 2026-12-08 from \"Brewmaster Monk Deep Dive | Patch 12.2 PTR\" (2026-12-07): very strong defensively after the Celestial Brew/Infusion rework (about 90% Stagger with Brew), rough offensively; dislikes the Season 3 4-set and says Brewmaster's damage trails the other tanks.",
           "verifiedDate": "2026-08-07"
         },
         {
@@ -920,6 +935,21 @@
           },
           "latest": "12.2 First impressions — Peak of Serenity #wind-discussion (2026-12-03)",
           "verifiedDate": "2026-12-06"
+        },
+        {
+          "name": "Kholer",
+          "credential": "Peak of Serenity WW Vet, the server's Windwalker veterans who help maintain its Windwalker guides",
+          "specs": [
+            "Windwalker"
+          ],
+          "transcribable": false,
+          "discordMark": {
+            "server": "Peak of Serenity",
+            "role": "WW Vet",
+            "verifiedDate": "2026-12-08"
+          },
+          "latest": "12.2 Season 3 set strength from target-dummy testing — Peak of Serenity #wind-discussion (2026-12-06)",
+          "verifiedDate": "2026-12-08"
         }
       ],
       "sites": [
@@ -1261,7 +1291,7 @@
             "Assassination"
           ],
           "channelId": "UCdpGDTwuSqRBdXYnMBF1ayg",
-          "latest": "Assassination Rogue Talent Discussion - Midnight Season 2 PTR",
+          "latest": "Distilled 2026-12-08 from \"Raid + Assassination Season 3 Overview\" (2026-12-07): calls the Season 3 Assassination set incredible, the 2-set around 12% in single target, but says its value collapses on big Mythic+ pulls.",
           "verifiedDate": "2026-06-28"
         },
         {

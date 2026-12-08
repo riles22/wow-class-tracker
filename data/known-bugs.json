@@ -129,6 +129,18 @@
       "reported": "2026-12-05",
       "sourceLabel": "Skyhold #protection — Discord",
       "status": "open"
+    },
+    {
+      "id": "fury-s3-4set-reck-cdr-aoe",
+      "class": "Warrior",
+      "spec": "Fury",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Season 3 4-set: Recklessness's cooldown reduction is about 10 seconds in AoE where the bonus says 2",
+      "detail": "The reduction appears to apply once per target the Void Blast hits. Two Fury creators' 12.2 PTR videos of 2026-12-05 describe the same behaviour.",
+      "reported": "2026-12-08",
+      "sourceLabel": "Skyhold #arms — Discord",
+      "status": "open"
     }
   ]
 }

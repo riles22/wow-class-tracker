@@ -1,35 +1,6 @@
 {
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
-  "videos": [
-    {
-      "id": "XCWAXpPE-DI",
-      "creator": "Obli",
-      "title": "I tested the New Season 3 Raid - The Worldcore!",
-      "published": "2026-12-05",
-      "queuedAt": "2026-12-06"
-    },
-    {
-      "id": "wAznVRWAkOE",
-      "creator": "Sha",
-      "title": "Brewmaster Monk Deep Dive | Patch 12.2 PTR",
-      "published": "2026-12-07",
-      "queuedAt": "2026-12-08"
-    },
-    {
-      "id": "oWNsluNM3FA",
-      "creator": "Whispyr",
-      "title": "Raid + Assassination Season 3 Overview",
-      "published": "2026-12-07",
-      "queuedAt": "2026-12-08"
-    },
-    {
-      "id": "sfScjS1SMSw",
-      "creator": "Tettles",
-      "title": "A LOT of stuff is changing in 12.2",
-      "published": "2026-12-07",
-      "queuedAt": "2026-12-08"
-    }
-  ],
+  "videos": [],
   "skipped": [
     {
       "id": "02rLfzEKLq4",
@@ -3459,6 +3430,20 @@
       "creator": "Sha",
       "title": "Season 3 Dungeon Pool & Changes",
       "reason": "Transcript read (Supadata, 2026-12-08 nightly): a walk-through of the Season 3 dungeon pool and dungeon changes (layouts, linearity, returning dungeons). Guide-shaped; no Brewmaster or other spec-strength read.",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "sfScjS1SMSw",
+      "creator": "Tettles",
+      "title": "A LOT of stuff is changing in 12.2",
+      "reason": "Transcript read in full 2026-12-08 (local run, in-browser caption lane, about 27 minutes): a 12.2 systems news round-up (Fabled gear and its embers, bonus rolls returning later, 9/6 Myth-track loot, spec-based top 1% and 5% rewards, past PvP elite sets, mounts). The Season 3 sets get one general remark and three specs are named only as a hypothetical meta comp; no read of Balance, Augmentation or any spec's strength. Nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "XCWAXpPE-DI",
+      "creator": "Obli",
+      "title": "I tested the New Season 3 Raid - The Worldcore!",
+      "reason": "Transcript read 2026-12-08 (local run, in-browser caption lane, about 29 minutes; the intro, the close and every passage naming Frost, Unholy, DK, the set or tuning, 14,403 of 29,423 characters): a boss-by-boss Heroic walk-through of the Season 3 raid on the 12.2 PTR. His Death Knight remarks are per-fight (which spec suits a phase, a passing line that Soul Reaper feels good with the Unholy set, a wish for more Death Grip uses); no overall read of Frost or Unholy for 12.2. Guide-shaped. Nothing for takes[] or creator-predictions.json.",
       "verifiedAt": "2026-12-08"
     }
   ],
