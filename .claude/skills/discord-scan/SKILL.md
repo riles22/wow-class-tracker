@@ -126,10 +126,9 @@ is posted to by its staff; the role on the poster's profile still decides.
      date, `sourceLabel`, `status: "open"`. Check for a duplicate first: the same bug from a
      second reporter is not a second entry.
 5. **Verify**: `npm run validate`, `npm run audit:creators` (HIGH 0), then
-   `npm run test:quiet && npm run build`, and `node src/snapshot.mjs` when data changed. The
-   CLAUDE.md coverage paragraph (writeups and raid-take gaps) is pinned by
-   `test/claude-md.test.mjs`; recompute and edit it in the same change when a take or writeup
-   lands.
+   `npm run test:quiet && npm run build`, and `node src/snapshot.mjs` when data changed. A take or
+   writeup that closes a gap needs no prose edit: coverage is computed (`npm run coverage`,
+   and a line in the nightly digest), and CLAUDE.md states no count since 2026-12-07.
 6. **Log** (prepend to `log.md`, newest first): date, scanned-through date (today), servers
    read / skipped (and why), searches run, what landed by id or creator name, roles moved
    from Unclear, content-filter gaps. No post text, and no unmarked player's name.

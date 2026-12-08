@@ -4,8 +4,8 @@
  * and each tier-list source), creator-video activity (distilled / skipped /
  * queued, from the pending-transcripts queue diff), new creator takes/meta
  * notes, official-note revisions, new patch-feed entries (each labelled live or PTR by its
- * realm), writeup-verdict changes, the run's health line
- * from the manifest, and any skill log nearing the Read tool's size gate.
+ * realm), writeup-verdict changes, the open cycle's writeup and take coverage, the
+ * run's health line from the manifest, and any skill log nearing the Read tool's size gate.
  *
  * The publish job posts this as a comment on the pinned "Nightly digest" issue;
  * GitHub's own notification mail delivers it to the subscribed owner. Deterministic,
@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 import { buildPayload, feedEntryLabel } from "./render.mjs";
 import { OFFICIAL_NOTE_SOURCES, noteUrl } from "./official-notes.mjs";
 import { LOG_WARN_BYTES, READ_GATE_BYTES, oversizedLogsAt, skillOf } from "./check-skill-logs.mjs";
+import { cycleCoverage, coverageDelta } from "./coverage.mjs";
 
 const keyOf = s => `${s.class}|${s.spec}`;
 const TIER_LABEL = { raid: "Raid", mplus: "M+" };
@@ -183,6 +184,41 @@ const md = s => String(s ?? "")
   .replace(/@|#(?=\d)/g, "$&\u200B")
   .trim();
 
+/* The open cycle's coverage as one digest line: how many specs still have no writeup, no
+   raid-scoped take and no M+-scoped take, and which specs moved since the previous commit.
+   This is the computed line audit 2026-07-24 D12 asked for. It replaced two hand-kept
+   counts in CLAUDE.md on 2026-12-07 (owner decision), after a nightly that moved one of
+   them failed publish on the test that pinned the prose (src/coverage.mjs has the record).
+   The cycle is read from the NEW payload's own phases, like forecastPatchOf, so between
+   cycles, and for a payload with no phase information, there is no line: null. A list
+   that moved names the specs that moved; an unmoved list of six or fewer is named in
+   full; a longer one is a count, and `npm run coverage` prints the names. */
+const COVERAGE_NAMED_MAX = 6;
+export function coverageLine(oldPayload, newPayload) {
+  // `?? null`, never undefined: an absent argument would fall back to the code's own PHASES
+  // and report the real cycle for a payload that carries no phase information.
+  const phases = newPayload?.meta?.phases ?? null;
+  const now = cycleCoverage(newPayload?.specs ?? [], newPayload?.creatorTakes?.takes, phases);
+  if (!now.cycle) return null;
+  const delta = coverageDelta(
+    cycleCoverage(oldPayload?.specs ?? [], oldPayload?.creatorTakes?.takes, phases), now);
+  const part = (key, what) => {
+    const list = now[key], d = delta?.[key];
+    const notes = [];
+    if (d && (d.covered.length || d.uncovered.length)) {
+      notes.push(`was ${d.was}`);
+      if (d.covered.length) notes.push(`now covered: ${d.covered.map(md).join(", ")}`);
+      if (d.uncovered.length) notes.push(`no longer covered: ${d.uncovered.map(md).join(", ")}`);
+    } else if (list.length && list.length <= COVERAGE_NAMED_MAX) {
+      notes.push(list.map(md).join(", "));
+    }
+    return `${list.length} ${what}${notes.length ? ` (${notes.join("; ")})` : ""}`;
+  };
+  return `_${md(now.cycle)} coverage, of ${now.total} specs: ${part("noWriteup", "with no writeup")} \u00B7 ` +
+    `${part("noRaidTake", "with no raid-scoped take")} \u00B7 ${part("noMplusTake", "with no M+-scoped take")}. ` +
+    "Computed from the data; `npm run coverage` lists every gap._";
+}
+
 export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPending = null, newPending = null, noteSources = OFFICIAL_NOTE_SOURCES, skillLogs = [] }) {
   // A Discord take (via "discord", 2026-12-06) has no url: its label, date and claim identify it.
   const takeId = t => `${t.creator}|${t.spec}|${t.url ?? `${t.sourceLabel}|${t.date}|${t.claim}`}`;
@@ -272,6 +308,8 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
       ? `Quiet run — but ${degraded.length} of ${manifest.sources.length} source${degraded.length === 1 ? " was" : "s were"} degraded this run (${degraded.map(r => md(r.source)).join(", ")}). The tracker did not move because that data did not arrive, not because the field is stable.`
       : "Quiet run: every source re-verified fresh — no tier moves, no new takes, no new builds. (That's honest stability, not a stuck pipeline.)");
   }
+  const coverage = coverageLine(oldPayload, newPayload);
+  if (coverage) lines.push(coverage, "");
   if (degraded.length) lines.push(`_Health: ${degraded.length} source${degraded.length === 1 ? "" : "s"} degraded (${degraded.map(r => md(r.source)).join(", ")}) — details in the run manifest._`);
   // A skill log past the warning line (check-skill-logs.mjs) is otherwise only a ::warning::
   // annotation nobody reads, and agents prune only when a run happens to notice the size (the

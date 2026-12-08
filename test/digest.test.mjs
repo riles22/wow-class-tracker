@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { tierMoves, forecastPatchOf, newEntries, verdictChanges, videoActivity, digestMarkdown, officialNoteChanges as realNoteChanges, forumTopicOf } from "../src/digest.mjs";
+import { tierMoves, forecastPatchOf, newEntries, verdictChanges, videoActivity, digestMarkdown, officialNoteChanges as realNoteChanges, forumTopicOf, coverageLine } from "../src/digest.mjs";
 import { OFFICIAL_NOTE_SOURCES } from "../src/official-notes.mjs";
 /* The 12.1.5 notes-only preview was retired at the 12.1.5 launch. The digest's era "ptr"
    lane stays for the next patch's preview, so its tests inject a fixture source with the
@@ -430,4 +430,51 @@ test("digestMarkdown: a new known bug and a bug marked fixed each get a line; an
   assert.ok(md.includes("- New — **Holy Paladin** (ptr 12.2): Bug new-one"), md);
   assert.ok(!md.includes("Bug same"), md);
   assert.ok(!md.includes("Quiet run"), "a bug change is not a quiet run");
+});
+
+/* The coverage line (2026-12-07): the open cycle's writeup and take gaps, computed, in
+   place of the two counts CLAUDE.md kept by hand. A night that closes a gap must say so
+   here, since nothing else records it. */
+const CYCLE = { meta: { phases: { liveLabel: "12.1", ptr: { marker: "9.9 PTR", label: "9.9 PTR", since: "2030-01-01" } } } };
+const cycleTake = (cls, sp, over = {}) => ({ creator: "Someone", class: cls, spec: sp, date: "2030-01-05",
+  sentiment: "buff", patchContext: "9.9 PTR — a read of the notes", claim: "a claim", url: `https://youtu.be/${sp}`, ...over });
+
+test("coverageLine: counts the open cycle's gaps and names the spec a new take covered", () => {
+  const roster = [spec("Warrior", "Fury"), spec("Warrior", "Arms"), spec("Rogue", "Outlaw", { ptr: { verdict: "Mixed" } })];
+  const oldP = payload(roster, { ...CYCLE, creatorTakes: { takes: [cycleTake("Rogue", "Outlaw", { bracket: "mplus" })], metaNotes: [] } });
+  const newP = payload(roster, { ...CYCLE, creatorTakes: { takes: [
+    cycleTake("Rogue", "Outlaw", { bracket: "mplus" }), cycleTake("Warrior", "Fury", { bracket: "raid" })], metaNotes: [] } });
+  const line = coverageLine(oldP, newP);
+  assert.equal(line,
+    "_9.9 PTR coverage, of 3 specs: 2 with no writeup (Fury Warrior, Arms Warrior) · " +
+    "2 with no raid-scoped take (was 3; now covered: Fury Warrior) · " +
+    "2 with no M+-scoped take (Fury Warrior, Arms Warrior). " +
+    "Computed from the data; `npm run coverage` lists every gap._");
+  // and it is in the digest that night, beside the take that moved it
+  const text = digestMarkdown({ oldPayload: oldP, newPayload: newP, manifest: null, runUrl: null });
+  assert.ok(text.includes(line), text);
+  assert.ok(text.includes("**New creator takes (1):**"), text);
+});
+
+test("coverageLine: a gap that reopens is named, and a long unmoved list is a count", () => {
+  const roster = ["Arms", "Fury", "Protection", "A", "B", "C", "D", "E"].map(sp => spec("Warrior", sp));
+  const both = { takes: [cycleTake("Warrior", "Arms", { bracket: "both" })], metaNotes: [] };
+  const gone = { takes: [cycleTake("Warrior", "Arms", { bracket: "both", superseded: true })], metaNotes: [] };
+  const line = coverageLine(payload(roster, { ...CYCLE, creatorTakes: both }), payload(roster, { ...CYCLE, creatorTakes: gone }));
+  assert.ok(line.includes("8 with no writeup ·"), line);
+  assert.ok(line.includes("8 with no raid-scoped take (was 7; no longer covered: Arms Warrior)"), line);
+  assert.ok(line.includes("8 with no M+-scoped take (was 7; no longer covered: Arms Warrior)"), line);
+});
+
+test("coverageLine: no line between cycles or without phase information, and the quiet run stays quiet", () => {
+  const roster = [spec("Warrior", "Fury")];
+  const closed = payload(roster, { meta: { phases: { liveLabel: "12.1", ptr: null } } });
+  assert.equal(coverageLine(closed, closed), null);
+  assert.equal(coverageLine(payload(roster), payload(roster)), null);
+  assert.ok(!digestMarkdown({ oldPayload: closed, newPayload: closed }).includes("coverage"));
+  // with a cycle open the line rides along on a quiet run too: it is the standing count
+  const open = payload(roster, CYCLE);
+  const quiet = digestMarkdown({ oldPayload: open, newPayload: open });
+  assert.match(quiet, /Quiet run/);
+  assert.ok(quiet.includes("_9.9 PTR coverage, of 1 specs: 1 with no writeup (Fury Warrior)"), quiet);
 });

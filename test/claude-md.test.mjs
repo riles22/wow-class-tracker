@@ -27,6 +27,12 @@ import { MIN_RANK_N, EXPERT_QUORUM, PROJECTION_VERSION } from "../src/render.mjs
  * honest handling for a genuinely volatile number; pinning it would red the suite every
  * time someone adds a test.
  *
+ * NEVER PINNED: a value the nightly can move. The nightly ships data/ and skill logs and
+ * never CLAUDE.md, so a pin on agent-writable data fails publish Gate 1 the night the
+ * data moves and discards that night (2026-12-07, the take-coverage counts). Every owner
+ * below is code, the gate contract or the scales, which Gate 0 keeps out of the agent's
+ * reach. The last test in this file holds that line for the coverage counts.
+ *
  * WHEN THIS FAILS: the owning value moved and the prose did not. Fix the prose — do
  * NOT relax the assertion. That is the whole point of the file.
  */
@@ -176,54 +182,65 @@ test("CLAUDE.md: every tier-list scale it names still exists in data/scales.json
   }
 });
 
-test("CLAUDE.md: the take-coverage paragraph matches what expertRead actually returns", async () => {
-  /* The one claim in this file with a track record of going stale — four times, most
-     recently in commit a97e260, whose own message announced "the recomputation now returns
-     an empty 'no raid take' list" while leaving the prose asserting Brewmaster Monk was
-     still a gap. CLAUDE.md warns the reader to recompute, and that warning is doing real
-     work, but a false specific claim is still false. Unlike the test/skip counts this file
-     deliberately leaves unpinned, coverage is NOT volatile noise: it changes only when a
-     writeup or a bracket-scoped take lands, which is exactly when the prose should be
-     edited. Reds only when prose and data disagree; the fix is the prose. */
-  /* Only meaningful while a PTR cycle is OPEN. expertRead filters takes on
-     PHASES.ptr.marker, so the moment the flip sets `ptr: null` it returns null for all 40
-     specs and the computed gap set becomes the whole roster — the prose would read "zero"
-     against a computed 40 and this would red the flip commit for no reason. Caught in the
-     08-15 flip simulation, which is the SECOND time a test of mine needed this guard; the
-     rule is that anything reading the take lane must gate on PHASES.ptr, the same way the
-     pre-staged flip patch gates every other take-lane assertion. */
+test("CLAUDE.md: coverage counts are computed, never hand-kept", async () => {
+  /* Until 2026-12-07 this test pinned two hand-kept counts in CLAUDE.md ("**N** specs have
+     no writeup", "**N** specs have no RAID-scoped take") against what expertRead returns.
+     The pin did its job against people: the sentence had gone stale four times before it
+     existed. It also did something nobody intended. The nightly ships data/ and skill
+     logs and can never ship CLAUDE.md, so a night that landed a spec's first raid-scoped
+     take moved the data and could not move the prose: publish Gate 1 failed here and the
+     whole night was thrown away (run 47949597099, Fury Warrior, 24 -> 23). The agent had
+     corrected the prose on its own runner, which is why its completion gate passed and
+     why the failure only showed in publish. With a cycle open that happens on every night
+     coverage moves.
+
+     Owner decision 2026-12-07: the counts are computed (src/coverage.mjs: `npm run
+     coverage`, and a line in the nightly digest) and CLAUDE.md states none. So the pin is
+     turned around. A coverage count written into CLAUDE.md fails here whether it is
+     right or wrong today, because the first night it becomes wrong nothing automated can
+     fix it. That keeps a stale claim out of a human commit, which is what the old pin
+     was for, and it cannot be moved by anything the nightly is able to write.
+
+     WHEN THIS FAILS: delete the count from the prose and point at `npm run coverage`.
+     Do not restore the old assertion. History that carries no present-tense count ("one
+     spec with no writeup" about a closed cycle) is fine and does not match. */
+  const NUMBER = "(?:\\*\\*)?(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|\\d+)(?:\\*\\*)?";
+  const GAP = "(?:writeup|(?:raid|RAID|M\\+|mplus)(?:-scoped)?\\s+(?:take|one))";
+  const handKept = new RegExp(`${NUMBER}\\s+specs?\\s+(?:has|have)\\s+no\\s+${GAP}`, "g");
+  const found = [...claudeMd.matchAll(handKept)].map(m => {
+    const line = claudeMd.slice(0, m.index).split("\n").length;
+    return `CLAUDE.md:${line} "${m[0].replace(/\s+/g, " ")}"`;
+  });
+  assert.deepEqual(found, [],
+    `CLAUDE.md states a coverage count by hand again: ${found.join("; ")}. The nightly ` +
+      `cannot edit CLAUDE.md, so a hand-kept count fails publish the first night coverage ` +
+      `moves (2026-12-07). Remove the count and point at \`npm run coverage\`.`);
+
+  /* The prose has to say where the numbers DO come from, or removing them just hides the
+     gap list from every session that reads this file first. */
+  assert.match(claudeMd, /npm run coverage/,
+    "CLAUDE.md no longer names `npm run coverage`, the computed source of the coverage counts.");
+  const pkg = JSON.parse(await readFile(path.join(ROOT, "package.json"), "utf8"));
+  assert.equal(pkg.scripts?.coverage, "node src/coverage.mjs",
+    "package.json no longer defines the `coverage` script CLAUDE.md points at.");
+
+  /* And the computed source must agree with the definition the old pin used, on the real
+     data: expertRead per bracket for takes, a null spec.ptr for writeups. */
   const { expertRead, PHASES } = await import("../src/render.mjs");
-  if (!PHASES.ptr) return; // cycle closed: no take-era to scope against
+  const { cycleCoverage } = await import("../src/coverage.mjs");
   const takes = JSON.parse(
     await readFile(path.join(ROOT, "data/creator-takes.json"), "utf8"),
   ).takes ?? [];
-
-  const gaps = bracket => specs.filter(s => !expertRead(s, takes, bracket))
-    .map(s => `${s.spec} ${s.class}`);
-  const noWriteup = specs.filter(s => !s.ptr).map(s => `${s.spec} ${s.class}`);
-  const noRaid = gaps("raid");
-
-  /* \s+ rather than a literal space throughout: CLAUDE.md is hard-wrapped, so any of these
-     phrases can straddle a line break — the first draft of this test failed for exactly that
-     reason, which is the claim() helper doing its job rather than passing vacuously. */
-  const writeupClaim = claim(/\*\*(one|zero|two|three|\d+)\*\*\s+spec[s]?\s+(?:has|have)\s+no\s+writeup/, "writeup-coverage");
-  const raidClaim = claim(/\*\*(one|zero|two|three|\d+)\*\*\s+spec[s]?\s+(?:has|have)\s+no\s+RAID-scoped\s+(?:take|one)/, "raid-coverage");
-  const word = { zero: 0, one: 1, two: 2, three: 3 };
-  const num = m => (word[m] !== undefined ? word[m] : Number(m));
-  const stated = t => num((t.text.match(/\*\*(one|zero|two|three|\d+)\*\*/) ?? [])[1]);
-
-  assert.equal(stated(writeupClaim), noWriteup.length,
-    `CLAUDE.md:${writeupClaim.line} says "${writeupClaim.text}" but ${noWriteup.length} spec(s) have no ptr writeup: ${noWriteup.join(", ") || "(none)"}`);
-  assert.equal(stated(raidClaim), noRaid.length,
-    `CLAUDE.md:${raidClaim.line} says "${raidClaim.text}" but ${noRaid.length} spec(s) have no raid-scoped take: ${noRaid.join(", ") || "(none)"}`);
-
-  /* If the prose NAMES a spec as the raid gap, it must actually be one. This is the half
-     that would have caught a97e260 on its own: a count can be corrected while a stale NAME
-     survives in the same sentence. Silent when the prose names nobody, which is the correct
-     shape once the gap set is empty. */
-  const namedAsRaidGap = /no RAID-scoped[^.]*?\(\*\*([^*]+)\*\*\)/.exec(claudeMd);
-  if (namedAsRaidGap) {
-    assert.ok(noRaid.includes(namedAsRaidGap[1].trim()),
-      `CLAUDE.md names "${namedAsRaidGap[1].trim()}" as the raid-scoped gap, but the computed gap set is: ${noRaid.join(", ") || "(empty)"}`);
+  const coverage = cycleCoverage(specs, takes);
+  if (!PHASES.ptr) {
+    // Cycle closed: the lane is dormant, and the computed read says so instead of 40 gaps.
+    assert.deepEqual(
+      [coverage.cycle, coverage.noWriteup, coverage.noRaidTake, coverage.noMplusTake],
+      [null, null, null, null]);
+    return;
   }
+  const name = s => `${s.spec} ${s.class}`;
+  assert.deepEqual(coverage.noWriteup, specs.filter(s => !s.ptr).map(name));
+  assert.deepEqual(coverage.noRaidTake, specs.filter(s => !expertRead(s, takes, "raid")).map(name));
+  assert.deepEqual(coverage.noMplusTake, specs.filter(s => !expertRead(s, takes, "mplus")).map(name));
 });
