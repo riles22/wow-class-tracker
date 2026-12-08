@@ -539,6 +539,15 @@ try {
   /* overflow:clip (NOT hidden): hidden creates a scroll container, which silently kills
      position:sticky for the column header and group headers; clip just trims the radius. */
   .matrix{margin-top:6px; border:1px solid var(--edge); border-radius:12px; overflow:clip; background:var(--bg-2)}
+  /* The build-written table a reader gets before scripts run (and keeps with scripts off).
+     render() replaces it, so none of this styles the interactive grid. */
+  .sgrid{width:100%; border-collapse:collapse; font-family:var(--mono); font-size:12px}
+  .sgrid caption{caption-side:top; text-align:left; padding:9px 14px; font-family:var(--body); font-size:12px; line-height:1.45; color:var(--ink-dim); border-bottom:1px solid var(--edge)}
+  .sgrid th, .sgrid td{padding:6px 14px; text-align:left; font-weight:400; color:var(--ink-dim); border-bottom:1px solid var(--edge)}
+  .sgrid thead th{font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-struct)}
+  .sgrid tbody th, .sgrid .sg-t{font-weight:700; color:var(--ink)}
+  .sgrid tbody tr:last-child > *{border-bottom:0}
+  @media(max-width:759px){ .sgrid th, .sgrid td, .sgrid caption{padding-left:8px; padding-right:8px} }
   .head, .row{
     display:grid;
     /* Console, 2026-08-22. Ten data columns: star+rank, spec, class, role, overall,
@@ -1356,7 +1365,10 @@ try {
   <p id="forecast-grade" class="note standalone" hidden></p>
 
   <h2 class="vh">Spec grid</h2>
-  <div class="matrix" id="matrix"></div>
+  <!-- The build writes the grid here as a plain table (src/build.mjs, staticGridHTML), so
+       the page names every spec and its letters before any script runs. render() replaces
+       it with the interactive grid on startup. No data is written in this file. -->
+  <div class="matrix" id="matrix">__STATIC_GRID__</div>
 
   <footer role="contentinfo">
     <div class="foot-grid">

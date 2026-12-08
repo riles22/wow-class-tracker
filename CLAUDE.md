@@ -913,9 +913,28 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   published: edit it, screenshot it at 1200x630 with web fonts loaded, and save over
   `src/assets/og-card.png`. Like the description, the card names no patch. The tracker's
   title leads with the search phrase, "WoW Tier List Consensus for Raid and Mythic+ —
-  Spec Tracker". The link-preview build test pins all of it. Not done, and the larger
-  gap: the 40 specs and their letters exist only in the script-drawn payload, so the HTML
-  before scripts run names no spec, and deep links are hash-based, so the site is one URL.
+  Spec Tracker". The link-preview build test pins all of it.
+  **Static grid** (2026-12-08, owner choice: a plain visible table). The 40 specs and
+  their letters existed only in the script-drawn payload, so the HTML a crawler received
+  named no spec. The build now writes a table into the grid's mount (`staticGridHTML` in
+  build.mjs, through the `__STATIC_GRID__` token inside `#matrix`): spec, class, role and
+  the raid and Mythic+ consensus letters, in the page's default order (overall, then
+  class, then spec), with the live season and the registry's newest snapshot date in its
+  caption. It is made from the publication payload that same build serialises for the
+  page, so a static letter cannot differ from the drawn one, and the template still holds
+  no data. `render()` overwrites `#matrix` on startup, so with scripts on the page is what
+  it was: the first screens at 1440x900 and 375x812 were pixel-identical before and after,
+  and the booted body markup differed by one HTML comment. With scripts off the table is
+  the grid. It adds 6 KB, holds no link, and uses only `.sgrid` and `.sg-t`, none of the
+  row classes the invariants read. On a slow connection it can show for a moment before
+  the grid replaces it; that was accepted over hiding it, since hidden text counts for
+  less with a search engine. A build test pins the 40 rows and each letter against the
+  payload in the same file, and a UI invariant ("static grid: …") pins that with scripts
+  off it is visible and fits 375px, that it matches the default grid row for row, and
+  that with scripts on it is gone. If the template's default sort or default view
+  changes, `staticGridRows` must follow; that invariant reds until it does. Still not
+  done: deep links are hash-based, so the site is one URL. A page per spec is the next
+  step and is not built.
   Findings 6 to 8, 11 and 12 followed the same day. The footer section labels are `h2`s
   and the grid has a visually hidden one (`.vh`); the archive page has a `main`. A row
   carries an `aria-label` (`rowLabel`: spec, class, role, overall, and both letters with
