@@ -105,8 +105,16 @@ jobs:
       # 49m46s (35.8 kB/s) while other runners in the same runs took seconds. The image falls
       # back to archive.ubuntu.com only when a fetch fails, and a trickle never fails. So the
       # downloads run in bounded attempts, with apt in download-only mode so a kill can never
-      # interrupt dpkg. Each retry keeps the files earlier attempts finished and drops the
-      # Azure mirror from the image's list. The install then runs once, from apt's cache.
+      # interrupt dpkg. Each retry keeps the files earlier attempts finished and cuts the
+      # image's mirror list, /etc/apt/apt-mirrors.txt, down to archive.ubuntu.com and
+      # security.ubuntu.com. The install then runs once, from apt's cache.
+      # The retry used to delete only the azure.archive.ubuntu.com line. On 2026-12-08 the
+      # list's first line was a regional EC2 mirror (us-west-2.ec2.archive.ubuntu.com, or
+      # us-east-1), that edit matched nothing, and jobs on four commits spent all three
+      # attempts on the same slow mirror. The retry now keeps the two canonical hosts and
+      # deletes every other line, whatever the regional mirror is called. It leaves a list
+      # without archive.ubuntu.com alone, since emptying it would leave apt no mirror at
+      # all. The step prints the list first, so a failed job's log names its mirror.
       # The attempts run as root so the kill reaches apt-get. As the runner user, Playwright
       # starts apt-get through its own sudo, and a kill from outside that sudo left apt-get
       # running and holding apt's lock against the retry.
@@ -114,6 +122,9 @@ jobs:
         timeout-minutes: 14
         run: |
           only=/etc/apt/apt.conf.d/zz-ci-download-only
+          mirrors=/etc/apt/apt-mirrors.txt
+          show_mirrors() { echo "apt mirror list ($mirrors) $1:"; cat "$mirrors" 2> /dev/null || echo "(no such file)"; }
+          show_mirrors "on this runner"
           echo 'APT::Get::Download-Only "true";' | sudo tee "$only" > /dev/null
           for attempt in 1 2 3; do
             rc=0
@@ -125,7 +136,12 @@ jobs:
               echo "::error::Could not download the $PLAYWRIGHT_BROWSER system packages in three attempts."
               exit 1
             fi
-            sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt || echo "::notice::No apt mirror list to change; the retry uses the same mirrors."
+            if grep -qsE '^https?://archive\.ubuntu\.com/' "$mirrors"; then
+              sudo sed -i -E '\#^https?://(archive|security)\.ubuntu\.com/#!d' "$mirrors"
+              show_mirrors "for the retry"
+            else
+              echo "::notice::No apt mirror list with archive.ubuntu.com in it to change; the retry uses the same mirrors."
+            fi
           done
           sudo rm "$only"
           npx playwright install-deps "$PLAYWRIGHT_BROWSER"

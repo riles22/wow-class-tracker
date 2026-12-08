@@ -1807,9 +1807,17 @@ itself. It still never fails the publish, and it runs after a failed deploy disp
 The browser job's install is bounded (2026-10-26). The runner's apt mirror once trickled
 WebKit's system packages for 50 minutes, so `ci.yml` downloads them in up to three
 3-minute attempts (apt in download-only mode, so a kill never interrupts dpkg; each retry
-drops the Azure mirror for archive.ubuntu.com), installs them once from apt's cache, and
-gives the browser download two 3-minute attempts. A `ui-invariants` job that fails in an
-install step is a mirror or CDN outage, not a UI break: re-run the job.
+cuts the image's mirror list, `/etc/apt/apt-mirrors.txt`, down to archive.ubuntu.com and
+security.ubuntu.com), installs them once from apt's cache, and gives the browser download
+two 3-minute attempts. The retry used to delete only the Azure mirror's line. On
+2026-12-08 the list's first line was a regional EC2 mirror (`us-west-2.ec2` or
+`us-east-1.ec2.archive.ubuntu.com`), that edit matched nothing, and `ui-invariants` jobs
+on four commits (`b4e7323`, `3d09144`, `b054cdf`, `450d691`) spent all three attempts on
+the same slow mirror. Now the retry keeps the two canonical hosts and deletes every other
+line, whatever the regional mirror is called; a list with no archive.ubuntu.com line is
+left as it is, with a notice. The step prints the list before the first attempt and after
+each edit, so a failed job's log names the mirror it used. A `ui-invariants` job that
+fails in an install step is a mirror or CDN outage, not a UI break: re-run the job.
 
 Nightly automation lives in `.github/workflows/nightly.yml` (cron 10:37 UTC).
 **Since the September 15 isolation fix, collection, agent work, and publication use
