@@ -121,7 +121,8 @@ policy this replaces, and any older paragraph about waiting for 12.2, are histor
   gate; between cycles it says the lane is dormant.
 - `npm run serve` — preview `dist/` at http://localhost:8317 (serves every published
   page: `/` → index.html, `/forecast-report.html` → the forecast report card, `/s1.html` →
-  the frozen Season-1 archive; serve.mjs allowlists each by name)
+  the frozen Season-1 archive, plus `/robots.txt`, `/sitemap.xml` and `/og-card.png`;
+  serve.mjs allowlists each by name)
 - `npm run report-card` — grade the frozen pre-launch projection. Pre-settlement it runs in
   DRIFT mode against the CURRENT live consensus. Pre-flip that consensus was 12.0.7 and
   the forecast was *designed* to diverge from it; post-flip (2026-08-18) the live
@@ -902,6 +903,19 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   pre-launch PTR reads as well as last season's). All three pages carry a description and
   Open Graph tags, patch-agnostic on the tracker so no label there can go stale. Four text
   styles lost an opacity that put them under 4.5:1.
+  **Crawler basics** (2026-12-08, owner go-ahead). `robots.txt` and `sitemap.xml` returned
+  404 and the tracker had no canonical link. The build now writes both files
+  (`robotsTxt`, `sitemapXml` in build.mjs): the sitemap lists exactly the pages that
+  build wrote, and only the tracker carries a `lastmod`, the registry's newest snapshot
+  date. Every page has one `rel="canonical"` equal to its `og:url`, and its `og:image` is
+  `og-card.png`, a 1200x630 card shown large (`summary_large_image`), where the 192px icon
+  drew a thumbnail. The card's source is `src/assets/og-card.html`, which is not
+  published: edit it, screenshot it at 1200x630 with web fonts loaded, and save over
+  `src/assets/og-card.png`. Like the description, the card names no patch. The tracker's
+  title leads with the search phrase, "WoW Tier List Consensus for Raid and Mythic+ —
+  Spec Tracker". The link-preview build test pins all of it. Not done, and the larger
+  gap: the 40 specs and their letters exist only in the script-drawn payload, so the HTML
+  before scripts run names no spec, and deep links are hash-based, so the site is one URL.
   Findings 6 to 8, 11 and 12 followed the same day. The footer section labels are `h2`s
   and the grid has a visually hidden one (`.vh`); the archive page has a `main`. A row
   carries an `aria-label` (`rowLabel`: spec, class, role, overall, and both letters with
@@ -1636,7 +1650,8 @@ src/      build.mjs · template.html · render.mjs · normalize.mjs · validate.
           where the answer key is the CURRENT live consensus the forecast is designed to
           diverge from, so "misses" there are expected and only GRADE mode scores accuracy) ·
           audit-creators.mjs (`npm run audit:creators` — the creator-layer invariants) ·
-          assets/ (favicon + apple-touch icons, copied into dist/ by build.mjs) ·
+          assets/ (favicon + apple-touch icons and og-card.png, copied into dist/ by
+          build.mjs; og-card.html is the card's unpublished source) ·
           quiet-reporter.mjs (the AGENT lane's `node --test` reporter — `npm run test:quiet`;
           counts + full red diagnostics in 63 bytes against TAP's 84KB. No gate uses it and
           `npm test` is deliberately not redefined) ·
@@ -1670,6 +1685,8 @@ dist/     index.html  (generated — open directly in a browser; the one LIVE pa
           + s1.html — the frozen Season-1 archive page (footer-linked; one
           <season>.html per season-archive record — serve.mjs and the injection
           invariant's href allowlist name each one explicitly)
+          + robots.txt, sitemap.xml and og-card.png (the link-preview image), written
+          by the build since 2026-12-08
 docs/     working notes (finder-audit.md — HISTORY, the Spec Finder was removed
           2026-08-05 · security-audit-2026-07.md ·
           cloud-routine.md · portfolio-audit-2026-07-18.md · audit-2026-07-23.md ·
