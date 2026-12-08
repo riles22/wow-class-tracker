@@ -3,6 +3,38 @@
   "thread": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
   "builds": [
     {
+      "date": "2026-12-07",
+      "kind": "hotfix",
+      "realm": "live",
+      "label": "Live 12.1.7 hotfixes for December 7 — one class line with no tuning value (a Hunter fix restoring the Animal Companion bonus pet slot in the Stable UI, under a bare Hunter heading with no spec block, so class-wide across Beast Mastery, Marksmanship and Survival), plus Characters, Ula'tek (Mythic Blightscale Spawn pickup, with weekly realm maintenance), Items (Vantus Rune reapplication, a mount texture), Lorewalking, Omnium Folio (Rune of Unleashed Fire triggering and RPPM), Talebound and UI fixes. Read from the canonical source: Linxy's running hotfix compilation, us.forums topic 2437078 (now titled “World of Warcraft: Midnight Hotfixes - December 7”), post 1 at version 5 (last edited 2026-12-08T02:49:14Z) and the matching reply post 19 (2026-12-08T02:49:18Z), fetched as topic JSON with heading nesting INTACT and cross-checked line for line against the Wowhead mirror news=384136 (RSS pubDate 2026-12-07 20:51 GMT). NO SET BONUS IS TOUCHED (“set bonus”, “-piece” and “tier set” appear zero times; “Venomous Abyss” appears only in the Ula'tek fix). Logged by the 2026-12-08 nightly. Citation: https://us.forums.blizzard.com/en/wow/t/world-of-warcraft-midnight-hotfixes-december-2/2437078/1.",
+      "wowheadUrl": "https://www.wowhead.com/news=384136/omnium-folio-fixed-and-talebound-gamepad-support-midnight-patch-12-1-7-hotfixes",
+      "icyveinsUrl": null,
+      "specsAffected": [
+        "Beast Mastery Hunter",
+        "Marksmanship Hunter",
+        "Survival Hunter"
+      ],
+      "highlights": [
+        "Hunter (class-wide) — Hunters with the Animal Companion talent acquired should now have access to their bonus pet slot in the Stable UI.",
+        "Non-class: Characters — fixed typing “lol” making your character punch the air. Dungeons and Raids — The Venomous Abyss, Ula'tek: with weekly realm maintenance, fixed Blightscale Spawn in Stage 2 being impossible to pick up after removing Hardened on Mythic difficulty. Items — fixed Vantus Runes being impossible to reapply after losing their buff; fixed a texture issue on the Primeval Skyfriend mount. Lorewalking — Jaina: Tides of War: fixed players being unable to speak with Vereesa during a step of the “Bombing of Theramore” scenario. Omnium Folio — fixed Rune of Unleashed Fire not triggering on targets already affected by Rune of Lingering, and procs that failed on invalid targets interfering with its intended RPPM (fewer procs than expected). Talebound — GamePadEnabled is now on by default; fixed some Talebound XP potions requiring another potion to be used. User Interface and Accessibility — fixed a visual issue with Multisampling Anti-Aliasing and DirectX 11 selected."
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "kind": "build",
+      "realm": "ptr",
+      "patch": "12.2",
+      "label": "Midnight: Eclipse (12.2) PTR Development Notes, post #7 — Delves testing setup only, no class tuning: to test Astalor's Challenges in Tier 11 Bountiful Delves, PTR characters are set to Rank 10 of the Season 3 Delver's Journey on entering a Delve, all Delve tiers are unlocked, and all Delves are Bountiful for the PTR testing period. Read from the canonical source: Linxy, us.forums topic 2437748 post 7, created 2026-12-07T19:16:58Z (version 1), as topic JSON. No Wowhead mirror found in the RSS window. NO CLASS OR SPEC LINE: specsAffected is deliberately empty (the precedent of 12.1 posts #7, #12, #13 and #19), so nothing reaches a spec drawer or votes in any outlook tally. Logged by the 2026-12-08 nightly.",
+      "forumPostNumber": 7,
+      "forumUrl": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/7",
+      "wowheadUrl": null,
+      "icyveinsUrl": null,
+      "specsAffected": [],
+      "highlights": [
+        "Non-class: Delves (PTR testing only) — to help test Astalor's Challenges in Tier 11 Bountiful Delves: entering a Delve sets players to Rank 10 of the Season 3 Midnight Delver's Journey; all Delve tiers are unlocked; all Delves are Bountiful throughout the PTR testing period."
+      ]
+    },
+    {
       "date": "2026-12-04",
       "kind": "build",
       "realm": "ptr",

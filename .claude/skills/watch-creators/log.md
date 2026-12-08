@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-08 (nightly, ~03:00 UTC) — 4 videos processed; queue 5 -> 4; 4 takes, 0 metaNotes
+
+- Supadata verdict ok, 0 requested, 4 cached transcripts; XCWAXpPE-DI (Obli, Season 3 raid) retry-wait (unavailable once, next attempt 2026-12-09), stays queued.
+- Distilled: eAY6eugya2k Critcake -> Fury 12.2 PTR mixed/both (set fine for Slayer, desyncs Recklessness/Avatar for Mountain Thane; 4-set refunds per target hit on the PTR, a bug he expects fixed). No Arms take: only set-design disappointment and an Ignore Pain opinion, no strength read. hb3TOdNKsZc Baze -> Fury 12.2 PTR buff/raid (Heroic testing: set strong, Void Blasts ~12-15% of damage; caveats: bug, rampage spam, no Fury class tuning). Arms: "not sure how to evaluate" -> no take. Qnv1p56BjMU Shindigg -> Outlaw 12.2 PTR buff/mplus (uncapped Blade Flurry) and Assassination buff/both (Caustic Spatter "very strong", 2-set liked, 4-set "nothing burger"). uM-FdZPMkZI Sha dungeon pool -> skipped[] (guide-shaped).
+- Bug lead for a Discord/paste run (not logged here: known-bugs come from discord-scan/paste-discord): Fury Season 3 4-set reduces Recklessness by 2s PER TARGET Rampage hits on the 12.2 PTR (Critcake and Baze both report it).
+- 44/44 RSS feeds HTTP 200. Queued 3 new 12.2 analysis videos: Sha wAznVRWAkOE (Brewmaster deep dive 12.2 PTR), Whispyr oWNsluNM3FA (Raid + Assassination Season 3 overview), Tettles sfScjS1SMSw (A LOT is changing in 12.2; Balance/Augmentation scope). Left unseen: PTR testing streams and key runs (Critcake aR7cJEJfj2Y S3 Fury M+ testing, Bansherz, Shadarek, Musguete raid POV), gear/loot (Obli bxz2MmiFDR0 S3 trinkets, Zorthas, izen), Shadarek mvb9TNgR2qY (12.1.7 Folio bug, item-level), WoW: Forever, PvP.
+
 ## 2026-12-07 (local scheduled run, ~15:20 UTC) — 1 video processed; queue 6 -> 5; 2 takes, 0 metaNotes
 
 - Drained the queue with yt-dlp (anonymous, android client): dGHNbzaP0gI (Musguete, "The Truth About Rogues In Season 3 (First Week Impressions)", 2026-12-06) fetched; the next (Qnv1p56BjMU) first failed "Requested format is not available", then drew a caption 429 with --ignore-no-formats-error, so the batch stopped there. The other five (Qnv1p56BjMU, eAY6eugya2k, hb3TOdNKsZc, XCWAXpPE-DI, uM-FdZPMkZI) stay queued for the nightly's Supadata step. No discovery sweep this run.

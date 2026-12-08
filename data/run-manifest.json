@@ -1,168 +1,168 @@
 {
-  "run": "2026-12-06",
-  "startedAt": "2026-12-06T18:54:00Z",
-  "summary": "Nightly: WCL raid 360 + M+ 320; Murlok, Mythicstats, SimC (24) applied; Method 0 moves; IV/Wowhead/Archon blocked; no new 12.2 PTR post; 6 videos queued",
+  "run": "2026-12-08",
+  "startedAt": "2026-12-08T02:57:53Z",
+  "summary": "Nightly: 12.1.7 Dec 7 hotfix + 12.2 PTR post #7 logged; WCL 360+320, Murlok, Mythicstats, SimC (24); Method 0 moves; IV/Wowhead/Archon blocked; 4 takes, 3 queued",
   "sources": [
     {
       "source": "icyveins",
       "result": "blocked",
-      "previousAsOf": "2026-12-06",
-      "newAsOf": "2026-12-06",
-      "detail": "All six pages HTTP 403 (published-evidence collector 18:53Z 403 on all six; my browser-header curl of the raid DPS page: 403, 0 tier-list-entry). Nothing parsed; letters and dates unchanged (last refreshed by the 2026-12-06 local run)."
+      "previousAsOf": "2026-12-07",
+      "newAsOf": "2026-12-07",
+      "detail": "All six pages HTTP 403 in the published-evidence collector (02:57Z); my browser-header curl of the raid DPS page: HTTP 403 Cloudflare (5.6 KB, 0 tier-list-entry). Letters, snapshot and published dates (last read by the 2026-12-07 local run) unchanged."
     },
     {
       "source": "method",
       "result": "success",
-      "previousAsOf": "2026-12-05",
-      "newAsOf": "2026-12-06",
-      "detail": "Both pages HTTP 200 (browser-header curl); div.tier__tier + data-original-title looked up whole: raid 40/40 (S6 A11 B17 C6), M+ 40/40 (S6 A12 B18 C4), Devourer present, body ranks Midnight Season 2 (s2). 0 of 80 letters changed; re-applied. Page dates unchanged: M+ 'Last Updated 14th October 2026', raid '10th August 2026'."
+      "previousAsOf": "2026-12-06",
+      "newAsOf": "2026-12-08",
+      "detail": "Both pages HTTP 200 (browser-header curl); div.tier__tier rows with data-original-title looked up whole: raid 40/40 (S6 A11 B17 C6), M+ 40/40 (S6 A12 B18 C4; 8 dungeon names rejected by roster match), Devourer present, body ranks Midnight Season 2; 0 letter moves. Page self-dates unchanged (raid Last Updated 2026-08-10, M+ 2026-10-14); snapshot 2026-12-08."
     },
     {
       "source": "wowhead",
       "result": "blocked",
-      "previousAsOf": "2026-12-06",
-      "newAsOf": "2026-12-06",
-      "detail": "Raid DPS guide page answered HTTP 202 AWS WAF challenge (2,020 bytes, no tier-list markup) on a full browser-header curl; published-evidence collector got 202 on all six. Not solved; nothing parsed; letters and dates unchanged (last refreshed by the 2026-12-06 local browser lane)."
+      "previousAsOf": "2026-12-07",
+      "newAsOf": "2026-12-07",
+      "detail": "Raid DPS guide page answered HTTP 202 AWS WAF challenge (2,020 bytes, no tier-list markup) on a full browser-header curl; published-evidence collector also unresolved (202). Letters and dates (last read by the 2026-12-07 local browser lane) unchanged."
     },
     {
       "source": "archon-tiers",
       "result": "blocked",
-      "previousAsOf": "2026-12-06",
-      "newAsOf": "2026-12-06",
-      "detail": "Collector source-health (18:53Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page also drew a Cloudflare 403 (no __NEXT_DATA__). No challenge solved; nothing parsed; stored values and dates unchanged (last read by the 2026-12-06 local browser lane), retained per the 2026-09-05 outage rule."
+      "previousAsOf": "2026-12-07",
+      "newAsOf": "2026-12-07",
+      "detail": "Collector source-health (02:56Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page: HTTP 403 Cloudflare challenge (5.7 KB, no __NEXT_DATA__). No challenge solved. Stored Archon data (last read by the 2026-12-07 local browser lane) left unchanged."
     },
     {
       "source": "archon-encounters",
       "result": "blocked",
       "previousAsOf": "2026-08-18",
       "newAsOf": "2026-08-18",
-      "detail": "Collector source-health (18:53Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page also drew a Cloudflare 403 (no __NEXT_DATA__). No challenge solved; nothing parsed; stored values and dates unchanged (last read by the 2026-12-06 local browser lane), retained per the 2026-09-05 outage rule. encounter-tiers.json still holds the Season 1 archive (Fight view hidden); per-boss pages are outside the browser lane."
+      "detail": "Collector source-health (02:56Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page: HTTP 403 Cloudflare challenge (5.7 KB, no __NEXT_DATA__). No challenge solved. Stored Archon data (last read by the 2026-12-07 local browser lane) left unchanged. Per-boss/per-dungeon pages are outside the browser lane; encounter-tiers.json still holds the S1 archive (quarantined)."
     },
     {
       "source": "archon-survivability",
       "result": "blocked",
-      "previousAsOf": "2026-12-06",
-      "newAsOf": "2026-12-06",
-      "detail": "Collector source-health (18:53Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page also drew a Cloudflare 403 (no __NEXT_DATA__). No challenge solved; nothing parsed; stored values and dates unchanged (last read by the 2026-12-06 local browser lane), retained per the 2026-09-05 outage rule."
+      "previousAsOf": "2026-12-07",
+      "newAsOf": "2026-12-07",
+      "detail": "Collector source-health (02:56Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page: HTTP 403 Cloudflare challenge (5.7 KB, no __NEXT_DATA__). No challenge solved. Stored Archon data (last read by the 2026-12-07 local browser lane) left unchanged."
     },
     {
       "source": "archon-metrics",
       "result": "blocked",
-      "previousAsOf": "2026-12-06",
-      "newAsOf": "2026-12-06",
-      "detail": "Collector source-health (18:53Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page also drew a Cloudflare 403 (no __NEXT_DATA__). No challenge solved; nothing parsed; stored values and dates unchanged (last read by the 2026-12-06 local browser lane), retained per the 2026-09-05 outage rule."
+      "previousAsOf": "2026-12-07",
+      "newAsOf": "2026-12-07",
+      "detail": "Collector source-health (02:56Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page: HTTP 403 Cloudflare challenge (5.7 KB, no __NEXT_DATA__). No challenge solved. Stored Archon data (last read by the 2026-12-07 local browser lane) left unchanged."
     },
     {
       "source": "archon-hps",
       "result": "blocked",
-      "previousAsOf": "2026-12-06",
-      "newAsOf": "2026-12-06",
-      "detail": "Collector source-health (18:53Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page also drew a Cloudflare 403 (no __NEXT_DATA__). No challenge solved; nothing parsed; stored values and dates unchanged (last read by the 2026-12-06 local browser lane), retained per the 2026-09-05 outage rule."
+      "previousAsOf": "2026-12-07",
+      "newAsOf": "2026-12-07",
+      "detail": "Collector source-health (02:56Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page: HTTP 403 Cloudflare challenge (5.7 KB, no __NEXT_DATA__). No challenge solved. Stored Archon data (last read by the 2026-12-07 local browser lane) left unchanged."
     },
     {
       "source": "archon-heroic-dps",
       "result": "blocked",
-      "previousAsOf": "2026-12-05",
-      "newAsOf": "2026-12-05",
-      "detail": "Collector source-health (18:53Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page also drew a Cloudflare 403 (no __NEXT_DATA__). No challenge solved; nothing parsed; stored values and dates unchanged (last read by the 2026-12-06 local browser lane), retained per the 2026-09-05 outage rule."
+      "previousAsOf": "2026-12-06",
+      "newAsOf": "2026-12-06",
+      "detail": "Collector source-health (02:56Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page: HTTP 403 Cloudflare challenge (5.7 KB, no __NEXT_DATA__). No challenge solved. Stored Archon data (last read by the 2026-12-07 local browser lane) left unchanged."
     },
     {
       "source": "archon-heroic-hps",
       "result": "blocked",
-      "previousAsOf": "2026-12-05",
-      "newAsOf": "2026-12-05",
-      "detail": "Collector source-health (18:53Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page also drew a Cloudflare 403 (no __NEXT_DATA__). No challenge solved; nothing parsed; stored values and dates unchanged (last read by the 2026-12-06 local browser lane), retained per the 2026-09-05 outage rule."
+      "previousAsOf": "2026-12-06",
+      "newAsOf": "2026-12-06",
+      "detail": "Collector source-health (02:56Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page: HTTP 403 Cloudflare challenge (5.7 KB, no __NEXT_DATA__). No challenge solved. Stored Archon data (last read by the 2026-12-07 local browser lane) left unchanged."
     },
     {
       "source": "archon-mplus-score",
       "result": "blocked",
-      "previousAsOf": "2026-12-05",
-      "newAsOf": "2026-12-05",
-      "detail": "Collector source-health (18:53Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page also drew a Cloudflare 403 (no __NEXT_DATA__). No challenge solved; nothing parsed; stored values and dates unchanged (last read by the 2026-12-06 local browser lane), retained per the 2026-09-05 outage rule."
+      "previousAsOf": "2026-12-07",
+      "newAsOf": "2026-12-07",
+      "detail": "Collector source-health (02:56Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page: HTTP 403 Cloudflare challenge (5.7 KB, no __NEXT_DATA__). No challenge solved. Stored Archon data (last read by the 2026-12-07 local browser lane) left unchanged."
     },
     {
       "source": "archon-popularity",
       "result": "blocked",
-      "previousAsOf": "2026-12-05",
-      "newAsOf": "2026-12-05",
-      "detail": "Collector source-health (18:53Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page also drew a Cloudflare 403 (no __NEXT_DATA__). No challenge solved; nothing parsed; stored values and dates unchanged (last read by the 2026-12-06 local browser lane), retained per the 2026-09-05 outage rule."
+      "previousAsOf": "2026-12-07",
+      "newAsOf": "2026-12-07",
+      "detail": "Collector source-health (02:56Z): Cloudflare 403 on the heroic raid DPS page and the human-verification page on the M+ DPS page; my browser-header curl of the heroic raid DPS page: HTTP 403 Cloudflare challenge (5.7 KB, no __NEXT_DATA__). No challenge solved. Stored Archon data (last read by the 2026-12-07 local browser lane) left unchanged."
     },
     {
       "source": "wowmeta",
       "result": "partial",
       "previousAsOf": "2026-09-15",
       "newAsOf": "2026-09-15",
-      "detail": "JSON API by plain curl, HTTP 200: manifest snapshotDate still 2026-09-15; rankings file Last-Modified 20 Oct 2026; dps/hps/tank lowerBound All-Keys = 40 rows, 0 of 40 differ from stored (value and n). Nothing merged; source date lags."
+      "detail": "JSON API by plain curl, HTTP 200: manifest snapshotDate still 2026-09-15; rankings file Last-Modified 20 Oct 2026; dps/hps/tank lowerBound All-Keys = 40 rows, all 40 equal to stored values and n. Nothing merged; source date lags."
     },
     {
       "source": "wcl-live-raid",
       "result": "unreachable",
       "previousAsOf": "2026-08-10",
       "newAsOf": "2026-08-10",
-      "detail": "Collector evidence.legacy (18:50Z): Exact population medians have no verified sanctioned aggregate endpoint. Retained S1 observations unchanged. Supported WoW leaderboards are separate series; rdps is FFXIV-only, not a WoW outage test."
+      "detail": "Collector evidence.legacy (02:54Z): Exact population medians have no verified sanctioned aggregate endpoint. Retained S1 observations unchanged. Supported WoW leaderboards are separate series; rdps is FFXIV-only, not a WoW outage test."
     },
     {
       "source": "wcl-live-mplus",
       "result": "unreachable",
       "previousAsOf": "2026-08-10",
       "newAsOf": "2026-08-10",
-      "detail": "Collector evidence.legacy (18:50Z): Exact population medians have no verified sanctioned aggregate endpoint. Retained S1 observations unchanged. Supported WoW leaderboards are separate series; rdps is FFXIV-only, not a WoW outage test."
+      "detail": "Collector evidence.legacy (02:54Z): Exact population medians have no verified sanctioned aggregate endpoint. Retained S1 observations unchanged. Supported WoW leaderboards are separate series; rdps is FFXIV-only, not a WoW outage test."
     },
     {
       "source": "murlok",
       "result": "success",
-      "previousAsOf": "2026-12-05",
-      "newAsOf": "2026-12-06",
-      "detail": "Deterministic collector receipt (metrics-fetch/evidence.json, checked 18:53Z): status success, 3 pages HTTP 200, 40 rows (27/7/6), source <time datetime> 2026-12-06; updates.json applied via apply-metrics; check-stable-metrics passes."
+      "previousAsOf": "2026-12-06",
+      "newAsOf": "2026-12-08",
+      "detail": "Deterministic collector receipt (metrics-fetch/evidence.json, checked 02:56Z): status success, 3 pages HTTP 200, 40 rows (27/7/6), source <time datetime> 2026-12-08; updates.json applied via apply-metrics; check-stable-metrics passes."
     },
     {
       "source": "bloodmallet",
       "result": "partial",
       "previousAsOf": "2026-11-25",
       "newAsOf": "2026-11-25",
-      "detail": "talent_target_scaling/castingpatchwerk for all 27 DPS specs (3 tries on error): 24 stored-pool specs return MID2 charts (ptr \"0\") dated 2026-11-25, values equal stored. 12.1.7 hold (release 2026-12-01): 0 of 24 charts on/after it, 24 before, so the pool is held and nothing merged. Balance, Augmentation, Devastation return the error body."
+      "detail": "talent_target_scaling/castingpatchwerk for all 27 DPS specs (3 tries on error): 24 stored-pool specs return MID2 charts (ptr \"0\") all dated 2026-11-25; Balance, Augmentation, Devastation return the error body. 12.1.7 hold (release 2026-12-01, LABEL_FLIP_DUE/livePatch.since): 0 charts on/after the release, 24 before, so nothing merged; stored pool unchanged."
     },
     {
       "source": "simulationcraft",
       "result": "success",
-      "previousAsOf": "2026-12-05",
-      "newAsOf": "2026-12-06",
-      "detail": "MID2_Raid.txt HTTP 200 (1.45 MB, Last-Modified 06 Dec 07:47), header 12.1.7.71319 Live (hotfix 2026-12-05, git build 4671ac683d, new vs 52452189dc); DPS Ranking block, best hero variant for 24 DPS specs, 24 moved (max 1.71% Shadow Priest), merged at 2026-12-06."
+      "previousAsOf": "2026-12-06",
+      "newAsOf": "2026-12-07",
+      "detail": "MID2_Raid.txt HTTP 200 (1.45 MB, Last-Modified 07 Dec 07:30 GMT), header 12.1.7.71319 Live (hotfix 2026-12-05, git build b89849b9d6, new vs 4671ac683d); DPS Ranking block, longest-prefix mapping, best hero variant per spec: 24 specs merged at 2026-12-07 (max move 0.11%)."
     },
     {
       "source": "mythicstats",
-      "result": "success",
-      "previousAsOf": "2026-12-05",
+      "result": "partial",
+      "previousAsOf": "2026-12-06",
       "newAsOf": "2026-12-06",
-      "detail": "Deterministic collector receipt (18:53Z): /period/latest -> period 1092, HTTP 200, status success, 40 rows (27/7/6), sum 100, 0 retired; updates.json applied; check-stable-metrics passes."
+      "detail": "Deterministic collector receipt (02:56Z): /period/latest -> period 1092, HTTP 200, status success, 40 rows (27/7/6), sum 100, 0 retired; updates.json applied, check-stable-metrics passes. Source is undated and values are unchanged, so rows keep their own asOf (newest 2026-12-06, oldest 2026-11-29); not fresh enough to claim success."
     },
     {
       "source": "blizzard-ptr",
       "result": "success",
       "previousAsOf": null,
       "newAsOf": null,
-      "detail": "Official ledger: 3 compilations (2336376 v56, 2382684 v24, 2437078 v3) unchanged apart from checkedAt, 0 unresolved, installed; check-official-notes passes. 12.2 thread 2437748: Linxy #1 v4 and #6 v1 only, both logged. Wowhead RSS, news index and blue tracker: no new 12.2 PTR build, PTR hotfix or live class tuning; no new hotfix topic; no 12.2 tier list."
+      "detail": "12.2 thread 2437748 (topic JSON): new Linxy post #7 (2026-12-07, Delves testing setup only) logged as build/ptr/12.2 with specsAffected []. Live compilation 2437078 v3->v5 + reply #19: December 7 hotfixes logged as hotfix/live (Hunter class-wide Stable UI fix; Wowhead news=384136); ledger section applied, 0 unresolved, check-official-notes passes. No new compilation topic."
     },
     {
       "source": "creators",
       "result": "success",
       "previousAsOf": null,
       "newAsOf": null,
-      "detail": "44/44 creator RSS feeds HTTP 200 (79 transcribable entries). Supadata verdict ok, 0 requested (queue was empty). 84 unseen since 2026-12-03; queued 6 12.2 analysis videos (Musguete, Shindigg, Critcake, Baze, Obli, Sha) for the next transcript step; streams, key runs, PvP and WoW: Forever left unseen. 0 takes, 0 metaNotes."
+      "detail": "44/44 creator RSS feeds HTTP 200. Supadata verdict ok: 4 cached transcripts distilled or skipped (4 takes: Critcake Fury, Baze Fury raid, Shindigg Outlaw M+ and Assassination, all 12.2 PTR; Sha dungeon pool skipped); XCWAXpPE-DI retry-wait. Queued 3 new 12.2 analysis videos (Sha, Whispyr, Tettles)."
     },
     {
       "source": "wcl-leaderboard-raid",
       "result": "success",
-      "previousAsOf": "2026-12-05",
-      "newAsOf": "2026-12-06",
-      "detail": "Deterministic collector (wcl-fetch/evidence.json, attempted 2026-12-06T18:50:46Z): bracket status success - 360 median rows; minimum 200 rows; landed 360; zone 53 partition 2, Mythic. No retirements. check-wcl-metrics passes."
+      "previousAsOf": "2026-12-06",
+      "newAsOf": "2026-12-08",
+      "detail": "Deterministic collector (wcl-fetch/evidence.json, attempted 2026-12-08T02:54:16Z): bracket status success - 360 median rows; landed 360; retired 0; check-wcl-metrics passes. Per-encounter top-100-entry medians, not population medians."
     },
     {
       "source": "wcl-leaderboard-mplus",
       "result": "success",
-      "previousAsOf": "2026-12-05",
-      "newAsOf": "2026-12-06",
-      "detail": "Deterministic collector (wcl-fetch/evidence.json, attempted 2026-12-06T18:50:46Z): bracket status success - 320 median rows; minimum 280 rows; landed 320; zone 55 partition 1, +10. No retirements. check-wcl-metrics passes."
+      "previousAsOf": "2026-12-06",
+      "newAsOf": "2026-12-08",
+      "detail": "Deterministic collector (wcl-fetch/evidence.json, attempted 2026-12-08T02:54:16Z): bracket status success - 320 median rows; landed 320; retired 0; check-wcl-metrics passes. Per-encounter top-100-entry medians, not population medians."
     }
   ]
 }

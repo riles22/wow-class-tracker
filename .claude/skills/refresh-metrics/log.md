@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-08 (nightly, ~03:00 UTC) — Murlok/Mythicstats applied; SimC 24 merged; Bloodmallet held; WCL 360 + 320
+
+- Murlok 40 (source 2026-12-08) and Mythicstats period 1092 (40, sum 100, 0 retired, values unchanged so asOf held) applied from collector updates; check-stable-metrics passes. WCL collector success: raid 360, M+ 320, nothing retired; check-wcl-metrics passes.
+- SimC MID2_Raid.txt: new build b89849b9d6 (12.1.7.71319, Last-Modified 07 Dec 07:30); 24 DPS specs merged at 2026-12-07 (max move 0.11%). Bloodmallet: 24 MID2 charts all dated 2026-11-25 (12.1.7 hold, 0 on/after 12-01), Balance/Augmentation/Devastation error body; nothing merged. WoWMeta snapshotDate 2026-09-15, 40/40 equal. Archon numbers blocked (Cloudflare 403).
+
 ## 2026-12-07 (local scheduled run, ~15:15 UTC) — Archon numbers via browser lane, all series written
 
 - Archon (Brave, nine pages, no challenge): Mythic 95th DPS 33 rows asOf 12-07 (median +0.1%, largest +1.0% Fury Warrior), Mythic HPS 7 asOf 12-07 (+0.2%, largest +0.4% Discipline Priest), Heroic DPS 33 asOf 12-06 (+0.1%, largest +0.4% Vengeance DH), Heroic HPS 7 asOf 12-06 (+0.1%, largest +0.3% Restoration Shaman), M+ score 40 asOf 12-07 (32 changed, largest -0.5% Outlaw Rogue), Popularity raid 14 / M+ 12 changed (max 0.2 points), survivability 4 changed (Windwalker, Subtlety, Marksmanship B -> A; Destruction C -> B). No value-move or family-median findings. Manifest untouched (partial run).

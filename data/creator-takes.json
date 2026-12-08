@@ -9636,6 +9636,54 @@
       "url": "https://youtu.be/dGHNbzaP0gI?t=149",
       "claim": "On the 12.2 PTR he calls Assassination not bad but behind Subtlety. He likes the Season 3 2-set (Shiv damage increased and a frontal void wave, reduced beyond five targets, so facing matters), but says the 4-set (Envenom has a 6% chance per combo point to reset Shiv's cooldown) \"makes no sense\": it loops the rotation into about three buttons of Shiv on cooldown and leaves little room to apply poisons and bleeds, and he expects Blizzard to change it or add a talent around it. Single target is not bad but lacks burst and only ramps on longer fights, and its AoE is weaker than Subtlety's because it has no instant damage like Secret Technique.",
       "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Fury",
+      "creator": "Critcake",
+      "date": "2026-12-05",
+      "sentiment": "mixed",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — \"Patch 12.2 Warrior Changes - My Thoughts (Midnight Season 3 PTR)\" (published 2026-12-05), a read of the Eclipse development notes and Season 3 set bonuses before his own PTR testing. No bracket is named, so both. No tier letters or rank list, so there is no predictions panel. His first 12.2 PTR Fury read; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/eAY6eugya2k?t=73",
+      "claim": "He calls the Season 3 Fury set \"okay\" but flawed. The 2-set Void Blast hits only the primary target unless Improved Whirlwind is active, the old Rampaging Ruin problem, so a Mountain Thane player whose Thunder Blasts trigger Improved Whirlwind would need a cancel-aura macro on single target, and the frontal is awkward to position for. The 4-set cuts only Recklessness's cooldown, which desyncs Recklessness from Avatar for Mountain Thane (it works fine for Slayer); he thinks it should reduce Avatar too. He notes that on the PTR the 4-set currently refunds 2 seconds per target Rampage hits rather than per cast, which he expects to be fixed, so Fury will look stronger in PTR testing than it should.",
+      "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Fury",
+      "creator": "Baze",
+      "date": "2026-12-05",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"12.2 Warrior Tier Sets are here! How good are they?\" (published 2026-12-05): a read of the Season 3 sets and Eclipse class notes, then a segment recorded after his Heroic raid testing on the 12.2 PTR with Fury logs. Raid only: he says he had not tested Mythic+ yet and will report on it later. No tier letters or rank list, so there is no predictions panel. His first 12.2 PTR Fury read; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/hb3TOdNKsZc?t=524",
+      "claim": "After Heroic raid testing on the 12.2 PTR he says Fury is looking pretty good: setting aside a Rogue interaction he expects to be nerfed, Warrior sat well on the fights he showed, and he calls the Season 3 set strong in tuning terms, its Void Blasts doing about 12-15% of his damage (more than Bladestorm) and the fight with add waves \"built for Fury\". Caveats he gives: he was not on an optimal rotation or trinkets, a current bug refunds 2 seconds of Recklessness per target Rampage hits rather than per cast (likely to be fixed), the set plays as Rampage spam with little interaction, and Fury got no class tuning in the notes, which he thinks it needed.",
+      "superseded": false
+    },
+    {
+      "class": "Rogue",
+      "spec": "Outlaw",
+      "creator": "Shindigg",
+      "date": "2026-12-06",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"REACTING to the 12.2 rogue class changes... are we back??\" (published 2026-12-06), a stream reaction reading the Eclipse development notes and Season 3 Rogue sets aloud. M+ because his read rests on AoE scaling past five targets and he frames it from his high-key Outlaw play. No tier letters or rank list, so there is no predictions panel. His first 12.2 PTR Outlaw read; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/Qnv1p56BjMU?t=686",
+      "claim": "He reads Blade Flurry striking any number of targets (reduced beyond five) as the headline change: he has always said an uncapped Outlaw would be the most broken spec in the game, and stands by it, while noting the notes say it loses some damage at eight or fewer targets. He welcomes the simplifications (Ruthlessness made consistent, Ace Up Your Sleeve granting five combo points, Between the Eyes applying Slice and Dice) but is sad to lose Keep It Rolling and the roll-economy min-maxing, and calls the Season 3 set largely passive, its 2-set mainly making Pistol Shot the builder to press.",
+      "superseded": false
+    },
+    {
+      "class": "Rogue",
+      "spec": "Assassination",
+      "creator": "Shindigg",
+      "date": "2026-12-06",
+      "sentiment": "buff",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — \"REACTING to the 12.2 rogue class changes... are we back??\" (published 2026-12-06), a stream reaction reading the Eclipse development notes and Season 3 Rogue sets aloud. No bracket is named, so both. No tier letters or rank list, so there is no predictions panel. His first 12.2 PTR Assassination read; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/Qnv1p56BjMU?t=72",
+      "claim": "He calls the Caustic Spatter change (damage-taken modifiers on the initial target now carry into its splash) \"very strong\", giving Assassination's AoE back some of what Midnight took from it, and likes Shiv becoming a rotational builder. On the Season 3 set he likes the 2-set (Shiv damage hugely increased plus a frontal void wave and a combo point per crit), though the frontal will take getting used to, and calls the 4-set Shiv reset \"a big nothing burger\". His overall impression of the Assassination changes is \"exciting\".",
+      "superseded": false
     }
   ],
   "metaNotes": [

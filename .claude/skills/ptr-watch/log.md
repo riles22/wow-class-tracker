@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-08 (nightly, ~03:00 UTC) — 12.2 post #7 and the December 7 live hotfixes LOGGED; ledger section applied
+
+- Official ledger: 2437078 post 1 v3 -> v5 (updated 2026-12-08T02:49Z; topic renamed "Midnight Hotfixes - December 7", matching reply #19). One new section, 2026-12-07 Classes/Hunter (bare class heading): resolved applied against the new 2026-12-07 hotfix/live entry's class-wide line. 2336376 v56 and 2382684 v24 unchanged apart from checkedAt. Installed; check-official-notes --base=HEAD passes, 0 unresolved. No new hotfix compilation topic (blue tracker's "Midnight Hotfixes - 7 December" is the EU mirror of the same).
+- Feed: 2026-12-07 hotfix/live (Hunter class-wide Animal Companion Stable UI fix; Non-class: Ula'tek Mythic Blightscale Spawn, Vantus Rune, Omnium Folio Rune of Unleashed Fire, Talebound, UI), Wowhead news=384136, no set-bonus keywords. 2026-12-07 build/ptr/12.2 post #7 (Linxy, 19:16Z): Delves testing setup only (Rank 10 Delver's Journey, all tiers unlocked, all Bountiful), specsAffected [], no Wowhead mirror in RSS.
+- RSS (newest news=384136), blue tracker: no other 12.2 class tuning, PTR hotfix round or standalone class post. No known bug closed (none open on live). Writeups: none (no cited per-spec 12.2 review with a verdict); 40 specs at ptr null except Holy Paladin. No era-gated 12.2 / Season 3 list seen. 12.2 WCL stays probe-only.
+
 ## 2026-12-07 (local scheduled run, ~15:20 UTC) — nothing new; ledger untouched
 
 - 12.2 thread 2437748 still posts_count 2 (Linxy #1 v4, #6 v1, both logged). Compilations unchanged: 2437078 v3, 2382684 v24, 2336376 v56. Wowhead RSS new since the 12-06 nightly: 384104 (12.2 decor), 384119 (WoW: Forever), 384107 (12.2 armor sets) — no class tuning. Blue tracker (Brave): newest Midnight items are the December 4 hotfixes, the 12.1.7 known issues and Eclipse raid/dungeon testing feedback topics; no new compilation topic, no standalone class post. No 12.2 tier list. Official-notes collector not re-run (the nightly owns the receipts). No feed entry newer than discord-scan's scanned-through date (12-06), so no Discord scan.

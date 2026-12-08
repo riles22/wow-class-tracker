@@ -2,27 +2,6 @@
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
   "videos": [
     {
-      "id": "Qnv1p56BjMU",
-      "creator": "Shindigg",
-      "title": "REACTING to the 12.2 rogue class changes... are we back??",
-      "published": "2026-12-06",
-      "queuedAt": "2026-12-06"
-    },
-    {
-      "id": "eAY6eugya2k",
-      "creator": "Critcake",
-      "title": "Patch 12.2 Warrior Changes - My Thoughts (Midnight Season 3 PTR)",
-      "published": "2026-12-05",
-      "queuedAt": "2026-12-06"
-    },
-    {
-      "id": "hb3TOdNKsZc",
-      "creator": "Baze",
-      "title": "12.2 Warrior Tier Sets are here! How good are they?",
-      "published": "2026-12-05",
-      "queuedAt": "2026-12-06"
-    },
-    {
       "id": "XCWAXpPE-DI",
       "creator": "Obli",
       "title": "I tested the New Season 3 Raid - The Worldcore!",
@@ -30,11 +9,25 @@
       "queuedAt": "2026-12-06"
     },
     {
-      "id": "uM-FdZPMkZI",
+      "id": "wAznVRWAkOE",
       "creator": "Sha",
-      "title": "Season 3 Dungeon Pool & Changes",
-      "published": "2026-12-03",
-      "queuedAt": "2026-12-06"
+      "title": "Brewmaster Monk Deep Dive | Patch 12.2 PTR",
+      "published": "2026-12-07",
+      "queuedAt": "2026-12-08"
+    },
+    {
+      "id": "oWNsluNM3FA",
+      "creator": "Whispyr",
+      "title": "Raid + Assassination Season 3 Overview",
+      "published": "2026-12-07",
+      "queuedAt": "2026-12-08"
+    },
+    {
+      "id": "sfScjS1SMSw",
+      "creator": "Tettles",
+      "title": "A LOT of stuff is changing in 12.2",
+      "published": "2026-12-07",
+      "queuedAt": "2026-12-08"
     }
   ],
   "skipped": [
@@ -3460,6 +3453,13 @@
       "title": "Subtlety Rogue POV Heroic Forgewatcher Eccutus Season 3 PTR Raid Testing",
       "reason": "Transcript read 2026-12-06 (local yt-dlp auto-captions, about 8 minutes): a 12.2 Heroic raid-testing gameplay POV with boss voice lines and party callouts. The only spec remark is that he expects to play Trickster on Subtlety; no read of the spec's strength or the 12.2 changes. Nothing for takes[] or creator-predictions.json.",
       "verifiedAt": "2026-12-06"
+    },
+    {
+      "id": "uM-FdZPMkZI",
+      "creator": "Sha",
+      "title": "Season 3 Dungeon Pool & Changes",
+      "reason": "Transcript read (Supadata, 2026-12-08 nightly): a walk-through of the Season 3 dungeon pool and dungeon changes (layouts, linearity, returning dungeons). Guide-shaped; no Brewmaster or other spec-strength read.",
+      "verifiedAt": "2026-12-08"
     }
   ],
   "seen": [

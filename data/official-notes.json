@@ -5,7 +5,7 @@
       "topicId": 2336376,
       "patch": "12.1",
       "era": "live",
-      "checkedAt": "2026-12-06T18:53:26.830Z",
+      "checkedAt": "2026-12-08T02:56:56.240Z",
       "removedSections": [
         {
           "id": "2336376:1:2026-08-18:classes:death-knight:1",
@@ -2656,7 +2656,7 @@
       "topicId": 2382684,
       "patch": "12.1.5",
       "era": "live",
-      "checkedAt": "2026-12-06T18:53:26.830Z",
+      "checkedAt": "2026-12-08T02:56:56.240Z",
       "removedSections": [],
       "posts": [
         {
@@ -3037,16 +3037,39 @@
       "topicId": 2437078,
       "patch": "12.1.7",
       "era": "live",
-      "checkedAt": "2026-12-06T18:53:26.830Z",
+      "checkedAt": "2026-12-08T02:56:56.240Z",
       "removedSections": [],
       "posts": [
         {
           "id": 31158278,
           "postNumber": 1,
-          "version": 3,
-          "updatedAt": "2026-12-05T02:24:36.452Z",
-          "bodySha256": "979eb7915483e05b41a14f4d2fadf144a279f916eabb570586224f85412d66ed",
+          "version": 5,
+          "updatedAt": "2026-12-08T02:49:14.464Z",
+          "bodySha256": "3a54c23380aa9d51163fa8fff70da09a94945873150f6bad6359c67c8bfc1b8c",
           "sections": [
+            {
+              "id": "2437078:1:2026-12-07:classes:hunter:1",
+              "date": "2026-12-07",
+              "category": "Classes",
+              "class": "Hunter",
+              "specKeys": [
+                "Hunter|Beast Mastery",
+                "Hunter|Marksmanship",
+                "Hunter|Survival"
+              ],
+              "sha256": "e6cd87286c122832a47e58a97520cd866e0cbfea10f77067ee838f5f90f93284",
+              "resolution": {
+                "disposition": "applied",
+                "reason": "Reviewed by the 2026-12-08 nightly against official hotfix topic 2437078 (now titled “World of Warcraft: Midnight Hotfixes - December 7”, Linxy), post 1, version 5 (last updated 2026-12-08T02:49:14.464Z), read from the deterministic receipt text with its list nesting intact and from the topic JSON, and cross-checked against the Wowhead mirror news=384136. Bare Hunter class heading with no spec block, so the section is class-wide across Beast Mastery, Marksmanship and Survival: an Animal Companion Stable UI bonus-pet-slot fix with no tuning value. Logged as the class-wide line of the 2026-12-07 live hotfix feed entry, whose label cites this topic. No set bonus is touched. Future section edits still require review.",
+                "references": [
+                  {
+                    "kind": "build",
+                    "date": "2026-12-07",
+                    "highlight": "Hunter (class-wide) — Hunters with the Animal Companion talent acquired should now have access to their bonus pet slot in the Stable UI."
+                  }
+                ]
+              }
+            },
             {
               "id": "2437078:1:2026-12-02:classes:fixed-an-issue-where-players-were-not-gaining-parry-or-dodge-from-their-stats:1",
               "date": "2026-12-02",
