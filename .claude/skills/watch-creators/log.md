@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-08 (local scheduled run, ~16:00 UTC) — 4 videos processed; queue 4 -> 0; 4 takes, 0 metaNotes
+
+- yt-dlp (anonymous, android client, local 2026.07.04 against the 2026.11.23 pin; not upgraded in-run) drew HTTP 429 on the first caption download (wAznVRWAkOE; one probe, not retried), so all four queued videos were read through the in-browser queue-only lane (Brave, the player's own pot-bearing `timedtext` json3 after toggling captions). Transport notes: an async snippet needs top-level `await` or the tool returns `{}`; with captions already on, clear the resource-timing buffer and toggle captions off and on or no `timedtext` entry shows; putting the flattened text in an `<article>` and reading it with get_page_text returns up to about 48,000 characters in one call.
+- Distilled: wAznVRWAkOE Sha "Brewmaster Monk Deep Dive | Patch 12.2 PTR" (2026-12-07, read in full) -> two 12.2 PTR Brewmaster takes that supersede his two 12-04 ones in the same lenses: both/mixed (Celestial Brew about 90% Stagger and magic stagger, Infusion a flat 30% wall, but the non-stacking buff costs offensive brew use) and mplus/nerf (dislikes the Season 3 4-set, says Brewmaster's damage trails the other tanks, AoE most of all). oWNsluNM3FA Whispyr "Raid + Assassination Season 3 Overview" (2026-12-07, 48,000 of 51,889 characters read; the unread tail is the lair-boss dungeon-journal walk-through) -> Assassination raid/buff (set "incredible", 2-set about 12% single target) and mplus/mixed (the set's value collapses on big pulls). No tier lists, so no predictions panels.
+- skipped[]: sfScjS1SMSw Tettles "A LOT of stuff is changing in 12.2" (read in full: Fabled gear, loot tracks and rewards news, no spec read) and XCWAXpPE-DI Obli "I tested the New Season 3 Raid" (boss walk-through; the intro, the close and every passage naming Frost, Unholy, DK, the set or tuning were read, 14,403 of 29,423 characters, after the keyword pass was proven on a known-positive transcript; per-fight remarks only).
+- Bug lead from Sha's video, not logged (known-bugs come from discord-scan and paste-discord): Dodge and Parry not gaining from gear on the 12.2 PTR, which he ties to the 12.1.7 PTR. No RSS discovery sweep this run (the nightly read 44/44 feeds about twelve hours earlier).
+
 ## 2026-12-08 (nightly, ~03:00 UTC) — 4 videos processed; queue 5 -> 4; 4 takes, 0 metaNotes
 
 - Supadata verdict ok, 0 requested, 4 cached transcripts; XCWAXpPE-DI (Obli, Season 3 raid) retry-wait (unavailable once, next attempt 2026-12-09), stays queued.

@@ -2606,24 +2606,24 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 66,
+          "score": 64,
           "confidence": "low"
         },
         "mplus": {
           "tier": "B",
-          "score": 57,
+          "score": 54,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
           "tier": "A",
-          "score": 66,
+          "score": 64,
           "confidence": "low"
         },
         "mplus": {
           "tier": "B",
-          "score": 57,
+          "score": 54,
           "confidence": "low"
         }
       },
@@ -3466,24 +3466,24 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 72,
+          "score": 73,
           "confidence": "low"
         },
         "mplus": {
           "tier": "S",
-          "score": 93,
+          "score": 92,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
           "tier": "A",
-          "score": 72,
+          "score": 73,
           "confidence": "low"
         },
         "mplus": {
           "tier": "S",
-          "score": 93,
+          "score": 92,
           "confidence": "low"
         }
       },

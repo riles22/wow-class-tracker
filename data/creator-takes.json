@@ -9453,7 +9453,8 @@
       "patchContext": "12.2 PTR — tank outlook, \"12.2 Tank Changes & Tier Sets | First Impressions\" (published 2026-12-04), his read of the 12.2 tank class notes and Season 3 tank sets after one day of Mythic+ dungeon testing on the PTR (Brewmaster is the only tank he had tested). The defensive rework is a whole-spec read, so both; he expects Celestial Brew to suit raid and Celestial Infusion to be the more general Mythic+ pick. Supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/hcUMawgtEmE?t=199",
       "claim": "He calls the Celestial Brew and Celestial Infusion redesign a fairly major defensive rework that is objectively a buff: Brew now raises Stagger and staggers magic damage at the physical rate (he saw Stagger peak around 91% in dungeons), and Infusion is a plain 30% damage-reduction wall for 16 seconds with neither tied to an absorb. His open question is when Brew beats Infusion; it felt weak in Sanguine Depths and good in Uldaman, and he wants to study logs.",
-      "superseded": false
+      "superseded": true,
+      "supersededNote": "2026-12-08: retired by his 2026-12-07 take in the same 12.2 PTR lens (both), from the Brewmaster deep dive after about ten PTR dungeons."
     },
     {
       "class": "Monk",
@@ -9465,7 +9466,8 @@
       "patchContext": "12.2 PTR — M+ outlook, \"12.2 Tank Changes & Tier Sets | First Impressions\" (published 2026-12-04), his read of the 12.2 tank class notes and Season 3 tank sets after one day of Mythic+ dungeon testing on the PTR (Brewmaster is the only tank he had tested). The set numbers are from his own Mythic+ testing, so M+. Supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/hcUMawgtEmE?t=1004",
       "claim": "In his Mythic+ testing the Season 3 Brewmaster set came to about 8-9% of his damage (the two-piece Void Brand 1-2%, the four-piece close to 7%), which he calls not terrible, not great and similar to the Season 2 set; he dislikes the Blackout Kick resets feeling random. He ranks it third of the six tank sets, behind Blood and Protection Warrior.",
-      "superseded": false
+      "superseded": true,
+      "supersededNote": "2026-12-08: retired by his 2026-12-07 take in the same 12.2 PTR lens (mplus), from the Brewmaster deep dive after about ten PTR dungeons."
     },
     {
       "class": "Monk",
@@ -9683,6 +9685,78 @@
       "patchContext": "12.2 PTR — \"REACTING to the 12.2 rogue class changes... are we back??\" (published 2026-12-06), a stream reaction reading the Eclipse development notes and Season 3 Rogue sets aloud. No bracket is named, so both. No tier letters or rank list, so there is no predictions panel. His first 12.2 PTR Assassination read; supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/Qnv1p56BjMU?t=72",
       "claim": "He calls the Caustic Spatter change (damage-taken modifiers on the initial target now carry into its splash) \"very strong\", giving Assassination's AoE back some of what Midnight took from it, and likes Shiv becoming a rotational builder. On the Season 3 set he likes the 2-set (Shiv damage hugely increased plus a frontal void wave and a combo point per crit), though the frontal will take getting used to, and calls the 4-set Shiv reset \"a big nothing burger\". His overall impression of the Assassination changes is \"exciting\".",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "creator": "Sha",
+      "date": "2026-12-07",
+      "sentiment": "mixed",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — tank outlook, \"Brewmaster Monk Deep Dive | Patch 12.2 PTR\" (published 2026-12-07), his read after about ten Mythic+ dungeons on the 12.2 PTR with the Season 3 set; he did no Heroic raid testing that week. The Celestial Brew / Celestial Infusion rework is a whole-spec read, so both; he expects Brew to matter more in raid. Supersedes his 2026-12-04 12.2 PTR read in the same lens and nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/wAznVRWAkOE?t=716",
+      "claim": "He still likes the Celestial Brew and Celestial Infusion rework defensively: with Shuffle he sits near 83-84% Stagger, Brew took him to about 90% and to about 93% with Fortifying Brew, and Brew staggering magic damage at the physical rate is what he expects to be very strong on raid tank hits that split physical and magic. Infusion as a flat 30% damage reduction for 16 seconds is the one he expects most players to run in dungeons. The cost he now stresses is offensive: the buff does not stack or extend, so pressing either brew back to back just refreshes it, which makes using brews aggressively for Keg Smash resets a survivability gamble and takes value from Harmonic Surge. His summary is that Brewmaster is very strong defensively and feels rough offensively. He also reports that Dodge is not gaining from gear on the PTR, which he calls a bug.",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "creator": "Sha",
+      "date": "2026-12-07",
+      "sentiment": "nerf",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Brewmaster Monk Deep Dive | Patch 12.2 PTR\" (published 2026-12-07), his read after about ten Mythic+ dungeons on the 12.2 PTR with the Season 3 set; he did no Heroic raid testing that week. The set and damage read comes from his own dungeon and target-dummy testing, so M+. Supersedes his 2026-12-04 12.2 PTR M+ read (neutral on the set) and nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/wAznVRWAkOE?t=250",
+      "claim": "After more testing he says he really does not like the Season 3 Brewmaster set. The 2-set (Blackout Kick leaves a brand dealing about 80% of the hit over 8 seconds) is fine as flat damage and a step up from Season 2's. The 4-set (Tiger Palm can reset Blackout Kick and detonates the brands, splashing at 10%) adds little: about a 15% gain on the brand at three targets, barely above Chi Burst at eight, and the random resets throw off the Keg Smash, Breath of Fire, Blackout Kick, Tiger Palm cadence for very little damage, so he expects to mostly ignore them. He says Brewmaster's damage is behind the other tanks, its AoE most of all, and wants the 4-set to make the reset Blackout Kick hit harder, plus a glow when it resets. He does not expect a set redesign for Brewmaster.",
+      "superseded": false
+    },
+    {
+      "class": "Rogue",
+      "spec": "Assassination",
+      "creator": "Whispyr",
+      "date": "2026-12-07",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"Raid + Assassination Season 3 Overview\" (published 2026-12-07), his read of the Season 3 Assassination set after Heroic raid testing of the Worldcore bosses and a couple of dungeons on the 12.2 PTR; the rest of the video is a boss-by-boss raid walk-through. His single-target numbers are the raid lens. No tier letters or rank list, so there is no predictions panel. His first 12.2 PTR read; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/oWNsluNM3FA?t=33",
+      "claim": "He calls the Season 3 Assassination set incredible and says he is very happy with it. He puts the 2-set (Shiv damage increased by 2,000%, plus a frontal void wave that grants a combo point per critical strike) at around 12% in single target, give or take, and calls it insanely strong. The 4-set gives Envenom a chance to reset Shiv and raises the wave's crit chance; he likes that it adds a proc to react to and a cone to aim rather than being another passive bonus, and expects Shiv to be pressed on cooldown. He would prefer the wave dealt Nature damage so that Mastery and Caustic Spatter could scale it.",
+      "superseded": false
+    },
+    {
+      "class": "Rogue",
+      "spec": "Assassination",
+      "creator": "Whispyr",
+      "date": "2026-12-07",
+      "sentiment": "mixed",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Raid + Assassination Season 3 Overview\" (published 2026-12-07), his read of the Season 3 Assassination set after Heroic raid testing of the Worldcore bosses and a couple of dungeons on the 12.2 PTR; the rest of the video is a boss-by-boss raid walk-through. This is the part of his set read that he frames for Mythic+ and larger pulls. His first 12.2 PTR read; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/oWNsluNM3FA?t=186",
+      "claim": "He says the same set loses most of its value in Mythic+: the Shiv hit carries the bonus and the void wave does little damage, so on bigger pulls the set's damage collapses, and the extra combo points and Shiv's low energy cost matter less when Fan of Knives, Crimson Tempest and bleeds on many targets already supply both. He says the set gets worse the more targets there are, and that Blizzard could fix it by moving the damage from Shiv into the wave. He remains positive about the design overall.",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Windwalker",
+      "creator": "Kholer",
+      "date": "2026-12-06",
+      "sentiment": "mixed",
+      "patchContext": "12.2 PTR — Season 3 set strength from target-dummy testing (Peak of Serenity #wind-discussion). He gives single-target and five-target numbers and names keys only for when to swap sets, so both.",
+      "via": "discord",
+      "sourceLabel": "Kholer (Peak of Serenity #wind-discussion) — Discord",
+      "claim": "From target-dummy testing he puts the Season 3 Windwalker set at about 12-15% on single target (the Season 2 set was 10-12%, a little more for Conduit of the Celestials) and about 8-10% on five targets (the Season 2 set was around 25% for Conduit and about 17% for Shado-Pan), and notes the new set does not scale with Mastery. He expects it to be slightly stronger on single target and significantly weaker in AoE: Shado-Pan would swap to it in keys at about Heroic item level, and Conduit would probably never drop the Season 2 set in keys.",
+      "superseded": false
+    },
+    {
+      "class": "Evoker",
+      "spec": "Devastation",
+      "creator": "Baumritter",
+      "date": "2026-12-08",
+      "sentiment": "mixed",
+      "patchContext": "12.2 PTR — Season 3 set and early Flameshaper APL work (Wyrmrest Temple SimCraft/APL Report on 2026-12-07 and #augmentation on 2026-12-08), from about six days of PTR testing that he says will change many times. No content type is named, so both.",
+      "via": "discord",
+      "sourceLabel": "Baumritter (Wyrmrest Temple SimCraft/APL Report and #augmentation) — Discord",
+      "claim": "He reads the Season 3 Devastation set as essentially a fix for how much Living Flame and Fire Breath matter and for the apex talent's ramp time, and says both the Devastation and Augmentation sets are strong enough that he expects them to be cut back. In his early Flameshaper notes the set already shifts the rotation (the void Living Flame is used as early as possible in Dragonrage, Fire Breath is ranked to the target count and rank 4 is never worth it), and Ruby Embers with Engulfing Blaze is now a very strong pairing because the set amplifies it. He calls everything beyond the set-adjacent spells too preliminary to judge.",
       "superseded": false
     }
   ],
