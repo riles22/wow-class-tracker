@@ -133,6 +133,27 @@ try {
   .topbar .search:focus{width:auto}
   .topbar .finderbtn{flex:none; gap:6px}
   .btw{display:inline}
+  /* The switch between the two trackers (2026-12-07, owner decision): this page as plain
+     text, the WoW: Forever tracker (its own site and repo) as the one link. It sits on the
+     identity line and must never cost the bar a row. Measured before it shipped: the full
+     two-word form wrapped the bar at 1000px (60px -> 94px) and took a row of its own at
+     375px (87px -> 126px), so under 1100px only the link shows, as one chip the height of
+     the patch chip, and from 760 to 1099px the search gives up 70px of its basis. */
+  .gameswitch{display:inline-flex; flex:none; gap:2px; padding:2px; border:1px solid var(--edge-2);
+    border-radius:999px; font-family:var(--body); font-size:12px; font-weight:600; line-height:1}
+  .gameswitch > a, .gameswitch > span{display:inline-flex; align-items:center; min-height:24px;
+    padding:0 11px; border-radius:999px; color:var(--ink-dim); text-decoration:none; white-space:nowrap}
+  .gameswitch > [aria-current="page"]{color:var(--ink); background:color-mix(in srgb,var(--accent) 18%,transparent)}
+  .gameswitch > a:hover{color:var(--ink); background:color-mix(in srgb,var(--accent) 10%,transparent); text-decoration:none}
+  .gameswitch > a:focus-visible{outline:2px solid var(--accent-2); outline-offset:1px}
+  .gs-go{display:none; margin-left:3px}
+  @media(max-width:1099px){
+    .gameswitch{border:0; padding:0}
+    .gameswitch > [aria-current="page"]{display:none}
+    .gameswitch > a{min-height:27px; padding:0 9px; border:1px solid var(--edge-2)}
+    .gs-go{display:inline}
+  }
+  @media(min-width:760px) and (max-width:1099px){ .topbar .search{flex-basis:150px} }
   /* Phone: two rows, not four. The identity line stays intact — it is the only branding
      left after the compression — and search + tools share the second row, with the tool
      labels dropping to their glyphs so three buttons fit beside a usable search field. */
@@ -143,6 +164,7 @@ try {
     .tbsep{display:none}
     .pc-full{display:none}
     .pc-short{display:inline}
+    .gameswitch{margin-left:auto}
     .topbar .search{flex:1 1 100%; order:1}
     .topbar .finderbtn{order:2}
   }
@@ -159,7 +181,9 @@ try {
   .brandlink{display:inline-block; line-height:0; border-radius:10px}
   .brandlink:hover .brandmark rect:first-child{stroke-opacity:.9}
   .brandlink:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px}
-  @media(max-width:560px){ .brandmark{width:32px; height:32px; vertical-align:-6px; margin-right:9px} }
+  /* Until 2026-12-07 the mark grew to 32px with a 9px margin under 560px, a leftover from
+     the tall masthead. Those 15px are what lets the Forever link share the identity line
+     on a 360px phone, so the mark keeps its 26px at every width. */
   .masthead-inner{position:relative; max-width:1120px; margin:0 auto; padding:34px 20px 26px}
   .eyebrow{
     font-family:var(--mono); font-size:11px; letter-spacing:.28em; text-transform:uppercase;
@@ -1171,6 +1195,7 @@ try {
     <a id="brandhome" class="brandlink" href="#" title="Back to the default view"><svg class="brandmark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#130B22" stroke="#B57BEE" stroke-opacity=".45" stroke-width="2.5"/><rect x="12" y="13" width="40" height="9" rx="4.5" fill="#F0C24B"/><rect x="12" y="27.5" width="29" height="9" rx="4.5" fill="#C77DFF"/><rect x="12" y="42" width="19" height="9" rx="4.5" fill="#6AA8F0"/></svg></a>
     <h1 class="brandname">Spec Tracker</h1>
     <span class="patchchip"><span class="pc-full">__ERA_CHIP__</span><span class="pc-short">__ERA_SHORT__</span></span>
+    <nav class="gameswitch" aria-label="Spec trackers"><span aria-current="page" title="This page: the retail (Midnight) tracker">Retail</span><a href="https://riles22.github.io/wow-forever-tracker/" title="The WoW: Forever spec tracker">Forever<span class="gs-go" aria-hidden="true">›</span></a></nav>
     <span class="tbsep" aria-hidden="true"></span>
     <input class="search" id="search" type="search" placeholder="Search spec, class, or role…" aria-label="Search spec or class">
     <button class="finderbtn" id="ladderbtn" type="button" aria-label="Ladder"><span aria-hidden="true">📊</span><span class="btw">Ladder</span></button>

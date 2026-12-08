@@ -2904,6 +2904,37 @@ ui("known bugs: the BUG mark counts the view's open bugs and opens the drawer's 
   assert.match(rows[3], /Fixed PTR bug.*fixed/, "the fixed bug keeps its fix date");
 });
 
+/* The Retail / Forever switch (2026-12-07). Its two-word form wrapped the bar at 1000px and
+   took a row of its own at 375px when first measured, which on the phone pushes the first
+   card towards the fold. So: one link, to the Forever tracker's own site; this page as plain
+   text; and the switch on the same line as the name at desktop, tablet and phone widths. */
+ui("the tracker switch links the Forever site once and stays on the identity line", async page => {
+  for (const width of [1440, 1024, 375]) {
+    await page.setViewportSize({ width, height: 812 });
+    const s = await page.evaluate(() => {
+      const nav = document.querySelector(".gameswitch");
+      const mid = el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+      const here = nav.querySelector('[aria-current="page"]');
+      return {
+        hrefs: [...nav.querySelectorAll("a")].map(a => a.getAttribute("href")),
+        linkText: nav.querySelector("a").innerText.trim(),
+        here: here.textContent.trim(),
+        hereIsLink: here.tagName === "A",
+        hereShown: getComputedStyle(here).display !== "none",
+        offLine: Math.abs(mid(nav) - mid(document.querySelector(".brandname"))),
+        overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    assert.deepEqual(s.hrefs, ["https://riles22.github.io/wow-forever-tracker/"], `${width}px: the switch's only link`);
+    assert.match(s.linkText, /^Forever/, `${width}px: the link is labelled in visible text`);
+    assert.equal(s.here, "Retail");
+    assert.equal(s.hereIsLink, false, "this page is plain text, not a link to itself");
+    assert.equal(s.hereShown, width >= 1100, `${width}px: the two-word form shows only from 1100px`);
+    assert.ok(s.offLine < 12, `${width}px: the switch left the identity line (${Math.round(s.offLine)}px off the name's centre)`);
+    assert.equal(s.overflowX, 0, `${width}px: the page scrolls sideways`);
+  }
+});
+
 /* Compare all has its own Era switch (2026-12-07). It moves the page's Era, so the grid behind
    the table, the URL and a card opened from a row all agree with the table. Each view draws its
    own columns: the live view the tier lists and live ranks, the PTR view the forecast first, then
