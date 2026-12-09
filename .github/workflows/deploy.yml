@@ -1,9 +1,11 @@
 name: Build & deploy tracker to GitHub Pages
 
-# The site is data/*.json compiled by src/build.mjs into a single self-contained
-# dist/index.html. This workflow rebuilds from source on every push to master (so the
-# nightly wow-ptr-watch refresh, which commits + pushes, auto-deploys) and can be run
-# by hand. No dependencies to install — the build is plain Node.
+# The site is data/*.json compiled by src/build.mjs into dist/: the tracker
+# (index.html), the forecast report, the season archive, one page per spec
+# (dist/specs/), robots.txt, sitemap.xml and the icons. This workflow rebuilds from
+# source on every push to master and can be run by hand. The nightly
+# (.github/workflows/nightly.yml) dispatches it after it pushes, because a GITHUB_TOKEN
+# push does not start `on: push`. No dependencies to install — the build is plain Node.
 # Actions are pinned to commit SHAs (tag comments alongside) — supply-chain hygiene for
 # a workflow that runs unattended nightly.
 
@@ -74,8 +76,10 @@ jobs:
           if-no-files-found: error
       - name: Warn if the committed dist drifted from the rebuilt one (non-fatal)
         run: |
-          if ! git diff --quiet -- dist/index.html; then
-            echo "::warning::committed dist/index.html differs from the CI rebuild — it was likely committed from stale data or never rebuilt; the DEPLOYED site uses the fresh build, but the committed copy is misleading."
+          drift="$(git status --porcelain -- dist)"
+          if [ -n "$drift" ]; then
+            echo "::warning::committed dist/ differs from the CI rebuild — it was likely committed from stale data or never rebuilt; the DEPLOYED site uses the fresh build, but the committed copy is misleading."
+            echo "$drift"
           fi
       - name: Configure Pages (auto-enables on first run)
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

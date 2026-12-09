@@ -237,7 +237,7 @@ export function bugCheckLine(payload) {
     return `**Open bugs not compared with ${owed.length === 1 ? "a newer post" : `${owed.length} newer posts`}:** ${n}, ` +
       `${through ? `last compared with the patch feed through ${md(through)}` : "never compared with the patch feed"}; ` +
       `still owed: ${owed.slice(0, 4).map(e => `${md(e.date)} ${feedEntryLabel(e)}`).join(" · ")}${owed.length > 4 ? ` · and ${owed.length - 4} more` : ""}. ` +
-      `A bug listed as open may be fixed already (ptr-watch step 3c).`;
+      `A bug listed as open may be fixed already (ptr-watch step 3e).`;
   }
   return through ? `_Known bugs: ${n}, compared with the patch feed through ${md(through)}; none is listed there as fixed._` : null;
 }

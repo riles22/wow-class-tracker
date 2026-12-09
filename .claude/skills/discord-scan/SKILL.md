@@ -26,8 +26,8 @@ rule and "distill, never transcribe" are paste-discord's; read
 
 - Riley asks, or
 - a local or scheduled run whose ptr-watch logged a feed entry (a 12.2 PTR build, a PTR
-  hotfix round, or a live hotfix) dated after the **scanned-through** date in this skill's
-  newest `log.md` entry. No new entry: skip and say so in one line.
+  hotfix round, or a live hotfix) dated on or after the **scanned-through** date in this
+  skill's newest `log.md` entry (on the same day: a post can land after that day's scan). No new entry: skip and say so in one line.
 - Never in the nightly. It has no browser and must not get one for this.
 
 ## Before anything
@@ -107,7 +107,7 @@ is posted to by its staff; the role on the poster's profile still decides.
    bonus in that channel from the bug's `reported` date on, and read what came after the
    report (a reply saying it is fixed, an edit to a pinned bug list, an expert's follow-up).
    - **The server says it is fixed, and an official post says so too** (the PTR development
-     notes, a hotfix round-up): that is ptr-watch step 3c with its citation. Mark it
+     notes, a hotfix round-up): that is ptr-watch step 3e with its citation. Mark it
      `fixed` with `fixed` and `fixedSource` exactly as that step does.
    - **The server says it is fixed and no official post does** (a silent fix, common on the
      PTR): a bug closes only on an official citation (`fixedSource` is a URL on a citation

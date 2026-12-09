@@ -19,8 +19,9 @@ Fetch the current Midnight tier lists live and merge them into `data/specs.json`
 2. Era-verify every page: "Midnight", the CURRENT live season per `PHASES.liveSeason`
    (S2 / 12.1 since the 2026-08-18 flip — the 12.0.x cue this line carried until
    2026-08-19 was one season stale), and Devourer DH present in DPS
-   — and STORE the observation: write `seasonVerified: "s1" | "s2"` on the page entry in
-   sources.json (whichever season the page actually described). This is not bookkeeping:
+   — and STORE the observation: write `seasonVerified` on the page entry in
+   sources.json: whichever season the page actually described, `"s1"`, `"s2"` or `"s3"` (the
+   ids in `PHASES.seasonOrder`; s3 is Eclipse, 12.2). This is not bookkeeping:
    `consensusFor` drops a source from a bracket's consensus when its page's season does
    not match the current live season (PHASES.liveSeason, normalize.mjs) — the DECISION-1
    transition rule. Mis-recording it either keeps a stale list averaged in or silently

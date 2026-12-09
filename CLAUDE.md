@@ -1500,7 +1500,7 @@ shows. Activating the mark opens the drawer on that list through the NEW badge's
 ("known bugs: …") pins the count per era view, class-wide reach, the focus target and
 the order.
 **Open bugs are re-checked, and the check leaves a receipt** (owner request 2026-12-08).
-Until then ptr-watch's step 3c left a trace only when it closed a bug, so a run that
+Until then ptr-watch's step 3e (then numbered 3c) left a trace only when it closed a bug, so a run that
 skipped the step and a run that found nothing looked the same, and a Discord scan only
 looked for new posts. Now `checkedThrough` is the date of the newest patch-feed entry the
 open bugs were compared with: ptr-watch compares them with every entry of their realm (and
