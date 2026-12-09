@@ -41,7 +41,7 @@
 <link rel="apple-touch-icon" type="image/png" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Fonts load async from the main script (CSP-safe, no inline handler) so first paint
+<!-- Fonts load async from the head script below (no inline handler), so first paint
      never blocks on Google Fonts; display=swap covers the swap-in. -->
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <!-- Motion is on by default, matching the reference site. Apply a saved site-specific
@@ -52,6 +52,35 @@ try {
     document.documentElement.dataset.reduceMotion = "true";
   }
 } catch {}
+/* NOTHING VISIBLE MOVES WHILE THE PAGE STARTS (2026-12-08). The markup below the top bar is
+   painted before the script at the end of the body has arrived, and that script then fills
+   the notes above the grid, folds the phone controls and swaps the static table for the
+   grid; the web fonts landed later still and re-wrapped lines. Measured as layout shift:
+   0.45 on desktop and 0.25 on a phone, where 0.1 is the "good" line. So, with scripts on,
+   everything below the bar is laid out but not shown (html.js, see the .controls/.pitch/main
+   rule) until the page has drawn itself AND its fonts are in; the main script's last line
+   lifts it. Three ways out that need no success: any script error, 1.5s after the document
+   is parsed, and the cap in the main script. With scripts off nothing is held back.
+   The font stylesheet is requested here, not from the main script, so the fonts download
+   beside the page and are usually in before it has drawn itself. It is requested as a
+   print stylesheet and switched to all media once it has loaded: WebKit holds every later
+   script until a pending stylesheet that applies to the screen has answered, so requested
+   plainly from here a font host that never answers left Safari with no grid at all (the
+   WebKit run of the "page start" invariant caught exactly that). */
+(function () {
+  var root = document.documentElement, shown = false;
+  root.classList.add("js");
+  window.__unveil = function () { if (!shown) { shown = true; root.classList.add("booted"); } };
+  window.addEventListener("error", window.__unveil);
+  document.addEventListener("DOMContentLoaded", function () { setTimeout(window.__unveil, 1500); });
+  var l = document.createElement("link"); l.rel = "stylesheet"; l.media = "print";
+  l.href = "https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap";
+  window.__fontCss = new Promise(function (done) {
+    l.onload = function () { l.media = "all"; done(); };
+    l.onerror = done;
+  });
+  document.head.appendChild(l);
+})();
 </script>
 <style>
   /* ============================================================
@@ -539,8 +568,13 @@ try {
   /* overflow:clip (NOT hidden): hidden creates a scroll container, which silently kills
      position:sticky for the column header and group headers; clip just trims the radius. */
   .matrix{margin-top:6px; border:1px solid var(--edge); border-radius:12px; overflow:clip; background:var(--bg-2)}
-  /* The build-written table a reader gets before scripts run (and keeps with scripts off).
-     render() replaces it, so none of this styles the interactive grid. */
+  /* With scripts on, everything below the top bar is laid out but not shown until the page
+     has drawn itself and its fonts are in (the head script explains why and lists the ways
+     out). visibility, not display: the layout is real, so nothing moves when it lifts. */
+  html.js:not(.booted) :is(.controls, .pitch, main){visibility:hidden}
+  /* The build-written table a reader gets with scripts off (with them on it is laid out
+     under the rule above and never shown). render() replaces it, so none of this styles
+     the interactive grid. */
   .sgrid{width:100%; border-collapse:collapse; font-family:var(--mono); font-size:12px}
   .sgrid caption{caption-side:top; text-align:left; padding:9px 14px; font-family:var(--body); font-size:12px; line-height:1.45; color:var(--ink-dim); border-bottom:1px solid var(--edge)}
   .sgrid th, .sgrid td{padding:6px 14px; text-align:left; font-weight:400; color:var(--ink-dim); border-bottom:1px solid var(--edge)}
@@ -1426,11 +1460,6 @@ try {
 </main>
 
 <script>
-/* Async font load — kicked off first so the swap happens as early as possible. */
-{ const l = document.createElement("link"); l.rel = "stylesheet";
-  l.href = "https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap";
-  document.head.appendChild(l); }
-
 /* Injected at build time by src/build.mjs — do not edit by hand. */
 const DATA = __DATA_JSON__;
 
@@ -5205,6 +5234,19 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
    nowhere to put it, and half-painting it behind the bar read as a strip of a header that
    was not there. */
 /* The ambient starfield was removed with the tall masthead (2026-08-22). */
+
+/* LAST LINE ON PURPOSE: the page has drawn itself, so show it (the head script holds
+   everything below the top bar back until now). It waits for the web fonts first, because
+   their arrival re-wraps lines, but never longer than FONT_WAIT_MS: on a connection where
+   the fonts are slow or blocked the page shows in its fallback fonts and swaps later, as it
+   always did. */
+{ const FONT_WAIT_MS = 800;
+  const show = () => { if (typeof window.__unveil === "function") window.__unveil(); };
+  // The layout read is what starts the font downloads when the stylesheet has only just
+  // been switched on: without it document.fonts has nothing loading yet, reads as ready,
+  // and the page would show a moment before its fonts swap in.
+  const fonts = Promise.resolve(window.__fontCss).then(() => { void document.documentElement.offsetHeight; return document.fonts && document.fonts.ready; });
+  Promise.race([fonts, new Promise(done => setTimeout(done, FONT_WAIT_MS))]).then(show, show); }
 </script>
 </body>
 </html>

@@ -928,13 +928,46 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   and the booted body markup differed by one HTML comment. With scripts off the table is
   the grid. It adds 6 KB and uses only `.sgrid` and `.sg-t`, none of the row classes the
   invariants read. Its only links are the 40 spec names, each to that spec's own page
-  (below; it held no link until the pages existed). On a slow connection it can show for a moment before
-  the grid replaces it; that was accepted over hiding it, since hidden text counts for
-  less with a search engine. A build test pins the 40 rows and each letter against the
+  (below; it held no link until the pages existed). With scripts on it is never shown:
+  since the page-start hold (below, same day) everything under the top bar stays invisible
+  until the grid has replaced it. The markup a crawler or a no-script reader receives is
+  unchanged, and there the table is plainly visible, which is the choice that was made
+  over hidden text. A build test pins the 40 rows and each letter against the
   payload in the same file, and a UI invariant ("static grid: …") pins that with scripts
   off it is visible and fits 375px, that it matches the default grid row for row, and
   that with scripts on it is gone. If the template's default sort or default view
   changes, `staticGridRows` must follow; that invariant reds until it does.
+  **Page-start hold** (2026-12-08, owner go-ahead after a PageSpeed run). The markup under
+  the top bar was painted before the script at the end of the body had arrived; that
+  script then filled the notes above the grid, folded the phone controls and swapped the
+  table for the grid, and the web fonts, requested by that same script, landed later and
+  re-wrapped lines. PageSpeed Insights read the result as layout shift 0.45 on desktop and
+  0.254 on mobile (0.1 is its "good" line), performance 74 and 59. Now the head script
+  sets `html.js`, one rule keeps `.controls`, `.pitch` and `main` at `visibility:hidden`
+  (laid out, so nothing moves when it lifts), and the main script's last line calls
+  `window.__unveil()`, which adds `html.booted`, once the fonts are in or after
+  `FONT_WAIT_MS` (800), whichever is first. The font stylesheet is requested from the head
+  script, so the fonts download beside the page. It is requested with `media="print"` and
+  switched to `all` on load, and that must stay: WebKit holds every later script while a
+  stylesheet that applies to the screen is pending, so requested plainly a font host that
+  never answered left Safari with no grid (the WebKit run of the invariant caught it on
+  the pull request; Chromium and Firefox do not block). The hold also lifts on any script error
+  and 1.5s after the document is parsed, so a failed start shows the page instead of a
+  blank one. The top bar is never held, so first paint is where it was. Measured locally
+  on the gzipped page with Chromium (a slow-4G phone, a fast phone, a desktop): layout
+  shift 0.609, 0.112 and 0.447 before, 0.000 on all three after; largest paint 3.05s to
+  3.52s on the slow phone and about 0.07s later on the other two, the price of waiting for
+  the fonts. With scripts off nothing is held. A UI invariant ("page start: …") pins that,
+  the exact region held, and that the page still shows when the fonts never answer or
+  fail. With the font stylesheet 700ms late the shift is still 0.000; 3s late the cap
+  shows the page in fallback fonts and the swap shifts it as it always did (0.03 desktop,
+  0.28 on the slow phone, where the pitch line re-wraps). **A UI test must wait for
+  `pageStarted`** (rows drawn and `html.booted`; the helper at the top of
+  `test/ui-invariants.test.mjs`), never for rows alone: held text is `visibility:hidden`
+  and its `innerText` is "", so a rows-only wait read empty strings whenever the fonts
+  were slower than the grid (7 Chromium and 2 WebKit failures in one local run, 0 in the
+  run before it). Anything new that the script fills in above the grid is covered without further
+  work; a new element outside those three containers that changes size at start is not.
   **A page per spec** (2026-12-08, three owner choices the same day). Deep links are
   hash-based, so the site was one URL and a search for one spec had no page to land on.
   The build now writes 40 static pages, `dist/specs/<spec>-<class>.html`

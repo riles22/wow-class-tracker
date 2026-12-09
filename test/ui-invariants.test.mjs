@@ -58,6 +58,12 @@ const reason = !browserType
     ? "dist/index.html not built — run `npm run build` first"
     : null;
 
+/* The page is ready to read once the grid is drawn AND the page-start hold has lifted
+   (2026-12-08). Until then everything under the top bar is `visibility:hidden`, and the
+   innerText of hidden text is "", so a test that waited for rows alone read empty strings
+   whenever the fonts were slower than the grid. Every wait for a started page uses this. */
+const pageStarted = () => document.querySelectorAll(".row").length > 0 && document.documentElement.classList.contains("booted");
+
 /* One browser for the whole file; each test gets a fresh page. */
 let browser = null;
 const ensureBrowser = async () => {
@@ -73,7 +79,7 @@ const newPage = async (hash = "") => {
   // file+hash is a same-document change that only fires hashchange, so it never
   // exercises the boot-time applyHash path a shared link actually takes.
   await page.goto("file://" + DIST + hash);
-  await page.waitForFunction(() => document.querySelectorAll(".row").length > 0, { timeout: 15000 });
+  await page.waitForFunction(pageStarted, null, { timeout: 15000 });
   return { page, errors };
 };
 
@@ -692,7 +698,7 @@ test("no agent-writable field can inject markup or a handler into the rendered p
     const page = await (await ensureBrowser()).newPage({ viewport: { width: 1440, height: 1000 } });
     try {
       await page.goto("file://" + hostile);
-      await page.waitForFunction(() => document.querySelectorAll(".row").length > 0, { timeout: 15000 });
+      await page.waitForFunction(pageStarted, null, { timeout: 15000 });
       await page.evaluate(spec => {
         [...document.querySelectorAll(".row.clickable")]
           .find(r => r.querySelector(".spec-txt")?.textContent.trim() === spec)?.click();
@@ -1329,7 +1335,7 @@ ui("the legend remembers the user's toggle across reloads — and only the user'
   // Hermetic start: clear any leaked state and reload so this IS a first visit.
   await page.evaluate(() => localStorage.removeItem("wct-legend"));
   await page.reload();
-  await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+  await page.waitForFunction(pageStarted);
   // Wide viewport (harness default): the width heuristic opens it, and the DEFAULT is
   // never written to storage — only a real user toggle is.
   assert.equal(await page.$eval("#legendwrap", el => el.open), true, "wide first visit starts open");
@@ -1339,12 +1345,12 @@ ui("the legend remembers the user's toggle across reloads — and only the user'
   await page.waitForFunction(() => localStorage.getItem("wct-legend") === "closed");
   assert.equal(await page.evaluate(() => localStorage.getItem("wct-legend")), "closed");
   await page.reload();
-  await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+  await page.waitForFunction(pageStarted);
   assert.equal(await page.$eval("#legendwrap", el => el.open), false, "closed survives a reload");
   await page.click("#legendwrap > summary");
   await page.waitForFunction(() => localStorage.getItem("wct-legend") === "open");
   await page.reload();
-  await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+  await page.waitForFunction(pageStarted);
   assert.equal(await page.$eval("#legendwrap", el => el.open), true, "…and reopened survives too");
 });
 
@@ -1354,7 +1360,7 @@ ui("motion defaults on, marks real entrances, and persists the site reduction co
   await page.evaluate(() => localStorage.removeItem("wct-reduce-motion"));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
-  await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+  await page.waitForFunction(pageStarted);
   /* .rule and the #stars canvas were retired with the tall masthead (2026-08-22), so the
      ambient probes are gone. The .switch and .chev transitions replace them: both are
      motion surfaces the control governs, and both survive every layout this page has.
@@ -1441,7 +1447,7 @@ ui("motion defaults on, marks real entrances, and persists the site reduction co
   });
 
   await page.reload();
-  await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+  await page.waitForFunction(pageStarted);
   const persisted = await page.evaluate(() => ({
     rootReduced: document.documentElement.dataset.reduceMotion,
     stored: localStorage.getItem("wct-reduce-motion"),
@@ -1693,7 +1699,7 @@ test("the FROZEN forecast column renders in the post-flip live view, labelled as
     page.on("pageerror", e => errors.push(String(e.message)));
     try {
       await page.goto("file://" + fixture);
-      await page.waitForFunction(() => document.querySelectorAll(".row").length > 0, { timeout: 15000 });
+      await page.waitForFunction(pageStarted, null, { timeout: 15000 });
 
       // the era toggle is gone and the view pinned live — the post-flip reality
       assert.equal(await page.evaluate(() => document.getElementById("eraseg")?.hidden ?? true), true,
@@ -2280,7 +2286,7 @@ for (const fresh of [false, true]) test(`the phone opening screen includes a com
     ...(ENGINE !== "firefox" ? { isMobile: true } : {}) });
   try {
     await page.goto("file://" + DIST);
-    await page.waitForFunction(() => document.querySelectorAll('.row').length > 0);
+    await page.waitForFunction(pageStarted);
     await page.evaluate(() => document.fonts.ready);
     // Always exercise the conditional 44px NEW button, regardless of today's
     // source dates. Its legitimate wrapping used to fail an arbitrary 140px cap.
@@ -3189,7 +3195,7 @@ test("a deep link followed in an open tab is applied; an in-page anchor and the 
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   try {
     await page.goto("file://" + DIST);
-    await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    await page.waitForFunction(pageStarted);
     await page.evaluate(() => { window.__sameDocument = true; location.hash = "role=Healer"; });
     await page.waitForFunction(() => !window.__sameDocument && typeof state !== "undefined"
       && state.role === "Healer" && document.querySelectorAll(".row").length > 0);
@@ -3218,7 +3224,7 @@ test("the phone opening screen fits a complete card in the PTR view, with the fo
     ...(ENGINE !== "firefox" ? { isMobile: true } : {}) });
   try {
     await page.goto("file://" + DIST + "#era=ptr");
-    await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    await page.waitForFunction(pageStarted);
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.evaluate(() => state.source), "projection", "the PTR tab opens on the forecast");
     assert.equal(await page.locator("#viewnote").isVisible(), false, "no second block for the forecast note on a phone");
@@ -3247,7 +3253,7 @@ test("the forecast note is the full sentence at desktop width", skipOpts, async 
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   try {
     await page.goto("file://" + DIST + "#src=projection");
-    await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    await page.waitForFunction(pageStarted);
     assert.match(await page.locator("#viewnote").innerText(), /Our own forecast — the live consensus.*A projection, not a source: it never feeds the consensus\./);
   } finally { await page.close(); }
 });
@@ -3259,7 +3265,7 @@ test("a take or meta read dated before the live season says so in visible text",
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   try {
     await page.goto("file://" + DIST);
-    await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    await page.waitForFunction(pageStarted);
     const found = await page.evaluate(() => {
       const live = (PHASE.ptr && !PHASE.ptrSunset) ? "live" : state.era;
       setEra(live); render();
@@ -3293,7 +3299,7 @@ test("the page has headings to navigate by, and a row names itself", skipOpts, a
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   try {
     await page.goto("file://" + DIST);
-    await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    await page.waitForFunction(pageStarted);
     const heads = await page.$$eval("main h2", hs => hs.map(h => h.textContent.trim()));
     assert.ok(heads.includes("Spec grid"), "the grid has a heading");
     assert.ok(heads.some(h => /^Sources/.test(h)) && heads.some(h => /^Creators/.test(h)), `footer sections are headings: ${heads}`);
@@ -3351,7 +3357,7 @@ test("static grid: readable with scripts off, replaced with scripts on", skipOpt
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   try {
     await page.goto("file://" + DIST);
-    await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    await page.waitForFunction(pageStarted);
     assert.equal(await page.locator("table.sgrid").count(), 0, "the static table is gone once the grid is drawn");
     assert.equal(await page.locator("#matrix > .row[data-idx]").count(), staticRows.length, "and every spec is drawn once");
     // The default view (consensus, overall order) says exactly what the static table said.
@@ -3390,7 +3396,7 @@ test("spec pages: all 40 show the grid's letters, fit a phone and run no script"
   let drawn;
   try {
     await tracker.goto("file://" + DIST);
-    await tracker.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    await tracker.waitForFunction(pageStarted);
     drawn = await tracker.locator("#matrix > .row[data-idx]").evaluateAll(rows => rows.map(row => { const s = SPECS[Number(row.dataset.idx)];
       return { spec: s.spec, cls: s.class, role: s.role, hash: slugOf(s), tiers: [...row.querySelectorAll(".tier")].map(t => t.textContent.trim()) }; }));
   } finally { await tracker.close(); }
@@ -3467,7 +3473,7 @@ test("spec pages: the link back opens that spec's drawer on the tracker", skipOp
     try {
       await page.goto("file://" + specPageFile(s.spec, s.class));
       await page.locator("a.open").click();
-      await page.waitForFunction(() => document.querySelectorAll(".row").length > 0 && document.querySelector('.row[aria-expanded="true"]'), null, { timeout: 15000 });
+      await page.waitForFunction(() => document.documentElement.classList.contains("booted") && document.querySelectorAll(".row").length > 0 && document.querySelector('.row[aria-expanded="true"]'), null, { timeout: 15000 });
       const open = await page.evaluate(() => ({
         url: location.href,
         rows: [...document.querySelectorAll('.row[aria-expanded="true"]')].map(r => { const x = SPECS[Number(r.dataset.idx)]; return `${x.spec} ${x.class}`; }),
@@ -3476,5 +3482,58 @@ test("spec pages: the link back opens that spec's drawer on the tracker", skipOp
       assert.match(open.url, /\/dist\/index\.html#/, "on the tracker page");
       assert.deepEqual(errors, [], `page errors: ${errors.join(" | ")}`);
     } finally { await page.close(); }
+  }
+});
+
+/* 2026-12-08: the markup below the top bar used to be painted before the script that fills
+   it had arrived, so the whole page jumped once the notes, the phone controls fold and the
+   grid landed, and again when the web fonts did (layout shift 0.45 on desktop, 0.25 on a
+   phone). With scripts on that region is now laid out but not shown until the page has
+   drawn itself and its fonts are in. Three things must hold: scripts off holds nothing
+   back, the hold covers exactly the region below the bar, and it always lifts, fonts or no
+   fonts. */
+test("page start: the region below the top bar is held until the page has drawn itself, and always shown", skipOpts, async () => {
+  await ensureBrowser();
+  const HELD = [".controls", ".pitch", "main"];
+  const visibility = page => page.evaluate(sels => sels.map(s => getComputedStyle(document.querySelector(s)).visibility), [...HELD, ".masthead"]);
+
+  // Scripts off: no class is ever set, so nothing is held back.
+  const off = await browser.newContext({ viewport: { width: 1440, height: 1000 }, javaScriptEnabled: false });
+  try {
+    const page = await off.newPage();
+    await page.goto("file://" + DIST);
+    assert.deepEqual(await visibility(page), ["visible", "visible", "visible", "visible"], "with scripts off everything shows");
+    assert.equal(await page.locator("html.js").count(), 0, "no script, no hold");
+  } finally { await off.close(); }
+
+  // Scripts on: the hold lifts by itself, and while it is on it covers the region below the
+  // bar and nothing else. The second half re-applies it to read the rule, since a local file
+  // draws itself too fast to catch it in the act.
+  const { page, errors } = await newPage();
+  try {
+    await page.waitForFunction(() => document.documentElement.classList.contains("booted"), { timeout: 5000 });
+    assert.ok(await page.locator("html.js.booted").count(), "the page marks itself started");
+    assert.deepEqual(await visibility(page), ["visible", "visible", "visible", "visible"], "once started, everything shows");
+    await page.evaluate(() => document.documentElement.classList.remove("booted"));
+    assert.deepEqual(await visibility(page), ["hidden", "hidden", "hidden", "visible"], "held: below the bar hidden, the bar itself shown");
+    const box = await page.locator("#matrix").boundingBox();
+    assert.ok(box && box.height > 0, "held content keeps its layout, so nothing moves when it shows");
+    await page.evaluate(() => window.__unveil());
+    assert.equal(await page.locator("html.booted").count(), 0, "the lift is one-way: it never re-applies or re-fires");
+    await page.evaluate(() => document.documentElement.classList.add("booted"));
+    assert.deepEqual(errors, [], `page errors: ${errors.join(" | ")}`);
+  } finally { await page.close(); }
+
+  // Fonts that never answer, and fonts that fail: the page still shows, in its fallback fonts.
+  for (const [what, handle] of [["never answer", () => {}], ["fail", route => route.abort()]]) {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    try {
+      await ctx.route(/fonts\.(googleapis|gstatic)\.com/, handle);
+      const p = await ctx.newPage();
+      await p.goto("file://" + DIST, { waitUntil: "commit" });
+      await p.waitForFunction(pageStarted, null, { timeout: 15000 });
+      await p.waitForFunction(() => document.documentElement.classList.contains("booted"), { timeout: 5000 });
+      assert.deepEqual(await visibility(p), ["visible", "visible", "visible", "visible"], `fonts that ${what}: everything still shows`);
+    } finally { await ctx.close(); }
   }
 });
