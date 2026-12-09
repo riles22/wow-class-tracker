@@ -31,6 +31,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { VISIT_COUNTER, VISIT_COUNTER_HOSTS, withoutVisitCounting } from "../src/analytics.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist", "index.html");
@@ -67,7 +68,9 @@ const pageStarted = () => document.querySelectorAll(".row").length > 0 && docume
 /* One browser for the whole file; each test gets a fresh page. */
 let browser = null;
 const ensureBrowser = async () => {
-  if (!browser) browser = await browserType.launch(EXECUTABLE ? { executablePath: EXECUTABLE } : {});
+  // No page a test opens may reach the visit counter: each spec page carries a pixel that
+  // would be recorded as a visit (src/analytics.mjs; the "visit counter" invariant proves it).
+  if (!browser) browser = withoutVisitCounting(await browserType.launch(EXECUTABLE ? { executablePath: EXECUTABLE } : {}));
   return browser;
 };
 const newPage = async (hash = "") => {
@@ -767,10 +770,12 @@ test("no agent-writable field can inject markup or a handler into the rendered p
       const pageErrors = [];
       specPage.on("pageerror", e => pageErrors.push(String(e.message)));
       await specPage.goto("file://" + path.join(root, "dist", "specs", `${slug}.html`));
-      const seen = await specPage.evaluate(([mark, hash, slug]) => ({
+      const seen = await specPage.evaluate(([mark, hash, slug, counter]) => ({
         pwned: !!window.__pwned,
         scripts: document.querySelectorAll("script").length,
-        imgs: document.querySelectorAll("img").length,
+        // The page's own visit pixel is its one image: the last element of the body, asking
+        // the counter's endpoint. Any other image is a finding.
+        imgs: [...document.querySelectorAll("img")].filter(e => !(e === document.body.lastElementChild && e.getAttribute("src").startsWith(counter + "?p="))).length,
         handlers: [...document.querySelectorAll("*")].filter(e => [...e.attributes].some(a => /^on/i.test(a.name))).length,
         badHrefs: [...document.querySelectorAll("[href]")].map(e => [e.tagName, e.getAttribute("href") ?? "", e.rel ?? ""]).filter(([tag, href, rel]) => {
           // The head's hand-authored links: the same three icon shapes the tracker carries,
@@ -784,7 +789,7 @@ test("no agent-writable field can inject markup or a handler into the rendered p
         markedSinks: [...document.querySelectorAll("main *")]
           .filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.includes(mark))).length,
         h1: document.querySelector("h1")?.textContent ?? "",
-      }), [MARK, hash, slug]);
+      }), [MARK, hash, slug, VISIT_COUNTER.endpoint]);
       assert.equal(seen.pwned, false, "spec page: an injected handler executed");
       assert.equal(seen.scripts, 0, "spec page: a script element reached the DOM");
       assert.equal(seen.imgs, 0, "spec page: an injected <img> reached the DOM");
@@ -3483,6 +3488,53 @@ test("spec pages: the link back opens that spec's drawer on the tracker", skipOp
       assert.deepEqual(errors, [], `page errors: ${errors.join(" | ")}`);
     } finally { await page.close(); }
   }
+});
+
+/* 2026-12-08 (owner choice: GoatCounter). Two things only a browser can show: each kind of
+   page asks the counter in its own way and nothing else leaves for it, and a test run never
+   reaches the counter, so opening 40 spec pages in three engines records no visit. */
+test("visit counter: the tracker injects the pinned script, a spec page asks for one pixel, and a test run reaches neither", skipOpts, async () => {
+  await ensureBrowser();
+  const toCounter = url => VISIT_COUNTER_HOSTS.includes(new URL(url).hostname);
+  const s = payload().specs[0];
+
+  // The tracker: one injected script element, pinned, and its request refused here.
+  {
+    const { page, errors } = await newPage();
+    try {
+      const tag = await page.evaluate(() => {
+        const all = [...document.querySelectorAll("script[data-goatcounter]")];
+        const g = all[0];
+        return { count: all.length, endpoint: g?.getAttribute("data-goatcounter"), src: g?.src, integrity: g?.integrity, cross: g?.crossOrigin, isAsync: g?.async,
+          counted: typeof window.goatcounter?.count === "function" };
+      });
+      assert.deepEqual(tag, { count: 1, endpoint: VISIT_COUNTER.endpoint, src: VISIT_COUNTER.script, integrity: VISIT_COUNTER.integrity, cross: "anonymous", isAsync: true, counted: false },
+        "one pinned, async counter script; it never ran in a test");
+      assert.deepEqual(errors, [], `page errors: ${errors.join(" | ")}`);
+    } finally { await page.close(); }
+  }
+
+  // A spec page, scripts off: exactly one request for the counter, for this page's own
+  // path, and it fails because the test browser refuses the host.
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await ctx.newPage();
+    const asked = [], failed = [], finished = [];
+    page.on("request", r => { if (toCounter(r.url())) asked.push(r.url()); });
+    page.on("requestfailed", r => { if (toCounter(r.url())) failed.push(r.url()); });
+    page.on("requestfinished", r => { if (toCounter(r.url())) finished.push(r.url()); });
+    await page.goto("file://" + specPageFile(s.spec, s.class), { waitUntil: "load" });
+    await page.waitForTimeout(300);
+    assert.equal(asked.length, 1, "one request for the counter");
+    const asks = new URL(asked[0]);
+    assert.equal(asks.origin + asks.pathname, VISIT_COUNTER.endpoint, "to the counter's endpoint");
+    assert.equal(asks.searchParams.get("p"), "/specs/" + path.basename(specPageFile(s.spec, s.class)), "naming this page's own path");
+    assert.deepEqual([...asks.searchParams.keys()].sort(), ["p", "t"], "path and title, nothing else");
+    assert.deepEqual(finished, [], "no counter request completes in a test run");
+    assert.deepEqual(failed, asked, "the test browser refused it");
+    const box = await page.locator(`img[src^="${VISIT_COUNTER.endpoint}"]`).boundingBox();
+    assert.ok(box && box.width <= 1 && box.height <= 1, "the pixel takes no room");
+  } finally { await ctx.close(); }
 });
 
 /* 2026-12-08: the markup below the top bar used to be painted before the script that fills

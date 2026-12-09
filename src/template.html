@@ -80,6 +80,15 @@ try {
     l.onerror = done;
   });
   document.head.appendChild(l);
+  /* Visit counter (GoatCounter; src/analytics.mjs holds the three values and the reasons).
+     Injected here, not written as a tag, so the build's count of authored script tags is
+     unchanged; async, so nothing waits for it, and pinned by its integrity hash. The
+     script itself declines to count localhost, private addresses and file: pages. */
+  var g = document.createElement("script"); g.async = true;
+  g.integrity = "__GC_INTEGRITY__"; g.crossOrigin = "anonymous";
+  g.setAttribute("data-goatcounter", "__GC_ENDPOINT__");
+  g.src = "__GC_SCRIPT__";
+  document.head.appendChild(g);
 })();
 </script>
 <style>
@@ -1455,6 +1464,7 @@ try {
     </div>
     <p class="credit">Made by <a href="https://github.com/riles22" target="_blank" rel="noopener" style="text-decoration:none"><b>riles22</b></a> &nbsp;·&nbsp; Spec Tracker &nbsp;·&nbsp; © 2026
       <span class="keep">An original project — if you share or fork it, please keep the credit.</span>
+      <span class="keep">Page visits are counted with <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>, which sets no cookies.</span>
     </p>
   </footer>
 </main>

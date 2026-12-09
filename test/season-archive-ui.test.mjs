@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { renderSeasonArchive } from "../src/render-season-archive.mjs";
+import { withoutVisitCounting } from "../src/analytics.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ENGINE = process.env.PLAYWRIGHT_BROWSER || "chromium";
@@ -27,8 +28,8 @@ after(async () => {
 test("archive phone navigation stays visible and wide tables scroll by keyboard", {
   skip: !playwright ? "playwright not installed — season archive UI invariants skipped" : false
 }, async () => {
-  browser = await playwright[ENGINE].launch(ENGINE === "chromium" && process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
-    ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {});
+  browser = withoutVisitCounting(await playwright[ENGINE].launch(ENGINE === "chromium" && process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+    ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}));
   const page = await browser.newPage();
   try {
     await page.route(/^https?:/, route => route.abort());

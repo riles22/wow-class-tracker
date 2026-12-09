@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { build, SITE_URL, staticGridRows, sitemapXml } from "../src/build.mjs";
 import { esc } from "../src/html-safety.mjs";
 import { PHASES } from "../src/render.mjs";
+import { VISIT_COUNTER, visitPixelHTML } from "../src/analytics.mjs";
 import { currentNumbers, renderSpecPage, specHashSlug, specPageLinksHTML, specPageMeta, specPageName, specPagePlan, specPageSlug,
   SPEC_HASH_SLUG_SOURCE, SPEC_PAGE_DIR, SPEC_PAGE_SLUG } from "../src/render-spec-page.mjs";
 
@@ -73,7 +74,12 @@ test("every spec has exactly one page, its letters are the payload's, and the si
       assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'none'; [^"]*">/, `${name}: its own script-refusing policy`);
       assert.ok(!/__[A-Z_]+__/.test(html), `${name}: no unreplaced placeholder`);
       assert.ok(!html.includes("\r"), `${name}: written LF`);
-      assert.ok(!/\ssrc=|\son[a-z]+=|href="\s*javascript:/i.test(html), `${name}: no image, handler or script address`);
+      // Its one image is its own visit pixel (src/analytics.mjs): this page's path and its
+      // name, nothing else. Removed by exact text, so any other image still fails below.
+      const pixel = visitPixelHTML(`/${SPEC_PAGE_DIR}/${slug}.html`, specPageMeta(spec, published, { siteUrl: SITE_URL }).name);
+      assert.equal(html.split(pixel).length, 2, `${name}: exactly one visit pixel, for its own path`);
+      assert.ok(html.includes(`img-src 'self' data: ${VISIT_COUNTER.endpoint};`), `${name}: the policy admits the pixel's endpoint and no other image host`);
+      assert.ok(!/\ssrc=|\son[a-z]+=|href="\s*javascript:/i.test(html.replace(pixel, "")), `${name}: no other image, no handler or script address`);
 
       // Its own title, description and address, naming spec, class and the live season.
       const meta = specPageMeta(spec, published, { siteUrl: SITE_URL });
@@ -251,7 +257,12 @@ test("a spec page escapes everything it prints, dashes an unrated bracket and ke
 
   // Hostile text arrives as text. The only tags that may follow a "<" are the page's own.
   assert.ok(html.includes(MARK), "the fixture reached the page");
-  assert.ok(!/<img|<i>|<b>ZZ|onerror="|<so>/.test(html), "no markup from data");
+  // The page's own visit pixel is the one image; its title is the hostile name, percent-encoded.
+  const own = specPageMeta(hostile, published, { phases, siteUrl: "https://example.test/" });
+  const pixel = visitPixelHTML(new URL(own.url).pathname, own.name);
+  assert.equal(html.split(pixel).length, 2, "exactly one visit pixel");
+  assert.ok(!/[<>"'&]/.test(pixel.match(/\?([^"]*)"/)[1].replace(/&amp;/g, "")), "nothing in a name can leave the pixel's address");
+  assert.ok(!/<img|<i>|<b>ZZ|onerror="|<so>/.test(html.replace(pixel, "")), "no markup from data");
   assert.ok(html.includes("Out&lt;law&gt;" + MARK) && html.includes("Ro&quot;gue"), "names are escaped");
   assert.ok(html.includes(`<dd>&lt;img src=x onerror=&quot;window.__pwned=1&quot;&gt;${MARK}</dd>`), "the tier set is text");
   assert.ok(!/href="javascript:/i.test(html), "a non-https address is never a link");

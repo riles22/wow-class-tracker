@@ -8,6 +8,7 @@ import { buildPayload, buildRealmOf, comparePatchVersions } from "../src/render.
 import { specPageLinksHTML, specPageName, specPagePlan, SPEC_PAGE_DIR } from "../src/render-spec-page.mjs";
 import { loadData } from "../src/validate.mjs";
 import { leaderboardPartitions } from "../src/wcl-live.mjs";
+import { VISIT_COUNTER } from "../src/analytics.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -66,7 +67,18 @@ test("build produces the tracker and fetchable launcher icons", async () => {
 
     const csp = /<meta[^>]+Content-Security-Policy[^>]+content="([^"]*)"/i.exec(html)?.[1] ?? "";
     assert.match(csp, /(?:^|;)\s*default-src 'none'\s*(?:;|$)/, "CSP must retain default-src 'none'");
-    assert.match(csp, /(?:^|;)\s*img-src 'self' data:\s*(?:;|$)/, "CSP must allow only same-origin and inline icons");
+    /* The visit counter (src/analytics.mjs) is the policy's only outside script, its only
+       outside image and its only connection: one pinned script file and one endpoint. */
+    const directive = name => csp.split(";").map(part => part.trim()).find(part => part.startsWith(name + " "))?.split(/\s+/).slice(1) ?? [];
+    assert.deepEqual(directive("img-src"), ["'self'", "data:", VISIT_COUNTER.endpoint], "CSP must allow only same-origin and inline icons, and the counter's pixel");
+    assert.deepEqual(directive("connect-src"), [VISIT_COUNTER.endpoint], "the only connection is the counter's endpoint");
+    assert.deepEqual(directive("script-src").filter(source => !/^'sha256-[A-Za-z0-9+/=]+'$/.test(source)), [VISIT_COUNTER.script], "the only script that is not an authored inline block is the counter's pinned file");
+    assert.match(VISIT_COUNTER.script, /^https:\/\/gc\.zgo\.at\/count\.v\d+\.js$/, "the counter script is a versioned file, so its bytes cannot change under the hash");
+    assert.match(VISIT_COUNTER.integrity, /^sha384-[A-Za-z0-9+/]{64}$/, "and it carries an integrity hash");
+    for (const value of Object.values(VISIT_COUNTER)) {
+      assert.equal(html.split(JSON.stringify(value)).length, 2, `${value} is written into the head script exactly once`);
+    }
+    assert.doesNotMatch(html, /__GC_[A-Z]+__/, "no counter placeholder is left in the page");
 
     /* Era tokens (2026-08-11): the masthead/footer era prose is substituted at build time
        from PHASES, so the launch-day label flip and the season flip need no template edits.

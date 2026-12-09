@@ -14,6 +14,7 @@ import { loadSnapshots } from "./report-card.mjs";
 import { createForecastReport, renderForecastReport } from "./render-forecast-report.mjs";
 import { esc, inlineScripts, scriptTagCount } from "./html-safety.mjs";
 import { leaderboardPartitions } from "./wcl-live.mjs";
+import { VISIT_COUNTER, VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ICON_ASSETS = ["favicon-192.png", "apple-touch-icon.png"];
@@ -173,6 +174,13 @@ export async function build(root = ROOT) {
     html = html.replaceAll(token, value);
   }
 
+  // The visit counter's three values (src/analytics.mjs), each written once into the head
+  // script. Counted on the TEMPLATE, so the payload can never be read as a token.
+  for (const [token, value] of Object.entries({ __GC_ENDPOINT__: VISIT_COUNTER.endpoint, __GC_SCRIPT__: VISIT_COUNTER.script, __GC_INTEGRITY__: VISIT_COUNTER.integrity })) {
+    if (template.split(token).length !== 2) throw new Error(`src/template.html must hold the ${token} placeholder exactly once`);
+    html = html.replace(token, () => value);
+  }
+
   /* SEASON ARCHIVES (2026-08-12, Riley — the S1 historical record). Each
      data/season-archive/<season>.json (written once by src/freeze-season-archive.mjs,
      Gate-0 immutable) becomes its own static page at dist/<season>.html, and the footer
@@ -226,9 +234,12 @@ export async function build(root = ROOT) {
     .map(body => "'sha256-" + createHash("sha256").update(body, "utf8").digest("base64") + "'");
   // The brand mark has an inline data: fallback plus same-origin PNGs for shortcut and
   // touch launchers. Network images remain refused; the masthead copy is inline SVG DOM.
-  const csp = `default-src 'none'; script-src ${scriptHashes.join(" ")}; ` +
+  // The visit counter (src/analytics.mjs) adds exactly three things: its one pinned script
+  // file, the endpoint that script reports to, and the same endpoint as an image, which is
+  // the script's own fallback when the report is refused.
+  const csp = `default-src 'none'; script-src ${scriptHashes.join(" ")} ${VISIT_COUNTER.script}; ` +
     "style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; " +
-    "img-src 'self' data:; base-uri 'none'; form-action 'none'";
+    `img-src 'self' data: ${VISIT_PIXEL_IMG_SRC}; connect-src ${VISIT_COUNTER.endpoint}; base-uri 'none'; form-action 'none'`;
   html = html.replace('<meta charset="UTF-8">', `<meta charset="UTF-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">`);
 
   await mkdir(path.join(root, "dist"), { recursive: true });

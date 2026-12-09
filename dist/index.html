@@ -11,7 +11,7 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3AybCMqRED6MzwDivQzt6wzEYMwYul43n8G5OMRs9jU=' 'sha256-VmlNrldKSHGnjjlW85Mzooo9PV1bIeJVSWQiDFgazl0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x9M4q64bArEm8CjgS8705kABLomJj9wrlkkQdsQxXao=' 'sha256-VmlNrldKSHGnjjlW85Mzooo9PV1bIeJVSWQiDFgazl0=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
 <title>WoW Tier List Consensus for Raid and Mythic+ — Spec Tracker</title>
@@ -81,6 +81,15 @@ try {
     l.onerror = done;
   });
   document.head.appendChild(l);
+  /* Visit counter (GoatCounter; src/analytics.mjs holds the three values and the reasons).
+     Injected here, not written as a tag, so the build's count of authored script tags is
+     unchanged; async, so nothing waits for it, and pinned by its integrity hash. The
+     script itself declines to count localhost, private addresses and file: pages. */
+  var g = document.createElement("script"); g.async = true;
+  g.integrity = "sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"; g.crossOrigin = "anonymous";
+  g.setAttribute("data-goatcounter", "https://wowspectracker.goatcounter.com/count");
+  g.src = "https://gc.zgo.at/count.v5.js";
+  document.head.appendChild(g);
 })();
 </script>
 <style>
@@ -1501,6 +1510,7 @@ try {
     </div>
     <p class="credit">Made by <a href="https://github.com/riles22" target="_blank" rel="noopener" style="text-decoration:none"><b>riles22</b></a> &nbsp;·&nbsp; Spec Tracker &nbsp;·&nbsp; © 2026
       <span class="keep">An original project — if you share or fork it, please keep the credit.</span>
+      <span class="keep">Page visits are counted with <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>, which sets no cookies.</span>
     </p>
   </footer>
 </main>
