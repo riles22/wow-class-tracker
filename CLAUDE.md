@@ -2130,8 +2130,8 @@ workflow keeps browsers outside publication and verifies the deployed pages
 (`index.html` and `forecast-report.html`, the gear explorer's page having left on
 2026-10-28, and since 2026-12-08 every page in `dist/specs/`, 42 in all) after
 deployment against the normalized hashes from that build's separate
-SHA-bound artifact. Its step in `deploy.yml` is still named "Verify both public pages
-match this commit"; the name is the only thing out of date there. A stale or mismatched page fails the deploy workflow after
+SHA-bound artifact. Its step in `deploy.yml` is "Verify every public page matches this
+commit" (it said "both public pages" until 2026-12-08, from when there were two). A stale or mismatched page fails the deploy workflow after
 bounded propagation retries; a successful upload alone is not verification.
 
 **Runner image pin (2026-10-06):** every job runs on `ubuntu-24.04`, not `ubuntu-latest`.

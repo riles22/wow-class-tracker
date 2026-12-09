@@ -151,7 +151,7 @@ jobs:
         with:
           name: deployment-expected-${{ github.run_id }}
           path: ${{ runner.temp }}/deployment-verification
-      - name: Verify both public pages match this commit
+      - name: Verify every public page matches this commit
         env:
           PAGE_URL: ${{ needs.deploy.outputs.page_url }}
         run: |
