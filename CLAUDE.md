@@ -1081,6 +1081,34 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   on purpose: terms of use (no accounts, nothing sold), a cookie notice (no cookies) and a
   privacy page (the visit-counting line is the whole of it). The Forever tracker carries
   its own copy of the notice with its own issues address.
+  **Forever link on every spec page** (2026-12-09, owner go-ahead). The Forever tracker had
+  one link pointing at it on the whole web, the masthead switch on this page, and its
+  GoatCounter dashboard read 0 visits. Each spec page's footer now carries one line
+  (`foreverNoteHTML`, the `__FOREVER_NOTE__` token): "Playing WoW: Forever?" with a link
+  to the same spec's page on that site when that game has a page of the same name, else
+  to its home page. `src/sister-site.mjs` is the only place the address and the list are
+  written. `FOREVER_SPEC_SLUGS` is hand-kept, 25 slugs read off the two sitemaps that
+  day; that tracker's Feral Druid (two pages) and Combat Rogue have no page of the same
+  name here and get the home link. A slug missing from the list costs only a deep link.
+  A slug that tracker dropped would be a dead link, so its own test suite builds every
+  page the list names. The spec-pages test holds every page to exactly one Forever link
+  and every listed slug to a page of this site. The forecast report and the archive carry
+  no such line.
+  **IndexNow** (2026-12-09, owner go-ahead). `src/indexnow.mjs`. After the deploy's page
+  check passes, the `verify` job's last step reads the live sitemap and posts every
+  address in it to `api.indexnow.org`, which Bing takes (and through Bing's index,
+  DuckDuckGo and ChatGPT search; 4 of the site's first 11 counted visits came from
+  `chatgpt.com`). Google does not take IndexNow; it reads the sitemap. The build writes
+  the key file, `dist/<key>.txt`, holding the key and nothing else. The key is public on
+  purpose: it only proves the sender can put a file on this host, so it is a constant in
+  the module and not a repository secret. The step checks the live key file before it
+  sends, sends only addresses that start with the site's own, refuses a sitemap past
+  `INDEXNOW_MAX_URLS`, makes one attempt, and is `continue-on-error`, so a refusal or an
+  outage never fails a deploy; its one log line says what happened ("IndexNow: 43 pages,
+  accepted (HTTP 200)"). The whole sitemap goes every time, because a nightly moves the
+  snapshot date every page prints. `test/indexnow.test.mjs` runs it against stand-in
+  fetches and pins the step's place in `deploy.yml`; no test talks to the network. The
+  Forever tracker has the same step with its own key.
   Findings 6 to 8, 11 and 12 followed the same day. The footer section labels are `h2`s
   and the grid has a visually hidden one (`.vh`); the archive page has a `main`. A row
   carries an `aria-label` (`rowLabel`: spec, class, role, overall, and both letters with
@@ -1129,8 +1157,10 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   page's one link to Riley's WoW: Forever tracker, https://forever.wowspectracker.com/.
   That tracker is a separate public repo (`riles22/wow-forever-tracker`, local folder
   `Documents\Projects\WoW Forever Tracker`) with its own data, rules and deploy, and its
-  masthead links back here. The link is the only tie: nothing of either tracker is written
-  into the other, and no gate, nightly step or data file here knows it exists. It must never
+  masthead links back here. Links are the only tie: no data of either tracker is written
+  into the other, and no gate, nightly step or data file here knows it exists. (Since
+  2026-12-09 each spec page's footer also links there, from a hand-kept list of that
+  site's page names in `src/sister-site.mjs`; see "Forever link on every spec page".) It must never
   cost the bar a row. Measured before it shipped, the two-word form wrapped the bar at
   1000px (60px to 94px) and took a row of its own at 375px (87px to 126px), so under 1100px
   only the link shows, as a chip the height of the patch chip ("Forever ›"), and from 760 to
@@ -1809,6 +1839,10 @@ src/      build.mjs · template.html · render.mjs · normalize.mjs · validate.
           the pixel for script-free pages, and the browser tests' block on its hosts) ·
           site-notice.mjs (the footer's fan-site notice: the Blizzard trademark and
           not-affiliated line and the contact line, one wording for every page) ·
+          sister-site.mjs (the spec pages' footer link to the WoW: Forever tracker, and the
+          hand-kept list of that site's spec pages that share a name with one here) ·
+          indexnow.mjs (the IndexNow key, its key file's name, and the deploy's last step:
+          post the live sitemap's addresses to api.indexnow.org, never failing a deploy) ·
           digest.mjs (per-run change digest) ·
           coverage.mjs (`npm run coverage` — the open cycle's writeup and take gaps,
           computed; the digest's coverage line and the claude-md test read the same function) ·
@@ -1840,7 +1874,7 @@ test/     normalize · validate · render · build · apply-metrics · apply-rat
           the nightly cannot move: since 2026-12-07 it REFUSES a hand-kept coverage count
           here, because a pin on agent-writable data fails publish the night the data moves) ·
           community-overrides · coverage · digest · escaping · fetch-transcripts ·
-          fetch-wcl · fetch-published · freeze-season · report-card · season-archive ·
+          fetch-wcl · fetch-published · freeze-season · indexnow · report-card · season-archive ·
           serve · snapshot · spec-pages · ui-invariants (the ONLY tests that execute template.html's
           client JS — they need Playwright, which is deliberately not a dependency, so
           `npm test` SKIPS them on a machine without it and CI runs them in its own job.
@@ -1862,6 +1896,7 @@ dist/     index.html  (generated — open directly in a browser; the one LIVE pa
           committed with the rest of dist/ since 2026-12-08
           + robots.txt, sitemap.xml, favicon.ico and og-card.png (the link-preview image), written
           by the build since 2026-12-08
+          + <key>.txt — the IndexNow key file, written by the build since 2026-12-09
 docs/     working notes (finder-audit.md — HISTORY, the Spec Finder was removed
           2026-08-05 · security-audit-2026-07.md ·
           cloud-routine.md · portfolio-audit-2026-07-18.md · audit-2026-07-23.md ·

@@ -9,6 +9,7 @@ import { specPageLinksHTML, specPageName, specPagePlan, SPEC_PAGE_DIR } from "..
 import { loadData } from "../src/validate.mjs";
 import { leaderboardPartitions } from "../src/wcl-live.mjs";
 import { VISIT_COUNTER } from "../src/analytics.mjs";
+import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "../src/indexnow.mjs";
 import { ISSUES_URL, SITE_NOTICE_TOKEN, TRADEMARK_NOTICE, contactNoticeHTML, siteNoticeLinesHTML } from "../src/site-notice.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -543,6 +544,9 @@ test("every published page carries a link preview naming itself", async () => {
     // pages. The sitemap names every page the build wrote and nothing else.
     const robots = await readFile(path.join(dist, "robots.txt"), "utf8");
     assert.equal(robots, robotsTxt());
+    // The IndexNow key file (2026-12-09): the key and nothing else, at the site root, and no page links it.
+    assert.equal(await readFile(path.join(dist, INDEXNOW_KEY_FILE), "utf8"), INDEXNOW_KEY);
+    assert.ok(!index.includes(INDEXNOW_KEY), "the key file is for the search engines; no page names it");
     assert.match(robots, /^User-agent: \*\nAllow: \/\n\nSitemap: https:\/\/wowspectracker\.com\/sitemap\.xml\n$/);
     const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
     const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]);

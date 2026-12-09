@@ -9,6 +9,7 @@ import { esc } from "../src/html-safety.mjs";
 import { PHASES } from "../src/render.mjs";
 import { VISIT_COUNTER, visitPixelHTML } from "../src/analytics.mjs";
 import { siteNoticeLinesHTML } from "../src/site-notice.mjs";
+import { FOREVER_SPEC_SLUGS, FOREVER_URL, foreverNoteHTML, foreverSpecHref } from "../src/sister-site.mjs";
 import { currentNumbers, renderSpecPage, specHashSlug, specPageLinksHTML, specPageMeta, specPageName, specPagePlan, specPageSlug,
   SPEC_HASH_SLUG_SOURCE, SPEC_PAGE_DIR, SPEC_PAGE_SLUG } from "../src/render-spec-page.mjs";
 
@@ -64,7 +65,7 @@ test("every spec has exactly one page, its letters are the payload's, and the si
     const sourceName = id => published.sources.find(s => s.id === id)?.name ?? id;
     const siblings = new Set(plan.map(p => `${p.slug}.html`));
     const seasonName = `Season ${PHASES.seasonOrder.indexOf(PHASES.liveSeason) + 1}`;
-    let numbersShown = 0, numbersLeft = 0, simTables = 0, tierSets = 0, listLetters = 0;
+    let numbersShown = 0, numbersLeft = 0, simTables = 0, tierSets = 0, listLetters = 0, foreverDeep = 0;
 
     for (const { spec, slug, name, hash } of plan) {
       const html = await readFile(path.join(dist, SPEC_PAGE_DIR, `${slug}.html`), "utf8");
@@ -163,6 +164,11 @@ test("every spec has exactly one page, its letters are the payload's, and the si
       // The link back opens this spec's drawer, by the tracker's own slug.
       assert.equal(hash, specHashSlug(spec));
       assert.equal(html.split(`href="../index.html#spec=${hash}"`).length - 1, 2, `${name}: the button and the footer link open its drawer`);
+      // One link to the WoW: Forever tracker: this spec's page there when that game has one, else its home.
+      const forever = [...html.matchAll(/\bhref="(https:\/\/forever\.wowspectracker\.com\/[^"]*)"/g)].map(m => m[1]);
+      assert.deepEqual(forever, [FOREVER_SPEC_SLUGS.includes(slug) ? `${FOREVER_URL}specs/${slug}.html` : FOREVER_URL], `${name}: its Forever link`);
+      assert.equal(html.split(foreverNoteHTML(`${spec.spec} ${spec.class}`, slug)).length - 1, 1, `${name}: the Forever line, once`);
+      foreverDeep += forever[0] !== FOREVER_URL;
       // The template's one single-quoted href is its inline SVG icon; every other is checked.
       assert.deepEqual([...html.matchAll(/\bhref='([^']{0,23})/g)].map(m => m[1]), ["data:image/svg+xml,<svg"], `${name}: one inline icon`);
       for (const m of html.matchAll(/\bhref="([^"]*)"/g)) {
@@ -172,6 +178,11 @@ test("every spec has exactly one page, its letters are the payload's, and the si
           `${name}: unexpected link ${href}`);
       }
     }
+    // The hand-kept list of shared Forever pages names only pages this site has too, so every
+    // entry is in use and none is a leftover. The roster is not something a nightly moves.
+    assert.equal(foreverDeep, FOREVER_SPEC_SLUGS.length, "every listed Forever page is linked from its own spec page");
+    assert.equal(new Set(FOREVER_SPEC_SLUGS).size, FOREVER_SPEC_SLUGS.length);
+    assert.equal(foreverSpecHref("outlaw-rogue"), null, "a spec with no Forever page of its name gets the home link");
     /* No floor is asserted on how MANY letters or numbers were compared, on purpose. Those
        counts belong to data the nightly moves: a season flip empties the numbers until the
        first refresh, and a transition can leave a bracket with no list counted. A pin on

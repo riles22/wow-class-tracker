@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileFor } from "../src/serve.mjs";
+import { INDEXNOW_KEY_FILE } from "../src/indexnow.mjs";
 
 /* The preview server answers by allowlist: a path taken from a request never reaches the
    filesystem unfiltered. The per-spec pages (2026-12-08) are too many to list by name, so
@@ -24,6 +25,7 @@ test("the preview server serves a spec page only when its name has the page shap
     assert.deepEqual(await fileFor("/forecast-report.html", root), { name: "forecast-report.html", type: html });
     assert.deepEqual(await fileFor("/sitemap.xml", root), { name: "sitemap.xml", type: "application/xml; charset=utf-8" });
     assert.deepEqual(await fileFor("/favicon.ico", root), { name: "favicon.ico", type: "image/x-icon" }, "an icon request is not answered with the page");
+    assert.deepEqual(await fileFor(`/${INDEXNOW_KEY_FILE}`, root), { name: INDEXNOW_KEY_FILE, type: "text/plain; charset=utf-8" }, "the IndexNow key file is served as text");
     assert.deepEqual(await fileFor("/anything-else", root), { name: "index.html", type: html });
     assert.deepEqual(await fileFor("/secret.html", root), { name: "index.html", type: html }, "a file in dist that is not allowlisted is never read");
 

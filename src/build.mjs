@@ -16,6 +16,7 @@ import { esc, inlineScripts, scriptTagCount } from "./html-safety.mjs";
 import { leaderboardPartitions } from "./wcl-live.mjs";
 import { VISIT_COUNTER, VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
 import { SITE_NOTICE_TOKEN, siteNoticeLinesHTML } from "./site-notice.mjs";
+import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "./indexnow.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ICON_ASSETS = ["favicon-192.png", "apple-touch-icon.png"];
@@ -274,6 +275,8 @@ export async function build(root = ROOT) {
   const published = ["index.html", ...(forecastReportHTML ? ["forecast-report.html"] : []), ...archivePages.map(p => p.name),
     ...specPages.map(p => p.name)];
   await writeFile(path.join(root, "dist", "robots.txt"), robotsTxt());
+  // The IndexNow key file (src/indexnow.mjs): public on purpose, it is how a submission is tied to this host.
+  await writeFile(path.join(root, "dist", INDEXNOW_KEY_FILE), INDEXNOW_KEY);
   await writeFile(path.join(root, "dist", "sitemap.xml"), sitemapXml(published, payload.meta.latestSnapshot));
   return {
     outPath,

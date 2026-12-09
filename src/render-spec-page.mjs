@@ -31,6 +31,7 @@ import { esc, scriptTagCount } from "./html-safety.mjs";
 import { PHASES } from "./render.mjs";
 import { VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
 import { siteNoticeLinesHTML } from "./site-notice.mjs";
+import { foreverNoteHTML } from "./sister-site.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -316,6 +317,8 @@ export function renderSpecPage(spec, published, { template, phases = PHASES, sit
     __VISIT_PIXEL__: visitPixelHTML(new URL(meta.url).pathname, meta.name),
     // The footer's fan-site notice, the same fixed text on every page (src/site-notice.mjs).
     __SITE_NOTICE__: siteNoticeLinesHTML(),
+    // The footer's link to the WoW: Forever tracker: this spec's page there, else its home.
+    __FOREVER_NOTE__: foreverNoteHTML(meta.name, specPageSlug(spec)),
     __TITLE__: esc(meta.title),
     __DESCRIPTION__: esc(meta.description),
     __URL__: esc(meta.url),

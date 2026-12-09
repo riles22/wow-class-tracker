@@ -157,6 +157,12 @@ jobs:
         run: |
           node src/verify-deployment.mjs --manifest "$RUNNER_TEMP/deployment-verification/deployment-expected.json" --sha "$DEPLOY_SHA" --url "$PAGE_URL"
           printf 'Verified public deployment commit: `%s`\n\nWorkflow trigger commit: `%s`\n' "$DEPLOY_SHA" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      # IndexNow (src/indexnow.mjs): tell Bing and the engines that share its index which
+      # pages to read again. It runs only after the page check above passed, sends public
+      # page addresses and nothing else, and never fails the deploy.
+      - name: Tell IndexNow which pages to read again (non-fatal)
+        continue-on-error: true
+        run: node src/indexnow.mjs
 
   # The publishers dispatch this workflow as github-actions[bot] after each push, and
   # GitHub emails nobody when such a run fails. This last job comments on issue 15
