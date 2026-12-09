@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, rmSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createDeploymentManifest, verifyDeployment, DEPLOYED_PAGES } from "../src/verify-deployment.mjs";
@@ -89,6 +89,64 @@ test("wrong commit, missing page, or unsafe URL fail before contacting the site"
   assert.throws(() => createDeploymentManifest({ dist, commitSha: "master" }), /40-character/);
   rmSync(join(dist, "forecast-report.html"));
   assert.throws(() => createDeploymentManifest({ dist, commitSha }), /ENOENT/);
+});
+
+/* 2026-12-08: the build writes one page per spec into dist/specs/. The deploy check holds
+   them to the same rule as the two fixed pages: every one must be served, byte for byte, by
+   the commit that built it. */
+test("spec pages join the manifest after the two fixed pages and are verified like them", async t => {
+  const { pages, dist } = fixture(t);
+  assert.deepEqual(createDeploymentManifest({ dist, commitSha }).pages.map(page => page.path), [...DEPLOYED_PAGES], "no specs folder, no spec pages");
+  const specPages = Object.fromEntries(["specs/frost-mage.html", "specs/beast-mastery-hunter.html"].map(path => [path, `<!doctype html>\n<html><body>${path}</body></html>\n`]));
+  mkdirSync(join(dist, "specs"));
+  for (const [path, html] of Object.entries(specPages)) writeFileSync(join(dist, path), html);
+  const all = { ...pages, ...specPages };
+  const manifest = createDeploymentManifest({ dist, commitSha });
+  assert.deepEqual(manifest.pages.map(page => page.path), [...DEPLOYED_PAGES, "specs/beast-mastery-hunter.html", "specs/frost-mage.html"], "the fixed pages, then the spec pages in name order");
+
+  const relative = url => url.pathname.replace("/tracker/", "");
+  const requested = [];
+  const report = await verifyDeployment(options({ manifest, fetchImpl: async url => { requested.push(relative(url)); return htmlResponse(all[relative(url)]); } }));
+  assert.equal(report.ok, true);
+  assert.deepEqual(requested.sort(), Object.keys(all).sort(), "each page is requested at its own address, folder included");
+
+  const stale = await verifyDeployment(options({ manifest, fetchImpl: async url => htmlResponse(relative(url) === "specs/frost-mage.html" ? "<html>old release</html>" : all[relative(url)]) }));
+  assert.equal(stale.ok, false, "one stale spec page fails the deploy");
+  assert.deepEqual(stale.pages.filter(page => !page.ok).map(page => page.path), ["specs/frost-mage.html"]);
+  const missing = await verifyDeployment(options({ manifest, fetchImpl: async url => relative(url).startsWith("specs/")
+    ? new Response("not found", { status: 404, headers: { "content-type": "text/html" } }) : htmlResponse(all[relative(url)]) }));
+  assert.equal(missing.ok, false, "a spec page the site does not serve fails the deploy");
+  assert.deepEqual(missing.pages.filter(page => !page.ok).map(page => page.status), [404, 404]);
+});
+
+test("a manifest naming anything but the fixed pages and plain spec-page names is refused before any request", async t => {
+  const { dist } = fixture(t);
+  mkdirSync(join(dist, "specs"));
+  for (const name of ["arms-warrior.html", "frost-mage.html"]) writeFileSync(join(dist, "specs", name), `<!doctype html>\n<html><body>${name}</body></html>\n`);
+  const manifest = createDeploymentManifest({ dist, commitSha });
+  const [index, report, arms, frost] = manifest.pages;
+  const fetchImpl = async () => assert.fail("An invalid manifest must not fetch.");
+  const refuses = (pages, why) => assert.rejects(verifyDeployment(options({ manifest: { ...manifest, pages }, fetchImpl })), /two expected pages/, why);
+
+  for (const path of ["specs/../index.html", "specs/a/b.html", "../secrets.html", "other/frost-mage.html", "specs/Frost-Mage.html", "specs/frost-mage.htm",
+    "specs/frost--mage.html", "specs/-mage.html", "specs/frost mage.html", "https://elsewhere.test/specs/frost-mage.html", "//elsewhere.test/x.html", "s1.html", ""])
+    await refuses([index, report, { ...frost, path }], `a spec page named ${JSON.stringify(path)}`);
+  await refuses([index, report, { ...frost, path: 7 }], "a name that is not text");
+  await refuses([index, report, frost, arms], "spec pages out of order");
+  await refuses([index, report, frost, frost], "a spec page listed twice");
+  await refuses([index, arms, report, frost], "a spec page ahead of a fixed page");
+  await refuses([index, report, { ...frost, sha256: "nope" }], "a spec page with no usable hash");
+  await refuses([index, report, ...Array.from({ length: 201 }, (_, i) => ({ ...frost, path: `specs/s${String(i).padStart(3, "0")}.html` }))], "more spec pages than any roster holds");
+
+  // The build's folder is read the same way: a file of any other shape stops the manifest.
+  writeFileSync(join(dist, "specs", "notes.txt"), "not a page");
+  assert.throws(() => createDeploymentManifest({ dist, commitSha }), /Unexpected content in specs\/: specs\/notes\.txt/);
+  rmSync(join(dist, "specs", "notes.txt"));
+  mkdirSync(join(dist, "specs", "nested"));
+  assert.throws(() => createDeploymentManifest({ dist, commitSha }), /Unexpected content in specs\/: specs\/nested/);
+  rmSync(join(dist, "specs", "nested"), { recursive: true });
+  writeFileSync(join(dist, "specs", "empty-spec.html"), "");
+  assert.throws(() => createDeploymentManifest({ dist, commitSha }), /specs\/empty-spec\.html is empty or is not an HTML document/);
 });
 
 test("CI covers all browsers while Pages verification consumes the same run's trusted artifact", () => {

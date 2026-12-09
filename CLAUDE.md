@@ -122,7 +122,8 @@ policy this replaces, and any older paragraph about waiting for 12.2, are histor
 - `npm run serve` — preview `dist/` at http://localhost:8317 (serves every published
   page: `/` → index.html, `/forecast-report.html` → the forecast report card, `/s1.html` →
   the frozen Season-1 archive, plus `/robots.txt`, `/sitemap.xml` and `/og-card.png`;
-  serve.mjs allowlists each by name)
+  serve.mjs allowlists each by name, and serves `/specs/<name>.html` only for a file that
+  is in `dist/specs/`; any other path under `/specs/` is a 404, with no index fallback)
 - `npm run report-card` — grade the frozen pre-launch projection. Pre-settlement it runs in
   DRIFT mode against the CURRENT live consensus. Pre-flip that consensus was 12.0.7 and
   the forecast was *designed* to diverge from it; post-flip (2026-08-18) the live
@@ -906,8 +907,8 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   **Crawler basics** (2026-12-08, owner go-ahead). `robots.txt` and `sitemap.xml` returned
   404 and the tracker had no canonical link. The build now writes both files
   (`robotsTxt`, `sitemapXml` in build.mjs): the sitemap lists exactly the pages that
-  build wrote, and only the tracker carries a `lastmod`, the registry's newest snapshot
-  date. Every page has one `rel="canonical"` equal to its `og:url`, and its `og:image` is
+  build wrote, and the tracker carries a `lastmod`, the registry's newest snapshot
+  date (so do the spec pages, below; the forecast report and the archive state none). Every page has one `rel="canonical"` equal to its `og:url`, and its `og:image` is
   `og-card.png`, a 1200x630 card shown large (`summary_large_image`), where the 192px icon
   drew a thumbnail. The card's source is `src/assets/og-card.html`, which is not
   published: edit it, screenshot it at 1200x630 with web fonts loaded, and save over
@@ -925,16 +926,77 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   no data. `render()` overwrites `#matrix` on startup, so with scripts on the page is what
   it was: the first screens at 1440x900 and 375x812 were pixel-identical before and after,
   and the booted body markup differed by one HTML comment. With scripts off the table is
-  the grid. It adds 6 KB, holds no link, and uses only `.sgrid` and `.sg-t`, none of the
-  row classes the invariants read. On a slow connection it can show for a moment before
+  the grid. It adds 6 KB and uses only `.sgrid` and `.sg-t`, none of the row classes the
+  invariants read. Its only links are the 40 spec names, each to that spec's own page
+  (below; it held no link until the pages existed). On a slow connection it can show for a moment before
   the grid replaces it; that was accepted over hiding it, since hidden text counts for
   less with a search engine. A build test pins the 40 rows and each letter against the
   payload in the same file, and a UI invariant ("static grid: …") pins that with scripts
   off it is visible and fits 375px, that it matches the default grid row for row, and
   that with scripts on it is gone. If the template's default sort or default view
-  changes, `staticGridRows` must follow; that invariant reds until it does. Still not
-  done: deep links are hash-based, so the site is one URL. A page per spec is the next
-  step and is not built.
+  changes, `staticGridRows` must follow; that invariant reds until it does.
+  **A page per spec** (2026-12-08, three owner choices the same day). Deep links are
+  hash-based, so the site was one URL and a search for one spec had no page to land on.
+  The build now writes 40 static pages, `dist/specs/<spec>-<class>.html`
+  (`specs/frost-mage.html`, `specs/beast-mastery-hunter.html`), from
+  `src/render-spec-page.mjs` and `src/spec-page-template.html`. The address is spec first,
+  the way a spec is searched for; the tracker's own drawer slug stays class first
+  (`#spec=mage-frost`). A page has no script, like the archive, so its policy is
+  `default-src 'none'`.
+  - **What a page shows** (owner choice: letters, numbers, tier set). The raid and Mythic+
+    consensus letter with its 0–100 score and the ± mark; one row per tier list that counts
+    for the spec, with that list's own letter, score, published and checked dates and a
+    link to the list (a frozen-lane letter says so and gives its freeze date); the live
+    season's numbers; the Bloodmallet target-count sims for a DPS spec; `spec.tierSet`; and
+    links to the class's other specs and the role's.
+  - **Where it comes from.** `renderSpecPages` takes the publication payload, the object
+    that same build serialises for the tracker and makes the static grid from, and reads
+    `spec.consensus[bracket]` off it. Nothing is recomputed, so a letter on a spec page
+    cannot differ from the grid's. Every letter carries a `data-letter` key (`cons-raid`,
+    `lede-mplus`, `icyveins-raid`); the build test and the UI invariant read letters by it.
+    The template is presentation only, and everything data-driven passes through `esc()`.
+  - **Numbers stay numbers** (hard rule 3). Each row keeps its source's name, its date,
+    its sample size where the source gives one, and its rank within role, and none is drawn
+    as a letter. A page is about the live season, so `currentNumbers` shows a number only
+    when it is live-era and dated on or after `PHASES.liveSince`, the tracker's own season
+    test. PTR test numbers, Warcraft Logs' retained aggregates and anything older are
+    counted in one sentence ("Not shown here: …") and stay on the tracker under their own
+    dates. A leaderboard row is dated by its newest included log and says "leaderboard
+    entries".
+  - **What is left on the tracker**: the forecast, writeups, expert takes, the patch feed
+    and known bugs. They belong to a PTR cycle or change daily, so the page's button,
+    "Open {spec} in the tracker", goes to `../index.html#spec=<class-spec>` for them. That
+    slug is `specHashSlug`, which restates the template's `slugOf`; a build test reds if
+    the template's line changes, and a UI invariant compares the link with `slugOf` run in
+    the page.
+  - **How a visitor and a crawler reach them** (owner choice: table and footer). The
+    static grid's spec names link to them, and the tracker's footer carries a folded "Spec
+    pages" list (`specPageLinksHTML`, the `__SPEC_PAGE_LINKS__` token) that is still in the
+    page once the script has replaced the table. The sitemap lists all 40 with the
+    tracker's `lastmod`, since both are drawn from the registry that date belongs to.
+    `src/serve.mjs` serves `/specs/<name>.html` for a file that is in `dist/specs/`
+    (`fileFor`, pinned by `test/serve.test.mjs`; the module listens only when run
+    directly, so the test can import it), and the deploy check (`src/verify-deployment.mjs`) adds every page in that folder to its
+    manifest, so a deploy is verified on 42 pages. `.gitattributes` pins `dist/specs/*.html`
+    to LF.
+  - **Title and description** name the spec, its class and the live season ("Frost Mage
+    Tier List: Midnight Season 2 Raid and Mythic+ — Spec Tracker"), and the description
+    states both letters. Unlike the tracker's, they name the season, so they move at a
+    season flip with `PHASES`, not by hand.
+  - **The nightly rebuilds and commits them** with the rest of `dist/`, so a letter that
+    moves overnight moves on the spec's page too. A branch that lives past a nightly
+    conflicts on them as it does on `dist/index.html`: merge master and rebuild. The build
+    empties `dist/specs/` before writing, so a spec that left the roster leaves no page.
+  - **Tests.** `test/spec-pages.test.mjs`: every spec has exactly one page; each page's
+    letters equal the payload's and the static grid's; each number row equals the season's
+    numbers, value for value; the sitemap lists exactly the pages written; a hostile
+    fixture prints as text. It asserts no floor on how many letters or numbers it compared,
+    because those counts belong to data the nightly moves. Two UI invariants ("spec
+    pages: …") read all 40 with scripts off at 375px against the drawn grid and follow the
+    button into the drawer; the static grid invariant pins the table's 40 links and the
+    footer list; the injection invariant probes the poisoned spec's own page. Each page is
+    about 33 KB, 1.3 MB for the 40, and the links add 7 KB to the tracker.
+  Not built: a page per class or per role, and structured data (JSON-LD).
   Findings 6 to 8, 11 and 12 followed the same day. The footer section labels are `h2`s
   and the grid has a visually hidden one (`.vh`); the archive page has a `main`. A row
   carries an `aria-label` (`rowLabel`: spec, class, role, overall, and both letters with
@@ -974,8 +1036,10 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   page set (`/`, `/forecast-report.html`, `/s1.html`) instead of always serving
   `index.html`, and the injection UI invariant's relative-href allowlist is exactly
   `index.html`, `forecast-report.html` and `s1.html`, with no fragment, because the gearing
-  deep link was the only relative href that carried one. Any other relative href is still a
-  finding.
+  deep link was the only relative href that carried one. Since 2026-12-08 the allowlist
+  also admits the spec pages, by one anchored shape, `specs/<words-joined-by-hyphens>.html`,
+  and the invariant counts them: one a spec, all in the footer's list. Any other relative
+  href is still a finding.
 - **Tracker switch** (2026-12-07, owner decision): the masthead's identity line carries a
   two-item switch, `.gameswitch`: "Retail" as plain text (this page) and "Forever" as the
   page's one link to Riley's WoW: Forever tracker, https://forever.wowspectracker.com/.
@@ -1655,6 +1719,8 @@ src/      build.mjs · template.html · render.mjs · normalize.mjs · validate.
           season-archive-template.html (the season-archive lane: one-shot freeze →
           script-free static page with its own default-src 'none' CSP; refuses
           non-current seasons and overwrites) ·
+          render-spec-page.mjs + spec-page-template.html (the per-spec pages: 40
+          script-free static pages written by every build from the publication payload) ·
           digest.mjs (per-run change digest) ·
           coverage.mjs (`npm run coverage` — the open cycle's writeup and take gaps,
           computed; the digest's coverage line and the claude-md test read the same function) ·
@@ -1687,7 +1753,7 @@ test/     normalize · validate · render · build · apply-metrics · apply-rat
           here, because a pin on agent-writable data fails publish the night the data moves) ·
           community-overrides · coverage · digest · escaping · fetch-transcripts ·
           fetch-wcl · fetch-published · freeze-season · report-card · season-archive ·
-          snapshot · ui-invariants (the ONLY tests that execute template.html's
+          serve · snapshot · spec-pages · ui-invariants (the ONLY tests that execute template.html's
           client JS — they need Playwright, which is deliberately not a dependency, so
           `npm test` SKIPS them on a machine without it and CI runs them in its own job.
           NOTE: Riley's local checkout HAS playwright + chromium resolved, so `npm test`
@@ -1704,6 +1770,8 @@ dist/     index.html  (generated — open directly in a browser; the one LIVE pa
           + s1.html — the frozen Season-1 archive page (footer-linked; one
           <season>.html per season-archive record — serve.mjs and the injection
           invariant's href allowlist name each one explicitly)
+          + specs/<spec>-<class>.html — one static page per spec, 40 of them, rebuilt and
+          committed with the rest of dist/ since 2026-12-08
           + robots.txt, sitemap.xml and og-card.png (the link-preview image), written
           by the build since 2026-12-08
 docs/     working notes (finder-audit.md — HISTORY, the Spec Finder was removed
@@ -2058,10 +2126,12 @@ verification (`gearing-verify.yml`) served only the gear explorer and were remov
 **Browser and release verification (2026-09-05):** the independent CI browser job
 runs the tracker, forecast-report and archive invariants in Chromium,
 Firefox and WebKit. The Pages
-workflow keeps browsers outside publication and verifies both deployed pages
+workflow keeps browsers outside publication and verifies the deployed pages
 (`index.html` and `forecast-report.html`, the gear explorer's page having left on
-2026-10-28) after deployment against the normalized hashes from that build's separate
-SHA-bound artifact. A stale or mismatched page fails the deploy workflow after
+2026-10-28, and since 2026-12-08 every page in `dist/specs/`, 42 in all) after
+deployment against the normalized hashes from that build's separate
+SHA-bound artifact. Its step in `deploy.yml` is still named "Verify both public pages
+match this commit"; the name is the only thing out of date there. A stale or mismatched page fails the deploy workflow after
 bounded propagation retries; a successful upload alone is not verification.
 
 **Runner image pin (2026-10-06):** every job runs on `ubuntu-24.04`, not `ubuntu-latest`.

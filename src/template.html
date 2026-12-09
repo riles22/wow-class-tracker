@@ -547,6 +547,9 @@ try {
   .sgrid thead th{font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-struct)}
   .sgrid tbody th, .sgrid .sg-t{font-weight:700; color:var(--ink)}
   .sgrid tbody tr:last-child > *{border-bottom:0}
+  /* Each spec name links to that spec's static page (specs/<spec>-<class>.html). */
+  .sgrid tbody th a{color:inherit; text-decoration:underline; text-decoration-color:var(--edge-2); text-underline-offset:3px}
+  .sgrid tbody th a:hover{color:var(--accent-2)}
   @media(max-width:759px){ .sgrid th, .sgrid td, .sgrid caption{padding-left:8px; padding-right:8px} }
   .head, .row{
     display:grid;
@@ -845,6 +848,14 @@ try {
   .live a:hover{border-color:var(--accent-2); text-decoration:none}
   .fine{margin-top:20px; font-size:12px; line-height:1.6; color:var(--ink-faint); max-width:88ch}
   .fine code{font-family:var(--mono); background:var(--bg-2); border:1px solid var(--edge); border-radius:4px; padding:1px 6px; color:var(--ink-dim); font-size:11px}
+  /* Spec pages: the footer's folded list of the 40 static per-spec pages (2026-12-08).
+     Written by the build; it stays in the page after the script has drawn the grid. */
+  .specpages{margin-top:12px; font-size:12px; line-height:1.6; color:var(--ink-faint)}
+  .specpages > summary{cursor:pointer; color:var(--ink-dim); font-weight:600}
+  .specpages > summary span{font-weight:400; color:var(--ink-faint); margin-left:6px}
+  .specpages > summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
+  .specpages ul{list-style:none; margin:8px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:2px 14px; font-family:var(--mono)}
+  .specpages a{color:var(--accent-2)}
   .credit{margin-top:24px; padding-top:16px; border-top:1px solid var(--edge); text-align:center; font-size:12px; color:var(--ink-faint); letter-spacing:.02em}
   .credit b{font-family:var(--disp); font-weight:600; font-size:14.5px; color:var(--gold); letter-spacing:.05em}
   .credit .keep{display:block; margin-top:5px; font-size:11px; color:var(--ink-faint)}
@@ -1057,7 +1068,8 @@ try {
     .starbtn{min-width:32px; min-height:44px; padding:0 8px}
     .legend-wrap > summary, .sub-more > summary, .caveat-more > summary,
     .changes summary{min-height:44px; display:inline-flex; align-items:center}
-    .srclist a, .creditlist a, .live a{display:inline-block; padding:5px 0; min-height:26px}
+    .srclist a, .creditlist a, .live a, .specpages a{display:inline-block; padding:5px 0; min-height:26px}
+    .specpages > summary{min-height:44px; padding:12px 0}
   }
 
   /* Compare all — the full-roster matrix (overlay reuses the Spec Finder shell).
@@ -1380,6 +1392,10 @@ try {
              frozen — see src/freeze-season-archive.mjs). Footer, not a masthead tab:
              the tab strip is the two LIVE products (Riley, 2026-08-12). -->
         __ARCHIVE_LINKS__
+        <!-- One static page per spec (build-time, src/render-spec-page.mjs). This list is
+             the page's lasting set of links to them: the static grid's links above are
+             gone once render() has drawn the grid. -->
+        __SPEC_PAGE_LINKS__
       </div>
       <div>
         <h2 class="foot-h">__ERA_FEED_HEADING__</h2>
