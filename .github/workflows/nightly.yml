@@ -393,7 +393,7 @@ jobs:
             master and fails the night red either way.
 
             CLAUDE.md is ALREADY LOADED into your context — do not Read it, that is a
-            duplicate copy of about 190KB. Read the four refresh skills before acting:
+            duplicate 73KB copy. Read the four refresh skills before acting:
             .claude/skills/ptr-watch/SKILL.md
             .claude/skills/watch-creators/SKILL.md
             .claude/skills/refresh-tiers/SKILL.md
