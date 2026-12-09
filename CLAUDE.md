@@ -947,7 +947,11 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   (laid out, so nothing moves when it lifts), and the main script's last line calls
   `window.__unveil()`, which adds `html.booted`, once the fonts are in or after
   `FONT_WAIT_MS` (800), whichever is first. The font stylesheet is requested from the head
-  script, so the fonts download beside the page. The hold also lifts on any script error
+  script, so the fonts download beside the page. It is requested with `media="print"` and
+  switched to `all` on load, and that must stay: WebKit holds every later script while a
+  stylesheet that applies to the screen is pending, so requested plainly a font host that
+  never answered left Safari with no grid (the WebKit run of the invariant caught it on
+  the pull request; Chromium and Firefox do not block). The hold also lifts on any script error
   and 1.5s after the document is parsed, so a failed start shows the page instead of a
   blank one. The top bar is never held, so first paint is where it was. Measured locally
   on the gzipped page with Chromium (a slow-4G phone, a fast phone, a desktop): layout
@@ -955,7 +959,14 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   3.52s on the slow phone and about 0.07s later on the other two, the price of waiting for
   the fonts. With scripts off nothing is held. A UI invariant ("page start: …") pins that,
   the exact region held, and that the page still shows when the fonts never answer or
-  fail. Anything new that the script fills in above the grid is covered without further
+  fail. With the font stylesheet 700ms late the shift is still 0.000; 3s late the cap
+  shows the page in fallback fonts and the swap shifts it as it always did (0.03 desktop,
+  0.28 on the slow phone, where the pitch line re-wraps). **A UI test must wait for
+  `pageStarted`** (rows drawn and `html.booted`; the helper at the top of
+  `test/ui-invariants.test.mjs`), never for rows alone: held text is `visibility:hidden`
+  and its `innerText` is "", so a rows-only wait read empty strings whenever the fonts
+  were slower than the grid (7 Chromium and 2 WebKit failures in one local run, 0 in the
+  run before it). Anything new that the script fills in above the grid is covered without further
   work; a new element outside those three containers that changes size at start is not.
   **A page per spec** (2026-12-08, three owner choices the same day). Deep links are
   hash-based, so the site was one URL and a search for one spec had no page to land on.

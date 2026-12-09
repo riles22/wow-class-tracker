@@ -62,16 +62,23 @@ try {
    lifts it. Three ways out that need no success: any script error, 1.5s after the document
    is parsed, and the cap in the main script. With scripts off nothing is held back.
    The font stylesheet is requested here, not from the main script, so the fonts download
-   beside the page and are usually in before it has drawn itself. */
+   beside the page and are usually in before it has drawn itself. It is requested as a
+   print stylesheet and switched to all media once it has loaded: WebKit holds every later
+   script until a pending stylesheet that applies to the screen has answered, so requested
+   plainly from here a font host that never answers left Safari with no grid at all (the
+   WebKit run of the "page start" invariant caught exactly that). */
 (function () {
   var root = document.documentElement, shown = false;
   root.classList.add("js");
   window.__unveil = function () { if (!shown) { shown = true; root.classList.add("booted"); } };
   window.addEventListener("error", window.__unveil);
   document.addEventListener("DOMContentLoaded", function () { setTimeout(window.__unveil, 1500); });
-  var l = document.createElement("link"); l.rel = "stylesheet";
+  var l = document.createElement("link"); l.rel = "stylesheet"; l.media = "print";
   l.href = "https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap";
-  window.__fontCss = new Promise(function (done) { l.onload = l.onerror = done; });
+  window.__fontCss = new Promise(function (done) {
+    l.onload = function () { l.media = "all"; done(); };
+    l.onerror = done;
+  });
   document.head.appendChild(l);
 })();
 </script>
@@ -5235,7 +5242,10 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
    always did. */
 { const FONT_WAIT_MS = 800;
   const show = () => { if (typeof window.__unveil === "function") window.__unveil(); };
-  const fonts = Promise.resolve(window.__fontCss).then(() => document.fonts && document.fonts.ready);
+  // The layout read is what starts the font downloads when the stylesheet has only just
+  // been switched on: without it document.fonts has nothing loading yet, reads as ready,
+  // and the page would show a moment before its fonts swap in.
+  const fonts = Promise.resolve(window.__fontCss).then(() => { void document.documentElement.offsetHeight; return document.fonts && document.fonts.ready; });
   Promise.race([fonts, new Promise(done => setTimeout(done, FONT_WAIT_MS))]).then(show, show); }
 </script>
 </body>
