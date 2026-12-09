@@ -3261,3 +3261,41 @@ test("the page has headings to navigate by, and a row names itself", skipOpts, a
     assert.ok(Math.round(star.width) >= 24 && Math.round(star.height) >= 24,`the star is a 24px target on a mouse (${star.width}x${star.height})`);
   } finally { await page.close(); }
 });
+
+/* 2026-12-08: the build writes the grid into #matrix as a plain table, so the page names
+   every spec before any script runs. With scripts off it must be visible and say what the
+   drawn grid says by default; with scripts on it must be gone, not drawn beside the rows. */
+test("static grid: readable with scripts off, replaced with scripts on", skipOpts, async () => {
+  await ensureBrowser();
+  const off = await browser.newContext({ viewport: { width: 375, height: 812 }, javaScriptEnabled: false });
+  let staticRows;
+  try {
+    const page = await off.newPage();
+    await page.goto("file://" + DIST);
+    const table = page.locator("#matrix table.sgrid");
+    assert.equal(await table.count(), 1, "one static table in the grid mount");
+    assert.ok(await table.isVisible(), "the table is visible, not hidden text");
+    assert.equal(await page.locator(".row").count(), 0, "no drawn row without scripts");
+    const box = await table.boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= 375.5, `the table fits a 375px screen (${box.x} + ${box.width})`);
+    const lastCell = await table.locator("tbody tr").first().locator("td").last().boundingBox();
+    assert.ok(lastCell.x + lastCell.width <= 375.5, "its last column is on screen");
+    staticRows = await table.locator("tbody tr").evaluateAll(trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
+    assert.ok((await table.locator("caption").textContent()).includes(`Latest snapshot ${payload().meta.latestSnapshot}`),
+      "the caption dates the letters by the payload's latest snapshot");
+  } finally { await off.close(); }
+  assert.equal(staticRows.length, payload().specs.length, "every spec has a static row");
+
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  try {
+    await page.goto("file://" + DIST);
+    await page.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    assert.equal(await page.locator("table.sgrid").count(), 0, "the static table is gone once the grid is drawn");
+    assert.equal(await page.locator("#matrix > .row[data-idx]").count(), staticRows.length, "and every spec is drawn once");
+    // The default view (consensus, overall order) says exactly what the static table said.
+    const drawn = await page.locator("#matrix > .row[data-idx]").evaluateAll(rows => rows.map(row => [
+      row.querySelector(".spec-txt").textContent, row.querySelector(".cls").textContent, row.querySelector(".rolecell").title,
+      ...[...row.querySelectorAll(".tier")].map(t => t.textContent.trim())]));
+    assert.deepEqual(drawn, staticRows, "same specs, same letters, same order as the grid's default view");
+  } finally { await page.close(); }
+});

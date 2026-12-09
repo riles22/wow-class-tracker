@@ -540,6 +540,15 @@ try {
   /* overflow:clip (NOT hidden): hidden creates a scroll container, which silently kills
      position:sticky for the column header and group headers; clip just trims the radius. */
   .matrix{margin-top:6px; border:1px solid var(--edge); border-radius:12px; overflow:clip; background:var(--bg-2)}
+  /* The build-written table a reader gets before scripts run (and keeps with scripts off).
+     render() replaces it, so none of this styles the interactive grid. */
+  .sgrid{width:100%; border-collapse:collapse; font-family:var(--mono); font-size:12px}
+  .sgrid caption{caption-side:top; text-align:left; padding:9px 14px; font-family:var(--body); font-size:12px; line-height:1.45; color:var(--ink-dim); border-bottom:1px solid var(--edge)}
+  .sgrid th, .sgrid td{padding:6px 14px; text-align:left; font-weight:400; color:var(--ink-dim); border-bottom:1px solid var(--edge)}
+  .sgrid thead th{font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-struct)}
+  .sgrid tbody th, .sgrid .sg-t{font-weight:700; color:var(--ink)}
+  .sgrid tbody tr:last-child > *{border-bottom:0}
+  @media(max-width:759px){ .sgrid th, .sgrid td, .sgrid caption{padding-left:8px; padding-right:8px} }
   .head, .row{
     display:grid;
     /* Console, 2026-08-22. Ten data columns: star+rank, spec, class, role, overall,
@@ -1357,7 +1366,55 @@ try {
   <p id="forecast-grade" class="note standalone" hidden></p>
 
   <h2 class="vh">Spec grid</h2>
-  <div class="matrix" id="matrix"></div>
+  <!-- The build writes the grid here as a plain table (src/build.mjs, staticGridHTML), so
+       the page names every spec and its letters before any script runs. render() replaces
+       it with the interactive grid on startup. No data is written in this file. -->
+  <div class="matrix" id="matrix"><table class="sgrid">
+<caption>WoW Midnight tier list consensus, Season 2 (12.1): every spec's raid and Mythic+ letter, compared within role. Latest snapshot <time datetime="2026-12-08">2026-12-08</time>.</caption>
+<thead><tr><th scope="col">Spec</th><th scope="col">Class</th><th scope="col">Role</th><th scope="col">Raid</th><th scope="col">Mythic+</th></tr></thead>
+<tbody>
+<tr><th scope="row">Blood</th><td>Death Knight</td><td>Tank</td><td class="sg-t">S</td><td class="sg-t">S</td></tr>
+<tr><th scope="row">Arms</th><td>Warrior</td><td>DPS</td><td class="sg-t">S</td><td class="sg-t">S</td></tr>
+<tr><th scope="row">Subtlety</th><td>Rogue</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">S</td></tr>
+<tr><th scope="row">Arcane</th><td>Mage</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">A+</td></tr>
+<tr><th scope="row">Holy</th><td>Paladin</td><td>Healer</td><td class="sg-t">A</td><td class="sg-t">S</td></tr>
+<tr><th scope="row">Assassination</th><td>Rogue</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">S</td></tr>
+<tr><th scope="row">Devourer</th><td>Demon Hunter</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
+<tr><th scope="row">Guardian</th><td>Druid</td><td>Tank</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
+<tr><th scope="row">Elemental</th><td>Shaman</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">S</td></tr>
+<tr><th scope="row">Demonology</th><td>Warlock</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">A</td></tr>
+<tr><th scope="row">Frost</th><td>Death Knight</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A</td></tr>
+<tr><th scope="row">Retribution</th><td>Paladin</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
+<tr><th scope="row">Windwalker</th><td>Monk</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
+<tr><th scope="row">Restoration</th><td>Shaman</td><td>Healer</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
+<tr><th scope="row">Unholy</th><td>Death Knight</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A</td></tr>
+<tr><th scope="row">Marksmanship</th><td>Hunter</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
+<tr><th scope="row">Preservation</th><td>Evoker</td><td>Healer</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
+<tr><th scope="row">Holy</th><td>Priest</td><td>Healer</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
+<tr><th scope="row">Protection</th><td>Paladin</td><td>Tank</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
+<tr><th scope="row">Havoc</th><td>Demon Hunter</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">A</td></tr>
+<tr><th scope="row">Balance</th><td>Druid</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
+<tr><th scope="row">Shadow</th><td>Priest</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
+<tr><th scope="row">Restoration</th><td>Druid</td><td>Healer</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
+<tr><th scope="row">Discipline</th><td>Priest</td><td>Healer</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
+<tr><th scope="row">Protection</th><td>Warrior</td><td>Tank</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
+<tr><th scope="row">Brewmaster</th><td>Monk</td><td>Tank</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
+<tr><th scope="row">Feral</th><td>Druid</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">A</td></tr>
+<tr><th scope="row">Outlaw</th><td>Rogue</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">A</td></tr>
+<tr><th scope="row">Enhancement</th><td>Shaman</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">A</td></tr>
+<tr><th scope="row">Devastation</th><td>Evoker</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">C</td></tr>
+<tr><th scope="row">Vengeance</th><td>Demon Hunter</td><td>Tank</td><td class="sg-t">B</td><td class="sg-t">A</td></tr>
+<tr><th scope="row">Mistweaver</th><td>Monk</td><td>Healer</td><td class="sg-t">B</td><td class="sg-t">B</td></tr>
+<tr><th scope="row">Affliction</th><td>Warlock</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">C</td></tr>
+<tr><th scope="row">Frost</th><td>Mage</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">C</td></tr>
+<tr><th scope="row">Beast Mastery</th><td>Hunter</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">A</td></tr>
+<tr><th scope="row">Destruction</th><td>Warlock</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">B</td></tr>
+<tr><th scope="row">Survival</th><td>Hunter</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">B</td></tr>
+<tr><th scope="row">Fury</th><td>Warrior</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">B</td></tr>
+<tr><th scope="row">Augmentation</th><td>Evoker</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">C</td></tr>
+<tr><th scope="row">Fire</th><td>Mage</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">C</td></tr>
+</tbody>
+</table></div>
 
   <footer role="contentinfo">
     <div class="foot-grid">

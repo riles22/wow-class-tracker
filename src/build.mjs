@@ -40,6 +40,42 @@ export function sitemapXml(pages, latestSnapshot) {
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
 
+/* THE GRID BEFORE SCRIPTS RUN (2026-12-08, owner choice: a plain visible table). The 40
+   specs and their letters existed only in the script-drawn payload, so the HTML a crawler
+   or a no-script reader received named no spec. This writes one table into the grid's
+   mount point (#matrix): spec, class, role, and the raid and Mythic+ consensus letters,
+   with the snapshot date in its caption. render() in the template overwrites #matrix on
+   startup, so with scripts on the page is what it was and nothing is drawn twice.
+   It takes the PUBLICATION payload, the same object the build serialises for the page,
+   so a letter here cannot disagree with the letter the script draws. Order is the page's
+   default: overall (mean of the bracket scores that exist) descending, then class, then
+   spec. It uses none of the row classes the UI invariants read (.row, .tier, .spec-txt,
+   .cls), so a test can never count a static row as a drawn one. */
+export const STATIC_GRID_TOKEN = "__STATIC_GRID__";
+export function staticGridRows(published) {
+  const overall = spec => {
+    const parts = ["raid", "mplus"].map(b => spec.consensus?.[b]?.score).filter(v => typeof v === "number" && v >= 0);
+    return parts.length ? parts.reduce((x, y) => x + y, 0) / parts.length : -1;
+  };
+  const letter = (spec, bracket) => spec.consensus?.[bracket]?.tier ?? "—";
+  return [...published.specs]
+    .sort((a, b) => overall(b) - overall(a) || a.class.localeCompare(b.class) || a.spec.localeCompare(b.spec))
+    .map(spec => ({ spec: spec.spec, class: spec.class, role: spec.role, raid: letter(spec, "raid"), mplus: letter(spec, "mplus") }));
+}
+export function staticGridHTML(published, phases = PHASES) {
+  const season = `Season ${phases.seasonOrder.indexOf(phases.liveSeason) + 1}`;
+  const snapshot = published.meta?.latestSnapshot;
+  const dated = /^\d{4}-\d{2}-\d{2}$/.test(snapshot ?? "")
+    ? ` Latest snapshot <time datetime="${snapshot}">${snapshot}</time>.` : "";
+  const rows = staticGridRows(published).map(r =>
+    `<tr><th scope="row">${esc(r.spec)}</th><td>${esc(r.class)}</td><td>${esc(r.role)}</td>` +
+    `<td class="sg-t">${esc(r.raid)}</td><td class="sg-t">${esc(r.mplus)}</td></tr>`);
+  return `<table class="sgrid">\n` +
+    `<caption>WoW Midnight tier list consensus, ${esc(season)} (${esc(phases.liveLabel)}): every spec's raid and Mythic+ letter, compared within role.${dated}</caption>\n` +
+    `<thead><tr><th scope="col">Spec</th><th scope="col">Class</th><th scope="col">Role</th><th scope="col">Raid</th><th scope="col">Mythic+</th></tr></thead>\n` +
+    `<tbody>\n${rows.join("\n")}\n</tbody>\n</table>`;
+}
+
 /* ERA TOKENS (2026-08-11, docs/era-prose-scope.md item 1). The static masthead/footer
    prose used to hardcode "12.1 PTR" and "12.0.7 / Season 1" — era literals, which are
    DATA, in a template CLAUDE.md rule 4 says holds none. Substituting them at build time
@@ -107,8 +143,15 @@ export async function build(root = ROOT) {
   payload.meta.wclPartitions = leaderboardPartitions();
   const forecastReportHTML = renderForecastReport(forecastReport);
   // Escape "<" so the payload can never terminate the surrounding <script> block.
-  const json = JSON.stringify(publicationPayload(payload)).replace(/</g, "\\u003c");
-  let html = template.replace("__DATA_JSON__", () => json);
+  const pagePayload = publicationPayload(payload);
+  const json = JSON.stringify(pagePayload).replace(/</g, "\\u003c");
+  // The static grid goes in first, into the template alone: exactly one mount, and the
+  // token can never be matched inside the payload.
+  if (template.split(STATIC_GRID_TOKEN).length !== 2) {
+    throw new Error(`src/template.html must hold the ${STATIC_GRID_TOKEN} placeholder exactly once`);
+  }
+  let html = template.replace(STATIC_GRID_TOKEN, () => staticGridHTML(pagePayload))
+    .replace("__DATA_JSON__", () => json);
 
   for (const [token, value] of Object.entries(eraTokensFor(PHASES))) {
     if (!html.includes(token)) throw new Error(`src/template.html is missing the ${token} placeholder`);
