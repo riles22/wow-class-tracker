@@ -121,7 +121,7 @@ policy this replaces, and any older paragraph about waiting for 12.2, are histor
   gate; between cycles it says the lane is dormant.
 - `npm run serve` — preview `dist/` at http://localhost:8317 (serves every published
   page: `/` → index.html, `/forecast-report.html` → the forecast report card, `/s1.html` →
-  the frozen Season-1 archive, plus `/robots.txt`, `/sitemap.xml` and `/og-card.png`;
+  the frozen Season-1 archive, plus `/robots.txt`, `/sitemap.xml`, `/favicon.ico` and `/og-card.png`;
   serve.mjs allowlists each by name, and serves `/specs/<name>.html` only for a file that
   is in `dist/specs/`; any other path under `/specs/` is a 404, with no index fallback)
 - `npm run report-card` — grade the frozen pre-launch projection. Pre-settlement it runs in
@@ -915,6 +915,14 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   `src/assets/og-card.png`. Like the description, the card names no patch. The tracker's
   title leads with the search phrase, "WoW Tier List Consensus for Raid and Mythic+ —
   Spec Tracker". The link-preview build test pins all of it.
+  **`/favicon.ico`** (2026-12-08, owner go-ahead). The site's root answered 404 for it.
+  Google reads the page's icon links and already held the mark, but other crawlers and
+  link-preview tools ask the root for `/favicon.ico` without reading the page. The build
+  now copies `src/assets/favicon.ico` to `dist/`: the brand mark at 16, 32 and 48px,
+  rendered from the SVG in the template's first icon link and packed as 32-bit BMP
+  entries. No page links it, so the icon links and the tests that pin them are unchanged.
+  If the mark changes, regenerate the file from the new SVG together with
+  `favicon-192.png`. The build test pins the copy and the three sizes.
   **Static grid** (2026-12-08, owner choice: a plain visible table). The 40 specs and
   their letters existed only in the script-drawn payload, so the HTML a crawler received
   named no spec. The build now writes a table into the grid's mount (`staticGridHTML` in
@@ -1802,7 +1810,7 @@ src/      build.mjs · template.html · render.mjs · normalize.mjs · validate.
           where the answer key is the CURRENT live consensus the forecast is designed to
           diverge from, so "misses" there are expected and only GRADE mode scores accuracy) ·
           audit-creators.mjs (`npm run audit:creators` — the creator-layer invariants) ·
-          assets/ (favicon + apple-touch icons and og-card.png, copied into dist/ by
+          assets/ (favicon + apple-touch icons, favicon.ico and og-card.png, copied into dist/ by
           build.mjs; og-card.html is the card's unpublished source) ·
           quiet-reporter.mjs (the AGENT lane's `node --test` reporter — `npm run test:quiet`;
           counts + full red diagnostics in 63 bytes against TAP's 84KB. No gate uses it and
@@ -1839,7 +1847,7 @@ dist/     index.html  (generated — open directly in a browser; the one LIVE pa
           invariant's href allowlist name each one explicitly)
           + specs/<spec>-<class>.html — one static page per spec, 40 of them, rebuilt and
           committed with the rest of dist/ since 2026-12-08
-          + robots.txt, sitemap.xml and og-card.png (the link-preview image), written
+          + robots.txt, sitemap.xml, favicon.ico and og-card.png (the link-preview image), written
           by the build since 2026-12-08
 docs/     working notes (finder-audit.md — HISTORY, the Spec Finder was removed
           2026-08-05 · security-audit-2026-07.md ·
