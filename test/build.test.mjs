@@ -9,6 +9,7 @@ import { specPageLinksHTML, specPageName, specPagePlan, SPEC_PAGE_DIR } from "..
 import { loadData } from "../src/validate.mjs";
 import { leaderboardPartitions } from "../src/wcl-live.mjs";
 import { VISIT_COUNTER } from "../src/analytics.mjs";
+import { ISSUES_URL, SITE_NOTICE_TOKEN, TRADEMARK_NOTICE, contactNoticeHTML, siteNoticeLinesHTML } from "../src/site-notice.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -55,7 +56,9 @@ test("build produces the tracker and fetchable launcher icons", async () => {
       assert.ok(html.includes(link), `missing exact ${icon.name} link`);
       const liveUrl = new URL(href, "https://wowspectracker.com/index.html");
       assert.equal(liveUrl.pathname, href, `${icon.name} must sit at the site root`);
-      assert.ok(!html.includes("/wow-class-tracker/"), "no link may still use the old Pages project path");
+      // The footer's contact link names the repository on github.com, which shares the old
+      // project path's text; it is removed by its exact address, so any other use still fails.
+      assert.ok(!html.replaceAll(ISSUES_URL, "").includes("/wow-class-tracker/"), "no link may still use the old Pages project path");
 
       const source = await readFile(path.join(ROOT, "src", "assets", icon.name));
       const built = await readFile(path.join(root, "dist", icon.name));
@@ -79,6 +82,15 @@ test("build produces the tracker and fetchable launcher icons", async () => {
       assert.equal(html.split(JSON.stringify(value)).length, 2, `${value} is written into the head script exactly once`);
     }
     assert.doesNotMatch(html, /__GC_[A-Z]+__/, "no counter placeholder is left in the page");
+
+    /* The footer's fan-site notice (src/site-notice.mjs): whose the game's names are, that
+       the site is not Blizzard's, and where a correction or removal request goes. */
+    assert.equal(html.split(siteNoticeLinesHTML({ newTab: true })).length, 2, "the tracker's footer carries the notice exactly once");
+    assert.ok(!html.includes(SITE_NOTICE_TOKEN), "no notice placeholder is left in the page");
+    assert.match(TRADEMARK_NOTICE, /trademarks? of Blizzard Entertainment, Inc\./);
+    assert.match(TRADEMARK_NOTICE, /not affiliated with or endorsed by Blizzard Entertainment\.$/);
+    assert.equal(ISSUES_URL, "https://github.com/riles22/wow-class-tracker/issues", "the contact route is this repository's public issues page");
+    assert.ok(contactNoticeHTML().includes(`href="${ISSUES_URL}"`) && !contactNoticeHTML().includes("target="), "a script-free page's link opens in place");
 
     /* Era tokens (2026-08-11): the masthead/footer era prose is substituted at build time
        from PHASES, so the launch-day label flip and the season flip need no template edits.

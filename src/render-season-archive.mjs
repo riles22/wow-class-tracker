@@ -13,6 +13,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
+import { siteNoticeLinesHTML } from "./site-notice.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -103,6 +104,9 @@ export async function renderSeasonArchive(archive, { root = ROOT } = {}) {
     `<b>src/freeze-season-archive.mjs</b> — a one-shot, append-only record; this page is regenerated from it verbatim and never refreshed.</p>`;
 
   const tokens = {
+    // The footer's fan-site notice (src/site-notice.mjs). First, so it is filled before any
+    // text from the record is in the page.
+    __SITE_NOTICE__: siteNoticeLinesHTML({ newTab: true }),
     __SEASON_ID__: esc(archive.season),
     __SEASON_NAME__: esc(archive.seasonName),
     __SEASON_NAME_UPPER__: esc(archive.seasonName.toUpperCase()),

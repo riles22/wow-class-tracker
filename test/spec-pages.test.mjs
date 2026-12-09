@@ -8,6 +8,7 @@ import { build, SITE_URL, staticGridRows, sitemapXml } from "../src/build.mjs";
 import { esc } from "../src/html-safety.mjs";
 import { PHASES } from "../src/render.mjs";
 import { VISIT_COUNTER, visitPixelHTML } from "../src/analytics.mjs";
+import { siteNoticeLinesHTML } from "../src/site-notice.mjs";
 import { currentNumbers, renderSpecPage, specHashSlug, specPageLinksHTML, specPageMeta, specPageName, specPagePlan, specPageSlug,
   SPEC_HASH_SLUG_SOURCE, SPEC_PAGE_DIR, SPEC_PAGE_SLUG } from "../src/render-spec-page.mjs";
 
@@ -78,6 +79,7 @@ test("every spec has exactly one page, its letters are the payload's, and the si
       // name, nothing else. Removed by exact text, so any other image still fails below.
       const pixel = visitPixelHTML(`/${SPEC_PAGE_DIR}/${slug}.html`, specPageMeta(spec, published, { siteUrl: SITE_URL }).name);
       assert.equal(html.split(pixel).length, 2, `${name}: exactly one visit pixel, for its own path`);
+      assert.equal(html.split(siteNoticeLinesHTML()).length, 2, `${name}: the footer's fan-site notice, once`);
       assert.ok(html.includes(`img-src 'self' data: ${VISIT_COUNTER.endpoint};`), `${name}: the policy admits the pixel's endpoint and no other image host`);
       assert.ok(!/\ssrc=|\son[a-z]+=|href="\s*javascript:/i.test(html.replace(pixel, "")), `${name}: no other image, no handler or script address`);
 
