@@ -1070,6 +1070,17 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
     the script run, it reported "not counting because of: localhost" and would have sent
     the path `/`; a spec page asked the endpoint once for its own path. Layout shift
     stayed 0.000. Not checked until it is live: a visit appearing on the dashboard.
+  **Fan-site notice** (2026-12-08, owner go-ahead). Every published page's footer carries
+  two more lines: that World of Warcraft and Blizzard Entertainment are Blizzard's
+  trademarks and this fan-made site is not affiliated with or endorsed by Blizzard, and
+  that a correction or removal request goes to the repository's public issues page. The
+  footer credited its outlets and creators and said nothing about Blizzard.
+  `src/site-notice.mjs` is the only place the wording and the issues address are written;
+  the three templates take it through the `__SITE_NOTICE__` token and the forecast report
+  through `siteNoticeInlineHTML`. The build tests pin it once on each page type. Left out
+  on purpose: terms of use (no accounts, nothing sold), a cookie notice (no cookies) and a
+  privacy page (the visit-counting line is the whole of it). The Forever tracker carries
+  its own copy of the notice with its own issues address.
   Findings 6 to 8, 11 and 12 followed the same day. The footer section labels are `h2`s
   and the grid has a visually hidden one (`.vh`); the archive page has a `main`. A row
   carries an `aria-label` (`rowLabel`: spec, class, role, overall, and both letters with
@@ -1796,6 +1807,8 @@ src/      build.mjs · template.html · render.mjs · normalize.mjs · validate.
           script-free static pages written by every build from the publication payload) ·
           analytics.mjs (the visit counter: GoatCounter's site code, pinned script and hash,
           the pixel for script-free pages, and the browser tests' block on its hosts) ·
+          site-notice.mjs (the footer's fan-site notice: the Blizzard trademark and
+          not-affiliated line and the contact line, one wording for every page) ·
           digest.mjs (per-run change digest) ·
           coverage.mjs (`npm run coverage` — the open cycle's writeup and take gaps,
           computed; the digest's coverage line and the claude-md test read the same function) ·

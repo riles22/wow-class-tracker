@@ -6,6 +6,7 @@ import { loadData } from "../src/validate.mjs";
 import { loadSnapshots, gradeSnapshot, carryForward } from "../src/report-card.mjs";
 import { createForecastReport, renderForecastReport, FORECAST_REPORT_PIXEL } from "../src/render-forecast-report.mjs";
 import { VISIT_COUNTER } from "../src/analytics.mjs";
+import { siteNoticeInlineHTML } from "../src/site-notice.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fixture = await loadData(ROOT);
@@ -182,6 +183,7 @@ test("rendering is deterministic, escapes provenance, and stays entirely offline
   // The page's one image is its own visit pixel, written by the build; the hostile fixture
   // must not have added another, so it is removed by exact text before the check.
   assert.equal(html.split(FORECAST_REPORT_PIXEL).length, 2, "exactly one visit pixel");
+  assert.equal(html.split(siteNoticeInlineHTML()).length, 2, "the footer's fan-site notice, once");
   assert.doesNotMatch(html.replace(FORECAST_REPORT_PIXEL, ""), /<script\b|<img\b|url\(/i);
   const tags = [...html.matchAll(/<[^>]*>/g)].map(m => m[0]).join("\n");
   assert.doesNotMatch(tags, /\sonerror\s*=/i, "escaped prose must never become an event attribute");

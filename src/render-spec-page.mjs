@@ -30,6 +30,7 @@ import { fileURLToPath } from "node:url";
 import { esc, scriptTagCount } from "./html-safety.mjs";
 import { PHASES } from "./render.mjs";
 import { VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
+import { siteNoticeLinesHTML } from "./site-notice.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -313,6 +314,8 @@ export function renderSpecPage(spec, published, { template, phases = PHASES, sit
   const tokens = {
     // The page has no script, so its visit is counted by a 1x1 image (src/analytics.mjs).
     __VISIT_PIXEL__: visitPixelHTML(new URL(meta.url).pathname, meta.name),
+    // The footer's fan-site notice, the same fixed text on every page (src/site-notice.mjs).
+    __SITE_NOTICE__: siteNoticeLinesHTML(),
     __TITLE__: esc(meta.title),
     __DESCRIPTION__: esc(meta.description),
     __URL__: esc(meta.url),

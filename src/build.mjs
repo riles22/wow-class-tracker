@@ -15,6 +15,7 @@ import { createForecastReport, renderForecastReport } from "./render-forecast-re
 import { esc, inlineScripts, scriptTagCount } from "./html-safety.mjs";
 import { leaderboardPartitions } from "./wcl-live.mjs";
 import { VISIT_COUNTER, VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
+import { SITE_NOTICE_TOKEN, siteNoticeLinesHTML } from "./site-notice.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ICON_ASSETS = ["favicon-192.png", "apple-touch-icon.png"];
@@ -166,9 +167,14 @@ export async function build(root = ROOT) {
   if (template.split(SPEC_PAGE_LINKS_TOKEN).length !== 2) {
     throw new Error(`src/template.html must hold the ${SPEC_PAGE_LINKS_TOKEN} placeholder exactly once`);
   }
-  // Both build-written blocks go into the template in one pass, so neither is scanned for
-  // the other's token; the payload follows them.
-  const staticBlocks = { [STATIC_GRID_TOKEN]: staticGridHTML(pagePayload), [SPEC_PAGE_LINKS_TOKEN]: specPageLinksHTML(pagePayload) };
+  if (template.split(SITE_NOTICE_TOKEN).length !== 2) {
+    throw new Error(`src/template.html must hold the ${SITE_NOTICE_TOKEN} placeholder exactly once`);
+  }
+  // The build-written blocks go into the template in one pass, so none is scanned for
+  // another's token; the payload follows them. The third is the footer's fan-site notice
+  // (src/site-notice.mjs), fixed text that every page shares.
+  const staticBlocks = { [STATIC_GRID_TOKEN]: staticGridHTML(pagePayload), [SPEC_PAGE_LINKS_TOKEN]: specPageLinksHTML(pagePayload),
+    [SITE_NOTICE_TOKEN]: siteNoticeLinesHTML({ newTab: true }) };
   let html = template.replace(new RegExp(Object.keys(staticBlocks).join("|"), "g"), token => staticBlocks[token])
     .replace("__DATA_JSON__", () => json);
 
