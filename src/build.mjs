@@ -20,7 +20,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ICON_ASSETS = ["favicon-192.png", "apple-touch-icon.png"];
 /* og-card.png is the 1200x630 link-preview image every page names in og:image
    (2026-12-08; its source is src/assets/og-card.html, which is not published). */
-const STATIC_ASSETS = [...ICON_ASSETS, "og-card.png"];
+/* favicon.ico (2026-12-08) is the same brand mark at 16, 32 and 48px. No page links it:
+   the pages name the SVG and the PNG above. It is for the crawlers and link-preview tools
+   that ask a site's root for /favicon.ico without reading the page, which got a 404. */
+const STATIC_ASSETS = [...ICON_ASSETS, "favicon.ico", "og-card.png"];
 export const SITE_URL = "https://wowspectracker.com/";
 
 /* What a crawler is told (2026-12-08). Both files 404'd until then, so a search engine

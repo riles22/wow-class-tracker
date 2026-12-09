@@ -65,6 +65,19 @@ test("build produces the tracker and fetchable launcher icons", async () => {
       assert.equal(built.readUInt32BE(20), icon.height, `${icon.name} height mismatch`);
     }
 
+    /* /favicon.ico: what a crawler or a link-preview tool asks the site's root for without
+       reading the page. The build ships it; no page links it. */
+    const ico = await readFile(path.join(root, "dist", "favicon.ico"));
+    assert.deepEqual(ico, await readFile(path.join(ROOT, "src", "assets", "favicon.ico")), "favicon.ico must be copied byte-for-byte");
+    assert.deepEqual([ico.readUInt16LE(0), ico.readUInt16LE(2)], [0, 1], "favicon.ico must be an ICO file");
+    const icoImages = Array.from({ length: ico.readUInt16LE(4) }, (_, i) => {
+      const at = 6 + 16 * i;
+      assert.ok(ico.readUInt32LE(at + 12) + ico.readUInt32LE(at + 8) <= ico.length, "every image the directory names is inside the file");
+      return `${ico[at]}x${ico[at + 1]}@${ico.readUInt16LE(at + 6)}`;
+    });
+    assert.deepEqual(icoImages, ["16x16@32", "32x32@32", "48x48@32"], "favicon.ico holds the mark at 16, 32 and 48px, with alpha");
+    assert.ok(!/favicon\.ico/.test(html), "no page links favicon.ico: the SVG and PNG links stay the page's icons");
+
     const csp = /<meta[^>]+Content-Security-Policy[^>]+content="([^"]*)"/i.exec(html)?.[1] ?? "";
     assert.match(csp, /(?:^|;)\s*default-src 'none'\s*(?:;|$)/, "CSP must retain default-src 'none'");
     /* The visit counter (src/analytics.mjs) is the policy's only outside script, its only

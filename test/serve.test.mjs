@@ -23,6 +23,7 @@ test("the preview server serves a spec page only when its name has the page shap
     assert.deepEqual(await fileFor("/", root), { name: "index.html", type: html });
     assert.deepEqual(await fileFor("/forecast-report.html", root), { name: "forecast-report.html", type: html });
     assert.deepEqual(await fileFor("/sitemap.xml", root), { name: "sitemap.xml", type: "application/xml; charset=utf-8" });
+    assert.deepEqual(await fileFor("/favicon.ico", root), { name: "favicon.ico", type: "image/x-icon" }, "an icon request is not answered with the page");
     assert.deepEqual(await fileFor("/anything-else", root), { name: "index.html", type: html });
     assert.deepEqual(await fileFor("/secret.html", root), { name: "index.html", type: html }, "a file in dist that is not allowlisted is never read");
 
