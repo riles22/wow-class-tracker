@@ -2,11 +2,28 @@
 // by the trusted build job, transferred as a separate Actions artifact, and checked
 // against the workflow's immutable commit before any public response is accepted.
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const DEPLOYED_PAGES = Object.freeze(["index.html", "forecast-report.html"]);
+/* The per-spec pages (2026-12-08, dist/specs/<spec>-<class>.html). Which specs exist is the
+   build's business, so the manifest lists whatever pages the build wrote into that folder,
+   after the two fixed pages, and both ends hold their names to one shape and one order. A
+   name of any other shape (a path with "..", a second folder, another extension) is refused
+   before any request is made. */
+export const SPEC_PAGE_DIR = "specs";
+const SPEC_PAGE_PATH = /^specs\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/;
+const MAX_SPEC_PAGES = 200;
+function specPagePaths(dist) {
+  let names;
+  try { names = readdirSync(join(dist, SPEC_PAGE_DIR)); }
+  catch (error) { if (error?.code === "ENOENT") return []; throw error; }
+  const paths = names.map(name => `${SPEC_PAGE_DIR}/${name}`).sort();
+  const odd = paths.filter(path => !SPEC_PAGE_PATH.test(path));
+  if (odd.length || paths.length > MAX_SPEC_PAGES) throw new Error(`Unexpected content in ${SPEC_PAGE_DIR}/: ${odd.join(", ") || `${paths.length} pages`}.`);
+  return paths;
+}
 const NORMALIZATION = "html-newlines-lf";
 const normalizeHtml = html => html.replace(/\r\n?/g, "\n");
 const digest = html => createHash("sha256").update(normalizeHtml(html), "utf8").digest("hex");
@@ -16,7 +33,7 @@ export function createDeploymentManifest({ dist, commitSha }) {
   if (!validSha(commitSha)) throw new Error("Expected a full lowercase 40-character commit SHA.");
   return {
     schemaVersion: 1, commitSha, normalization: NORMALIZATION,
-    pages: DEPLOYED_PAGES.map(path => {
+    pages: [...DEPLOYED_PAGES, ...specPagePaths(dist)].map(path => {
       const html = normalizeHtml(readFileSync(join(dist, path), "utf8"));
       if (!/<html[\s>]/i.test(html)) throw new Error(`${path} is empty or is not an HTML document.`);
       return { path, sha256: digest(html), bytes: Buffer.byteLength(html, "utf8") };
@@ -27,9 +44,13 @@ export function createDeploymentManifest({ dist, commitSha }) {
 export function validateDeploymentManifest(manifest, expectedSha) {
   if (!validSha(expectedSha) || manifest?.commitSha !== expectedSha) throw new Error("Deployment manifest commit does not match the trusted expected commit SHA.");
   if (manifest.schemaVersion !== 1 || manifest.normalization !== NORMALIZATION) throw new Error("Unsupported deployment manifest format or normalization.");
-  if (!Array.isArray(manifest.pages) || manifest.pages.length !== DEPLOYED_PAGES.length ||
-      manifest.pages.some((page, index) => page?.path !== DEPLOYED_PAGES[index] || !/^[a-f0-9]{64}$/.test(page.sha256) || !Number.isSafeInteger(page.bytes) || page.bytes <= 0)) {
-    throw new Error("Deployment manifest must contain the two expected pages and valid hashes/sizes in canonical order.");
+  const pages = Array.isArray(manifest.pages) ? manifest.pages : [];
+  const specPages = pages.slice(DEPLOYED_PAGES.length);
+  if (pages.length < DEPLOYED_PAGES.length || specPages.length > MAX_SPEC_PAGES ||
+      DEPLOYED_PAGES.some((path, index) => pages[index]?.path !== path) ||
+      specPages.some((page, index) => typeof page?.path !== "string" || !SPEC_PAGE_PATH.test(page.path) || (index > 0 && !(specPages[index - 1].path < page.path))) ||
+      pages.some(page => !/^[a-f0-9]{64}$/.test(page?.sha256) || !Number.isSafeInteger(page.bytes) || page.bytes <= 0)) {
+    throw new Error("Deployment manifest must contain the two expected pages, then any spec pages in order, each with a valid hash and size.");
   }
 }
 
@@ -140,10 +161,12 @@ async function main(args) {
   } else {
     if (!options["--url"] || options["--dist"]) throw new Error("Verification requires --url and does not accept --dist.");
     const report = await verifyDeployment({ manifest: JSON.parse(readFileSync(options["--manifest"], "utf8")), expectedSha: options["--sha"], baseUrl: options["--url"],
-      onAttempt: attempt => console.log(`Deployment verification ${attempt.attempt}/10: ${attempt.pages.map(page => `${page.path} ${page.ok ? "verified" : page.error}`).join("; ")}`),
+      // One line per attempt: the count that matched, then each page that did not and why.
+      onAttempt: attempt => console.log(`Deployment verification ${attempt.attempt}/10: ${attempt.pages.filter(page => page.ok).length}/${attempt.pages.length} pages verified` +
+        attempt.pages.filter(page => !page.ok).map(page => `; ${page.path} ${page.error}`).join("")),
     });
     if (!report.ok) throw new Error(`Deployment verification failed for ${report.commitSha} after ${report.attempt} attempts.`);
-    console.log(`Both published pages match build ${report.commitSha}.`);
+    console.log(`All ${report.pages.length} published pages match build ${report.commitSha}.`);
   }
 }
 

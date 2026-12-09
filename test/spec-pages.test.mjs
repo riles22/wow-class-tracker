@@ -1,0 +1,351 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile, readdir, mkdtemp, cp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { build, SITE_URL, staticGridRows, sitemapXml } from "../src/build.mjs";
+import { esc } from "../src/html-safety.mjs";
+import { PHASES } from "../src/render.mjs";
+import { currentNumbers, renderSpecPage, specHashSlug, specPageLinksHTML, specPageMeta, specPageName, specPagePlan, specPageSlug,
+  SPEC_HASH_SLUG_SOURCE, SPEC_PAGE_DIR, SPEC_PAGE_SLUG } from "../src/render-spec-page.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const unesc = s => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+const dayOf = value => (String(value ?? "").match(/^\d{4}-\d{2}-\d{2}/) ?? [null])[0];
+const BRACKETS = ["raid", "mplus"];
+
+/* 2026-12-08: one static page per spec. The whole site was one URL (deep links are
+   hash-based), so a search for one spec had no page of its own. These tests hold the three
+   things the pages promise: every spec has exactly one, a letter on a page is the payload's
+   letter (so it is the grid's), and the sitemap lists exactly the pages written. */
+test("every spec has exactly one page, its letters are the payload's, and the sitemap lists the pages written", async t => {
+  const root = await mkdtemp(path.join(tmpdir(), "tracker-specpages-"));
+  try {
+    await cp(path.join(ROOT, "data"), path.join(root, "data"), { recursive: true });
+    await cp(path.join(ROOT, "src"), path.join(root, "src"), { recursive: true });
+    const result = await build(root);
+    const dist = path.dirname(result.outPath);
+    const index = await readFile(result.outPath, "utf8");
+    const published = JSON.parse(index.split("\n").find(l => l.includes("const DATA =")).match(/const DATA = (.*);$/)[1]);
+    assert.equal(published.specs.length, 40);
+
+    // Exactly one page per spec, and no file that is not a spec's page.
+    const plan = specPagePlan(published);
+    const files = (await readdir(path.join(dist, SPEC_PAGE_DIR))).sort();
+    assert.deepEqual(files, plan.map(p => `${p.slug}.html`).sort(), "dist/specs holds each spec's page and nothing else");
+    assert.equal(new Set(files).size, 40, "40 different pages");
+    assert.equal(result.specPages, 40, "the build reports what it wrote");
+    for (const p of plan) {
+      assert.match(p.slug, SPEC_PAGE_SLUG, `${p.slug}: a plain file name`);
+      assert.equal(p.slug, specPageSlug(p.spec));
+      assert.equal(p.name, specPageName(p.spec));
+    }
+    // Spec first, the way a spec is searched for; the drawer link keeps the tracker's order.
+    const frost = plan.find(p => p.spec.class === "Mage" && p.spec.spec === "Frost");
+    assert.deepEqual([frost.name, frost.hash], ["specs/frost-mage.html", "mage-frost"]);
+    const bm = plan.find(p => p.spec.class === "Hunter" && p.spec.spec === "Beast Mastery");
+    assert.deepEqual([bm.name, bm.hash], ["specs/beast-mastery-hunter.html", "hunter-beast-mastery"]);
+
+    // The sitemap lists exactly the pages this build wrote: the top-level pages and these 40.
+    const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
+    const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]);
+    const top = (await readdir(dist)).filter(f => f.endsWith(".html"));
+    assert.deepEqual([...locs].sort(),
+      [...top.map(name => SITE_URL + (name === "index.html" ? "" : name)), ...plan.map(p => SITE_URL + p.name)].sort(),
+      "one <loc> per page written, no page missing and no address without a page");
+    for (const p of plan)
+      assert.ok(sitemap.includes(`<url><loc>${SITE_URL}${p.name}</loc><lastmod>${published.meta.latestSnapshot}</lastmod></url>`), `${p.name}: listed with the snapshot date`);
+
+    const gridRows = new Map(staticGridRows(published).map(r => [r.page, r]));
+    const lists = published.sources.filter(s => s.kind === "tier-list");
+    const sourceName = id => published.sources.find(s => s.id === id)?.name ?? id;
+    const siblings = new Set(plan.map(p => `${p.slug}.html`));
+    const seasonName = `Season ${PHASES.seasonOrder.indexOf(PHASES.liveSeason) + 1}`;
+    let numbersShown = 0, numbersLeft = 0, simTables = 0, tierSets = 0, listLetters = 0;
+
+    for (const { spec, slug, name, hash } of plan) {
+      const html = await readFile(path.join(dist, SPEC_PAGE_DIR, `${slug}.html`), "utf8");
+      const who = `${spec.spec} ${spec.class}`;
+
+      // A plain document: no script, a policy that refuses one, nothing left unreplaced.
+      assert.ok(!/<script/i.test(html), `${name}: no script tag`);
+      assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'none'; [^"]*">/, `${name}: its own script-refusing policy`);
+      assert.ok(!/__[A-Z_]+__/.test(html), `${name}: no unreplaced placeholder`);
+      assert.ok(!html.includes("\r"), `${name}: written LF`);
+      assert.ok(!/\ssrc=|\son[a-z]+=|href="\s*javascript:/i.test(html), `${name}: no image, handler or script address`);
+
+      // Its own title, description and address, naming spec, class and the live season.
+      const meta = specPageMeta(spec, published, { siteUrl: SITE_URL });
+      const title = unesc(html.match(/<title>([^<]*)<\/title>/)[1]);
+      const description = unesc(html.match(/<meta name="description" content="([^"]*)">/)[1]);
+      assert.equal(title, meta.title);
+      assert.equal(description, meta.description);
+      for (const text of [title, description]) {
+        assert.ok(text.includes(spec.spec) && text.includes(spec.class), `${name}: "${text}" names the spec and its class`);
+        assert.ok(text.includes(seasonName), `${name}: "${text}" names the live season`);
+      }
+      assert.ok(html.includes(`<link rel="canonical" href="${SITE_URL}${name}">`), `${name}: canonical is its own address`);
+      assert.ok(html.includes(`<meta property="og:image" content="${SITE_URL}og-card.png">`), `${name}: the preview card`);
+      assert.equal(html.split("<h1>").length, 2, `${name}: one h1`);
+      assert.ok(html.match(/<h1>([^<]*)/)[1].includes(esc(who)), `${name}: the h1 names the spec`);
+
+      // THE LETTERS. Every letter on the page is read by its data-letter key and compared
+      // with the payload: the consensus letters, the lede's copy of them, and each list's own.
+      const chips = [...html.matchAll(/<span class="(?:tier [a-z0-9-]+|none)" data-letter="([^"]+)">([^<]*)<\/span>/g)].map(m => [m[1], unesc(m[2])]);
+      assert.equal(html.split("data-letter=").length - 1, chips.length, `${name}: every data-letter is a chip the test read`);
+      const expected = new Map();
+      for (const b of BRACKETS) {
+        const c = spec.consensus?.[b];
+        expected.set(`cons-${b}`, c?.tier ?? "—");
+        if (c?.tier) expected.set(`lede-${b}`, c.tier);
+      }
+      for (const s of lists) {
+        const per = b => (spec.consensus?.[b]?.perSource ?? []).find(p => p.source === s.id);
+        if (!BRACKETS.some(per)) continue;                       // a list that counts in neither bracket has no row
+        for (const b of BRACKETS) { expected.set(`${s.id}-${b}`, per(b)?.tier ?? "—"); if (per(b)) listLetters++; }
+      }
+      assert.deepEqual(chips.sort(), [...expected].sort(), `${name}: the page's letters are the payload's, each once, and no other`);
+      // ...and so the grid's: the static table is made from the same payload.
+      const row = gridRows.get(name);
+      assert.ok(row, `${name}: the static grid links here`);
+      assert.deepEqual([expected.get("cons-raid"), expected.get("cons-mplus")], [row.raid, row.mplus], `${name}: the grid row's letters`);
+      for (const b of BRACKETS) {
+        const c = spec.consensus?.[b];
+        if (c?.tier) assert.ok(html.includes(`data-letter="cons-${b}">${esc(c.tier)}</span><span class="score">${esc(c.score)}</span>`), `${name}: the ${b} consensus score beside its letter`);
+      }
+
+      // THE NUMBERS stay numbers, each with its source's name and its date.
+      const numbers = currentNumbers(spec, PHASES, published.wclCoverage?.encounters);
+      const section = html.slice(html.indexOf('<section aria-labelledby="h-numbers">'));
+      const numbersHTML = section.slice(0, section.indexOf("</section>"));
+      assert.ok(numbersHTML.length > 0, `${name}: a numbers section`);
+      assert.ok(!/data-letter|class="tier/.test(numbersHTML), `${name}: no number is drawn as a letter`);
+      const rows = [...numbersHTML.matchAll(/<tr data-number="(raid|mplus)"><th scope="row"><span class="mname">([^<]*)<\/span><span class="msrc"><b>([^<]*)<\/b> · (?:latest included log )?<time datetime="(\d{4}-\d{2}-\d{2})">\4<\/time>[\s\S]*?<\/th><td class="num">([^<]*?)(?: <span class="unit">([^<]*)<\/span>)?<\/td><td class="rank">([\s\S]*?)<\/td><\/tr>/g)];
+      assert.equal(numbersHTML.split("<tr data-number=").length - 1, rows.length, `${name}: every number row carries a source name and a date`);
+      const shown = [...numbers.raid, ...numbers.mplus];
+      assert.deepEqual(rows.map(r => [r[1], unesc(r[2]), unesc(r[3]), r[4], r[5], r[6] == null ? null : unesc(r[6])]),
+        shown.map(m => [m.bracket, m.name, sourceName(m.source), dayOf(m.asOf), m.value.toLocaleString("en-US"), m.unit ?? null]),
+        `${name}: the rows are the season's numbers, value for value`);
+      rows.forEach((r, i) => {
+        const m = shown[i];
+        assert.ok(r[7].includes(m.rank ? `#${m.rank}<span class="of"> of ${m.of}</span>` : "—"), `${name}: ${m.name} keeps its rank within role`);
+        // Checked against the payload directly, not through currentNumbers: a page about the
+        // live season shows no PTR number and nothing dated before the season opened.
+        assert.ok((m.era ?? "live") === "live" && !(PHASES.ptr && m.name.includes(PHASES.ptr.marker)), `${name}: ${m.name} is not a PTR number`);
+        assert.ok(dayOf(m.asOf) >= PHASES.liveSince, `${name}: ${m.name} is dated inside the live season`);
+      });
+      const inBrackets = (spec.metrics ?? []).filter(m => BRACKETS.includes(m.bracket)).length;
+      const left = numbers.omitted.ptr + numbers.omitted.older;
+      assert.equal(shown.length + left, inBrackets, `${name}: every number is either shown or counted as left on the tracker`);
+      assert.equal(html.match(/data-omitted="(\d+)"/)?.[1] ?? "0", String(left), `${name}: the page says how many it leaves out`);
+      numbersShown += shown.length; numbersLeft += left;
+
+      const simRows = html.split("<tr data-sim=").length - 1;
+      const fp = spec.fightProfile;
+      assert.equal(simRows, fp?.targets && dayOf(fp.asOf) >= PHASES.liveSince ? Object.keys(fp.targets).length : 0, `${name}: sims only when dated inside the season`);
+      if (simRows) { simTables++; assert.ok(numbersHTML.includes(`chart dated <time datetime="${dayOf(fp.asOf)}">`) && numbersHTML.includes(`<b>${esc(sourceName(fp.source))}</b>`), `${name}: the sim names its source and date`); }
+
+      if (spec.tierSet?.set2 || spec.tierSet?.set4) {
+        tierSets++;
+        for (const text of [spec.tierSet.set2, spec.tierSet.set4].filter(Boolean)) assert.ok(html.includes(`<dd>${esc(text)}</dd>`), `${name}: the tier set as recorded`);
+        assert.ok(html.includes(`As recorded <time datetime="${dayOf(spec.tierSet.asOf)}">`), `${name}: the tier set's date`);
+      } else assert.ok(!html.includes('id="h-set"'), `${name}: no tier-set section without a set`);
+
+      // The link back opens this spec's drawer, by the tracker's own slug.
+      assert.equal(hash, specHashSlug(spec));
+      assert.equal(html.split(`href="../index.html#spec=${hash}"`).length - 1, 2, `${name}: the button and the footer link open its drawer`);
+      // The template's one single-quoted href is its inline SVG icon; every other is checked.
+      assert.deepEqual([...html.matchAll(/\bhref='([^']{0,23})/g)].map(m => m[1]), ["data:image/svg+xml,<svg"], `${name}: one inline icon`);
+      for (const m of html.matchAll(/\bhref="([^"]*)"/g)) {
+        const href = unesc(m[1]);
+        assert.ok(href === "../index.html" || href === `../index.html#spec=${hash}` || href === "#main" || /^https:\/\/[a-z0-9.-]+(?:\/|$)/.test(href) ||
+          href === "/favicon-192.png" || href === "/apple-touch-icon.png" || (siblings.has(href) && href !== `${slug}.html`),
+          `${name}: unexpected link ${href}`);
+      }
+    }
+    /* No floor is asserted on how MANY letters or numbers were compared, on purpose. Those
+       counts belong to data the nightly moves: a season flip empties the numbers until the
+       first refresh, and a transition can leave a bracket with no list counted. A pin on
+       them would fail publish Gate 1 the night the data moved (the lesson test/claude-md
+       records). The fixture test below is what proves the comparisons are not vacuous. */
+    t.diagnostic(`compared ${listLetters} list letters, ${numbersShown} numbers (${numbersLeft} left on the tracker), ${simTables} sim tables, ${tierSets} tier sets`);
+
+    // The link back relies on the tracker's own slug formula; if that line changes, this
+    // reds until specHashSlug follows it.
+    assert.ok((await readFile(path.join(ROOT, "src", "template.html"), "utf8")).includes(SPEC_HASH_SLUG_SOURCE),
+      "template.html's slugOf is the formula specHashSlug restates");
+    assert.equal(sitemapXml(["index.html", "s1.html", "specs/frost-mage.html"], "2026-12-08"),
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+      `  <url><loc>${SITE_URL}</loc><lastmod>2026-12-08</lastmod></url>\n  <url><loc>${SITE_URL}s1.html</loc></url>\n` +
+      `  <url><loc>${SITE_URL}specs/frost-mage.html</loc><lastmod>2026-12-08</lastmod></url>\n</urlset>\n`);
+
+    // A spec that leaves the roster leaves no page behind: the folder is rebuilt, not added to.
+    const { writeFile } = await import("node:fs/promises");
+    await writeFile(path.join(dist, SPEC_PAGE_DIR, "retired-spec.html"), "stale");
+    await build(root);
+    assert.deepEqual((await readdir(path.join(dist, SPEC_PAGE_DIR))).sort(), files, "a rebuild removes a page no spec owns");
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+/* A small payload for the renderer alone, with HOSTILE text in every field a page prints:
+   the renderer must never be the one place that trusts its input. */
+const MARK = "ZZSPECPROBE";
+const phases = { liveSeason: "s2", liveLabel: "12.1", liveSince: "2026-08-18", seasonOrder: ["s1", "s2", "s3"],
+  ptr: { marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" } };
+const fixture = () => {
+  const hostile = {
+    class: `Ro"gue`, spec: `Out<law>${MARK}`, role: "DPS",
+    consensus: {
+      raid: { tier: "A+", score: 71, diverges: true, perSource: [
+        { source: "alpha", label: "Alpha", tier: "S", score: 100 },
+        { source: "beta", label: "Beta", tier: "B", score: 42, lane: "frozen", frozenAsOf: "2026-11-02" }] },
+      mplus: null,
+    },
+    metrics: [
+      { source: "gamma", bracket: "raid", name: `Popularity <b>${MARK}</b>`, value: 12345.5, unit: "%", n: 1500, asOf: "2026-12-07", rank: 3, of: 27 },
+      { source: "gamma", bracket: "raid", name: "12.2 PTR raid testing score (normalized)", value: 50, asOf: "2026-12-06", rank: 1, of: 27 },
+      { source: "gamma", bracket: "mplus", name: "Explicit PTR row", era: "ptr", value: 9, asOf: "2026-12-06" },
+      { source: "warcraftlogs", bracket: "raid", name: "Median rDPS (Mythic, all bosses)", value: 118000, unit: "rDPS", n: 25000, asOf: "2026-12-01" },
+      { source: "gamma", bracket: "mplus", name: "Last season's number", value: 7, asOf: "2026-08-17" },
+      { source: "gamma", bracket: "mplus", name: "Undated number", value: 8 },
+      { source: "gamma", bracket: "pvp", name: "Another bracket", value: 1, asOf: "2026-12-07" },
+      { source: "warcraftlogs", bracket: "raid", name: "Leaderboard median DPS (S2 Mythic: Second boss, top 100)", value: 300000, unit: "DPS", n: 100, asOf: "2026-12-08T04:00:00Z",
+        rank: 2, of: 27, thin: true, sample: { kind: "leaderboard-entries", zoneId: 53, encounterId: 22 } },
+      { source: "warcraftlogs", bracket: "raid", name: "Leaderboard median DPS (S2 Mythic: First boss, top 100)", value: 310000, unit: "DPS", n: 100, asOf: "2026-12-08",
+        rank: 1, of: 27, sample: { kind: "leaderboard-entries", zoneId: 53, encounterId: 11 } },
+      { source: "gamma", bracket: "mplus", name: "Opening day", value: 6, asOf: "2026-08-18" },
+    ],
+    fightProfile: { source: "sims", asOf: "2026-12-05", tier: "MID2", targets: { "8": 320000, "1": 104255 } },
+    tierSet: { set2: `<img src=x onerror="window.__pwned=1">${MARK}`, set4: "__BODY__ stays text", asOf: "2026-08-18", source: "javascript:alert(1)" },
+    survivability: { tier: "B", asOf: "2026-12-07", source: "alpha" },
+  };
+  const plain = { class: "Mage", spec: "Frost", role: "DPS", consensus: { raid: null, mplus: null }, metrics: [] };
+  const healer = { class: "Priest", spec: "Holy", role: "Healer", consensus: { raid: { tier: "B", score: 50, perSource: [{ source: "alpha", tier: "B", score: 50 }] }, mplus: null }, metrics: [] };
+  return {
+    hostile, plain, healer,
+    published: {
+      meta: { latestSnapshot: "2026-12-08" },
+      specs: [plain, hostile, healer],
+      scales: { consensus: { bands: [{ tier: "S", min: 88 }, { tier: "C", min: 0 }], spreadThreshold: 40 } },
+      wclCoverage: { encounters: { raid: [{ id: 11 }, { id: 22 }] } },
+      sources: [
+        { id: "alpha", name: `Alpha <i>${MARK}</i>`, kind: "tier-list", summary: `Says "so" & <so>`, pages: [
+          { bracket: "raid", role: "Healer", url: "https://example.com/healers", snapshot: "2026-12-08" },
+          { bracket: "raid", role: "All", url: "https://example.com/list?a=1&b=2", snapshot: "2026-12-08", published: "2026-11-30" },
+          { bracket: "raid", role: "DPS", url: "https://example.com/boss", snapshot: "2026-12-08", ancillary: true }] },
+        { id: "beta", name: "Beta", kind: "tier-list", pages: [{ bracket: "raid", role: "DPS", url: "javascript:alert(2)", snapshot: "2026-12-08" }] },
+        { id: "unused", name: "Unused list", kind: "tier-list", pages: [] },
+        { id: "gamma", name: "Gamma & Co", kind: "metrics" },
+        { id: "warcraftlogs", name: "Warcraft Logs", kind: "metrics" },
+        { id: "sims", name: "Sim Source", kind: "metrics" },
+      ],
+    },
+  };
+};
+
+test("a spec page escapes everything it prints, dashes an unrated bracket and keeps numbers as numbers", async () => {
+  const template = await readFile(path.join(ROOT, "src", "spec-page-template.html"), "utf8");
+  const { hostile, plain, healer, published } = fixture();
+  const html = renderSpecPage(hostile, published, { template, phases, siteUrl: "https://example.test/" });
+
+  // Hostile text arrives as text. The only tags that may follow a "<" are the page's own.
+  assert.ok(html.includes(MARK), "the fixture reached the page");
+  assert.ok(!/<img|<i>|<b>ZZ|onerror="|<so>/.test(html), "no markup from data");
+  assert.ok(html.includes("Out&lt;law&gt;" + MARK) && html.includes("Ro&quot;gue"), "names are escaped");
+  assert.ok(html.includes(`<dd>&lt;img src=x onerror=&quot;window.__pwned=1&quot;&gt;${MARK}</dd>`), "the tier set is text");
+  assert.ok(!/href="javascript:/i.test(html), "a non-https address is never a link");
+  assert.ok(html.includes("As recorded <time datetime=\"2026-08-18\">2026-08-18</time>.</p>"), "the tier set keeps its date when its source is not linkable");
+  assert.ok(!/<script/i.test(html) && html.includes("default-src 'none'"));
+  // A value that spells a placeholder is left as text: the template is filled in one pass.
+  assert.ok(html.includes("<dd>__BODY__ stays text</dd>"));
+  assert.equal(html.split("__BODY__").length, 2);
+
+  // Address, title and the link back, from the slugs.
+  const meta = specPageMeta(hostile, published, { phases, siteUrl: "https://example.test/" });
+  assert.equal(meta.url, "https://example.test/specs/out-law-zzspecprobe-ro-gue.html");
+  assert.equal(meta.trackerHref, "../index.html#spec=ro-gue-out-law-zzspecprobe");
+  assert.equal(meta.title, `Out<law>${MARK} Ro"gue Tier List: Midnight Season 2 Raid and Mythic+ — Spec Tracker`);
+  assert.equal(meta.description, `Out<law>${MARK} Ro"gue tier list for WoW Midnight Season 2: A+ in raid and unrated in Mythic+ among DPS specs, ` +
+    `the consensus of Alpha <i>${MARK}</i> and Beta. Each list's own letter, the logged numbers and the tier set, as of 2026-12-08.`);
+  assert.ok(html.includes(`<link rel="canonical" href="https://example.test/specs/out-law-zzspecprobe-ro-gue.html">`));
+  assert.ok(html.includes(`<a class="open" href="../index.html#spec=ro-gue-out-law-zzspecprobe">`));
+
+  // Letters: the consensus, the lede's copy, each list that counts, a dash where one does not.
+  const chip = key => html.match(new RegExp(`<span class="([^"]*)" data-letter="${key}">([^<]*)</span>`))?.slice(1) ?? null;
+  assert.deepEqual(chip("cons-raid"), ["tier t-aplus", "A+"]);
+  assert.deepEqual(chip("lede-raid"), ["tier t-aplus", "A+"]);
+  assert.deepEqual(chip("cons-mplus"), ["none", "—"]);
+  assert.equal(chip("lede-mplus"), null);
+  assert.ok(html.includes("not rated in Mythic+"), "the lede says so in words");
+  assert.deepEqual(chip("alpha-raid"), ["tier t-s", "S"]);
+  assert.deepEqual(chip("alpha-mplus"), ["none", "—"]);
+  assert.deepEqual(chip("beta-raid"), ["tier t-b", "B"]);
+  assert.equal(chip("unused-raid"), null, "a list that counts in neither bracket has no row");
+  assert.ok(html.includes(`data-letter="cons-raid">A+</span><span class="score">71</span><span class="div">±</span><span class="when">mean of 2 lists</span>`));
+  assert.ok(html.includes(`<span class="when">no list counted</span>`));
+  // A list's date and link come from its page for this spec's role, never an ancillary cut.
+  assert.ok(html.includes(`published <time datetime="2026-11-30">2026-11-30</time><br>checked <time datetime="2026-12-08">2026-12-08</time>`));
+  assert.ok(html.includes(`<a href="https://example.com/list?a=1&amp;b=2" rel="noopener">the list</a>`));
+  assert.ok(!html.includes("example.com/boss") && !html.includes("example.com/healers"));
+  assert.ok(html.includes(`final Season 2 letter, frozen <time datetime="2026-11-02">2026-11-02</time>`), "a frozen-lane letter says so");
+  assert.ok(html.includes("<b>S</b> from 88 · <b>C</b> from 0") && html.includes("lists 40 or more points apart"), "bands and the ± threshold are read from the payload");
+  assert.ok(html.includes("raid survivability tier: <b>B</b>") && html.includes("it is not part of the consensus"));
+
+  // Numbers: what the live season owns, each with source and date; the rest is counted.
+  const numbers = currentNumbers(hostile, phases, published.wclCoverage.encounters);
+  assert.deepEqual(numbers.raid.map(m => m.name), [`Popularity <b>${MARK}</b>`,
+    "Leaderboard median DPS (S2 Mythic: First boss, top 100)", "Leaderboard median DPS (S2 Mythic: Second boss, top 100)"],
+    "general rows first, then leaderboard rows in the collector's encounter order");
+  assert.deepEqual(numbers.mplus.map(m => m.name), ["Opening day"], "the season's opening day counts");
+  assert.deepEqual(numbers.omitted, { ptr: 2, older: 3 }, "two PTR rows; the retained aggregate, last season's and the undated one");
+  assert.ok(html.includes(`<span class="mname">Popularity &lt;b&gt;${MARK}&lt;/b&gt;</span><span class="msrc"><b>Gamma &amp; Co</b> · <time datetime="2026-12-07">2026-12-07</time> · n=1,500</span></th>` +
+    `<td class="num">12,345.5 <span class="unit">%</span></td><td class="rank">#3<span class="of"> of 27</span></td>`));
+  assert.ok(html.includes(`<b>Warcraft Logs</b> · latest included log <time datetime="2026-12-08">2026-12-08</time> · n=100 leaderboard entries · thin sample · ` +
+    `<a href="https://www.warcraftlogs.com/zone/rankings/53#boss=22" rel="noopener">source leaderboard</a>`));
+  assert.ok(!html.includes("12.2 PTR raid testing score") && !html.includes("Median rDPS (Mythic, all bosses)") && !html.includes("Last season"), "left on the tracker");
+  assert.ok(html.includes(`<p class="note" data-omitted="5">Not shown here: 2 PTR test numbers and 3 numbers measured before Season 2 opened on 2026-08-18.`));
+  assert.ok(html.includes(`<td class="rank"><span class="none">—</span></td>`), "a number with no rank says so");
+  const numbersHTML = html.slice(html.indexOf('aria-labelledby="h-numbers"'), html.indexOf('aria-labelledby="h-set"'));
+  assert.ok(!/data-letter|class="tier/.test(numbersHTML), "no number becomes a letter");
+  // Sims in target order, named and dated.
+  assert.ok(numbersHTML.indexOf('data-sim="1"') > 0 && numbersHTML.indexOf('data-sim="1"') < numbersHTML.indexOf('data-sim="8"'));
+  assert.ok(numbersHTML.includes(`<b>Sim Source</b> · chart dated <time datetime="2026-12-05">2026-12-05</time> · sim tier MID2.`));
+
+  // Other specs: same class and same role, never itself.
+  assert.ok(html.includes(`<li><a href="frost-mage.html">Frost Mage</a></li>`), "another DPS spec");
+  assert.ok(!html.includes(`href="holy-priest.html"`) && !html.includes(`href="out-law-zzspecprobe-ro-gue.html"`));
+
+  // A spec with nothing on file still gets an honest page.
+  const bare = renderSpecPage(plain, published, { template, phases, siteUrl: "https://example.test/" });
+  assert.ok(bare.includes("Frost Mage is not rated in raid and not rated in Mythic+, among DPS specs."));
+  assert.ok(bare.includes("No Season 2 number is on file for this spec yet.") && !bare.includes('id="h-set"') && !bare.includes("data-omitted"));
+  assert.ok(specPageMeta(plain, published, { phases, siteUrl: "https://x.test/" }).description.includes("unrated in raid and unrated in Mythic+ among DPS specs. Each"));
+  // Between cycles the button does not promise a forecast.
+  const between = renderSpecPage(healer, published, { template, phases: { ...phases, ptr: null }, siteUrl: "https://example.test/" });
+  assert.ok(between.includes("for its patch notes, expert takes and known bugs.") && between.includes("among healers"));
+  assert.ok(html.includes("for its patch notes, the 12.2 PTR forecast, expert takes and known bugs."));
+  // With no cycle open nothing is a PTR number by name alone.
+  assert.equal(currentNumbers(hostile, { ...phases, ptr: null }).omitted.ptr, 1);
+});
+
+test("spec pages refuse what would break them: a shared address, an unusable name, a script, a missing or unknown placeholder", async () => {
+  const template = await readFile(path.join(ROOT, "src", "spec-page-template.html"), "utf8");
+  const { hostile, plain, published } = fixture();
+  const opts = { template, phases, siteUrl: "https://example.test/" };
+
+  assert.deepEqual(specPagePlan(published).map(p => p.name),
+    ["specs/frost-mage.html", "specs/holy-priest.html", "specs/out-law-zzspecprobe-ro-gue.html"], "class, then spec");
+  assert.throws(() => specPagePlan({ specs: [plain, { ...plain, spec: "Frost!" }] }), /would share frost-mage\.html/);
+  assert.throws(() => specPagePlan({ specs: [{ class: "!!!", spec: "???", role: "DPS" }] }), /no usable page name/);
+  assert.equal(specPageLinksHTML({ specs: [] }), "", "no specs, no list");
+  assert.ok(specPageLinksHTML(published).includes(`<li><a href="specs/out-law-zzspecprobe-ro-gue.html">Out&lt;law&gt;${MARK} Ro&quot;gue</a></li>`));
+
+  assert.throws(() => renderSpecPage(hostile, published, { ...opts, siteUrl: undefined }), /siteUrl is required/);
+  assert.throws(() => renderSpecPage(hostile, published, { ...opts, template: template.replace("__BODY__", "") }), /missing the __BODY__ placeholder/);
+  assert.throws(() => renderSpecPage(hostile, published, { ...opts, template: template.replace("</body>", "__NOPE__</body>") }), /unknown placeholder __NOPE__/);
+  assert.throws(() => renderSpecPage(hostile, published, { ...opts, template: template.replace("</body>", "<script>1</script></body>") }), /script-free by contract/);
+  // The template itself holds no data and no script.
+  assert.ok(!/<script/i.test(template));
+  assert.ok(!/\b(?:Mage|Paladin|Icy Veins|Wowhead|Archon|Season \d|12\.\d)\b/.test(template.slice(template.indexOf("<body"))), "no spec, source or patch is written into the template's body");
+});

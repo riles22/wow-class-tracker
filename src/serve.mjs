@@ -1,7 +1,7 @@
 /* Tiny static server for dist/ — preview only, no dependencies. */
 
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -25,14 +25,42 @@ const FILES = new Map([
   ["/sitemap.xml", { name: "sitemap.xml", type: "application/xml; charset=utf-8" }],
 ]);
 
-createServer(async (req, res) => {
-  const file = FILES.get(new URL(req.url, "http://localhost").pathname) ?? FILES.get("/");
-  try {
-    const body = await readFile(path.join(ROOT, "dist", file.name));
-    res.writeHead(200, { "Content-Type": file.type });
-    res.end(body);
-  } catch {
-    res.writeHead(404, { "Content-Type": "text/plain" });
-    res.end(`dist/${file.name} not found — run \`npm run build\` first`);
-  }
-}).listen(PORT, () => console.log(`serving dist/ at http://localhost:${PORT}`));
+/* The per-spec pages (dist/specs/<spec>-<class>.html, 2026-12-08) are too many to list by
+   hand, so the same rule is applied another way: a request names one only by matching the
+   page-name shape, and the file that is then read is the entry of that name in the
+   folder's own listing, never the request's text. */
+const SPEC_PAGE = /^\/specs\/([a-z0-9]+(?:-[a-z0-9]+)*\.html)$/;
+async function specPage(pathname, root) {
+  const wanted = SPEC_PAGE.exec(pathname)?.[1];
+  if (!wanted) return null;
+  const listed = (await readdir(path.join(root, "dist", "specs")).catch(() => [])).find(name => name === wanted);
+  return listed ? { name: `specs/${listed}`, type: "text/html; charset=utf-8" } : null;
+}
+
+/** The file a request path is answered with, or null for a 404. Anything under /specs/ that
+    is not a spec page gets no index.html fallback: the tracker served from a subfolder
+    would resolve its own relative links against that folder. */
+export async function fileFor(pathname, root = ROOT) {
+  return FILES.get(pathname) ?? await specPage(pathname, root) ?? (pathname.startsWith("/specs/") ? null : FILES.get("/"));
+}
+
+// Listens only when run directly (`npm run serve`), so a test can import fileFor.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  createServer(async (req, res) => {
+    const pathname = new URL(req.url, "http://localhost").pathname;
+    const file = await fileFor(pathname);
+    if (!file) {
+      res.writeHead(404, { "Content-Type": "text/plain" });
+      res.end(`${pathname} is not a page of this site`);
+      return;
+    }
+    try {
+      const body = await readFile(path.join(ROOT, "dist", ...file.name.split("/")));
+      res.writeHead(200, { "Content-Type": file.type });
+      res.end(body);
+    } catch {
+      res.writeHead(404, { "Content-Type": "text/plain" });
+      res.end(`dist/${file.name} not found — run \`npm run build\` first`);
+    }
+  }).listen(PORT, () => console.log(`serving dist/ at http://localhost:${PORT}`));
+}

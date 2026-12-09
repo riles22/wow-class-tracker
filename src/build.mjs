@@ -9,6 +9,7 @@ import path from "node:path";
 import { validateData, loadData } from "./validate.mjs";
 import { buildPayload, publicationPayload, PHASES } from "./render.mjs";
 import { renderSeasonArchive } from "./render-season-archive.mjs";
+import { renderSpecPages, specPageLinksHTML, specPageName, SPEC_PAGE_DIR } from "./render-spec-page.mjs";
 import { loadSnapshots } from "./report-card.mjs";
 import { createForecastReport, renderForecastReport } from "./render-forecast-report.mjs";
 import { esc, inlineScripts, scriptTagCount } from "./html-safety.mjs";
@@ -23,9 +24,11 @@ export const SITE_URL = "https://wowspectracker.com/";
 
 /* What a crawler is told (2026-12-08). Both files 404'd until then, so a search engine
    found the forecast report and the archive only by following the page's own links.
-   The sitemap lists exactly the pages this build wrote; only the tracker carries a
-   lastmod, the newest snapshot date in the source registry, because that is the one
-   page with a date the data owns. */
+   The sitemap lists exactly the pages this build wrote. The tracker and the spec pages
+   carry a lastmod, the newest snapshot date in the source registry: they are the pages
+   drawn from that registry, so it is a date the data owns. The forecast report and the
+   archive state none. */
+const sitemapDated = name => name === "index.html" || name.startsWith(`${SPEC_PAGE_DIR}/`);
 export function robotsTxt() {
   return `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`;
 }
@@ -34,7 +37,7 @@ export function sitemapXml(pages, latestSnapshot) {
   const urls = pages.map(name => {
     const index = name === "index.html";
     return `  <url><loc>${esc(SITE_URL + (index ? "" : name))}</loc>` +
-      `${index && lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`;
+      `${sitemapDated(name) && lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`;
   });
   return `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
@@ -50,8 +53,13 @@ export function sitemapXml(pages, latestSnapshot) {
    so a letter here cannot disagree with the letter the script draws. Order is the page's
    default: overall (mean of the bracket scores that exist) descending, then class, then
    spec. It uses none of the row classes the UI invariants read (.row, .tier, .spec-txt,
-   .cls), so a test can never count a static row as a drawn one. */
+   .cls), so a test can never count a static row as a drawn one.
+   Each spec name links to that spec's own page (owner decision 2026-12-08; until then the
+   table held no link). These are the links a crawler and a no-script reader get; the
+   footer's "Spec pages" list carries the same 40 once the script has replaced this table.
+   The cell's text is still the spec name alone, so the table reads as it did. */
 export const STATIC_GRID_TOKEN = "__STATIC_GRID__";
+export const SPEC_PAGE_LINKS_TOKEN = "__SPEC_PAGE_LINKS__";
 export function staticGridRows(published) {
   const overall = spec => {
     const parts = ["raid", "mplus"].map(b => spec.consensus?.[b]?.score).filter(v => typeof v === "number" && v >= 0);
@@ -60,7 +68,8 @@ export function staticGridRows(published) {
   const letter = (spec, bracket) => spec.consensus?.[bracket]?.tier ?? "—";
   return [...published.specs]
     .sort((a, b) => overall(b) - overall(a) || a.class.localeCompare(b.class) || a.spec.localeCompare(b.spec))
-    .map(spec => ({ spec: spec.spec, class: spec.class, role: spec.role, raid: letter(spec, "raid"), mplus: letter(spec, "mplus") }));
+    .map(spec => ({ spec: spec.spec, class: spec.class, role: spec.role, raid: letter(spec, "raid"), mplus: letter(spec, "mplus"),
+      page: specPageName(spec) }));
 }
 export function staticGridHTML(published, phases = PHASES) {
   const season = `Season ${phases.seasonOrder.indexOf(phases.liveSeason) + 1}`;
@@ -68,7 +77,7 @@ export function staticGridHTML(published, phases = PHASES) {
   const dated = /^\d{4}-\d{2}-\d{2}$/.test(snapshot ?? "")
     ? ` Latest snapshot <time datetime="${snapshot}">${snapshot}</time>.` : "";
   const rows = staticGridRows(published).map(r =>
-    `<tr><th scope="row">${esc(r.spec)}</th><td>${esc(r.class)}</td><td>${esc(r.role)}</td>` +
+    `<tr><th scope="row"><a href="${esc(r.page)}" aria-label="${esc(`${r.spec} ${r.class}`)}">${esc(r.spec)}</a></th><td>${esc(r.class)}</td><td>${esc(r.role)}</td>` +
     `<td class="sg-t">${esc(r.raid)}</td><td class="sg-t">${esc(r.mplus)}</td></tr>`);
   return `<table class="sgrid">\n` +
     `<caption>WoW Midnight tier list consensus, ${esc(season)} (${esc(phases.liveLabel)}): every spec's raid and Mythic+ letter, compared within role.${dated}</caption>\n` +
@@ -150,7 +159,13 @@ export async function build(root = ROOT) {
   if (template.split(STATIC_GRID_TOKEN).length !== 2) {
     throw new Error(`src/template.html must hold the ${STATIC_GRID_TOKEN} placeholder exactly once`);
   }
-  let html = template.replace(STATIC_GRID_TOKEN, () => staticGridHTML(pagePayload))
+  if (template.split(SPEC_PAGE_LINKS_TOKEN).length !== 2) {
+    throw new Error(`src/template.html must hold the ${SPEC_PAGE_LINKS_TOKEN} placeholder exactly once`);
+  }
+  // Both build-written blocks go into the template in one pass, so neither is scanned for
+  // the other's token; the payload follows them.
+  const staticBlocks = { [STATIC_GRID_TOKEN]: staticGridHTML(pagePayload), [SPEC_PAGE_LINKS_TOKEN]: specPageLinksHTML(pagePayload) };
+  let html = template.replace(new RegExp(Object.keys(staticBlocks).join("|"), "g"), token => staticBlocks[token])
     .replace("__DATA_JSON__", () => json);
 
   for (const [token, value] of Object.entries(eraTokensFor(PHASES))) {
@@ -184,6 +199,12 @@ export async function build(root = ROOT) {
   }
   if (!html.includes("__ARCHIVE_LINKS__")) throw new Error("src/template.html is missing the __ARCHIVE_LINKS__ placeholder");
   html = html.replaceAll("__ARCHIVE_LINKS__", () => archiveLinks);
+
+  /* SPEC PAGES (2026-12-08): one static page per spec at dist/specs/<spec>-<class>.html,
+     rendered from the publication payload this build serialises above, so a page's
+     letters are the grid's. The tracker links to them twice: from the static grid's spec
+     names, and from the footer's folded "Spec pages" list (both written above). */
+  const specPages = await renderSpecPages(pagePayload, { root, siteUrl: SITE_URL });
   // Normalize to LF: the HTML parser normalizes CRLF→LF before the browser hashes inline
   // scripts (a CRLF artifact from a Windows checkout would make the CSP hash unmatchable),
   // and it keeps local (Windows) and CI (Linux) builds byte-identical.
@@ -223,13 +244,22 @@ export async function build(root = ROOT) {
   for (const { name, page } of archivePages) {
     await writeFile(path.join(root, "dist", name), page);
   }
-  const published = ["index.html", ...(forecastReportHTML ? ["forecast-report.html"] : []), ...archivePages.map(p => p.name)];
+  // The folder is rewritten whole, so a spec that was renamed or left the roster leaves
+  // no orphan page behind to be committed and deployed.
+  await rm(path.join(root, "dist", SPEC_PAGE_DIR), { recursive: true, force: true });
+  await mkdir(path.join(root, "dist", SPEC_PAGE_DIR), { recursive: true });
+  for (const { name, html: page } of specPages) {
+    await writeFile(path.join(root, "dist", ...name.split("/")), page);
+  }
+  const published = ["index.html", ...(forecastReportHTML ? ["forecast-report.html"] : []), ...archivePages.map(p => p.name),
+    ...specPages.map(p => p.name)];
   await writeFile(path.join(root, "dist", "robots.txt"), robotsTxt());
   await writeFile(path.join(root, "dist", "sitemap.xml"), sitemapXml(published, payload.meta.latestSnapshot));
   return {
     outPath,
     specCount: payload.meta.specCount,
     trackedCount: payload.meta.trackedCount,
+    specPages: specPages.length,
     bytes: Buffer.byteLength(html)
   };
 }
@@ -238,7 +268,7 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 if (isMain) {
   try {
     const result = await build();
-    console.log(`✓ built dist/index.html — ${result.specCount} specs, ${result.trackedCount} PTR-tracked, ${(result.bytes / 1024).toFixed(1)} KB`);
+    console.log(`✓ built dist/index.html — ${result.specCount} specs, ${result.trackedCount} PTR-tracked, ${(result.bytes / 1024).toFixed(1)} KB; ${result.specPages} spec pages in dist/${SPEC_PAGE_DIR}/`);
   } catch (error) {
     console.error("✗ " + error.message);
     process.exit(1);

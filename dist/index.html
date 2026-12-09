@@ -548,6 +548,9 @@ try {
   .sgrid thead th{font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-struct)}
   .sgrid tbody th, .sgrid .sg-t{font-weight:700; color:var(--ink)}
   .sgrid tbody tr:last-child > *{border-bottom:0}
+  /* Each spec name links to that spec's static page (specs/<spec>-<class>.html). */
+  .sgrid tbody th a{color:inherit; text-decoration:underline; text-decoration-color:var(--edge-2); text-underline-offset:3px}
+  .sgrid tbody th a:hover{color:var(--accent-2)}
   @media(max-width:759px){ .sgrid th, .sgrid td, .sgrid caption{padding-left:8px; padding-right:8px} }
   .head, .row{
     display:grid;
@@ -846,6 +849,14 @@ try {
   .live a:hover{border-color:var(--accent-2); text-decoration:none}
   .fine{margin-top:20px; font-size:12px; line-height:1.6; color:var(--ink-faint); max-width:88ch}
   .fine code{font-family:var(--mono); background:var(--bg-2); border:1px solid var(--edge); border-radius:4px; padding:1px 6px; color:var(--ink-dim); font-size:11px}
+  /* Spec pages: the footer's folded list of the 40 static per-spec pages (2026-12-08).
+     Written by the build; it stays in the page after the script has drawn the grid. */
+  .specpages{margin-top:12px; font-size:12px; line-height:1.6; color:var(--ink-faint)}
+  .specpages > summary{cursor:pointer; color:var(--ink-dim); font-weight:600}
+  .specpages > summary span{font-weight:400; color:var(--ink-faint); margin-left:6px}
+  .specpages > summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
+  .specpages ul{list-style:none; margin:8px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:2px 14px; font-family:var(--mono)}
+  .specpages a{color:var(--accent-2)}
   .credit{margin-top:24px; padding-top:16px; border-top:1px solid var(--edge); text-align:center; font-size:12px; color:var(--ink-faint); letter-spacing:.02em}
   .credit b{font-family:var(--disp); font-weight:600; font-size:14.5px; color:var(--gold); letter-spacing:.05em}
   .credit .keep{display:block; margin-top:5px; font-size:11px; color:var(--ink-faint)}
@@ -1058,7 +1069,8 @@ try {
     .starbtn{min-width:32px; min-height:44px; padding:0 8px}
     .legend-wrap > summary, .sub-more > summary, .caveat-more > summary,
     .changes summary{min-height:44px; display:inline-flex; align-items:center}
-    .srclist a, .creditlist a, .live a{display:inline-block; padding:5px 0; min-height:26px}
+    .srclist a, .creditlist a, .live a, .specpages a{display:inline-block; padding:5px 0; min-height:26px}
+    .specpages > summary{min-height:44px; padding:12px 0}
   }
 
   /* Compare all — the full-roster matrix (overlay reuses the Spec Finder shell).
@@ -1373,46 +1385,46 @@ try {
 <caption>WoW Midnight tier list consensus, Season 2 (12.1): every spec's raid and Mythic+ letter, compared within role. Latest snapshot <time datetime="2026-12-08">2026-12-08</time>.</caption>
 <thead><tr><th scope="col">Spec</th><th scope="col">Class</th><th scope="col">Role</th><th scope="col">Raid</th><th scope="col">Mythic+</th></tr></thead>
 <tbody>
-<tr><th scope="row">Blood</th><td>Death Knight</td><td>Tank</td><td class="sg-t">S</td><td class="sg-t">S</td></tr>
-<tr><th scope="row">Arms</th><td>Warrior</td><td>DPS</td><td class="sg-t">S</td><td class="sg-t">S</td></tr>
-<tr><th scope="row">Subtlety</th><td>Rogue</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">S</td></tr>
-<tr><th scope="row">Arcane</th><td>Mage</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">A+</td></tr>
-<tr><th scope="row">Holy</th><td>Paladin</td><td>Healer</td><td class="sg-t">A</td><td class="sg-t">S</td></tr>
-<tr><th scope="row">Assassination</th><td>Rogue</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">S</td></tr>
-<tr><th scope="row">Devourer</th><td>Demon Hunter</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
-<tr><th scope="row">Guardian</th><td>Druid</td><td>Tank</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
-<tr><th scope="row">Elemental</th><td>Shaman</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">S</td></tr>
-<tr><th scope="row">Demonology</th><td>Warlock</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">A</td></tr>
-<tr><th scope="row">Frost</th><td>Death Knight</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A</td></tr>
-<tr><th scope="row">Retribution</th><td>Paladin</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
-<tr><th scope="row">Windwalker</th><td>Monk</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
-<tr><th scope="row">Restoration</th><td>Shaman</td><td>Healer</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
-<tr><th scope="row">Unholy</th><td>Death Knight</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A</td></tr>
-<tr><th scope="row">Marksmanship</th><td>Hunter</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
-<tr><th scope="row">Preservation</th><td>Evoker</td><td>Healer</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
-<tr><th scope="row">Holy</th><td>Priest</td><td>Healer</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
-<tr><th scope="row">Protection</th><td>Paladin</td><td>Tank</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
-<tr><th scope="row">Havoc</th><td>Demon Hunter</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">A</td></tr>
-<tr><th scope="row">Balance</th><td>Druid</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
-<tr><th scope="row">Shadow</th><td>Priest</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
-<tr><th scope="row">Restoration</th><td>Druid</td><td>Healer</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
-<tr><th scope="row">Discipline</th><td>Priest</td><td>Healer</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
-<tr><th scope="row">Protection</th><td>Warrior</td><td>Tank</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
-<tr><th scope="row">Brewmaster</th><td>Monk</td><td>Tank</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
-<tr><th scope="row">Feral</th><td>Druid</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">A</td></tr>
-<tr><th scope="row">Outlaw</th><td>Rogue</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">A</td></tr>
-<tr><th scope="row">Enhancement</th><td>Shaman</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">A</td></tr>
-<tr><th scope="row">Devastation</th><td>Evoker</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">C</td></tr>
-<tr><th scope="row">Vengeance</th><td>Demon Hunter</td><td>Tank</td><td class="sg-t">B</td><td class="sg-t">A</td></tr>
-<tr><th scope="row">Mistweaver</th><td>Monk</td><td>Healer</td><td class="sg-t">B</td><td class="sg-t">B</td></tr>
-<tr><th scope="row">Affliction</th><td>Warlock</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">C</td></tr>
-<tr><th scope="row">Frost</th><td>Mage</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">C</td></tr>
-<tr><th scope="row">Beast Mastery</th><td>Hunter</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">A</td></tr>
-<tr><th scope="row">Destruction</th><td>Warlock</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">B</td></tr>
-<tr><th scope="row">Survival</th><td>Hunter</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">B</td></tr>
-<tr><th scope="row">Fury</th><td>Warrior</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">B</td></tr>
-<tr><th scope="row">Augmentation</th><td>Evoker</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">C</td></tr>
-<tr><th scope="row">Fire</th><td>Mage</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">C</td></tr>
+<tr><th scope="row"><a href="specs/blood-death-knight.html" aria-label="Blood Death Knight">Blood</a></th><td>Death Knight</td><td>Tank</td><td class="sg-t">S</td><td class="sg-t">S</td></tr>
+<tr><th scope="row"><a href="specs/arms-warrior.html" aria-label="Arms Warrior">Arms</a></th><td>Warrior</td><td>DPS</td><td class="sg-t">S</td><td class="sg-t">S</td></tr>
+<tr><th scope="row"><a href="specs/subtlety-rogue.html" aria-label="Subtlety Rogue">Subtlety</a></th><td>Rogue</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">S</td></tr>
+<tr><th scope="row"><a href="specs/arcane-mage.html" aria-label="Arcane Mage">Arcane</a></th><td>Mage</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">A+</td></tr>
+<tr><th scope="row"><a href="specs/holy-paladin.html" aria-label="Holy Paladin">Holy</a></th><td>Paladin</td><td>Healer</td><td class="sg-t">A</td><td class="sg-t">S</td></tr>
+<tr><th scope="row"><a href="specs/assassination-rogue.html" aria-label="Assassination Rogue">Assassination</a></th><td>Rogue</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">S</td></tr>
+<tr><th scope="row"><a href="specs/devourer-demon-hunter.html" aria-label="Devourer Demon Hunter">Devourer</a></th><td>Demon Hunter</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
+<tr><th scope="row"><a href="specs/guardian-druid.html" aria-label="Guardian Druid">Guardian</a></th><td>Druid</td><td>Tank</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
+<tr><th scope="row"><a href="specs/elemental-shaman.html" aria-label="Elemental Shaman">Elemental</a></th><td>Shaman</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">S</td></tr>
+<tr><th scope="row"><a href="specs/demonology-warlock.html" aria-label="Demonology Warlock">Demonology</a></th><td>Warlock</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">A</td></tr>
+<tr><th scope="row"><a href="specs/frost-death-knight.html" aria-label="Frost Death Knight">Frost</a></th><td>Death Knight</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A</td></tr>
+<tr><th scope="row"><a href="specs/retribution-paladin.html" aria-label="Retribution Paladin">Retribution</a></th><td>Paladin</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
+<tr><th scope="row"><a href="specs/windwalker-monk.html" aria-label="Windwalker Monk">Windwalker</a></th><td>Monk</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
+<tr><th scope="row"><a href="specs/restoration-shaman.html" aria-label="Restoration Shaman">Restoration</a></th><td>Shaman</td><td>Healer</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
+<tr><th scope="row"><a href="specs/unholy-death-knight.html" aria-label="Unholy Death Knight">Unholy</a></th><td>Death Knight</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A</td></tr>
+<tr><th scope="row"><a href="specs/marksmanship-hunter.html" aria-label="Marksmanship Hunter">Marksmanship</a></th><td>Hunter</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/preservation-evoker.html" aria-label="Preservation Evoker">Preservation</a></th><td>Evoker</td><td>Healer</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/holy-priest.html" aria-label="Holy Priest">Holy</a></th><td>Priest</td><td>Healer</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/protection-paladin.html" aria-label="Protection Paladin">Protection</a></th><td>Paladin</td><td>Tank</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/havoc-demon-hunter.html" aria-label="Havoc Demon Hunter">Havoc</a></th><td>Demon Hunter</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">A</td></tr>
+<tr><th scope="row"><a href="specs/balance-druid.html" aria-label="Balance Druid">Balance</a></th><td>Druid</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/shadow-priest.html" aria-label="Shadow Priest">Shadow</a></th><td>Priest</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/restoration-druid.html" aria-label="Restoration Druid">Restoration</a></th><td>Druid</td><td>Healer</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/discipline-priest.html" aria-label="Discipline Priest">Discipline</a></th><td>Priest</td><td>Healer</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/protection-warrior.html" aria-label="Protection Warrior">Protection</a></th><td>Warrior</td><td>Tank</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/brewmaster-monk.html" aria-label="Brewmaster Monk">Brewmaster</a></th><td>Monk</td><td>Tank</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/feral-druid.html" aria-label="Feral Druid">Feral</a></th><td>Druid</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">A</td></tr>
+<tr><th scope="row"><a href="specs/outlaw-rogue.html" aria-label="Outlaw Rogue">Outlaw</a></th><td>Rogue</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">A</td></tr>
+<tr><th scope="row"><a href="specs/enhancement-shaman.html" aria-label="Enhancement Shaman">Enhancement</a></th><td>Shaman</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">A</td></tr>
+<tr><th scope="row"><a href="specs/devastation-evoker.html" aria-label="Devastation Evoker">Devastation</a></th><td>Evoker</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">C</td></tr>
+<tr><th scope="row"><a href="specs/vengeance-demon-hunter.html" aria-label="Vengeance Demon Hunter">Vengeance</a></th><td>Demon Hunter</td><td>Tank</td><td class="sg-t">B</td><td class="sg-t">A</td></tr>
+<tr><th scope="row"><a href="specs/mistweaver-monk.html" aria-label="Mistweaver Monk">Mistweaver</a></th><td>Monk</td><td>Healer</td><td class="sg-t">B</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/affliction-warlock.html" aria-label="Affliction Warlock">Affliction</a></th><td>Warlock</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">C</td></tr>
+<tr><th scope="row"><a href="specs/frost-mage.html" aria-label="Frost Mage">Frost</a></th><td>Mage</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">C</td></tr>
+<tr><th scope="row"><a href="specs/beast-mastery-hunter.html" aria-label="Beast Mastery Hunter">Beast Mastery</a></th><td>Hunter</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">A</td></tr>
+<tr><th scope="row"><a href="specs/destruction-warlock.html" aria-label="Destruction Warlock">Destruction</a></th><td>Warlock</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/survival-hunter.html" aria-label="Survival Hunter">Survival</a></th><td>Hunter</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/fury-warrior.html" aria-label="Fury Warrior">Fury</a></th><td>Warrior</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/augmentation-evoker.html" aria-label="Augmentation Evoker">Augmentation</a></th><td>Evoker</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">C</td></tr>
+<tr><th scope="row"><a href="specs/fire-mage.html" aria-label="Fire Mage">Fire</a></th><td>Mage</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">C</td></tr>
 </tbody>
 </table></div>
 
@@ -1426,6 +1438,10 @@ try {
              frozen — see src/freeze-season-archive.mjs). Footer, not a masthead tab:
              the tab strip is the two LIVE products (Riley, 2026-08-12). -->
         <p class="fine" style="margin-top:10px">Past seasons: <a href="s1.html">Season 1 (12.0.7) — final standings</a> <span>(frozen records — no longer updated)</span></p>
+        <!-- One static page per spec (build-time, src/render-spec-page.mjs). This list is
+             the page's lasting set of links to them: the static grid's links above are
+             gone once render() has drawn the grid. -->
+        <details class="specpages"><summary>Spec pages <span>one page per spec: its letters, numbers and tier set</span></summary><ul><li><a href="specs/blood-death-knight.html">Blood Death Knight</a></li><li><a href="specs/frost-death-knight.html">Frost Death Knight</a></li><li><a href="specs/unholy-death-knight.html">Unholy Death Knight</a></li><li><a href="specs/devourer-demon-hunter.html">Devourer Demon Hunter</a></li><li><a href="specs/havoc-demon-hunter.html">Havoc Demon Hunter</a></li><li><a href="specs/vengeance-demon-hunter.html">Vengeance Demon Hunter</a></li><li><a href="specs/balance-druid.html">Balance Druid</a></li><li><a href="specs/feral-druid.html">Feral Druid</a></li><li><a href="specs/guardian-druid.html">Guardian Druid</a></li><li><a href="specs/restoration-druid.html">Restoration Druid</a></li><li><a href="specs/augmentation-evoker.html">Augmentation Evoker</a></li><li><a href="specs/devastation-evoker.html">Devastation Evoker</a></li><li><a href="specs/preservation-evoker.html">Preservation Evoker</a></li><li><a href="specs/beast-mastery-hunter.html">Beast Mastery Hunter</a></li><li><a href="specs/marksmanship-hunter.html">Marksmanship Hunter</a></li><li><a href="specs/survival-hunter.html">Survival Hunter</a></li><li><a href="specs/arcane-mage.html">Arcane Mage</a></li><li><a href="specs/fire-mage.html">Fire Mage</a></li><li><a href="specs/frost-mage.html">Frost Mage</a></li><li><a href="specs/brewmaster-monk.html">Brewmaster Monk</a></li><li><a href="specs/mistweaver-monk.html">Mistweaver Monk</a></li><li><a href="specs/windwalker-monk.html">Windwalker Monk</a></li><li><a href="specs/holy-paladin.html">Holy Paladin</a></li><li><a href="specs/protection-paladin.html">Protection Paladin</a></li><li><a href="specs/retribution-paladin.html">Retribution Paladin</a></li><li><a href="specs/discipline-priest.html">Discipline Priest</a></li><li><a href="specs/holy-priest.html">Holy Priest</a></li><li><a href="specs/shadow-priest.html">Shadow Priest</a></li><li><a href="specs/assassination-rogue.html">Assassination Rogue</a></li><li><a href="specs/outlaw-rogue.html">Outlaw Rogue</a></li><li><a href="specs/subtlety-rogue.html">Subtlety Rogue</a></li><li><a href="specs/elemental-shaman.html">Elemental Shaman</a></li><li><a href="specs/enhancement-shaman.html">Enhancement Shaman</a></li><li><a href="specs/restoration-shaman.html">Restoration Shaman</a></li><li><a href="specs/affliction-warlock.html">Affliction Warlock</a></li><li><a href="specs/demonology-warlock.html">Demonology Warlock</a></li><li><a href="specs/destruction-warlock.html">Destruction Warlock</a></li><li><a href="specs/arms-warrior.html">Arms Warrior</a></li><li><a href="specs/fury-warrior.html">Fury Warrior</a></li><li><a href="specs/protection-warrior.html">Protection Warrior</a></li></ul></details>
       </div>
       <div>
         <h2 class="foot-h">12.2 PTR build feed</h2>

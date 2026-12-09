@@ -639,7 +639,11 @@ test("no agent-writable field can inject markup or a handler into the rendered p
       watch: TEXT_BREAK, source: "https://www.wowhead.com/news/probe", asOf: PROBE_DATE };
     s.tierSet = { set2: TEXT_BREAK, set4: ATTR_BREAK, asOf: PROBE_DATE, source: "https://www.wowhead.com/probe" };
     s.metrics = [...(s.metrics ?? []), { source: "warcraftlogs", bracket: "raid",
-      name: `Median rDPS ${TEXT_BREAK}`, value: 1, unit: ATTR_BREAK, asOf: PROBE_DATE }];
+      name: `Median rDPS ${TEXT_BREAK}`, value: 1, unit: ATTR_BREAK, asOf: PROBE_DATE },
+      /* 2026-12-08: a second poisoned number, for the spec's own static page. That page
+         leaves Warcraft Logs' retained aggregates on the tracker, so the row above never
+         reaches it; this one, from another metrics source and dated today, does. */
+      { source: "murlok", bracket: "raid", name: `Probe number ${TEXT_BREAK}`, value: 2, unit: ATTR_BREAK, asOf: PROBE_DATE }];
     await save("specs.json", specs);
 
     victim.claim = TEXT_BREAK;                 // creator/class/spec left intact on purpose
@@ -720,7 +724,12 @@ test("no agent-writable field can inject markup or a handler into the rendered p
           // carried a fragment, so none may now. Anchored both ends; any other relative
           // href, or a path prefix wrapped around one of these, is still a finding.
           .filter(e => !/^(?:index|s1|forecast-report)\.html$/.test(e.getAttribute("href") ?? ""))
+          // 2026-12-08 (owner decision): the per-spec pages, linked from the footer's
+          // "Spec pages" list. One folder, one name shape (lowercase words joined by single
+          // hyphens), no fragment or query; the links are counted below, so a 41st is a finding.
+          .filter(e => !/^specs\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(e.getAttribute("href") ?? ""))
           .filter(e => !/^(https:|#|$)/.test(e.getAttribute("href") ?? "")).length,
+        specPageLinks: [...document.querySelectorAll("[href^='specs/']")].map(e => [e.tagName, e.closest(".specpages") ? "footer" : "elsewhere"].join(":")),
         markVisible: document.body.innerText.includes(mark),
         // Count the sinks the probe actually reached. A poisoned field whose section never
         // renders proves nothing, and this fixture has already shipped one of those.
@@ -735,8 +744,52 @@ test("no agent-writable field can inject markup or a handler into the rendered p
       assert.equal(found.markVisible, true, "sanity: the probe must render as inert TEXT");
       assert.ok(found.markedSinks >= 4,
         `sanity: the probe must reach several drawer sinks, saw ${found.markedSinks} — a fixture that renders nothing cannot detect anything`);
+      assert.deepEqual(found.specPageLinks, Array(specs.length).fill("A:footer"), "the tracker's spec-page links are the footer list's, one a spec");
     } finally {
       await page.close();
+    }
+
+    /* The poisoned spec's OWN page (2026-12-08). It is a second document built from the same
+       payload, with its own escaping, so it is probed on its own: the tier set and the
+       number above both print there. It is a script-free page, and its links are held to
+       its own short list: back to the tracker (bare, or opening this spec's drawer), to a
+       sibling spec page, to its own #main, or out over https. */
+    const slug = `${s.spec} ${s.class}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const hash = `${s.class} ${s.spec}`.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const specPage = await (await ensureBrowser()).newPage({ viewport: { width: 1440, height: 1000 } });
+    try {
+      const pageErrors = [];
+      specPage.on("pageerror", e => pageErrors.push(String(e.message)));
+      await specPage.goto("file://" + path.join(root, "dist", "specs", `${slug}.html`));
+      const seen = await specPage.evaluate(([mark, hash, slug]) => ({
+        pwned: !!window.__pwned,
+        scripts: document.querySelectorAll("script").length,
+        imgs: document.querySelectorAll("img").length,
+        handlers: [...document.querySelectorAll("*")].filter(e => [...e.attributes].some(a => /^on/i.test(a.name))).length,
+        badHrefs: [...document.querySelectorAll("[href]")].map(e => [e.tagName, e.getAttribute("href") ?? "", e.rel ?? ""]).filter(([tag, href, rel]) => {
+          // The head's hand-authored links: the same three icon shapes the tracker carries,
+          // and https for the canonical address and the font stylesheet.
+          if (tag === "LINK") return !(/^https:\/\//.test(href) || (rel === "icon" && /^data:image\/svg\+xml,/.test(href)) ||
+            (rel === "icon" && href === "/favicon-192.png") || (rel === "apple-touch-icon" && href === "/apple-touch-icon.png"));
+          if (href === "../index.html" || href === `../index.html#spec=${hash}` || href === "#main") return false;
+          if (/^[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(href) && href !== `${slug}.html`) return false;
+          return !/^https:\/\//.test(href);
+        }),
+        markedSinks: [...document.querySelectorAll("main *")]
+          .filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.includes(mark))).length,
+        h1: document.querySelector("h1")?.textContent ?? "",
+      }), [MARK, hash, slug]);
+      assert.equal(seen.pwned, false, "spec page: an injected handler executed");
+      assert.equal(seen.scripts, 0, "spec page: a script element reached the DOM");
+      assert.equal(seen.imgs, 0, "spec page: an injected <img> reached the DOM");
+      assert.equal(seen.handlers, 0, "spec page: an inline on* handler reached the DOM");
+      assert.deepEqual(seen.badHrefs, [], "spec page: a link outside its short list reached the DOM");
+      assert.ok(seen.h1.includes(`${s.spec} ${s.class}`), `spec page: this is ${s.spec} ${s.class}'s page (${seen.h1})`);
+      assert.ok(seen.markedSinks >= 4,
+        `spec page: the probe must print as text in the tier set and the number row, saw ${seen.markedSinks} sinks`);
+      assert.deepEqual(pageErrors, [], "spec page: no page error");
+    } finally {
+      await specPage.close();
     }
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -3283,6 +3336,15 @@ test("static grid: readable with scripts off, replaced with scripts on", skipOpt
     staticRows = await table.locator("tbody tr").evaluateAll(trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
     assert.ok((await table.locator("caption").textContent()).includes(`Latest snapshot ${payload().meta.latestSnapshot}`),
       "the caption dates the letters by the payload's latest snapshot");
+    /* 2026-12-08 (owner decision): each spec name links to that spec's own page, and these
+       are the table's only links. The cell's text is still the name alone (read above), the
+       link is named in full, and its address is a page the build wrote. */
+    const links = await table.locator("a").evaluateAll(as => as.map(a => ({ href: a.getAttribute("href"), label: a.getAttribute("aria-label"),
+      text: a.textContent, cell: a.parentElement.tagName + (a.parentElement.cellIndex ?? "") })));
+    assert.deepEqual(links.map(l => [l.text, l.label, l.cell]), staticRows.map(r => [r[0], `${r[0]} ${r[1]}`, "TH0"]), "one link a row, on the spec name, named spec then class");
+    assert.deepEqual(links.map(l => l.href), staticRows.map(r => `specs/${specPageSlugOf(r[0], r[1])}.html`), "each goes to its own spec page");
+    for (const l of links) assert.ok(existsSync(path.join(ROOT, "dist", ...l.href.split("/"))), `${l.href} is a page the build wrote`);
+    assert.equal(new Set(links.map(l => l.href)).size, links.length, "no two specs share a page");
   } finally { await off.close(); }
   assert.equal(staticRows.length, payload().specs.length, "every spec has a static row");
 
@@ -3297,5 +3359,122 @@ test("static grid: readable with scripts off, replaced with scripts on", skipOpt
       row.querySelector(".spec-txt").textContent, row.querySelector(".cls").textContent, row.querySelector(".rolecell").title,
       ...[...row.querySelectorAll(".tier")].map(t => t.textContent.trim())]));
     assert.deepEqual(drawn, staticRows, "same specs, same letters, same order as the grid's default view");
+    // The static table's links went with it. The footer's folded "Spec pages" list is the
+    // drawn page's way to the same 40 pages: closed until asked for, then every link on screen.
+    const fold = page.locator("details.specpages");
+    assert.equal(await fold.count(), 1, "one spec-page list in the drawn page");
+    assert.equal(await fold.evaluate(d => d.open), false, "folded by default");
+    const listed = await fold.locator("a").evaluateAll(as => as.map(a => [a.getAttribute("href"), a.textContent]));
+    assert.deepEqual(listed.map(l => l[0]).sort(), staticRows.map(r => `specs/${specPageSlugOf(r[0], r[1])}.html`).sort(), "the same 40 pages the static table linked");
+    assert.deepEqual(listed.map(l => l[1]).sort(), staticRows.map(r => `${r[0]} ${r[1]}`).sort(), "each named spec then class");
+    assert.equal(await page.locator("a[href^='specs/']").count(), listed.length, "and no spec-page link anywhere else in the drawn page");
+    await fold.locator("summary").click();
+    assert.equal(await fold.evaluate(d => d.open), true, "the summary opens it");
+    assert.ok(await fold.locator("a").first().isVisible() && await fold.locator("a").last().isVisible(), "its links are on the page once open");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), "the open list adds no sideways scroll");
   } finally { await page.close(); }
+});
+
+/* 2026-12-08: one static page per spec (dist/specs/<spec>-<class>.html), so a search for
+   one spec has a page of its own. Read here the way a visitor meets them: scripts off, on a
+   phone-width screen, all 40. A page's letters must be the letters the tracker's grid draws
+   for that spec, and its way back must be the address that opens that spec's drawer, by the
+   tracker's own slugOf rather than a restatement of it. */
+const specPageSlugOf = (spec, cls) => `${spec} ${cls}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const specPageFile = (spec, cls) => path.join(ROOT, "dist", "specs", `${specPageSlugOf(spec, cls)}.html`);
+
+test("spec pages: all 40 show the grid's letters, fit a phone and run no script", skipOpts, async () => {
+  await ensureBrowser();
+  // What the tracker draws by default, and the drawer address its own slugOf gives each spec.
+  const tracker = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  let drawn;
+  try {
+    await tracker.goto("file://" + DIST);
+    await tracker.waitForFunction(() => document.querySelectorAll(".row").length > 0);
+    drawn = await tracker.locator("#matrix > .row[data-idx]").evaluateAll(rows => rows.map(row => { const s = SPECS[Number(row.dataset.idx)];
+      return { spec: s.spec, cls: s.class, role: s.role, hash: slugOf(s), tiers: [...row.querySelectorAll(".tier")].map(t => t.textContent.trim()) }; }));
+  } finally { await tracker.close(); }
+  const data = payload();
+  assert.equal(drawn.length, data.specs.length, "every spec is drawn");
+  const season = `Season ${data.meta.phases.seasonOrder.indexOf(data.meta.phases.liveSeason) + 1}`;
+
+  const off = await browser.newContext({ viewport: { width: 375, height: 812 }, javaScriptEnabled: false });
+  try {
+    const page = await off.newPage();
+    for (const row of drawn) {
+      const who = `${row.spec} ${row.cls}`;
+      assert.ok(existsSync(specPageFile(row.spec, row.cls)), `${who} has a page`);
+      /* The default wait (load), never "domcontentloaded": WebKit applies no stylesheet at
+         all, the page's own inline one included, while the font stylesheet ahead of it is
+         still loading, so an earlier read measures an unstyled page (the button read 17px
+         tall there, 2026-12-08). `styled` makes that failure name itself if it comes back. */
+      await page.goto("file://" + specPageFile(row.spec, row.cls));
+      const seen = await page.evaluate(() => {
+        const letter = key => document.querySelector(`[data-letter="${key}"]`)?.textContent.trim() ?? null;
+        const root = document.documentElement;
+        return {
+          title: document.title, h1: [...document.querySelectorAll("h1")].map(h => h.textContent.trim()),
+          cons: [letter("cons-raid"), letter("cons-mplus")], lede: [letter("lede-raid"), letter("lede-mplus")],
+          lists: [...document.querySelectorAll("table.ratings tbody tr:not(.consrow) th")].map(th => th.textContent.trim()),
+          back: [...document.querySelectorAll("a.open")].map(a => a.getAttribute("href")),
+          backText: document.querySelector("a.open")?.textContent.trim() ?? "",
+          backBox: (r => r ? [Math.round(r.width), Math.round(r.height)] : null)(document.querySelector("a.open")?.getBoundingClientRect()),
+          scripts: document.querySelectorAll("script").length,
+          styled: getComputedStyle(document.querySelector("a.open") ?? document.body).display !== "inline",
+          scrollW: root.scrollWidth, clientW: root.clientWidth,
+          wide: [...document.querySelectorAll("main *")].filter(e => e.getBoundingClientRect().right > root.clientWidth + 0.5).map(e => e.tagName + "." + e.className).slice(0, 5),
+          numberRows: document.querySelectorAll("tr[data-number]").length,
+          numbersWithoutSourceOrDate: [...document.querySelectorAll("tr[data-number]")].filter(tr => !tr.querySelector(".msrc b")?.textContent.trim() || !tr.querySelector(".msrc time[datetime]")).length,
+          lettersInNumbers: document.querySelectorAll("table.numbers [data-letter], table.numbers .tier").length,
+        };
+      });
+      // The page's letters are the grid's. A dash in the grid is a dash here, and then the
+      // lede says so in words instead of showing a letter.
+      assert.deepEqual(seen.cons, row.tiers, `${who}: the page's consensus letters are the grid's`);
+      assert.deepEqual(seen.lede, row.tiers.map(t => t === "—" ? null : t), `${who}: the opening sentence repeats them`);
+      assert.deepEqual(seen.h1, [`${who} tier list`], `${who}: one heading, naming the spec`);
+      assert.ok(seen.title.startsWith(`${who} Tier List`) && seen.title.includes(season), `${who}: the title names spec, class and season (${seen.title})`);
+      // The way back opens this spec's drawer: the address is the tracker's own slugOf.
+      assert.deepEqual(seen.back, [`../index.html#spec=${row.hash}`], `${who}: the button goes to this spec's drawer`);
+      assert.equal(seen.backText, `Open ${who} in the tracker`);
+      assert.ok(seen.styled, `${who}: the page's stylesheet was applied before it was measured`);
+      assert.ok(seen.backBox && seen.backBox[1] >= 40, `${who}: the button is a comfortable target (${seen.backBox})`);
+      assert.equal(seen.scripts, 0, `${who}: no script`);
+      assert.ok(seen.scrollW <= seen.clientW, `${who}: no sideways scroll at 375px (${seen.scrollW} > ${seen.clientW})`);
+      assert.deepEqual(seen.wide, [], `${who}: nothing runs past the right edge`);
+      assert.equal(seen.numbersWithoutSourceOrDate, 0, `${who}: every number names its source and its date`);
+      assert.equal(seen.lettersInNumbers, 0, `${who}: no number is drawn as a letter`);
+      // Each list row is a list that counts for this spec in the payload, by name.
+      const spec = data.specs.find(s => s.class === row.cls && s.spec === row.spec);
+      const counted = data.sources.filter(s => s.kind === "tier-list" &&
+        ["raid", "mplus"].some(b => (spec.consensus?.[b]?.perSource ?? []).some(p => p.source === s.id))).map(s => s.name);
+      assert.deepEqual(seen.lists, counted, `${who}: one row per list that counts, in registry order`);
+    }
+  } finally { await off.close(); }
+});
+
+test("spec pages: the link back opens that spec's drawer on the tracker", skipOpts, async t => {
+  await ensureBrowser();
+  const data = payload();
+  // Three shapes of name: one word each, a two-word spec, a two-word class.
+  const picks = [["Mage", "Frost"], ["Hunter", "Beast Mastery"], ["Death Knight", "Unholy"]]
+    .map(([cls, spec]) => data.specs.find(s => s.class === cls && s.spec === spec)).filter(Boolean);
+  if (!picks.length) { t.skip("none of the three sample specs is in this payload"); return; }
+  for (const s of picks) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const errors = [];
+    page.on("pageerror", e => errors.push(String(e.message)));
+    try {
+      await page.goto("file://" + specPageFile(s.spec, s.class));
+      await page.locator("a.open").click();
+      await page.waitForFunction(() => document.querySelectorAll(".row").length > 0 && document.querySelector('.row[aria-expanded="true"]'), null, { timeout: 15000 });
+      const open = await page.evaluate(() => ({
+        url: location.href,
+        rows: [...document.querySelectorAll('.row[aria-expanded="true"]')].map(r => { const x = SPECS[Number(r.dataset.idx)]; return `${x.spec} ${x.class}`; }),
+      }));
+      assert.deepEqual(open.rows, [`${s.spec} ${s.class}`], `${s.spec} ${s.class}: its drawer, and only its drawer, is open`);
+      assert.match(open.url, /\/dist\/index\.html#/, "on the tracker page");
+      assert.deepEqual(errors, [], `page errors: ${errors.join(" | ")}`);
+    } finally { await page.close(); }
+  }
 });

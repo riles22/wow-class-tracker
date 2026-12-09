@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { build, robotsTxt, SITE_URL, staticGridHTML, staticGridRows, STATIC_GRID_TOKEN } from "../src/build.mjs";
+import { build, robotsTxt, SITE_URL, staticGridHTML, staticGridRows, STATIC_GRID_TOKEN, SPEC_PAGE_LINKS_TOKEN } from "../src/build.mjs";
 import { buildPayload, buildRealmOf, comparePatchVersions } from "../src/render.mjs";
+import { specPageLinksHTML, specPageName, specPagePlan, SPEC_PAGE_DIR } from "../src/render-spec-page.mjs";
 import { loadData } from "../src/validate.mjs";
 import { leaderboardPartitions } from "../src/wcl-live.mjs";
 
@@ -468,11 +469,16 @@ test("every published page carries a link preview naming itself", async () => {
     await cp(path.join(ROOT, "src"), path.join(root, "src"), { recursive: true });
     const result = await build(root);
     const dist = path.dirname(result.outPath);
-    const pages = (await readdir(dist)).filter(f => f.endsWith(".html"));
-    assert.ok(pages.includes("index.html") && pages.includes("forecast-report.html") && pages.length >= 3, `pages built: ${pages}`);
+    // Every page the build writes: the top-level ones and, since 2026-12-08, one per spec
+    // in dist/specs/. A spec page is named with its folder, the way its address reads.
+    const top = (await readdir(dist)).filter(f => f.endsWith(".html"));
+    assert.ok(top.includes("index.html") && top.includes("forecast-report.html") && top.length >= 3, `pages built: ${top}`);
+    const specPages = (await readdir(path.join(dist, SPEC_PAGE_DIR))).map(f => `${SPEC_PAGE_DIR}/${f}`);
+    assert.equal(specPages.length, 40, "one page per spec");
+    const pages = [...top, ...specPages];
     const site = "https://wowspectracker.com/";
     for (const name of pages) {
-      const html = await readFile(path.join(dist, name), "utf8");
+      const html = await readFile(path.join(dist, ...name.split("/")), "utf8");
       const tag = (attr, key) => html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)">`))?.[1];
       const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
       assert.ok((tag("name", "description") ?? "").length >= 60, `${name}: a description`);
@@ -507,7 +513,10 @@ test("every published page carries a link preview naming itself", async () => {
     assert.equal(SITE_URL, site);
     const lastmods = [...sitemap.matchAll(/<url><loc>([^<]*)<\/loc><lastmod>([^<]*)<\/lastmod>/g)].map(m => [m[1], m[2]]);
     const latest = JSON.parse(index.split("\n").find(l => l.includes("const DATA =")).match(/const DATA = (.*);$/)[1]).meta.latestSnapshot;
-    assert.deepEqual(lastmods, [[site, latest]], "only the tracker carries a lastmod, the newest snapshot date");
+    assert.match(latest, /^\d{4}-\d{2}-\d{2}$/);
+    assert.deepEqual(lastmods.sort(), [[site, latest], ...specPages.map(name => [site + name, latest])].sort(),
+      "the tracker and the spec pages carry a lastmod, the newest snapshot date; the report and the archive state none");
+    assert.equal(new Set(locs).size, locs.length, "no page listed twice");
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
@@ -536,25 +545,29 @@ test("the page markup names every spec and its consensus letters, ahead of the s
     assert.ok(mount[1].startsWith('<table class="sgrid">') && mount[1].endsWith("</table>"), "the mount holds the table and nothing else");
 
     const unesc = s => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
-    const rows = [...mount[1].matchAll(/<tr><th scope="row">([^<]*)<\/th><td>([^<]*)<\/td><td>([^<]*)<\/td><td class="sg-t">([^<]*)<\/td><td class="sg-t">([^<]*)<\/td><\/tr>/g)]
-      .map(m => m.slice(1).map(unesc));
+    // Since 2026-12-08 the spec name is a link to that spec's own page; the cell's text is
+    // still the name alone. A row is [spec, class, role, raid, mplus, href, aria-label].
+    const rows = [...mount[1].matchAll(/<tr><th scope="row"><a href="([^"]*)" aria-label="([^"]*)">([^<]*)<\/a><\/th><td>([^<]*)<\/td><td>([^<]*)<\/td><td class="sg-t">([^<]*)<\/td><td class="sg-t">([^<]*)<\/td><\/tr>/g)]
+      .map(m => [m[3], m[4], m[5], m[6], m[7], m[1], m[2]].map(unesc));
     assert.equal(rows.length, 40, "40 static rows");
     assert.equal(mount[1].split("<tr>").length - 1, 41, "a header row and the 40 specs, no row the parser missed");
     const letter = (spec, bracket) => spec.consensus?.[bracket]?.tier ?? "—";
     const byKey = new Map(published.specs.map(s => [`${s.class}|${s.spec}`, s]));
     assert.equal(byKey.size, 40);
     const seen = new Set();
-    for (const [spec, cls, role, raid, mplus] of rows) {
+    for (const [spec, cls, role, raid, mplus, href, label] of rows) {
       const s = byKey.get(`${cls}|${spec}`);
       assert.ok(s, `${spec} ${cls} is a spec of the payload`);
       seen.add(`${cls}|${spec}`);
+      assert.equal(href, specPageName(s), `${spec} ${cls}: the name links to its own page`);
+      assert.equal(label, `${spec} ${cls}`, `${spec} ${cls}: the link is named in full, since Frost, Holy, Protection and Restoration each name two specs`);
       assert.equal(role, s.role, `${spec} ${cls}: role`);
       assert.equal(raid, letter(s, "raid"), `${spec} ${cls}: the static raid letter is the payload's consensus letter`);
       assert.equal(mplus, letter(s, "mplus"), `${spec} ${cls}: the static M+ letter is the payload's consensus letter`);
     }
     assert.equal(seen.size, 40, "every spec once");
     assert.ok(rows.some(r => /^(S|A\+|A|B|C)$/.test(r[3])) && rows.some(r => /^(S|A\+|A|B|C)$/.test(r[4])), "real letters, not 80 dashes");
-    assert.deepEqual(rows.map(r => ({ spec: r[0], class: r[1], role: r[2], raid: r[3], mplus: r[4] })), staticGridRows(published),
+    assert.deepEqual(rows.map(r => ({ spec: r[0], class: r[1], role: r[2], raid: r[3], mplus: r[4], page: r[5] })), staticGridRows(published),
       "the table is staticGridRows of the published payload, in its order");
 
     // The caption says which snapshot the letters describe.
@@ -566,7 +579,24 @@ test("the page markup names every spec and its consensus letters, ahead of the s
     // Nothing in it can be mistaken for a drawn row: the UI invariants read these classes.
     for (const cls of ["row", "tier", "spec-txt", "cls", "head"])
       assert.ok(!new RegExp(`class="[^"]*\\b${cls}\\b`).test(mount[1].replace(/class="sg-t"|class="sgrid"/g, "")), `the static grid uses no .${cls}`);
-    assert.ok(!/<a\b|<script|\bstyle=|\bon[a-z]+=/i.test(mount[1]), "no links, scripts, inline styles or handlers");
+    assert.ok(!/<script|\bstyle=|\bon[a-z]+=/i.test(mount[1]), "no scripts, inline styles or handlers");
+    // Owner decision 2026-12-08: the table's only links are the 40 spec-page links, one a row.
+    // (It held no link until then.) Each is a page this same build wrote.
+    const hrefs = [...mount[1].matchAll(/<a\b[^>]*>/g)].map(m => m[0]);
+    assert.equal(hrefs.length, 40, "one link a row and no other");
+    for (const a of hrefs) assert.match(a, /^<a href="specs\/[a-z0-9]+(?:-[a-z0-9]+)*\.html" aria-label="[^"]+">$/, a);
+    for (const row of rows) await readFile(path.join(root, "dist", ...row[5].split("/")), "utf8");
+    assert.equal(new Set(rows.map(r => r[5])).size, 40, "40 different pages");
+
+    // The footer's folded list carries the same 40 once the script has replaced the table.
+    assert.ok(!html.includes(SPEC_PAGE_LINKS_TOKEN), "placeholder must be replaced");
+    assert.equal(html.split('<details class="specpages">').length, 2, "exactly one spec-page list");
+    const fold = html.match(/<details class="specpages">[\s\S]*?<\/details>/)[0];
+    assert.equal(fold, specPageLinksHTML(published), "the list is specPageLinksHTML of the published payload");
+    assert.ok(html.indexOf(fold) < html.lastIndexOf("<script", html.indexOf("const DATA =")), "it is markup, ahead of the payload script");
+    assert.deepEqual([...fold.matchAll(/<a href="([^"]*)">([^<]*)<\/a>/g)].map(m => [m[1], unesc(m[2])]),
+      specPagePlan(published).map(p => [p.name, `${p.spec.spec} ${p.spec.class}`]), "every spec, class then spec, by its full name");
+    assert.ok(!/<details class="specpages"[^>]*\bopen\b/.test(fold), "folded by default");
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
@@ -584,7 +614,10 @@ test("the static grid follows the page's default order, dashes an unrated bracke
     ["Rogue Out<law> S A+", "Druid Feral A —", "Druid Balance B B", "Mage Frost B B", "Priest Holy — —"]);
   const phases = { seasonOrder: ["s1", "s2"], liveSeason: "s2", liveLabel: "12.1" };
   const html = staticGridHTML(published, phases);
-  assert.ok(html.includes('<th scope="row">Out&lt;law&gt;</th>') && !html.includes("Out<law>"), "spec text is escaped");
+  assert.ok(html.includes('<th scope="row"><a href="specs/out-law-rogue.html" aria-label="Out&lt;law&gt; Rogue">Out&lt;law&gt;</a></th>') &&
+    !html.includes("Out<law>"), "spec text is escaped, in the cell and in the link's name, and the address is a plain slug");
+  assert.deepEqual(staticGridRows(published).map(r => r.page),
+    ["specs/out-law-rogue.html", "specs/feral-druid.html", "specs/balance-druid.html", "specs/frost-mage.html", "specs/holy-priest.html"]);
   assert.ok(html.includes("Season 2 (12.1)"), "the caption names the live season from the phases it was given");
   assert.ok(html.includes('<time datetime="2026-12-08">2026-12-08</time>'));
   // A registry with no usable snapshot date states no date rather than a broken one.
