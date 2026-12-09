@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-09 (interactive session, test fix) — `checkedThrough` moved to 2026-12-08; no source read
+
+- No fetch and no new comparison in this entry: it records the receipt the 12-08 nightly could not write. That run compared post #8 (2026-12-08) with all 11 open 12.2 PTR bugs and closed enh-arc-discharge-thorims; the 12-09 local run re-read post #8 at v2 and found no fix line added. The newest feed entry is still post #8, so `checkedThrough` is now 2026-12-08 and the ten open bugs' ids are the ones those two entries list.
+- The blocker is gone: the suite's synthetic-cycle fixture (`feedFixture` in test/validate.test.mjs) lowers a `checkedThrough` its backdrop outran to the fixture's own newest entry. Validation is unchanged, so a date after the newest real feed entry still fails. A future run sets `checkedThrough` to the newest compared entry's date as SKILL.md says, cycle entries included.
+
 ## 2026-12-09 (local scheduled run, ~16:20 UTC) — no new build; post #8 re-read at v2; ledger revision recorded
 
 - 12.2 thread 2437748 (topic JSON, curl -L): posts_count 4 (Linxy #1 v4, #6 v1, #7 v1, #8 now v2, edited 2026-12-08T22:53:51Z). Post #8 re-read with nesting intact: every class line equals the stored highlights; its User Interface fixes were added to the entry's Non-class line, the version noted in the label, and `wowheadUrl` set to the mirror news=384150 (id from the RSS `<link>`). No post after #8.
