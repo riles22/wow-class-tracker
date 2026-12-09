@@ -88,3 +88,18 @@ test("the deploy tells IndexNow last, after the page check, and cannot fail on i
   assert.ok(verify.indexOf("Verify every public page matches this commit") < verify.indexOf("node src/indexnow.mjs"), "only a verified deploy is announced");
   assert.match(verify, /- name: Tell IndexNow which pages to read again \(non-fatal\)\n\s+continue-on-error: true\n\s+run: node src\/indexnow\.mjs\n/);
 });
+
+/* The first version of the command never ran: it awaited build.mjs at the top level while
+   build.mjs was importing it, and Node exited with "unsettled top-level await" before any
+   request. Every other test here imports the module, which does not take that path, so this
+   one runs the command itself. The preload replaces fetch, so nothing reaches the network. */
+test("run as a command it settles: it reports and exits, with the network off", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const noNetwork = "data:text/javascript,globalThis.fetch=async()=>{throw new Error('network is off in tests')}";
+  const run = spawnSync(process.execPath, ["--import", noNetwork, "src/indexnow.mjs", "--dry-run"],
+    { cwd: fileURLToPath(new URL("..", import.meta.url)), encoding: "utf8" });
+  assert.doesNotMatch(run.stderr, /unsettled top-level await/);
+  assert.equal(run.stdout.trim(), "IndexNow: not sent: network is off in tests");
+  assert.equal(run.status, 1, "a submission that was not sent exits 1; the workflow step tolerates it");
+});
