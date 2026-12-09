@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-09 (local scheduled run, ~16:40 UTC) — 2 videos processed; queue 0 -> 0; 1 take, 0 metaNotes
+
+- Discovery: 44/44 feeds HTTP 200 (parallel `curl -m 20`); cycle bound `PHASES.ptr.since` 2026-12-03; 124 unseen in-cycle videos, of which 40 read as WoW: Forever and 3 as Shorts by title or description (all left UNSEEN, none marked seen), 81 candidates newest first.
+- Captions (yt-dlp, android client, one video per invocation, 4 s apart): the probe on Sha `FYAA4wo3rhs` landed; Obli `iCfydmS84FM` first failed "Requested format is not available" (a video two hours old with no android format; `--ignore-no-formats-error` got its captions); the third, Bansherz `cx2ETHQ4yCs`, drew HTTP 429 on the caption download and the sweep stopped there with no retry. 79 candidates stay unseen. The in-browser lane is queue-only and the queue was empty, so it was not used. Nothing queued: the nightly's own filter decides tonight.
+- Obli `iCfydmS84FM` (2026-12-09, 23 min, read in full): one take, Unholy, `buff`, M+, "12.2 PTR — M+ outlook": after the Soul Reaper set gained its missing modifiers he moves Unholy from A+ to probably S, calls it too good and expects a nerf. Supersedes his 2026-12-08 12.2 PTR M+ Unholy take (same lens, different dates). No Frost take: his only Frost lines are the A+ he "had been saying" in one sentence and that the dungeon's knockbacks suit Frost poorly (a dungeon artifact). No prediction panel: an aside, not a published list. `latest` advanced.
+- Sha `FYAA4wo3rhs` (2026-12-06 stream, 4h14m): triaged (extractor self-tested on the Obli file first) and moved to `skipped[]`: his Brewmaster remarks restate what his later, already distilled 2026-12-07 deep dive says in both lenses; his chat rankings of other tanks are outside his scope.
+
 ## 2026-12-08 (nightly re-run, ~22:10 UTC) — 4 videos processed; queue 4 -> 0; 3 takes, 0 metaNotes
 
 - Supadata verdict ok: 4 requested, 4 fetched (31 counted + 1 uncertain requests in the 30-day window, limit null). 44/44 RSS feeds HTTP 200; keyword self-test passed. No in-scope upload newer than the 21:55 run's list; the unseen set it recorded stays unseen.

@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-09 (local scheduled run, ~16:10 UTC) — Archon numbers via browser lane, all series written
+
+- Archon (owner's Brave, nine ordinary page loads, `archon-capture.mjs` exit 0): 95th pct DPS (Mythic) 33 rows asOf 12-09, median +0.1%, largest +1.2% (Guardian Druid 155052 -> 156985); HPS (Mythic) 7 rows asOf 12-09, largest +0.2%; DPS (Heroic) 33 rows asOf 12-08 (Heroic pages' `lastUpdated` is still 12-08T12:00Z), largest +0.5%; HPS (Heroic) 7 rows asOf 12-08, largest +0.3%; M+ score 40 rows asOf 12-09, largest -0.3% (Survival Hunter 3762 -> 3749); raid Popularity 40 rows (largest 0.2 points), M+ Popularity 40 rows (0.1 points); parse counts changed on every row. Survivability (Mythic raid) 40 tiers, 3 changed (Windwalker B -> A, Assassination A -> B, Destruction B -> C). No `value move:` or `family median move:` line from check-refresh. Snapshots stamped on the three "Mythic rankings" pages and "Survivability tiers (Mythic raid)".
+- Nothing else in this lane was refetched (Bloodmallet, Murlok, Mythicstats, SimC, WoWMeta and WCL are the nightly's).
+
 ## 2026-12-08 (nightly re-run, ~22:10 UTC) — Murlok/Mythicstats applied; SimC/WoWMeta unchanged; Bloodmallet held; WCL 360 + 320
 
 - Stable collectors (22:05Z): Murlok success 40 rows (source 2026-12-08T18:10Z), Mythicstats period 1092 success 39 rows; updates.json (79 rows) applied; check-stable-metrics passes.

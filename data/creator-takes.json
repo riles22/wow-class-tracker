@@ -9781,7 +9781,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Testing the new Season 3 Unholy DK tier set in Mythic plus!\" (published 2026-12-08), a commentated Magisters' Terrace key on the 12.2 PTR as San'layn with the Season 3 set. His first 12.2 PTR read; supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/-Qp7PgisCRk?t=570",
       "claim": "He says he is impressed with Unholy's numbers on the PTR: in his dungeons its single-target damage has beaten his Frost record and he feels he is out-damaging other classes considerably, with very strong execute from keeping Soul Reaper up through the Season 3 set, which he thinks may be too good. Midway he calls single target and AoE simply decent, and he ends on the spec doing very well, but says San'layn is the hardest Unholy has ever been to play, far harder than Rider of the Apocalypse. He notes Soul Reaper's ghoul-stack spending is currently bugged.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Rogue",
@@ -9793,6 +9793,18 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Outlaw Rogue Is FINALLY Uncapped! (Patch 12.2 PTR Rogue Changes)\" (published 2026-12-08), his walkthrough of the 12.2 PTR Outlaw changes with target-dummy testing, framed for Mythic+ pulls. His first 12.2 PTR read; supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/Wq1_2pImecs?t=354",
       "claim": "He calls the rework a really good thing for Outlaw: Blade Flurry is now soft-capped rather than hard-capped at five targets, so its AoE at eight or more targets rises significantly and fits big-pull Mythic+, where Outlaw had fallen behind Assassination and Subtlety. He expects it to be a little weaker at five or fewer targets, about level with the other Rogue specs at two to four, and hopes its sustained damage makes it somewhat competitive. He also likes Better Lucky Than Good removing bad Roll the Bones results and the builder and Dispatch buffs, against a roughly 20% Killing Spree cut.",
+      "superseded": false
+    },
+    {
+      "class": "Death Knight",
+      "spec": "Unholy",
+      "creator": "Obli",
+      "date": "2026-12-09",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"The Stonecore's revamp is SICK / 2h Frost DK POV\" (published 2026-12-09), a commentated walk-through of the reworked Stonecore on the 12.2 PTR, played as two-handed Frost; he ran the same key as Unholy off camera. Only his aside on where Unholy stands is recorded: the dungeon guide is not a strength read, and his remark that Frost suits this dungeon poorly is about its knockbacks. Supersedes his 2026-12-08 12.2 PTR M+ read and nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/iCfydmS84FM?t=375",
+      "claim": "Asked whether the Death Knight specs are S tier on the PTR, Obli says he had been answering no, A+, and that he now puts Unholy at probably S. His reason is a fix to the Season 3 Soul Reaper set: it had been missing modifiers such as mastery, and with them added he says the set went from about 5% of his overall damage to about 10%. He says he is far ahead of the other damage dealers in his groups, mostly on Soul Reaper's single-target damage, and that the previous night's update reduced the set's area damage while leaving the single-target part alone. He calls it too good and expects a nerf.",
       "superseded": false
     }
   ],

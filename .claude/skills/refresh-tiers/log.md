@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-09 (local scheduled run, ~16:00 UTC) — IV 80/80, Wowhead 80/80, Archon 80/80; 3 Archon letter moves
+
+- Icy Veins (curl from home, browser UA + Accept + Accept-Language, HTTP 200 all six): 27/7/6 raid, 27/7/6 M+, 80 non-null, 0 unmatched, one `<table class="tier-list">` per page, Devourer present; titles "Midnight (12.1.7)" / "Patch 12.1.7 / Midnight", Season 2 bodies; dateModified 2026-11-30 on all six (published unchanged); 0 of 80 letters changed; snapshots to 12-09.
+- Archon (owner's Brave by device id, `navigator.brave` object, ordinary loads, nine pages, no challenge; `archon-capture.mjs` exit 0, every hash accepted): letters 80/80, 3 changed, all M+ healer (Restoration Shaman A -> B, Discipline Priest B -> C, Holy Priest B -> C); churn archon:mplus 3 (0 two-step). `lastUpdated` 2026-12-08T12:00Z on the three Heroic raid pages, 2026-12-09T12:00Z on the M+ and Mythic pages. Raid pages name "12.1.5" in their body (the partition), M+ pages "Season 2". Six letter snapshots to 12-09.
+- Wowhead (same Brave, ordinary loads, one `[tier-list=rows]` block per page, parsed in-page after unescaping): 27/7/6/27/7/6 = 80, all "Midnight Season 2" titles; dateModified unchanged (raid DPS/Tank 12-02, raid Healer 11-03, M+ DPS 10-22, Healer 10-13, Tank 10-23); 0 letters changed; snapshots to 12-09.
+- Method not re-read (the nightly's lane). Transport note: the JS tool truncates near 1,000 characters, so each capture was stored on `window` and read in 900-character slices; the capture expression was kept in `sessionStorage` and run with `eval` on each page of the same origin, which reproduced the first page's output exactly.
+
 ## 2026-12-08 (nightly re-run, ~22:10 UTC) — Method 80/80, 0 moves; IV / Wowhead / Archon blocked
 
 - Method (curl, browser headers): raid 40/40 (S6 A11 B17 C6, Last Updated 10 Aug 2026), M+ 40/40 (S6 A12 B18 C4, 8 dungeon entries rejected by roster match, Last Updated 14 Oct 2026); Devourer present; bodies rank Midnight Season 2; 0 letter moves, nothing applied, snapshot already 2026-12-08.

@@ -3452,6 +3452,13 @@
       "title": "Mistweaver's OTHER Build Feels... Great? | 12.2 PTR",
       "reason": "Transcript read (Supadata, 2026-12-08): a 12.2 PTR Master of Harmony build showcase in keys, comparing it with Conduit of the Celestials inside Mistweaver (verdict on that left open) and praising the Season 3 set's shields; no read of Mistweaver against other healers, so a within-spec hero-talent comparison yields no take.",
       "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "FYAA4wo3rhs",
+      "creator": "Sha",
+      "title": "12.2 PTR Testing | Brewmaster & Tanks",
+      "reason": "Transcript triaged 2026-12-09 (local run, yt-dlp auto-captions, a 4h14m stream VOD of 2026-12-06; every passage matching tier, best/worst tank, nerf/buff, raid and \"feels\" wording was read, the extractor proven on a known-positive file first): 12.2 PTR dungeon testing on several tanks with chat. His Brewmaster remarks (a good average tank, damage low, survivability very high, the set a small share of his damage) are the read his 2026-12-07 deep-dive video states in full, and that video is later and already distilled in both lenses, so a take from this older stream would arrive superseded. His chat answers ranking other tanks are outside his Brewmaster scope. Nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-09"
     }
   ],
   "seen": [
