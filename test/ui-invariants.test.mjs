@@ -3478,3 +3478,56 @@ test("spec pages: the link back opens that spec's drawer on the tracker", skipOp
     } finally { await page.close(); }
   }
 });
+
+/* 2026-12-08: the markup below the top bar used to be painted before the script that fills
+   it had arrived, so the whole page jumped once the notes, the phone controls fold and the
+   grid landed, and again when the web fonts did (layout shift 0.45 on desktop, 0.25 on a
+   phone). With scripts on that region is now laid out but not shown until the page has
+   drawn itself and its fonts are in. Three things must hold: scripts off holds nothing
+   back, the hold covers exactly the region below the bar, and it always lifts, fonts or no
+   fonts. */
+test("page start: the region below the top bar is held until the page has drawn itself, and always shown", skipOpts, async () => {
+  await ensureBrowser();
+  const HELD = [".controls", ".pitch", "main"];
+  const visibility = page => page.evaluate(sels => sels.map(s => getComputedStyle(document.querySelector(s)).visibility), [...HELD, ".masthead"]);
+
+  // Scripts off: no class is ever set, so nothing is held back.
+  const off = await browser.newContext({ viewport: { width: 1440, height: 1000 }, javaScriptEnabled: false });
+  try {
+    const page = await off.newPage();
+    await page.goto("file://" + DIST);
+    assert.deepEqual(await visibility(page), ["visible", "visible", "visible", "visible"], "with scripts off everything shows");
+    assert.equal(await page.locator("html.js").count(), 0, "no script, no hold");
+  } finally { await off.close(); }
+
+  // Scripts on: the hold lifts by itself, and while it is on it covers the region below the
+  // bar and nothing else. The second half re-applies it to read the rule, since a local file
+  // draws itself too fast to catch it in the act.
+  const { page, errors } = await newPage();
+  try {
+    await page.waitForFunction(() => document.documentElement.classList.contains("booted"), { timeout: 5000 });
+    assert.ok(await page.locator("html.js.booted").count(), "the page marks itself started");
+    assert.deepEqual(await visibility(page), ["visible", "visible", "visible", "visible"], "once started, everything shows");
+    await page.evaluate(() => document.documentElement.classList.remove("booted"));
+    assert.deepEqual(await visibility(page), ["hidden", "hidden", "hidden", "visible"], "held: below the bar hidden, the bar itself shown");
+    const box = await page.locator("#matrix").boundingBox();
+    assert.ok(box && box.height > 0, "held content keeps its layout, so nothing moves when it shows");
+    await page.evaluate(() => window.__unveil());
+    assert.equal(await page.locator("html.booted").count(), 0, "the lift is one-way: it never re-applies or re-fires");
+    await page.evaluate(() => document.documentElement.classList.add("booted"));
+    assert.deepEqual(errors, [], `page errors: ${errors.join(" | ")}`);
+  } finally { await page.close(); }
+
+  // Fonts that never answer, and fonts that fail: the page still shows, in its fallback fonts.
+  for (const [what, handle] of [["never answer", () => {}], ["fail", route => route.abort()]]) {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    try {
+      await ctx.route(/fonts\.(googleapis|gstatic)\.com/, handle);
+      const p = await ctx.newPage();
+      await p.goto("file://" + DIST, { waitUntil: "commit" });
+      await p.waitForFunction(() => document.querySelectorAll(".row").length > 0, { timeout: 15000 });
+      await p.waitForFunction(() => document.documentElement.classList.contains("booted"), { timeout: 5000 });
+      assert.deepEqual(await visibility(p), ["visible", "visible", "visible", "visible"], `fonts that ${what}: everything still shows`);
+    } finally { await ctx.close(); }
+  }
+});
