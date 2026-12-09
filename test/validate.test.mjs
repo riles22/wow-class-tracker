@@ -1155,11 +1155,23 @@ test("ptr-builds: realm is required from the cutoff and must be live or ptr", as
 const livePatchLabel = () => PHASES.livePatch?.label ?? PHASES.liveLabel;
 const feedBackdrop = builds => builds.filter(b =>
   !(typeof b.patch === "string" && comparePatchVersions(b.patch, livePatchLabel()) > 0));
-const plantInFeed = (data, entry) => {
+/* Dropping entries can leave the fixture's feed ending before the real known-bugs
+   `checkedThrough`, the date of the newest feed entry the open bugs were compared with: on
+   2026-12-08 that entry was Eclipse post 8, which the backdrop drops, so four tests here
+   went red on "checkedThrough … after the newest patch-feed entry" and the nightly could
+   not record the check. The receipt belongs to the real feed, so the fixture lowers it to
+   its own newest entry. It is only ever lowered, and only in this fixture: the rule itself
+   is tested on the unfiltered feed in the known-bugs test below. */
+const newestFeedDate = builds => builds.map(b => b?.date).filter(d => typeof d === "string").sort().at(-1) ?? null;
+const feedFixture = (data, entry) => {
   const c = structuredClone(data);
   c.ptrBuilds.builds = [entry, ...feedBackdrop(c.ptrBuilds.builds)];
-  return validateData(c, { fullRoster: true });
+  const newest = newestFeedDate(c.ptrBuilds.builds);
+  const through = c.knownBugs?.checkedThrough;
+  if (typeof through === "string" && /^\d{4}-\d{2}-\d{2}$/.test(through) && newest !== null && through > newest) c.knownBugs.checkedThrough = newest;
+  return c;
 };
+const plantInFeed = (data, entry) => validateData(feedFixture(data, entry), { fullRoster: true });
 
 test("ptr-builds: the synthetic-cycle backdrop drops an open cycle's entries and nothing else", async () => {
   /* Guards the helper itself, with a real-shaped cycle entry planted in the feed (patch one
@@ -1195,6 +1207,49 @@ test("ptr-builds: the synthetic-cycle backdrop drops an open cycle's entries and
     PHASES.ptr = null;
     assert.ok(plantInFeed(withCycle, planted).some(e => e.includes("only while a PTR cycle is open")),
       "the entry under test is never filtered out");
+  } finally {
+    PHASES.ptr = hadPtr;
+  }
+});
+
+test("ptr-builds: the synthetic-cycle fixture lowers a known-bugs check the backdrop outran, and never raises one", async () => {
+  /* The open bugs are compared with the cycle's own entries, which the backdrop drops, so
+     the real `checkedThrough` can be newer than anything the fixture keeps. */
+  const data = await loadData(ROOT);
+  const live = livePatchLabel();
+  const [major, minor] = live.split(".").map(Number);
+  const hadPtr = PHASES.ptr;
+  try {
+    PHASES.ptr = { marker: `${live}.9 PTR`, label: `${live}.9 PTR` };
+    const planted = {
+      date: BUILD_REALM_REQUIRED_FROM, kind: "build", realm: "ptr", patch: `${live}.9`, label: "x",
+      forumPostNumber: 1, forumUrl: "https://us.forums.blizzard.com/en/wow/t/x/1",
+      specsAffected: ["Shaman (class-wide)"], highlights: ["Shaman (class-wide) something happened."]
+    };
+    const cycleDate = "2099-01-01";
+    const withCycle = structuredClone(data);
+    withCycle.ptrBuilds.builds.unshift({ ...planted, date: cycleDate, patch: `${major}.${minor + 1}` });
+    withCycle.knownBugs ??= { bugs: [] };
+    withCycle.knownBugs.checkedThrough = cycleDate;
+    const backdropNewest = newestFeedDate([planted, ...feedBackdrop(withCycle.ptrBuilds.builds)]);
+    assert.ok(backdropNewest < cycleDate, "the backdrop ends before the check");
+    const fixture = feedFixture(withCycle, planted);
+    assert.equal(fixture.knownBugs.checkedThrough, backdropNewest, "lowered to the fixture's newest entry");
+    assert.equal(withCycle.knownBugs.checkedThrough, cycleDate, "the data passed in is not touched");
+    assert.deepEqual(plantInFeed(withCycle, planted), []);
+    // the same feed WITHOUT the fixture's adjustment still fails the real rule
+    const unclamped = feedFixture(withCycle, planted);
+    unclamped.knownBugs.checkedThrough = cycleDate;
+    assert.ok(validateData(unclamped, { fullRoster: true }).some(e => e.includes(`checkedThrough ${cycleDate} is after the newest patch-feed entry (${backdropNewest})`)),
+      "validation itself is unchanged");
+    // an older check is left where it is
+    const behind = structuredClone(withCycle);
+    behind.knownBugs.checkedThrough = "2026-06-18";
+    assert.equal(feedFixture(behind, planted).knownBugs.checkedThrough, "2026-06-18");
+    // and so is anything that is not a date: the fixture never repairs a malformed value
+    const malformed = structuredClone(withCycle);
+    malformed.knownBugs.checkedThrough = "Dec 7";
+    assert.ok(plantInFeed(malformed, planted).some(e => e.includes("checkedThrough must be YYYY-MM-DD")));
   } finally {
     PHASES.ptr = hadPtr;
   }
