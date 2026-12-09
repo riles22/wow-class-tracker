@@ -1030,6 +1030,38 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
     footer list; the injection invariant probes the poisoned spec's own page. Each page is
     about 33 KB, 1.3 MB for the 40, and the links add 7 KB to the tracker.
   Not built: a page per class or per role, and structured data (JSON-LD).
+  **Visit counting** (2026-12-08, three owner choices: GoatCounter, a separate GoatCounter
+  site per tracker, an image pixel on the script-free pages). The dashboard is
+  https://wowspectracker.goatcounter.com/ (Riley's account; the Forever tracker gets its
+  own site there, wired in its own repository). `src/analytics.mjs` is the only place the
+  site code and the script's address and hash are written, and it holds the reasons.
+  - **The tracker page** loads GoatCounter's script. The head script injects it (the
+    `__GC_ENDPOINT__`, `__GC_SCRIPT__` and `__GC_INTEGRITY__` tokens), so the build's count
+    of authored script tags is unchanged. It is the versioned file `count.v5.js` with its
+    `sha384` integrity hash, so the browser refuses any other bytes; a newer version is an
+    edit to the address and the hash together. The policy gains exactly three sources:
+    that one script file in `script-src`, the endpoint in `connect-src`, and the endpoint
+    in `img-src` (the script's own fallback). The script sends the canonical path, the
+    title, the referrer and the screen size, never a hash deep link, and it declines to
+    count localhost, private addresses and `file:` pages.
+  - **The spec pages, the forecast report and the season archives** stay script-free and
+    carry a 1x1 image from the counter (`visitPixelHTML`): the page's own path and a title,
+    percent-encoded. It records no referrer and no screen size, and filters fewer bots.
+    Each page's `img-src` gains the endpoint and nothing else.
+  - **A test run records nothing.** A pixel fires wherever its page is opened in a
+    browser, and the suites open every spec page in three engines, so each browser test
+    file wraps its browser in `withoutVisitCounting`, which refuses the counter's two
+    hosts. A new browser test file must do the same. The "visit counter: …" UI invariant
+    proves the block (the request is made and fails) and pins the injected script's
+    address, hash and endpoint. A spec page previewed locally in an ordinary browser does
+    record a visit; GoatCounter's settings can ignore an IP address.
+  - Every counted page says so in its footer ("Page visits are counted with GoatCounter,
+    which sets no cookies"). The tests that refuse an image on a script-free page remove
+    that page's own pixel by exact text first, so any other image still fails.
+  - Checked in Chromium from `npm run serve` before it shipped: the policy and the hash let
+    the script run, it reported "not counting because of: localhost" and would have sent
+    the path `/`; a spec page asked the endpoint once for its own path. Layout shift
+    stayed 0.000. Not checked until it is live: a visit appearing on the dashboard.
   Findings 6 to 8, 11 and 12 followed the same day. The footer section labels are `h2`s
   and the grid has a visually hidden one (`.vh`); the archive page has a `main`. A row
   carries an `aria-label` (`rowLabel`: spec, class, role, overall, and both letters with
@@ -1754,6 +1786,8 @@ src/      build.mjs · template.html · render.mjs · normalize.mjs · validate.
           non-current seasons and overwrites) ·
           render-spec-page.mjs + spec-page-template.html (the per-spec pages: 40
           script-free static pages written by every build from the publication payload) ·
+          analytics.mjs (the visit counter: GoatCounter's site code, pinned script and hash,
+          the pixel for script-free pages, and the browser tests' block on its hosts) ·
           digest.mjs (per-run change digest) ·
           coverage.mjs (`npm run coverage` — the open cycle's writeup and take gaps,
           computed; the digest's coverage line and the claude-md test read the same function) ·

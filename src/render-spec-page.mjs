@@ -29,6 +29,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { esc, scriptTagCount } from "./html-safety.mjs";
 import { PHASES } from "./render.mjs";
+import { VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -310,6 +311,8 @@ export function renderSpecPage(spec, published, { template, phases = PHASES, sit
     `<span>for its patch notes, ${cycle ? `the ${esc(cycle)} forecast, ` : ""}expert takes and known bugs.</span></p>`;
 
   const tokens = {
+    // The page has no script, so its visit is counted by a 1x1 image (src/analytics.mjs).
+    __VISIT_PIXEL__: visitPixelHTML(new URL(meta.url).pathname, meta.name),
     __TITLE__: esc(meta.title),
     __DESCRIPTION__: esc(meta.description),
     __URL__: esc(meta.url),
@@ -333,8 +336,9 @@ export function renderSpecPage(spec, published, { template, phases = PHASES, sit
   });
   html = html.replace(/\r\n?/g, "\n");
   // Script-free, so there is no hash to compute: default-src 'none' refuses script outright.
+  // The one image host is the visit counter's pixel.
   const csp = "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; " +
-    "font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'";
+    `font-src https://fonts.gstatic.com; img-src 'self' data: ${VISIT_PIXEL_IMG_SRC}; base-uri 'none'; form-action 'none'`;
   html = html.replace('<meta charset="UTF-8">', `<meta charset="UTF-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">`);
   if (scriptTagCount(html) !== 0) {
     throw new Error(`render-spec-page: a script tag reached ${meta.name}'s page; these pages are script-free by contract`);

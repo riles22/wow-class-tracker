@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { freezeSeasonArchive } from "../src/freeze-season-archive.mjs";
 import { renderSeasonArchive } from "../src/render-season-archive.mjs";
+import { visitPixelHTML } from "../src/analytics.mjs";
 import { loadData } from "../src/validate.mjs";
 import { decorateSpecs } from "../src/render.mjs";
 import { PHASES } from "../src/normalize.mjs";
@@ -48,7 +49,11 @@ test("renderer escapes hostile data, ships zero script, and keeps hrefs on the a
 
   // The probe text must survive as inert text while its markup dies.
   assert.ok(html.includes(MARK), "sanity: the probe fields must actually render");
-  assert.ok(!/<img\s/i.test(html), "an injected <img> reached the archive page");
+  // The page's one image is its own visit pixel (src/analytics.mjs), removed by exact text.
+  const hostile = hostileArchive();
+  const pixel = visitPixelHTML(`/${hostile.season}.html`, `${hostile.seasonName} final standings`);
+  assert.equal(html.split(pixel).length, 2, "exactly one visit pixel, for the archive's own path");
+  assert.ok(!/<img\s/i.test(html.replace(pixel, "")), "an injected <img> reached the archive page");
   assert.ok(!/<script[\s>]/i.test(html), "a <script> reached the script-free archive page");
   // Escaped probe text may legally CONTAIN "onerror=" as inert text — the finding is an
   // on* attribute in TAG position, which [^>]+ cannot reach across a closed tag.

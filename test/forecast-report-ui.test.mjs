@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadData } from "../src/validate.mjs";
 import { loadSnapshots } from "../src/report-card.mjs";
 import { createForecastReport, renderForecastReport } from "../src/render-forecast-report.mjs";
+import { VISIT_COUNTER, withoutVisitCounting } from "../src/analytics.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ENGINE = process.env.PLAYWRIGHT_BROWSER || "chromium";
@@ -31,8 +32,9 @@ after(async () => {
 });
 
 const ui = (name, fn) => test(name, { skip: !playwright ? "playwright not installed — forecast report UI invariants skipped" : false }, async () => {
-  browser ??= await playwright[ENGINE].launch(ENGINE === "chromium" && process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
-    ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {});
+  // The report carries the visit pixel; the test browser refuses the counter's hosts.
+  browser ??= withoutVisitCounting(await playwright[ENGINE].launch(ENGINE === "chromium" && process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+    ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}));
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = [], requests = [];
   page.on("pageerror", e => errors.push(e.message));
@@ -41,7 +43,9 @@ const ui = (name, fn) => test(name, { skip: !playwright ? "playwright not instal
     await page.goto(pathToFileURL(artifact).href);
     await fn(page);
     assert.deepEqual(errors, [], "report has no runtime errors");
-    assert.deepEqual(requests, [], "source citations do not request external content on load or disclosure");
+    const pixel = VISIT_COUNTER.endpoint + "?p=%2Fforecast-report.html";
+    assert.deepEqual(requests.filter(url => !url.startsWith(pixel)), [], "source citations do not request external content on load or disclosure");
+    assert.ok(requests.length >= 1, "the page's one outside request is its visit pixel (refused in a test run)");
     assert.equal(await page.locator("script").count(), 0);
   } finally { await page.close(); }
 });

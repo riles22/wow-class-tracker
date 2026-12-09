@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { loadData } from "../src/validate.mjs";
 import { loadSnapshots, gradeSnapshot, carryForward } from "../src/report-card.mjs";
-import { createForecastReport, renderForecastReport } from "../src/render-forecast-report.mjs";
+import { createForecastReport, renderForecastReport, FORECAST_REPORT_PIXEL } from "../src/render-forecast-report.mjs";
+import { VISIT_COUNTER } from "../src/analytics.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fixture = await loadData(ROOT);
@@ -178,14 +179,17 @@ test("rendering is deterministic, escapes provenance, and stays entirely offline
   hostile.artifact.sourceDates[attack] = attack;
   const html = renderForecastReport(hostile);
   assert.ok(html.includes("&lt;/script&gt;&lt;img"));
-  assert.doesNotMatch(html, /<script\b|<img\b|url\(/i);
+  // The page's one image is its own visit pixel, written by the build; the hostile fixture
+  // must not have added another, so it is removed by exact text before the check.
+  assert.equal(html.split(FORECAST_REPORT_PIXEL).length, 2, "exactly one visit pixel");
+  assert.doesNotMatch(html.replace(FORECAST_REPORT_PIXEL, ""), /<script\b|<img\b|url\(/i);
   const tags = [...html.matchAll(/<[^>]*>/g)].map(m => m[0]).join("\n");
   assert.doesNotMatch(tags, /\sonerror\s*=/i, "escaped prose must never become an event attribute");
   assert.match(html, /default-src 'none'/);
   const links = [...html.matchAll(/href="([^"]*)"/g)].map(m => m[1]);
   // The two site icons are the page's only same-site fetches (audit 2026-12-07, F64); the
-  // CSP admits them through img-src 'self' and nothing else.
-  assert.match(html, /default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'/);
+  // CSP admits them through img-src 'self', plus the visit counter's pixel, and nothing else.
+  assert.ok(html.includes(`default-src 'none'; style-src 'unsafe-inline'; img-src 'self' ${VISIT_COUNTER.endpoint}; base-uri 'none'; form-action 'none'`));
   assert.ok(links.every(link => link === "index.html" || link === "favicon-192.png" || link === "apple-touch-icon.png" || /^#checkpoint-\d+(?:-(?:ours|creators|sites))?$/.test(link) || /^https?:\/\//.test(link)));
   assert.match(html, /\.tablewrap\{[^}]*overflow-x:auto/);
 });
@@ -284,7 +288,7 @@ test("source and creator reports retain separate cutoffs, scope, provenance and 
   cohort.label = '<img src=x onerror=alert(1)>';
   cohort.rawRows[0].url = 'data:text/html,<script>alert(1)</script>';
   const rendered = renderForecastReport(hostile);
-  assert.doesNotMatch(rendered, /href="(?:javascript:|data:)|<img\b|<script\b/);
+  assert.doesNotMatch(rendered.replace(FORECAST_REPORT_PIXEL, ""), /href="(?:javascript:|data:)|<img\b|<script\b/);
   assert.match(rendered, /&lt;img/);
 });
 

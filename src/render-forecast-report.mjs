@@ -4,6 +4,11 @@ import { gradeSnapshot, launchPair, SETTLE_DAYS, carryForward, reportWarnings } 
 import { createSourcePredictionReport, ledgerFromArtifact } from "./source-predictions.mjs";
 import { createPredictionScorecard } from "./prediction-scorecard.mjs";
 import { phasePatch } from "./render.mjs";
+import { VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
+
+/* The report page's visit pixel (it has no script; src/analytics.mjs). Exported so the
+   page's "no image a fixture could have smuggled in" test can name the one it expects. */
+export const FORECAST_REPORT_PIXEL = visitPixelHTML("/forecast-report.html", "Forecast report card");
 
 const BRACKETS = ["raid", "mplus"];
 const esc = value => String(value ?? "—").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -338,7 +343,7 @@ export function renderForecastReport(report) {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' ${VISIT_PIXEL_IMG_SRC}; base-uri 'none'; form-action 'none'">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
 <title>Forecast report card — Spec Tracker</title>
@@ -371,6 +376,6 @@ export function renderForecastReport(report) {
 <div class="checkpoint-summaries">${report.checkpoints.map(checkpointSummaryHTML).join("\n")}</div>
 ${report.checkpoints.map(c => checkpointDetailsHTML(c, report.forecast)).join("\n")}
 ${provenanceHTML(report.artifact)}
-<footer>Each completed checkpoint keeps its first eligible historical outcome. Later refreshes do not replace it. <a href="index.html">Return to the tracker</a>.</footer>
-</main></body></html>\n`.replace(/[ \t]+\n/g, "\n");
+<footer>Each completed checkpoint keeps its first eligible historical outcome. Later refreshes do not replace it. <a href="index.html">Return to the tracker</a>. Page visits are counted with <a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a>, which sets no cookies.</footer>
+</main>${FORECAST_REPORT_PIXEL}</body></html>\n`.replace(/[ \t]+\n/g, "\n");
 }

@@ -12,6 +12,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -109,6 +110,8 @@ export async function renderSeasonArchive(archive, { root = ROOT } = {}) {
     __FROZEN_AT__: esc(archive.frozenAt),
     __BODY__: body,
     __PROVENANCE__: provenance,
+    // Script-free page, so its visit is counted by a 1x1 image (src/analytics.mjs).
+    __VISIT_PIXEL__: visitPixelHTML(`/${archive.season}.html`, `${archive.seasonName} final standings`),
   };
   let html = template;
   for (const [token, value] of Object.entries(tokens)) {
@@ -118,8 +121,9 @@ export async function renderSeasonArchive(archive, { root = ROOT } = {}) {
   // Same LF normalization as the main build: keeps Windows and CI byte-identical.
   html = html.replace(/\r\n?/g, "\n");
   // Script-free page → no hashes to compute; default-src 'none' refuses script outright.
+  // The one image host is the visit counter's pixel.
   const csp = "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; " +
-    "font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'";
+    `font-src https://fonts.gstatic.com; img-src 'self' data: ${VISIT_PIXEL_IMG_SRC}; base-uri 'none'; form-action 'none'`;
   html = html.replace('<meta charset="UTF-8">', `<meta charset="UTF-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">`);
   if (/<script[\s>]/i.test(html)) {
     throw new Error("render-season-archive: a <script> reached the archive page — this page is script-free by contract");
