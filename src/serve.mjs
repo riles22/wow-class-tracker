@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { INDEXNOW_KEY_FILE } from "./indexnow.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = Number(process.env.PORT || 8317);
@@ -24,6 +25,7 @@ const FILES = new Map([
   ["/og-card.png", { name: "og-card.png", type: "image/png" }],
   ["/robots.txt", { name: "robots.txt", type: "text/plain; charset=utf-8" }],
   ["/sitemap.xml", { name: "sitemap.xml", type: "application/xml; charset=utf-8" }],
+  [`/${INDEXNOW_KEY_FILE}`, { name: INDEXNOW_KEY_FILE, type: "text/plain; charset=utf-8" }],
 ]);
 
 /* The per-spec pages (dist/specs/<spec>-<class>.html, 2026-12-08) are too many to list by
