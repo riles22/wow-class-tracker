@@ -5,7 +5,7 @@
       "topicId": 2336376,
       "patch": "12.1",
       "era": "live",
-      "checkedAt": "2026-12-10T01:06:38.017Z",
+      "checkedAt": "2026-12-10T15:30:30.112Z",
       "removedSections": [
         {
           "id": "2336376:1:2026-08-18:classes:death-knight:1",
@@ -2656,7 +2656,7 @@
       "topicId": 2382684,
       "patch": "12.1.5",
       "era": "live",
-      "checkedAt": "2026-12-10T01:06:38.017Z",
+      "checkedAt": "2026-12-10T15:30:30.112Z",
       "removedSections": [],
       "posts": [
         {
@@ -3037,15 +3037,15 @@
       "topicId": 2437078,
       "patch": "12.1.7",
       "era": "live",
-      "checkedAt": "2026-12-10T01:06:38.017Z",
+      "checkedAt": "2026-12-10T15:30:30.112Z",
       "removedSections": [],
       "posts": [
         {
           "id": 31158278,
           "postNumber": 1,
-          "version": 7,
-          "updatedAt": "2026-12-09T01:16:40.654Z",
-          "bodySha256": "c40714359c558253204029b808a8a85ee009028d56b95138fdfa9841721d893c",
+          "version": 9,
+          "updatedAt": "2026-12-10T02:28:40.476Z",
+          "bodySha256": "e06d942fdfa17704d50318766c1465e18d002e764124395f40734be55f7c8de5",
           "sections": [
             {
               "id": "2437078:1:2026-12-07:classes:hunter:1",

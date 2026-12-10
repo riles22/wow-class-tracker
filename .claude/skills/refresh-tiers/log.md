@@ -25,6 +25,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-10 (local scheduled run, ~15:30 UTC) — IV 80/80, Wowhead 80/80, Archon 80/80; 3 Archon letter moves
+
+- Icy Veins (curl from home, browser UA + Accept + Accept-Language, HTTP 200 all six): 27/7/6 raid, 27/7/6 M+, 80 non-null, 80 unique, 0 unmatched, one `<table class="tier-list">` per page, Devourer present; titles "Midnight (12.1.7)" / "Patch 12.1.7 / Midnight", Season 2 bodies; dateModified 2026-11-30 on all six (published unchanged); 0 of 80 letters changed, so no apply; snapshots to 12-10.
+- Wowhead (owner's Brave by device id, `navigator.brave` object, ordinary loads, one `[tier-list=rows]` block per page, parsed in-page after unescaping; the parser was kept in `sessionStorage` and reproduced the first page exactly): 27/7/6/27/7/6 = 80, 0 unmatched, all "Midnight Season 2" titles; dateModified unchanged (raid DPS/Tank 12-02, raid Healer 11-03, M+ DPS 10-22, Healer 10-13, Tank 10-23); 0 letters changed; snapshots to 12-10.
+- Archon (same Brave, nine pages, no challenge; `archon-capture.mjs` exit 0, every hash accepted; capture read back through a `<pre>` written into the run's own tab and `get_page_text`): letters 80/80, 3 changed (raid DPS Assassination Rogue A -> B; raid Tank Guardian Druid B -> A, Vengeance Demon Hunter C -> B); churn archon:raid 3 (0 two-step). `lastUpdated` 2026-12-09T12:00Z on the Heroic raid DPS page, 2026-12-10T12:00Z on the other eight. Numbers: all seven series written, largest move +1.8% (Survival Hunter Mythic DPS); survivability 1 changed (Vengeance Demon Hunter A -> B). No value-move or family-median finding. Ten registry snapshots to 12-10. No seasonVerified changed; freeze-season had nothing to freeze.
+
 ## 2026-12-10 (nightly, ~01:10 UTC) — Method 80/80, 0 moves; IV / Wowhead / Archon blocked
 
 - Method (browser-header curl, HTTP 200 both): raid 40/40 (S6 A11 B17 C6), M+ 40/40 (S6 A12 B18 C4; 8 dungeon entries rejected by roster match); Devourer in both; bodies rank Midnight Season 2. 0 letter moves. Self-dates unchanged (raid "Last Updated 10th August 2026", M+ 14th October 2026); snapshot -> 2026-12-10.

@@ -25,6 +25,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-10 (local scheduled run, ~15:30 UTC) — nothing new to log; 12.1.7 compilation at v9 (Talebound only)
+
+- 12.2 thread 2437748 (topic JSON, curl -L): posts_count 4 (Linxy #1 v4, #6 v1, #7 v1, #8 v2); no new post. No new development-notes topic.
+- Official-notes collector run locally (15:30Z): 2437078 post 1 v7 -> v9 (updated 2026-12-10T02:28Z, title "Hotfixes - December 9"). The December 9 block is Omnium Folio and Talebound only; Talebound's "Classes" lines (Stagger duration, Witch, Slayer, Inquisitor and so on) are that mode's own classes, not WoW class tuning, and the collector found no new class section: every section hash unchanged, 0 unresolved. 2382684 v24 and 2336376 v56 unchanged. Ledger written with the new revision and check times; check-official-notes passes. No feed entry (no WoW class line). No new compilation topic.
+- Wowhead RSS (40 items, newest 12-10 15:00): news=384173 is the December 9 hotfix mirror (Talebound); the rest are Patch 12.2 system/AH/crafting articles and WoW: Forever items. Forum staff-post feed (`groups/blizzard-tracker/posts.json`): nothing new beyond the December 9 compilation, Forever hotfixes, the Eclipse raid testing schedule and the Season 3 dungeon feedback thread. No 12.2 PTR build, PTR hotfix round, live class hotfix or standalone class post after 12-08; no per-spec 12.2 article; no 12.2 / Season 3 tier list.
+- Bugs: no feed entry newer than `checkedThrough` 2026-12-08; 11 open, date unchanged. A creator video (Kalamazi, 12-09) says the Affliction Unstable Affliction cooldown-reduction bug now works; no Warlock bug is on file and an official note is needed to close one anyway.
+- Writeups: none (39 of 40 uncovered per `npm run coverage`). WCL PTR zones: probe-only for 12.2, nothing run. Discord scan not triggered: this run logged no feed entry (the next scan's window starts 2026-12-08 inclusive, so post #8, which landed after the 12-08 scan, is covered then).
+
 ## 2026-12-10 (nightly, ~01:10 UTC) — nothing new; ledger check times only
 
 - 12.2 thread 2437748 (topic JSON, curl -L): posts_count 4 (Linxy #1 v4, #6, #7, #8 still v2 edited 2026-12-08T22:53Z); no new post. No new development-notes topic.

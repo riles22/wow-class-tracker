@@ -9769,6 +9769,41 @@
       "patchContext": "12.2 PTR — Affliction rework and bug read, \"NEW Affliction is Awesome! But Also Quite Bugged\" (published 2026-12-08), from his own PTR play plus a bug list he credits to another theorycrafter; he mentions a raid boss's adds and M+ pulls, so both. His first 12.2 PTR read; supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/i96p53F5kic?t=29",
       "claim": "He calls the reworked Affliction the most fun the spec has been in over ten years, crediting Shared Suffering (Unstable Affliction spreading to nearby targets and giving shards when they die) with turning it back into a true damage-over-time spec, and asks Blizzard not to remove it. He warns that current PTR damage is distorted by bugs in both directions: Mystic Vulnerability counts every Agony and Unstable Affliction stack and Fatal Echo procs re-apply through Shared Suffering and Shatter Soul, both giving more damage than intended, while Shared Suffering keeps picking the same targets, Unstable Affliction gives no cooldown reduction with the week's talent, and the 4-set's lesser Darkglare overwrites the main Darkglare's longer damage amp, which he calls the most costly bug. He asks that the spec not be tuned around the bugs and gives no verdict on its strength against other specs.",
+      "superseded": true
+    },
+    {
+      "class": "Warlock",
+      "spec": "Demonology",
+      "creator": "Kalamazi",
+      "date": "2026-12-09",
+      "sentiment": "mixed",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"12.2 PTR Warlock Stuff | Raid Testing Thurs + Friday\" (published 2026-12-09), a 3h20m stream VOD of his own PTR dungeon runs and target-dummy checks on the build of the week, with no Warlock changes in it. He tested Demonology in one M+ key and on a five-target dummy. His first 12.2 PTR Demonology read; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/meLi8NwavH4?t=10803",
+      "claim": "He calls the new Season 3 Demonology set a step backwards and badly undertuned: in his test its 2-piece and 4-piece together came to roughly 3% of his damage, little more than the baseline Doom they build on, and he expects Blizzard to change the set or raise its numbers a lot. He still thinks the spec itself is fine (\"Demo seems not that bad\"), notes it changed little otherwise, and says it is too early to judge its tuning.",
+      "superseded": false
+    },
+    {
+      "class": "Warlock",
+      "spec": "Affliction",
+      "creator": "Kalamazi",
+      "date": "2026-12-09",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"12.2 PTR Warlock Stuff | Raid Testing Thurs + Friday\" (published 2026-12-09), a 3h20m stream VOD of his own PTR dungeon runs and target-dummy checks on the build of the week, with no Warlock changes in it. He played Affliction through several PTR keys. Supersedes his 2026-12-08 12.2 PTR Affliction read (bracket both), a rework and bug read with no strength verdict whose M+ lens this replaces and whose cooldown-reduction bug he now reports fixed; nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/meLi8NwavH4?t=11115",
+      "claim": "After several PTR keys he rates reworked Affliction as good but not overpowered: in the top 20% of specs, maybe the top 10%, with its damage close to a Demon Hunter's and behind a Death Knight's in his groups, which he says may simply be overtuned. He calls it the most exciting version of the spec he has played and says that mechanically it feels very good, while finding boss damage a little lacking with his build and suggesting Malefic Grasp may fill that gap. He notes the Unstable Affliction cooldown-reduction bug he raised earlier now works.",
+      "superseded": false
+    },
+    {
+      "class": "Warlock",
+      "spec": "Destruction",
+      "creator": "Kalamazi",
+      "date": "2026-12-09",
+      "sentiment": "mixed",
+      "patchContext": "12.2 PTR — outlook, \"12.2 PTR Warlock Stuff | Raid Testing Thurs + Friday\" (published 2026-12-09), a 3h20m stream VOD of his own PTR dungeon runs and target-dummy checks on the build of the week, with no Warlock changes in it. Asked by chat about Destruction for Season 3; he did not play it on stream. No bracket named. His first 12.2 PTR Destruction read; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/meLi8NwavH4?t=11704",
+      "claim": "He says Destruction has not changed in 12.2 apart from its tier set, and that if it is good in M+ it will be because of the spec itself rather than the new Soulfire-based set. He calls its profile dated and clunky for modern encounters and poorly tuned for the spread cleave it used to excel at, while saying it remains playable.",
       "superseded": false
     },
     {

@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-10 (local scheduled run, ~15:40 UTC) — 1 video processed; queue 2 -> 1; 3 takes, 0 metaNotes
+
+- Queue first (yt-dlp, android client, one video per invocation, 4 s apart): Kalamazi `meLi8NwavH4` (was_live, 3h20m) captions landed; Dalaran Gaming `zIqqcP1lXfc` drew HTTP 429 on the caption download and the run stopped the anonymous lane there with no retry. No RSS breadth sweep this run (the lane was 429-blocked); the in-cycle backlog the 12-09 and 12-10 entries list stays unseen. Dalaran stays queued for the nightly; the in-browser lane was not used.
+- Kalamazi `meLi8NwavH4` (12-09 stream VOD, read in full; mostly PTR dungeon play and chat): three 12.2 PTR takes. Affliction `buff`, M+: good but not overpowered after several keys (top 20%, maybe top 10%), mechanically the best version he has played, boss damage a little lacking with his build; he says the UA cooldown-reduction bug from his 12-08 video now works. Supersedes his 12-08 12.2 PTR Affliction take (bracket both; the creator audit flagged the overlap on the M+ lens), which leaves Affliction with no raid-scoped 12.2 take. Demonology `mixed`, M+: the Season 3 set is badly undertuned (2-piece plus 4-piece about 3% of his damage), the spec otherwise seems fine. Destruction `mixed`, unscoped: unchanged apart from its set, profile dated and clunky, still playable. No prediction panel (no list or ranks). `latest` advanced.
+
 ## 2026-12-10 (nightly, ~01:10 UTC) — 0 videos processed; queue 0 -> 2; 0 takes, 0 metaNotes
 
 - 44/44 RSS feeds HTTP 200 (parallel curl -m 25); keyword self-test passed (positive and negative). Supadata verdict ok, 0 requested (queue empty; 31 counted + 1 uncertain in the 30-day window, limit null).
