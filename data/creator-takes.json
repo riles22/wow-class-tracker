@@ -9527,6 +9527,18 @@
       "via": "discord",
       "sourceLabel": "Clandon (Warcraft Priests #disc-questions) — Discord",
       "claim": "The tier set is very cool and fun, and play shifts back toward the pet package, which is numerically quite strong after the Shadowfiend damage buffs: anyone who enjoyed early Season 1 will enjoy Season 3. Testing still says little, because the set is bugged and the first raid tests were heroic bosses.",
+      "superseded": true
+    },
+    {
+      "class": "Priest",
+      "spec": "Discipline",
+      "creator": "Clandon",
+      "date": "2026-12-08",
+      "sentiment": "buff",
+      "patchContext": "12.2 PTR — reaction to development-notes post 8 (Warcraft Priests #disc-general, 2026-12-08). No content type is named, so both. Supersedes his 2026-12-05 Discord take.",
+      "via": "discord",
+      "sourceLabel": "Clandon (Warcraft Priests #disc-general) — Discord",
+      "claim": "He calls post 8's Voidweaver change good for Discipline: the Void Infusion nerf and Entropic Rift buff are meant to make the hero tree less about spamming Void Blast and more about keeping the rift up. He expects the Season 3 set to be very fun and very strong, but its cooldown reset does not work on the PTR yet, so that part of his read is theory. He still has some worry about Shadowfiend, which he says this change eases.",
       "superseded": false
     },
     {

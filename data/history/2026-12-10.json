@@ -3175,24 +3175,24 @@
       "projection": {
         "raid": {
           "tier": "A+",
-          "score": 76,
+          "score": 78,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "C",
-          "score": 39,
+          "tier": "B",
+          "score": 43,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
           "tier": "A+",
-          "score": 76,
+          "score": 78,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "C",
-          "score": 39,
+          "tier": "B",
+          "score": 43,
           "confidence": "low"
         }
       },

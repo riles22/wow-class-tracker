@@ -5,6 +5,47 @@ run, after moving any lesson they hold into SKILL.md. Each entry records the
 **scanned-through** date the next run starts from. No post text, and no name of a player
 the server does not mark.
 
+- 2026-12-10 (interactive, Opus 5.5, for Eclipse post #8) · **scanned-through: 2026-12-10**
+  for every author: the window ran from 2026-12-08 on all 14 servers. Searches per server:
+  `12.2`, `ptr`, `tier set`, `bug`, each with `after:2026-12-07` (no `hotfix`: no hotfix
+  with class lines landed after 12-07); first results page only. Follow-ups for the open-bug
+  re-checks and named abilities, each `after:` the bug's report day: `crash`, `void slash`,
+  `emerald overflow`, `soul crush`, `lock and load`, `void shot`, `vigilance`, `2pc`,
+  `heavy handed`, `premature`. Read all 14; none skipped; both ban-trap servers passed the
+  focus check before every keystroke. Landed, by owner decision the same day: a take from
+  Clandon (Warcraft Priests, Disc Team, re-read on his profile 2026-12-10; Discipline,
+  `buff`, superseding his 2026-12-05 `mixed` take), which moved Discipline's M+ forecast
+  from C to B (raid stays A+). Four 12.2 PTR bugs, cited by server and channel:
+  `rdruid-doc-hot-extension-without-call` (Dreamgrove #resto; Voulk acknowledged it),
+  `enh-s3-shadowflame-hot-hand` (Earthshrine #enhancement), `aff-darkglare-aura-early` and
+  `aff-seed-shatter-soul` (Council of the Black Harvest #affliction). No writeup: no post
+  gave an overall verdict. **Open bugs re-checked, all 11; none reported fixed.** Still
+  reported broken inside the window: `feral-login-crash`, `feral-swipe-void-slash` and
+  `feral-s3-4set-duration` (Crazymeow 4's pinned 12.2 known-bugs list in #feral-tc still
+  lists all three), `rdruid-emerald-overflow-rejuv` (12-10), `unholy-s3-2set-putrefy-stacks`
+  (12-09), `disc-s3-swd-cooldown` (Clandon 12-08, players 12-10),
+  `mm-s3-lnl-midcast-void-shot` (12-08) and `fury-s3-4set-reck-cdr-aoe` (12-08, after post
+  8). Nothing new on `hpal-s3-2set-uncapped`, `hpal-vigilance-divine-protection` or
+  `pwar-s3-2set-heavy-handed`. Not landed, by owner decision: Clarius (Hammer of Wrath,
+  Holy Staff) gave a two-line 12-09 read of Holy Paladin on the PTR and its Season 3 set
+  (report only: he already holds the cycle's writeup); a Blood Dancing Rune Weapon and Bone
+  Shield inconsistency in Death's Advance #blood-discussion (12-08, no realm given). Not
+  landed, below the bar: Baumritter (Wyrmrest Temple, Devastation Drake) on Scalecommander
+  leaving no room for the set, and on old sim bugs; a Feral Rip snapshot claim in Dreamgrove
+  #feral (one tester, disputed in the channel); a recurring Vengeance talent bug that needs
+  re-talenting (The Fel Hammer #veng-qa, realm unclear); an Enhancement "set still weak"
+  read from an author with no MVP role (checked on the popout); Elemental and Frost Mage
+  set talk; a Balance video link in Dreamgrove (not opened). Roles moved from Unclear: none.
+  No post addressed Claude. **Content-filter gaps, none re-read:** Acherus `ptr` (results
+  11-17); Death's Advance `ptr`; The Fel Hammer `12.2`; Wyrmrest Temple `12.2`; Trueshot
+  Lodge `ptr`, and the #bm-ptr context around Azortharion's 12-08 Beast Mastery set comment
+  (his one visible line was too short to land); Altered Time `ptr` past its first 9
+  results; Peak of Serenity `ptr`, `tier set` and `bug`; Earthshrine `ptr`; Council of the
+  Black Harvest `ptr`. Transport notes: Ctrl+A then Delete twice left part of the old query
+  in the search box; an empty-box check before typing caught both, and Ctrl+A, Backspace
+  with half-second waits clears it. That check must ignore the placeholder ("Search
+  <server>", the box's own aria-label), which the box's text holds when empty. A profile
+  popout already open closes on a second click, so a role read may need one more click.
 - 2026-12-08 (local scheduled run, unattended) · **scanned-through: 2026-12-08** for every
   author: the window ran from 2026-12-06 on all 14 servers, triggered by the feed entries
   dated 2026-12-07 (the live Hunter fix and Eclipse post #7). Searches per server: `12.2`,

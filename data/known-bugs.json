@@ -143,6 +143,54 @@
       "reported": "2026-12-08",
       "sourceLabel": "Skyhold #arms — Discord",
       "status": "open"
+    },
+    {
+      "id": "rdruid-doc-hot-extension-without-call",
+      "class": "Druid",
+      "spec": "Restoration",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Dream of Cenarius extends heal-over-time effects even when Call of the Elder Druid is not active",
+      "detail": "The extension should work only during Call of the Elder Druid; without that limit, heal-over-time effects have been stretched to many minutes. Reported again 2026-12-10, when Voulk (Resto Expert) acknowledged it.",
+      "reported": "2026-12-09",
+      "sourceLabel": "Dreamgrove #resto — Discord",
+      "status": "open"
+    },
+    {
+      "id": "enh-s3-shadowflame-hot-hand",
+      "class": "Shaman",
+      "spec": "Enhancement",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Season 3 2-set: Shadowflame Weapon replaces Flametongue Weapon but cannot trigger Hot Hand, which still needs Flametongue",
+      "detail": "Hot Hand can still come from Whirling Elements. Reported again 2026-12-10, after development-notes post 8.",
+      "reported": "2026-12-09",
+      "sourceLabel": "Earthshrine #enhancement — Discord",
+      "status": "open"
+    },
+    {
+      "id": "aff-darkglare-aura-early",
+      "class": "Warlock",
+      "spec": "Affliction",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Summon Darkglare's aura is removed early",
+      "detail": "Reported as still present after development-notes post 8.",
+      "reported": "2026-12-08",
+      "sourceLabel": "Council of the Black Harvest #affliction — Discord",
+      "status": "open"
+    },
+    {
+      "id": "aff-seed-shatter-soul",
+      "class": "Warlock",
+      "spec": "Affliction",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Seed of Corruption has no effect on the new Shatter Soul talent",
+      "detail": "Found while testing development-notes post 8.",
+      "reported": "2026-12-08",
+      "sourceLabel": "Council of the Black Harvest #affliction — Discord",
+      "status": "open"
     }
   ]
 }
