@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-10 (nightly, ~01:10 UTC) — 0 videos processed; queue 0 -> 2; 0 takes, 0 metaNotes
+
+- 44/44 RSS feeds HTTP 200 (parallel curl -m 25); keyword self-test passed (positive and negative). Supadata verdict ok, 0 requested (queue empty; 31 counted + 1 uncertain in the 30-day window, limit null).
+- Queued 2 in-scope uploads newer than the 12-09 local run's list: Dalaran Gaming zIqqcP1lXfc ("HUGE Druid Changes in Patch 12.2! Keeper of the Grove Rework + Feral & Resto Updates", 12-09) and Kalamazi meLi8NwavH4 ("12.2 PTR Warlock Stuff | Raid Testing Thurs + Friday", 12-09; a restream VOD by its description, but Warlock 12.2 content and Demonology/Destruction hold no 12.2 take).
+- Left unseen: Dalaran Gaming qMmLMlg9mpM (12.2 Rogue livestream posted ~2h before the run, possibly still live; his 12-08 Outlaw take covers the same changes) and zs8ZpOgOjcI (PvP duels); Bansherz cx2ETHQ4yCs and mUoNEHmd2hw, Shadarek FicMMtsYlBM, Critcake 0DILsGKhugg, AutomaticJak -02b_hoFsno (key PoVs / streams); LBNinja7 taSvfDsGBcM (healer tanking stream); Sha fbi_fbcRv24 / tWh8tqtlp58 ("New PTR Dungeons", dungeon content); izen BOtsROadOow (titles); Shindigg / Supatease / MadSkillzzTV WoW: Forever uploads; plus the in-cycle backlog earlier runs listed.
+
 ## 2026-12-09 (local scheduled run, ~16:40 UTC) — 2 videos processed; queue 0 -> 0; 1 take, 0 metaNotes
 
 - Discovery: 44/44 feeds HTTP 200 (parallel `curl -m 20`); cycle bound `PHASES.ptr.since` 2026-12-03; 124 unseen in-cycle videos, of which 40 read as WoW: Forever and 3 as Shorts by title or description (all left UNSEEN, none marked seen), 81 candidates newest first.

@@ -24,6 +24,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-10 (nightly, ~01:10 UTC) — nothing new; ledger check times only
+
+- 12.2 thread 2437748 (topic JSON, curl -L): posts_count 4 (Linxy #1 v4, #6, #7, #8 still v2 edited 2026-12-08T22:53Z); no new post. No new development-notes topic.
+- Official-notes receipts (01:06Z): 2437078 v7, 2382684 v24, 2336376 v56, all unchanged; every section hash identical, 0 unresolved; only `checkedAt` moved in the ledger. check-official-notes passes. No new "Midnight Hotfixes" compilation topic.
+- Wowhead RSS (40 items, newest 12-09 18:25) and blue tracker (full header set, HTTP 200, payload parsed): no 12.2 PTR build, PTR hotfix round, live class hotfix or standalone class post after 12-08. Seen and not logged: "Midnight: Eclipse Raid Testing Schedule" (Whimsickle, encounter schedule, no tuning), "Feedback: Midnight Season 3 Dungeon Testing December 8th", Season 3 delve/loot/AH articles, and WoW: Forever items (a different product). No per-spec 12.2 article, no 12.2 / Season 3 tier list.
+- Bugs: no feed entry newer than `checkedThrough` 2026-12-08 (post #8, already compared with all open 12.2 PTR bugs); 11 open, date unchanged.
+- Writeups: none (39 of 40 still uncovered per `npm run coverage`). WCL PTR zones: probe-only for 12.2, nothing run.
+
 ## 2026-12-09 (interactive session, test fix) — `checkedThrough` moved to 2026-12-08; no source read
 
 - No fetch and no new comparison in this entry: it records the receipt the 12-08 nightly could not write. That run compared post #8 (2026-12-08) with all 11 open 12.2 PTR bugs and closed enh-arc-discharge-thorims; the 12-09 local run re-read post #8 at v2 and found no fix line added. The newest feed entry is still post #8, so `checkedThrough` is now 2026-12-08 and the ten open bugs' ids are the ones those two entries list.

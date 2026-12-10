@@ -1,6 +1,21 @@
 {
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
-  "videos": [],
+  "videos": [
+    {
+      "id": "zIqqcP1lXfc",
+      "creator": "Dalaran Gaming",
+      "title": "HUGE Druid Changes in Patch 12.2! Keeper of the Grove Rework + Feral & Resto Updates",
+      "published": "2026-12-09",
+      "queuedAt": "2026-12-10"
+    },
+    {
+      "id": "meLi8NwavH4",
+      "creator": "Kalamazi",
+      "title": "12.2 PTR Warlock Stuff | Raid Testing Thurs + Friday",
+      "published": "2026-12-09",
+      "queuedAt": "2026-12-10"
+    }
+  ],
   "skipped": [
     {
       "id": "02rLfzEKLq4",
