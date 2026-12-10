@@ -195,6 +195,13 @@ not moved since 2026-08-25 when the lane took them on.
      tiers, never letters. The DPS one is also registered as "Survivability tiers (Mythic
      raid)": one page load serves both entries.
 
+   Reading a page's result back (promoted from refresh-tiers' log at its 2026-12-09
+   prune): in a `browser_batch`, a `javascript_tool` call made right after `navigate` can
+   run on the page before (2026-11-02), so have each read wait until `location.pathname`
+   is the page just opened and `document.readyState` is "complete". The tool's output stops
+   at about 1,000 characters: write a long result into this run's own tab as a `<pre>` and
+   read it with `get_page_text`, or keep it on `window` and read it in 900-character slices.
+
    Never the per-boss or per-dungeon Archon pages (the checker refuses them), and never
    the Warcraft Logs website (the API is its lane).
 3. **Stop at the first challenge.** A page without its data (Archon: no `__NEXT_DATA__`;

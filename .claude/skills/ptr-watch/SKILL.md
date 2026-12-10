@@ -643,14 +643,16 @@ like "the source has nothing new", which is why they are rules and not anecdotes
   `--compressed` it reports the COMPRESSED size (12,527 against a real 68,883-byte body). These
   index pages need the same full browser header set every wowhead fetch uses (see refresh-tiers);
   a UA-only curl is 403.
-- **Wowhead's news SEARCH is reachable as an XHR JSON endpoint** (verified 2026-08-02, not
-  re-exercised since): `GET https://www.wowhead.com/search/news?q=<urlencoded>` with a browser UA
+- **Wowhead's news SEARCH is reachable as an XHR JSON endpoint** (verified 2026-08-02,
+  re-exercised 2026-09-29): `GET https://www.wowhead.com/search/news?q=<urlencoded>` with a browser UA
   **plus** `X-Requested-With: XMLHttpRequest`, `Accept: */*`, `sec-fetch-*: empty/cors/same-origin`
   and `Referer: https://www.wowhead.com/search?q=<same>` returns a plain JSON array of
   `{id, topic, subject, date}`, where `topic` is the `news=` id. Without the XHR header it is 403.
   (Endpoint name from `WH.SearchPage.fetchNewsResults` in `zamimg.com/js/search.js`.) This is the
   discovery lane the RSS window cannot be — use it before concluding a spec has nothing. The
-  rendered `/search?q=` HTML page is NOT a lane.
+  rendered `/search?q=` HTML page is NOT a lane. **Sort its results by `date` before reading
+  them**: the endpoint returns relevance order, and on 2026-09-29 an unsorted read stopped at
+  2026-08-27 and looked like a dead lane while the results held hotfix articles up to 09-24.
 - **The news INDEX leads the RSS feed, so RSS alone is not sufficient within a run**
   (2026-08-04): `data.news.newsData` page 1 carried news=382350 about three minutes before the
   check while an RSS fetch taken minutes earlier topped out at 382345. Poll the index as well,
@@ -782,3 +784,57 @@ recorded decision; Riley settled them on 2026-10-06.
   as proof of life to the freshness heartbeat and can hide a missed nightly (the 2026-09-02
   case in CLAUDE.md). The 2026-09-13 local run skipped it and the 09-18 one wrote one;
   skipping is the rule now.
+
+### Lessons promoted from `log.md` (2026-12-09 prune)
+
+The 2026-12-09 prune dropped the entries from 2026-09-19 to 2026-12-01. These lived only
+there. (The relevance-order trap of Wowhead's news search went into that bullet above.)
+
+- **WoW: Forever posts look like retail ones; decide on the body, never the title**
+  (2026-09-27 to 11-25). Forever shares the forums, the staff authors, the post titles and
+  Wowhead's RSS. Topic 2404092 "Class Tuning Incoming - November 10" (Hunter pets,
+  Voidwalker, Affliction, Enhancement) and Kaivax's "Balance Druid Adjustments - November 25"
+  (topic 2429007, forum category 347) were both Forever, and so is the hotfix topic 2403040
+  that tops the blue-post feed on quiet days. Read the first post before logging anything.
+  Forever material never enters `data/ptr-builds.json`, in any kind or realm.
+- **When Wowhead's blue tracker refuses, read the forum's own staff-post feed.**
+  `https://us.forums.blizzard.com/en/wow/groups/blizzard-tracker/posts.json` lists recent
+  staff posts as plain JSON. With `search.json` it covered the 2026-11-14 run, when the blue
+  tracker answered 403 to a home curl, and it helped find the 12.1.7 compilation topic
+  2437078 on 2026-12-03. Its newest items are often Forever (above).
+- **The EU mirror of a hotfix compilation can lead the configured US topic; cite the US topic
+  anyway** (2026-09-25). Linxy posted the September 24 block on eu.forums topic 625785 while
+  US topic 2336376 had not carried it yet. Reading the EU post is fine, but `buildRefCovers`
+  (`src/official-notes.mjs`) accepts only a `us.forums.blizzard.com` URL naming the
+  configured topic id, so an entry citing only the EU post can never back an `applied`
+  section. Put the US topic URL in the entry's `forumUrl` or label as well, and re-read the US
+  post on the next run. (12.1.7's compilation, US 2437078, is mirrored on EU 647742.)
+- **Blizzard's "Player versus Player" heading decides PvP scope, in both directions**
+  (2026-09-23, 09-24, 09-30). Rule 3c reads a line's wording; the heading also counts. On
+  09-23 Retribution's "Hammer of Light damage increased by 20%" carried no PvP qualifier but
+  sat under the PvP heading: it was the PvP half of a change whose PvE half (+50%) was already
+  logged, so reading it as PvE would have double-counted and misstated the value. On 09-30
+  Evoker's Merithra's Blessing school change sat under a PvP heading with no qualifier either.
+  The other way round, a Classes line that stops PvP adjustments applying in PvE (Windwalker,
+  09-24) is a PvE change and is in scope.
+- **A class section's spec scope can be wider than its lines** (2026-09-23, topic 2336376).
+  `sectionsForPost` scopes a class block to the whole class when any item directly under the
+  class heading is not a spec heading: a class-level developers' note (Mage and Warrior that
+  day, each with a line for one spec only) or a sibling `Hero Talents › <Tree>` block (Druid).
+  Say so in the resolution's reason. An `irrelevant` resolution is unaffected, but an
+  `applied` one must reach every spec in that scope (step 3). If the honest highlight does not,
+  leave the section `unresolved` and raise it with the owner; never widen a line to fit.
+- **An outlet's computed impact is not an official value** (2026-09-24, 10-02). Wowhead gave
+  "12% single target / 6% AoE" for a Blightfall bug fix (news=383075); figures like it are
+  that site's own estimates, so store Blizzard's wording only. Articles such as "Expected DPS
+  Changes with September 22nd Class Tuning" (news=383037) are site analysis, not sources.
+- **The forum's revision history is not public** (2026-09-21; the `revisions` endpoint
+  answered 403 again on 2026-12-09). Diff an edited post against the stored highlights, plus
+  any staff reply that lists the edits ("Made the following changes to the original post",
+  reply #107 on topic 2354340). A silent edit has only the stored highlights to diff against.
+- **A local re-fetch that changes no section still moves each source's `checkedAt`**
+  (2026-10-19 to 11-22). `check-official-notes` compares the ledger's `checkedAt` with the
+  fresh receipt's, so a ledger left as committed fails "ledger does not match trusted current
+  source revision/section inventory" on that field alone. The October and November local runs
+  left it as committed and accepted that failure; step 4 says to keep check times exactly as
+  received, and the bullet above says to skip the snapshot when that is the only change.

@@ -310,3 +310,48 @@ one came from a run that got it wrong at HTTP 200.
   `SKILL.md` edits are never published (the publish job stages `data/`, `dist/` and the skill
   logs), so a nightly prune can delete a lesson but cannot move it here. The log's header says
   the same.
+
+### Lessons promoted from `log.md` (2026-12-09 prune)
+
+The 2026-12-09 prune dropped the entries from 2026-09-18 to 2026-12-01. These lived only
+there. As above, each came from a run that could have recorded something false at HTTP 200.
+
+- **Wowhead's pages name other patches and seasons in site furniture, and none of it is the
+  ranking's era.** Every live tier page carries the site's PTR switcher, a "View the <patch>
+  PTR version of this page" link to a separate `/ptr-2/` page, with the version list in the
+  page's JSON. So "12.1.5 PTR" sat on all six live pages from 2026-09-27 on, beside "Season
+  1" in retrospective prose and "Season 3" in user comments, while the title, h1 and ranking
+  block named Midnight Season 2. Take the era from those, as the era-verify bullet above says.
+  A "<patch> PTR" string elsewhere on the page does not make it the preview that step 2 skips;
+  expect the switcher to name whichever patch is on the PTR.
+- **A spec listed twice on one page is held, not merged.** `apply-ratings.mjs` does not check
+  for duplicates: two rows for one spec, bracket and source both apply and the later one wins,
+  so the stored letter would depend on row order. From 2026-10-20 to 10-26 Icy Veins' M+ DPS
+  page listed Subtlety Rogue in both S+ and A+ with identical commentary (28 entries, 27
+  specs). Each run left that spec out of its ratings file, kept the stored letter, said so in
+  the log and looked again next run, until the page listed it once (10-27). Print the count of
+  unique specs beside the entry count. Archon's checker already refuses a spec listed twice.
+- **Wowhead's AWS WAF challenge is an HTTP 202, and it walls a home connection too.** Since
+  2026-10-13 a script request for the six tier pages gets a 202 with a 2 KB JavaScript
+  challenge (`gokuProps`, `awsWafCookieDomainList`) and no `[tier-list=rows]` block; a home
+  curl drew the same on 10-14, while Wowhead news and RSS on the same host still answer 200. A
+  2xx is not a page: decide on the block, never on the status, and stamp nothing. The curl
+  recipe above is what the nightly attempts; the letters come from the browser lane.
+- **For an in-season patch, Blizzard's release date decides when a retitled list is live, not
+  the page's wording and not the tracker's chip.** On 2026-10-12, a day before 12.1.5 shipped,
+  Icy Veins retitled all six pages "(12.1.5)" with changelog lines "Updated for Patch 12.1.5"
+  and no "PTR" anywhere. That run held the nine changed letters and stamped nothing; the 10-14
+  run re-read the pages and took them, because the patch had gone live on 10-13, although
+  `PHASES.livePatch` still read null (a display label that gates no letters). A page that
+  describes the next SEASON is a different case: record the season it shows (step 2).
+- **Archon's registered M+ pages are the `this-week` cut** (the URLs end in `/this-week`), and
+  early in a week the tank and healer lists move hard on few runs. On 2026-11-17, a Tuesday,
+  the M+ tank list read S 2 / A 4 with B and C empty, three tanks up two steps from C; on 11-18
+  it read S 2 / B 4, and on 11-21 S 1 / A 1 / C 4. Look at the weekday before reading such an
+  M+ churn line as a parse fault; the checker and the churn gate apply as always. (The
+  registry's methodology text says "14-day rolling window", which these URLs do not obviously
+  match. That is unresolved, so do not rely on either reading.)
+- **If a Wowhead page yields more than one `[tier-list=rows]` block, take the one with the
+  most roster `[spec-badge=]` entries and print how many blocks there were.** That is the rule
+  every nightly used from 2026-09-18 to 10-12, and it keeps the raid-healer decoy from winning
+  by position. The runs on record found one block per page.
