@@ -122,7 +122,7 @@ grotto) are history. Its 39 writeups were archived by the open commit to
   `forumPostNumber` = its number); a PTR hotfix round (a Wowhead round-up, or a standalone
   blue post per step 3b) is `kind: "hotfix", realm: "ptr", patch: "12.2"`, cited by
   `wowheadUrl` with no `forumUrl`. The `specsAffected` ↔ `highlights` coverage gate applies
-  exactly as in 12.1 (step 3b: distil every spec the post touches). At the open, posts 1
+  exactly as in 12.1 (step 3d: distil every spec the post touches). At the open, posts 1
   (2026-12-03, the full notes) and 6 (2026-12-04, class adjustments pushed to the PTR by
   hotfix ahead of raid testing) were the thread's Linxy posts and neither was logged yet.
   Both are replies in the development-notes thread with their own post URL, so both log
@@ -349,7 +349,7 @@ article), read the open cycle: "12.2 PTR", patch 12.2.
    why build #18 correctly lists no Restoration Druid line and the coverage gate is right
    to stay quiet.
 
-3b. **Every spec you list in `specsAffected` must get a line in `highlights`.**
+3d. **Every spec you list in `specsAffected` must get a line in `highlights`.**
    `npm test` enforces it (coverage gate in validate.mjs) — a spec named as affected with
    no line that `specBuildChanges` would surface fails the run. Class-wide lines count,
    scoped by build membership. This gate exists because the four earliest builds were
@@ -362,7 +362,7 @@ article), read the open cycle: "12.2 PTR", patch 12.2.
    the outlook tally, which is intended: it is genuinely not evidence of a direction.
    If a spec's changes ARE one-directional, keep them in one line so they do vote.
 
-3c. **Known bugs fixed by this post** (`data/known-bugs.json`, owner decision 2026-12-06).
+3e. **Known bugs fixed by this post** (`data/known-bugs.json`, owner decision 2026-12-06).
    For each new build, PTR hotfix round or live hotfix you log, read the open bugs of the
    same realm and patch and check whether the post says it fixed one ("now works as
    intended", "fixed an issue where …", "corrected"). When it plainly does, set
@@ -433,9 +433,9 @@ article), read the open cycle: "12.2 PTR", patch 12.2.
       that now works is worse than no note. Check the guides' own era before diffing (title
       or body self-identification), and treat a stale title over a Season-2 body as Season 2 —
       the blue-tracker precedent, body over title.
-   c. **Class Discords** via `paste-discord` — already the source of 7 writeups. Dreamgrove
-      (Druid), Council of the Black Harvest (Warlock), Earthshrine (Shaman), Warcraft
-      Priests, Death's Advance (DK). Not fetchable; Riley pastes.
+   c. **Class Discords** — `discord-scan` reads them in Riley's signed-in Brave in a local
+      run (never the nightly; hard rule 6, 2026-12-06), and `paste-discord` takes what
+      Riley pastes. A nightly cannot read them: name the spec in the run report instead.
    d. **Community sites / HackMD guides** in `community.json` `sites[]` — the BM and MM
       Hunter writeups came from hackmd.io.
    e. **The spec's registered expert** in `community.json`. Every uncovered spec has one,
@@ -451,8 +451,9 @@ article), read the open cycle: "12.2 PTR", patch 12.2.
    right and a second "correct" it to 25% off the flattened text. Spec+class key shapes do
    NOT prevent this — only section attribution does.
 
-   List the uncovered specs every run rather than remembering them:
-   `node -e "const s=require('./data/specs.json');console.log(s.filter(x=>!x.ptr).map(x=>x.class+' '+x.spec).join('\n'))"`
+   List the uncovered specs every run rather than remembering them: `npm run coverage`
+   prints the open cycle's specs with no writeup, no raid-scoped take and no M+-scoped take
+   (`--json` for the lists as data).
 
    **A spec with no published analysis stays `ptr: null` — that is the correct outcome,
    not a failure.** The verdict must be the source's read (see (c) below), so "nobody has
