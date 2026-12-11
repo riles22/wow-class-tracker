@@ -2,11 +2,32 @@
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
   "videos": [
     {
-      "id": "zIqqcP1lXfc",
+      "id": "FSWpneiNX2I",
+      "creator": "Sha",
+      "title": "I Tested Every Tank in Season 3...",
+      "published": "2026-12-10",
+      "queuedAt": "2026-12-11"
+    },
+    {
+      "id": "qMmLMlg9mpM",
       "creator": "Dalaran Gaming",
-      "title": "HUGE Druid Changes in Patch 12.2! Keeper of the Grove Rework + Feral & Resto Updates",
+      "title": "PATCH 12.2 PTR! These ROGUE Changes Are Actually SO GOOD! - World of Warcraft (Livestream)",
       "published": "2026-12-09",
-      "queuedAt": "2026-12-10"
+      "queuedAt": "2026-12-11"
+    },
+    {
+      "id": "oif8EUWFr_M",
+      "creator": "Obli",
+      "title": "IRON DOCKS is BACK, but not how we know it! / Dual Wield Frost DK POV",
+      "published": "2026-12-10",
+      "queuedAt": "2026-12-11"
+    },
+    {
+      "id": "eAYhbet9wnA",
+      "creator": "Kalamazi",
+      "title": "12.2 Mythic Raid Testing!",
+      "published": "2026-12-11",
+      "queuedAt": "2026-12-11"
     }
   ],
   "skipped": [

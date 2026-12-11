@@ -9853,6 +9853,18 @@
       "url": "https://youtu.be/iCfydmS84FM?t=375",
       "claim": "Asked whether the Death Knight specs are S tier on the PTR, Obli says he had been answering no, A+, and that he now puts Unholy at probably S. His reason is a fix to the Season 3 Soul Reaper set: it had been missing modifiers such as mastery, and with them added he says the set went from about 5% of his overall damage to about 10%. He says he is far ahead of the other damage dealers in his groups, mostly on Soul Reaper's single-target damage, and that the previous night's update reduced the set's area damage while leaving the single-target part alone. He calls it too good and expects a nerf.",
       "superseded": false
+    },
+    {
+      "class": "Druid",
+      "spec": "Feral",
+      "creator": "Dalaran Gaming",
+      "date": "2026-12-09",
+      "sentiment": "buff",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — outlook, \"HUGE Druid Changes in Patch 12.2! Keeper of the Grove Rework + Feral & Resto Updates\" (published 2026-12-09), his walkthrough of the 12.2 PTR Druid notes. Only the Feral section carries a read: the Balance and Restoration sections describe the Keeper of the Grove and Restoration redesigns and end on wait-and-see (\"only time will tell\"), which is anticipation rather than a strength read, so no take was written for them. His first 12.2 PTR Feral read; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/zIqqcP1lXfc?t=656",
+      "claim": "He reads the Feral kit as getting buffed in 12.2: Rake damage up 5%, Lunar Inspiration up 10%, Chomp up 10% (he hopes it sees more play), and Blood Splattered raised to 10% per enemy affected by Rip (was 8%), which he calls a slight but welcome damage increase. He sees the reworked Wild Slashes as giving Feral a defined role against smaller groups of enemies, and the new Infected Wounds healing reduction on Rake as niche but useful utility, mainly in dungeons where enemies heal themselves.",
+      "superseded": false
     }
   ],
   "metaNotes": [

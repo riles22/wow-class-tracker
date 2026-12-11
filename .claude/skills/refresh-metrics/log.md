@@ -24,6 +24,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-11 (nightly, ~04:00 UTC) — Murlok applied; SimC new build merged; Mythicstats invalid; WoWMeta same; Bloodmallet held; WCL 360 + 320
+
+- Murlok: collector success, 40 rows (27/7/6), source date 2026-12-11; applied; check-stable-metrics passes.
+- Mythicstats: /period/latest -> period 1093, collector `invalid` again ("top-2000 population could not be verified"), 0 rows; period-1092 series retained.
+- SimC: MID2_Raid.txt HTTP 200 (1.44 MB, Last-Modified 2026-12-10 07:31 GMT), header 12.1.7.71319 hotfix 2026-12-09, HEAD f4d8f8ceb4 (new; stored was 99d9e8f40f). 46 ranking lines, 24 specs mapped, 24 values moved (largest 1.0%); merged with asOf 2026-12-10 (Last-Modified basis).
+- WoWMeta: snapshotDate 2026-09-15, rankings Last-Modified 2026-12-08, 40/40 identical at stored precision; nothing merged.
+- Bloodmallet: 24 MID2 charts (ptr "0") dated 2026-11-25, Balance/Augmentation/Devastation error body on 3 tries; 12.1.7 hold (2026-12-01) -> nothing merged.
+- WCL: collector success, raid 360 / M+ 320 rows landed, 0 retired. Archon numbers: blocked (Cloudflare 403 / human verification).
+
 ## 2026-12-10 (nightly, ~01:10 UTC) — Murlok applied; SimC new build merged; Mythicstats invalid; WoWMeta same; Bloodmallet held; WCL 360 + 320
 
 - Murlok: collector success, 40 rows (27/7/6), source date 2026-12-09; applied; check-stable-metrics passes.

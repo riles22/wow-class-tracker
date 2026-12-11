@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-11 (nightly, ~04:00 UTC) — 1 video processed; queue 1 -> 4; 1 take, 0 metaNotes
+
+- Supadata verdict ok: 1 requested, 1 fetched (32 counted + 1 uncertain in the 30-day window, limit null). 44/44 RSS feeds HTTP 200 (Node fetch, 3 tries each, none needed).
+- Distilled zIqqcP1lXfc Dalaran Gaming "HUGE Druid Changes in Patch 12.2!" (12-09, read in full): one take, Feral, `buff`, bracket both, "12.2 PTR — outlook" (Rake +5%, Lunar Inspiration +10%, Chomp +10%, Blood Splattered 10% was 8%; Wild Slashes AoE role; Infected Wounds healing reduction as niche dungeon utility). Supersedes nothing (his first 12.2 Feral read). Balance and Restoration sections are a notes walk-through ending in "only time will tell" -> no take. Druid-entry `latest` advanced. No prediction panel.
+- Queued 4 (nightly keyword filter): Sha FSWpneiNX2I "I Tested Every Tank in Season 3..." (12-10; only a Brewmaster read is in his scope), Dalaran Gaming qMmLMlg9mpM 12.2 Rogue livestream (12-09, finished now), Obli oif8EUWFr_M Iron Docks Frost DK POV (12-10; his 12-09 dungeon POV yielded a take), Kalamazi eAYhbet9wnA "12.2 Mythic Raid Testing!" (12-11; Affliction and Demonology have no raid-scoped 12.2 take).
+- Left unseen: raid-testing / key-run streams (Tactyks OlSg6K5gK34, AutomaticJak zYdGAqgVsaw, Whispyr qwnmYM4Bzzo, Musguete XCR1VNK8rf8 / 6iGduUMzdZs, Critcake VTbmKrTm7DM), WoW: Forever uploads (Shadarek, Bansherz, Kesslive, Supatease, Shindigg, NeekapHere, izen PXzcnN8n2FQ), plus the earlier in-cycle backlog the previous entries list.
+
 ## 2026-12-10 (local scheduled run, ~15:40 UTC) — 1 video processed; queue 2 -> 1; 3 takes, 0 metaNotes
 
 - Queue first (yt-dlp, android client, one video per invocation, 4 s apart): Kalamazi `meLi8NwavH4` (was_live, 3h20m) captions landed; Dalaran Gaming `zIqqcP1lXfc` drew HTTP 429 on the caption download and the run stopped the anonymous lane there with no retry. No RSS breadth sweep this run (the lane was 429-blocked); the in-cycle backlog the 12-09 and 12-10 entries list stays unseen. Dalaran stays queued for the nightly; the in-browser lane was not used.
