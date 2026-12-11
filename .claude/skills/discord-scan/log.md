@@ -5,6 +5,40 @@ run, after moving any lesson they hold into SKILL.md. Each entry records the
 **scanned-through** date the next run starts from. No post text, and no name of a player
 the server does not mark.
 
+- 2026-12-11 (local scheduled run, unattended, for Eclipse post #9) · **scanned-through:
+  2026-12-11** for every author: the window ran from 2026-12-10 on all 14 servers. Searches
+  per server: `12.2`, `ptr`, `tier set`, `bug`, each with `after:2026-12-09` (no `hotfix`: no
+  live hotfix with class lines landed); first results page only. Follow-ups for the open-bug
+  re-checks: `putrefy`, `crash`, `void slash`, `overflow`, `lock and load`, `vigilance`,
+  `2pc`, `darkglare`, `shatter`, `recklessness`, `heavy handed`, plus `terrible` to re-find
+  one post. Read all 14; none skipped; both ban-trap servers passed the focus check before
+  every keystroke. Search box cleared through its own Clear control, then checked empty and
+  focused before typing (Ctrl+A, Backspace left the old query once). Landed: a take from
+  Azortharion (Trueshot Lodge, Icy-Veins/Wowhead Guides, re-read on his profile 2026-12-11;
+  Survival, `nerf`, unscoped, #sv-ptr), which supersedes his two 2026-12-06 Survival takes
+  (raid, M+; the creator audit counts an unscoped take in both lenses) and moves Survival's
+  M+ forecast from A to B (raid stays C). One 12.2 PTR bug, cited by server and channel:
+  `rsham-s3-set-disables-midcombat` (Earthshrine #restoration, 12-10). No writeup: no post
+  gave an overall verdict. **Open bugs re-checked, all 14:** `feral-login-crash` reported
+  fixed by Crazymeow 4 in Dreamgrove #feral on 12-10, with no official note: stays open, one
+  sentence added to its detail. Still reported broken inside the window:
+  `rdruid-emerald-overflow-rejuv` (12-10), `disc-s3-swd-cooldown` (12-10, two reports),
+  `aff-darkglare-aura-early` (12-10, a timeline post) and `hpal-s3-2set-uncapped` (an
+  "overhealing and bugged" remark in Wyrmrest Temple #preservation, 12-10). Nothing new on
+  `feral-swipe-void-slash`, `feral-s3-4set-duration`, `unholy-s3-2set-putrefy-stacks`,
+  `rdruid-doc-hot-extension-without-call`, `mm-s3-lnl-midcast-void-shot`,
+  `hpal-vigilance-divine-protection`, `pwar-s3-2set-heavy-handed`,
+  `fury-s3-4set-reck-cdr-aoe` (Skyhold's "bug fix" remarks read as the 2-set fix post #9
+  logged) or `aff-seed-shatter-soul`. Roles read off the profile popout and not counted: a
+  Preservation player with plain Devastation and Preservation roles (Wyrmrest Temple, "fun
+  set and strong"), a Discipline player with news roles only (Warcraft Priests, set "will
+  fix" M+). Not landed, below the bar: a Resto Druid "very strong on PTR" one-liner (role
+  not checked), a Vengeance Sigil/brand bug and a double-Meteor bug in The Fel Hammer
+  #veng-qa (realm unclear), Frost DK "bugged" talk in Acherus and Council, a Preservation
+  Flameshaper rotation post, Saph's Frost Mage PTR sims (numbers, not a verdict). Roles
+  moved from Unclear: none. No post addressed Claude. Content-filter gaps: the first
+  results-pane read in Acherus (a plain `innerText` read) was withheld; reads that strip
+  links and query characters went through, so nothing was left unread.
 - 2026-12-10 (interactive, Opus 5.5, for Eclipse post #8) · **scanned-through: 2026-12-10**
   for every author: the window ran from 2026-12-08 on all 14 servers. Searches per server:
   `12.2`, `ptr`, `tier set`, `bug`, each with `after:2026-12-07` (no `hotfix`: no hotfix

@@ -9605,6 +9605,18 @@
       "class": "Hunter",
       "spec": "Survival",
       "creator": "Azortharion",
+      "date": "2026-12-11",
+      "sentiment": "nerf",
+      "patchContext": "12.2 PTR — outlook (Trueshot Lodge #sv-ptr). No content type is named, so both.",
+      "via": "discord",
+      "sourceLabel": "Azortharion (Trueshot Lodge #sv-ptr) — Discord",
+      "claim": "Survival is in a bad state on the 12.2 PTR; players should push for changes now rather than after the patch ships, when it is too late to change it.",
+      "superseded": false
+    },
+    {
+      "class": "Hunter",
+      "spec": "Survival",
+      "creator": "Azortharion",
       "date": "2026-12-06",
       "sentiment": "neutral",
       "bracket": "raid",
@@ -9612,7 +9624,7 @@
       "via": "discord",
       "sourceLabel": "Azortharion (Trueshot Lodge #survival-news) — Discord",
       "claim": "On single target the Season 3 set is middling, and it is not much fun to play.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Hunter",
@@ -9625,7 +9637,7 @@
       "via": "discord",
       "sourceLabel": "Azortharion (Trueshot Lodge #survival-news) — Discord",
       "claim": "The Season 3 set is pretty strong for Mythic+, though not much fun to play.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Rogue",

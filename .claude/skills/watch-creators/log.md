@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-11 (local scheduled run, ~15:40 UTC) — 0 videos processed; queue 4 -> 4; 0 takes, 0 metaNotes
+
+- Queue first (yt-dlp, android client): Sha `FSWpneiNX2I` drew HTTP 429 on the caption download (one retry to read the error, also 429); the anonymous lane stopped there. In-browser queue-only lane (Brave): the player's own pot-bearing `timedtext` request for the same video came back 429 (three entries, all 429), so the lane stopped with no further retry. All four queued videos (Sha, Dalaran Gaming `qMmLMlg9mpM`, Obli `oif8EUWFr_M`, Kalamazi `eAYhbet9wnA`) stay queued for the nightly. No RSS breadth sweep (caption lanes blocked); the in-cycle backlog earlier entries list stays unseen.
+- Discord take landed by discord-scan this run (Azortharion, Survival); see that log.
+
 ## 2026-12-11 (nightly, ~04:00 UTC) — 1 video processed; queue 1 -> 4; 1 take, 0 metaNotes
 
 - Supadata verdict ok: 1 requested, 1 fetched (32 counted + 1 uncertain in the 30-day window, limit null). 44/44 RSS feeds HTTP 200 (Node fetch, 3 tries each, none needed).

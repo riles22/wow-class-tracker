@@ -25,6 +25,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-11 (local scheduled run, ~15:30 UTC) — nothing new to log; ledger check times only
+
+- 12.2 thread 2437748 (topic JSON, curl -L): posts_count 5 (Linxy #1 v4, #6 v1, #7 v1, #8 v3, #9 v1); no new post, no edit since the nightly. No new development-notes topic.
+- Official-notes collector run locally (~15:30Z): 2437078, 2382684 and 2336376 identical to the ledger apart from check times (every revision, post hash and section hash unchanged, 0 unresolved); ledger written with the new check times; check-official-notes passes. No new compilation topic.
+- Wowhead RSS (40 items; three after the nightly: text-to-speech in 12.1.7, level-60 zone content, Secret Level) and the forum staff-post feed (nothing after post #9 but WoW: Forever posts and Mythic raid feedback threads): no 12.2 PTR build, PTR hotfix round, live class hotfix, per-spec 12.2 article or 12.2 / Season 3 tier list.
+- Bugs: no feed entry newer than `checkedThrough` 2026-12-10; date unchanged. The Discord scan re-checked all open bugs (discord-scan log).
+- Writeups: none. WCL PTR zones: probe-only for 12.2, nothing run.
+
 ## 2026-12-11 (nightly, ~04:00 UTC) — 12.2 post #9 LOGGED; post #8 amended to v3; one bug closed
 
 - 12.2 thread 2437748 (topic JSON, curl -L): posts_count 5. NEW Linxy post #9 (created 2026-12-10T18:02:08Z, version 1, "class adjustments ahead of this morning's raid testing"), read with heading nesting intact and logged as `kind: "build", realm: "ptr", patch: "12.2"`, 18 specs, newest first: Frost DK (S3 2-set Killing Streak 0.75% Str/stack was 1.5%, 4-set Howling Blast echo 30% was 50%), Unholy (S3 2-set Putrefy 50% was 100%), Havoc (-10% all damage; S3 4-set beam +50%, final strike +200%), Balance (+4%; S3 2-set Voidfire +70%; 4-set 20% was 10%, 6 AP was 5), Feral (S3 2-set Void Slash 200 Energy was 225), Restoration Druid (-4% healing; Dream Spark -15%), Beast Mastery (S3 2-set Void Nova +50%), Marksmanship (+5%), Arcane (Barrage +10%, Prismatic Bolt ranks), Fire (S3 2-set Void Corrosion rework; 4-set single-target fix), Shadow (+9%), Assassination (S3 2-set Void Wave +20%), Subtlety (-13%; S3 2-set applies to Ancient Arts), Enhancement (Hot Hand / Elemental Weapon work with Shadowflame Weapon; Void Flames now Shadowflame), Restoration Shaman (+10% healing; S3 2-set +50%; 4-set storage +100%), Affliction (Mystic Vulnerability per-Agony-stack fix), Demonology (Doom on host +100%, Demonbolt +30%), Fury (S3 2-set Rampage multi-target fix). Set changes written as "Midnight Season 3 N-Set Bonus:" edits (no new-design marker) so they vote; no live `tierSet` touched. Wowhead mirror news=384186 (id from the RSS `<link>`).

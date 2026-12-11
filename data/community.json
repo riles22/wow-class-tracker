@@ -656,14 +656,14 @@
           "name": "Azortharion",
           "credential": "Icy Veins Hunter writer",
           "url": "https://hackmd.io/@Azortharion/HunterPatch121-1",
-          "latest": "Season 3 tier set overviews — Trueshot Lodge #beast-mastery-news, #marksmanship-news and #survival-news (2026-12-06)",
+          "latest": "Survival on the 12.2 PTR — Trueshot Lodge #sv-ptr (2026-12-11), landed as a take; Season 3 tier set overviews — #beast-mastery-news, #marksmanship-news and #survival-news (2026-12-06)",
           "verifiedDate": "2026-12-06",
           "transcribable": false,
           "flagNote": "2026-08-08: set transcribable:false — all live takes cite hackmd.io (Trueshot Lodge) — a written theorycrafter, not a video creator. Previously transcribable with no channelId, so RSS discovery silently skipped him every run while the flag implied a video lane existed.",
           "discordMark": {
             "server": "Trueshot Lodge",
             "role": "Icy-Veins/Wowhead Guides",
-            "verifiedDate": "2026-12-06"
+            "verifiedDate": "2026-12-11"
           }
         },
         {

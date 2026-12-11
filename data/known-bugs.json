@@ -44,7 +44,7 @@
       "realm": "ptr",
       "patch": "12.2",
       "title": "Logging in as Feral crashes the game",
-      "detail": "Workaround: choose to ignore future errors when prompted.",
+      "detail": "Workaround: choose to ignore future errors when prompted. Reported fixed in Dreamgrove #feral on 2026-12-10 (Crazymeow 4); no official note says so yet.",
       "reported": "2026-12-03",
       "sourceLabel": "Crazymeow 4 (Dreamgrove #feral-tc) — Discord",
       "status": "open"
@@ -192,6 +192,17 @@
       "detail": "Found while testing development-notes post 8.",
       "reported": "2026-12-08",
       "sourceLabel": "Council of the Black Harvest #affliction — Discord",
+      "status": "open"
+    },
+    {
+      "id": "rsham-s3-set-disables-midcombat",
+      "class": "Shaman",
+      "spec": "Restoration",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "The Season 3 set bonus switches itself off at random during combat",
+      "reported": "2026-12-10",
+      "sourceLabel": "Earthshrine #restoration — Discord",
       "status": "open"
     }
   ]
