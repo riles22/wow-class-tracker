@@ -26,12 +26,14 @@ function scratch(t) {
   return dir;
 }
 
-test("the refresh runner verifies Bubblewrap before either agent can start", () => {
+test("the refresh runner exercises socat inside Bubblewrap before either agent can start", () => {
   const preflight = step("Install and verify Bubblewrap");
-  assert.match(preflight, /install -y --no-install-recommends bubblewrap/);
+  assert.match(preflight, /install -y --no-install-recommends bubblewrap socat/);
   assert.match(preflight, /bwrap --ro-bind \/ \/ --unshare-pid -- \/usr\/bin\/true/);
   assert.match(preflight, /profile tracker-bwrap \/usr\/bin\/bwrap flags=\(unconfined\) \{\s+userns,\s+\}/);
-  assert.match(preflight.trimEnd(), /fi\s+bwrap --ro-bind \/ \/ --unshare-pid -- \/usr\/bin\/true$/);
+  assert.match(preflight, /! command -v bwrap >\/dev\/null \|\| ! command -v socat >\/dev\/null/);
+  assert.match(preflight, /set -euo pipefail/);
+  assert.match(preflight.trimEnd(), /bwrap --ro-bind \/ \/ --unshare-pid -- \/usr\/bin\/socat -u STDIN STDOUT \| grep -Fx ready$/);
   assert.doesNotMatch(preflight, /continue-on-error|\|\| true|sysctl/);
   if (hasBash) {
     const parsed = spawnSync("bash", ["-n"], { input: script("Install and verify Bubblewrap"), encoding: "utf8" });

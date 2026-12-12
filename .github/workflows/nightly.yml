@@ -350,15 +350,16 @@ jobs:
 
       # The pinned action only prepares isolation for non-write-user triggers.
       # Our trusted triggers also require subprocess scrubbing, for both agents.
-      - name: Install and verify Bubblewrap for agent isolation
+      - name: Install and verify Bubblewrap and socat for agent isolation
         timeout-minutes: 5
         run: |
           set -euo pipefail
-          if ! command -v bwrap >/dev/null; then
+          if ! command -v bwrap >/dev/null || ! command -v socat >/dev/null; then
             sudo apt-get -o Acquire::Retries=3 update -qq
-            sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends bubblewrap
+            sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends bubblewrap socat
           fi
           bwrap --version
+          socat -V
           # Ubuntu 24.04 can deny bwrap's UID map. Grant user namespaces only
           # to the packaged executable, in memory on this disposable runner.
           restriction=/proc/sys/kernel/apparmor_restrict_unprivileged_userns
@@ -371,7 +372,8 @@ jobs:
           }
           PROFILE
           fi
-          bwrap --ro-bind / / --unshare-pid -- /usr/bin/true
+          # Exercise both shell dependencies without a network connection.
+          printf 'ready\n' | bwrap --ro-bind / / --unshare-pid -- /usr/bin/socat -u STDIN STDOUT | grep -Fx ready
 
       - name: Download exact collector inputs for the agents
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
