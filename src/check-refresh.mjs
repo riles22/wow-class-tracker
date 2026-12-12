@@ -1057,7 +1057,7 @@ export function checkSeasonRatchet(data, prevSources, order = PHASES.seasonOrder
      · a `metrics` (or `leaderboardChecks`) probe owns every metric row it matches, whole;
      · `fightProfiles` owns spec.fightProfile for its source, `ptrDummy` spec.ptrDummy,
        `survivability` spec.survivability, and `encounterTiers` data/encounter-tiers.json.
-   A source's registry pages that no `pages` probe matches (Archon's three "Mythic rankings"
+   A source's registry pages that no `pages` probe matches (Archon's three "Heroic rankings"
    pages, every page of a metrics source) belong jointly to that source's requirements
    without a `pages` probe of their own. Anything owned jointly is held only when EVERY
    owner is strictly degraded: one owner that landed may have stamped it. A requirement

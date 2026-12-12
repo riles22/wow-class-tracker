@@ -13,7 +13,7 @@ Only these tier-list sources feed the consensus (**four** today — the table be
 | **Icy Veins** | S+/S/A+/A/B+/B/C (7-band since 2026-08-14, `521ceaf` — was S/A+/A/B/C) | Broad meta, general population | editorial (weeks) | per role × raid/M+ pages |
 | **Method** | S/A/B/C | Race-to-world-first output (raid w/ Method raiders; M+ by Tactyks) | editorial | keep any ungraded specs blank. The [December 12 review](docs/forecast-review-2026-12-12.md#source-decisions) verified all 80 grades. |
 | **Wowhead** | S/A+/A/B/C/D/F | Class-writer rankings | editorial | per role pages; also the PTR datamining mirror |
-| **Archon** | S/A/B/C | Statistical (Warcraft Logs parses / Blizzard leaderboards, 14-day window) | **daily** | Heroic raid *throughput* since 2026-08-25 and M+ *score*. U.GG is a separate provider. [Mythic now meets the coverage trigger](docs/forecast-review-2026-12-12.md#source-decisions). Verify its three role lists before a reviewed registry edit and `CONSENSUS_VERSION` bump. |
+| **Archon** | S/A/B/C | Statistical (Warcraft Logs parses / Blizzard leaderboards, 14-day window) | **daily** | Mythic raid *throughput* since the [December 12 paired review](docs/forecast-review-2026-12-12.md#source-decisions) and M+ *score*. Heroic rankings supply separate numeric metrics. U.GG is a separate provider. |
 | ~~**WoWMeta**~~ | — | **Retyped to a metrics source 2026-07-31** — see layer 2. Its letters were Ckmeans clusters of an undocumented toggle defaulting to PLAYER COUNT (representation, not performance), and its HTML transport served a stale 2026-03-23 prerender. Consensus is now four tier-list sources. | | |
 
 **Outage retention (owner-confirmed 2026-09-05):** freshness alarms do not expire
@@ -285,7 +285,7 @@ as reliability mechanics (so fetches succeed / avoid bot-blocks), not as pull li
 - **Archon**: the runners draw its human-verification wall, so the nightly records the
   `archon-*` rows `blocked` and keeps the stored data and dates. Since the owner decisions
   of 2026-10-27, a local run with Claude in Chrome reads the six letter pages and the three
-  Mythic rankings pages in the owner's own browser as ordinary page loads: letters, the
+  Heroic rankings pages in the owner's own browser as ordinary page loads: letters, the
   Mythic and Heroic numbers, Popularity, M+ score and the survivability tiers, checked by
   `src/archon-capture.mjs` (local-run skill, browser lane). The first verification page
   ends the read; none is solved, waited out or reloaded past. Per-boss and per-dungeon

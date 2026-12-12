@@ -839,6 +839,10 @@ test("a projection-version boundary drops forecast arrows and un-splices the tim
   const across = projectionMovementFor([{ ...spec }], scales, { date: "2026-07-24", specs: body })[0];
   assert.equal(across.projMovement, undefined, "our own formula change is not a spec's movement");
 
+  const oldBasis = { ...cur({ date: "2026-07-24", specs: body }), consensusVersion: CONSENSUS_VERSION - 1 };
+  assert.equal(projectionMovementFor([{ ...spec }], scales, oldBasis)[0].projMovement, undefined,
+    "switching the live raid difficulty also resets the forecast baseline");
+
   // …and the drawer sparkline must not splice the two formulas into one line.
   const h = historySeries([spec], scales, [{ date: "2026-07-24", specs: body }]);
   assert.deepEqual(h.specs["Monk|Brewmaster"].projRaid, [null], "a v1 projection point is a gap, not a step");

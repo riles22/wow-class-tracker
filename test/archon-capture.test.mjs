@@ -35,8 +35,9 @@ const scale = data.scales.scales.archon.tiers;
 const iconOf = s => `${s.class.replace(/\s+/g, "")}-${s.spec.replace(/\s+/g, "")}`;
 const archonPages = data.sources.find(s => s.id === "archon").pages;
 const letterPages = archonPages.filter(p => !p.label);
-const mythicPages = archonPages.filter(p => /^Mythic rankings/.test(p.label ?? ""));
-const lanePages = [...letterPages, ...mythicPages];
+const mythicPages = letterPages.filter(p => p.bracket === "raid");
+const heroicPages = archonPages.filter(p => /^Heroic rankings/.test(p.label ?? ""));
+const lanePages = [...letterPages, ...heroicPages];
 const roleSpecs = role => data.specs.filter(s => s.role === role);
 const roleCount = role => roleSpecs(role).length;
 const stored = (spec, bracket, name) => spec.metrics?.find(m => m.source === "archon" && m.bracket === bracket && m.name === name);
@@ -59,11 +60,11 @@ const storedSurvivability = role => listBy("survivability", role, s => s.surviva
 const flatList = (metric, role, tier) => ({ metric, tiers: [{ tier, entries: [roleSpecs(role).map(s => ({ icon: iconOf(s) }))] }] });
 const linesOf = list => list.tiers.map(t => `${t.tier}: ${t.entries.flat().map(e => e.icon).join(" ")}`);
 // Raid pages list popularity first (measured 2026-10-27); M+ pages carry only score. The
-// Mythic pages' throughput list puts every spec on "C", so a letter read off a labeled
+// Heroic pages' throughput list puts every spec on "C", so a letter read off a labeled
 // page would show up as moves.
 const listsFor = p => (p.bracket === "mplus" ? [storedList("score", "mplus", p.role)]
-  : isMythic(p) ? [flatList("popularity", p.role, "S"), flatList("throughput", p.role, "C"), storedSurvivability(p.role)]
-    : [flatList("popularity", p.role, "S"), storedList("throughput", "raid", p.role), flatList("survivability", p.role, "A")]);
+  : isMythic(p) ? [flatList("popularity", p.role, "S"), storedList("throughput", "raid", p.role), storedSurvivability(p.role)]
+    : [flatList("popularity", p.role, "S"), flatList("throughput", p.role, "C"), flatList("survivability", p.role, "A")]);
 
 /* specRankingsSection.table.data as a page carries it: dps/hps as floats, popularity as a
    fraction (a page's rows sum to 1), parses as an integer. Values are the stored row
@@ -105,6 +106,7 @@ const rehash = page => ({ ...page, hash: fnv1a(captureText(page)) });
 const withPage = (capture, i, page) => ({ ...capture, pages: capture.pages.map((p, j) => (j === i ? page : p)) });
 const indexOf = (bracket, role, labeled = false) => lanePages.findIndex(p => p.bracket === bracket && p.role === role && !!p.label === labeled);
 const check = (capture, d = data) => checkArchonCapture(capture, d, { config });
+const letterStamped = (result, page) => result.stamps.some(e => !e.label && e.url === page.url);
 const seriesOf = (result, label) => result.series.find(s => s.label === label);
 const problemsOf = (result, label) => seriesOf(result, label).problems.join("\n");
 const moveIcon = (tiers, icon, to) => tiers.map(line => {
@@ -116,13 +118,13 @@ const moveIcon = (tiers, icon, to) => tiers.map(line => {
 const NUMERIC = ["raid 95th pct DPS (Mythic)", "raid 95th pct HPS (Mythic)", "raid 95th pct DPS (Heroic)", "raid 95th pct HPS (Heroic)",
   "mplus M+ score (95th pct)", "raid Popularity", "mplus Popularity"];
 
-test("the registry gives the lane six letter pages and three Mythic pages, the Mythic DPS url registered twice", () => {
+test("the registry gives the lane six letter pages and three Heroic pages, the Mythic DPS url registered twice", () => {
   assert.deepEqual(letterPages.map(p => `${p.bracket} ${p.role}`).sort(),
     ["mplus DPS", "mplus Healer", "mplus Tank", "raid DPS", "raid Healer", "raid Tank"]);
   assert.deepEqual(mythicPages.map(p => `${p.bracket} ${p.role}`).sort(), ["raid DPS", "raid Healer", "raid Tank"]);
-  assert.ok(mythicPages.every(isMythic) && letterPages.every(p => !isMythic(p)));
+  assert.ok(mythicPages.every(isMythic) && heroicPages.length === 3 && heroicPages.every(p => p.ancillary && p.url.includes("/raid/heroic/")));
   const dps = mythicPages.find(p => p.role === "DPS");
-  assert.deepEqual(archonPages.filter(p => p.url === dps.url).map(p => p.label.split(" ")[0]).sort(), ["Mythic", "Survivability"]);
+  assert.deepEqual(archonPages.filter(p => p.url === dps.url).map(p => p.label?.split(" ")[0] ?? "Letters").sort(), ["Letters", "Survivability"]);
   assert.ok(archonPages.some(p => p.label?.startsWith("Per-boss")) && archonPages.some(p => p.label?.startsWith("Per-dungeon")));
   // Every family the lane writes is the one its run-manifest requirement probes.
   for (const series of ARCHON_SERIES) {
@@ -236,36 +238,55 @@ test("a full capture writes every series: letters, Mythic and Heroic numbers, po
     assert.equal(row.asOf, AS_OF);
   }
   assert.deepEqual(result.stamps.map(e => e.label ?? `${e.bracket} ${e.role}`).map(l => l.split(" (")[0]).sort(), [
-    "Mythic rankings — DPS", "Mythic rankings — Healer", "Mythic rankings — Tank", "Survivability tiers",
+    "Heroic rankings — DPS", "Heroic rankings — Healer", "Heroic rankings — Tank", "Survivability tiers",
     "mplus DPS", "mplus Healer", "mplus Tank", "raid DPS", "raid Healer", "raid Tank"]);
   const lines = reportLines(result);
   assert.ok(lines.includes("✓ raid 95th pct HPS (Mythic) [archon-hps]: " + seriesOf(result, "raid 95th pct HPS (Mythic)").summary));
 });
 
-test("the labeled Mythic pages never produce letters", () => {
+test("the labeled Heroic pages never produce letters", () => {
   const capture = fullCapture();
   const result = check({ ...capture, pages: capture.pages.filter((_, i) => lanePages[i].label) });
   assert.deepEqual(result.ratings, []);
   assert.deepEqual(result.moves, []);
   assert.ok(result.series.filter(s => s.kind === "letters").every(s => s.status === "absent"));
-  assert.equal(seriesOf(result, "raid 95th pct DPS (Mythic)").status, "written");
-  assert.equal(seriesOf(result, "raid Popularity").status, "written");
+  assert.equal(seriesOf(result, "raid 95th pct DPS (Heroic)").status, "written");
+  assert.equal(seriesOf(result, "raid Popularity").status, "absent");
   assert.equal(seriesOf(result, "mplus Popularity").status, "absent");
   assert.ok(result.stamps.length && result.stamps.every(e => e.label));
+});
+
+test("Mythic alone supplies all raid letters and Heroic cannot be registered as primary", () => {
+  const pages = mythicPages.map(p => pageFor(p));
+  const result = check({ pages });
+  assert.equal(result.ratings.length, data.specs.length);
+  assert.deepEqual(result.moves, []);
+  assert.ok(result.ratings.every(r => r.bracket === "raid"));
+  assert.equal(result.metrics.survivability.length, data.specs.length);
+  assert.equal(seriesOf(result, "raid 95th pct DPS (Heroic)").status, "absent");
+  const wrong = structuredClone(data);
+  const registry = wrong.sources.find(s => s.id === "archon").pages;
+  const heroic = registry.find(p => p.label?.startsWith("Heroic rankings") && p.role === "Healer");
+  delete heroic.label;
+  delete heroic.ancillary;
+  const bad = check({ pages: [pageFor(heroic)] }, wrong);
+  assert.match(bad.pages[0].problems.join(), /require a Mythic raid page/);
+  assert.equal(bad.ratings.length, 0);
+  assert.equal(bad.stamps.length, 0);
 });
 
 test("Heroic popularity is never merged: raid Popularity is the Mythic cut", () => {
   const capture = fullCapture();
   const result = check(capture);
-  const token = new Map(capture.pages.filter((_, i) => lanePages[i].label)
+  const token = new Map(capture.pages.filter((_, i) => isMythic(lanePages[i]))
     .flatMap(page => page.numbers.map(line => line.split(" "))).map(([icon, , pop]) => [icon, Number(pop)]));
-  const heroicToken = new Map(capture.pages.filter((_, i) => !lanePages[i].label && lanePages[i].bracket === "raid")
+  const heroicToken = new Map(capture.pages.filter((_, i) => lanePages[i].label && lanePages[i].bracket === "raid")
     .flatMap(page => page.numbers.map(line => line.split(" "))).map(([icon, , pop]) => [icon, Number(pop)]));
   const raidPopularity = result.metrics.metrics.filter(m => m.bracket === "raid" && m.name === "Popularity");
   assert.equal(raidPopularity.length, data.specs.length);
   assert.ok(raidPopularity.every(m => m.value === token.get(iconOf(m))));
   assert.ok(raidPopularity.some(m => m.value !== heroicToken.get(iconOf(m))), "the fixture's Heroic shares differ");
-  const heroic = check({ ...capture, pages: capture.pages.filter((_, i) => !lanePages[i].label && lanePages[i].bracket === "raid") });
+  const heroic = check({ ...capture, pages: capture.pages.filter((_, i) => lanePages[i].label && lanePages[i].bracket === "raid") });
   assert.equal(seriesOf(heroic, "raid Popularity").status, "absent");
   assert.equal(heroic.metrics.metrics.some(m => m.name === "Popularity"), false);
   assert.deepEqual(heroic.metrics.survivability, []);
@@ -273,20 +294,20 @@ test("Heroic popularity is never merged: raid Popularity is the Mythic cut", () 
 
 test("the healer page refuses dps as HPS", () => {
   const capture = fullCapture();
-  const i = indexOf("raid", "Healer", true);
+  const i = indexOf("raid", "Healer");
   const numbers = tableRows(lanePages[i]).map(r => `${/type='([^']+)'/.exec(r.item)[1]} ${Math.round(r.dps)} ${(Math.round(r.popularity * 1000) / 10).toFixed(1)} ${r.parses}`);
   const result = check(withPage(capture, i, rehash({ ...capture.pages[i], column: "dps", numbers })));
   assert.equal(seriesOf(result, "raid 95th pct HPS (Mythic)").status, "refused");
   assert.match(problemsOf(result, "raid 95th pct HPS (Mythic)"), /recorded the "dps" column; Archon raid Healer numbers come from "hps"/);
   assert.equal(result.metrics.metrics.some(m => m.name === "95th pct HPS (Mythic)"), false);
   for (const label of ["raid 95th pct DPS (Mythic)", "raid Popularity", "survivability (Mythic raid)"]) assert.equal(seriesOf(result, label).status, "written", label);
-  assert.equal(result.stamps.some(e => e.label?.startsWith("Mythic rankings") && e.role === "Healer"), false);
+  assert.ok(letterStamped(result, lanePages[i]), "valid Mythic letters keep their stamp when numbers fail");
   assert.equal(result.refused, true);
 });
 
 test("an empty survivability list writes nothing and says so; a missing one is refused", () => {
   const capture = fullCapture();
-  const i = indexOf("raid", "DPS", true);
+  const i = indexOf("raid", "DPS");
   const p = lanePages[i];
   const emptied = { metric: "survivability", tiers: scale.map(tier => ({ tier, entries: [[]] })) };
   const page = runSnippet(p.url, { tierLists: [flatList("popularity", "DPS", "S"), flatList("throughput", "DPS", "C"), emptied], rows: tableRows(p) });
@@ -298,7 +319,7 @@ test("an empty survivability list writes nothing and says so; a missing one is r
   assert.deepEqual(result.metrics.survivability, []);
   assert.equal(result.refused, false);
   assert.equal(result.stamps.some(e => e.label?.startsWith("Survivability")), false);
-  assert.ok(result.stamps.some(e => e.label?.startsWith("Mythic rankings") && e.role === "DPS"));
+  assert.ok(letterStamped(result, lanePages[i]));
   const none = runSnippet(p.url, { tierLists: [flatList("throughput", "DPS", "C")], rows: tableRows(p) });
   assert.equal(none.survivability, null);
   const missing = check(withPage(capture, i, none));
@@ -308,7 +329,7 @@ test("an empty survivability list writes nothing and says so; a missing one is r
 
 test("survivability tiers must be on Archon's scale and cover every spec", () => {
   const capture = fullCapture();
-  const i = indexOf("raid", "Tank", true);
+  const i = indexOf("raid", "Tank");
   const page = capture.pages[i];
   const tank = iconOf(roleSpecs("Tank")[0]);
   const offScale = check(withPage(capture, i, rehash({ ...page, survivability: [...page.survivability, `D: ${tank}`] })));
@@ -320,16 +341,17 @@ test("survivability tiers must be on Archon's scale and cover every spec", () =>
 
 test("lines that no longer hash are refused as mistyped, and only that page's series fall", () => {
   const capture = fullCapture();
-  const i = indexOf("raid", "Healer", true);
+  const i = indexOf("raid", "Healer");
   const page = capture.pages[i];
   const typo = { ...page, numbers: page.numbers.map((line, j) => (j === 0 ? line.replace(/ (\d)/, " 9$1") : line)) };
   const result = check(withPage(capture, i, typo));
   assert.match(result.pages[i].problems.join(), /do not hash to the snippet's [0-9a-f]{8}; the capture was mistyped/);
   for (const label of ["raid 95th pct HPS (Mythic)", "raid Popularity", "survivability (Mythic raid)"]) assert.equal(seriesOf(result, label).status, "refused", label);
-  for (const label of ["raid 95th pct DPS (Mythic)", "raid 95th pct HPS (Heroic)", "letters raid Healer"]) assert.equal(seriesOf(result, label).status, "written", label);
+  for (const label of ["raid 95th pct DPS (Mythic)", "raid 95th pct HPS (Heroic)"]) assert.equal(seriesOf(result, label).status, "written", label);
+  assert.equal(seriesOf(result, "letters raid Healer").status, "refused");
   // A reading pasted under another page's url, or letters edited by hand, fail the same way.
-  const swapped = check(withPage(capture, indexOf("raid", "Tank", true), { ...capture.pages[indexOf("raid", "Tank", true)], url: mythicPages.find(p => p.role === "DPS").url }));
-  assert.match(swapped.pages[indexOf("raid", "Tank", true)].problems.join(), /captured 2 times|do not hash/);
+  const swapped = check(withPage(capture, indexOf("raid", "Tank"), { ...capture.pages[indexOf("raid", "Tank")], url: mythicPages.find(p => p.role === "DPS").url }));
+  assert.match(swapped.pages[indexOf("raid", "Tank")].problems.join(), /captured 2 times|do not hash/);
   const j = indexOf("raid", "DPS");
   const spec = roleSpecs("DPS")[0];
   const to = scale.find(t => t !== spec.ratings.raid.archon);
@@ -344,8 +366,8 @@ test("the Mythic DPS url, registered twice, is read once and feeds both of its e
   const result = check(capture);
   assert.equal(result.pages.filter(r => r.url === url).length, 1);
   assert.equal(result.pages.find(r => r.url === url).labels.length, 2);
-  assert.deepEqual(result.stamps.filter(e => e.url === url).map(e => e.label.split(" ")[0]).sort(), ["Mythic", "Survivability"]);
-  const i = indexOf("raid", "DPS", true);
+  assert.deepEqual(result.stamps.filter(e => e.url === url).map(e => e.label?.split(" ")[0] ?? "Letters").sort(), ["Letters", "Survivability"]);
+  const i = indexOf("raid", "DPS");
   const twice = check({ ...capture, pages: [...capture.pages, capture.pages[i]] });
   assert.match(twice.pages[i].problems.join(), /captured 2 times; keep one reading per page/);
   for (const label of ["raid 95th pct DPS (Mythic)", "raid Popularity", "survivability (Mythic raid)"]) assert.equal(seriesOf(twice, label).status, "refused", label);
@@ -381,7 +403,7 @@ test("popularity must be a plausible percentage whose role group sums to 100 wit
 
 test("asOf is the date part of lastUpdated; a missing or backwards date refuses the numbers", () => {
   const capture = fullCapture();
-  const i = indexOf("raid", "Tank");
+  const i = indexOf("raid", "Tank", true);
   const p = lanePages[i];
   const at = lastUpdated => check(withPage(capture, i, runSnippet(p.url, { tierLists: listsFor(p), rows: tableRows(p), lastUpdated })));
   const late = at("2026-10-26T23:59:59Z");
@@ -399,7 +421,7 @@ test("asOf is the date part of lastUpdated; a missing or backwards date refuses 
 
 test("a spec missing upstream refuses its series with a clear message; the other series still land", () => {
   const capture = fullCapture();
-  const i = indexOf("raid", "DPS", true);
+  const i = indexOf("raid", "DPS");
   const p = lanePages[i];
   const page = runSnippet(p.url, { tierLists: listsFor(p), rows: tableRows(p).filter(r => !r.item.includes("'Mage-Fire'")) });
   const result = check(withPage(capture, i, page));
@@ -409,9 +431,9 @@ test("a spec missing upstream refuses its series with a clear message; the other
   }
   assert.equal(result.metrics.metrics.some(m => m.name === "95th pct DPS (Mythic)" || (m.bracket === "raid" && m.name === "Popularity")), false);
   for (const label of ["survivability (Mythic raid)", "raid 95th pct DPS (Heroic)", "raid 95th pct HPS (Mythic)"]) assert.equal(seriesOf(result, label).status, "written", label);
-  assert.deepEqual(result.stamps.filter(e => e.label?.startsWith("Mythic rankings")).map(e => e.role), ["Healer"]);
+  assert.ok(mythicPages.every(p => letterStamped(result, p)), "valid letter reads are independent of numeric gaps");
   // A role page missing from the capture is the same gap.
-  const noTank = check({ ...capture, pages: capture.pages.filter((_, j) => j !== indexOf("raid", "Tank", true)) });
+  const noTank = check({ ...capture, pages: capture.pages.filter((_, j) => j !== indexOf("raid", "Tank")) });
   assert.match(problemsOf(noTank, "raid 95th pct DPS (Mythic)"), /no Tank page in this capture \(a series is written whole or not at all\)/);
   assert.equal(seriesOf(noTank, "raid 95th pct HPS (Mythic)").status, "written");
 });
@@ -444,7 +466,7 @@ test("a spec with no stored row arrives as new, and its arrival re-cuts the Myth
   assert.equal(seriesOf(result, "survivability (Mythic raid)").status, "written");
   // The family spans the DPS and Tank pages and is written whole, so both are stamped.
   assert.deepEqual(result.stamps.filter(e => e.label).map(e => e.label.split(" (")[0]).sort(),
-    ["Mythic rankings — DPS", "Mythic rankings — Tank", "Survivability tiers"]);
+    ["Survivability tiers"]);
 });
 
 test("value moves are reported against the stored rows, with what the value-move gate will flag", () => {
@@ -479,7 +501,8 @@ test("letters from any list but the bracket's are refused (popularity comes firs
   const raid = indexOf("raid", "DPS"), mplus = indexOf("mplus", "DPS");
   const r1 = check(withPage(capture, raid, rehash({ ...capture.pages[raid], metric: "popularity" })));
   assert.match(problemsOf(r1, "letters raid DPS"), /captured the "popularity" list; Archon raid letters come from "throughput" only/);
-  assert.equal(seriesOf(r1, "raid 95th pct DPS (Heroic)").status, "written");
+  assert.equal(seriesOf(r1, "raid 95th pct DPS (Mythic)").status, "written");
+  assert.ok(!letterStamped(r1, lanePages[raid]), "metrics cannot stamp rejected letters");
   const r2 = check(withPage(capture, mplus, rehash({ ...capture.pages[mplus], metric: "throughput" })));
   assert.match(problemsOf(r2, "letters mplus DPS"), /Archon mplus letters come from "score" only/);
 });
@@ -543,7 +566,7 @@ test("the CLI prints the snippet, writes both files, and exits 0, 2 or 1", async
     assert.deepEqual(Object.keys(out), ["metrics", "survivability"]);
     assert.equal(out.survivability.length, data.specs.length);
     assert.match(ok.stdout, /next: node src\/apply-ratings\.mjs[\s\S]*next: node src\/apply-metrics\.mjs/);
-    const i = indexOf("raid", "Healer", true);
+    const i = indexOf("raid", "Healer");
     const partial = run(await save("partial.json", withPage(capture, i, { ...capture.pages[i], hash: "00000000" })), rows, metrics);
     assert.equal(partial.status, 2, partial.stderr);
     assert.match(partial.stdout, /✗ raid 95th pct HPS \(Mythic\) \[archon-hps\]: refused/);
@@ -551,7 +574,7 @@ test("the CLI prints the snippet, writes both files, and exits 0, 2 or 1", async
     const kept = JSON.parse(await readFile(metrics, "utf8"));
     assert.equal(kept.metrics.some(m => m.name === "95th pct HPS (Mythic)" || (m.bracket === "raid" && m.name === "Popularity")), false);
     assert.deepEqual(kept.survivability, []);
-    assert.equal(JSON.parse(await readFile(rows, "utf8")).length, data.specs.length * 2);
+    assert.equal(JSON.parse(await readFile(rows, "utf8")).length, data.specs.length * 2 - roleCount("Healer"));
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

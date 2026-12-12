@@ -151,10 +151,10 @@ by hand — it is generated.
    Archon raid tiers come from its **throughput** tier list (not the default popularity
    grouping); Archon M+ tiers from its **score** tier list. A browser read takes them only
    through `src/archon-capture.mjs`, which selects both lists by metric name and refuses
-   popularity, the raid pages' FIRST list (2026-10-27). Early-S2 the raid letters read
-   from the **Heroic** throughput list (owner decision 2026-08-25 — Mythic was 26/27 specs
-   with six under 10 parses; the registry's methodology text carries the switch-back
-   trigger, and the Mythic/Heroic NUMBERS stay separate metric families, never mixed).
+   popularity, the raid pages' FIRST list (2026-10-27). On 2026-12-12 the verified 40-spec
+   comparison restored **Mythic** throughput for raid letters (consensus v7).
+   The ancillary Heroic rankings feed only Heroic numbers. Keep the two difficulties
+   separate.
 4. `src/template.html` is presentation only — zero data in it.
 5. Data-changing workflows run **plan-first**: propose the diff, then apply. *(Interactive
    sessions only — the unattended nightly routine has no one to propose to; its
@@ -1611,7 +1611,7 @@ What a requirement owns is read off its own probes in `required-sources.json`, n
 field list: a `pages` date probe owns the pages it matches, `ratings` the source's letters,
 `metrics` and `leaderboardChecks` the rows they match, `fightProfiles`, `ptrDummy` and
 `survivability` those spec fields, `encounterTiers` all of `data/encounter-tiers.json`.
-Registry pages no `pages` probe matches (Archon's three "Mythic rankings" pages, every page
+Registry pages no `pages` probe matches (Archon's three "Heroic rankings" pages, every page
 of a metrics source) belong jointly to that source's requirements without a `pages` probe,
 and anything owned jointly is held only when every owner is strictly degraded. The PTR
 feed and creators have no probes and own nothing here; the closed-cycle PTR series and

@@ -1197,9 +1197,9 @@ export const RANK_VERSION = 3;
    DPS specs vs 26 with six under 10 parses; Frost Mage was Mythic #1 on n=5). The v4
    widened rule applies — the source set is unchanged, but a registry decision re-rated
    26 of 40 archon raid letters at once, which is a basis change, not spec movement.
-   Switch-back (Mythic 27/27 with healthy samples) is the same shape and needs its own
-   bump. */
-export const CONSENSUS_VERSION = 6;
+   v7 (2026-12-12): restore Mythic throughput after checking both lists for all
+   40 specs. Keep Heroic metrics separate and restart the movement baseline. */
+export const CONSENSUS_VERSION = 7;
 const versionOf = (snap, field) => snap?.[field] ?? 1;
 const ranksComparableWith = snap => versionOf(snap, "rankVersion") === RANK_VERSION;
 const projComparableWith = snap => versionOf(snap, "projectionVersion") === PROJECTION_VERSION;
@@ -2022,7 +2022,8 @@ export function projectionMovementFor(specs, scales, snapshot) {
   // A projection computed by a different formula version is not a comparable "was".
   // Without this, changing the weights would publish a field-wide wave of forecast arrows
   // narrating our own code change as if the specs had moved.
-  if (!projComparableWith(snapshot)) return specs;
+  // The live consensus is also a forecast input, including its raid difficulty.
+  if (!projComparableWith(snapshot) || !consensusComparableWith(snapshot)) return specs;
   const bandIdx = new Map(scales.consensus.bands.map((b, i) => [b.tier, i]));
   for (const s of specs) {
     const prev = snapshot.specs[`${s.class}|${s.spec}`];

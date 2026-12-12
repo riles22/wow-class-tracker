@@ -86,7 +86,7 @@ Never commit config.json or echo the secret (env or file) into logs, commits, or
   **The route is the local run's browser lane** (owner decisions 2026-10-27). The runners
   draw Archon's human-verification wall, so the nightly records these rows `blocked`, and
   the numbers and survivability tiers sat at 2026-08-25 until the lane took them on. A
-  local run reads the six letter pages and the three "Mythic rankings" pages in the
+  local run reads the six letter pages and the three "Heroic rankings" pages in the
   owner's browser and checks them with `src/archon-capture.mjs` (local-run skill, browser
   lane). That checker carries the recipe below: the column by role, the rounding,
   `parses` as `n`, the date part of `lastUpdated` as `asOf`, Heroic popularity never
@@ -102,10 +102,9 @@ Never commit config.json or echo the secret (env or file) into logs, commits, or
   the ones it could — popularity is and was cleanly in `specRankingsSection`, verified by
   runner probe 2026-07-23.)
   **The HEROIC raid families (added 2026-08-25, owner decision)** come from the three
-  `.../raid/heroic/all-bosses` rankings pages — the registry's main raid pages since the
-  same change (they also feed the raid LETTERS now; the Mythic pages are the labeled
-  ancillary entries and keep feeding the "(Mythic)" families + survivability). Identical
-  parse, `/heroic/` path; tank rows merge under the DPS family name (both difficulties);
+  `.../raid/heroic/all-bosses` rankings pages labeled "Heroic rankings" since
+  2026-12-12. The unlabeled Mythic pages supply the raid letters, Mythic numbers,
+  raid Popularity and survivability. Use the same numeric parse, `/heroic/` path; tank rows merge under the DPS family name (both difficulties);
   asOf = the page's own `lastUpdated` date. **DIFFICULTY IS PART OF THE NAME** — Heroic
   numbers under a Mythic name are the exact mislabel the Robydoby rule below forbids, and
   the measured scales are close enough (Heroic ≈ 0.88–1.01x Mythic) that nothing else

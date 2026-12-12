@@ -180,12 +180,11 @@ not moved since 2026-08-25 when the lane took them on.
 2. Ordinary page loads only, one registered page at a time, each in a tab this run opens
    and closes. The registry (`data/sources.json`) is the page list:
    - the six Wowhead tier-list pages;
-   - the six Archon pages without a `label`: letters, plus "95th pct DPS/HPS (Heroic)" on
-     the raid pages, or "M+ score (95th pct)" and M+ "Popularity" on the M+ pages;
-   - the three Archon pages labeled "Mythic rankings — …": "95th pct DPS/HPS (Mythic)",
-     raid "Popularity" (the stored raid Popularity is the Mythic cut) and the survivability
-     tiers, never letters. The DPS one is also registered as "Survivability tiers (Mythic
-     raid)": one page load serves both entries.
+   - the six Archon pages without a `label`. Take raid letters, "95th pct DPS/HPS
+     (Mythic)", raid Popularity and survivability from the Mythic raid pages.
+     The Mythic DPS page also serves the "Survivability tiers (Mythic raid)" entry.
+     Take M+ letters, "M+ score (95th pct)" and M+ Popularity from the M+ pages.
+   - the three "Heroic rankings" pages, for "95th pct DPS/HPS (Heroic)" only.
 
    Reading a page's result back (promoted from refresh-tiers' log at its 2026-12-09
    prune): in a `browser_batch`, a `javascript_tool` call made right after `navigate` can
@@ -237,8 +236,8 @@ not moved since 2026-08-25 when the lane took them on.
    node src/apply-metrics.mjs <metrics.json>
    ```
    Then stamp `snapshot` with the run date on exactly the entries the checker lists under
-   "stamp `snapshot`": a letter page whose letters merged, a "Mythic rankings" page whose
-   "95th pct DPS/HPS (Mythic)" family merged, and "Survivability tiers (Mythic raid)" only
+   "stamp `snapshot`": a letter page whose letters merged, a "Heroic rankings" page whose
+   "95th pct DPS/HPS (Heroic)" family merged, and "Survivability tiers (Mythic raid)" only
    when survivability tiers merged (that `snapshot` is the `archon-survivability` date, so
    any other stamp would fake a refresh). Never `published`: Archon publishes no page date
    of its own, and `lastUpdated` is not one.

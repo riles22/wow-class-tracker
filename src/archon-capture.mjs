@@ -13,13 +13,12 @@
    marked ✓. Exit 1: nothing passed (or bad usage); nothing written.
 
    The page list is the registry (data/sources.json, source "archon"):
-   - the six pages WITHOUT a label give letters, plus "95th pct DPS/HPS (Heroic)" on the
+   - the six pages WITHOUT a label give letters, plus "95th pct DPS/HPS (Mythic)" on the
      raid pages, or "M+ score (95th pct)" and M+ "Popularity" on the M+ pages;
-   - the three labeled "Mythic rankings" pages give "95th pct DPS/HPS (Mythic)", raid
-     "Popularity" (the stored raid Popularity is the Mythic cut) and the survivability
-     tiers. They never give letters;
+   - Mythic raid also supplies raid popularity and survivability.
+   - the three labeled "Heroic rankings" pages give "95th pct DPS/HPS (Heroic)" only.
    - per-boss and per-dungeon pages stay out of the lane and are refused.
-   The Mythic DPS url is registered twice (its "Mythic rankings" and "Survivability tiers"
+   The Mythic DPS url is registered twice (its letter and "Survivability tiers"
    entries), so pages are matched to every entry at their url, never to one.
 
    Letters are chosen by NAME. Archon's raid pages carry three tier lists and the first,
@@ -138,7 +137,7 @@ const pathRole = url => ({ "dps-rankings": "DPS", "healer-rankings": "Healer", "
 const raidDifficulty = url => (/\/raid\/([a-z]+)\//.exec(pathOf(url)) ?? [])[1] ?? null;
 const asOfFrom = v => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v) && Number.isFinite(Date.parse(v)) ? v.slice(0, 10) : null);
 const pct = x => `${x >= 0 ? "+" : ""}${(x * 100).toFixed(1)}%`;
-const MYTHIC_NUMBERS = /^Mythic rankings\b/, SURVIVABILITY = /^Survivability tiers\b/;
+const HEROIC_NUMBERS = /^Heroic rankings\b/, SURVIVABILITY = /^Survivability tiers\b/;
 
 export function checkArchonCapture(capture, { specs, sources, scales }, { config = null } = {}) {
   const archon = (sources ?? []).find(s => s.id === "archon");
@@ -213,7 +212,7 @@ export function checkArchonCapture(capture, { specs, sources, scales }, { config
     r.labels = entries.map(e => e.label ?? null);
     const perPage = entries.find(e => (e.label ?? "").includes("Per-"));
     if (perPage) return refuse(`registered as "${perPage.label}": per-boss and per-dungeon pages stay out of the browser lane`);
-    const odd = entries.find(e => e.label && !MYTHIC_NUMBERS.test(e.label) && !SURVIVABILITY.test(e.label));
+    const odd = entries.find(e => e.label && !HEROIC_NUMBERS.test(e.label) && !SURVIVABILITY.test(e.label));
     if (odd) return refuse(`registered as "${odd.label}", which is not a browser-lane page`);
     const roleEntries = entries.filter(e => ROLES.includes(e.role));
     if (!roleEntries.length) return refuse("no per-role registry entry at this url");
@@ -227,11 +226,13 @@ export function checkArchonCapture(capture, { specs, sources, scales }, { config
     r.family = bracket === "mplus" ? "M+ score (95th pct)"
       : ["heroic", "mythic"].includes(r.difficulty) ? `95th pct ${role === "Healer" ? "HPS" : "DPS"} (${cap(r.difficulty)})` : null;
     r.letterEntry = roleEntries.find(e => !e.label) ?? null;
-    r.numbersEntry = roleEntries.find(e => e.label && MYTHIC_NUMBERS.test(e.label)) ?? null;
+    r.numbersEntry = roleEntries.find(e => e.label && HEROIC_NUMBERS.test(e.label)) ?? null;
     r.survivabilityEntry = entries.find(e => e.label && SURVIVABILITY.test(e.label)) ?? null;
     r.letters = r.letterEntry != null;
-    const labeled = entries.find(e => e.label);
-    if (labeled && r.difficulty !== "mythic") return refuse(`registered as "${labeled.label}", but the path is not a Mythic raid page`);
+    if (r.numbersEntry && (r.difficulty !== "heroic" || !r.numbersEntry.ancillary || r.letters))
+      return refuse("Heroic rankings require a separate ancillary Heroic raid page");
+    if ((r.survivabilityEntry || (r.letters && bracket === "raid")) && r.difficulty !== "mythic")
+      return refuse("raid letters and survivability require a Mythic raid page");
     if (!r.family) return refuse(`no stored number family for the "${r.difficulty}" difficulty in the path`);
     if (times.get(url) > 1) return refuse(`captured ${times.get(url)} times; keep one reading per page`);
     if (!Array.isArray(page.tiers) || !Array.isArray(page.numbers) || typeof page.column !== "string"
@@ -425,14 +426,14 @@ export function checkArchonCapture(capture, { specs, sources, scales }, { config
   }
 
   // Registry entries whose snapshot the lane stamps with the run date: a letter page when
-  // its letters merged, a "Mythic rankings" page when its Mythic number family merged, the
+  // its letters merged, a "Heroic rankings" page when its Heroic number family merged, the
   // "Survivability tiers" entry only when all survivability tiers merged. Never `published`:
   // Archon publishes no page date of its own (lastUpdated is not one).
   const stamps = [];
   const stamp = entry => { if (entry && !stamps.includes(entry)) stamps.push(entry); };
   for (const s of series.filter(x => x.status === "written")) {
     if (s.kind === "letters") stamp(s.entry);
-    if (s.kind === "number" && s.name.endsWith("(Mythic)")) for (const r of s.pages) stamp(r.numbersEntry);
+    if (s.kind === "number") for (const r of s.pages) stamp(r.numbersEntry);
     if (s.kind === "survivability") for (const r of s.pages) stamp(r.survivabilityEntry);
   }
   const written = series.filter(s => s.status === "written");
