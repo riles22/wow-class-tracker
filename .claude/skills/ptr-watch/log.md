@@ -25,6 +25,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-12 (interactive audit follow-up, targeted review)
+
+- Two dated Wowhead set reviews from the RSS body, DoolB on Survival (384205) and Taeznak on Unholy (384206). Neither gives a whole-spec verdict. Added cited set reviews and two open Unholy reports for Mastery and Rider attacks. The Putrefy stack issue already had a record. Topic 2437748 still has five posts through #9, with no newer tuning.
+
 ## 2026-12-12 (local scheduled run, ~17:45 UTC) — nothing new to log; ledger check times only
 
 - 12.2 thread 2437748 (topic JSON, curl -L): posts_count 5 (Linxy #1 v4, #6 v1, #7 v1, #8 v3, #9 v1); no new post, no edit since the nightly. No new development-notes topic.

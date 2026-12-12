@@ -24,7 +24,9 @@
    Modes (CLI):
      node src/check-refresh.mjs --manifest [--now=ISO] [--ack=REASON] [--value-ack=REASON]
                                 [--churn-ack="SOURCE:BRACKET … REASON"] [--wcl-evidence=PATH]
-                                [--published-evidence=PATH]
+                                [--published-evidence=PATH] [--publication]
+         Publication requires the committed baselines and both collector receipts.
+         A local check without --publication may lack Git history or receipts.
          Nightly publish gate. Fails (exit 1) on: missing/duplicate manifest rows,
          missing/implausible startedAt, unexplained skips, "success" claims the stored
          data dates or the WCL fetch evidence contradict, a stored `published` that
@@ -47,9 +49,8 @@
          partial/parse_error WITH a reason) degrades the run but does not fail it,
          as long as a source that was not read keeps what it owns (see above).
      node src/check-refresh.mjs --age [--now=ISO]
-         Heartbeat. Fails when the last refresh signal is older than maxRunAgeHours
-         (full-timestamp precision via manifest.startedAt; date-grain fallback for
-         date-only signals) or any required source's stored data exceeds its
+         Heartbeat. Fails if either the last nightly manifest or the last desktop
+         source commit exceeds maxRunAgeHours, or any required source's data exceeds its
          maxAgeDays — regardless of whether the staleness was explained (an alert,
          not blame) — or a page's own published date exceeds its published.maxAgeDays
          (lag-class half of the published gate; the dishonesty-class half lives in
@@ -64,8 +65,10 @@ import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { loadData, validateData } from "./validate.mjs";
+import { evidenceTargets } from "./fetch-published.mjs";
 import { buildPayload, snapshotStateOf, SNAPSHOT_PHASE, PHASE_FLIP_DUE } from "./render.mjs";
 import { PHASES, LABEL_FLIP_DUE, LABEL_FLIP_EXPECTED, seasonRank } from "./normalize.mjs";
+import { refreshClocks } from "./refresh-history.mjs";
 
 export const RESULTS = new Set(["success", "partial", "unreachable", "blocked", "parse_error", "skipped"]);
 // Results that mean "didn't fully land" — allowed with a reason, never silently.
@@ -308,25 +311,30 @@ export function checkPublished(config, data, prevSources = null, evidence = null
       continue;
     }
     const pages = matchPages(req.date, data.sources);
-    const withPub = pages.filter(p => p.published);
-    if (!withPub.length) {
+    if (!pages.some(p => p.published)) {
       errors.push(`published gate: "${req.key}" has a published block but none of its ${pages.length} registry pages carries a published field — a gate pointed at nothing is a config bug`);
       continue;
     }
     const prevPages = prevSources ? matchPages(req.date, prevSources) : null;
-    for (const page of withPub) {
+    // Check every current URL. A retired page has no obligation, and a new URL
+    // inherits no prior date, but a resolved receipt still applies on its first run.
+    for (const page of pages) {
       const label = `"${req.key}" page ${page.url ?? `${page.bracket ?? "?"}/${page.role ?? "?"}`}`;
       const prev = prevPages?.find(q => q.url === page.url);
+      if (prev?.published && !page.published) {
+        errors.push(`published gate: ${label} lost its published date ${prev.published} — restore it or record the newly verified date`);
+        continue;
+      }
       if (prev?.published && page.published < prev.published) {
         errors.push(`published gate: ${label} regressed ${prev.published} → ${page.published} — a page cannot un-publish; a stale re-read must not overwrite a newer stored date`);
       }
       if (!evidenceOk) continue;
-      const e = (evidence.pages ?? []).find(x => x.url === page.url);
+      const e = (evidence.pages ?? []).find(x => x.key === req.key && x.url === page.url);
       if (!e) { notes.push(`published evidence: no entry for ${label} — cross-check skipped for this page`); continue; }
       if (e.resolved == null) {
         degraded.push(`published evidence: ${label} unresolved (${e.note ?? `http ${e.httpStatus ?? "?"}`}) — cross-check degraded to the regression ratchet + staleness threshold`);
       } else if (page.published !== e.resolved) {
-        errors.push(`published gate: ${label} stores published ${page.published} but the page itself says ${e.resolved} (deterministic pre-agent fetch) — re-read the page and store what it states`);
+        errors.push(`published gate: ${label} stores published ${page.published ?? "no date"} but the page itself says ${e.resolved} (deterministic pre-agent fetch) — re-read the page and store what it states`);
       } else if (e.note) {
         notes.push(`published evidence: ${label} — ${e.note}`);
       }
@@ -483,7 +491,7 @@ export const FLOOR_RESTORE_DUE = "2026-11-01", FULL_FLOOR = 5;
    whose key is one is rejected, and freshness.yml matches them with or without the suffix.
    A malformed entry, or one placed anywhere but those two positions, accepts nothing and
    adds the pipeline key `accepted-stale-invalid`, red every day until it is fixed. */
-export const PIPELINE_KEYS = Object.freeze(["run-age", "snapshot-phase", "min-sources-floor", "live-patch-label", "accepted-stale-invalid"]);
+export const PIPELINE_KEYS = Object.freeze(["run-age", "desktop-age", "snapshot-phase", "min-sources-floor", "live-patch-label", "accepted-stale-invalid"]);
 export const ACCEPTED_SUFFIX = ".accepted";
 const ACCEPTANCE_FIELDS = ["since", "reason", "reviewBy"];
 // Round-trips through Date.UTC, which rolls 2026-02-30 into March, so only real dates pass.
@@ -591,52 +599,34 @@ export function phaseFlipViolation(now, { phase = SNAPSHOT_PHASE, due = PHASE_FL
     `If the season slipped, move PHASE_FLIP_DUE instead.`;
 }
 
-export function checkFreshness(config, manifest, data, now, { labelFlip = {}, phaseFlip = {} } = {}) {
+export function checkFreshness(config, manifest, data, now, { labelFlip = {}, phaseFlip = {}, desktopAt } = {}) {
   const violations = [], report = [], keys = [];
   const nowDate = dateOf(now);
   const nowMs = ISO_INSTANT.test(String(now)) ? Date.parse(now) : utc(nowDate);
-  // Proof of life = the freshest of: manifest.startedAt (full-timestamp precision —
-  // date-only math quantized the 36h threshold into whole-day steps and could be off
-  // by almost a day, re-audit 2026-07-14), the manifest run date, and the newest
-  // history snapshot (a LOCAL refresh — which snapshots per the hard rule — must not
-  // read as "the nightly stopped"). Date-only signals keep date-grain math
-  // (midnight-to-midnight): aging a bare date against a real clock would over-age a
-  // same-day local snapshot into a false alert.
-  const signals = [];
-  // startedAt and run describe the SAME event — the date-only run is strictly the
-  // legacy fallback, never a competing signal (its midnight-grain age understates a
-  // morning run by up to a day, which would defeat the timestamp precision).
-  if (typeof manifest?.startedAt === "string" && ISO_INSTANT.test(manifest.startedAt) && !Number.isNaN(Date.parse(manifest.startedAt))) {
-    signals.push({ label: `manifest startedAt ${manifest.startedAt}`, hours: (nowMs - Date.parse(manifest.startedAt)) / 3600000 });
-  } else if (manifest?.run && ISO_DATE.test(manifest.run)) {
-    signals.push({ label: `manifest run ${manifest.run}`, hours: ageDays(nowDate, manifest.run) * 24 });
-  }
-  // The snapshot signal exists so a LOCAL refresh (which snapshots per the hard rule)
-  // isn't read as a dead nightly — so it only has a job to do when it is NEWER than the
-  // manifest. Pushed unconditionally it was strictly harmful: a date-only snapshot is
-  // evaluated at midnight grain, so one dated yesterday always scores exactly 24h and
-  // beat any startedAt older than that, capping the measured age at 24h and making a
-  // SINGLE missed night undetectable at any threshold (audit 2026-07-24, A1 — the real
-  // age at the 17:23 heartbeat after one miss is ~28.6h). Comparing dates keeps the
-  // legacy date-only `run` fallback working when startedAt is absent.
-  const snap = data.historySnapshots?.[0]?.date;
-  const manifestDate = dateOf(manifest?.startedAt ?? manifest?.run ?? "");
-  if (snap && ISO_DATE.test(snap) && (!ISO_DATE.test(manifestDate) || snap > manifestDate)) {
-    signals.push({ label: `history snapshot ${snap}`, hours: ageDays(nowDate, snap) * 24 });
-  }
-
-  const freshest = signals.length ? signals.reduce((a, b) => (b.hours < a.hours ? b : a)) : null;
-  if (!freshest) {
-    violations.push("no valid run-manifest startedAt/run date or history snapshot — no refresh has ever completed under manifest enforcement");
-    keys.push("run-age");
-  } else {
-    const hours = Math.max(0, freshest.hours);
-    report.push(`last refresh signal: ${freshest.label} (${Math.round(hours)}h ago)`);
+  // Timeline snapshots can be written by either lane or by a spot fix.
+  // Only a full nightly manifest advances the nightly clock.
+  function checkClock(key, label, stamp, allowDate = false) {
+    const precise = ISO_INSTANT.test(String(stamp));
+    const instant = precise ? Date.parse(stamp) : allowDate && ISO_DATE.test(stamp ?? "") ? utc(stamp) : NaN;
+    const hours = ((precise ? nowMs : utc(nowDate)) - instant) / 3600000;
+    if (!Number.isFinite(hours) || (hours < -0.5 && (ISO_INSTANT.test(now) || dateOf(stamp) > nowDate))) {
+      violations.push(`${key}: no valid ${label} — check the published history`);
+      keys.push(key);
+      return;
+    }
+    const age = Math.max(0, Math.round(hours));
+    report.push(`${label} ${stamp} (${age}h ago)`);
     if (hours > config.maxRunAgeHours) {
-      violations.push(`last refresh (${freshest.label}) is ${Math.round(hours)}h old (max ${config.maxRunAgeHours}h) — the nightly is not completing`);
-      keys.push("run-age");
+      violations.push(`${key}: ${label} ${stamp} is ${age}h old (max ${config.maxRunAgeHours}h)`);
+      keys.push(key);
     }
   }
+  const legacy = manifest?.startedAt == null;
+  checkClock("run-age", legacy ? "nightly manifest run" : "nightly manifest startedAt",
+    legacy ? manifest?.run : manifest.startedAt, legacy);
+  // The CLI always supplies this field, including null when no desktop
+  // publication exists. In-memory source-only checks can omit Git history.
+  if (desktopAt !== undefined) checkClock("desktop-age", "desktop sources commit", desktopAt);
   /* The one-shot launch flip. SNAPSHOT_PHASE is an owner action with no other detector:
      if it is missed, post-launch snapshots keep the pre-launch tag, the report card can
      never locate the boundary it grades against, and nothing downstream can infer it
@@ -1216,12 +1206,60 @@ export function checkDegradedHold(config, manifest, data, prevData, prevSources)
 
 /* --- CLI --------------------------------------------------------------------------- */
 
+// Publication always has a trusted checkout and the authenticated collector bundle.
+// A missing input there is an infrastructure failure. A recorded upstream failure
+// (a page with resolved: null or an unsuccessful WCL verdict) is still valid evidence.
+async function manifestInputs(root, config, data, publication, evidence, published) {
+  const git = (...args) => new Promise(resolve =>
+    execFile("git", ["-C", root, ...args], { maxBuffer: 64 * 1024 * 1024 },
+      (error, out) => resolve(error ? null : out)));
+  const committed = async file => {
+    const text = await git("show", `HEAD:${file}`);
+    try { return text ? JSON.parse(text) : null; } catch { return null; }
+  };
+  const [specs, encounterTiers, registry] = await Promise.all(
+    ["data/specs.json", "data/encounter-tiers.json", "data/sources.json"].map(committed));
+  const prevData = Array.isArray(specs) ? { specs, encounterTiers } : null;
+  const sources = registry?.sources ?? registry;
+  const prevSources = Array.isArray(sources) ? sources : null;
+  const errors = [];
+  if (publication) {
+    const roster = new Set(prevData?.specs.map(s => `${s?.class}|${s?.spec}`));
+    if (!prevData || data.specs.some(s => !roster.has(`${s.class}|${s.spec}`)))
+      errors.push("missing or incomplete HEAD:data/specs.json");
+    if (!prevSources || data.sources.some(s => !prevSources.some(p => p?.id === s.id && Array.isArray(p.pages))))
+      errors.push("missing or incomplete HEAD:data/sources.json");
+    if (!encounterTiers?.raid || !encounterTiers?.mplus)
+      errors.push("missing or incomplete HEAD:data/encounter-tiers.json");
+
+    // A missing newest file can otherwise silently shift the comparison back one day.
+    const files = await git("ls-tree", "--name-only", "HEAD:data/history");
+    const newest = files?.split("\n").filter(f => f.endsWith(".json")).sort().at(-1);
+    const snapshot = newest && await committed(`data/history/${newest}`);
+    if (!snapshot || newest !== `${snapshot.date}.json` ||
+        JSON.stringify(snapshot) !== JSON.stringify(data.historySnapshots?.[0]) ||
+        [...roster].some(key => !snapshot.specs?.[key]?.consensus))
+      errors.push("missing, incomplete or changed latest HEAD:data/history snapshot");
+
+    if (evidence?.schemaVersion !== 2 || evidence.liveSeason !== PHASES.liveSeason ||
+        !evidence.verdict || !evidence.landed || !ISO_INSTANT.test(evidence.attemptedAt))
+      errors.push("missing or malformed wcl-fetch/evidence.json");
+    const { targets } = evidenceTargets(config, data.sources);
+    if (!Array.isArray(published?.pages) || !ISO_INSTANT.test(published.attemptedAt) ||
+        targets.some(t => !published.pages.some(p => p?.key === t.key && p.url === t.url &&
+          (p.resolved === null || ISO_DATE.test(p.resolved)))))
+      errors.push("missing, malformed or incomplete published-evidence/evidence.json");
+  }
+  return { prevData, prevSources, errors };
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const args = process.argv.slice(2);
   const mode = args.includes("--age") ? "age" : args.includes("--manifest") ? "manifest" : null;
   const now = args.find(a => a.startsWith("--now="))?.slice(6) ?? new Date().toISOString();
-  if (!mode) { console.error('usage: check-refresh.mjs --manifest|--age [--now=ISO] [--ack=REASON] [--value-ack=REASON] [--churn-ack="SOURCE:BRACKET … REASON"] [--wcl-evidence=PATH]'); process.exit(2); }
+  const publication = args.includes("--publication");
+  if (!mode || (publication && mode !== "manifest")) { console.error('usage: check-refresh.mjs --manifest [--publication] | --age [--now=ISO] [--ack=REASON] [--value-ack=REASON] [--churn-ack="SOURCE:BRACKET … REASON"] [--wcl-evidence=PATH]'); process.exit(2); }
 
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const readJson = async p => JSON.parse(await readFile(path.resolve(root, p), "utf8"));
@@ -1231,7 +1269,8 @@ if (isMain) {
 
   let failures = [];
   if (mode === "age") {
-    const { violations, report, fingerprint } = checkFreshness(config, manifest, data, now);
+    const { nightlyManifest, desktopAt } = refreshClocks();
+    const { violations, report, fingerprint } = checkFreshness(config, nightlyManifest, data, now, { desktopAt });
     for (const line of report) console.log("  " + line);
     console.log(`fingerprint=${fingerprint || "clean"}`);
     failures = violations;
@@ -1244,9 +1283,19 @@ if (isMain) {
     if (dataErrors.length) failures.push(...dataErrors.map(e => "validate: " + e));
     // WCL fetch evidence: written by the deterministic fetch step; in CI the publish
     // job downloads the pre-agent artifact to wcl-fetch/. Absent for local runs.
-    const evidencePath = args.find(a => a.startsWith("--wcl-evidence="))?.slice(15) ?? process.env.WCL_EVIDENCE ?? "wcl-fetch/evidence.json";
-    const evidence = await readJson(evidencePath).catch(() => null);
+    const evidencePath = publication ? "wcl-fetch/evidence.json"
+      : args.find(a => a.startsWith("--wcl-evidence="))?.slice(15) ?? process.env.WCL_EVIDENCE ?? "wcl-fetch/evidence.json";
+    const pubEvidencePath = publication ? "published-evidence/evidence.json"
+      : args.find(a => a.startsWith("--published-evidence="))?.slice(21) ?? process.env.PUBLISHED_EVIDENCE ?? "published-evidence/evidence.json";
+    const [evidence, pubEvidence] = await Promise.all([evidencePath, pubEvidencePath].map(p => readJson(p).catch(() => null)));
+    const { prevData, prevSources, errors } = await manifestInputs(root, config, data, publication, evidence, pubEvidence);
+    if (errors.length) {
+      for (const error of errors) console.error(`Publication blocked: ${error}`);
+      process.exit(1);
+    }
     if (!evidence) console.log(`  note: no WCL fetch evidence at ${evidencePath} — evidence cross-check skipped (expected for local runs)`);
+    if (!prevData) console.log("  note: no HEAD baseline readable — row-drop, value-move, source-churn and degraded-source hold guards skipped");
+    if (!prevSources) console.log("  note: no HEAD registry readable — season-label ratchet and degraded-source hold skipped");
     const m = checkManifest(config, manifest, data, now, evidence);
     // Anomaly gate compares the CURRENT computed consensus against the newest history
     // snapshot (pre-snapshot ordering in the publish job: gate first, then snapshot).
@@ -1268,25 +1317,6 @@ if (isMain) {
     const a = baseline
       ? checkAnomaly(snapshotStateOf(payload.specs), baseline.specs, data.scales.consensus.bands, config.anomaly, trustedAck)
       : { errors: [], notes: ["no history snapshot — anomaly gate skipped"], twoBand: 0, total: 0 };
-    // Row-drop guard baseline: the last committed state (in the publish job, HEAD is
-    // the tree from before the agent's output was overlaid). Absent git → skip + note.
-    const gitShow = f => new Promise(res =>
-      execFile("git", ["-C", root, "show", `HEAD:${f}`], { maxBuffer: 64 * 1024 * 1024 },
-        (err, out) => res(err ? null : out)));
-    let prevData = null, prevSources = null;
-    try {
-      const [prevSpecs, prevEnc, prevSrc] = await Promise.all(
-        [gitShow("data/specs.json"), gitShow("data/encounter-tiers.json"), gitShow("data/sources.json")]);
-      if (prevSpecs) prevData = { specs: JSON.parse(prevSpecs), encounterTiers: prevEnc ? JSON.parse(prevEnc) : null };
-      if (prevSrc) { const s = JSON.parse(prevSrc); prevSources = s.sources ?? s; }
-    } catch { prevData = null; }
-    if (!prevData) console.log("  note: no HEAD baseline readable — row-drop, value-move, source-churn and degraded-source hold guards skipped");
-    if (!prevSources) console.log("  note: no HEAD registry readable — season-label ratchet and degraded-source hold skipped");
-    // Published-date evidence: written by src/fetch-published.mjs pre-agent; in CI the
-    // publish job downloads the artifact to published-evidence/. Absent for local runs.
-    const pubEvidencePath = args.find(a => a.startsWith("--published-evidence="))?.slice(21)
-      ?? process.env.PUBLISHED_EVIDENCE ?? "published-evidence/evidence.json";
-    const pubEvidence = await readJson(pubEvidencePath).catch(() => null);
     const pub = checkPublished(config, data, prevSources, pubEvidence, now);
     for (const d of pub.degraded) console.log("  degraded: " + d);
     for (const n of pub.notes) console.log("  note: " + n);

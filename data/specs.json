@@ -1894,6 +1894,13 @@
         "2": 276202,
         "5": 534807
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-12",
+      "author": "Taeznak",
+      "source": "https://www.wowhead.com/news=384206/interesting-but-bugged-unholy-death-knight-patch-12-2-tier-set-review",
+      "summary": "Taeznak likes the timing decisions around extending Soul Reaper. Casting it again resets the growing pulse damage, making the timing especially important during execute. The set favors single targets, and bugs with Mastery and Lesser Ghoul stacks complicate early testing."
     }
   },
   {
@@ -10079,6 +10086,13 @@
         "2": 235671,
         "5": 389701
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-12",
+      "author": "DoolB",
+      "source": "https://www.wowhead.com/news=384205/lackluster-gameplay-implications-survival-patch-12-2-tier-set-review",
+      "summary": "DoolB welcomes stronger cooldowns but finds the new set too passive. Twilight Rot adds little to the rotation, and the four-piece puts damage into a weak generator. Early Mythic+ estimates suggest keeping the previous two-piece alongside the new one could be competitive until Myth-track replacements arrive."
     }
   },
   {

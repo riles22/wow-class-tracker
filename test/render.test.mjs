@@ -4,11 +4,11 @@ import { readFile } from "node:fs/promises";
 import { expertRead, EXPERT_MIN, dataHealth, fightLabels, metricRanks, outlookFor as outlookForScoped, movementFor, projectionMovementFor, snapshotStateOf, pickBaseline, dummyDomeScores as dummyDomeScoresScoped, classifyHighlight, tallyText, projectionFor as projectionForScoped, ptrTierRead, historySeries, specBuildChanges, PROJECTION_VERSION, RANK_VERSION, CONSENSUS_VERSION } from "../src/render.mjs";
 import { forecastScope, ptrMetricNamesFor, frozenForecastActive, phasePatch, SNAPSHOT_PHASE } from "../src/render.mjs";
 import { BUILD_REALMS, buildRealmOf, feedEntryLabel, comparePatchVersions, PATCH_VERSION } from "../src/render.mjs";
-import { retainedRatings } from "../src/render.mjs";
+import { retainedRatings, latestSpecTuning, eligibleWriteup } from "../src/render.mjs";
 import { PROJECTION_MODELS, SHADOW_PROJECTION_VERSION, projections, publicationPayload, applyFrozenForecast } from "../src/render.mjs";
 import { PHASES } from "../src/normalize.mjs";
 
-/* v14 (D3) is the published model and v13 its unpublished shadow (render.mjs, the v14
+/* v15 uses v14's D3 weights and keeps v13 as its unpublished shadow (render.mjs, the v15
    note). Fixtures that pin v13's exact arithmetic pass V13 on purpose: that arithmetic
    still runs every build. v14's own arithmetic has its tests at the end of this file. */
 const V13 = PROJECTION_MODELS[13];
@@ -2181,6 +2181,102 @@ const WINDOW_BUILDS = { builds: [
 ] };
 const ARMS = extra => ({ class: "Warrior", spec: "Arms", role: "DPS", ...extra });
 
+// Small historical fixtures so the 12.2 regressions remain testable as the feed grows.
+const opinion = (spec, creator, extra = {}) => ({
+  class: spec.class, spec: spec.spec, creator, sentiment: "buff", bracket: "raid",
+  date: "2026-12-10", patchContext: "12.2 PTR", ...extra
+});
+const cyclePost = (name, line, date = "2026-12-10") => ({
+  kind: "build", realm: "ptr", patch: "12.2", date, specsAffected: [name], highlights: [`${name} — ${line}`]
+});
+
+test("v15 uses the same three distinct DPS votes per bracket with and without a writeup", () => {
+  const feed = { builds: [cyclePost("Arms Warrior", "Season 3 class set (new design): damage increased by 15%.")] };
+  const base = ARMS({ consensus: { raid: { score: 72 }, mplus: { score: 72 } } });
+  const read = (takes, extra = {}) => {
+    const s = { ...base, ...extra };
+    s.outlook = outlookForScoped(s, feed, takes, OPEN_122);
+    projections([s], NUDGE_SCALES, { takes }, [], OPEN_122);
+    return s;
+  };
+  const a = opinion(base, "a"), b = opinion(base, "b"), c = opinion(base, "c");
+  for (const ptr of [null, { asOf: "2026-12-10", verdict: "Mixed" }]) {
+    for (const panel of [[a], [a, b], [a, b, a], [a, b, { ...c, bracket: "mplus" }],
+      [a, b, { ...c, sentiment: "neutral" }], [a, b, { ...c, superseded: true }]]) {
+      const { outlook, projection: { raid } } = read(panel, { ptr });
+      assert.equal(outlook.direction, "flat");
+      assert.equal(raid.parts.expertQuorum, false);
+      assert.equal(raid.parts.shift, 0);
+      assert.deepEqual([raid.tier, raid.score], ["A", 73], "the adjustment stops at the edge");
+      assert.match(raid.basis, /within-tier only/);
+    }
+    const s = read([a, b, c], { ptr });
+    assert.equal(s.outlook.direction, ptr ? "flat" : "up");
+    assert.equal(s.projection.raid.parts.expertQuorum, true);
+    assert.equal(s.projection.raid.tier, "A+");
+    assert.equal(s.projection.mplus.tier, "A", "a raid panel cannot set M+ direction");
+  }
+  for (const role of ["Healer", "Tank"]) {
+    const s = read([a], { role });
+    assert.equal(s.outlook.source, "expert");
+    assert.equal(s.projection.raid.tier, "A+", "one current non-DPS creator may cross");
+  }
+  const split = read([a, b, c, ...[a, b, c].map(t => ({ ...t, bracket: "mplus", sentiment: "nerf" }))]);
+  assert.equal(split.outlook.source, "tally");
+  assert.ok(split.projection.raid.parts.shift > 0 && split.projection.mplus.parts.shift < 0,
+    "opposing qualified panels still drive their own brackets");
+});
+
+test("v15 retires views overtaken by 12.2 tuning and preserves the historical shadow", () => {
+  for (const [spec, cls, role, bracket, prior, expected, line] of [
+    ["Unholy", "Death Knight", "DPS", "mplus", 70, 63, "Putrefy at 50% effectiveness (was 100%)."],
+    ["Subtlety", "Rogue", "DPS", "raid", 73, 69, "All damage reduced by 13%."],
+    ["Restoration", "Druid", "Healer", "raid", 71, 67, "All spell and ability healing reduced by 4%."]
+  ]) {
+    const s = { spec, class: cls, role, consensus: { [bracket]: { score: prior } } };
+    const name = `${spec} ${cls}`;
+    const feed = { builds: [cyclePost(name, line)] };
+    if (spec === "Unholy") feed.builds.unshift(cyclePost(name, "Area damage reduced beyond 8 targets.", "2026-12-08"));
+    const takes = [opinion(s, "specialist", { bracket, date: "2026-12-09" })];
+    s.outlook = outlookForScoped(s, feed, takes, OPEN_122);
+    assert.equal(s.outlook.direction, "down");
+    assert.equal(s.outlook.latestTuning, "2026-12-10");
+    projections([s], NUDGE_SCALES, { takes }, [], OPEN_122);
+    const p = s.projection[bracket], shadow = s.shadowProjection[bracket];
+    assert.deepEqual([p.tier, p.score, p.parts.expertCreators], ["A", expected, null]);
+    assert.match(p.basis, /opinions before 2026-12-10 excluded/);
+    assert.deepEqual([shadow.tier, shadow.score], ["A+", prior + 4]);
+    assert.equal(takes[0].date, "2026-12-09");
+  }
+});
+
+test("v15 uses the same tuning cutoff for takes, writeups and meta notes and keeps same-day evidence", () => {
+  const mixed = cyclePost("Arms Warrior", "All damage reduced by 5%; Execute damage increased by 10%.");
+  const feed = { builds: [...WINDOW_BUILDS.builds, mixed,
+    cyclePost("Fury Warrior", "Damage reduced by 10%.", "2026-12-11"),
+    cyclePost("Arms Warrior", "Fixed an issue that increased damage.", "2026-12-12"),
+    cyclePost("Arms Warrior", "Season 3 class set (new design): damage increased by 15%.", "2026-12-13")] };
+  assert.equal(latestSpecTuning(ARMS(), WINDOW_BUILDS, OPEN_122), "2026-12-04");
+  assert.equal(latestSpecTuning(ARMS(), feed, CLOSED_SCOPE), null);
+  const cutoff = latestSpecTuning(ARMS(), feed, OPEN_122);
+  assert.equal(cutoff, "2026-12-10", "mixed changes date the tuning but have no directional vote");
+  for (const date of ["2026-12-09", "2026-12-10"]) {
+    const current = date === cutoff;
+    const s = ARMS({ ptr: { asOf: date, verdict: "Negative" }, consensus: { raid: { score: 70 } } });
+    const takes = [opinion(s, "specialist", { date })];
+    const metaNotes = ["first", "second"].map(creator => opinion(s, creator, { date, sentiment: "positive" }));
+    assert.equal(Boolean(eligibleWriteup(s, OPEN_122, cutoff)), current);
+    assert.equal(Boolean(expertRead(s, takes, "raid", OPEN_122, cutoff)), current);
+    s.outlook = outlookForScoped(s, feed, takes, OPEN_122);
+    assert.equal(s.outlook.direction, current ? "down" : "up");
+    projections([s], NUDGE_SCALES, { takes, metaNotes }, [], OPEN_122);
+    const p = s.projection.raid.parts;
+    assert.deepEqual([p.shift, p.expertCreators, p.nudgeRequested], current ? [-10, 1, 3] : [4, null, 0]);
+    assert.equal(s.shadowProjection.raid.parts.shift, -10);
+    assert.equal(s.shadowProjection.raid.parts.nudgeRequested, 3);
+  }
+});
+
 test("evidence window: the tally reads only the open cycle's PTR builds", () => {
   const closed = outlookForScoped(ARMS(), WINDOW_BUILDS, [], CLOSED_SCOPE);
   assert.deepEqual([closed.buffs, closed.nerfs, closed.direction], [1, 3, "down"],
@@ -2366,8 +2462,11 @@ test("frozenForecastActive: an artifact renders only while the running phase bel
 
 /* ---- v14 (D3) and its v13 shadow (2026-12-04; audit 2026-10-04 F34, F36) ---- */
 
-test("v14 (D3) is the published model and v13 its shadow, on one frozen model table", () => {
-  assert.equal(PROJECTION_VERSION, 14);
+test("v15 retains the v14 D3 weights and v13 shadow, on one frozen model table", () => {
+  assert.equal(PROJECTION_VERSION, 15);
+  const published = PROJECTION_MODELS[PROJECTION_VERSION];
+  assert.ok(Object.isFrozen(published) && published.currentOpinions);
+  assert.deepEqual(published.weights, V14.weights);
   assert.equal(SHADOW_PROJECTION_VERSION, 13);
   assert.deepEqual({ ...V14.weights }, { prior: 0.10, empirical: 0.45, list: 0.60 });
   assert.deepEqual({ ...V13.weights }, { prior: 0.35, empirical: 0.45, list: 0.30 });
@@ -2379,7 +2478,7 @@ test("v14 (D3) is the published model and v13 its shadow, on one frozen model ta
     "the weights are code, never mutable state");
   const spec = { class: "X", spec: "W", role: "DPS", consensus: { raid: { score: 60 } }, ptrDummy: { score: 80 } };
   assert.deepEqual(projectionFor(spec, "raid", PROJ_SCALES, [], [], [], 62),
-    projectionFor(spec, "raid", PROJ_SCALES, [], [], [], 62, MODEL_SCOPE, V14), "the default model is the published one");
+    projectionFor(spec, "raid", PROJ_SCALES, [], [], [], 62, MODEL_SCOPE, published), "the default model is the published one");
 });
 
 test("v14 reads the M+ testing percentile for DPS only; the raid testing term keeps every role", () => {

@@ -200,6 +200,14 @@ test("validateData checks encounter-tiers, specsAffected, draft provenance, and 
   assert.ok(validateData(short, { fullRoster: true }).some(e => e.includes("exactly 40")));
 });
 
+test("set-only reviews require dated attribution on an approved site and cannot assign a verdict", async () => {
+  const data = await loadData(ROOT);
+  data.specs[0].ptrSetReview = { marker: "12.2 PTR", author: " ", source: "https://example.com/",
+    summary: "Set review", asOf: "2026-02-31", verdict: "Positive" };
+  const errors = validateData(data).filter(m => m.includes("ptrSetReview")).join("\n");
+  for (const pattern of [/author/, /allowlist/, /real calendar date/, /unknown field/]) assert.match(errors, pattern);
+});
+
 test("validateData catches malformed ptr writeups", async () => {
   const data = await loadData(ROOT);
   const broken = await withWriteups(structuredClone(data));

@@ -11,9 +11,9 @@ Only these tier-list sources feed the consensus (**four** today — the table be
 | Source | Scale | Lens | Cadence | Notes |
 |---|---|---|---|---|
 | **Icy Veins** | S+/S/A+/A/B+/B/C (7-band since 2026-08-14, `521ceaf` — was S/A+/A/B/C) | Broad meta, general population | editorial (weeks) | per role × raid/M+ pages |
-| **Method** | S/A/B/C | Race-to-world-first output (raid w/ Method raiders; M+ by Tactyks) | editorial | may omit specs (e.g. Vengeance DH) — omitted, never invented |
+| **Method** | S/A/B/C | Race-to-world-first output (raid w/ Method raiders; M+ by Tactyks) | editorial | keep any ungraded specs blank. The [December 12 review](docs/forecast-review-2026-12-12.md#source-decisions) verified all 80 grades. |
 | **Wowhead** | S/A+/A/B/C/D/F | Class-writer rankings | editorial | per role pages; also the PTR datamining mirror |
-| **Archon** | S/A/B/C | Statistical (Warcraft Logs parses / Blizzard leaderboards, 14-day window) | **daily** | raid tiers = *throughput* list, M+ = *score* list; U.GG is a separate provider, not a verified equivalent mirror. **Raid letters read from the HEROIC list since 2026-08-25** (owner decision, early-S2: Heroic carries ~170× the Mythic parses and all 27 DPS specs; switch back — a reviewed registry edit + `CONSENSUS_VERSION` bump — once Mythic reaches 27/27 with healthy samples) |
+| **Archon** | S/A/B/C | Statistical (Warcraft Logs parses / Blizzard leaderboards, 14-day window) | **daily** | Heroic raid *throughput* since 2026-08-25 and M+ *score*. U.GG is a separate provider. [Mythic now meets the coverage trigger](docs/forecast-review-2026-12-12.md#source-decisions). Verify its three role lists before a reviewed registry edit and `CONSENSUS_VERSION` bump. |
 | ~~**WoWMeta**~~ | — | **Retyped to a metrics source 2026-07-31** — see layer 2. Its letters were Ckmeans clusters of an undocumented toggle defaulting to PLAYER COUNT (representation, not performance), and its HTML transport served a stale 2026-03-23 prerender. Consensus is now four tier-list sources. | | |
 
 **Outage retention (owner-confirmed 2026-09-05):** freshness alarms do not expire

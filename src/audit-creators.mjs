@@ -18,12 +18,15 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { expertRead, takeInBracket, PHASES, PROJECTION_VERSION, EXPERT_QUORUM } from "./render.mjs";
+import { expertRead, latestSpecTuning, takeInBracket, PHASES, PROJECTION_VERSION, EXPERT_QUORUM } from "./render.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const j = f => JSON.parse(readFileSync(path.join(ROOT, f), "utf8"));
 const community = j("data/community.json");
 const specs = j("data/specs.json");
+const builds = j("data/ptr-builds.json");
+const specKey = s => `${s.class}|${s.spec}`;
+const cutoffs = new Map(specs.map(s => [specKey(s), latestSpecTuning(s, builds)]));
 const tk = j("data/creator-takes.json");
 const takes = tk.takes ?? [];
 const metaNotes = tk.metaNotes ?? [];
@@ -95,8 +98,11 @@ for (const t of liveTakes) {
    a 12.1 one and cannot dilute anything. Without this the fix flagged Tettles' 2026-06-23
    "12.0.7 live" Augmentation take as needing supersession by an 08-08 12.1 take: two reads of
    two different patches, both legitimately live. Exactly one false positive, removed. */
-const eraScoped = liveTakes.filter(t =>
-  PHASES.ptr != null && String(t.patchContext ?? "").includes(PHASES.ptr.marker));
+const eraScoped = liveTakes.filter(t => {
+  const cutoff = cutoffs.get(specKey(t));
+  return PHASES.ptr != null && String(t.patchContext ?? "").includes(PHASES.ptr.marker) &&
+    (!cutoff || t.date >= cutoff);
+});
 for (const bracket of ["raid", "mplus"]) {
   const groups = new Map();
   for (const t of eraScoped.filter(t => takeInBracket(t, bracket))) {
@@ -107,7 +113,7 @@ for (const bracket of ["raid", "mplus"]) {
     const uniq = [...new Set(dates)];
     if (uniq.length > 1) {
       add("MED", "supersede",
-        `${k.replace(/\|/g, " · ")} · ${bracket}: live takes on ${uniq.sort().join(" and ")} — the newer should have superseded the older`);
+        `${k.replace(/\|/g, " · ")} · ${bracket}: live takes on ${uniq.sort().join(" and ")} — check whether the newer claim replaces the older one`);
     }
   }
 }
@@ -146,7 +152,7 @@ if (PHASES.ptr == null) {
 } else {
   for (const s of specs)
     for (const b of ["raid", "mplus"])
-      if (!expertRead(s, takes, b))
+      if (!expertRead(s, takes, b, undefined, cutoffs.get(specKey(s))))
         add("INFO", "coverage", `${s.spec} ${s.class} ${b}: no expert panel (expertRead null)`);
 }
 

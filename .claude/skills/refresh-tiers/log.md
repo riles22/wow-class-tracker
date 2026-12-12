@@ -25,6 +25,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-12 (interactive audit follow-up, targeted review)
+
+- Rechecked both Method pages. All 80 grades matched, including six S grades for Mythic+ and a B for Vengeance in raid. Replaced stale descriptive claims without changing grades or publication dates. The stored December 12 Mythic metrics cover all 27 DPS. Keep Heroic letters until the separate Mythic throughput capture and registry migration are reviewed.
+
 ## 2026-12-12 (local scheduled run, ~17:45 UTC) — IV 80/80, Wowhead 80/80, 0 moves; Archon 80/80, 9 letter moves + numbers
 
 - Icy Veins (curl from home, browser UA + Accept + Accept-Language, HTTP 200 all six; entry counts 64/44/43/64/44/43 before parsing): 27/7/6 raid, 27/7/6 M+, 80 non-null, 80 unique, 0 unmatched, no duplicates, one `<table class="tier-list">` per page, Devourer present; titles "Midnight (12.1.7)" / "Patch 12.1.7 / Midnight", Season 2 bodies; dateModified 2026-11-30 on all six (published unchanged); 0 of 80 letters changed, so no apply; snapshots to 12-12.

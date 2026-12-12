@@ -247,7 +247,10 @@ locally, and distill them into cited per-spec takes in `data/creator-takes.json`
    `expertRead` (src/render.mjs) matches, now that `PHASES.ptr.marker` is set to it, so a
    take written this way joins the 12.2 forecast's expert panel, and one written any other
    way never does. A metaNote counts toward the forecast's meta nudge only when it is
-   also dated on or after `PHASES.ptr.since` (takes are not date-filtered). It is never a "Season 2 live — …" read and never "Season 3 live":
+   also dated on or after `PHASES.ptr.since`. The active model also excludes
+   takes and meta notes older than the spec's latest tuning. Keep their actual
+   dates and prioritize new reads for the gaps in `npm run coverage`.
+   It is never a "Season 2 live — …" read and never "Season 3 live":
    Season 3 has not started, and 12.1.7 is the live game. It **supersedes nothing in the
    creator's live lens**: their "Season 2 live — …" take in the same bracket stays live
    beside it (the 12.1.5 preview precedent), and a later Season 2 live read does not

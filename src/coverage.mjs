@@ -12,8 +12,8 @@
  * cannot go stale and cannot block a publish, so this function is the one place the
  * numbers come from, and the test now refuses a hand-kept count in CLAUDE.md.
  *
- * Definitions, unchanged from the pin they replace:
- *   - no writeup: `spec.ptr` is null (the slot is cleared when a cycle opens).
+ * Forecast coverage excludes writeups and opinions superseded by later tuning.
+ * Set reviews are informational. They can cover the set without a verdict.
  *   - no raid / M+ take: `expertRead` returns null for that bracket, i.e. no
  *     non-superseded take framed with the cycle's marker reaches it. A take scoped
  *     "both", or naming neither bracket, covers both.
@@ -23,21 +23,29 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { expertRead, forecastScope, PHASES } from "./render.mjs";
+import { eligibleWriteup, expertRead, forecastScope, latestSpecTuning, PHASES } from "./render.mjs";
 
 const nameOf = s => `${s.spec} ${s.class}`;
 
-export function cycleCoverage(specs, takes, phases = PHASES) {
+export function cycleCoverage(specs, takes, phases = PHASES, ptrBuilds = null) {
   const label = phases?.ptr?.label ?? null;
   if (!phases?.ptr?.marker) {
-    return { cycle: null, total: (specs ?? []).length, noWriteup: null, noRaidTake: null, noMplusTake: null };
+    return { cycle: null, total: (specs ?? []).length, noWriteup: null, noRaidTake: null, noMplusTake: null, noSetReview: null };
   }
   const scope = forecastScope(phases);
-  const gaps = bracket => specs.filter(s => !expertRead(s, takes ?? [], bracket, scope)).map(nameOf);
+  // Digests have decorated specs, the CLI has the raw build feed.
+  const cutoff = new Map(specs.map(s => [s, ptrBuilds
+    ? latestSpecTuning(s, ptrBuilds, scope) : s.outlook?.latestTuning ?? null]));
+  const gaps = bracket => specs.filter(s => !expertRead(s, takes ?? [], bracket, scope, cutoff.get(s))).map(nameOf);
+  const current = s => eligibleWriteup(s, scope, cutoff.get(s));
   return {
     cycle: label ?? phases.ptr.marker,
     total: specs.length,
-    noWriteup: specs.filter(s => !s.ptr).map(nameOf),
+    noWriteup: specs.filter(s => !current(s)).map(nameOf),
+    noSetReview: specs.filter(s => {
+      const p = current(s), r = s.ptrSetReview;
+      return !(p?.set2 || p?.set4 || (r?.marker === scope.marker && r.asOf >= (scope.cycle.since ?? "")));
+    }).map(nameOf),
     noRaidTake: gaps("raid"),
     noMplusTake: gaps("mplus"),
   };
@@ -54,14 +62,14 @@ export function coverageDelta(before, after) {
     covered: before[key].filter(n => !after[key].includes(n)),
     uncovered: after[key].filter(n => !before[key].includes(n)),
   });
-  return { noWriteup: diff("noWriteup"), noRaidTake: diff("noRaidTake"), noMplusTake: diff("noMplusTake") };
+  return { noWriteup: diff("noWriteup"), noSetReview: diff("noSetReview"), noRaidTake: diff("noRaidTake"), noMplusTake: diff("noMplusTake") };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const read = file => JSON.parse(readFileSync(path.join(root, "data", file), "utf8"));
-  const coverage = cycleCoverage(read("specs.json"), read("creator-takes.json").takes ?? []);
+  const coverage = cycleCoverage(read("specs.json"), read("creator-takes.json").takes ?? [], PHASES, read("ptr-builds.json"));
   if (process.argv.includes("--json")) {
     console.log(JSON.stringify(coverage, null, 2));
   } else if (!coverage.cycle) {
@@ -69,8 +77,10 @@ if (isMain) {
   } else {
     const line = (title, list) =>
       console.log(`${title}: ${list.length} of ${coverage.total}${list.length ? `\n  ${list.join(", ")}` : ""}`);
-    console.log(`${coverage.cycle} coverage, computed from data/specs.json and data/creator-takes.json`);
+    console.log(`${coverage.cycle} coverage from specs, creator takes and the patch feed`);
+    console.log("Opinions predating later spec tuning are excluded from forecast coverage. Set reviews are listed separately.");
     line("No writeup", coverage.noWriteup);
+    line("No set review", coverage.noSetReview);
     line("No raid-scoped take", coverage.noRaidTake);
     line("No M+-scoped take", coverage.noMplusTake);
   }

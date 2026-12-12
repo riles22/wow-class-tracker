@@ -36,7 +36,7 @@ at 2026-12-03T17:52Z). `patchName` is "Eclipse", so the chip reads "12.2 PTR —
 and the stamp "PTR: 12.2". `SNAPSHOT_PHASE` is "12.2-ptr"; `PHASE_FLIP_DUE` stays null
 until Blizzard dates Season 3 (no date announced as of 2026-12-05 UTC; setting it is an
 owner step). What the open changed:
-- **The forecast column is live again**: v14 "D3", with v13 computing as the unpublished
+- **The forecast column is live again**: v15 with D3 weights, with v13 computing as the unpublished
   shadow. The frozen 12.1 artifact stood down (`frozenForecastActive`), its banner with it;
   `forecast-report.html` keeps the 12.1 grades, and the "12.1 forecast: X of Y right" chip
   still links it. With no 12.2 evidence of its own on file the forecast equals the live
@@ -116,8 +116,8 @@ policy this replaces, and any older paragraph about waiting for 12.2, are histor
 - `npm run validate` — data checks only
 - `npm run audit:creators` — creator/expert-layer audit (scope, firewall, supersession,
   discovery reachability). A REPORT, not a gate; `--strict` exits 1 on any HIGH finding.
-- `npm run coverage` — the open cycle's gaps, computed from the data: specs with no writeup,
-  no raid-scoped take, no M+-scoped take (`--json` for the lists as data). A REPORT, not a
+- `npm run coverage` — the open cycle's gaps in spec writeups, set reviews and opinions,
+  split by raid and M+ for opinions (`--json` for the lists as data). A REPORT, not a
   gate; between cycles it says the lane is dormant.
 - `npm run serve` — preview `dist/` at http://localhost:8317 (serves every published
   page: `/` → index.html, `/forecast-report.html` → the forecast report card, `/s1.html` →
@@ -245,12 +245,18 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   the whole point. Writing one take's sentiment into `ptr.verdict` would hand a single
   YouTube video the full dated-verdict outlook shift — Feral has exactly one take — which
   is the "weakest evidence steers" inversion already rejected on the meta nudge. Instead
-  `expertRead()` (render.mjs; the model is at PROJECTION_VERSION 14 — the version log lives
-  beside the constant and is authoritative, this prose is not) aggregates the whole
-  non-superseded PTR-era take set, one vote per creator, shrunk by corroboration.
+  `expertRead()` in render.mjs uses one vote per creator. PROJECTION_VERSION 15
+  keeps D3 weights and the historical v13 comparison. The active model ignores
+  writeups, takes and meta notes older than the latest recognized tuning for that
+  spec in the current PTR cycle. Same-day reads remain eligible. Changing a DPS
+  grade through specialist opinion requires three distinct non-abstaining voices
+  for that bracket, including when there is no writeup. Tanks and healers need one.
+  A review of the set alone goes in `spec.ptrSetReview` with `marker`, `asOf`, `source`,
+  `author` and `summary`. It carries no verdict or score. The drawer displays only
+  reviews matching the current cycle. Retire these slots with the cycle's writeups.
   **Coverage is computed, never written here** (owner decision 2026-12-07). `npm run
   coverage` (`src/coverage.mjs`) prints, for the open cycle, the specs with no writeup, no
-  raid-scoped take and no M+-scoped take, and the nightly digest carries the three counts
+  set review, no raid-scoped take and no M+-scoped take. The nightly digest carries those counts
   and the specs that moved that night. This file states no count, and
   `test/claude-md.test.mjs` fails if one is written back in. It used to hold two, pinned by
   that test against the data after the sentence had gone stale four times (once naming three
@@ -346,7 +352,7 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   (testing logs, Dummy Dome, outside 12.2 lists). It used to list every input as if all
   were feeding it, which on the open's first days none but the outlook did.
   Tune weights in code only — never hand-write `spec.projection`.
-  **The weights above are v13's. The 12.2 forecast is v14 = "D3"** (2026-12-04, owner
+  **The weights above are v13's. The 12.2 forecast opened with v14 "D3"** (2026-12-04, owner
   decision 4 of 2026-12-01; audit 2026-10-04 F34/F36, pre-registered before any 12.2
   evidence was read): prior .10, empirical .45, next-patch list .60; the M+ testing
   percentile reads DPS only (raid keeps every role); the Dummy Dome score is recentred
@@ -1802,7 +1808,7 @@ auto-replace.
 ```
 data/     specs.json · sources.json · scales.json · ptr-builds.json · community.json ·
           community-overrides.json (OWNER-curated community edits, applied at prebuild; agents
-          may not edit it — Gate 0 applies it before its boundary diff, so an agent edit
+          may not edit it — Gate 0 checks the file itself before applying it, so an agent edit
           fails the night red —
           see apply-community-overrides.mjs) ·
           creator-takes.json (qualitative layer — cited specialist takes[] + general-creator
@@ -2110,11 +2116,9 @@ ptr-watch + watch-creators + a full tier/metric refresh **every run**
 a final deterministic completion gate (manifest rewritten + tests + build +
 check-refresh + WCL-credential health) fails the job with the real reason if the
 night is incomplete, and `data/` + skill logs go to the **publish** job as
-an artifact. Agent transcripts upload as the `agent-transcripts` artifact every run
-and their tails are dumped into the job log on failure — READ THEM before theorizing
-about a failed night (they found the 07-15→17 root cause — agents backgrounding slow
-polls and ending their turn to "wait" — in one run; subagent tools are disabled and
-both prompts carry the single-shot rule for exactly that reason). (`dispatch-nightly.yml` auto-kicks a nightly run when a
+an artifact. Check the refresh job summary for the primary, recovery and completion
+outcomes. Raw agent logs and caption text stay off the diagnostic artifact and
+failure log paths. Both agent actions request subprocess scrubbing. (`dispatch-nightly.yml` auto-kicks a nightly run when a
 change to **`nightly.yml` or `dispatch-nightly.yml` specifically** lands on master (its
 `push.paths` filter — NOT any workflow file; e.g. a `wcl-probe.yml` edit does not
 trigger it), via `gh workflow run` as github-actions[bot] —
@@ -2137,7 +2141,8 @@ deterministic season freeze: any outlet whose pages flipped season tonight has i
 live-season letters lifted from git history, so the consensus keeps its composition
 instead of publishing a recomposition as spec movement — needs publish's `fetch-depth: 0`,
 which is why it cannot run agent-side) → `npm test` →
-`npm run build` → `node src/check-refresh.mjs --manifest` (which cross-checks WCL rows
+`npm run build` → `node src/check-refresh.mjs --manifest --publication` (requires committed
+history, roster, encounter and registry baselines plus WCL and publisher receipts, cross-checks WCL rows
 against the pre-agent evidence artifact and takes its anomaly ack ONLY from the
 human `anomaly_ack` workflow input and its per-source churn ack ONLY from
 `source_churn_ack`), then snapshots, stages
@@ -2146,23 +2151,23 @@ dispatches deploy.yml (GITHUB_TOKEN pushes don't auto-trigger workflows). Publis
 checks out CURRENT master (not the trigger sha), subject to the refresh-base guard above.
 **A rejected push now fails RED and requires a full refresh against current master**
 (2026-09-05): no automatic rebase or partial rebuild may publish an untested merged tree.
-After a successful push, publish runs `src/digest.mjs HEAD^ HEAD` (deterministic
-buildPayload diff: tier/projection/source moves, creator-video activity from the
-pending-transcripts queue diff (distilled / verified-skipped / queued / waiting),
-new takes+metaNotes, new builds, verdict changes, the open cycle's coverage line (counts
-of specs with no writeup, no raid-scoped take and no M+-scoped take, naming the specs
-that moved), manifest health) and comments it
-on the pinned "Nightly digest" issue — GitHub notification mail is the owner's
-daily change email. A daily
-heartbeat (`freshness.yml`) keeps a single auto-closing alert issue while the
-last refresh signal exceeds `maxRunAgeHours` in `data/required-sources.json` (26h since
-2026-09-26, 28h from 2026-07-25 until then; that file is the single source of truth for the number) or a source exceeds
+After a successful push, `src/digest.mjs --daily` compares with the last delivered
+nightly across the current and closed digest threads. Only an unedited Actions bot
+receipt for a prior nightly on an exact-title owner or bot thread can advance
+that checkpoint. The report includes intervening desktop runs and
+net changes to grades, takes, builds and coverage. On initial rollout it starts with
+the last nightly before the change. Failed posts leave the interval open.
+The daily heartbeat checks the two first-parent histories independently. A
+`Nightly refresh YYYY-MM-DD:` commit updating the manifest supplies its start time.
+A `Local run YYYY-MM-DD:` commit updating the source registry supplies its commit
+time. A history snapshot alone advances neither clock. The heartbeat maintains
+one alert issue when either exceeds `maxRunAgeHours` (26h since 2026-09-26) or a source exceeds
 its max age. **Red is reserved for news** (owner decision 2026-09-25, "red on new
 problems + weekly" — a failed scheduled run is what emails the owner, and red on every
 stale day hid a new problem inside an already-red signal). The run fails only when:
 a fingerprint key is NEW (absent from the issue's previous fingerprint; no readable
 previous fingerprint counts every key as new); a pipeline key is present (`run-age`,
-which also annotates `NIGHTLY MISSED`, `snapshot-phase`, `min-sources-floor`,
+which also annotates `NIGHTLY MISSED`, `desktop-age`, `snapshot-phase`, `min-sources-floor`,
 `live-patch-label`, `accepted-stale-invalid` — red every day they stay); the check cannot be trusted (a crash, or a stale exit without a usable
 fingerprint — fail closed); or it is Monday (UTC) and any key that no dated acceptance
 covers remains. Otherwise a stale run passes with a `::warning::`, and the issue still
@@ -2210,28 +2215,9 @@ acceptance would only bring the same question back. Its manifest row and row flo
 apply; bringing the Fight view back means adding those pages to the lane, rebuilding the
 file for the live season and giving the row a `maxAgeDays` again. (The gear explorer's datasets were a `gearing` block of their own until the
 explorer was removed on 2026-10-28.)
-The A1 blind spot is FIXED (2026-07-24 audit): the history-snapshot
-proof-of-life signal now counts only when strictly newer than the manifest date, so a
-same-dated snapshot can no longer cap the measured age at 24h and mask a missed night.
-**Margin, recomputed 2026-09-25 for the 19:23 UTC cron** (it was 17:23) **and the 26h
-threshold** (owner decision 2026-09-26; it was 28h): a single missed
-night is caught only when 24h + (heartbeat time − the NEWEST manifest `startedAt` of the
-day before) exceeds 26h, i.e. that `startedAt` was before 17:23 UTC. A same-day
-re-dispatch counts, because the heartbeat reads whichever manifest is newest. The 24
-September scheduled nightlies that published recorded `startedAt` 13:46–16:47 UTC, so at
-19:23 a healthy night reads at most 5.6h. Replayed against the real manifest history
-(re-dispatches started as late as 20:08:50 on 09-05, 19:45:51 on 09-06 and 16:06:50 on
-09-15), a single miss the next day would have read 23.2–29.6h: caught after 22 of the 24
-nights, missed only after 09-05 and 09-06, the two nights followed by a late re-dispatch
-(28h at 19:23 caught 12 of 24; the old 17:23/28h, 0 of 24). The tightest catch read 26.6h
-(after 09-14), so the margin is thin. The one
-September day with no published nightly, 09-02 (its scheduled run failed), never aged
-at all: a local run committed history snapshot 2026-09-02 at 14:04 UTC, and a snapshot
-dated after the newest manifest reads 0h (the real heartbeat that day had no `run-age`).
-GitHub started the heartbeat 1h54m–3h45m after its cron over its last 20 runs; 2 of its
-74 scheduled runs since 2026-07-14 (08-27, 08-28) started over 7.5h late. That delay has
-widened the window in practice but is not guaranteed. Two consecutive misses are always
-caught. A healthy night still reads at most 5.6h, so 26h adds no red on a normal day.
+The old combined snapshot/manifest age rule was retired on 2026-12-12.
+Alerts cover published changes. A delayed checker or a same-day rerun can still
+change when a missed publication is noticed.
 The agent step's only secret is
 `CLAUDE_CODE_OAUTH_TOKEN` (~1-year validity — renew), the documented inherent
 residual in `docs/security-audit-2026-07.md`. YouTube transcripts may be

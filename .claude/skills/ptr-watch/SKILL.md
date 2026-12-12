@@ -455,6 +455,13 @@ article), read the open cycle: "12.2 PTR", patch 12.2.
    prints the open cycle's specs with no writeup, no raid-scoped take and no M+-scoped take
    (`--json` for the lists as data).
 
+   When a dated, signed article evaluates only a tier set, put its analysis in
+   `spec.ptrSetReview` with the open cycle's exact `marker`, the article's
+   `asOf`, `author`, HTTPS `source` and a short paraphrased `summary`. Check the
+   set against current official notes. This is display-only and cannot substitute
+   for an overall verdict. Keep the newest review per spec and cycle. Use
+   `npm run coverage` to prioritize specs whose earlier reads predate tuning.
+
    **A spec with no published analysis stays `ptr: null` — that is the correct outcome,
    not a failure.** The verdict must be the source's read (see (c) below), so "nobody has
    written about Feral yet" is an honest answer the UI already renders as pending. Never

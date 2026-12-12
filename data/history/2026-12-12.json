@@ -1,7 +1,7 @@
 {
   "date": "2026-12-12",
   "phase": "12.2-ptr",
-  "projectionVersion": 14,
+  "projectionVersion": 15,
   "shadowProjectionVersion": 13,
   "rankVersion": 3,
   "consensusVersion": 6,
@@ -234,8 +234,7 @@
             "seasonVerified": "s2"
           }
         ],
-        "notes": "Raid list omits Vengeance DH (not ranked on the page). Method's list content is unchanged since its 2026-03-31 revision; re-verified live and era-confirmed (Devourer present) 2026-07-09.",
-        "summary": "Letter grades from a world-first raiding guild's guide team. Its M+ list currently publishes no S tier at all, so its ceiling is a grade lower than everyone else's."
+        "summary": "Method raiders assess race-to-world-first performance. Tactyks ranks Mythic+ specs separately."
       },
       {
         "id": "wowhead",
@@ -302,7 +301,7 @@
         "kind": "tier-list",
         "scale": "archon",
         "author": "Archon.gg (statistical)",
-        "methodology": "Statistical tier lists computed from Warcraft Logs parses and Blizzard leaderboards — 14-day rolling window, refreshed daily. Raid tiers read from the throughput metric tier list (NOT the default popularity grouping); M+ tiers from the M+ score tier list. EARLY-S2 BASIS (owner decision 2026-08-25): the raid letters come from the HEROIC throughput list while Mythic is sparse — Heroic carries ~170x the parses and covers all 27 DPS specs where Mythic held 6 specs under 10 parses and no Fire Mage at all. Switch back to the Mythic list (a reviewed registry edit + CONSENSUS_VERSION bump) once Mythic reaches 27/27 DPS with healthy samples. The Mythic rankings pages stay registered as ancillary metric feeds. U.GG has its own methodology and filters; it is not a verified equivalent mirror or replacement feed.",
+        "methodology": "Archon uses a rolling 14-day window of Warcraft Logs parses and Blizzard leaderboards. Raid letters use its Heroic throughput tier list. Mythic+ letters use its score tier list. Heroic was selected on August 25, 2026 because Mythic lacked full coverage. Once all 27 DPS specs have healthy Mythic samples, switching requires review of the Mythic throughput lists, a registry change and a CONSENSUS_VERSION bump. The separate Mythic and Heroic rankings supply metrics only. U.GG uses different filters and has no verified equivalence.",
         "pages": [
           {
             "bracket": "raid",
@@ -972,8 +971,8 @@
           "confidence": "low"
         },
         "mplus": {
-          "tier": "A+",
-          "score": 74,
+          "tier": "A",
+          "score": 63,
           "confidence": "low"
         }
       },
@@ -1637,13 +1636,13 @@
       },
       "projection": {
         "raid": {
-          "tier": "A+",
-          "score": 75,
+          "tier": "A",
+          "score": 67,
           "confidence": "low"
         },
         "mplus": {
           "tier": "B",
-          "score": 57,
+          "score": 49,
           "confidence": "low"
         }
       },
@@ -2022,12 +2021,12 @@
       "projection": {
         "raid": {
           "tier": "C",
-          "score": 38,
+          "score": 30,
           "confidence": "low"
         },
         "mplus": {
           "tier": "A",
-          "score": 68,
+          "score": 60,
           "confidence": "low"
         }
       },
@@ -3466,12 +3465,12 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 67,
+          "score": 69,
           "confidence": "low"
         },
         "mplus": {
           "tier": "S",
-          "score": 92,
+          "score": 96,
           "confidence": "low"
         }
       },
@@ -3569,7 +3568,7 @@
         },
         "mplus": {
           "tier": "A+",
-          "score": 77,
+          "score": 79,
           "confidence": "low"
         }
       },
@@ -3662,13 +3661,13 @@
       },
       "projection": {
         "raid": {
-          "tier": "A+",
-          "score": 77,
+          "tier": "A",
+          "score": 69,
           "confidence": "low"
         },
         "mplus": {
           "tier": "S",
-          "score": 99,
+          "score": 89,
           "confidence": "low"
         }
       },
@@ -4053,12 +4052,12 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 71,
+          "score": 67,
           "confidence": "low"
         },
         "mplus": {
           "tier": "C",
-          "score": 37,
+          "score": 33,
           "confidence": "low"
         }
       },
@@ -4150,7 +4149,7 @@
       "projection": {
         "raid": {
           "tier": "A+",
-          "score": 74,
+          "score": 78,
           "confidence": "low"
         },
         "mplus": {
@@ -4446,7 +4445,7 @@
       "projection": {
         "raid": {
           "tier": "C",
-          "score": 38,
+          "score": 37,
           "confidence": "low"
         },
         "mplus": {

@@ -100,25 +100,17 @@ runs (2026-07-31), which were sound but left drift the next nightly had to absor
    `node src/check-official-notes.mjs`; a receipt is not complete while changed or
    removed class sections are unresolved. A source fetch failure preserves its
    existing data and receipt dates; never fabricate a resolution or a fresh date.
-6. **Snapshot**: `node src/snapshot.mjs` whenever data changed — this is both the
-   movement baseline and the freshness heartbeat's proof-of-life for runs that skip
-   the manifest (a snapshot only counts if strictly newer than the manifest date, so a
-   local run on the same calendar day as a completed nightly does not extend the
-   heartbeat — fine, the nightly already did). Skip it when the only data change is
-   bookkeeping, such as the official-notes ledger's `checkedAt` stamps (owner decision
-   2026-10-06): that snapshot would vouch for a refresh that did not happen, and one dated
-   after the newest manifest hides a missed nightly from the heartbeat (the 2026-09-02
-   case in CLAUDE.md).
+6. **Snapshot** with `node src/snapshot.mjs` when data changes. Skip bookkeeping-only
+   changes such as the official-notes ledger's `checkedAt` stamps. Snapshots record
+   movement and never advance either refresh clock.
 7. **Rebuild after the snapshot** (`npm run build`) so the drawer Timeline includes
    the point you just wrote — the same ordering the nightly publish learned on 07-31.
-8. **Commit with the run's story, then push master directly, but only once the push rule
-   below passes.** Deploy fires on the push.
-9. **Digest gap, known and accepted**: only the nightly publish posts to the pinned
-   digest issue. A local run's changes appear in the NEXT nightly digest as part of its
-   HEAD^..HEAD diff only if nothing else lands first — in practice they are documented
-   by the local commit message instead. If a local run's changes are big enough that
-   the digest thread should record them, run `node src/digest.mjs HEAD^ HEAD` and paste
-   the output as a comment on the pinned issue manually.
+8. **Commit with the subject `Local run YYYY-MM-DD: <summary>`** and include the day's
+   actual results. Push master directly only once the push rule below passes. Deploy
+   fires on the push. The desktop heartbeat looks for these commits changing
+   `data/sources.json`. Leave the source dates alone if all reads failed.
+9. **Daily digest.** The next nightly reports local data commits and net changes
+   since the last delivered digest. No separate comment is needed.
 
 ## Scope — decide this before touching anything
 

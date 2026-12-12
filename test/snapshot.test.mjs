@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { snapshot } from "../src/snapshot.mjs";
+import { PROJECTION_VERSION } from "../src/render.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -119,15 +120,15 @@ test("--frozen writes the immutable artifact alongside the snapshot", async () =
 /* v14 (2026-12-04): the freeze records the published model and the v13 shadow side by
    side, in the artifact and the history snapshot, so the report card can grade both. The
    sandbox has no data/forecasts, so the frozen 12.1 lane is off and both are computed. */
-test("--frozen records the published v14 forecast AND the v13 shadow", async () => {
+test("--frozen records the published forecast AND the v13 shadow", async () => {
   const dir = await sandbox();
   try {
     const res = await snapshot(dir, "2026-08-11", { frozen: true });
     const art = JSON.parse(await readFile(res.frozenPath, "utf8"));
     const snap = await readSnap(dir, "2026-08-11");
-    assert.equal(art.projectionVersion, 14);
+    assert.equal(art.projectionVersion, PROJECTION_VERSION);
     assert.equal(art.shadowProjectionVersion, 13);
-    assert.equal(snap.projectionVersion, 14);
+    assert.equal(snap.projectionVersion, PROJECTION_VERSION);
     assert.equal(snap.shadowProjectionVersion, 13);
     for (const [key, cell] of Object.entries(art.cells)) {
       for (const bracket of ["raid", "mplus"]) {

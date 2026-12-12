@@ -551,9 +551,10 @@ made against an older master. Redo the launch-morning edits on top of the new ma
 
 ## Phase C: after launch
 
-**C1. First-week triage.** Read every post-launch nightly's check-refresh output and agent
-transcripts. If the only failures are the anomaly limits (maxTotalMoves 25, maxTwoBandMoves
-6) or the value-move limits (0.6 per row, 0.35 per family) and the moves trace to 12.1.5,
+**C1. First-week triage.** Read each post-launch nightly's **Refresh outcomes** job
+summary and the `check-refresh` output. If the only failures are the anomaly limits
+(maxTotalMoves 25, maxTwoBandMoves 6) or the value-move limits (0.6 per row, 0.35 per
+family) and the moves trace to 12.1.5,
 re-dispatch with the human `anomaly_ack` or `value_move_ack` input citing the patch. The
 per-source churn limits (added 2026-10-06: more than 25 of one outlet's letters in one
 bracket, or more than 10 of them by two or more places) take their own `source_churn_ack`
@@ -715,7 +716,7 @@ node src/check-refresh.mjs --manifest
 The strict gates run in the first nightly after the switch, and that nightly is the real
 test of the switch. Its collect job runs the new recipe, and its publish job runs
 `check-wcl-metrics --manifest` ("Verify collected metrics and complete official note
-intake") and `check-refresh --manifest` (Gate 3). After the push rule and the merge, read
+intake") and `check-refresh --manifest --publication` (Gate 3). After the push rule and the merge, read
 that nightly:
 
 ```powershell
@@ -730,7 +731,9 @@ Pass means: every job and step in `gh run view` is green; the `WCL:` line reads
 `wcl-leaderboard-raid: success`; the `node` line prints `raid encounters: 9 | raid cuts:
 360`, only the new partition id under rows by partition, and manifest `success`. Run the
 `git fetch` only after the nightly has published. If the nightly is red on
-`check-wcl-metrics` or Gate 3, read its agent transcripts before changing anything.
+`check-wcl-metrics` or Gate 3, read the failing step's log and compare the WCL collector
+receipt with `data/run-manifest.json` from that run's `nightly-refresh` artifact before
+changing anything. **Refresh outcomes** shows whether recovery ran.
 
 Expect to give `value_move_ack` on that nightly if a family median moves more than 35%.
 

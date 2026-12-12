@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-12 (interactive audit follow-up, targeted review)
+
+- Rechecked the WoWMeta manifest and rankings independently. September 15 remains the source date. All 40 ratings and sample counts match at stored precision. Bloodmallet returned 24 MID2 live charts dated November 25 and no chart for Balance, Augmentation or Devastation. Kept the December 1 hold. The read-only WCL probe found no usable PTR boards across five candidate zones, so no testing rows were created.
+
 ## 2026-12-12 (nightly, ~03:45 UTC) — Murlok + Mythicstats applied; SimC new build merged; WoWMeta same; Bloodmallet held; WCL 360 + 320
 
 - Murlok: collector success, 40 rows (27/7/6), source date 2026-12-12; applied; check-stable-metrics passes.

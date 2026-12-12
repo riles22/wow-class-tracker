@@ -45,6 +45,23 @@ test("cycleCoverage: a superseded take, and a take framed for another cycle, cov
   assert.deepEqual(c.noMplusTake, ROSTER.map(s => `${s.spec} ${s.class}`));
 });
 
+test("tuning expires previous opinions in both raw and decorated coverage, with set-only reviews counted separately", () => {
+  const s = { ...ROSTER[0], ptr: { asOf: "2030-01-04", verdict: "Positive" },
+    ptrSetReview: { marker: "9.9 PTR", asOf: "2030-01-06" } };
+  const takes = [take("Warrior", "Fury", { bracket: "both" })];
+  const date = "2030-01-06";
+  const builds = { builds: [{ date, realm: "ptr", kind: "build", patch: "9.9",
+    specsAffected: ["Fury Warrior"], highlights: ["Fury Warrior — Damage reduced by 4%."] }] };
+  const c = cycleCoverage([s], takes, PHASES, builds);
+  assert.deepEqual(c, cycleCoverage([{ ...s, outlook: { latestTuning: date } }], takes, PHASES));
+  for (const key of ["noWriteup", "noRaidTake", "noMplusTake"]) assert.deepEqual(c[key], ["Fury Warrior"]);
+  assert.deepEqual(c.noSetReview, []);
+  s.ptrSetReview.marker = "9.8 PTR";
+  assert.deepEqual(cycleCoverage([s], takes, PHASES, builds).noSetReview, ["Fury Warrior"]);
+  s.ptr = { asOf: date, set4: "A current four-piece review." };
+  assert.deepEqual(cycleCoverage([s], takes, PHASES, builds).noSetReview, []);
+});
+
 test("cycleCoverage: between cycles the lane is dormant, not a roster-sized gap", () => {
   // A closed cycle, a payload with no phase information, and an empty phases object.
   for (const phases of [{ ...PHASES, ptr: null }, null, {}]) {

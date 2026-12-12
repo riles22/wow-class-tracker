@@ -402,18 +402,21 @@ test("freshness heartbeat uses startedAt at full-timestamp precision — 36h mea
   assert.deepEqual(ok.violations, []);
 });
 
-test("a newer history snapshot counts as proof of life (local refreshes count), date-grained", () => {
+test("desktop and nightly ages are independent, even with a newer timeline snapshot", () => {
   const data = { ...freshData(), historySnapshots: [{ date: "2026-07-15" }] };
-  const r = checkFreshness(config, null, data, "2026-07-15T23:00:00Z");
-  assert.ok(!r.violations.some(v => v.includes("run-age") || v.includes("h old")));
-  assert.ok(r.report.some(l => l.includes("history snapshot 2026-07-15")));
-
-  // …and it still wins over an OLDER manifest, which is the case it exists for: a local
-  // refresh that snapshotted after the last nightly must not read as a dead nightly.
-  const m = { ...goodManifest(), startedAt: "2026-07-13T02:00:00Z" };
-  const local = checkFreshness(config, m, data, "2026-07-15T23:00:00Z");
-  assert.deepEqual(local.violations, []);
-  assert.ok(local.report.some(l => l.includes("history snapshot 2026-07-15")));
+  const now = "2026-07-15T23:00:00Z";
+  const check = (startedAt, desktopAt) => checkFreshness(config,
+    startedAt ? { ...goodManifest(), startedAt } : null, data, now, { desktopAt });
+  const old = "2026-07-13T02:00:00Z", current = "2026-07-15T08:00:00-07:00";
+  assert.equal(check(old, current).fingerprint, "run-age");
+  assert.equal(check(null, current).fingerprint, "run-age");
+  assert.equal(check(current, old).fingerprint, "desktop-age");
+  assert.equal(check(current, null).fingerprint, "desktop-age");
+  assert.equal(check(old, old).fingerprint, "desktop-age,run-age");
+  assert.equal(check(null, null).fingerprint, "desktop-age,run-age");
+  const healthy = check(current, current);
+  assert.deepEqual(healthy.violations, []);
+  assert.ok(healthy.report.some(l => l.includes("desktop sources commit") && l.includes("8h ago")));
 });
 
 test("a same-dated history snapshot cannot mask a missed nightly (audit 2026-07-24, A1)", () => {
@@ -1430,6 +1433,39 @@ test("published gate: a date regressing vs the committed state is red with no ev
   const fwd = checkPublished(pubConfig, pubData("2026-08-02"), pubData("2026-07-26").sources, null, "2026-08-04");
   assert.deepEqual(fwd.errors, []);
   assert.ok(fwd.notes.some(n => n.includes("no published-date evidence")), "the skipped cross-check is stated");
+});
+
+test("published gate: one dated sibling cannot hide a lost page date, including during an outage", () => {
+  const data = pubData();
+  const [dps] = data.sources[0].pages;
+  data.sources[0].pages.push({ ...dps, role: "Tank", url: "https://example.com/tank" });
+  const before = structuredClone(data.sources);
+  delete dps.published;
+  for (const evidence of [null, pubEvidence(null), pubEvidence()]) {
+    const result = checkPublished(pubConfig, data, before, evidence, "2026-08-04");
+    assert.equal(result.errors.length, 1);
+    assert.match(result.errors[0], /example\.com\/dps lost its published date 2026-08-02/);
+  }
+  dps.published = null;
+  assert.match(checkPublished(pubConfig, data, before).errors[0], /lost its published date/);
+});
+
+test("published gate: a replacement URL starts without a date until the collector resolves it", () => {
+  const data = pubData();
+  const [dps] = data.sources[0].pages;
+  data.sources[0].pages.push({ ...dps, role: "Tank", url: "https://example.com/tank" });
+  const before = structuredClone(data.sources);
+  dps.url = "https://example.com/replacement";
+  delete dps.published;
+  assert.deepEqual(checkPublished(pubConfig, data, before, pubEvidence()).errors, []);
+  const receipt = pubEvidence(null, { url: dps.url });
+  const pending = checkPublished(pubConfig, data, before, receipt);
+  assert.deepEqual(pending.errors, []);
+  assert.equal(pending.degraded.length, 1);
+  receipt.pages[0].resolved = "2026-08-01";
+  assert.match(checkPublished(pubConfig, data, before, receipt).errors[0], /replacement .*page itself says 2026-08-01/);
+  dps.published = "2026-08-01";
+  assert.deepEqual(checkPublished(pubConfig, data, before, receipt).errors, []);
 });
 
 test("published gate: our own fetch failing degrades, never red — and stale evidence vouches for nothing", () => {

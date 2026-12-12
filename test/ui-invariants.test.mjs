@@ -454,7 +454,42 @@ ui("closed drawers contribute no keyboard tab stops", async page => {
   assert.equal(state.leaky, 0, "every closed drawer must be inert");
 });
 
-ui("the Into-12.1 movers strip is era-gated, ranked, and drills through", async (page, t) => {
+ui("set-only reviews are attributed, cycle-specific and separate from forecast evidence", async (page, t) => {
+  if (!payload().meta.phases.ptr) return t.skip("no open PTR cycle");
+  const view = await page.evaluate(() => {
+    const s = { ...SPECS[0], ptr: null, outlook: { latestTuning: "2030-01-03" },
+      ptrSetReview: { marker: PHASE.ptr.marker, asOf: "2030-01-02", author: "Reviewer",
+        source: "https://www.wowhead.com/news=123", summary: "A <sample> review." } };
+    const read = era => {
+      state.era = era;
+      const el = document.createElement("div");
+      el.innerHTML = cycleSetHTML(s);
+      return el.querySelector(".set-review")?.textContent ?? null;
+    };
+    const summary = () => {
+      state.era = "both";
+      const el = document.createElement("div");
+      el.innerHTML = drawerHTML(s);
+      return el.querySelector(".d-summary").textContent;
+    };
+    const opening = summary();
+    const current = [read("both"), read("ptr"), read("live")];
+    s.ptrSetReview.marker = "previous cycle";
+    return [...current, read("both"), tuningNote(s,"2030-01-02"), tuningNote(s,"2030-01-03"), opening, summary()];
+  });
+  for (const text of view.slice(0,2)) {
+    assert.match(text, /Reviewer, 2030-01-02/);
+    assert.match(text, /A <sample> review\./);
+    assert.match(text, /excluded from forecast.*predates later tuning/);
+  }
+  assert.deepEqual(view.slice(2,4), [null,null]);
+  assert.match(view[4], /excluded from forecast/);
+  assert.equal(view[5], "");
+  assert.match(view[6], /spec as a whole.*Reviewer’s review/);
+  assert.doesNotMatch(view[7], /Reviewer’s review/);
+});
+
+ui("the movers strip uses the displayed forecast and its actual inputs", async (page, t) => {
   const data = payload();
   const expected = [];
   for (const s of data.specs) for (const b of ["raid", "mplus"]) {
@@ -477,6 +512,14 @@ ui("the Into-12.1 movers strip is era-gated, ranked, and drills through", async 
   assert.ok(expected.length > 0, "expected the forecast to disagree with the consensus somewhere");
 
   await page.evaluate(() => document.querySelector("#movers details").open = true);
+  if (data.meta.phases.ptr) {
+    const patch = fcPatchOf(data.meta);
+    assert.deepEqual(await page.locator("#movers .d-h").allTextContents(), [`Rising into ${patch}`, `Falling into ${patch}`]);
+    const note = await page.locator("#movers .mvr-note").textContent();
+    assert.ok(note.includes(await page.evaluate(() => forecastBasisSentence())));
+    if (data.specs.every(s => ["raid", "mplus"].every(b => s.projection?.[b]?.parts?.dummy == null)))
+      assert.match(note, /Not in it yet: .*Dummy Dome/);
+  }
   await page.waitForTimeout(150);
   const shown = await page.evaluate(() => [...document.querySelectorAll("#movers .mvr")].map(b => ({
     cls: b.dataset.cls, spec: b.dataset.spec,

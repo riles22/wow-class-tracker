@@ -477,16 +477,17 @@ const cycleTake = (cls, sp, over = {}) => ({ creator: "Someone", class: cls, spe
   sentiment: "buff", patchContext: "9.9 PTR — a read of the notes", claim: "a claim", url: `https://youtu.be/${sp}`, ...over });
 
 test("coverageLine: counts the open cycle's gaps and names the spec a new take covered", () => {
-  const roster = [spec("Warrior", "Fury"), spec("Warrior", "Arms"), spec("Rogue", "Outlaw", { ptr: { verdict: "Mixed" } })];
+  const roster = [spec("Warrior", "Fury"), spec("Warrior", "Arms"), spec("Rogue", "Outlaw", { ptr: { verdict: "Mixed", asOf: "2030-01-03" } })];
   const oldP = payload(roster, { ...CYCLE, creatorTakes: { takes: [cycleTake("Rogue", "Outlaw", { bracket: "mplus" })], metaNotes: [] } });
   const newP = payload(roster, { ...CYCLE, creatorTakes: { takes: [
     cycleTake("Rogue", "Outlaw", { bracket: "mplus" }), cycleTake("Warrior", "Fury", { bracket: "raid" })], metaNotes: [] } });
   const line = coverageLine(oldP, newP);
   assert.equal(line,
-    "_9.9 PTR coverage, of 3 specs: 2 with no writeup (Fury Warrior, Arms Warrior) · " +
+    "_9.9 PTR coverage across 3 specs · 2 with no writeup (Fury Warrior, Arms Warrior) · " +
     "2 with no raid-scoped take (was 3; now covered: Fury Warrior) · " +
-    "2 with no M+-scoped take (Fury Warrior, Arms Warrior). " +
-    "Computed from the data; `npm run coverage` lists every gap._");
+    "2 with no M+-scoped take (Fury Warrior, Arms Warrior) · " +
+    "3 with no set review (Fury Warrior, Arms Warrior, Outlaw Rogue). " +
+    "Writeups and takes must be current after tuning. `npm run coverage` lists every gap._");
   // and it is in the digest that night, beside the take that moved it
   const text = digestMarkdown({ oldPayload: oldP, newPayload: newP, manifest: null, runUrl: null });
   assert.ok(text.includes(line), text);
@@ -513,5 +514,15 @@ test("coverageLine: no line between cycles or without phase information, and the
   const open = payload(roster, CYCLE);
   const quiet = digestMarkdown({ oldPayload: open, newPayload: open });
   assert.match(quiet, /Quiet run/);
-  assert.ok(quiet.includes("_9.9 PTR coverage, of 1 specs: 1 with no writeup (Fury Warrior)"), quiet);
+  assert.ok(quiet.includes("_9.9 PTR coverage across 1 spec · 1 with no writeup (Fury Warrior)"), quiet);
+});
+
+test("coverageLine: a set review closes its own gap while tuning can reopen the expert gap", () => {
+  const before = spec("Warrior", "Fury");
+  const after = { ...before, outlook: { latestTuning: "2030-01-06" },
+    ptrSetReview: { marker: "9.9 PTR", asOf: "2030-01-07", author: "Reviewer", source: "https://example.org", summary: "Reviewed" } };
+  const evidence = { ...CYCLE, creatorTakes: { takes: [cycleTake("Warrior", "Fury", { bracket: "raid" })] } };
+  const line = coverageLine(payload([before], evidence), payload([after], evidence));
+  assert.match(line, /1 with no raid-scoped take \(was 0; no longer covered: Fury Warrior\)/);
+  assert.match(line, /0 with no set review \(was 1; now covered: Fury Warrior\)/);
 });

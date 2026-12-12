@@ -68,9 +68,8 @@ export const ptrMetricNamesFor = m => m == null ? null : {
      meta reads            notes dated in the window whose patchContext carries its marker
                            (projectionFor; the marker since the owner decision of 2026-12-04)
      testing series        keyed by marker, so a new cycle starts with none
-     creator takes         keyed by marker in patchContext, and deliberately NOT by date: a
-                           take framed "12.2 PTR" before the cycle opens is 12.2 evidence
-                           and joins the panel when the marker is set. */
+     creator takes         keyed by marker in patchContext, including previews before the
+                           cycle opens. v15 retires opinions after the spec is tuned. */
 export function forecastScope(phases = PHASES) {
   const marker = phases?.ptr?.marker ?? null;
   return {
@@ -83,8 +82,9 @@ export function forecastScope(phases = PHASES) {
 const DEFAULT_SCOPE = forecastScope(PHASES);
 /* The writeup a forecast may read: the spec's own, when it belongs to the open cycle. An
    undated writeup cannot show that it does, so with a cycle open it is not read. */
-const cycleWriteup = (spec, scope) =>
-  spec.ptr && cycleAdmits(scope.cycle, spec.ptr.asOf) ? spec.ptr : null;
+export const eligibleWriteup = (spec, scope = DEFAULT_SCOPE, cutoff = null) =>
+  spec.ptr && cycleAdmits(scope.cycle, spec.ptr.asOf) && (!cutoff || spec.ptr.asOf >= cutoff)
+    ? spec.ptr : null;
 
 /* `seasonFinal` is data/season-final.json — each source's LAST letters about the live
    season, used only where an outlet has already moved on. Absent (null) reproduces the
@@ -407,7 +407,7 @@ export function tallyText(h) {
   const at = h.search(NEW_SET_DESCRIPTION);
   return at < 0 ? h : h.slice(0, at);
 }
-export function classifyHighlight(h) {
+function tuningDirections(h) {
   const verdicts = new Set();
   // Sentences first, so a whole bug-fix sentence can be dropped before any clause inside
   // it is scored. The lookarounds keep decimals intact: "12.1" and "1.5 sec" never split.
@@ -453,8 +453,11 @@ export function classifyHighlight(h) {
       if (verbDir) verdicts.add(verbDir);
     }
   }
-  // 0 scoreable clauses → no signal. 1 direction → that direction. Both → ambiguous,
-  // which is not a direction and must not be reported as one.
+  return verdicts;
+}
+export function classifyHighlight(h) {
+  const verdicts = tuningDirections(h);
+  // Mixed lines establish a tuning date but have no single direction to vote for.
   return verdicts.size === 1 ? [...verdicts][0] : null;
 }
 
@@ -638,14 +641,14 @@ export const takeInBracket = (t, bracket) => {
   return bracket === "raid" ? mentionsRaid : mentionsMplus;
 };
 
-export function expertRead(spec, takes = [], bracket = null, scope = DEFAULT_SCOPE) {
+export function expertRead(spec, takes = [], bracket = null, scope = DEFAULT_SCOPE, cutoff = null) {
   const mine = (takes ?? []).filter(t =>
     t.class === spec.class && t.spec === spec.spec && !t.superseded &&
     // Same era test the drawer uses: keyed on the CURRENT phase's marker (PHASES.ptr, via
     // scope.marker), never a bare "PTR" substring — after launch, "12.1 PTR" takes describe
     // the live season, and only the NEXT cycle's marker reads as future-era again.
     scope.marker != null && String(t.patchContext ?? "").includes(scope.marker) &&
-    takeInBracket(t, bracket));
+    takeInBracket(t, bracket) && (!cutoff || t.date >= cutoff));
   if (!mine.length) return null;
   const byCreator = new Map();
   for (const t of mine) {
@@ -658,12 +661,19 @@ export function expertRead(spec, takes = [], bracket = null, scope = DEFAULT_SCO
   const creators = byCreator.size;
   const shrunk = raw * (creators / (creators + EXPERT_SHRINK));
   const newest = mine.map(t => t.date).filter(Boolean).sort().reverse()[0] ?? null;
-  return { raw: +raw.toFixed(3), shrunk: +shrunk.toFixed(3), creators, takes: mine.length, newest };
+  // Mixed/neutral creators still dilute the average but cannot supply a missing vote.
+  const voters = perCreator.filter(v => v !== 0).length;
+  return { raw: +raw.toFixed(3), shrunk: +shrunk.toFixed(3), creators, voters, takes: mine.length, newest };
 }
 
-export function outlookFor(spec, ptrBuilds, takes = [], scope = DEFAULT_SCOPE) {
+const quorumFor = spec => ["Healer", "Tank"].includes(spec.role) ? 1 : EXPERT_QUORUM;
+const canDirect = (spec, expert) =>
+  expert && expert.voters >= quorumFor(spec) && Math.abs(expert.shrunk) >= EXPERT_MIN;
+const directionForVerdict = verdict =>
+  verdict === "Positive" ? "up" : verdict === "Negative" ? "down" : "flat";
+
+function tuningRead(spec, ptrBuilds, scope) {
   const builds = ptrBuilds?.builds ?? [];
-  if (!builds.length) return null;
   const full = `${spec.spec} ${spec.class}`;
   // Exact spec match, or a class-level entry ("Druid (class-wide)", "Warlock (Hellcaller
   // hero talents)") — anchored with startsWith so "Demon Hunter (class-wide)" can never
@@ -697,7 +707,7 @@ export function outlookFor(spec, ptrBuilds, takes = [], scope = DEFAULT_SCOPE) {
     (scope.cycle == null || cyclePtrEntry(b, scope.cycle)));
   const mentioned = scored.filter(b => (b.specsAffected ?? []).some(e =>
     e === full || e.startsWith(classLevel))).length;
-  let buffs = 0, nerfs = 0;
+  let buffs = 0, nerfs = 0, latestTuning = null;
   for (const b of scored) {
     for (const h of b.highlights ?? []) {
       // Count only lines genuinely ABOUT this spec ("Arms Warrior — …"), not class-wide
@@ -706,17 +716,24 @@ export function outlookFor(spec, ptrBuilds, takes = [], scope = DEFAULT_SCOPE) {
       // build membership); they are excluded from SCORING only, which is what this is.
       if (!h.startsWith(`${full} `)) continue;
       // each line counts once, resource-aware; a new set's description is cut (tallyText)
-      const dir = classifyHighlight(tallyText(h));
-      if (dir === "buff") buffs++;
-      else if (dir === "nerf") nerfs++;
+      const directions = tuningDirections(tallyText(h));
+      if (!directions.size) continue;
+      if (scope.cycle && b.date && (!latestTuning || b.date > latestTuning)) latestTuning = b.date;
+      if (directions.size !== 1) continue;
+      if (directions.has("buff")) buffs++;
+      else nerfs++;
     }
   }
-  // Policy (Riley, 2026-07-06): writeups are attributed distillations of cited
-  // theorycrafters and count as confirmed on landing — the verdict always drives the
-  // outlook. Honesty lives in the mandatory source attribution, not a review gate.
-  // Only a writeup of the OPEN cycle is read (cycleWriteup): a 12.1 verdict left on file
-  // says nothing about 12.2 and must not set its arrow.
-  const verdict = cycleWriteup(spec, scope)?.verdict ?? null;
+  return { buffs, nerfs, latestTuning, mentioned, total: scored.length };
+}
+
+export const latestSpecTuning = (spec, ptrBuilds, scope = DEFAULT_SCOPE) =>
+  tuningRead(spec, ptrBuilds, scope).latestTuning;
+
+export function outlookFor(spec, ptrBuilds, takes = [], scope = DEFAULT_SCOPE) {
+  if (!ptrBuilds?.builds?.length) return null;
+  const { buffs, nerfs, latestTuning, mentioned, total } = tuningRead(spec, ptrBuilds, scope);
+  const verdict = eligibleWriteup(spec, scope, latestTuning)?.verdict ?? null;
   /* Direction ladder, best evidence first (v7, 2026-08-02):
        1. the writeup verdict — a theorycrafter's whole-spec written read
        2. the expert take consensus — specialists, corroboration-shrunk
@@ -728,15 +745,25 @@ export function outlookFor(spec, ptrBuilds, takes = [], scope = DEFAULT_SCOPE) {
      because a per-claim sentiment is not a whole-spec read.
      EXPERT_MIN keeps a split or barely-there panel from casting a direction it does not
      actually have; those specs fall through to the tally exactly as before. */
-  const expert = expertRead(spec, takes, null, scope);
-  const expertDecides = !verdict && expert != null && Math.abs(expert.shrunk) >= EXPERT_MIN;
+  const expert = expertRead(spec, takes, null, scope, latestTuning);
+  let expertDecides = !verdict && canDirect(spec, expert);
+  if (expertDecides && spec.role === "DPS") {
+    // The one arrow summarizes the spec. Never pool two raid voices and one M+ voice
+    // into a quorum or make a directional claim when qualified brackets disagree.
+    const panels = ["raid", "mplus"].map(b => expertRead(spec, takes, b, scope, latestTuning))
+      .filter(panel => canDirect(spec, panel));
+    expertDecides = panels.length > 0 && panels.every(panel => panel.shrunk * expert.shrunk > 0);
+  }
   let direction = null, source = null;
-  if (verdict === "Positive") { direction = "up"; source = "verdict"; }
-  else if (verdict === "Negative") { direction = "down"; source = "verdict"; }
-  else if (verdict === "Mixed") { direction = "flat"; source = "verdict"; }
+  if (verdict) { direction = directionForVerdict(verdict); source = "verdict"; }
   else if (expertDecides) { direction = expert.shrunk > 0 ? "up" : "down"; source = "expert"; }
   else if (buffs || nerfs) { direction = buffs > nerfs ? "up" : nerfs > buffs ? "down" : "flat"; source = "tally"; }
   else if (mentioned) { direction = "flat"; source = "tally"; }
+  else if (expert && Math.abs(expert.shrunk) >= EXPERT_MIN) {
+    // Before the first mention, keep the panel available to each bracket. A lone
+    // take can refine the score within the live band but cannot set a DPS arrow.
+    direction = "flat"; source = "expert";
+  }
   if (!direction) return null;
   // Zone-54 raid-testing rank joins the basis STRING for context (never the direction —
   // tiny-n testing data stays informative, not a driver). The series key comes from the
@@ -744,26 +771,23 @@ export function outlookFor(spec, ptrBuilds, takes = [], scope = DEFAULT_SCOPE) {
   // was a "12.1 PTR" literal until 2026-12-01 and would have missed a 12.2 series.
   const testingName = ptrMetricNamesFor(scope.storedMarker).raidTestingScore[spec.role];
   const testing = testingName == null ? null : (spec.metrics ?? []).find(m => m.name === testingName);
-  // Writeups auto-confirm, so a verdict distilled before three tuning passes still drives
-  // the ARROW. It no longer drives the projection shift when undated — v5 made an undated
-  // verdict contribute zero (see projectionFor) — and this comment claimed otherwise until
-  // 2026-08-03. Either way, STATE the contradiction rather than silently resolving it:
-  // Blood DK publishes "Negative" while its own official lines are +2/−0 (audit 07-24, D5).
+  // A current writeup may still disagree with the historical count of tuning lines.
   const balance = buffs - nerfs;
   const contradicts = (verdict === "Negative" && balance > 0) || (verdict === "Positive" && balance < 0);
   const expertPhrase = expert
     ? ` · expert takes ${expert.shrunk > 0 ? "+" : ""}${expert.shrunk.toFixed(2)} ` +
       `(${expert.takes} take${expert.takes === 1 ? "" : "s"} from ${expert.creators} ` +
       `creator${expert.creators === 1 ? "" : "s"}, corroboration-weighted` +
-      `${source === "expert" ? " — sets the direction, no writeup on file" : ""})`
+      `${expertDecides ? " — sets the direction, no current writeup" : ""})`
     : "";
   return {
-    direction, source, expert: expert ?? undefined, builds: mentioned, buffs, nerfs,
+    direction, source, expert: expert ?? undefined, builds: mentioned, buffs, nerfs, latestTuning,
     contradicted: contradicts || undefined,
-    basis: `${verdict ? `PTR read: ${verdict}` : "no writeup yet"} · touched in ${mentioned} of ${scored.length} PTR builds` +
+    basis: `${verdict ? `PTR read: ${verdict}` : "no current writeup"} · touched in ${mentioned} of ${total} PTR builds` +
+      (latestTuning ? ` · opinions before ${latestTuning} excluded after tuning` : "") +
       expertPhrase +
       (buffs || nerfs ? ` · highlighted tuning lines +${buffs}/−${nerfs}` : "") +
-      (contradicts ? ` (the writeup predates this tuning — its ${verdict.toLowerCase()} read disagrees with the official lines since)` : "") +
+      (contradicts ? ` (the ${verdict.toLowerCase()} writeup disagrees with the tuning tally)` : "") +
       (testing?.rank ? ` · PTR raid-testing (zone 54) rank #${testing.rank}/${testing.of}` : "")
   };
 }
@@ -1059,6 +1083,16 @@ export function outlookFor(spec, ptrBuilds, takes = [], scope = DEFAULT_SCOPE) {
    6's cut to its new 4-set Comet. Outlook arrows: up 20 → 11, flat 20 → 27, down 0 → 2.
    When the cycle closes with post 1 still on file, the closed tally reads it the same way. */
 export { PHASES };
+/* v15 (2026-12-12): apply the DPS quorum before an expert panel can set the
+   direction as well as before its adjustment can cross a tier. Exclude opinions
+   older than the spec's latest PTR tuning. Dates are day-grained, so keep ties.
+   v13 remains the unmodified shadow. Neither it nor v14 uses these rules. */
+const d3 = Object.freeze({
+  version: 14,
+  weights: Object.freeze({ prior: 0.10, empirical: 0.45, list: 0.60 }),
+  mplusTestingRoles: Object.freeze(["DPS"]),
+  recentreDummy: true
+});
 /* The weights and switches of each live projection model, by version. projectionFor reads
    these from the one row it is handed and nothing else, so the published model and its
    shadow are the same code on different rows. Weights live here only. */
@@ -1069,14 +1103,10 @@ export const PROJECTION_MODELS = Object.freeze({
     mplusTestingRoles: null, // every role reads the M+ testing percentile
     recentreDummy: false
   }),
-  14: Object.freeze({
-    version: 14,
-    weights: Object.freeze({ prior: 0.10, empirical: 0.45, list: 0.60 }),
-    mplusTestingRoles: Object.freeze(["DPS"]),
-    recentreDummy: true
-  })
+  14: d3,
+  15: Object.freeze({ ...d3, version: 15, currentOpinions: true })
 });
-export const PROJECTION_VERSION = 14;
+export const PROJECTION_VERSION = 15;
 /* The unpublished shadow model (v14 note above). Computed beside the published model,
    stored as `shadowProjection` per spec and `shadowProjectionVersion` per snapshot and
    artifact, stripped from the page by publicationPayload. Graded by report-card.mjs. */
@@ -1397,7 +1427,8 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
   const topPublisher = publisherShares[0] ?? null;
   const sharedPublisherPct = topPublisher ? Math.round(topPublisher.pct) : null;
   const outlook = spec.outlook ?? null;
-  const writeup = cycleWriteup(spec, scope); // the open cycle's writeup only (audit F8)
+  const cutoff = model.currentOpinions ? outlook?.latestTuning ?? null : null;
+  const writeup = eligibleWriteup(spec, scope, cutoff);
   const verdict = writeup?.verdict ?? null;
   /* (v8) The expert read is BRACKET-SCOPED here (2026-08-04 external audit): the outlook
      ARROW stays a whole-spec read (outlookFor, unscoped — one arrow per spec is the
@@ -1406,11 +1437,14 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
      score. The per-bracket ladder below mirrors outlookFor's — verdict > expert > tally —
      re-derived with the scoped panel, so a spec whose takes are all M+-scoped can be
      expert-driven in one bracket and tally-driven in the other. */
-  const expert = outlook ? expertRead(spec, takes, bracket, scope) : null;
-  const expertDrives = !verdict && expert != null && Math.abs(expert.shrunk) >= EXPERT_MIN;
+  const expert = outlook ? expertRead(spec, takes, bracket, scope, cutoff) : null;
+  const expertDrives = !verdict && expert != null && (model.currentOpinions
+    ? canDirect(spec, expert) : Math.abs(expert.shrunk) >= EXPERT_MIN);
   const bal = (outlook?.buffs ?? 0) - (outlook?.nerfs ?? 0);
   let dir = null;
-  if (verdict) dir = outlook?.direction ?? null; // the verdict won the ladder; same both brackets
+  // A pre-tuning verdict still drives the historical model even when the current
+  // arrow now follows the official tally. Never copy that arrow into the shadow.
+  if (verdict && outlook) dir = directionForVerdict(verdict);
   else if (expertDrives) dir = expert.shrunk > 0 ? "up" : "down";
   // The whole-spec arrow is only re-derived when it came from the lane being re-scoped:
   // an expert-driven arrow whose scoped panel is too weak for THIS bracket falls back to
@@ -1467,7 +1501,7 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
     // …and it must be dated inside the open cycle (audit F8). The lane has no era field: a
     // read from the last cycle, or of the live season before this one opened, is not a
     // read of the coming patch. Between cycles nothing is filtered.
-    .filter(n => cycleAdmits(scope.cycle, n.date))
+    .filter(n => cycleAdmits(scope.cycle, n.date) && (!cutoff || n.date >= cutoff))
     // …and it must NAME the cycle (owner decision 2026-12-04). The date alone let a
     // "Season 2 live — …" read dated after `since` nudge a 12.2 cell. Notes of the next
     // patch open their patchContext with the cycle's marker ("12.2 PTR — …", the
@@ -1592,8 +1626,9 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
      Revisit when take coverage improves; a 2026-08-07 sweep of all 14 transcribable
      tank/healer creators found no raid-scoped 12.1 content to distil, so the coverage
      fix could not be done first. */
-  const quorumNeeded = (spec.role === "Healer" || spec.role === "Tank") ? 1 : EXPERT_QUORUM;
-  const expertQuorum = expertAdj !== 0 && expert.creators >= quorumNeeded;
+  const expertQuorum = model.currentOpinions
+    ? (expertDrives || expertAdj !== 0) && expert.voters >= quorumFor(spec)
+    : expertAdj !== 0 && expert.creators >= quorumFor(spec);
   const adjFloor = expertQuorum ? (bands[bandIdx + 1]?.min ?? band.min) : band.min;
   const adjCeil = expertQuorum
     ? (bandIdx <= 1 ? 100 : bands[bandIdx - 2].min - 1)
@@ -1618,8 +1653,9 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
   const clampNote = within && appliedWithin !== within
     ? ` · bounded terms capped at ${appliedWithin > 0 ? "+" : ""}${appliedWithin} by the ${tierBand ? tierBand.tier : "tier"} edge`
     : "";
+  const quorumVotes = model.currentOpinions ? expert?.voters : expert?.creators;
   const quorumNote = tierBand !== band
-    ? ` · expert quorum (${expert.creators} creators) moved the letter ${band.tier}→${tierBand.tier}`
+    ? ` · expert quorum (${quorumVotes} creator${quorumVotes === 1 ? "" : "s"}) moved the letter ${band.tier}→${tierBand.tier}`
     : "";
   /* The outlook counts as evidence only when it was ELIGIBLE to act (2026-08-03, external
      audit). An undated verdict is refused a shift by the v5 rule above, yet was still
@@ -1713,6 +1749,7 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
       shift, shiftEligible: shiftDir != null,
       expertShrunk: expert ? expert.shrunk : null,
       expertCreators: expert ? expert.creators : null,
+      ...(model.currentOpinions ? { latestTuning: cutoff, expertVoters: expert?.voters ?? null } : {}),
       expertAdjRequested: expertAdj, nudgeRequested: nudge,
       expertQuorum, evidenceTier: band ? band.tier : null,
       withinApplied: appliedWithin, evidenceScore,
@@ -1747,8 +1784,9 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
       // so a spec shifted +3 published a basis claiming +7. A transparency string that
       // states a number the model did not use is worse than no string (found 2026-08-03
       // while answering "how are we weighting each factor?").
+      + (cutoff ? ` · opinions before ${cutoff} excluded after tuning` : "")
       + (dir ? ` · outlook ${shift > 0 ? "+" : shift < 0 ? "−" : ""}${Math.abs(shift)}` +
-          (expertDrives ? ` (expert panel: ${expert.creators} creator${expert.creators === 1 ? "" : "s"}, no writeup)` : "") : "")
+          (expertDrives ? ` (expert panel: ${expert.creators} creator${expert.creators === 1 ? "" : "s"}, no ${model.currentOpinions ? "current " : ""}writeup)` : "") : "")
       + (expertAdj ? ` · expert takes ${expertAdj > 0 ? "+" : "−"}${Math.abs(expertAdj)}` +
           ` (${expert.creators} creator${expert.creators === 1 ? "" : "s"}, ${expertQuorum ? "quorum — may move one band" : "within-tier only"})` : "")
       + (nudge ? ` · meta read ${nudge > 0 ? "+3" : "−3"} (${nudgeCreators} creators agree, within-tier only)` : "")

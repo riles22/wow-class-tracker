@@ -12,14 +12,17 @@
  * no AI, no credentials beyond the workflow's GITHUB_TOKEN.
  *
  * Usage: node src/digest.mjs <oldRev> <newRev>     (e.g. HEAD^ HEAD)
+ *        node src/digest.mjs --daily <receipts.ndjson>   (publish only)
  */
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildPayload, buildRealmOf, feedEntryLabel } from "./render.mjs";
 import { OFFICIAL_NOTE_SOURCES, noteUrl } from "./official-notes.mjs";
 import { LOG_WARN_BYTES, READ_GATE_BYTES, oversizedLogsAt, skillOf } from "./check-skill-logs.mjs";
 import { cycleCoverage, coverageDelta } from "./coverage.mjs";
+import { digestMarker, digestWindow } from "./refresh-history.mjs";
 
 const keyOf = s => `${s.class}|${s.spec}`;
 const TIER_LABEL = { raid: "Raid", mplus: "M+" };
@@ -184,8 +187,8 @@ const md = s => String(s ?? "")
   .replace(/@|#(?=\d)/g, "$&\u200B")
   .trim();
 
-/* The open cycle's coverage as one digest line: how many specs still have no writeup, no
-   raid-scoped take and no M+-scoped take, and which specs moved since the previous commit.
+/* Current writeups, bracket-scoped takes and set reviews for the open cycle.
+   The digest reports which specs gained or lost coverage in the selected interval.
    This is the computed line audit 2026-07-24 D12 asked for. It replaced two hand-kept
    counts in CLAUDE.md on 2026-12-07 (owner decision), after a nightly that moved one of
    them failed publish on the test that pinned the prose (src/coverage.mjs has the record).
@@ -214,9 +217,10 @@ export function coverageLine(oldPayload, newPayload) {
     }
     return `${list.length} ${what}${notes.length ? ` (${notes.join("; ")})` : ""}`;
   };
-  return `_${md(now.cycle)} coverage, of ${now.total} specs: ${part("noWriteup", "with no writeup")} \u00B7 ` +
-    `${part("noRaidTake", "with no raid-scoped take")} \u00B7 ${part("noMplusTake", "with no M+-scoped take")}. ` +
-    "Computed from the data; `npm run coverage` lists every gap._";
+  return `_${md(now.cycle)} coverage across ${now.total} spec${now.total === 1 ? "" : "s"} · ${part("noWriteup", "with no writeup")} · ` +
+    `${part("noRaidTake", "with no raid-scoped take")} · ${part("noMplusTake", "with no M+-scoped take")} · ` +
+    `${part("noSetReview", "with no set review")}. Writeups and takes must be current after tuning. ` +
+    "`npm run coverage` lists every gap._";
 }
 
 /* The open-bug receipt (2026-12-08). ptr-watch compares the open known bugs with every
@@ -242,7 +246,7 @@ export function bugCheckLine(payload) {
   return through ? `_Known bugs: ${n}, compared with the patch feed through ${md(through)}; none is listed there as fixed._` : null;
 }
 
-export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPending = null, newPending = null, noteSources = OFFICIAL_NOTE_SOURCES, skillLogs = [] }) {
+export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPending = null, newPending = null, noteSources = OFFICIAL_NOTE_SOURCES, skillLogs = [], daily = null }) {
   // A Discord take (via "discord", 2026-12-06) has no url: its label, date and claim identify it.
   const takeId = t => `${t.creator}|${t.spec}|${t.url ?? `${t.sourceLabel}|${t.date}|${t.claim}`}`;
   const noteId = n => `${n.creator}|${n.spec}|${n.patchContext}|${n.url}`;
@@ -264,6 +268,14 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
   const officialChanges = officialNoteChanges(oldPayload.officialNotesLedger, newPayload.officialNotesLedger, noteSources);
 
   const lines = [];
+  if (daily) {
+    lines.push(digestMarker(daily.head), "",
+      `**Net changes since ${daily.bootstrap ? "the initial baseline" : "the last delivered digest"}** (${daily.base.slice(0, 7)} → ${daily.head.slice(0, 7)})`, "",
+      "**Desktop updates**",
+      ...(daily.locals.length
+        ? cap(daily.locals, 8, run => `- ${md(run.subject.slice(0, 200))} (\`${run.sha.slice(0, 7)}\`)`)
+        : ["No desktop data commits in this interval."]), "", "**Latest nightly refresh**");
+  }
   if (manifest?.summary) lines.push(`> ${md(manifest.summary)}`);
   if (runUrl) lines.push(`> [workflow run](${runUrl})`);
   lines.push("");
@@ -327,7 +339,7 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
     // "Every source re-verified fresh" was emitted on ANY no-change run, including one
     // where nothing arrived at all — the most comforting possible wording for the least
     // healthy possible night (audit 2026-07-24, A4). Say which it actually was.
-    lines.push(degraded.length
+    lines.push(daily ? "No net tier, tuning, creator, writeup or bug changes in this interval." : degraded.length
       ? `Quiet run — but ${degraded.length} of ${manifest.sources.length} source${degraded.length === 1 ? " was" : "s were"} degraded this run (${degraded.map(r => md(r.source)).join(", ")}). The tracker did not move because that data did not arrive, not because the field is stable.`
       : "Quiet run: every source re-verified fresh — no tier moves, no new takes, no new builds. (That's honest stability, not a stuck pipeline.)");
   }
@@ -335,7 +347,7 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
   if (coverage) lines.push(coverage, "");
   const bugCheck = bugCheckLine(newPayload);
   if (bugCheck) lines.push(bugCheck, "");
-  if (degraded.length) lines.push(`_Health: ${degraded.length} source${degraded.length === 1 ? "" : "s"} degraded (${degraded.map(r => md(r.source)).join(", ")}) — details in the run manifest._`);
+  if (degraded.length) lines.push(`_${daily ? "Nightly health" : "Health"}: ${degraded.length} source${degraded.length === 1 ? "" : "s"} degraded (${degraded.map(r => md(r.source)).join(", ")}) — details in the run manifest._`);
   // A skill log past the warning line (check-skill-logs.mjs) is otherwise only a ::warning::
   // annotation nobody reads, and agents prune only when a run happens to notice the size (the
   // 2026-09-30 nightly found two logs within 25 KB of the gate), so the owner sees it here
@@ -395,7 +407,11 @@ export function payloadAt(rev) {
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  const [oldRev, newRev] = [process.argv[2] ?? "HEAD^", process.argv[3] ?? "HEAD"];
+  const daily = process.argv[2] === "--daily"
+    ? digestWindow(readFileSync(process.argv[3], "utf8").split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line)))
+    : null;
+  const oldRev = daily?.base ?? process.argv[2] ?? "HEAD^";
+  const newRev = daily?.head ?? process.argv[3] ?? "HEAD";
   let manifest = null;
   try { manifest = showJson(newRev, "run-manifest.json"); } catch { /* digest still renders without it */ }
   const pendingAt = rev => { try { return showJson(rev, "pending-transcripts.json"); } catch { return null; } };
@@ -403,5 +419,5 @@ if (isMain) {
   let skillLogs = [];
   try { skillLogs = oversizedLogsAt(newRev); } catch { /* a size check never blocks the digest */ }
   console.log(digestMarkdown({ oldPayload: payloadAt(oldRev), newPayload: payloadAt(newRev), manifest, runUrl,
-    oldPending: pendingAt(oldRev), newPending: pendingAt(newRev), skillLogs }));
+    oldPending: pendingAt(oldRev), newPending: pendingAt(newRev), skillLogs, daily }));
 }

@@ -204,6 +204,30 @@
       "reported": "2026-12-10",
       "sourceLabel": "Earthshrine #restoration — Discord",
       "status": "open"
+    },
+    {
+      "id": "unholy-s3-soul-reaper-mastery",
+      "class": "Death Knight",
+      "spec": "Unholy",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "The Season 3 Soul Reaper pulse misses Mastery scaling",
+      "detail": "Taeznak reports that the four-piece pulse misses modifiers that affect Soul Reaper itself, including Mastery.",
+      "reported": "2026-12-12",
+      "source": "https://www.wowhead.com/news=384206/interesting-but-bugged-unholy-death-knight-patch-12-2-tier-set-review",
+      "status": "open"
+    },
+    {
+      "id": "unholy-soul-reaper-rider-bonus",
+      "class": "Death Knight",
+      "spec": "Unholy",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Two Rider attacks miss the Soul Reaper pet damage bonus",
+      "detail": "Taeznak reports that Undeath and Trollbane's Icy Fury count as player attacks. Extending Soul Reaper with the new set makes the missing bonus more noticeable.",
+      "reported": "2026-12-12",
+      "source": "https://www.wowhead.com/news=384206/interesting-but-bugged-unholy-death-knight-patch-12-2-tier-set-review",
+      "status": "open"
     }
   ]
 }

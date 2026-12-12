@@ -779,6 +779,9 @@ try {
   .setrow:last-child{margin-bottom:0}
   .setrow .pc{font-family:var(--mono); font-weight:700; font-size:11px; color:var(--gold); border:1px solid color-mix(in srgb,var(--gold) 40%,transparent); border-radius:5px; padding:2px 6px; height:fit-content; white-space:nowrap}
   .setrow .pct{color:var(--ink-dim)}
+  .set-review{font-size:13px; line-height:1.5}
+  .setrow + .set-review{border-top:1px solid var(--edge); padding-top:10px}
+  .set-review p{margin:4px 0; color:var(--ink-dim)}
   .srcbreak{margin-top:12px}
   .srcbreak .setrow{align-items:center}
   .srcbreak .pc{color:var(--accent-2); border-color:color-mix(in srgb,var(--accent-2) 40%,transparent)}
@@ -1373,7 +1376,7 @@ try {
       <span class="li"><span class="divmark">±</span><span>sources disagree<span class="spreadnote"></span> (consensus)</span></span>
       <!-- the bands the always-visible note above the grid deliberately omits -->
       <span class="li"><span>consensus score → letter: <b>S</b> 88+ · <b>A+</b> 74 · <b>A</b> 58 · <b>B</b> 40 · <b>C</b> below</span></span>
-      <span class="li"><span class="conf" data-c="high" style="margin:0">●●●</span><span class="conf" data-c="low" style="margin:0">●○○</span><span>evidence behind our <span class="fcpatch"></span> forecast — three dots means every obtainable PTR signal is present, one means it mostly reflects the <span id="fcbase">__ERA_LIVE_LABEL__</span> baseline</span></span>
+      <span class="li"><span class="conf" data-c="high" style="margin:0">●●●</span><span class="conf" data-c="low" style="margin:0">●○○</span><span>Dots show how much evidence supports our <span class="fcpatch"></span> forecast. Three means every available signal is present. One means evidence is limited or the base still comes entirely from <span id="fcbase">__ERA_LIVE_LABEL__</span>.</span></span>
       <span class="lsep" aria-hidden="true"></span>
       <span class="li"><span class="mv" data-d="up" style="margin:0">▲</span><span class="mv" data-d="down" style="margin:0">▼</span><span>tier / rank moved since the last data change (hover for from-when)</span></span>
     </div>
@@ -2058,7 +2061,7 @@ function tierEl(r, mv){
   const CONF_TIP = {
     high: "High confidence — every PTR signal obtainable for this spec and bracket is present (testing, tuning outlook, specialist takes, and where they exist Dummy Dome + a PTR tier list)",
     medium: "Medium confidence — more than half the obtainable PTR signals are present",
-    low: `Low confidence — half or fewer of the obtainable PTR signals are present; this forecast leans on the ${FC_BASE_LABEL} baseline`,
+    low: `Low confidence — limited evidence or no direct PTR measurements or outside lists. The baseline is ${FC_BASE_LABEL}.`,
     "prior-only": `No PTR evidence at all — this is the ${FC_BASE_LABEL} consensus, not a forecast`
   };
   const conf = (state.source === "projection" && r.conf && CONF_GLYPH[r.conf])
@@ -2317,12 +2320,17 @@ function beforeSeasonNote(t){
   return (!s || s.current || takeEra(t) !== "live") ? ""
     : ` <span class="seasontag old">· before ${esc(seasonNameOf(PHASE.liveSeason) ?? "the live season")}</span>`;
 }
+function tuningNote(s, date){
+  const cutoff = s.outlook?.latestTuning;
+  return PHASE.ptr && date && cutoff && date < cutoff
+    ? ` <span class="seasontag old">Before ${esc(cutoff)} tuning · excluded from forecast</span>` : "";
+}
 function takesHTML(s){
   const takes = visibleTakesFor(s);
   if(!takes.length) return "";
   const rows = takes.map(t=>
-    `<div class="setrow fresh-item" id="${freshTargetId(s,"take",CREATOR_TAKES.indexOf(t))}" tabindex="-1" role="group" aria-label="${esc(t.creator)} take · ${esc(t.date||"")}"><span class="pc" data-sent="${esc(t.sentiment||"")}">${esc(t.sentiment||"take")}</span><span class="pct">${esc(t.claim)} <span class="mnote">— ${takeCite(t)}${t.patchContext?` · ${esc(t.patchContext)}`:""}${beforeSeasonNote(t)}</span></span></div>`).join("");
-  return `<div class="srcbreak${cycleOnlyView() ? " dopen" : ""}"><p class="d-h">Creator takes <span class="mnote">(opinion, cited — never feeds tiers)</span></p><div class="setbox">${rows}</div></div>`;
+    `<div class="setrow fresh-item" id="${freshTargetId(s,"take",CREATOR_TAKES.indexOf(t))}" tabindex="-1" role="group" aria-label="${esc(t.creator)} take · ${esc(t.date||"")}"><span class="pc" data-sent="${esc(t.sentiment||"")}">${esc(t.sentiment||"take")}</span><span class="pct">${esc(t.claim)} <span class="mnote">— ${takeCite(t)}${t.patchContext?` · ${esc(t.patchContext)}`:""}${beforeSeasonNote(t)}${takeEra(t)==="ptr" ? tuningNote(s,t.date) : ""}</span></span></div>`).join("");
+  return `<div class="srcbreak${cycleOnlyView() ? " dopen" : ""}"><p class="d-h">Creator takes <span class="mnote">(cited opinions · separate from live grades)</span></p><div class="setbox">${rows}</div></div>`;
 }
 
 /* Meta outlook: per-spec season/meta reads from the general PTR-news creators (e.g. izen).
@@ -2334,7 +2342,7 @@ function metaNotesHTML(s){
   const notes = META_NOTES.filter(n=>n.class===s.class && n.spec===s.spec && !n.superseded && eraOk(takeEra(n)));
   if(!notes.length) return "";
   const rows = notes.map(n=>
-    `<div class="setrow"><span class="pc" data-sent="${esc(n.sentiment||"")}">${esc(n.sentiment||"note")}</span><span class="pct">${esc(n.note)} <span class="mnote">— <a href="${esc(safeHref(n.url))}" target="_blank" rel="noopener">${esc(n.creator)}, ${esc(n.date||"")}</a>${n.patchContext?` · ${esc(n.patchContext)}`:""}${beforeSeasonNote(n)}</span></span></div>`).join("");
+    `<div class="setrow"><span class="pc" data-sent="${esc(n.sentiment||"")}">${esc(n.sentiment||"note")}</span><span class="pct">${esc(n.note)} <span class="mnote">— <a href="${esc(safeHref(n.url))}" target="_blank" rel="noopener">${esc(n.creator)}, ${esc(n.date||"")}</a>${n.patchContext?` · ${esc(n.patchContext)}`:""}${beforeSeasonNote(n)}${takeEra(n)==="ptr" ? tuningNote(s,n.date) : ""}</span></span></div>`).join("");
   return `<div class="srcbreak${cycleOnlyView() ? " dopen" : ""}"><p class="d-h">Meta outlook <span class="mnote">(general patch-news creators — cross-class opinion, cited; never feeds source tiers or consensus — when two or more creators' newest reads agree they nudge our ${esc(FC_PATCH)} projection ±3 within its tier, disclosed in its basis)</span></p><div class="setbox">${rows}</div></div>`;
 }
 
@@ -2376,11 +2384,16 @@ function communityHTML(s){
    views and never in the live-only one, where the live set stays alone. Until then the
    Season 3 set was written in the feed and shown nowhere as a set: the box held only the
    live Season 2 set. Between cycles this returns nothing and tierSetHTML is as it was. */
+function cycleSetReviewOf(s){
+  const r = s.ptrSetReview;
+  return PHASE.ptr && r && r.marker === PHASE.ptr.marker && r.asOf >= (PHASE.ptr.since ?? "") ? r : null;
+}
 function cycleSetHTML(s){
   if(!PHASE.ptr || state.era === "live") return "";
   const set = cycleSetOf(s), p = s.ptr;
   const wrote = p && (p.set2 || p.set4 || p.watch);
-  if(!set && !wrote) return "";
+  const review = cycleSetReviewOf(s);
+  if(!set && !wrote && !review) return "";
   const cycleTag = `${esc(PHASE.ptr.label)}: `;
   const note = t => t ? `<span class="mnote" style="display:block;margin-top:3px">▸ ${cycleTag}${esc(t)}</span>` : "";
   const edit = e => `<span class="mnote" style="display:block;margin-top:3px">Changed ${esc(fmtDate(e.date))}${e.url ? ` (<a href="${esc(safeHref(e.url))}" target="_blank" rel="noopener">notes</a>)` : ""}: ${esc(e.text)}</span>`;
@@ -2393,6 +2406,8 @@ function cycleSetHTML(s){
   return `<p class="d-h dopen">${season} tier set <span class="mnote" style="text-transform:none;letter-spacing:0">${from}</span></p><div class="setbox">
     ${piece("2", set?.set2, p?.set2)}
     ${piece("4", set?.set4, p?.set4)}
+    ${review ? `<div class="set-review"><b>Set review</b> · <a href="${esc(safeHref(review.source))}" target="_blank" rel="noopener">${esc(review.author)}, ${esc(review.asOf)}</a>
+      <p>${esc(review.summary)}</p><span class="mnote">Set only · excluded from forecast${s.outlook?.latestTuning > review.asOf ? " · predates later tuning" : ""}</span></div>` : ""}
   </div>${p?.watch?`<div class="watch"><b>Watch</b>${esc(p.watch)}</div>`:""}`;
 }
 function tierSetHTML(s){
@@ -2465,7 +2480,7 @@ function drawerHTML(s){
     cyc.other ? `${cyc.other} ${cyc.set ? "other " : ""}change${cyc.other===1 ? "" : "s"}` : ""
   ].filter(Boolean);
   const left = (p && showPtr) ? `
-       <p class="d-summary">${p.theme?`<span class="theme">${esc(p.theme)}</span><br>`:""}${esc(p.summary)}${draftSrcHTML(p)}</p>
+       <p class="d-summary">${p.theme?`<span class="theme">${esc(p.theme)}</span><br>`:""}${esc(p.summary)}${draftSrcHTML(p)}${tuningNote(s,p.asOf)}</p>
        ${signalHTML}<p class="d-h">Key changes</p>
        <ul class="d-list">${(p.changes||[]).map(c=>`<li>${esc(c)}</li>`).join("")}</ul>` : showPtr ? `
        <p class="d-summary"><span class="theme">${cycParts.length ? `${esc(PHASE.ptr.label)}: ${cycParts.join(" and ")}` : `No ${esc(PHASE.ptr?.label ?? PHASE.liveLabel)} writeup yet`}</span><br>${(()=>{
@@ -2476,10 +2491,13 @@ function drawerHTML(s){
          const tk = CREATOR_TAKES.filter(t=>t.class===s.class && t.spec===s.spec && !t.superseded && takeEra(t)==="ptr").length;
          // Plain words (2026-12-05, visitor audit): this read "their corroboration-weighted
          // aggregate steers the outlook above", jargon about a line that sits BELOW it.
+         const review = cycleSetReviewOf(s);
+         const coverage = `No theorycrafter has written up ${esc(FC_PATCH)} for this spec as a whole yet.` +
+           (review ? ` See ${esc(review.author)}’s review of the set bonuses below.` : "");
          const takesNote = tk
-           ? `No theorycrafter has written up ${esc(FC_PATCH)} for this spec yet, but ${tk} cited creator take${tk===1?"":"s"} ${tk===1?"covers":"cover"} it (Creator takes, right column)${s.outlook ? `${tk===1?" and feeds":" and together feed"} the ${esc(FC_PATCH)} outlook below` : ""}.`
-           : cycParts.length
-             ? `No theorycrafter has written up ${esc(FC_PATCH)} for this spec yet, and no creator take covers it.`
+           ? `${coverage} See ${tk} cited creator take${tk===1?"":"s"} below. Only current opinions count toward the forecast.`
+           : cycParts.length || review
+             ? `${coverage} No creator take covers it.`
              : `No ${esc(FC_PATCH)} analysis has surfaced for this spec yet: no official notes, no writeup, no creator takes.`;
          const official = cycParts.length
            ? `From Blizzard's ${esc(PHASE.ptr.label)} development notes, listed below${cyc.set ? `; the set's bonuses are in the Season ${esc(cyc.set.season)} tier set box` : ""}. `
@@ -3122,8 +3140,8 @@ function render(){
     const qual = state.source === "projection" ? (FROZEN_FC
         // The record, not a recomputation: the qualifier is the anti-misattribution surface
         // (a screenshot must not read a frozen forecast as a live opinion).
-        ? `12.1 forecast — frozen ${FROZEN_FC.date}`
-        : `${seasonLabelOf(SEASON_ORDER[SEASON_ORDER.indexOf(PHASE.liveSeason) + 1]) ?? "12.1"} forecast`)
+        ? `${FC_PATCH} forecast — frozen ${FROZEN_FC.date}`
+        : `${FC_PATCH} forecast`)
       // One season, and not the live one: label the column with ITS patch. A frozen source
       // is the interesting case — its letters in the consensus are the live-season ones, but
       // in ITS OWN column the page is showing what that outlet publishes now, which is next
@@ -4276,12 +4294,13 @@ function renderMovers(){
      comparison, so the heading stops saying "into" (audit 2026-08-22). Deliberately not
      "where we were wrong": week-one tier lists churn hard and the report card only scores
      after SETTLE_DAYS, so a verdict here would overclaim what the data can support. */
+  const basis = FROZEN_FC ? "The frozen forecast uses the evidence available on its declaration date." : forecastBasisSentence();
   const moversTitle = FROZEN_FC ? "Forecast vs. live consensus" : `Into ${esc(FC_PATCH)} — biggest movers`;
   host.innerHTML = `<details class="movers"><summary><b>${moversTitle}</b> <span class="mnote">${FROZEN_FC ? `our frozen ${esc(FROZEN_FC.date)} forecast against today's live reading — ${FORECAST_REPORT ? 'current comparison; settled report below' : 'not yet a grade'}` : `our forecast vs the live consensus`} · ${movedSpecs} of ${SPECS.length} specs change tier</span></summary>
-    <p class="mnote mvr-note">This is <b>our own ${esc(FC_PATCH)} projection</b>, not a source — live consensus blended with PTR testing and Dummy Dome data, shifted by the tuning outlook. Points are forecast-score deltas. Open a spec for its full basis.</p>
+    <p class="mnote mvr-note"><b>Our ${esc(FC_PATCH)} forecast</b> — ${esc(basis)} Points show the difference from live consensus. Open a spec to see its inputs.</p>
     <div class="mvr-cols">
-      <div><p class="d-h">${FROZEN_FC ? "Forecast above live" : `Rising into ${esc(PHASE.liveLabel)}`}</p><div class="chlist">${risers.map(cell).join("") || "<span class='mnote'>None.</span>"}</div></div>
-      <div><p class="d-h">${FROZEN_FC ? "Forecast below live" : `Falling into ${esc(PHASE.liveLabel)}`}</p><div class="chlist">${fallers.map(cell).join("") || "<span class='mnote'>None.</span>"}</div></div>
+      <div><p class="d-h">${FROZEN_FC ? "Forecast above live" : `Rising into ${esc(FC_PATCH)}`}</p><div class="chlist">${risers.map(cell).join("") || "<span class='mnote'>None.</span>"}</div></div>
+      <div><p class="d-h">${FROZEN_FC ? "Forecast below live" : `Falling into ${esc(FC_PATCH)}`}</p><div class="chlist">${fallers.map(cell).join("") || "<span class='mnote'>None.</span>"}</div></div>
     </div></details>`;
 }
 
@@ -4722,7 +4741,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
     raid: [
       { key:"archivewcl", label:"Historical WCL aggregate", era:"live", archive:true, tip:"Historical Warcraft Logs aggregate, Mythic raid — preserved source labels and within-role ranks. No verified equivalent current aggregate.",
         names:{ DPS:"Median rDPS (Mythic, all bosses)", Tank:"Median rDPS (Mythic, all bosses, tank)", Healer:"Median HPS (Mythic, all bosses)" } },
-      { key:"archon", label:"Archon (M)", era:"live", tip:"Archon 95th-percentile THROUGHPUT, Mythic raid (not popularity). Sparse early-season — see Archon (H) for the dense series. Rank within role.",
+      { key:"archon", label:"Archon (M)", era:"live", tip:"Archon 95th-percentile throughput in Mythic raid. Rank within role.",
         /* Tank reads the same DPS family as DPS specs — Archon's tank rankings page IS tank
            throughput and its rows merge under this name (DK Blood etc.). Tank:null here
            rendered "·" = "not measured for a tank", which was false: a ranked 6-row tank
@@ -4732,7 +4751,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
          Mythic pool (the season-uniform guard and the Robydoby difficulty-labeling rule both
          forbid it). It is also the CURRENT basis of Archon's raid letter column, so this is
          the rank column that agrees with those letters while Mythic densifies. */
-      { key:"archonh", label:"Archon (H)", era:"live", tip:"Archon 95th-percentile THROUGHPUT, Heroic raid — the dense early-season series (~170x the Mythic parses) and the current basis of Archon's raid letters. Rank within role.",
+      { key:"archonh", label:"Archon (H)", era:"live", tip:"Archon 95th-percentile throughput in Heroic raid. Rank within role. Archon's Heroic throughput tier list supplies the raid letters.",
         names:{ DPS:"95th pct DPS (Heroic)", Tank:"95th pct DPS (Heroic)", Healer:"95th pct HPS (Heroic)" } },
       { key:"pop", label:"Popularity", era:"live", tip:"Archon raid popularity — how many players run the spec, not how well it performs. Rank within role.",
         names:{ DPS:"Popularity", Tank:"Popularity", Healer:"Popularity" } },

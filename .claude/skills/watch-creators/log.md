@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-12 (interactive audit follow-up, targeted review)
+
+- No videos processed, six remain pending. The Android client did not supply usable formats and the subtitle-only request returned HTTP 429. Stopped there. Sha’s December 7 M+ take was already superseded. His separate both-brackets defensive analysis still covers raid, so it stays.
+
 ## 2026-12-12 (nightly, ~03:45 UTC) — 4 videos processed; queue 4 -> 6; 4 takes, 0 metaNotes
 
 - Supadata ok, 4 requested / 4 fetched (34 counted requests in 30 days, limit null).

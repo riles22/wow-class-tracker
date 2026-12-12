@@ -3,8 +3,8 @@ name: Data freshness heartbeat
 # The 2026-07-09→07-12 nightly gap and the quietly-stale sources the external audit
 # flagged were only findable by reading workflow logs. This heartbeat makes absence
 # itself visible: once a day (after the nightly window) it checks the COMMITTED
-# state — how old the last refresh signal is (manifest startedAt at full-timestamp
-# precision), and every required source's data age against
+# state — the latest nightly manifest and desktop source publication separately,
+# and every required source's data age against
 # data/required-sources.json — and on any violation maintains ONE alert issue.
 # Issue lifecycle (re-audit 2026-07-14, unchanged): body refreshed daily while stale,
 # comment only when the violating set changes (fingerprint), auto-close on recovery.
@@ -64,7 +64,7 @@ env:
   # a missed nightly, the phase-flip gate, the minSuccessfulSources restore gate, the
   # in-season patch-label gate (2026-09-26) and a malformed acceptedStale entry
   # (2026-10-06). The optional suffix keeps one red even if it were ever marked accepted.
-  PIPELINE_KEYS: "^(run-age|snapshot-phase|min-sources-floor|live-patch-label|accepted-stale-invalid)([.]accepted)?$"
+  PIPELINE_KEYS: "^(run-age|desktop-age|snapshot-phase|min-sources-floor|live-patch-label|accepted-stale-invalid)([.]accepted)?$"
 
 jobs:
   heartbeat:
@@ -77,6 +77,9 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # independently locate the last nightly and desktop commits
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
@@ -194,8 +197,10 @@ jobs:
               fired+=("weekly (Monday) reminder, unaccepted keys: ${unaccepted}")
             fi
             if [[ ",${pipeline}," == *",run-age,"* ]]; then
-              signal="$(sed -n 's/^ *last refresh signal: //p' freshness-report.txt | sed -n 1p)"
-              echo "::error title=NIGHTLY MISSED::$(esc "run-age: the newest committed refresh signal (${signal:-none found}) is older than maxRunAgeHours in data/required-sources.json. The nightly has not published; check its workflow runs.")"
+              echo "::error title=NIGHTLY MISSED::Check the latest nightly workflow and its published manifest."
+            fi
+            if [[ ",${pipeline}," == *",desktop-age,"* ]]; then
+              echo "::error title=DESKTOP REFRESH MISSED::Check the desktop wow-ptr-watch task and its latest source publication."
             fi
           fi
 

@@ -478,6 +478,19 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
       if (spec.survivability.source && !allSources.has(spec.survivability.source)) errors.push(`specs.json: ${key} survivability from unknown source "${spec.survivability.source}"`);
     }
 
+    // A set review can describe tradeoffs without judging the spec. Never let it
+    // acquire a verdict or lose the original publication date and attribution.
+    if (spec.ptrSetReview != null) {
+      const r = spec.ptrSetReview, w = `specs.json: ${key} ptrSetReview`;
+      for (const k of ["marker", "author", "summary", "source", "asOf"]) {
+        if (typeof r[k] !== "string" || !r[k].trim()) errors.push(`${w} needs ${k}`);
+      }
+      if (Object.keys(r).some(k => !["marker", "author", "summary", "source", "asOf"].includes(k)))
+        errors.push(`${w} contains an unknown field`);
+      isoOk(r.asOf, w);
+      urlOk(r.source, w);
+      hostOk(r.source, WRITEUP_HOSTS, w);
+    }
     if (spec.ptr != null) { // omitted ptr == null ptr: every consumer treats both as "not tracked"
       if (!VERDICTS.has(spec.ptr?.verdict)) errors.push(`specs.json: ${key} ptr.verdict "${spec.ptr?.verdict}" invalid`);
       if (typeof spec.ptr?.summary !== "string" || !spec.ptr.summary) errors.push(`specs.json: ${key} ptr.summary missing`);
