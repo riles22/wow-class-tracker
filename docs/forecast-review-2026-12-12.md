@@ -28,7 +28,7 @@ A separate sensitivity check applied today's cycle rules to the June 18 opening 
 
 ## What changed on December 12
 
-Three 12.2 forecasts dropped from A+ to A. They are Unholy Death Knight in Mythic+, Restoration Druid in raid and Subtlety Rogue in raid. All 80 live grades and all 80 shadow forecasts stayed the same. See the [December 12 snapshot](../data/history/2026-12-12.json).
+In the [initial model update](https://github.com/riles22/wow-class-tracker/commit/d58cb4bbc1c5541ad5d2f1618449861125fba272), three 12.2 forecasts dropped from A+ to A. They are Unholy Death Knight in Mythic+, Restoration Druid in raid and Subtlety Rogue in raid. All 80 live grades and all 80 shadow forecasts stayed the same. The [end-of-day snapshot](../data/history/2026-12-12.json) also includes the later source and PTR changes below.
 
 - DPS requires three distinct creators with a directional opinion in the same bracket before their opinions can move a grade. Multiple claims by one creator count once. The one-creator rule remains for tanks and healers.
 - After spec-specific PTR tuning, older writeups, specialist takes and general opinions remain visible with dates but lose their vote. Same-day opinions stay because the stored dates cannot establish order. Mixed tuning can reset evidence without casting a directional vote.
@@ -47,9 +47,11 @@ To measure the effect of dropping a source, remove its ratings from a fresh copy
 | Archon | 11 | 8 | 6 | 9 |
 | Wowhead | 7 | 10 | 6 | 3 |
 
-**Prepare to switch Archon to Mythic.** The December 12 Mythic sample covers 27 DPS, seven healers and six tanks, with minima of 383, 562 and 1,895 parses respectively. DPS had 274,519 parses in total and a median of 8,950. The December 11 Heroic DPS sample had 1,524,714 parses and a median of 38,893. The dates differ by one day.
+**Archon returned to Mythic raid throughput on December 12.** The December 12 Mythic sample covers 27 DPS, seven healers and six tanks, with minima of 383, 562 and 1,895 parses respectively. DPS had 274,519 parses in total and a median of 8,950. The December 11 Heroic DPS sample had 1,524,714 parses and a median of 38,893. The dates differ by one day.
 
-The coverage trigger has been met. Next, capture the Heroic and Mythic **throughput tier lists** together for all three roles using [the capture tool](../src/archon-capture.mjs). Compare all 40 letter pairs, review resulting consensus moves and switch the registry with a `CONSENSUS_VERSION` bump. Until then Heroic supplies the letters. The parse counts above only establish sample coverage.
+The desktop follow-up compared all 40 letter pairs from the same December 12 capture with [the capture tool](../src/archon-capture.mjs). Heroic reproduced all 40 stored letters. Mythic changed nine DPS, five healers and four tanks. Vengeance went from C to A and Augmentation from B to S, the only two-step moves. Consensus v7 resets movement comparisons. Heroic and Mythic numbers remain separate.
+
+Eight live raid grades moved. Blood went from S to A+. Balance, Restoration Druid and Devastation rose from A to A+. Fire and Fury rose from C to B. Brewmaster and Holy Paladin fell from A to B. The change also moved six raid forecast tiers. No Mythic+ tiers, numeric values or sample counts changed in the comparison. A separate refresh of survivability lowered Elemental from S to A and Assassination and Vengeance from A to B.
 
 **Keep the two metrics warnings open.** [WoWMeta's manifest](https://data.wowmeta.com/manifest.json) still gives September 15. All 40 [ratings and sample counts](https://data.wowmeta.com/rankings/midnight/mplus/all/0.json) matched at stored precision. Bloodmallet returned 24 live MID2 profiles dated November 25, before the December 1 patch. Balance, Augmentation and Devastation had no charts. Retain the existing pool until the refreshed profiles pass the patch and season checks together.
 
@@ -57,9 +59,9 @@ The coverage trigger has been met. Next, capture the Heroic and Mythic **through
 
 The [Unholy](https://www.wowhead.com/news=384206/interesting-but-bugged-unholy-death-knight-patch-12-2-tier-set-review) and [Survival](https://www.wowhead.com/news=384205/lackluster-gameplay-implications-survival-patch-12-2-tier-set-review) articles assess bonuses. Two new Unholy issues are in the [bug ledger](../data/known-bugs.json). The [official thread](https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748) still ended at post 9.
 
-On December 12, 39 specs lacked a current whole-spec writeup, 37 lacked a set review and 28 in each bracket lacked a current specialist take. Of the 26 missing a writeup and both bracket opinions, start with **Unholy Death Knight, Restoration Druid and Subtlety Rogue**. Their forecast tiers changed in this review. Next, revisit specs whose opinions predate tuning.
+Before the desktop follow-up, 39 specs lacked a current whole-spec writeup, 37 lacked a set review and 28 in each bracket lacked a current specialist take. Of the 26 missing a writeup and both bracket opinions, start with **Unholy Death Knight, Restoration Druid and Subtlety Rogue**. Their forecast tiers changed in this review. Next, revisit specs whose opinions predate tuning.
 
-The [WCL probe](../src/wcl-probe.mjs) found no usable PTR board in the five candidate zones. Six videos remain queued after a caption rate limit. Recheck testing when a board becomes available and verify its season, bracket and sample before enabling collection.
+The [WCL probe](../src/wcl-probe.mjs) found no usable PTR board in the five candidate zones. The desktop pass added ten signed set reviews and [Seiryoku's Windwalker assessment](https://us.forums.blizzard.com/en/wow/t/windwalker-feedback-ptr-12-3/2442559). That assessment alone moved Windwalker's raid forecast from A to A+, with confidence still low. As of the desktop commit, 38 specs lacked a full writeup and 26 lacked a set review. The six queued videos and two new raid tests await the nightly transcript pass. Recheck testing when a board becomes available and verify its season, bracket and sample before enabling collection.
 
 Run `npm run coverage` for the latest gaps and `npm run audit:creators -- --strict` for creator checks. Sha's December 7 Brewmaster defensive analysis and December 10 damage read cover different claims. Keep both and leave the earlier replaced Mythic+ take superseded.
 

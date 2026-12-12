@@ -4,7 +4,7 @@
   "projectionVersion": 15,
   "shadowProjectionVersion": 13,
   "rankVersion": 3,
-  "consensusVersion": 6,
+  "consensusVersion": 7,
   "sourceReceipts": {
     "schemaVersion": 1,
     "liveSeason": "s2",
@@ -301,26 +301,26 @@
         "kind": "tier-list",
         "scale": "archon",
         "author": "Archon.gg (statistical)",
-        "methodology": "Archon uses a rolling 14-day window of Warcraft Logs parses and Blizzard leaderboards. Raid letters use its Heroic throughput tier list. Mythic+ letters use its score tier list. Heroic was selected on August 25, 2026 because Mythic lacked full coverage. Once all 27 DPS specs have healthy Mythic samples, switching requires review of the Mythic throughput lists, a registry change and a CONSENSUS_VERSION bump. The separate Mythic and Heroic rankings supply metrics only. U.GG uses different filters and has no verified equivalence.",
+        "methodology": "Archon uses a rolling 14-day window of Warcraft Logs parses and Blizzard leaderboards. Raid letters use the Mythic throughput tier list. Mythic+ letters use the score tier list. Heroic supplied raid letters from August 25 until December 12, 2026, when Mythic coverage recovered across all roles. The two difficulties keep separate numeric rankings.",
         "pages": [
           {
             "bracket": "raid",
             "role": "DPS",
-            "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/heroic/all-bosses",
+            "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/mythic/all-bosses",
             "snapshot": "2026-12-12",
             "seasonVerified": "s2"
           },
           {
             "bracket": "raid",
             "role": "Healer",
-            "url": "https://www.archon.gg/wow/tier-list/healer-rankings/raid/heroic/all-bosses",
+            "url": "https://www.archon.gg/wow/tier-list/healer-rankings/raid/mythic/all-bosses",
             "snapshot": "2026-12-12",
             "seasonVerified": "s2"
           },
           {
             "bracket": "raid",
             "role": "Tank",
-            "url": "https://www.archon.gg/wow/tier-list/tank-rankings/raid/heroic/all-bosses",
+            "url": "https://www.archon.gg/wow/tier-list/tank-rankings/raid/mythic/all-bosses",
             "snapshot": "2026-12-12",
             "seasonVerified": "s2"
           },
@@ -375,8 +375,8 @@
           {
             "bracket": "raid",
             "role": "DPS",
-            "label": "Mythic rankings — DPS (95th-pct numbers)",
-            "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/mythic/all-bosses",
+            "label": "Heroic rankings — DPS (95th-pct numbers)",
+            "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/heroic/all-bosses",
             "snapshot": "2026-12-12",
             "seasonVerified": "s2",
             "ancillary": true
@@ -384,8 +384,8 @@
           {
             "bracket": "raid",
             "role": "Healer",
-            "label": "Mythic rankings — Healer (95th-pct numbers)",
-            "url": "https://www.archon.gg/wow/tier-list/healer-rankings/raid/mythic/all-bosses",
+            "label": "Heroic rankings — Healer (95th-pct numbers)",
+            "url": "https://www.archon.gg/wow/tier-list/healer-rankings/raid/heroic/all-bosses",
             "snapshot": "2026-12-12",
             "seasonVerified": "s2",
             "ancillary": true
@@ -393,15 +393,15 @@
           {
             "bracket": "raid",
             "role": "Tank",
-            "label": "Mythic rankings — Tank (95th-pct numbers)",
-            "url": "https://www.archon.gg/wow/tier-list/tank-rankings/raid/mythic/all-bosses",
+            "label": "Heroic rankings — Tank (95th-pct numbers)",
+            "url": "https://www.archon.gg/wow/tier-list/tank-rankings/raid/heroic/all-bosses",
             "snapshot": "2026-12-12",
             "seasonVerified": "s2",
             "ancillary": true
           }
         ],
-        "notes": "Fetch recipe: parse the __NEXT_DATA__ JSON script tag from raw HTML (WebFetch markdown drops it). Raid pages carry three tierLists (popularity/throughput/survivability) — use metric \"throughput\"; M+ pages use metric \"score\". The Heroic raid pages (the letter basis since 2026-08-25) parse with the IDENTICAL recipe — only the /heroic/ path segment differs; the ancillary Mythic rankings pages feed the \"(Mythic)\" numeric families and survivability. U.GG has its own methodology and filters; it is not a verified equivalent mirror or replacement feed.",
-        "summary": "Letter grades computed from logged play. Raid tiers come from its THROUGHPUT list and M+ tiers from its SCORE list — never the default popularity grouping, which ranks how often a spec is played rather than how it performs."
+        "notes": "Select the throughput list by name for Mythic raid and the score list for Mythic+. The Mythic raid pages also supply raid popularity and survivability. Heroic rankings supply only the separate Heroic numeric series. U.GG has its own methodology and filters.",
+        "summary": "Archon ranks logged play. Raid grades use Mythic throughput, and Mythic+ grades use score. Popularity is shown separately."
       }
     ],
     "seasonFinal": {
@@ -717,7 +717,7 @@
   "specs": {
     "Death Knight|Blood": {
       "consensus": {
-        "raid": "S",
+        "raid": "A+",
         "mplus": "S"
       },
       "ranks": {
@@ -751,7 +751,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 2
       },
       "scores": {
-        "raid": 91,
+        "raid": 85,
         "mplus": 98
       },
       "consensusSources": {
@@ -771,7 +771,7 @@
       "projection": {
         "raid": {
           "tier": "S",
-          "score": 95,
+          "score": 89,
           "confidence": "low"
         },
         "mplus": {
@@ -783,7 +783,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "S",
-          "score": 95,
+          "score": 89,
           "confidence": "low"
         },
         "mplus": {
@@ -797,7 +797,7 @@
           "icyveins": "S",
           "method": "S",
           "wowhead": "S",
-          "archon": "A"
+          "archon": "B"
         },
         "mplus": {
           "icyveins": "S",
@@ -1235,7 +1235,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 6
       },
       "scores": {
-        "raid": 43,
+        "raid": 55,
         "mplus": 62
       },
       "consensusSources": {
@@ -1255,7 +1255,7 @@
       "projection": {
         "raid": {
           "tier": "B",
-          "score": 43,
+          "score": 55,
           "confidence": "low"
         },
         "mplus": {
@@ -1267,7 +1267,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 43,
+          "score": 55,
           "confidence": "low"
         },
         "mplus": {
@@ -1280,7 +1280,7 @@
         "raid": {
           "icyveins": "B",
           "wowhead": "B",
-          "archon": "C",
+          "archon": "A",
           "method": "B"
         },
         "mplus": {
@@ -1293,7 +1293,7 @@
     },
     "Druid|Balance": {
       "consensus": {
-        "raid": "A",
+        "raid": "A+",
         "mplus": "B"
       },
       "ranks": {
@@ -1334,7 +1334,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 4
       },
       "scores": {
-        "raid": 70,
+        "raid": 77,
         "mplus": 54
       },
       "consensusSources": {
@@ -1354,7 +1354,7 @@
       "projection": {
         "raid": {
           "tier": "A+",
-          "score": 77,
+          "score": 84,
           "confidence": "low"
         },
         "mplus": {
@@ -1366,7 +1366,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A+",
-          "score": 77,
+          "score": 84,
           "confidence": "low"
         },
         "mplus": {
@@ -1380,7 +1380,7 @@
           "icyveins": "A",
           "method": "A",
           "wowhead": "A",
-          "archon": "A"
+          "archon": "S"
         },
         "mplus": {
           "icyveins": "A",
@@ -1431,7 +1431,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 22
       },
       "scores": {
-        "raid": 33,
+        "raid": 39,
         "mplus": 71
       },
       "consensusSources": {
@@ -1451,7 +1451,7 @@
       "projection": {
         "raid": {
           "tier": "C",
-          "score": 29,
+          "score": 35,
           "confidence": "low"
         },
         "mplus": {
@@ -1463,7 +1463,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "C",
-          "score": 29,
+          "score": 35,
           "confidence": "low"
         },
         "mplus": {
@@ -1477,7 +1477,7 @@
           "icyveins": "B",
           "method": "C",
           "wowhead": "C",
-          "archon": "C"
+          "archon": "B"
         },
         "mplus": {
           "icyveins": "S",
@@ -1523,7 +1523,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 3
       },
       "scores": {
-        "raid": 64,
+        "raid": 70,
         "mplus": 84
       },
       "consensusSources": {
@@ -1543,7 +1543,7 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 64,
+          "score": 70,
           "confidence": "low"
         },
         "mplus": {
@@ -1555,7 +1555,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A",
-          "score": 64,
+          "score": 70,
           "confidence": "low"
         },
         "mplus": {
@@ -1569,7 +1569,7 @@
           "icyveins": "A",
           "method": "A",
           "wowhead": "A",
-          "archon": "B"
+          "archon": "A"
         },
         "mplus": {
           "icyveins": "S",
@@ -1581,7 +1581,7 @@
     },
     "Druid|Restoration": {
       "consensus": {
-        "raid": "A",
+        "raid": "A+",
         "mplus": "B"
       },
       "ranks": {
@@ -1617,7 +1617,7 @@
         "warcraftlogs|raid|Leaderboard median HPS (S2 Mythic: Kith'ix, top 100)": 3
       },
       "scores": {
-        "raid": 71,
+        "raid": 78,
         "mplus": 53
       },
       "consensusSources": {
@@ -1636,8 +1636,8 @@
       },
       "projection": {
         "raid": {
-          "tier": "A",
-          "score": 67,
+          "tier": "A+",
+          "score": 74,
           "confidence": "low"
         },
         "mplus": {
@@ -1649,7 +1649,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A+",
-          "score": 75,
+          "score": 82,
           "confidence": "low"
         },
         "mplus": {
@@ -1663,7 +1663,7 @@
           "icyveins": "S",
           "method": "B",
           "wowhead": "A",
-          "archon": "A"
+          "archon": "S"
         },
         "mplus": {
           "icyveins": "A+",
@@ -1712,7 +1712,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 11
       },
       "scores": {
-        "raid": 43,
+        "raid": 56,
         "mplus": 34
       },
       "consensusSources": {
@@ -1732,7 +1732,7 @@
       "projection": {
         "raid": {
           "tier": "B",
-          "score": 43,
+          "score": 56,
           "confidence": "low"
         },
         "mplus": {
@@ -1744,7 +1744,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 43,
+          "score": 56,
           "confidence": "low"
         },
         "mplus": {
@@ -1758,7 +1758,7 @@
           "icyveins": "B",
           "method": "C",
           "wowhead": "B",
-          "archon": "B"
+          "archon": "S"
         },
         "mplus": {
           "icyveins": "C",
@@ -1770,7 +1770,7 @@
     },
     "Evoker|Devastation": {
       "consensus": {
-        "raid": "A",
+        "raid": "A+",
         "mplus": "C"
       },
       "ranks": {
@@ -1811,7 +1811,7 @@
         "mythicstats|mplus|Top-2000 keys representation": 25
       },
       "scores": {
-        "raid": 70,
+        "raid": 77,
         "mplus": 37
       },
       "consensusSources": {
@@ -1830,8 +1830,8 @@
       },
       "projection": {
         "raid": {
-          "tier": "A",
-          "score": 70,
+          "tier": "A+",
+          "score": 77,
           "confidence": "low"
         },
         "mplus": {
@@ -1842,8 +1842,8 @@
       },
       "shadowProjection": {
         "raid": {
-          "tier": "A",
-          "score": 70,
+          "tier": "A+",
+          "score": 77,
           "confidence": "low"
         },
         "mplus": {
@@ -1857,7 +1857,7 @@
           "icyveins": "A+",
           "method": "A",
           "wowhead": "B",
-          "archon": "A"
+          "archon": "S"
         },
         "mplus": {
           "icyveins": "B",
@@ -2355,7 +2355,7 @@
     },
     "Mage|Fire": {
       "consensus": {
-        "raid": "C",
+        "raid": "B",
         "mplus": "C"
       },
       "ranks": {
@@ -2394,7 +2394,7 @@
         "mythicstats|mplus|Top-2000 keys representation": 25
       },
       "scores": {
-        "raid": 37,
+        "raid": 43,
         "mplus": 39
       },
       "consensusSources": {
@@ -2414,7 +2414,7 @@
       "projection": {
         "raid": {
           "tier": "B",
-          "score": 41,
+          "score": 47,
           "confidence": "low"
         },
         "mplus": {
@@ -2426,7 +2426,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 41,
+          "score": 47,
           "confidence": "low"
         },
         "mplus": {
@@ -2440,7 +2440,7 @@
           "icyveins": "A",
           "method": "C",
           "wowhead": "C",
-          "archon": "C"
+          "archon": "B"
         },
         "mplus": {
           "icyveins": "B",
@@ -2551,7 +2551,7 @@
     },
     "Monk|Brewmaster": {
       "consensus": {
-        "raid": "A",
+        "raid": "B",
         "mplus": "B"
       },
       "ranks": {
@@ -2585,7 +2585,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 4
       },
       "scores": {
-        "raid": 60,
+        "raid": 54,
         "mplus": 52
       },
       "consensusSources": {
@@ -2605,7 +2605,7 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 64,
+          "score": 58,
           "confidence": "low"
         },
         "mplus": {
@@ -2617,7 +2617,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A",
-          "score": 64,
+          "score": 58,
           "confidence": "low"
         },
         "mplus": {
@@ -2631,7 +2631,7 @@
           "icyveins": "A",
           "method": "A",
           "wowhead": "B",
-          "archon": "B"
+          "archon": "C"
         },
         "mplus": {
           "icyveins": "A+",
@@ -2679,7 +2679,7 @@
         "warcraftlogs|raid|Leaderboard median HPS (S2 Mythic: Kith'ix, top 100)": 5
       },
       "scores": {
-        "raid": 55,
+        "raid": 49,
         "mplus": 54
       },
       "consensusSources": {
@@ -2699,7 +2699,7 @@
       "projection": {
         "raid": {
           "tier": "B",
-          "score": 55,
+          "score": 49,
           "confidence": "low"
         },
         "mplus": {
@@ -2711,7 +2711,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 55,
+          "score": 49,
           "confidence": "low"
         },
         "mplus": {
@@ -2725,7 +2725,7 @@
           "icyveins": "B",
           "method": "B",
           "wowhead": "B",
-          "archon": "A"
+          "archon": "B"
         },
         "mplus": {
           "icyveins": "A",
@@ -2777,7 +2777,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 9
       },
       "scores": {
-        "raid": 64,
+        "raid": 71,
         "mplus": 77
       },
       "consensusSources": {
@@ -2796,25 +2796,25 @@
       },
       "projection": {
         "raid": {
-          "tier": "A",
-          "score": 64,
+          "tier": "A+",
+          "score": 81,
           "confidence": "low"
         },
         "mplus": {
           "tier": "A+",
-          "score": 77,
+          "score": 87,
           "confidence": "low"
         }
       },
       "shadowProjection": {
         "raid": {
-          "tier": "A",
-          "score": 64,
+          "tier": "A+",
+          "score": 81,
           "confidence": "low"
         },
         "mplus": {
           "tier": "A+",
-          "score": 77,
+          "score": 87,
           "confidence": "low"
         }
       },
@@ -2823,7 +2823,7 @@
           "icyveins": "A",
           "method": "B",
           "wowhead": "A",
-          "archon": "A"
+          "archon": "S"
         },
         "mplus": {
           "icyveins": "S",
@@ -2835,7 +2835,7 @@
     },
     "Paladin|Holy": {
       "consensus": {
-        "raid": "A",
+        "raid": "B",
         "mplus": "S"
       },
       "ranks": {
@@ -2871,7 +2871,7 @@
         "warcraftlogs|raid|Leaderboard median HPS (S2 Mythic: Kith'ix, top 100)": 4
       },
       "scores": {
-        "raid": 62,
+        "raid": 56,
         "mplus": 98
       },
       "consensusSources": {
@@ -2890,8 +2890,8 @@
       },
       "projection": {
         "raid": {
-          "tier": "A",
-          "score": 62,
+          "tier": "B",
+          "score": 56,
           "confidence": "low"
         },
         "mplus": {
@@ -2902,8 +2902,8 @@
       },
       "shadowProjection": {
         "raid": {
-          "tier": "A",
-          "score": 62,
+          "tier": "B",
+          "score": 56,
           "confidence": "low"
         },
         "mplus": {
@@ -2917,7 +2917,7 @@
           "icyveins": "B",
           "method": "S",
           "wowhead": "B",
-          "archon": "B"
+          "archon": "C"
         },
         "mplus": {
           "icyveins": "S",
@@ -3249,7 +3249,7 @@
         "warcraftlogs|raid|Leaderboard median HPS (S2 Mythic: Kith'ix, top 100)": 2
       },
       "scores": {
-        "raid": 84,
+        "raid": 77,
         "mplus": 49
       },
       "consensusSources": {
@@ -3269,7 +3269,7 @@
       "projection": {
         "raid": {
           "tier": "A+",
-          "score": 84,
+          "score": 77,
           "confidence": "low"
         },
         "mplus": {
@@ -3281,7 +3281,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A+",
-          "score": 84,
+          "score": 77,
           "confidence": "low"
         },
         "mplus": {
@@ -3295,7 +3295,7 @@
           "icyveins": "S",
           "method": "A",
           "wowhead": "A",
-          "archon": "S"
+          "archon": "A"
         },
         "mplus": {
           "icyveins": "B",
@@ -3349,7 +3349,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 5
       },
       "scores": {
-        "raid": 74,
+        "raid": 81,
         "mplus": 49
       },
       "consensusSources": {
@@ -3368,8 +3368,8 @@
       },
       "projection": {
         "raid": {
-          "tier": "A+",
-          "score": 81,
+          "tier": "S",
+          "score": 88,
           "confidence": "low"
         },
         "mplus": {
@@ -3380,8 +3380,8 @@
       },
       "shadowProjection": {
         "raid": {
-          "tier": "A+",
-          "score": 81,
+          "tier": "S",
+          "score": 88,
           "confidence": "low"
         },
         "mplus": {
@@ -3395,7 +3395,7 @@
           "icyveins": "A+",
           "method": "A",
           "wowhead": "A",
-          "archon": "A"
+          "archon": "S"
         },
         "mplus": {
           "icyveins": "B",
@@ -3445,7 +3445,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 17
       },
       "scores": {
-        "raid": 62,
+        "raid": 68,
         "mplus": 89
       },
       "consensusSources": {
@@ -3464,8 +3464,8 @@
       },
       "projection": {
         "raid": {
-          "tier": "A",
-          "score": 69,
+          "tier": "A+",
+          "score": 75,
           "confidence": "low"
         },
         "mplus": {
@@ -3477,7 +3477,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A",
-          "score": 67,
+          "score": 73,
           "confidence": "low"
         },
         "mplus": {
@@ -3491,7 +3491,7 @@
           "icyveins": "A+",
           "method": "B",
           "wowhead": "A",
-          "archon": "B"
+          "archon": "A"
         },
         "mplus": {
           "icyveins": "S+",
@@ -3935,7 +3935,7 @@
         "warcraftlogs|raid|Leaderboard median HPS (S2 Mythic: Kith'ix, top 100)": 6
       },
       "scores": {
-        "raid": 64,
+        "raid": 58,
         "mplus": 77
       },
       "consensusSources": {
@@ -3955,7 +3955,7 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 68,
+          "score": 62,
           "confidence": "low"
         },
         "mplus": {
@@ -3967,7 +3967,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A",
-          "score": 68,
+          "score": 62,
           "confidence": "low"
         },
         "mplus": {
@@ -3981,7 +3981,7 @@
           "icyveins": "A",
           "method": "A",
           "wowhead": "A",
-          "archon": "B"
+          "archon": "C"
         },
         "mplus": {
           "icyveins": "S",
@@ -4385,7 +4385,7 @@
     },
     "Warrior|Fury": {
       "consensus": {
-        "raid": "C",
+        "raid": "B",
         "mplus": "B"
       },
       "ranks": {
@@ -4425,7 +4425,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 20
       },
       "scores": {
-        "raid": 34,
+        "raid": 40,
         "mplus": 54
       },
       "consensusSources": {
@@ -4444,8 +4444,8 @@
       },
       "projection": {
         "raid": {
-          "tier": "C",
-          "score": 37,
+          "tier": "B",
+          "score": 43,
           "confidence": "low"
         },
         "mplus": {
@@ -4456,8 +4456,8 @@
       },
       "shadowProjection": {
         "raid": {
-          "tier": "C",
-          "score": 38,
+          "tier": "B",
+          "score": 44,
           "confidence": "low"
         },
         "mplus": {
@@ -4471,7 +4471,7 @@
           "icyveins": "C",
           "method": "B",
           "wowhead": "C",
-          "archon": "C"
+          "archon": "B"
         },
         "mplus": {
           "icyveins": "A",

@@ -25,6 +25,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-12 (desktop follow-up, Mythic comparison and PTR review)
+
+Checked the official notes through the December 10 changes. [Seiryoku's December 7 article](https://us.forums.blizzard.com/en/wow/t/windwalker-feedback-ptr-12-3/2442559) explicitly evaluates the first 12.2 build. Added the positive Windwalker writeup and ten dated, display-only set reviews (Restoration Druid, Devastation, Subtlety, Retribution, Elemental, all three Warlocks, Holy Priest and Fury). Each source is linked in specs.json. Corrected the [Emerald Overflow extension](https://us.forums.blizzard.com/en/wow/t/restoration-druid-122-feedback/2446360), recorded [Pramaxis's December 11 follow-up](https://us.forums.blizzard.com/en/wow/t/resto-shaman-feedback-concerns/2438640/13) and added Destruction's Shadowburn report. Remaining gaps were 38 full writeups, 26 set reviews and 28 specialist reads in each bracket.
+
 ## 2026-12-12 (interactive audit follow-up, targeted review)
 
 - Two dated Wowhead set reviews from the RSS body, DoolB on Survival (384205) and Taeznak on Unholy (384206). Neither gives a whole-spec verdict. Added cited set reviews and two open Unholy reports for Mastery and Rider attacks. The Putrefy stack issue already had a record. Topic 2437748 still has five posts through #9, with no newer tuning.

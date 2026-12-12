@@ -8,7 +8,7 @@
         "icyveins": "S",
         "method": "S",
         "wowhead": "S",
-        "archon": "A"
+        "archon": "B"
       },
       "mplus": {
         "icyveins": "S",
@@ -3243,7 +3243,7 @@
       "raid": {
         "icyveins": "B",
         "wowhead": "B",
-        "archon": "C",
+        "archon": "A",
         "method": "B"
       },
       "mplus": {
@@ -3782,7 +3782,7 @@
       }
     ],
     "survivability": {
-      "tier": "A",
+      "tier": "B",
       "source": "archon",
       "asOf": "2026-12-12"
     },
@@ -3811,7 +3811,7 @@
         "icyveins": "A",
         "method": "A",
         "wowhead": "A",
-        "archon": "A"
+        "archon": "S"
       },
       "mplus": {
         "icyveins": "A",
@@ -4456,7 +4456,7 @@
         "icyveins": "B",
         "method": "C",
         "wowhead": "C",
-        "archon": "C"
+        "archon": "B"
       },
       "mplus": {
         "icyveins": "S",
@@ -5113,7 +5113,7 @@
         "icyveins": "A",
         "method": "A",
         "wowhead": "A",
-        "archon": "B"
+        "archon": "A"
       },
       "mplus": {
         "icyveins": "S",
@@ -5670,7 +5670,7 @@
         "icyveins": "S",
         "method": "B",
         "wowhead": "A",
-        "archon": "A"
+        "archon": "S"
       },
       "mplus": {
         "icyveins": "A+",
@@ -6243,6 +6243,13 @@
       "set4": "Nature's Swiftness, Tranquility, and Incarnation: Tree of Life or Convoke the Spirits have a 100% chance to grant Genesis, and its duration is increased by 8 seconds.",
       "source": "https://www.wowhead.com/item=271528",
       "asOf": "2026-09-05"
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-10",
+      "author": "Purplera1n",
+      "source": "https://us.forums.blizzard.com/en/wow/t/restoration-druid-122-feedback/2446360",
+      "summary": "In Mythic raid testing, chasing Void Orbs led to frequent Wild Growth casts even when the group needed little healing. Alongside Rejuvenation casts for Dreamsurge, that left little mana or time for Regrowth."
     }
   },
   {
@@ -6254,7 +6261,7 @@
         "icyveins": "B",
         "method": "C",
         "wowhead": "B",
-        "archon": "B"
+        "archon": "S"
       },
       "mplus": {
         "icyveins": "C",
@@ -6888,7 +6895,7 @@
         "icyveins": "A+",
         "method": "A",
         "wowhead": "B",
-        "archon": "A"
+        "archon": "S"
       },
       "mplus": {
         "icyveins": "B",
@@ -7522,6 +7529,13 @@
         "3": 369023,
         "5": 505419
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-04",
+      "author": "Baumritter",
+      "source": "https://eu.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/647937/6",
+      "summary": "Baumritter liked building up damage faster, but found the two-piece weaker on one target or more than five. The four-piece extended Rising Fury to 40 seconds in testing. Raid intermissions and travel between packs could waste much of that time."
     }
   },
   {
@@ -10770,7 +10784,7 @@
         "icyveins": "A",
         "method": "C",
         "wowhead": "C",
-        "archon": "C"
+        "archon": "B"
       },
       "mplus": {
         "icyveins": "B",
@@ -12094,7 +12108,7 @@
         "icyveins": "A",
         "method": "A",
         "wowhead": "B",
-        "archon": "B"
+        "archon": "C"
       },
       "mplus": {
         "icyveins": "A+",
@@ -12660,7 +12674,7 @@
         "icyveins": "B",
         "method": "B",
         "wowhead": "B",
-        "archon": "A"
+        "archon": "B"
       },
       "mplus": {
         "icyveins": "A",
@@ -13244,7 +13258,7 @@
         "icyveins": "A",
         "method": "B",
         "wowhead": "A",
-        "archon": "A"
+        "archon": "S"
       },
       "mplus": {
         "icyveins": "S",
@@ -13253,7 +13267,20 @@
         "archon": "A"
       }
     },
-    "ptr": null,
+    "ptr": {
+      "verdict": "Positive",
+      "theme": "A stronger case for single-target builds, with questions about group damage",
+      "summary": "Seiryoku welcomes the first 12.2 changes and sees several responses to player feedback. The apex talent has a clearer role against one target. Celestial Conduit and Strike of the Windlord still need work, and the Season 3 set may struggle to replace Season 2 against groups.",
+      "changes": [
+        "Tigereye Brew increases Zenith Stomp damage against a single target, giving Windwalkers a reason to take the apex talent there.",
+        "Seiryoku questions whether the damage buff to Strike of the Windlord justifies its Chi cost compared with Whirling Dragon Punch."
+      ],
+      "set2": "Rushing Wind Kick triggers an explosion that hits the primary target twice as hard. Seiryoku expects the new set to be much stronger on a single target than against groups.",
+      "set4": "Fists of Fury can activate Rushing Wind Kick. Extra activations can reset Rising Sun Kick when the player wants to use Whirling Dragon Punch, disrupting the rotation.",
+      "watch": "Check whether the Season 3 set overtakes Season 2 against groups and how often extra kicks interfere with Whirling Dragon Punch. This is an early design assessment.",
+      "source": "https://us.forums.blizzard.com/en/wow/t/windwalker-feedback-ptr-12-3/2442559",
+      "asOf": "2026-12-07"
+    },
     "metrics": [
       {
         "source": "archon",
@@ -13910,7 +13937,7 @@
         "icyveins": "B",
         "method": "S",
         "wowhead": "B",
-        "archon": "B"
+        "archon": "C"
       },
       "mplus": {
         "icyveins": "S",
@@ -15730,6 +15757,13 @@
         "3": 317524,
         "5": 480144
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-04",
+      "author": "bsummerson",
+      "source": "https://us.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/2437755/53",
+      "summary": "In raids, both bonuses mostly happen during the usual rotation. The four-piece can shorten some cooldowns before others are used, making it harder to line up the next burst with a boss damage window."
     }
   },
   {
@@ -16327,7 +16361,7 @@
         "icyveins": "S",
         "method": "A",
         "wowhead": "A",
-        "archon": "S"
+        "archon": "A"
       },
       "mplus": {
         "icyveins": "B",
@@ -16900,6 +16934,13 @@
       "set4": "Renew healing increased by 10%. Light's Resurgence now has a 100% chance to leave a Renew on the first target Prayer of Mending heals.",
       "source": "https://us.forums.blizzard.com/en/wow/t/world-of-warcraft-midnight-hotfixes-september-15/2336376/1",
       "asOf": "2026-09-15"
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-10",
+      "author": "Hawthorne",
+      "source": "https://us.forums.blizzard.com/en/wow/t/122-holy-priest-feedback/2437962/19",
+      "summary": "Hawthorne finds the bonuses too passive and would prefer a way for Lightwell to store Echo of Light overhealing for injured allies. That interaction is a suggestion for the designers."
     }
   },
   {
@@ -16911,7 +16952,7 @@
         "icyveins": "A+",
         "method": "A",
         "wowhead": "A",
-        "archon": "A"
+        "archon": "S"
       },
       "mplus": {
         "icyveins": "B",
@@ -17577,7 +17618,7 @@
         "icyveins": "A+",
         "method": "B",
         "wowhead": "A",
-        "archon": "B"
+        "archon": "A"
       },
       "mplus": {
         "icyveins": "S+",
@@ -18194,7 +18235,7 @@
       "tier": "MID2"
     },
     "survivability": {
-      "tier": "A",
+      "tier": "B",
       "source": "archon",
       "asOf": "2026-12-12"
     },
@@ -19546,6 +19587,13 @@
         "3": 255754,
         "5": 402160
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-05",
+      "author": "jarvis",
+      "source": "https://us.forums.blizzard.com/en/wow/t/122-subtlety-rogue-tier-set-feedback/2439551",
+      "summary": "jarvis saw a stronger fit for Trickster than Deathstalker and worried that extra Secret Technique casts would waste energy and Shadow Techniques. This review predates the December 10 change to Ancient Arts and the 13% damage reduction."
     }
   },
   {
@@ -20184,7 +20232,7 @@
       "tier": "MID2"
     },
     "survivability": {
-      "tier": "S",
+      "tier": "A",
       "source": "archon",
       "asOf": "2026-12-12"
     },
@@ -20212,6 +20260,13 @@
         "3": 367895,
         "5": 623575
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-03",
+      "author": "Gistwiki",
+      "source": "https://us.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/2437755/24",
+      "summary": "Gistwiki expects instant Lava Bursts to help most during movement. If Void Meteors account for most of the damage, the two-piece could outweigh the four-piece and encourage casting Lava Burst against groups."
     }
   },
   {
@@ -20889,7 +20944,7 @@
         "icyveins": "A",
         "method": "A",
         "wowhead": "A",
-        "archon": "B"
+        "archon": "C"
       },
       "mplus": {
         "icyveins": "S",
@@ -22127,6 +22182,13 @@
         "2": 214423,
         "5": 484351
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-08",
+      "author": "Cherry",
+      "source": "https://eu.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/647937/15",
+      "summary": "Cherry liked the extra Darkglare from Dark Harvest in high Mythic+ keys. It helps keep damage going between major cooldowns."
     }
   },
   {
@@ -22792,6 +22854,13 @@
         "2": 235520,
         "5": 480028
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-08",
+      "author": "Cherry",
+      "source": "https://eu.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/647937/15",
+      "summary": "Cherry found that reaching Doom cost too many talents in a demon-focused dungeon build. This assessment predates the December 10 buffs to Doom and Demonbolt."
     }
   },
   {
@@ -23459,6 +23528,13 @@
         "3": 337564,
         "5": 445717
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-08",
+      "author": "Cherry",
+      "source": "https://eu.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/647937/15",
+      "summary": "In one dungeon, Cherry chained five Soul Fire bonuses. Other rolls empowered Rain of Fire against a single enemy or selected Shadowburn even when the build lacked that talent."
     }
   },
   {
@@ -24136,7 +24212,7 @@
         "icyveins": "C",
         "method": "B",
         "wowhead": "C",
-        "archon": "C"
+        "archon": "B"
       },
       "mplus": {
         "icyveins": "A",
@@ -24792,6 +24868,13 @@
         "3": 393730,
         "5": 509691
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-07",
+      "author": "Artunias",
+      "source": "https://us.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/2437755/73",
+      "summary": "Artunias likes how naturally Rampage fits both hero trees but finds the set passive. Even on one target, the four-piece can bring Recklessness back out of sync with Bladestorm. This test predates the December 10 fix for multi-target cooldown reduction."
     }
   },
   {

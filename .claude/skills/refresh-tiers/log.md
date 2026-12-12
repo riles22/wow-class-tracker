@@ -25,6 +25,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-12 (desktop follow-up, Mythic comparison and PTR review)
+
+All six Icy Veins pages returned the 12.1.7 Season 2 lists dated November 30. All 80 letters matched. The six Wowhead lists also matched all 80 letters with no publication date changes. In the owner's browser all nine Archon pages had usable data. The 40 Heroic pairs and 40 M+ letters matched the registry. After comparing all roles we restored Mythic throughput for raid letters. Eighteen letters changed (nine DPS, five healers, four tanks), including two two-step moves. Eight live raid grades and six raid forecast tiers moved from the source change. Consensus v7 resets the comparison baseline. See [the paired review](../../../docs/forecast-review-2026-12-12.md#source-decisions).
+
 ## 2026-12-12 (interactive audit follow-up, targeted review)
 
 - Rechecked both Method pages. All 80 grades matched, including six S grades for Mythic+ and a B for Vengeance in raid. Replaced stale descriptive claims without changing grades or publication dates. The stored December 12 Mythic metrics cover all 27 DPS. Keep Heroic letters until the separate Mythic throughput capture and registry migration are reviewed.

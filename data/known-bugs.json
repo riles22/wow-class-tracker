@@ -90,7 +90,8 @@
       "spec": "Restoration",
       "realm": "ptr",
       "patch": "12.2",
-      "title": "Keeper of the Grove's Emerald Overflow does not extend Rejuvenation",
+      "title": "Rejuvenation does not extend Emerald Overflow’s Mastery bonus",
+      "detail": "The PTR notes say both Rejuvenation and Regrowth extend the bonus. During December 10 raid testing, Purplera1n saw only Regrowth extend it.",
       "reported": "2026-12-04",
       "sourceLabel": "Dreamgrove #resto — Discord",
       "status": "open"
@@ -201,6 +202,7 @@
       "realm": "ptr",
       "patch": "12.2",
       "title": "The Season 3 set bonus switches itself off at random during combat",
+      "detail": "In a December 11 follow-up, Pramaxis reported that the totem still dealt damage while the two-piece stopped recording or storing healing.",
       "reported": "2026-12-10",
       "sourceLabel": "Earthshrine #restoration — Discord",
       "status": "open"
@@ -227,6 +229,18 @@
       "detail": "Taeznak reports that Undeath and Trollbane's Icy Fury count as player attacks. Extending Soul Reaper with the new set makes the missing bonus more noticeable.",
       "reported": "2026-12-12",
       "source": "https://www.wowhead.com/news=384206/interesting-but-bugged-unholy-death-knight-patch-12-2-tier-set-review",
+      "status": "open"
+    },
+    {
+      "id": "destro-s3-untalented-shadowburn",
+      "class": "Warlock",
+      "spec": "Destruction",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "The four-piece can empower Shadowburn without the talent selected",
+      "detail": "Cherry reported rolling two Shadowburn bonuses in a build that could not cast the spell.",
+      "reported": "2026-12-08",
+      "source": "https://eu.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/647937/15",
       "status": "open"
     }
   ]

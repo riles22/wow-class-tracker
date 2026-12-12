@@ -150,26 +150,26 @@
     "kind": "tier-list",
     "scale": "archon",
     "author": "Archon.gg (statistical)",
-    "methodology": "Archon uses a rolling 14-day window of Warcraft Logs parses and Blizzard leaderboards. Raid letters use its Heroic throughput tier list. Mythic+ letters use its score tier list. Heroic was selected on August 25, 2026 because Mythic lacked full coverage. Once all 27 DPS specs have healthy Mythic samples, switching requires review of the Mythic throughput lists, a registry change and a CONSENSUS_VERSION bump. The separate Mythic and Heroic rankings supply metrics only. U.GG uses different filters and has no verified equivalence.",
+    "methodology": "Archon uses a rolling 14-day window of Warcraft Logs parses and Blizzard leaderboards. Raid letters use the Mythic throughput tier list. Mythic+ letters use the score tier list. Heroic supplied raid letters from August 25 until December 12, 2026, when Mythic coverage recovered across all roles. The two difficulties keep separate numeric rankings.",
     "pages": [
       {
         "bracket": "raid",
         "role": "DPS",
-        "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/heroic/all-bosses",
+        "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/mythic/all-bosses",
         "snapshot": "2026-12-12",
         "seasonVerified": "s2"
       },
       {
         "bracket": "raid",
         "role": "Healer",
-        "url": "https://www.archon.gg/wow/tier-list/healer-rankings/raid/heroic/all-bosses",
+        "url": "https://www.archon.gg/wow/tier-list/healer-rankings/raid/mythic/all-bosses",
         "snapshot": "2026-12-12",
         "seasonVerified": "s2"
       },
       {
         "bracket": "raid",
         "role": "Tank",
-        "url": "https://www.archon.gg/wow/tier-list/tank-rankings/raid/heroic/all-bosses",
+        "url": "https://www.archon.gg/wow/tier-list/tank-rankings/raid/mythic/all-bosses",
         "snapshot": "2026-12-12",
         "seasonVerified": "s2"
       },
@@ -224,8 +224,8 @@
       {
         "bracket": "raid",
         "role": "DPS",
-        "label": "Mythic rankings — DPS (95th-pct numbers)",
-        "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/mythic/all-bosses",
+        "label": "Heroic rankings — DPS (95th-pct numbers)",
+        "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/heroic/all-bosses",
         "snapshot": "2026-12-12",
         "seasonVerified": "s2",
         "ancillary": true
@@ -233,8 +233,8 @@
       {
         "bracket": "raid",
         "role": "Healer",
-        "label": "Mythic rankings — Healer (95th-pct numbers)",
-        "url": "https://www.archon.gg/wow/tier-list/healer-rankings/raid/mythic/all-bosses",
+        "label": "Heroic rankings — Healer (95th-pct numbers)",
+        "url": "https://www.archon.gg/wow/tier-list/healer-rankings/raid/heroic/all-bosses",
         "snapshot": "2026-12-12",
         "seasonVerified": "s2",
         "ancillary": true
@@ -242,15 +242,15 @@
       {
         "bracket": "raid",
         "role": "Tank",
-        "label": "Mythic rankings — Tank (95th-pct numbers)",
-        "url": "https://www.archon.gg/wow/tier-list/tank-rankings/raid/mythic/all-bosses",
+        "label": "Heroic rankings — Tank (95th-pct numbers)",
+        "url": "https://www.archon.gg/wow/tier-list/tank-rankings/raid/heroic/all-bosses",
         "snapshot": "2026-12-12",
         "seasonVerified": "s2",
         "ancillary": true
       }
     ],
-    "notes": "Fetch recipe: parse the __NEXT_DATA__ JSON script tag from raw HTML (WebFetch markdown drops it). Raid pages carry three tierLists (popularity/throughput/survivability) — use metric \"throughput\"; M+ pages use metric \"score\". The Heroic raid pages (the letter basis since 2026-08-25) parse with the IDENTICAL recipe — only the /heroic/ path segment differs; the ancillary Mythic rankings pages feed the \"(Mythic)\" numeric families and survivability. U.GG has its own methodology and filters; it is not a verified equivalent mirror or replacement feed.",
-    "summary": "Letter grades computed from logged play. Raid tiers come from its THROUGHPUT list and M+ tiers from its SCORE list — never the default popularity grouping, which ranks how often a spec is played rather than how it performs."
+    "notes": "Select the throughput list by name for Mythic raid and the score list for Mythic+. The Mythic raid pages also supply raid popularity and survivability. Heroic rankings supply only the separate Heroic numeric series. U.GG has its own methodology and filters.",
+    "summary": "Archon ranks logged play. Raid grades use Mythic throughput, and Mythic+ grades use score. Popularity is shown separately."
   },
   {
     "id": "wowmeta",
