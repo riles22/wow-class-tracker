@@ -25,6 +25,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-12 (local scheduled run, ~17:45 UTC) — nothing new to log; ledger check times only
+
+- 12.2 thread 2437748 (topic JSON, curl -L): posts_count 5 (Linxy #1 v4, #6 v1, #7 v1, #8 v3, #9 v1); no new post, no edit since the nightly. No new development-notes topic.
+- Official-notes collector run locally (17:43Z): 2437078 v11, 2382684 v24, 2336376 v56, identical to the ledger apart from check times (0 unresolved); ledger written from the receipt; check-official-notes passes. No new compilation topic.
+- Wowhead RSS (40 items, newest 12-12 09:00 CST) and the forum staff-post feed (WoW Forever Class Tuning Incoming - December 15, topic 2447984; WoW Forever raid items and consumables posts; the December 11 compilation; Mythic raid feedback threads; the Eclipse raid testing schedule): no 12.2 PTR build, PTR hotfix round, live class hotfix or 12.2 / Season 3 tier list. One per-spec 12.2 article: news=384205 "Lackluster Gameplay Implications: Survival Patch 12.2 Tier Set Review" (DoolB, 12-12). Not written as a writeup: it reviews the Season 3 set only (no class changes), and its read splits (set "performs decently, roughly 10% DPS" but "doesn't meet Blizzard's stated goals" and is "99% passive"), so the verdict would be the distiller's call; left for an attended run or the owner.
+- Bugs: no feed entry newer than `checkedThrough` 2026-12-10; 15 open, date unchanged.
+- Writeups: none (39 of 40 uncovered). WCL PTR zones: probe-only for 12.2, nothing run. Discord scan not triggered (no feed entry on or after its scanned-through date).
+
 ## 2026-12-12 (nightly, ~03:45 UTC) — nothing new to log; 12.1.7 compilation v9 -> v11 (Talebound only)
 
 - 12.2 thread 2437748 (topic JSON, curl -L): posts_count 5 (Linxy #1 v4, #6 v1, #7 v1, #8 v3, #9 v1); no new post, no edit. No new development-notes topic.
