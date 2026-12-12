@@ -392,7 +392,8 @@ jobs:
       # First-party action pinned to the v1-tag commit (unpinned mutable tags are a
       # supply-chain risk in an unattended secret-bearing job); Dependabot proposes
       # reviewed bumps. NOTE: no WCL_* env on either agent step — their only secret
-      # is the Claude OAuth token (their own auth).
+      # is the Claude OAuth token (their own auth). Subprocess scrubbing forces
+      # default permission mode. Name the refresh tools explicitly for both passes.
       - name: Primary full refresh (Claude Code, read-only token)
         id: primary_agent
         continue-on-error: true
@@ -407,7 +408,8 @@ jobs:
           show_full_output: "false"
           display_report: "false"
           claude_args: |
-            --permission-mode bypassPermissions
+            --permission-mode default
+            --allowedTools "Read,Glob,Grep,Write,Edit,Bash,WebFetch,WebSearch"
             --max-turns 250
             --model ${{ inputs.agent_model || 'claude-opus-5-5' }}
             --disallowedTools "Agent,Task"
@@ -621,7 +623,8 @@ jobs:
           show_full_output: "false"
           display_report: "false"
           claude_args: |
-            --permission-mode bypassPermissions
+            --permission-mode default
+            --allowedTools "Read,Glob,Grep,Write,Edit,Bash,WebFetch,WebSearch"
             --max-turns 180
             --model ${{ inputs.agent_model || 'claude-opus-5-5' }}
             --disallowedTools "Agent,Task"

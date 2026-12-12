@@ -48,6 +48,9 @@ test("both agents scrub their subprocess environment and publish only step outco
   for (const name of ["Primary full refresh", "Recovery pass"]) {
     const action = step(name);
     assert.match(action, /CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"/);
+    assert.match(action, /--permission-mode default\s+--allowedTools "Read,Glob,Grep,Write,Edit,Bash,WebFetch,WebSearch"/);
+    assert.match(action, /--disallowedTools "Agent,Task"/);
+    assert.doesNotMatch(action, /bypassPermissions|dangerously-skip-permissions/);
     assert.match(action, /show_full_output: "false"/);
     assert.match(action, /display_report: "false"/);
   }
