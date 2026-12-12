@@ -26,6 +26,18 @@ function scratch(t) {
   return dir;
 }
 
+test("the refresh runner verifies Bubblewrap before either agent can start", () => {
+  const preflight = step("Install and verify Bubblewrap");
+  assert.match(preflight, /install -y --no-install-recommends bubblewrap/);
+  assert.match(preflight, /bwrap --ro-bind \/ \/ --unshare-pid -- \/usr\/bin\/true/);
+  assert.doesNotMatch(preflight, /continue-on-error|\|\| true|sysctl/);
+  const refresh = nightly.split("\n  refresh:\n")[1].split("\n  publish:\n")[0];
+  assert.ok(refresh.includes(preflight));
+  for (const name of ["Primary full refresh", "Recovery pass"]) {
+    assert.ok(refresh.indexOf(preflight) < refresh.indexOf(step(name)));
+  }
+});
+
 test("both agents scrub their subprocess environment and publish only step outcomes as diagnostics", () => {
   for (const name of ["Primary full refresh", "Recovery pass"]) {
     const action = step(name);
