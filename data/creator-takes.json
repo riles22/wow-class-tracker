@@ -9733,7 +9733,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Brewmaster Monk Deep Dive | Patch 12.2 PTR\" (published 2026-12-07), his read after about ten Mythic+ dungeons on the 12.2 PTR with the Season 3 set; he did no Heroic raid testing that week. The set and damage read comes from his own dungeon and target-dummy testing, so M+. Supersedes his 2026-12-04 12.2 PTR M+ read (neutral on the set) and nothing in his Season 2 live lens.",
       "url": "https://youtu.be/wAznVRWAkOE?t=250",
       "claim": "After more testing he says he really does not like the Season 3 Brewmaster set. The 2-set (Blackout Kick leaves a brand dealing about 80% of the hit over 8 seconds) is fine as flat damage and a step up from Season 2's. The 4-set (Tiger Palm can reset Blackout Kick and detonates the brands, splashing at 10%) adds little: about a 15% gain on the brand at three targets, barely above Chi Burst at eight, and the random resets throw off the Keg Smash, Breath of Fire, Blackout Kick, Tiger Palm cadence for very little damage, so he expects to mostly ignore them. He says Brewmaster's damage is behind the other tanks, its AoE most of all, and wants the 4-set to make the reset Blackout Kick hit harder, plus a glow when it resets. He does not expect a set redesign for Brewmaster.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Rogue",
@@ -9876,6 +9876,54 @@
       "patchContext": "12.2 PTR — outlook, \"HUGE Druid Changes in Patch 12.2! Keeper of the Grove Rework + Feral & Resto Updates\" (published 2026-12-09), his walkthrough of the 12.2 PTR Druid notes. Only the Feral section carries a read: the Balance and Restoration sections describe the Keeper of the Grove and Restoration redesigns and end on wait-and-see (\"only time will tell\"), which is anticipation rather than a strength read, so no take was written for them. His first 12.2 PTR Feral read; supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/zIqqcP1lXfc?t=656",
       "claim": "He reads the Feral kit as getting buffed in 12.2: Rake damage up 5%, Lunar Inspiration up 10%, Chomp up 10% (he hopes it sees more play), and Blood Splattered raised to 10% per enemy affected by Rip (was 8%), which he calls a slight but welcome damage increase. He sees the reworked Wild Slashes as giving Feral a defined role against smaller groups of enemies, and the new Infected Wounds healing reduction on Rake as niche but useful utility, mainly in dungeons where enemies heal themselves.",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "creator": "Sha",
+      "date": "2026-12-10",
+      "sentiment": "nerf",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"I Tested Every Tank in Season 3...\" (published 2026-12-10), his own eight-target, five-minute comparison of every tank at about item level 380 in the 12.2 PTR calibration chamber, measuring AoE because Mythic+ is the content he cares about; one best attempt per build, no averaging, and he warns the sample is small. Only the Brewmaster part is recorded: he is registered for Brewmaster alone, so his reads of the other five tanks are not attributed to him. Supersedes his 2026-12-07 12.2 PTR M+ read; his 2026-12-07 both-brackets read and his Season 2 live lens stand.",
+      "url": "https://youtu.be/FSWpneiNX2I?t=1403",
+      "claim": "He calls Brewmaster the weakest tank in his test and \"at an all-time low\" for damage: Master of Harmony finished at about 523k and Shado-Pan at about 493k, behind Guardian Druid and far behind the top Vengeance build (about 958k). He calls the Season 3 set close to worthless, since the 4-set consumes the damage-over-time the 2-set adds and its splash does not grow much with pull size. He credits the Celestial Brew and Celestial Infusion changes as a big survivability gain that makes the tank feel very strong to play in Mythic+, and hopes for buffs or a set rework before the patch ships.",
+      "superseded": false
+    },
+    {
+      "class": "Rogue",
+      "spec": "Subtlety",
+      "creator": "Dalaran Gaming",
+      "date": "2026-12-09",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"PATCH 12.2 PTR! These ROGUE Changes Are Actually SO GOOD!\" (published 2026-12-09), a stream VOD of his own 12.2 PTR dungeon runs, first as Outlaw and then as Subtlety. Only the Subtlety passage is recorded: his Outlaw remarks restate in less detail the read his 2026-12-08 Outlaw video already gives, so they yield no new take. His first 12.2 PTR Subtlety read; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/qMmLMlg9mpM?t=8556",
+      "claim": "Playing Subtlety in a 12.2 PTR key, he says the dungeon went much more easily as Subtlety, that the new Season 3 set is good although Subtlety itself got few changes, and that Secret Technique hits absurdly hard; he calls the damage pretty nuts and says Subtlety may have out-damaged his Outlaw in that dungeon. Two caveats in his own words: energy felt very low at times, and the extra Secret Technique from the set looked stronger than the 30% it should be, so it may be bugged in its favour. He says he could see Season 3 being another Subtlety season.",
+      "superseded": false
+    },
+    {
+      "class": "Warlock",
+      "spec": "Affliction",
+      "creator": "Kalamazi",
+      "date": "2026-12-11",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"12.2 Mythic Raid Testing!\" (published 2026-12-11), a stream VOD of his guild's first day of Mythic Worldcore testing on the 12.2 PTR, played mostly as Affliction with Demonology tried on one boss, and other players speaking on the stream; only his own reads are recorded. His first 12.2 PTR raid-lens Affliction read; his 2026-12-09 12.2 PTR M+ read stays live beside it, and nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/eAYhbet9wnA?t=14819",
+      "claim": "He reads Affliction as the strongest of the three Warlock specs in Mythic raid testing, for single target and probably overall: Shared Suffering makes it fit the raid well, and on one boss Unstable Affliction was his number one damage source, which he says he would not have believed before this PTR. He calls it very fun and pretty solid, while saying the first fights of the day were hit or miss and that the best single-target build is not settled yet.",
+      "superseded": false
+    },
+    {
+      "class": "Warlock",
+      "spec": "Demonology",
+      "creator": "Kalamazi",
+      "date": "2026-12-11",
+      "sentiment": "nerf",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"12.2 Mythic Raid Testing!\" (published 2026-12-11), a stream VOD of his guild's first day of Mythic Worldcore testing on the 12.2 PTR, played mostly as Affliction with Demonology tried on one boss, and other players speaking on the stream; only his own reads are recorded, including his closing summary given alone. His first 12.2 PTR raid-lens Demonology read; his 2026-12-09 12.2 PTR M+ read stays live beside it, and nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/eAYhbet9wnA?t=16057",
+      "claim": "After playing Demonology on one Mythic boss he calls its single-target damage terrible, far lower than he expected, and ranks it last of the three Warlock specs for single target behind Affliction and Destruction. He ties the shortfall to the talents the Season 3 set pushes Demonology into, and allows that the damage meter might be misreporting pet damage. He wants to play it more in Mythic+ before settling on it.",
       "superseded": false
     }
   ],

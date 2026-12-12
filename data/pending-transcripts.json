@@ -2,32 +2,46 @@
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
   "videos": [
     {
-      "id": "FSWpneiNX2I",
-      "creator": "Sha",
-      "title": "I Tested Every Tank in Season 3...",
-      "published": "2026-12-10",
-      "queuedAt": "2026-12-11"
-    },
-    {
-      "id": "qMmLMlg9mpM",
-      "creator": "Dalaran Gaming",
-      "title": "PATCH 12.2 PTR! These ROGUE Changes Are Actually SO GOOD! - World of Warcraft (Livestream)",
-      "published": "2026-12-09",
-      "queuedAt": "2026-12-11"
-    },
-    {
-      "id": "oif8EUWFr_M",
-      "creator": "Obli",
-      "title": "IRON DOCKS is BACK, but not how we know it! / Dual Wield Frost DK POV",
-      "published": "2026-12-10",
-      "queuedAt": "2026-12-11"
-    },
-    {
-      "id": "eAYhbet9wnA",
+      "id": "6h2RkkX04kk",
       "creator": "Kalamazi",
       "title": "12.2 Mythic Raid Testing!",
+      "published": "2026-12-12",
+      "queuedAt": "2026-12-12"
+    },
+    {
+      "id": "5ce1Gg-ttYs",
+      "creator": "izen (Izenhart)",
+      "title": "UNCAPPED Outlaw?? - Season 3 Balance Tuning | Arcane & Affli Changes, Healer Focus & …",
       "published": "2026-12-11",
-      "queuedAt": "2026-12-11"
+      "queuedAt": "2026-12-12"
+    },
+    {
+      "id": "RWRMfeGvT0Y",
+      "creator": "Tactyks",
+      "title": "Day 2 of Mythic Worldcore Raid Testing!",
+      "published": "2026-12-11",
+      "queuedAt": "2026-12-12"
+    },
+    {
+      "id": "OlSg6K5gK34",
+      "creator": "Tactyks",
+      "title": "Mythic Worldcore Raid Testing Day 1, Tank Gaming",
+      "published": "2026-12-10",
+      "queuedAt": "2026-12-12"
+    },
+    {
+      "id": "qZJ-6GvjoHc",
+      "creator": "AutomaticJak",
+      "title": "Mythic RAID Testing | UI in description!",
+      "published": "2026-12-11",
+      "queuedAt": "2026-12-12"
+    },
+    {
+      "id": "zYdGAqgVsaw",
+      "creator": "AutomaticJak",
+      "title": "Mythic RAID Testing | UI in description!",
+      "published": "2026-12-10",
+      "queuedAt": "2026-12-12"
     }
   ],
   "skipped": [
@@ -3488,6 +3502,13 @@
       "title": "12.2 PTR Testing | Brewmaster & Tanks",
       "reason": "Transcript triaged 2026-12-09 (local run, yt-dlp auto-captions, a 4h14m stream VOD of 2026-12-06; every passage matching tier, best/worst tank, nerf/buff, raid and \"feels\" wording was read, the extractor proven on a known-positive file first): 12.2 PTR dungeon testing on several tanks with chat. His Brewmaster remarks (a good average tank, damage low, survivability very high, the set a small share of his damage) are the read his 2026-12-07 deep-dive video states in full, and that video is later and already distilled in both lenses, so a take from this older stream would arrive superseded. His chat answers ranking other tanks are outside his Brewmaster scope. Nothing for takes[] or creator-predictions.json.",
       "verifiedAt": "2026-12-09"
+    },
+    {
+      "id": "oif8EUWFr_M",
+      "creator": "Obli",
+      "title": "IRON DOCKS is BACK, but not how we know it! / Dual Wield Frost DK POV",
+      "reason": "Transcript read 2026-12-12 (nightly, Supadata captions, 17 min): a commentated walk-through of the reworked Iron Docks on the 12.2 PTR, played as dual-wield Frost. Its spec remarks are this dungeon's: Frost suits its two-target bosses and Unholy does about two-thirds of Frost's damage there, a fight artifact rather than a standing read, plus an expectation that the Frost set's breath extension gets tuned down. Nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-12"
     }
   ],
   "seen": [

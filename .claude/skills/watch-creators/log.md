@@ -24,6 +24,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-12 (nightly, ~03:45 UTC) — 4 videos processed; queue 4 -> 6; 4 takes, 0 metaNotes
+
+- Supadata ok, 4 requested / 4 fetched (34 counted requests in 30 days, limit null).
+- Sha FSWpneiNX2I ("I Tested Every Tank in Season 3...", 12-10): 12.2 PTR M+ Brewmaster take (nerf; "all-time low", 523k/493k against Vengeance 958k in his eight-target chamber test); supersedes his 12-07 12.2 PTR M+ take. His reads of the other five tanks are outside his Brewmaster scope: VDH top (tier-set/Fiery Brand interaction he suspects is bugged), Blood second, Prot Warrior "very good spot", Prot Paladin average, Guardian well behind with a 2-set he calls a placeholder.
+- Dalaran Gaming qMmLMlg9mpM (12.2 PTR Rogue stream, 12-09): 12.2 PTR M+ Subtlety take (buff; set good, Secret Technique possibly bugged high). His Outlaw remarks reprise his 12-08 video, so no Outlaw take.
+- Kalamazi eAYhbet9wnA ("12.2 Mythic Raid Testing!", 12-11, 4h30m VOD with co-streamers): 12.2 PTR raid Affliction (buff) and Demonology (nerf) takes, from his own lines and his solo closing summary (Affliction > Destruction > Demonology for single target). Destruction gets no take (only "felt fine"). The M+ takes of 12-09 stay live.
+- Obli oif8EUWFr_M (Iron Docks rework, Frost POV): verified skip, dungeon guide; its Frost/Unholy comparison is that dungeon's (fight artifact).
+- 44/44 feeds parsed (curl --parallel; the -w status parse broke, so feeds were judged by content). 160 unseen videos published since 2026-12-03, mostly Forever, PvP duels, key/boss PoVs and long VODs, left UNSEEN. Queued 6 by scope and coverage gap: Kalamazi 6h2RkkX04kk (Mythic testing day 2), izen 5ce1Gg-ttYs (Season 3 balance tuning, metaNote lane), Tactyks RWRMfeGvT0Y + OlSg6K5gK34 (Mythic Worldcore days 2 and 1; his Prot Paladin / Guardian / Vengeance raid scope are open raid gaps), AutomaticJak qZJ-6GvjoHc + zYdGAqgVsaw (Mythic raid testing; Holy Paladin, Holy Priest, Preservation raid gaps).
+
 ## 2026-12-11 (local scheduled run, ~15:40 UTC) — 0 videos processed; queue 4 -> 4; 0 takes, 0 metaNotes
 
 - Queue first (yt-dlp, android client): Sha `FSWpneiNX2I` drew HTTP 429 on the caption download (one retry to read the error, also 429); the anonymous lane stopped there. In-browser queue-only lane (Brave): the player's own pot-bearing `timedtext` request for the same video came back 429 (three entries, all 429), so the lane stopped with no further retry. All four queued videos (Sha, Dalaran Gaming `qMmLMlg9mpM`, Obli `oif8EUWFr_M`, Kalamazi `eAYhbet9wnA`) stay queued for the nightly. No RSS breadth sweep (caption lanes blocked); the in-cycle backlog earlier entries list stays unseen.

@@ -25,6 +25,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-12 (nightly, ~03:45 UTC) — nothing new to log; 12.1.7 compilation v9 -> v11 (Talebound only)
+
+- 12.2 thread 2437748 (topic JSON, curl -L): posts_count 5 (Linxy #1 v4, #6 v1, #7 v1, #8 v3, #9 v1); no new post, no edit. No new development-notes topic.
+- Official-notes receipts (03:43Z): 2437078 post 1 v9 -> v11 (updated 2026-12-12T02:08Z, "Hotfixes - December 11"): the December 11 block is Talebound (Glass Cannon) and Talebound tale encounters (Darkhaven, Greenthistle Wood, Greywake's Expedition, Grove of the Night Court), no WoW class section; every section hash unchanged, 0 unresolved. 2382684 v24 and 2336376 v56 unchanged. Ledger written from the receipt; check-official-notes passes. No feed entry (no WoW class line). No new compilation topic.
+- Wowhead RSS (40 items, newest 12-11 20:29 CST: news=384204 the December 11 hotfix mirror, Talebound) and the forum staff-post feed (December 11 compilation, Forever posts, Mythic raid feedback threads, the Eclipse raid testing schedule): no 12.2 PTR build, PTR hotfix round, live class hotfix, per-spec 12.2 article, or 12.2 / Season 3 tier list.
+- Bugs: no feed entry newer than `checkedThrough` 2026-12-10; 15 open, date unchanged.
+- Writeups: none (39 of 40 uncovered per `npm run coverage`). WCL PTR zones: probe-only for 12.2, nothing run.
+
 ## 2026-12-11 (local scheduled run, ~15:30 UTC) — nothing new to log; ledger check times only
 
 - 12.2 thread 2437748 (topic JSON, curl -L): posts_count 5 (Linxy #1 v4, #6 v1, #7 v1, #8 v3, #9 v1); no new post, no edit since the nightly. No new development-notes topic.
