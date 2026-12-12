@@ -9429,7 +9429,7 @@
       "patchContext": "12.2 PTR — healer outlook, \"They Stopped Buffing Health and Nerfed Us Instead\" (published 2026-12-03), a 32-minute walk through every healer's first 12.2 notes and tier sets, all of which carry the same 15% healing and absorb reduction; raid half of his Discipline read.",
       "url": "https://youtu.be/KBPxTXoNwdg?t=1712",
       "claim": "Taking the 15% healing nerf every healer gets as given, he expects Discipline to be very strong in raid. Penance damage and healing rise 30%, Shadowfiend melee damage rises 150%, Evangelism makes Radiance atonements last longer, and the tier set lets Void Shield guarantee an execute-strength Shadow Word: Death that summons a Voidwraith, so he thinks the sheer volume of pets will give steady output and a strong mana economy despite reduced mana return. His caveat is that it is feast or famine around executes: very strong during one, harder on add-free fights with heavy rot damage.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Priest",
@@ -9441,7 +9441,7 @@
       "patchContext": "12.2 PTR — healer outlook, \"They Stopped Buffing Health and Nerfed Us Instead\" (published 2026-12-03), a 32-minute walk through every healer's first 12.2 notes and tier sets, all of which carry the same 15% healing and absorb reduction; Mythic+ half of his Discipline read.",
       "url": "https://youtu.be/KBPxTXoNwdg?t=1755",
       "claim": "In dungeons he is less sure. Discipline's mana in keys has been especially bad, and on add-free boss fights with heavy rot damage the spec gets only a handful of Void Shields to drive its pets, so dungeon healing is what he is most worried about. He would like the Mythic+ healing modifier tuned further, since it did not seem enough in Season 2, though he allows the incoming changes might make it fine.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Monk",
@@ -9912,7 +9912,7 @@
       "patchContext": "12.2 PTR — raid outlook, \"12.2 Mythic Raid Testing!\" (published 2026-12-11), a stream VOD of his guild's first day of Mythic Worldcore testing on the 12.2 PTR, played mostly as Affliction with Demonology tried on one boss, and other players speaking on the stream; only his own reads are recorded. His first 12.2 PTR raid-lens Affliction read; his 2026-12-09 12.2 PTR M+ read stays live beside it, and nothing in his Season 2 live lens is superseded.",
       "url": "https://youtu.be/eAYhbet9wnA?t=14819",
       "claim": "He reads Affliction as the strongest of the three Warlock specs in Mythic raid testing, for single target and probably overall: Shared Suffering makes it fit the raid well, and on one boss Unstable Affliction was his number one damage source, which he says he would not have believed before this PTR. He calls it very fun and pretty solid, while saying the first fights of the day were hit or miss and that the best single-target build is not settled yet.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Warlock",
@@ -9924,7 +9924,139 @@
       "patchContext": "12.2 PTR — raid outlook, \"12.2 Mythic Raid Testing!\" (published 2026-12-11), a stream VOD of his guild's first day of Mythic Worldcore testing on the 12.2 PTR, played mostly as Affliction with Demonology tried on one boss, and other players speaking on the stream; only his own reads are recorded, including his closing summary given alone. His first 12.2 PTR raid-lens Demonology read; his 2026-12-09 12.2 PTR M+ read stays live beside it, and nothing in his Season 2 live lens is superseded.",
       "url": "https://youtu.be/eAYhbet9wnA?t=16057",
       "claim": "After playing Demonology on one Mythic boss he calls its single-target damage terrible, far lower than he expected, and ranks it last of the three Warlock specs for single target behind Affliction and Destruction. He ties the shortfall to the talents the Season 3 set pushes Demonology into, and allows that the damage meter might be misreporting pet damage. He wants to play it more in Mythic+ before settling on it.",
-      "superseded": false
+      "superseded": true
+    },
+    {
+      "superseded": false,
+      "class": "Warlock",
+      "spec": "Affliction",
+      "creator": "Kalamazi",
+      "date": "2026-12-12",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"12.2 Mythic Raid Testing!\" (published 2026-12-12), a stream VOD of his guild's second day of Mythic Worldcore testing on the 12.2 PTR, played as Affliction and Demonology with other players speaking on the stream; only his own reads are recorded, including his closing summary given alone. It replaces his 2026-12-11 12.2 PTR raid read for this spec; his 2026-12-09 M+ read stays live, and nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/6h2RkkX04kk?t=6981",
+      "claim": "After the second day of Mythic testing he calls Affliction the best spec right now and solid, with a fairly universal raid profile thanks to Shared Suffering, and expects most of the raid to be played as Affliction or Demonology. He does not expect Affliction to be nerfed hard, though he thinks Blizzard may trim Shared Suffering's value (from 50 to about 30) so it does less in AoE."
+    },
+    {
+      "superseded": false,
+      "class": "Warlock",
+      "spec": "Demonology",
+      "creator": "Kalamazi",
+      "date": "2026-12-12",
+      "sentiment": "mixed",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"12.2 Mythic Raid Testing!\" (published 2026-12-12), a stream VOD of his guild's second day of Mythic Worldcore testing on the 12.2 PTR, played as Affliction and Demonology with other players speaking on the stream; only his own reads are recorded, including his closing summary given alone. It replaces his 2026-12-11 12.2 PTR raid read for this spec; his 2026-12-09 M+ read stays live, and nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/6h2RkkX04kk?t=12878",
+      "claim": "He says the raid has many decent Demonology fights (stacked cleave in several intermissions, single-target bosses) and that Demonology would be pretty good here if Affliction were nerfed, but he does not think the spec itself is that good right now: fine, yet lacking against last tier. Doom now does about 10% of his single-target damage; his complaint is the talent pathing the Season 3 set forces, which costs points he wants elsewhere."
+    },
+    {
+      "superseded": false,
+      "class": "Warlock",
+      "spec": "Destruction",
+      "creator": "Kalamazi",
+      "date": "2026-12-12",
+      "sentiment": "nerf",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"12.2 Mythic Raid Testing!\" (published 2026-12-12), a stream VOD of his guild's second day of Mythic Worldcore testing on the 12.2 PTR, played as Affliction and Demonology with other players speaking on the stream; only his own reads are recorded, including his closing summary given alone. His first 12.2 PTR raid-lens Destruction read; his 2026-12-09 12.2 PTR read for both brackets stays live beside it, and nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/6h2RkkX04kk?t=11759",
+      "claim": "Going through the Mythic bosses he expects Destruction to see little play in this raid: unless it turns out best in single target, the fights favour Affliction and Demonology, and its cleave on a couple of intermission add sets is not very relevant next to killing the boss. He sees it as an option only if Affliction were heavily nerfed."
+    },
+    {
+      "superseded": false,
+      "class": "Death Knight",
+      "spec": "Blood",
+      "creator": "Tactyks",
+      "date": "2026-12-10",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"Mythic Worldcore Raid Testing Day 1, Tank Gaming\" (published 2026-12-10), a stream VOD of his guild's first day of Mythic Worldcore testing on the 12.2 PTR with other players on voice; only his own monologue and his answers to chat are recorded. Raid scope only (he writes Method's Mythic+ list). His first 12.2 PTR read for this spec; it supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/OlSg6K5gK34?t=112",
+      "claim": "He says Blood is looking insane on the PTR, with Dancing Rune Weapon up around 40% of the time if not more and its Season 3 set bringing the cooldown under a minute, and he is sure it will be nerfed before release. His first guess at the raid tank pairing is Blood Death Knight with Protection Paladin, while stressing there are weeks of tuning and boss changes to come."
+    },
+    {
+      "superseded": false,
+      "class": "Druid",
+      "spec": "Guardian",
+      "creator": "Tactyks",
+      "date": "2026-12-10",
+      "sentiment": "nerf",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"Mythic Worldcore Raid Testing Day 1, Tank Gaming\" (published 2026-12-10), a stream VOD of his guild's first day of Mythic Worldcore testing on the 12.2 PTR with other players on voice; only his own monologue and his answers to chat are recorded. Raid scope only (he writes Method's Mythic+ list). His first 12.2 PTR read for this spec; it supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/OlSg6K5gK34?t=706",
+      "claim": "He calls Guardian's 12.2 changes and Season 3 set uninspiring and says its damage was horrendously bad in his testing, while it does not feel especially tanky either; he expects Guardian to fall out of favour this patch and blames where its damage comes from, with generators hitting harder than spenders."
+    },
+    {
+      "superseded": false,
+      "class": "Paladin",
+      "spec": "Protection",
+      "creator": "Tactyks",
+      "date": "2026-12-10",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"Mythic Worldcore Raid Testing Day 1, Tank Gaming\" (published 2026-12-10), a stream VOD of his guild's first day of Mythic Worldcore testing on the 12.2 PTR with other players on voice; only his own monologue and his answers to chat are recorded. Raid scope only (he writes Method's Mythic+ list). His first 12.2 PTR read for this spec; it supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/OlSg6K5gK34?t=5375",
+      "claim": "Answering chat on which tank will dominate Season 3, he says it is early because the tank number tuning has not happened yet, but that Paladin is looking a lot better, and he names Blood Death Knight with Protection Paladin as his first guess at the raid tank pairing; he adds that a Protection Paladin made the kick-heavy later bosses much easier in testing."
+    },
+    {
+      "superseded": false,
+      "class": "Priest",
+      "spec": "Discipline",
+      "creator": "AutomaticJak",
+      "date": "2026-12-11",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"Mythic RAID Testing | UI in description!\" (published 2026-12-11), a stream VOD of his second day of Mythic Worldcore testing on the 12.2 PTR with other players on voice; only his own reads and answers to chat are recorded. It replaces his 2026-12-03 12.2 PTR raid read for this spec; nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/qZJ-6GvjoHc?t=1330",
+      "claim": "He says Discipline (with Holy) looks really good in raid testing and has good mana, even though its Season 3 set is bugged: Void Shield should let Shadow Word: Death be cast without its cooldown, and that is not happening, so the spec is not at full strength. Once it works he expects Discipline to be very, very good."
+    },
+    {
+      "superseded": false,
+      "class": "Priest",
+      "spec": "Discipline",
+      "creator": "AutomaticJak",
+      "date": "2026-12-11",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Mythic RAID Testing | UI in description!\" (published 2026-12-11), a stream VOD of his second day of Mythic Worldcore testing on the 12.2 PTR with other players on voice; only his own reads and answers to chat are recorded. It replaces his 2026-12-03 12.2 PTR M+ read for this spec; nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/qZJ-6GvjoHc?t=11606",
+      "claim": "He says that even with the bugged Season 3 set Discipline felt pretty good, and that with the set working properly it will be very good in Mythic+; he expects it to look a little behind in the next day's Dummy Dome healer test but thinks it should be ahead once everything works."
+    },
+    {
+      "superseded": false,
+      "class": "Priest",
+      "spec": "Holy",
+      "creator": "AutomaticJak",
+      "date": "2026-12-11",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"Mythic RAID Testing | UI in description!\" (published 2026-12-11), a stream VOD of his second day of Mythic Worldcore testing on the 12.2 PTR with other players on voice; only his own reads and answers to chat are recorded. His first 12.2 PTR read for this spec; nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/qZJ-6GvjoHc?t=11223",
+      "claim": "He says Holy Priest plays much as in Season 2 and is straightforwardly good with the Flash Heal Oracle setup, which is mana-efficient and powerful; Archon is fun but too bursty for raid encounters built mostly on rot damage, so he leans towards Oracle again, while thinking Blizzard may still tune against that build."
+    },
+    {
+      "superseded": false,
+      "class": "Shaman",
+      "spec": "Restoration",
+      "creator": "AutomaticJak",
+      "date": "2026-12-11",
+      "sentiment": "buff",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — outlook, \"Mythic RAID Testing | UI in description!\" (published 2026-12-11), a stream VOD of his second day of Mythic Worldcore testing on the 12.2 PTR with other players on voice; only his own reads and answers to chat are recorded. His first 12.2 PTR read for this spec; nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/qZJ-6GvjoHc?t=11275",
+      "claim": "After the latest buffs to Restoration Shaman (its mana among them) he thinks the spec is in pretty solid shape and calls its Season 3 set really good, the set doing about 18% of its healing in Mythic+; he hedges that Shaman was neglected late in an earlier PTR and he does not want to call it great only to see it nerfed at the last moment."
+    },
+    {
+      "superseded": false,
+      "class": "Hunter",
+      "spec": "Survival",
+      "creator": "Bansherz",
+      "date": "2026-12-12",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"Mythic PTR Testing (4265 io, 10/10M Hunter)\" (published 2026-12-12), a stream VOD of his guild's Mythic Worldcore testing on the 12.2 PTR with other players on voice; only his answers to chat are recorded. His first 12.2 PTR read for this spec; it supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/bIzUYb-XooA?t=1044",
+      "claim": "Answering chat, he says Survival is already the best Hunter spec on current tuning, though he stresses it is very early in testing; he calls Survival's Season 3 2-set really good and its 4-set really bad, adding little."
     }
   ],
   "metaNotes": [
@@ -17989,6 +18121,114 @@
       "patchContext": "Season 2 live (12.1.5) — M+ outlook, \"The 2nd Least Played Week in 4 Expansions! | Midnigh's Mythic+ Meta Recap\" (published 2026-11-24): his Mythic+ recap of the two resets since his week-13 video, covering participation (he puts the week among the least played of the last four expansions), Subtlety taking over the priority-damage slot from Arcane, the Blood/Guardian tank split and the Holy Paladin/Restoration Shaman healer gap. It replaces his 2026-11-13 M+ read for this spec.",
       "note": "He says Restoration Shaman is the clear second healer, about 130 points behind Holy Paladin and well ahead of the rest, and is usually seen paired with melee or physical compositions.",
       "url": "https://youtu.be/vL4TdeyRpBw?t=413",
+      "superseded": false
+    },
+    {
+      "class": "Druid",
+      "spec": "Balance",
+      "creator": "izen (Izenhart)",
+      "date": "2026-12-11",
+      "sentiment": "positive",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — tuning-pass walkthrough, \"UNCAPPED Outlaw?? - Season 3 Balance Tuning | Arcane & Affli Changes, Healer Focus & More\" (published 2026-12-11): his walk-through of the planned 12.2 class tuning, spec by spec, without the Season 3 sets. His first 12.2 PTR read for this spec; it supersedes nothing in his Season 2 live lens.",
+      "note": "He calls the reworked Keeper of the Grove (Dream Surge, where spending Astral Power can turn Starsurge into a splashing Dream Surge that at the capstone also casts Starfall) a good addition for Balance, because it gives the spec steadier AoE on small target counts beside its existing large-pull AoE.",
+      "url": "https://youtu.be/5ce1Gg-ttYs?t=114",
+      "superseded": false
+    },
+    {
+      "class": "Druid",
+      "spec": "Restoration",
+      "creator": "izen (Izenhart)",
+      "date": "2026-12-11",
+      "sentiment": "mixed",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid tuning-pass walkthrough, \"UNCAPPED Outlaw?? - Season 3 Balance Tuning | Arcane & Affli Changes, Healer Focus & More\" (published 2026-12-11): his walk-through of the planned 12.2 class tuning, spec by spec, without the Season 3 sets. His first 12.2 PTR read for this spec; it supersedes nothing in his Season 2 live lens.",
+      "note": "He says Restoration Druid has been the strongest raid healer in both Midnight seasons, partly through a self-Lifebloom and self-Swiftmend trick that made its apex talent's area healing scale with the hots on the druid. Blizzard removes that trick (the rank-two splash goes, and rank three now scales with mastery per target healed), which he says makes the apex talent much, much weaker; Lifebloom healing doubling and Everbloom rising 60% are the compensation, on top of the 15% reduction every healer takes.",
+      "url": "https://youtu.be/5ce1Gg-ttYs?t=290",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Mistweaver",
+      "creator": "izen (Izenhart)",
+      "date": "2026-12-11",
+      "sentiment": "positive",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — tuning-pass walkthrough, \"UNCAPPED Outlaw?? - Season 3 Balance Tuning | Arcane & Affli Changes, Healer Focus & More\" (published 2026-12-11): his walk-through of the planned 12.2 class tuning, spec by spec, without the Season 3 sets. His first 12.2 PTR read for this spec; it supersedes nothing in his Season 2 live lens.",
+      "note": "He says Master of Harmony is currently not very good for Mistweaver and calls the 12.2 changes to it (more vitality generation, Gust of Mists procs from mastery, Rising Sun Kick damage with an AoE part transferred as healing, and a much expanded Endless Draught) all good changes for that underplayed tree.",
+      "url": "https://youtu.be/5ce1Gg-ttYs?t=617",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "creator": "izen (Izenhart)",
+      "date": "2026-12-11",
+      "sentiment": "positive",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — tuning-pass walkthrough, \"UNCAPPED Outlaw?? - Season 3 Balance Tuning | Arcane & Affli Changes, Healer Focus & More\" (published 2026-12-11): his walk-through of the planned 12.2 class tuning, spec by spec, without the Season 3 sets. His first 12.2 PTR read for this spec; it supersedes nothing in his Season 2 live lens.",
+      "note": "He reads Brewmaster's one change as significant and very good: Celestial Brew's two versions become flat damage reduction (Stagger 20% stronger and applied to magic damage at the physical rate, or 30% damage reduction for 16 seconds), which addresses the spec's weakness against magic damage and lets the tank pick per encounter.",
+      "url": "https://youtu.be/5ce1Gg-ttYs?t=693",
+      "superseded": false
+    },
+    {
+      "class": "Priest",
+      "spec": "Discipline",
+      "creator": "izen (Izenhart)",
+      "date": "2026-12-11",
+      "sentiment": "positive",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — tuning-pass walkthrough, \"UNCAPPED Outlaw?? - Season 3 Balance Tuning | Arcane & Affli Changes, Healer Focus & More\" (published 2026-12-11): his walk-through of the planned 12.2 class tuning, spec by spec, without the Season 3 sets. His first 12.2 PTR read for this spec; it supersedes nothing in his Season 2 live lens.",
+      "note": "Beside the 15% reduction every healer takes, he says Atonement no longer falls off with more targets in raid and Evangelism becomes a real cooldown again (Radiance Atonements at 120% duration, Radiance healing up 200%, cheaper); he calls both changes good and says they bring back the wide ramps Discipline players liked.",
+      "url": "https://youtu.be/5ce1Gg-ttYs?t=938",
+      "superseded": false
+    },
+    {
+      "class": "Priest",
+      "spec": "Shadow",
+      "creator": "izen (Izenhart)",
+      "date": "2026-12-11",
+      "sentiment": "negative",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — tuning-pass walkthrough, \"UNCAPPED Outlaw?? - Season 3 Balance Tuning | Arcane & Affli Changes, Healer Focus & More\" (published 2026-12-11): his walk-through of the planned 12.2 class tuning, spec by spec, without the Season 3 sets. His first 12.2 PTR read for this spec; it supersedes nothing in his Season 2 live lens.",
+      "note": "He reads the Archon change, where Halo is no longer its own one-minute button but fires when Voidform is cast, as a net loss for Shadow: Voidform's cooldown is two minutes (90 seconds with the talent that shortens it), so the spec gets fewer Halos than before, and he finds nothing in 12.2 that makes up for it.",
+      "url": "https://youtu.be/5ce1Gg-ttYs?t=851",
+      "superseded": false
+    },
+    {
+      "class": "Rogue",
+      "spec": "Outlaw",
+      "creator": "izen (Izenhart)",
+      "date": "2026-12-11",
+      "sentiment": "mixed",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ tuning-pass walkthrough, \"UNCAPPED Outlaw?? - Season 3 Balance Tuning | Arcane & Affli Changes, Healer Focus & More\" (published 2026-12-11): his walk-through of the planned 12.2 class tuning, spec by spec, without the Season 3 sets. His first 12.2 PTR read for this spec; it supersedes nothing in his Season 2 live lens.",
+      "note": "He calls Blade Flurry's soft cap (no longer limited to eight targets, reduced beyond five) the biggest change of the patch and a long-requested one that helps Outlaw on large Mythic+ pulls, while noting it lowers damage at eight targets or fewer. He doubts it makes Outlaw a top pick: the spec still lacks the priority and funnel damage that keep Assassination and Subtlety strong in keys, so at best it becomes a flat, wide AoE spec.",
+      "url": "https://youtu.be/5ce1Gg-ttYs?t=1060",
+      "superseded": false
+    },
+    {
+      "class": "Warlock",
+      "spec": "Affliction",
+      "creator": "izen (Izenhart)",
+      "date": "2026-12-11",
+      "sentiment": "positive",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — tuning-pass walkthrough, \"UNCAPPED Outlaw?? - Season 3 Balance Tuning | Arcane & Affli Changes, Healer Focus & More\" (published 2026-12-11): his walk-through of the planned 12.2 class tuning, spec by spec, without the Season 3 sets. His first 12.2 PTR read for this spec; it supersedes nothing in his Season 2 live lens.",
+      "note": "He calls Affliction's reworked talents strong, singling out Unstable Affliction and Seed of Corruption each hitting two more targets at 50% effectiveness, which gives the spec a three-target cleave profile it lacked, along with faster Haunt cycling and more ways to time its cooldowns.",
+      "url": "https://youtu.be/5ce1Gg-ttYs?t=1235",
+      "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Protection",
+      "creator": "izen (Izenhart)",
+      "date": "2026-12-11",
+      "sentiment": "positive",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — tuning-pass walkthrough, \"UNCAPPED Outlaw?? - Season 3 Balance Tuning | Arcane & Affli Changes, Healer Focus & More\" (published 2026-12-11): his walk-through of the planned 12.2 class tuning, spec by spec, without the Season 3 sets. His first 12.2 PTR read for this spec; it supersedes nothing in his Season 2 live lens.",
+      "note": "He says Protection Warrior gets the largest tank changes so far in 12.2 (Vanguard stamina, longer Ignore Pain, Brutal Vitality adding damage dealt to Ignore Pain, and Execute building extra Ignore Pain), while calling it not too much and saying the Season 3 sets still have to be weighed.",
+      "url": "https://youtu.be/5ce1Gg-ttYs?t=1416",
       "superseded": false
     }
   ]

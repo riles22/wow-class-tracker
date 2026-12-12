@@ -1,168 +1,168 @@
 {
   "run": "2026-12-12",
-  "startedAt": "2026-12-12T22:17:00Z",
-  "summary": "AGENT SHELL DOWN (sandbox init failed): no fetches, tests or build by agent; Murlok 35 moves + Mythicstats + WCL 360+320 from receipts; no new 12.2 post; tiers/sims skipped",
+  "startedAt": "2026-12-12T22:41:41Z",
+  "summary": "Nightly 12-12 (late): SimC new build; Method 0 moves; IV/Wowhead/Archon walled; 11 takes + 9 izen 12.2 metaNotes; no new 12.2 post; WCL 360+320; Bloodmallet held",
   "sources": [
     {
       "source": "icyveins",
-      "result": "skipped",
+      "result": "blocked",
       "previousAsOf": "2026-12-12",
       "newAsOf": "2026-12-12",
-      "detail": "Not attempted: the agent's Bash sandbox failed to start this run (socat missing), so no page fetch or apply-ratings was possible. Letters, snapshots and published dates from the 2026-12-12 local run left exactly as committed."
+      "detail": "All six registered pages answered HTTP 403 (Cloudflare 'Attention Required', 0 tier-list-entry) to a browser-UA curl with Accept/Accept-Language at ~22:50Z. Letters, snapshots (2026-12-12, local run) and published dates (2026-11-30) left exactly as committed."
     },
     {
       "source": "method",
-      "result": "skipped",
+      "result": "success",
       "previousAsOf": "2026-12-12",
       "newAsOf": "2026-12-12",
-      "detail": "Not attempted: the agent's Bash sandbox failed to start this run (socat missing), so no page fetch or apply-ratings was possible. Letters and snapshots from the 2026-12-12 runs left exactly as committed."
+      "detail": "Both pages fetched HTTP 200 (curl): raid 40/40 and M+ 40/40 specs parsed from div.tier__tier (raid S6/A11/B17/C6, M+ S6/A12/B18/C4), Devourer present, bodies rank Midnight Season 2 (og:description still says TWW S3, known stale meta). 0 letter changes vs stored; page self-dates unchanged (raid 10 Aug 2026, M+ 14 Oct 2026). Snapshot already 2026-12-12."
     },
     {
       "source": "wowhead",
-      "result": "skipped",
+      "result": "blocked",
       "previousAsOf": "2026-12-12",
       "newAsOf": "2026-12-12",
-      "detail": "Not attempted: the agent's Bash sandbox failed to start this run (socat missing). Letters, snapshots and published dates from the 2026-12-12 local browser lane left exactly as committed."
+      "detail": "All six tier-list pages answered HTTP 202 with the 2 KB AWS WAF challenge (gokuProps), no [tier-list=rows] block, to the full browser header set. Letters, snapshots (2026-12-12 local browser lane) and published dates left exactly as committed."
     },
     {
       "source": "archon-tiers",
-      "result": "skipped",
+      "result": "blocked",
       "previousAsOf": "2026-12-12",
       "newAsOf": "2026-12-12",
-      "detail": "Not attempted: the agent's Bash sandbox failed to start this run (socat missing); Archon is browser-lane only behind its access wall anyway. Letters and snapshots from the 2026-12-12 local browser lane unchanged."
+      "detail": "Source-health receipt (22:39-22:40Z): archon.gg raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page; no __NEXT_DATA__ reachable from the runner, no challenge attempted. Archon is read only in the local browser lane; letters and snapshots from the 2026-12-12 local browser lane retained (owner-confirmed retention)."
     },
     {
       "source": "archon-encounters",
-      "result": "skipped",
+      "result": "blocked",
       "previousAsOf": "2026-08-18",
       "newAsOf": "2026-08-18",
-      "detail": "Not attempted: the agent's Bash sandbox failed to start this run (socat missing). encounter-tiers.json (Season 1 archive, quarantined) unchanged."
+      "detail": "Source-health receipt (22:39-22:40Z): archon.gg raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page; no __NEXT_DATA__ reachable from the runner, no challenge attempted. Archon is read only in the local browser lane; per-boss/per-dungeon pages are outside that lane. data/encounter-tiers.json (Season 1 archive, quarantined, Fight selector hidden) unchanged at 2026-08-18."
     },
     {
       "source": "archon-survivability",
-      "result": "skipped",
+      "result": "blocked",
       "previousAsOf": "2026-12-12",
       "newAsOf": "2026-12-12",
-      "detail": "Not attempted: the agent's Bash sandbox failed to start this run (socat missing). Stored survivability tiers unchanged."
+      "detail": "Source-health receipt (22:39-22:40Z): archon.gg raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page; no __NEXT_DATA__ reachable from the runner, no challenge attempted. Archon is read only in the local browser lane; stored survivability tiers unchanged."
     },
     {
       "source": "archon-metrics",
-      "result": "skipped",
+      "result": "blocked",
       "previousAsOf": "2026-12-12",
       "newAsOf": "2026-12-12",
-      "detail": "Not attempted: the agent's Bash sandbox failed to start this run (socat missing). 95th pct DPS (Mythic) rows unchanged."
+      "detail": "Source-health receipt (22:39-22:40Z): archon.gg raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page; no __NEXT_DATA__ reachable from the runner, no challenge attempted. Archon is read only in the local browser lane; 95th pct DPS (Mythic) rows unchanged."
     },
     {
       "source": "archon-hps",
-      "result": "skipped",
+      "result": "blocked",
       "previousAsOf": "2026-12-12",
       "newAsOf": "2026-12-12",
-      "detail": "Not attempted: the agent's Bash sandbox failed to start this run (socat missing). 95th pct HPS (Mythic) rows unchanged."
+      "detail": "Source-health receipt (22:39-22:40Z): archon.gg raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page; no __NEXT_DATA__ reachable from the runner, no challenge attempted. Archon is read only in the local browser lane; 95th pct HPS (Mythic) rows unchanged."
     },
     {
       "source": "archon-heroic-dps",
-      "result": "skipped",
+      "result": "blocked",
       "previousAsOf": "2026-12-11",
       "newAsOf": "2026-12-11",
-      "detail": "Not attempted: the agent's Bash sandbox failed to start this run (socat missing). 95th pct DPS (Heroic) rows unchanged."
+      "detail": "Source-health receipt (22:39-22:40Z): archon.gg raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page; no __NEXT_DATA__ reachable from the runner, no challenge attempted. Archon is read only in the local browser lane; 95th pct DPS (Heroic) rows unchanged."
     },
     {
       "source": "archon-heroic-hps",
-      "result": "skipped",
+      "result": "blocked",
       "previousAsOf": "2026-12-11",
       "newAsOf": "2026-12-11",
-      "detail": "Not attempted: the agent's Bash sandbox failed to start this run (socat missing). 95th pct HPS (Heroic) rows unchanged."
+      "detail": "Source-health receipt (22:39-22:40Z): archon.gg raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page; no __NEXT_DATA__ reachable from the runner, no challenge attempted. Archon is read only in the local browser lane; 95th pct HPS (Heroic) rows unchanged."
     },
     {
       "source": "archon-mplus-score",
-      "result": "skipped",
+      "result": "blocked",
       "previousAsOf": "2026-12-11",
       "newAsOf": "2026-12-11",
-      "detail": "Not attempted: the agent's Bash sandbox failed to start this run (socat missing). M+ score (95th pct) rows unchanged."
+      "detail": "Source-health receipt (22:39-22:40Z): archon.gg raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page; no __NEXT_DATA__ reachable from the runner, no challenge attempted. Archon is read only in the local browser lane; M+ score (95th pct) rows unchanged."
     },
     {
       "source": "archon-popularity",
-      "result": "skipped",
+      "result": "blocked",
       "previousAsOf": "2026-12-11",
       "newAsOf": "2026-12-11",
-      "detail": "Not attempted: the agent's Bash sandbox failed to start this run (socat missing). Popularity rows unchanged."
+      "detail": "Source-health receipt (22:39-22:40Z): archon.gg raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page; no __NEXT_DATA__ reachable from the runner, no challenge attempted. Archon is read only in the local browser lane; Popularity rows unchanged."
     },
     {
       "source": "wowmeta",
-      "result": "skipped",
+      "result": "partial",
       "previousAsOf": "2026-09-15",
       "newAsOf": "2026-09-15",
-      "detail": "Not attempted: the agent's Bash sandbox failed to start this run (socat missing). lowerBound rows and source snapshotDate 2026-09-15 unchanged."
+      "detail": "JSON API fetched HTTP 200: manifest snapshotDate still 2026-09-15 (completedAt 2026-09-15T14:25Z); rankings file Last-Modified 2026-12-08, 3 blocks selected (dps 27/hps 7/tank 6), all 40 lowerBound values and n identical to stored. Nothing merged; asOf stays the source's 2026-09-15."
     },
     {
       "source": "wcl-live-raid",
       "result": "unreachable",
       "previousAsOf": "2026-08-10",
       "newAsOf": "2026-08-10",
-      "detail": "Collector evidence.legacy (22:13Z): Exact population medians have no verified sanctioned aggregate endpoint. Retained S1 observations unchanged. Supported leaderboards are separate series; rdps is FFXIV-only, not a WoW outage."
+      "detail": "Collector evidence.legacy (22:37Z): exact population medians have no verified sanctioned aggregate endpoint. Retained S1 observations unchanged. Supported leaderboards are separate series; rdps is FFXIV-only, not a WoW outage."
     },
     {
       "source": "wcl-live-mplus",
       "result": "unreachable",
       "previousAsOf": "2026-08-10",
       "newAsOf": "2026-08-10",
-      "detail": "Collector evidence.legacy (22:13Z): Exact population medians have no verified sanctioned aggregate endpoint. Retained S1 observations unchanged. Supported leaderboards are separate series; rdps is FFXIV-only, not a WoW outage."
+      "detail": "Collector evidence.legacy (22:37Z): exact population medians have no verified sanctioned aggregate endpoint. Retained S1 observations unchanged. Supported leaderboards are separate series; rdps is FFXIV-only, not a WoW outage."
     },
     {
       "source": "murlok",
       "result": "success",
       "previousAsOf": "2026-12-12",
       "newAsOf": "2026-12-12",
-      "detail": "Deterministic collector receipt (metrics-fetch/evidence.json, 22:16Z): status success, 3 pages HTTP 200, 40 rows (27/7/6), source <time datetime> 2026-12-12 18:11-18:13Z. updates.json applied BY HAND (apply-metrics could not run: no shell): 35 values changed, 5 equal, all 40 re-read against updates.json. check-stable-metrics NOT run by agent."
+      "detail": "Deterministic collector receipt (metrics-fetch/evidence.json, 22:40Z): status success, 3 pages HTTP 200, 40 rows (27/7/6), source <time datetime> 2026-12-12 18:11-18:13Z. updates.json applied via apply-metrics; check-stable-metrics passes."
     },
     {
       "source": "bloodmallet",
-      "result": "skipped",
+      "result": "partial",
       "previousAsOf": "2026-11-25",
       "newAsOf": "2026-11-25",
-      "detail": "Not attempted: the agent's Bash sandbox failed to start this run (socat missing), so no chart fetch was possible. Stored MID2 pool (chart dates 2026-11-25) unchanged."
+      "detail": "12.1.7 re-sim hold (release date 2026-12-01 = LABEL_FLIP_DUE / livePatch.since): all 24 stored-pool charts fetched (talent_target_scaling/castingpatchwerk, tier MID2, ptr \"0\"); 0 dated on or after 2026-12-01, 24 dated 2026-11-25 (identical to stored). Whole pool held; nothing merged."
     },
     {
       "source": "simulationcraft",
-      "result": "skipped",
+      "result": "success",
       "previousAsOf": "2026-12-11",
-      "newAsOf": "2026-12-11",
-      "detail": "Not attempted: the agent's Bash sandbox failed to start this run (socat missing), so MID2_Raid.txt could not be fetched or parsed. Stored SimC rows (asOf 2026-12-11) unchanged."
+      "newAsOf": "2026-12-12",
+      "detail": "MID2_Raid.txt HTTP 200 (1.45 MB, Last-Modified 2026-12-12 07:50 GMT), header 12.1.7.71401 hotfix 2026-12-10, git HEAD 20106f8f7c (new; stored 77b9685c99). 46 ranking lines, 24 DPS specs mapped (best hero variant), 24 moved (max 0.13%); merged with asOf 2026-12-12 (Last-Modified basis)."
     },
     {
       "source": "mythicstats",
       "result": "success",
       "previousAsOf": "2026-12-12",
       "newAsOf": "2026-12-12",
-      "detail": "Deterministic collector receipt (22:16Z): /period/latest -> period 1093, HTTP 200, status success, 40 rows (27/7/6), sum 100.4, 0 retired. All 40 update values and asOf dates already equal the stored rows (checked one by one), so nothing changed. Source publishes no date."
+      "detail": "Deterministic collector receipt (22:40Z): /period/latest -> period 1093, HTTP 200, status success, 40 rows (27/7/6), sum 100.4, 0 retired; updates.json applied via apply-metrics; check-stable-metrics passes."
     },
     {
       "source": "blizzard-ptr",
       "result": "success",
       "previousAsOf": null,
       "newAsOf": null,
-      "detail": "12.2 thread 2437748 topic JSON (WebFetch): posts_count 5, highest_post_number 9 (2026-12-10), all logged; no new post. Official notes: all 3 topics same revision (v56/v24/v11), 0 unresolved, ledger checkedAt synced. Wowhead RSS not polled (no shell)."
+      "detail": "12.2 thread 2437748 topic JSON (curl -L): posts_count 5, highest 9 (2026-12-10), Linxy #1 v4/#6/#7/#8 v3/#9 all logged, no new post or edit. Official notes: 3 topics same revisions (v56/v24/v11), 0 unresolved, ledger checkedAt synced. Wowhead RSS + blue staff feed: no new 12.2 build, PTR hotfix or live class hotfix."
     },
     {
       "source": "creators",
-      "result": "skipped",
+      "result": "success",
       "previousAsOf": null,
       "newAsOf": null,
-      "detail": "Not attempted: the agent's Bash sandbox failed to start (socat missing), so no RSS poll and no validation possible. Transcript verdict ok, 8 cached transcripts NOT distilled; all 8 stay in pending-transcripts.json for the next run."
+      "detail": "44/44 YouTube feeds HTTP 200. Supadata verdict ok (0 requested, 8 cached): all 8 transcripts read; 5 videos distilled into 11 takes (Kalamazi 3, Tactyks 3, AutomaticJak 4, Bansherz 1) and 9 izen 12.2 PTR metaNotes; 3 verified skips; Obli PD6mPSsuqBw queued."
     },
     {
       "source": "wcl-leaderboard-raid",
       "result": "success",
       "previousAsOf": "2026-12-12",
       "newAsOf": "2026-12-12",
-      "detail": "Deterministic collector (wcl-fetch/evidence.json, attempted 2026-12-12T22:13:41Z): bracket status success - 360 median rows; landed 360; retired 0; zone 53 partition 2 Mythic. check-wcl-metrics NOT run by agent (no shell). Per-encounter top-100-entry medians, not population medians."
+      "detail": "Deterministic collector (wcl-fetch/evidence.json, attempted 2026-12-12T22:37:49Z): bracket status success - 360 median rows; landed 360; retired 0; zone 53 partition 2 Mythic size 20. check-wcl-metrics passes."
     },
     {
       "source": "wcl-leaderboard-mplus",
       "result": "success",
       "previousAsOf": "2026-12-12",
       "newAsOf": "2026-12-12",
-      "detail": "Deterministic collector (wcl-fetch/evidence.json, attempted 2026-12-12T22:13:41Z): bracket status success - 320 median rows; landed 320; retired 0; zone 55 +10 (bracket 9). check-wcl-metrics NOT run by agent (no shell). Per-encounter top-100-entry medians, not population medians."
+      "detail": "Deterministic collector (wcl-fetch/evidence.json, attempted 2026-12-12T22:37:49Z): bracket status success - 320 median rows; landed 320; retired 0; zone 55 +10 (bracket 9). check-wcl-metrics passes."
     }
   ]
 }

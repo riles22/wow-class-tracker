@@ -2,58 +2,9 @@
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
   "videos": [
     {
-      "id": "6h2RkkX04kk",
-      "creator": "Kalamazi",
-      "title": "12.2 Mythic Raid Testing!",
-      "published": "2026-12-12",
-      "queuedAt": "2026-12-12"
-    },
-    {
-      "id": "5ce1Gg-ttYs",
-      "creator": "izen (Izenhart)",
-      "title": "UNCAPPED Outlaw?? - Season 3 Balance Tuning | Arcane & Affli Changes, Healer Focus & More",
-      "published": "2026-12-11",
-      "queuedAt": "2026-12-12"
-    },
-    {
-      "id": "RWRMfeGvT0Y",
-      "creator": "Tactyks",
-      "title": "Day 2 of Mythic Worldcore Raid Testing!",
-      "published": "2026-12-11",
-      "queuedAt": "2026-12-12"
-    },
-    {
-      "id": "OlSg6K5gK34",
-      "creator": "Tactyks",
-      "title": "Mythic Worldcore Raid Testing Day 1, Tank Gaming",
-      "published": "2026-12-10",
-      "queuedAt": "2026-12-12"
-    },
-    {
-      "id": "qZJ-6GvjoHc",
-      "creator": "AutomaticJak",
-      "title": "Mythic RAID Testing | UI in description!",
-      "published": "2026-12-11",
-      "queuedAt": "2026-12-12"
-    },
-    {
-      "id": "zYdGAqgVsaw",
-      "creator": "AutomaticJak",
-      "title": "Mythic RAID Testing | UI in description!",
-      "published": "2026-12-10",
-      "queuedAt": "2026-12-12"
-    },
-    {
-      "id": "qwnmYM4Bzzo",
-      "creator": "Whispyr",
-      "title": "[Assassination] 12.2 PTR Mythic Raid Day 2",
-      "published": "2026-12-11",
-      "queuedAt": "2026-12-12"
-    },
-    {
-      "id": "bIzUYb-XooA",
-      "creator": "Bansherz",
-      "title": "Mythic PTR Testing (4265 io, 10/10M Hunter) !talents !restedxp !folio",
+      "id": "PD6mPSsuqBw",
+      "creator": "Obli",
+      "title": "The Worldcore MYTHIC PTR testing / Bosses 1-4 / Frost & Unholy DK POV",
       "published": "2026-12-12",
       "queuedAt": "2026-12-12"
     }
@@ -3522,6 +3473,27 @@
       "creator": "Obli",
       "title": "IRON DOCKS is BACK, but not how we know it! / Dual Wield Frost DK POV",
       "reason": "Transcript read 2026-12-12 (nightly, Supadata captions, 17 min): a commentated walk-through of the reworked Iron Docks on the 12.2 PTR, played as dual-wield Frost. Its spec remarks are this dungeon's: Frost suits its two-target bosses and Unholy does about two-thirds of Frost's damage there, a fight artifact rather than a standing read, plus an expectation that the Frost set's breath extension gets tuned down. Nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-12"
+    },
+    {
+      "id": "qwnmYM4Bzzo",
+      "creator": "Whispyr",
+      "title": "[Assassination] 12.2 PTR Mythic Raid Day 2",
+      "reason": "Transcript read 2026-12-12 (nightly, Supadata captions, about 2h40m): a Mythic Worldcore raid-testing stream with several players on voice. Its Assassination remarks are Season 3 set numbers (Shiv near 5-7% and the void wave under 2% of single-target damage, a wish for a much larger void-wave buff than 20%) and that the Outlaw rework is rough now but healthier long term, with no anchored speaker and no spec-strength verdict. Nothing for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-12"
+    },
+    {
+      "id": "zYdGAqgVsaw",
+      "creator": "AutomaticJak",
+      "title": "Mythic RAID Testing | UI in description!",
+      "reason": "Transcript read 2026-12-12 (nightly, Supadata captions, about 4h45m): his first day of Mythic Worldcore raid testing. His healer reads (Discipline strong despite a bugged Season 3 set, Holy Priest good with Oracle, the Restoration Shaman buffs) are restated in more detail in his next-day stream qZJ-6GvjoHc, which carries the takes. Nothing further for takes[] or creator-predictions.json.",
+      "verifiedAt": "2026-12-12"
+    },
+    {
+      "id": "RWRMfeGvT0Y",
+      "creator": "Tactyks",
+      "title": "Day 2 of Mythic Worldcore Raid Testing!",
+      "reason": "Transcript read 2026-12-12 (nightly, Supadata captions, about 2h50m): his second day of Mythic Worldcore raid testing, mostly raid calls with several players on voice. Its tank remarks are a Lightsmith-against-Templar comparison inside Protection Paladin and a fight-design aside whose speaker the captions do not anchor; his day-one stream OlSg6K5gK34 carries the takes. Nothing for takes[] or creator-predictions.json.",
       "verifiedAt": "2026-12-12"
     }
   ],
