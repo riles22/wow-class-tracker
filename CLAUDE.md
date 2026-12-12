@@ -653,7 +653,9 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   **Contracts the rebuild had to preserve, and did** (the UI invariants read these by class,
   never by position): exactly **two `.tier` elements per row in raid-then-mplus DOM order**
   with the letter as `textContent`, plus `.spec-txt`, `.cls`, `.newbadge`, `.conf`, `.mv`,
-  `.head .hqual`, and `.row[data-idx][role=button][aria-expanded]` with an `inert` `.drawer`.
+  `.head .hqual` and `.row[data-idx]`. Each `button.spec-txt` owns `aria-expanded` and
+  `aria-controls` for its drawer. Keep the star, badges and drawer links outside that
+  button. Closed drawers are `inert`.
   `.metaline{display:contents}` is STILL the mechanism that lets the two tier cells be direct
   grid items on desktop and one flex line on the phone — do not remove it.
   **Breakpoint trap, hit once and fixed:** `.sparkcell` declares `display:flex` LATER in the
@@ -841,11 +843,12 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   forecast is frozen, labelled **"not yet a grade"** — week-one tier lists churn hard and the
   report card only scores after `SETTLE_DAYS`, so a verdict there would overclaim.
 - **Accessibility baseline** (same audit, stage 1). `.wrap` is `<main id="main">` with a
-  focus-revealed `.skiplink`; the footer stays INSIDE main because the phone reading order is
+  focus-revealed `.skiplink` targeting the focusable `#matrix`. The footer stays INSIDE main because the phone reading order is
   a flex `order` on `.wrap` and moving it out would break that, so it carries an explicit
-  `role="contentinfo"`. `#toolstatus` is `role="status" aria-live="polite"` — it already held
-  the count, so that was the whole fix — and the empty state has a **Clear filters** button
-  (role + search + starred + PTR-only) because a filtered-to-nothing grid was a dead end.
+  `role="contentinfo"`. `#result-status` announces results outside the closed phone
+  filters. `#toolstatus` shows the desktop counts. On phones the same role buttons move
+  above the fold and the Ladder offers a native metric selector. **Clear filters**
+  clears role, search, starred and PTR-only and returns focus to search.
   `@media(pointer:coarse)` now reaches `.starbtn` (32x44; it measured **15x13**), the
   disclosure summaries (44) and footer links (26, above the 24x24 AA floor — 44 each would add
   thousands of px to a footer we are trying to shrink).
@@ -1027,7 +1030,7 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
     manifest, so a deploy is verified on 42 pages. `.gitattributes` pins `dist/specs/*.html`
     to LF.
   - **Title and description** name the spec, its class and the live season ("Frost Mage
-    Tier List: Midnight Season 2 Raid and Mythic+ — Spec Tracker"), and the description
+    Tier List | WoW Midnight Season 2"), and the description
     states both letters. Unlike the tracker's, they name the season, so they move at a
     season flip with `PHASES`, not by hand.
   - **The nightly rebuilds and commits them** with the rest of `dist/`, so a letter that
@@ -1043,7 +1046,8 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
     button into the drawer; the static grid invariant pins the table's 40 links and the
     footer list; the injection invariant probes the poisoned spec's own page. Each page is
     about 33 KB, 1.3 MB for the 40, and the links add 7 KB to the tracker.
-  Not built: a page per class or per role, and structured data (JSON-LD).
+  Each spec page uses `BreadcrumbList` microdata with canonical URLs and no scripts.
+  The tracker footer links directly to the forecast report when the build generates it.
   **Visit counting** (2026-12-08, three owner choices: GoatCounter, a separate GoatCounter
   site per tracker, an image pixel on the script-free pages). The dashboard is
   https://wowspectracker.goatcounter.com/ (Riley's account; the Forever tracker gets its

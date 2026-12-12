@@ -11,17 +11,17 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x9M4q64bArEm8CjgS8705kABLomJj9wrlkkQdsQxXao=' 'sha256-0M+cwL107xAToMhdi6wh8jA1TSVktqI2pczYZAbJsyo=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x9M4q64bArEm8CjgS8705kABLomJj9wrlkkQdsQxXao=' 'sha256-vbnky2cGMPgOazk6qNSpY5mxcvrwkRShOVchzoPsk8M=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
-<title>WoW Tier List Consensus for Raid and Mythic+ — Spec Tracker</title>
+<title>WoW Tier List for Midnight Raid and Mythic+ — Spec Tracker</title>
 <!-- Link previews (audit 2026-12-07): without these a pasted link showed a bare title.
      Patch-agnostic on purpose, like the mark below: no label here can go stale. -->
-<meta name="description" content="Every major World of Warcraft tier list in one place: a consensus tier for every spec in raid and Mythic+, each source's own rating and date, and our forecast for the next patch.">
+<meta name="description" content="Compare WoW Midnight raid and Mythic+ rankings for DPS, healers and tanks. See each spec’s consensus tier, source ratings, dates and patch notes.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Spec Tracker">
-<meta property="og:title" content="WoW Tier List Consensus for Raid and Mythic+ — Spec Tracker">
-<meta property="og:description" content="Every major World of Warcraft tier list in one place: a consensus tier for every spec in raid and Mythic+, each source's own rating and date, and our forecast for the next patch.">
+<meta property="og:title" content="WoW Tier List for Midnight Raid and Mythic+ — Spec Tracker">
+<meta property="og:description" content="Compare WoW Midnight raid and Mythic+ rankings for DPS, healers and tanks. See each spec’s consensus tier, source ratings, dates and patch notes.">
 <meta property="og:url" content="https://wowspectracker.com/">
 <link rel="canonical" href="https://wowspectracker.com/">
 <meta property="og:image" content="https://wowspectracker.com/og-card.png">
@@ -146,8 +146,7 @@ try {
      can push itself wider than .wrap. Block children never could; these now can. */
   .wrap > *{min-width:0}
 
-  /* Skip link: 105 buttons and 40 focusable rows sit between the top of the document
-     and the grid, and there was no landmark or bypass (audit 2026-08-22). Visually
+  /* Skip the toolbar and explanatory links when heading to the rankings. Visually
      hidden until focused rather than display:none, which would take it out of the tab
      order and defeat the point. */
   .skiplink{
@@ -208,13 +207,24 @@ try {
     .pc-full{display:none}
     .pc-short{display:inline}
     .gameswitch{margin-left:auto}
-    .topbar .search{flex:1 1 100%; order:1}
+    .topbar .search{flex:1 1 calc(100% - 292px); min-width:0; order:1; font-size:16px}
     .topbar .finderbtn{order:2}
   }
   @media(max-width:559px){
     .btw{display:none}
     .topbar .finderbtn{padding:7px 11px}
-    .topbar .search{flex:1 1 auto}
+    .topbar .search{flex:1 1 calc(100% - 159px)}
+    .topbar .finderbtn{width:44px; min-height:44px; justify-content:center; padding:0}
+  }
+  @media(max-width:379px){
+    .topbar{padding-inline:10px; gap:6px}
+    .brandname{font-size:15px}
+    .topbar .patchchip{font-size:10px; padding-inline:6px}
+    .gameswitch > a{padding-inline:6px}
+  }
+  @media(min-width:760px) and (max-width:959px){
+    .topbar .btw, .pc-full{display:none}
+    .pc-short{display:inline}
   }
   .brandmark{width:26px; height:26px; vertical-align:0; margin:0}
   .titlerow{display:flex; align-items:center; gap:16px; flex-wrap:wrap}
@@ -244,7 +254,7 @@ try {
      stack, and the premise repeated the ± key the score note states beside the grid. The
      disclosure takes the full width once open. */
   .pitch{max-width:1120px; margin:0 auto; padding:8px 20px 9px; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:10px}
-  .pitchline{margin:0; font-size:12.5px; color:var(--ink-dim)}
+  .pitchline{margin:0; font-size:15px; color:var(--ink-dim)}
   .pitch .sub{font-size:12.5px; max-width:88ch; margin-top:0}
   .pitch .sub:has(.sub-more[open]){flex-basis:100%}
   .pitchline b{color:var(--ink)}
@@ -282,6 +292,12 @@ try {
     display:flex; gap:10px 14px; align-items:center; flex-wrap:wrap
   }
   .controls-row + .controls-row{margin-top:9px}
+  @media(min-width:760px){
+    .controls-row{gap:8px 10px}
+    .controls-row .seg button{padding-inline:7px}
+    .controls-row:first-of-type .grow{display:none}
+  }
+  @media(max-height:520px){ .controls{position:static} }
   .ctl{display:flex; align-items:center; gap:8px; flex-wrap:nowrap}
   .ctl-ctas{flex-wrap:wrap}
   .seg{display:inline-flex; background:var(--bg-2); border:1px solid var(--edge); border-radius:9px; padding:3px; gap:2px}
@@ -361,14 +377,14 @@ try {
   .legend-wrap .legend{padding-top:6px}
   /* phones pay ~330px for the legend; wide screens do not, so it starts open there */
   @media(max-width:759px){ .sub{font-size:13px; max-width:none} }
-  .note.standalone{display:block; font-size:12px; color:var(--ink-faint); margin:6px 0; max-width:78ch}
+  .note.standalone:not([hidden]){display:block; font-size:12px; color:var(--ink-faint); margin:6px 0; max-width:78ch}
   /* Desktop (2026-12-05, visitor audit): the notes above the grid wrapped at 78ch inside a
      1080px column, two lines each where one fits, and the score note repeated the source
      count and snapshot date that #toolstatus states directly above it. #notestamp exists for
      the phone, where #toolstatus sits inside the closed controls fold, so it stays there. */
   #forecast-grade .fg-vs{color:var(--ink-dim)}
   @media(min-width:760px){
-    .note.standalone{max-width:none}
+    .note.standalone:not([hidden]){max-width:none}
     .score-note .notestamp{display:none}
     /* One count line on desktop: #toolstatus states the spec count right above the note, and
        the stamp beside it the snapshot date. The phone keeps both in the note. */
@@ -524,9 +540,28 @@ try {
   .cmp-tray .cmp-go{font-family:var(--body); font-weight:600; font-size:13px; background:var(--accent); color:#160a24; border:0; border-radius:8px; padding:7px 12px; cursor:pointer}
   .cmpbtn{font-family:var(--body); font-size:12px; font-weight:600; color:var(--accent-2); background:none; border:1px solid color-mix(in srgb,var(--accent-2) 40%,transparent); border-radius:7px; padding:3px 9px; cursor:pointer; margin-left:8px}
   .cmpbtn.on{background:var(--accent-2); color:#08222e; border-color:var(--accent-2)}
-  .cmp-table{width:100%; border-collapse:collapse; font-size:13px}
+  .cmp-scroll{overflow:auto; max-height:70vh; max-height:70dvh}
+  .cmp-table{width:100%; border-collapse:separate; border-spacing:0; font-size:13px}
+  .cmp-table th{position:sticky; background:var(--bg-2); z-index:1}
+  .cmp-table thead th{top:0; min-width:128px; z-index:2; overflow-wrap:anywhere}
+  .cmp-table th:first-child{left:0}
+  .cmp-table thead th:first-child{z-index:3}
+  @media(max-width:560px){
+    .finder-panel:has(.cmp-scroll){padding:14px 10px; margin:0; border-radius:0}
+    .cmp-table thead th{min-width:114px}
+    .cmp-table th, .cmp-table td{padding-inline:6px}
+    .cmp-table td{overflow-wrap:anywhere}
+    .cmp-tray{right:8px; bottom:8px; max-width:calc(100vw - 134px); padding:7px; gap:3px}
+    .cmp-tray .cmp-item{font-size:12px; gap:4px; overflow-wrap:anywhere}
+    .cmp-tray .cmp-item button{margin-left:auto; min-width:32px; min-height:32px}
+    .cmp-tray .cmp-go{min-height:40px}
+    .utilbar{left:8px; bottom:8px}
+    body:has(.cmp-tray.show){padding-bottom:195px}
+  }
+  .cmp-scroll:focus-visible, .all-wrap:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px}
   .cmp-table th, .cmp-table td{padding:8px 10px; text-align:left; border-bottom:1px solid var(--edge); vertical-align:top}
-  .cmp-table th:first-child, .cmp-table td:first-child{font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-faint); white-space:nowrap}
+  .cmp-table th:first-child{font-family:var(--mono); font-size:11px; font-weight:500; color:var(--ink-dim);
+    min-width:clamp(96px,30vw,155px); max-width:155px; overflow-wrap:anywhere}
 
   /* ---------- fight-profile chips + metric notes ---------- */
   .ptag{
@@ -582,6 +617,10 @@ try {
      has drawn itself and its fonts are in (the head script explains why and lists the ways
      out). visibility, not display: the layout is real, so nothing moves when it lifts. */
   html.js:not(.booted) :is(.controls, .pitch, main){visibility:hidden}
+  /* A static reader gets the complete linked table, without nonfunctional controls
+     or headings for feeds that require the interactive page. */
+  html:not(.js) :is(.controls, .topbar .search, .topbar .finderbtn, .tbsep, .pitch .sub, .note.score-note,
+    #legendwrap, #ptrcaveat, .source-key, .foot-h:has(+ .source-key), .foot-h:has(+ #buildfeed), .credits-block){display:none}
   /* The build-written table a reader gets with scripts off (with them on it is laid out
      under the rule above and never shown). render() replaces it, so none of this styles
      the interactive grid. */
@@ -594,14 +633,19 @@ try {
   /* Each spec name links to that spec's static page (specs/<spec>-<class>.html). */
   .sgrid tbody th a{color:inherit; text-decoration:underline; text-decoration-color:var(--edge-2); text-underline-offset:3px}
   .sgrid tbody th a:hover{color:var(--accent-2)}
-  @media(max-width:759px){ .sgrid th, .sgrid td, .sgrid caption{padding-left:8px; padding-right:8px} }
+  @media(max-width:759px){ .sgrid th, .sgrid td, .sgrid caption{padding-inline:6px} }
+  @media(max-width:379px){
+    .sgrid th, .sgrid td{padding-inline:3px; overflow-wrap:anywhere}
+    .sgrid thead th{letter-spacing:0; white-space:nowrap}
+    .sgrid tbody th a{font-family:var(--body)}
+  }
   .head, .row{
     display:grid;
     /* Console, 2026-08-22. Ten data columns: star+rank, spec, class, role, overall,
        raid, M+, 30d spark, profile, notes, chevron. The tier columns stay ~40px because
        the badge chrome is gone — the letter is a bare glyph now, and the movement arrow
        and confidence dots sit beside it in .tind rather than under it. */
-    grid-template-columns:48px 148px 108px 38px 62px 54px 54px 76px 66px minmax(0,1fr) 16px;
+    grid-template-columns:48px clamp(148px,calc(100vw - 858px),188px) 108px 38px 62px 54px 54px 76px 66px minmax(0,1fr) 16px;
     /* `gap`, not `column-gap` — measured 2026-08-23. An audit proposed column-gap on the
        theory that the collapsed .drawer is a dead second track costing ~400px of document.
        It IS a second track, but forcing row-gap back on and off live moves the document 0px
@@ -631,11 +675,11 @@ try {
   .ovcell{display:flex; align-items:center; gap:6px; min-width:0}
   .ovtrack{flex:1; height:4px; min-width:18px; background:var(--bg-3); border-radius:4px; overflow:hidden}
   .ovtrack i{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,var(--accent),var(--accent-2))}
-  .ovnum{font-family:var(--mono); font-size:12px; color:var(--ink)}
+  .ovnum{font-family:var(--mono); font-weight:600; font-size:13px; color:var(--ink)}
   /* The tier letter is the only saturated colour in the row body, so it does not also
      need a plate. The badge treatment survives in the legend and the drawer, where it
      reads as a swatch rather than as data. */
-  .row .tier{height:auto; font-size:12.5px; min-width:0; padding:0; border:0; background:none; border-radius:0}
+  .row .tier{height:auto; font-size:14px; min-width:0; padding:0; border:0; background:none; border-radius:0}
   .row .tscore{display:none}
   /* Console: the letter and its marks are ONE run. The 34px+auto grid below was sized for
      a badge plate in a 70px column; in a narrow column it gave .tind 4px and the ± and
@@ -712,23 +756,27 @@ try {
   .row:last-child{border-bottom:0}
   .row.clickable{cursor:pointer}
   .row.clickable:hover{background:var(--bg-3)}
-  .row:focus-visible{outline:2px solid var(--accent-2); outline-offset:-2px}
-  .spec-name{display:flex; align-items:center; gap:7px; min-width:0}
+  .row:has(.spec-txt:focus-visible){background:var(--bg-3)}
+  .spec-txt:focus-visible, .matrix:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
+  .matrix:focus-visible{outline-offset:-2px}
+  .spec-name{display:flex; align-items:center; flex-wrap:wrap; gap:3px 7px; min-width:0}
   .cbar{width:4px; height:20px; border-radius:3px; flex:none}
-  .spec-txt{font-family:var(--body); font-weight:600; font-size:13px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .spec-txt{background:none; border:0; padding:0; cursor:pointer; min-height:24px; text-align:left;
+    font-family:var(--body); font-weight:600; font-size:14px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .newbadge{font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.09em; color:#160a24; background:var(--gold); border:0; border-radius:4px; padding:2px 5px; margin-left:-2px; flex:none; align-self:center}
   button.newbadge{cursor:pointer; min-height:24px}
   button.newbadge:focus-visible{outline:2px solid var(--accent-2); outline-offset:3px}
   @media(pointer:coarse){ button.newbadge{min-width:44px; min-height:44px} }
-  /* Known-bug mark (2026-12-06): a compact sibling of NEW. It costs the spec cell ~30px, so
-     a long spec name with both marks ellipsizes rather than pushing the row wider. */
+  /* NEW and bug badges can wrap below the name on a narrow grid. */
   .bugbadge{font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.06em; color:#160a24; background:var(--v-neg); border:0; border-radius:4px; padding:2px 4px; flex:none; align-self:center}
   button.bugbadge{cursor:pointer; min-height:22px}
   button.bugbadge:focus-visible{outline:2px solid var(--accent-2); outline-offset:3px}
   @media(pointer:coarse){ button.bugbadge{min-width:44px; min-height:44px} }
   .setrow .pc[data-bug="open"]{color:var(--v-neg); border-color:color-mix(in srgb,var(--v-neg) 42%,transparent)}
   .setrow .pc[data-bug="fixed"]{color:var(--v-pos); border-color:color-mix(in srgb,var(--v-pos) 42%,transparent)}
-  .fresh-item{scroll-margin-block:calc(var(--controls-h, 0px) + var(--head-h, 0px) + 16px)}
+  /* Reserve the same sticky stack for keyboard focus, hash jumps and freshness links. */
+  html{scroll-padding-block-start:calc(var(--controls-h, 0px) + var(--head-h, 0px) + var(--group-h, 0px) + 12px)}
+  .fresh-item{scroll-margin-block-end:16px}
   .fresh-item:focus{outline:2px solid var(--gold); outline-offset:4px; border-radius:3px}
   .cls{font-family:var(--mono); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:none}
   .rolechip{font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; padding:1px 6px; border-radius:5px; border:1px solid var(--edge-2); color:var(--ink-faint); flex:none}
@@ -741,6 +789,8 @@ try {
   /* ---------- expand drawer ---------- */
   .drawer{grid-column:1/-1; overflow:hidden; max-height:0; transition:max-height .28s ease}
   .drawer-in{padding:4px 2px 14px 16px}
+  .drawer-grid > *{min-width:0; overflow-wrap:anywhere}
+  .drawer .seasontag{white-space:normal}
   .drawer-grid{display:grid; grid-template-columns:1fr; gap:14px; border-left:2px solid var(--accent); padding:12px 0 4px 16px; margin-top:2px}
   @media(min-width:760px){ .drawer-grid{grid-template-columns:1.35fr 1fr} }
   .d-summary{color:var(--ink-dim); font-size:14px; margin:0 0 10px}
@@ -1008,7 +1058,46 @@ try {
     .eyebrow{font-size:10.5px; line-height:1.4}
     .stamp{flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; gap:14px}
   }
-  .ctlsum{display:none}
+  .ctlsum, .phone-view{display:none}
+  @media(max-width:759px){
+    .wrap{padding-inline:12px}
+    .controls{position:relative; padding:8px 12px}
+    .controls > #roleseg{position:absolute; inset:8px 106px auto 12px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr))}
+    .controls > #roleseg button{min-height:44px; padding:4px 1px; font-size:13px}
+    .controls-row{padding:0; gap:8px}
+    .ctlfold[open] .controls-row:first-of-type{margin-top:10px}
+    #srcseg{width:100%; display:grid; grid-template-columns:auto minmax(0,1fr) auto}
+    #srcseg .srcsel{min-width:0; max-width:none; width:100%}
+    .controls-row .seg button{padding-inline:8px}
+    .controls-row .stamp{flex-wrap:wrap; white-space:normal; gap:3px 12px}
+    .controls-sub .toolstatus{display:none}
+    .pitch{padding:0 12px; justify-content:space-between; align-items:center; gap:0 6px}
+    .pitchline{font-size:13px}
+    .pitch .sub-more > summary{font-size:12px; min-height:44px; display:inline-flex; align-items:center}
+    .note.standalone:not([hidden]){margin:4px 0}
+    .row .starbtn{min-width:42px; min-height:44px; margin:0; font-size:18px}
+    .row .spec-txt{font-size:15px}
+    .row .clscell, .row .rolecell{font-size:12px}
+    .row .ovcell{align-self:start}
+    .row .metaline{gap:6px}
+    .row .metaline .mtag{letter-spacing:0}
+    .drawer-in{padding:0 10px 14px}
+    .drawer-grid{padding-left:10px; grid-template-columns:minmax(0,1fr)}
+    .spark svg{max-width:calc(100% - 42px); flex-shrink:1; min-width:0}
+    .controls .ctlsum{width:86px; min-height:52px; margin-left:auto; justify-content:center; gap:6px;
+      border-radius:9px; border:1px solid var(--edge-2); background:var(--bg-2)}
+    .controls .ctlsum > span:first-child{font:600 13px var(--body); text-transform:none; letter-spacing:0; color:var(--ink)}
+    .ctlsum .ctl-label, .ctlsum-h{display:none}
+    .ctlsum::after{content:""; width:6px; height:6px; border:solid var(--accent); border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg)}
+    [open] > .ctlsum::after{transform:translateY(2px) rotate(225deg)}
+    .ctlfold[open] .ctlsum{border-color:var(--accent)}
+    .ctlfold:not([open]) + .phone-view:not(:empty){display:block; margin-top:7px; color:var(--accent-2); font-size:12px; overflow-wrap:anywhere}
+  }
+  @media(max-width:359px){
+    .controls > #roleseg{right:94px}
+    .controls .ctlsum{width:74px}
+    .controls > #roleseg button{font-size:12px}
+  }
   /* Escape hatch. The fold's open state is DOM state no media query can reach, so the
      only route back was a matchMedia change event — and the summary that reopens it is
      display:none at >=760px. Observed once at 1440px with .controls 25px tall and every
@@ -1107,7 +1196,9 @@ try {
   @media(pointer:coarse){
     .seg button, .fopt, .finderbtn, .search, .sortsel, .laddersearch{min-height:44px}
     .toggle{min-height:44px}
-    .finder-x{width:40px; height:40px}
+    .finder-x{width:44px; height:44px}
+    .cmpbtn{min-height:40px}
+    .wcl-controls select{min-height:44px}
     /* Measured 2026-08-22: 40 star buttons at 15x13px, 187 footer links at ~15px and
        five disclosure summaries at 16px — all below even the 24x24 AA floor. The star
        is the grid's only per-row control, so it gets the full 44. A dedicated 44px star
@@ -1139,7 +1230,7 @@ try {
   .all-val{font-family:var(--mono); font-size:11px; color:var(--ink-faint)}
   table.alltab thead th.grp{cursor:default; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint)}
   table.alltab .nm{position:sticky; left:0; z-index:2; background:var(--bg-2); text-align:left; min-width:158px}
-  table.alltab thead .nm{z-index:4}
+  table.alltab thead .nm, table.alltab thead tr.filt .nm{z-index:4}
   table.alltab tbody tr:hover .nm{background:var(--bg-3)}
   table.alltab tbody tr{cursor:pointer}
   table.alltab tbody tr:hover td{background:rgba(255,255,255,.03)}
@@ -1174,7 +1265,20 @@ try {
   .wcl-coverage{font-size:12px; color:var(--ink-dim); margin:10px 0; line-height:1.6}
   .wcl-coverage summary{cursor:pointer; min-height:30px}
   .wcl-gaps{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:5px 14px; margin:8px 0; padding:0; list-style:none}
-  @media(max-width:900px){ .all-panel{margin:0; border-radius:0; min-height:100vh} .all-wrap{max-height:none} }
+  .pan-hint{display:none}
+  @media(max-width:900px){
+    .all-panel{margin:0; max-width:100%; border-radius:0; min-height:100vh; padding:16px 12px}
+    .all-wrap{max-height:72vh; max-height:72dvh}
+    .pan-hint{display:block; font-size:12px; color:var(--accent-2); margin:8px 0}
+    .all-sort, .all-spec, .all-fs{min-height:32px; font-size:12px}
+    .all-fs{max-width:100%}
+    #all-q{font:14px var(--body); min-height:36px}
+    table.alltab .all-spec{font-size:13px; font-weight:600}
+    table.alltab .nm{min-width:114px; width:114px; max-width:114px; white-space:normal; overflow-wrap:anywhere}
+    table.alltab .all-role{display:block; margin:2px 0}
+    .all-current{min-width:156px}
+    .all-current > .mnote{max-width:145px}
+  }
 
   /* The Ladder — ranked bar charts (overlay reuses the Spec Finder shell) */
   .ladder-panel{max-width:940px}
@@ -1182,6 +1286,14 @@ try {
   .laddersearch{background:var(--bg-3); border:1px solid var(--edge-2); border-radius:8px; padding:7px 11px; color:var(--ink); font-family:var(--body); font-size:13px; width:210px; max-width:100%}
   .laddersearch:focus-visible{outline:2px solid var(--accent-2); outline-offset:1px}
   .ladder-groups .lgrp{margin-top:12px}
+  .ladder-picker{display:none}
+  @media(max-width:759px){
+    .ladder-groups{display:none}
+    .ladder-picker{display:block; font-size:12px; color:var(--ink-dim); margin-top:10px}
+    #ladder-series{display:block; width:100%; margin-top:4px; min-height:44px}
+    .ladder-hd .seg button{padding-inline:9px}
+    .laddersearch{font-size:16px}
+  }
   .ladder-cap{color:var(--ink-faint); font-size:11px; line-height:1.6; margin:14px 0 2px}
   .ladder-cap b{color:var(--ink-dim)}
   #ladder-chart{overflow-x:auto}
@@ -1254,7 +1366,7 @@ try {
 </style>
 </head>
 <body>
-<a class="skiplink" href="#main">Skip to the spec grid</a>
+<a class="skiplink" href="#matrix">Skip to the spec grid</a>
 
 <!-- Compressed masthead (audit 2026-08-22, direction C). The 302px masthead and the
      100px health banner were 402 of the 637px that preceded the first spec row. What is
@@ -1265,11 +1377,11 @@ try {
 <header class="masthead">
   <div class="topbar">
     <a id="brandhome" class="brandlink" href="#" title="Back to the default view"><svg class="brandmark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#130B22" stroke="#B57BEE" stroke-opacity=".45" stroke-width="2.5"/><rect x="12" y="13" width="40" height="9" rx="4.5" fill="#F0C24B"/><rect x="12" y="27.5" width="29" height="9" rx="4.5" fill="#C77DFF"/><rect x="12" y="42" width="19" height="9" rx="4.5" fill="#6AA8F0"/></svg></a>
-    <h1 class="brandname">Spec Tracker</h1>
+    <h1 class="brandname">Spec Tracker<span class="vh"> — WoW Midnight raid and Mythic+ tier lists</span></h1>
     <span class="patchchip"><span class="pc-full">12.2 PTR — ECLIPSE</span><span class="pc-short">12.2 PTR</span></span>
     <nav class="gameswitch" aria-label="Spec trackers"><span aria-current="page" title="This page: the retail (Midnight) tracker">Retail</span><a href="https://forever.wowspectracker.com/" title="The WoW: Forever spec tracker">Forever<span class="gs-go" aria-hidden="true">›</span></a></nav>
     <span class="tbsep" aria-hidden="true"></span>
-    <input class="search" id="search" type="search" placeholder="Search spec, class, or role…" aria-label="Search spec or class">
+    <input class="search" id="search" type="search" placeholder="Find a spec…" aria-label="Search by spec, class or role">
     <button class="finderbtn" id="ladderbtn" type="button" aria-label="Ladder"><span aria-hidden="true">📊</span><span class="btw">Ladder</span></button>
     <button class="finderbtn" id="allbtn" type="button" aria-label="Compare all"><span aria-hidden="true">⊞</span><span class="btw">Compare all</span></button>
     <button class="finderbtn" id="legendbtn" type="button" title="What the tiers, ±, arrows and the 0–100 score mean" aria-label="Legend — what the tiers, marks and scores mean">?</button>
@@ -1283,12 +1395,12 @@ try {
        guard in the script is load-bearing — widening past 760px MUST force it open, or the
        summary disappears while open=false and the entire toolbar becomes unreachable. -->
   <details class="ctlfold" id="ctlfold" open>
-    <summary class="ctlsum"><span>⚙ Filters &amp; view</span><span class="ctlsum-h">Ratings · Era · Role · Fight · Group · Sort · Starred</span></summary>
+    <summary class="ctlsum"><span>Filters<span class="ctl-label"> &amp; view</span></span><span class="ctlsum-h">Ratings · Era · Role · Fight · Group · Sort · Starred</span></summary>
   <div class="controls-row">
     <div class="seg" id="srcseg" role="group" aria-label="Which ratings the tier columns show"></div>
     <div class="seg" id="eraseg" role="group" aria-label="Era" title="Which patch the spec cards show. The PTR tab also switches the tier columns to our forecast for that patch; Both and the live tab show the letters the View picker names.">
       <button data-era="both" aria-pressed="true">Both</button>
-      <button data-era="live" aria-pressed="false" id="eralive">12.0.7</button>
+      <button data-era="live" aria-pressed="false" id="eralive">12.1</button>
       <button data-era="ptr" aria-pressed="false" id="eraptr">12.2 PTR</button>
     </div>
     <div class="seg" id="roleseg" role="group" aria-label="Filter by role">
@@ -1342,11 +1454,10 @@ try {
       <span id="stamp-snapshot"></span>
     </span>
     <span class="grow"></span>
-    <!-- Filtering silently went 40 -> 0 with nothing announced (audit 2026-08-22). This
-         span already carries the count, so making it a live region is the whole fix. -->
-    <span class="toolstatus" id="toolstatus" role="status" aria-live="polite" aria-atomic="true"></span>
+    <span class="toolstatus" id="toolstatus"></span>
   </div>
   </details>
+  <div class="phone-view" id="phone-view"></div>
 </div>
 
 <!-- The pitch. The compression took the five-line lede out of the header, but this is the
@@ -1355,8 +1466,8 @@ try {
      paragraph and the "how to read it" walkthrough fold behind the summary, which is also
      where #tlcount lives (a pinned invariant reads it). -->
 <div class="pitch">
-  <p class="pitchline">Every major tier list, distilled into <b>one consensus</b>.</p>
-  <div class="sub"><details class="sub-more"><summary>How to read it</summary>Where every spec of <b>WoW: Midnight</b> stands — <b>not one site's opinion</b>, but every major tier list distilled into a single consensus, layered with live numbers, sim profiles, and per-spec patch reads. <span id="tlcount">Several</span> tier lists feed a computed <b>consensus</b>, with a <b>±</b> marker where they disagree sharply<span class="spreadnote"></span> — flip between them with <b>View</b>, or pick <b>Ours: <span class="fcpatch"></span>&nbsp;✦</b> for this site's own forecast (a projection, never a source). Filter, sort, or search the roster, and click <b>any row</b> for the full read: patch changes, current numbers with ranks, sim fight profile, and community takes. Two tools up top: <b>📊 The Ladder</b> draws any measured ranking as a chart, and <b>⊞ Compare all</b> is the whole roster against every rating and rank on one screen.<p>A healer's S is best among healers, not across the whole game. Open any row for its per-source breakdown.</p></details></div>
+  <p class="pitchline"><b>Raid and Mythic+</b> rankings</p>
+  <div class="sub"><details class="sub-more"><summary>How to read it</summary>Compare <b>WoW Midnight</b> specs by role, then open one for its rankings, simulations and patch notes. <span id="tlcount">Several</span> tier lists feed a computed <b>consensus</b>, with a <b>±</b> marker where they disagree sharply<span class="spreadnote"></span> — flip between them with <b>View</b>, or pick <b>Ours: <span class="fcpatch"></span>&nbsp;✦</b> for this site's own forecast (a projection, never a source). Filter, sort, or search the roster, and click <b>any row</b> for the full read: patch changes, current numbers with ranks, sim fight profile, and community takes. Two tools up top: <b>📊 The Ladder</b> draws any measured ranking as a chart, and <b>⊞ Compare all</b> is the whole roster against every rating and rank on one screen.<p>A healer's S is best among healers, not across the whole game. Open any row for its per-source breakdown.</p></details></div>
 </div>
 
 <main class="wrap" id="main">
@@ -1364,6 +1475,8 @@ try {
   <!-- What changed leads: this is a page people check daily, and the change
        narration used to sit 773px down on desktop / 1,658px on a phone, below the
        masthead, the health banner, three control rows and a four-row legend. -->
+  <!-- Mobile filters close around #toolstatus. Keep announcements outside that fold. -->
+  <div id="result-status" class="vh" role="status" aria-atomic="true"></div>
   <div id="viewnote" class="viewnote" hidden></div>
 
   <div id="changes"></div>
@@ -1427,7 +1540,7 @@ try {
   <!-- The build writes the grid here as a plain table (src/build.mjs, staticGridHTML), so
        the page names every spec and its letters before any script runs. render() replaces
        it with the interactive grid on startup. No data is written in this file. -->
-  <div class="matrix" id="matrix"><table class="sgrid">
+  <div class="matrix" id="matrix" tabindex="-1"><table class="sgrid">
 <caption>WoW Midnight tier list consensus, Season 2 (12.1): every spec's raid and Mythic+ letter, compared within role. Latest snapshot <time datetime="2026-12-12">2026-12-12</time>.</caption>
 <thead><tr><th scope="col">Spec</th><th scope="col">Class</th><th scope="col">Role</th><th scope="col">Raid</th><th scope="col">Mythic+</th></tr></thead>
 <tbody>
@@ -1483,6 +1596,7 @@ try {
         <!-- Frozen season-archive links (build-time; empty until the first archive is
              frozen — see src/freeze-season-archive.mjs). Footer, not a masthead tab:
              the tab strip is the two LIVE products (Riley, 2026-08-12). -->
+        <p class="fine"><a href="forecast-report.html">WoW Midnight 12.1 tier forecast report</a></p>
         <p class="fine" style="margin-top:10px">Past seasons: <a href="s1.html">Season 1 (12.0.7) — final standings</a> <span>(frozen records — no longer updated)</span></p>
         <!-- One static page per spec (build-time, src/render-spec-page.mjs). This list is
              the page's lasting set of links to them: the static grid's links above are
@@ -1748,7 +1862,14 @@ const FROZEN_SOURCES = (() => {
   /* Ships `open` in markup so the no-JS and desktop cases are correct by default; JS folds it
      only once we know we are on a phone. Never persisted — a fresh phone load starts folded,
      and opening it lasts the session. */
-  const sync = e => { f.open = !e.matches; };
+  const roles = document.getElementById("roleseg");
+  const nextControl = roles.nextElementSibling;
+  const sync = e => {
+    f.open = !e.matches;
+    // Use the same role buttons on both layouts, outside the closed phone filters.
+    if(e.matches) f.before(roles);
+    else nextControl.before(roles);
+  };
   sync(mq);
   mq.addEventListener("change", sync);
 })();
@@ -1973,7 +2094,7 @@ document.querySelectorAll(".fcpatch").forEach(el => { el.textContent = FC_PATCH;
 }
 const FORECAST_REPORT = META.forecastReport ?? null;
 {
-  /* The page's one link to forecast-report.html. It used to show only while the frozen
+  /* The inline score link to forecast-report.html. It used to show only while the frozen
      artifact was the forecast column, so it vanished for the length of every open cycle.
      It now shows whenever a settled grade exists (owner decision 2026-12-04) and names the
      graded forecast's own patch, read off the artifact, so with the next cycle's live
@@ -2961,17 +3082,16 @@ function rowHTML(s, idx, simBar, rank, quals){
   // (rebrand 2d): class name inline in class colour, role as a small chip; the verdict
   // and the sim profile chip were already in the drawer, which is their real home.
   return `
-   <div class="row clickable ${hasPtr?'has-ptr':''}" data-idx="${idx}"
-        role="button" tabindex="0" aria-expanded="false" aria-label="${esc(rowLabel)}">
+   <div class="row clickable ${hasPtr?'has-ptr':''}" data-idx="${idx}">
      <span class="idcell">
        <button class="starbtn${STARS.has(`${s.class}|${s.spec}`)?' on':''}" type="button" data-key="${esc(`${s.class}|${s.spec}`)}"
-               title="${STARS.has(`${s.class}|${s.spec}`)?'Remove from':'Add to'} watchlist" aria-label="${STARS.has(`${s.class}|${s.spec}`)?'Unstar':'Star'} ${esc(s.spec)} ${esc(s.class)}"
+               title="${STARS.has(`${s.class}|${s.spec}`)?'Remove from':'Add to'} watchlist" aria-label="Star ${esc(s.spec)} ${esc(s.class)}"
                aria-pressed="${STARS.has(`${s.class}|${s.spec}`)?'true':'false'}">${STARS.has(`${s.class}|${s.spec}`)?'★':'☆'}</button>
        <span class="rank" aria-hidden="true">${rank!=null?String(rank).padStart(2,'0'):''}</span>
      </span>
      <div class="spec-name">
        <span class="cbar" style="background:${color}"></span>
-       <span class="spec-txt">${esc(s.spec)}</span>${newBadgeHTML(s)}${bugBadgeHTML(s)}
+       <button type="button" class="spec-txt" aria-label="${esc(rowLabel)}" aria-controls="drawer-${slugOf(s)}" aria-expanded="false">${esc(s.spec)}</button>${newBadgeHTML(s)}${bugBadgeHTML(s)}
      </div>
      <span class="clscell cls" style="color:${CLASS_COLOR_TEXT[s.class] || color}" title="${esc(s.class)}">${esc(s.class)}</span>
      <span class="rolecell" title="${esc(s.role)}">${esc(ROLE_ABBR[s.role] || s.role)}</span>
@@ -2992,13 +3112,17 @@ function rowHTML(s, idx, simBar, rank, quals){
    </div>`;
 }
 
+function matchesSpec(s, query){
+  const terms = query.toLowerCase().trim().split(/\s+/);
+  const name = [s.spec, s.class, s.role, ROLE_ABBR[s.role]].join(" ").toLowerCase();
+  return terms.every(term=>name.includes(term));
+}
 function passFilters(s){
   if(state.role!=="All" && s.role!==state.role) return false;
   if(state.ptrOnly && !s.ptr) return false;
   if(state.starOnly && !STARS.has(`${s.class}|${s.spec}`)) return false;
   if(state.q){
-    const q = state.q.toLowerCase();
-    if(![s.spec, s.class, s.role, ROLE_ABBR[s.role]].some(value=>value?.toLowerCase().includes(q))) return false;
+    if(!matchesSpec(s, state.q)) return false;
   }
   return true;
 }
@@ -3225,6 +3349,7 @@ function render(){
   const ptrLeg = document.getElementById('ptrlegend');
   if(ptrLeg) ptrLeg.style.display = state.era === "live" ? "none" : "";
   const shown = ordered.length, ptrShown = ordered.filter(s=>s.ptr).length;
+  document.getElementById('result-status').textContent = `${shown} of ${SPECS.length} specs shown`;
   // "X of 40" whenever a filter narrows the roster. A bare "27 specs" reads as "27 is all
   // there is" — which is how a phone tester read the DPS filter and reported specs missing
   // (feedback 2026-08-05). Matches the #toolstatus phrasing below; unfiltered stays plain.
@@ -3293,7 +3418,7 @@ function render(){
     const s = SPECS[+row.dataset.idx];
     if(!openRows.has(`${s.class}|${s.spec}`)) return;
     fillDrawer(row);
-    row.classList.add('open'); row.setAttribute('aria-expanded','true');
+    row.classList.add('open'); row.querySelector('.spec-txt').setAttribute('aria-expanded','true');
     const rd = row.querySelector('.drawer');
     rd.style.maxHeight = 'none'; // restored instantly, no animation
     rd.inert = false;            // re-rendered rows start inert (see the row template)
@@ -3304,6 +3429,14 @@ function render(){
   document.getElementById('fightsel')?.classList.toggle('engaged', !!state.fight);
   document.getElementById('sortsel')?.classList.toggle('engaged', state.sort!=='overall');
   document.getElementById('search')?.classList.toggle('engaged', !!state.q);
+  // Show choices otherwise hidden in the closed phone filters.
+  document.getElementById('phone-view').textContent = [
+    state.era !== 'both' && document.querySelector('#eraseg [aria-pressed="true"]')?.textContent,
+    state.fight ? document.getElementById('fightsel').selectedOptions[0]?.textContent
+      : state.source === 'projection' ? 'Forecast' : TIER_SOURCES.find(s=>s.id===state.source)?.name,
+    state.ptrOnly && 'PTR-tracked only', state.starOnly && 'Starred',
+    state.sort !== 'overall' && document.getElementById('sortsel').selectedOptions[0]?.textContent
+  ].filter(Boolean).join(' · ');
   setStickyOffsets(); // header rebuilt above — remeasure the sticky stack
   writeHash(); // the URL always mirrors the final rendered state (shareable deep link)
 }
@@ -3316,8 +3449,12 @@ function setStickyOffsets(){
   const sticky = getComputedStyle(controlsEl).position === 'sticky';
   document.documentElement.style.setProperty('--controls-h', (sticky ? controlsEl.offsetHeight : 0) + 'px');
   const head = matrix.querySelector('.head');
+  const group = matrix.querySelector('.grouphdr');
+  document.documentElement.style.setProperty('--group-h', (group?.offsetHeight ?? 0) + 'px');
   document.documentElement.style.setProperty('--head-h', (head && head.offsetParent !== null ? head.offsetHeight : 0) + 'px');
 }
+// A web font can change how many control rows fit without a window resize.
+new ResizeObserver(setStickyOffsets).observe(controlsEl);
 let stickyTimer = null;
 window.addEventListener('resize', ()=>{ clearTimeout(stickyTimer); stickyTimer = setTimeout(setStickyOffsets, 150); });
 
@@ -3406,7 +3543,7 @@ function toggleRow(row){
   const s = SPECS[+row.dataset.idx];
   const drawer = row.querySelector('.drawer');
   const open = row.classList.toggle('open');
-  row.setAttribute('aria-expanded', open?'true':'false');
+  row.querySelector('.spec-txt').setAttribute('aria-expanded', open?'true':'false');
   const key = `${s.class}|${s.spec}`;
   if(open){
     openRows.add(key);
@@ -3459,7 +3596,8 @@ matrix.addEventListener('click', e=>{
     const pt=document.getElementById('ptronly'); if(pt) pt.checked=false;
     document.querySelectorAll('#roleseg button').forEach(b=>
       b.setAttribute('aria-pressed', String(b.dataset.role==='All')));
-    render(); writeHash();
+    render();
+    q.focus();
     return;
   }
   const hs = e.target.closest('.hsort'); if(hs){ setSort(hs.dataset.sort); return; }
@@ -3475,19 +3613,27 @@ matrix.addEventListener('click', e=>{
     const key = star.dataset.key;
     STARS.has(key) ? STARS.delete(key) : STARS.add(key);
     saveStars();
-    if(state.starOnly) render(); // membership changes the visible list
-    else { const on = STARS.has(key); star.classList.toggle('on', on); star.textContent = on?'★':'☆'; star.setAttribute('aria-pressed', on?'true':'false'); }
+    if(state.starOnly){
+      const index = [...matrix.querySelectorAll('.starbtn')].indexOf(star);
+      render();
+      const stars = matrix.querySelectorAll('.starbtn');
+      (stars[index] || stars[stars.length - 1] || document.getElementById('clearfilters'))?.focus();
+    } else {
+      const on = STARS.has(key);
+      star.classList.toggle('on', on);
+      star.textContent = on ? '★' : '☆';
+      star.title = on ? 'Remove from watchlist' : 'Add to watchlist';
+      star.setAttribute('aria-pressed', String(on));
+    }
     return;
   }
   if(e.target.closest('.drawer')) return; // clicks inside the open drawer (selecting text, links) must not collapse it
-  const row = e.target.closest('.row.clickable'); if(row) toggleRow(row);
-});
-matrix.addEventListener('keydown', e=>{
-  if(e.key!=='Enter' && e.key!==' ') return;
-  // drawer links navigate; header/star/compare/NEW buttons activate natively (their click
-  // handlers route them) — preventDefault here would swallow the button activation
-  if(e.target.closest('.drawer') || e.target.closest('.hsort') || e.target.closest('.starbtn') || e.target.closest('.cmpbtn') || e.target.closest('.newbadge') || e.target.closest('.bugbadge')) return;
-  const row = e.target.closest('.row.clickable'); if(row){ e.preventDefault(); toggleRow(row); }
+  // Keep the full pointer target. The spec button handles Enter and Space natively.
+  const row = e.target.closest('.row.clickable');
+  if(row){
+    row.querySelector('.spec-txt').focus({preventScroll:true});
+    toggleRow(row);
+  }
 });
 
 /* ---------- source toggle (Consensus + one button per tier-list source) ---------- */
@@ -4130,8 +4276,8 @@ function openCompare(focusId){
     ${crossRole?`<p class="mnote cmp-crossrole"><b>Cross-role compare</b> — every number and rank below is <b>within each spec's own role</b> (a healer's HPS against healers, a tank's DPS against tanks). The columns are not comparable to each other; read each one down, not across.</p>`:""}
     <div class="wcl-controls"><label>Mythic raid boss<select id="cmp-raid">${wclOptions("raid",CMP_WCL.raid)}</select></label><label>M+10 dungeon<select id="cmp-mplus">${wclOptions("mplus",CMP_WCL.mplus)}</select></label><label><span><input id="cmp-archive" type="checkbox"${CMP_WCL.archive?" checked":""}> Show historical WCL aggregates</span></label></div>
     <p class="mnote">${leaderboardExplanation()} Each selection is one encounter, with mixed log dates; M+ uses exactly +10 with mixed affixes.</p>
-    <div style="overflow-x:auto"><table class="cmp-table"><thead><tr><th></th>${list.map(s=>`<th style="color:${CLASS_COLOR_TEXT[s.class]||'#888'}">${esc(s.spec)}<br><span class="mnote">${esc(s.class)}</span></th>`).join("")}</tr></thead>
-    <tbody>${rows.map(([label,fn])=>`<tr><td>${label}</td>${list.map(s=>`<td>${fn(s)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <div class="cmp-scroll" tabindex="0" role="region" aria-label="Selected specs by metric"><table class="cmp-table"><thead><tr><th scope="col">Metric</th>${list.map(s=>`<th style="color:${CLASS_COLOR_TEXT[s.class]||'#888'}">${esc(s.spec)}<br><span class="mnote">${esc(s.class)}</span></th>`).join("")}</tr></thead>
+    <tbody>${rows.map(([label,fn])=>`<tr><th scope="row">${label}</th>${list.map(s=>`<td>${fn(s)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
   </div>`;
   cmpOv.querySelector("#cmp-close").onclick = closeCompare;
   for(const b of ["raid","mplus"]) cmpOv.querySelector("#cmp-"+b).onchange=e=>{CMP_WCL[b]=e.target.value; openCompare("cmp-"+b);};
@@ -4206,7 +4352,7 @@ const toTopBtn = utilBar.querySelector('#toTop'), closeAllBtn = utilBar.querySel
 toTopBtn.onclick = () => window.scrollTo({ top: 0, behavior: motionScrollBehavior() });
 function closeAllDrawers(){
   matrix.querySelectorAll('.row.open').forEach(row=>{
-    row.classList.remove('open'); row.setAttribute('aria-expanded','false');
+    row.classList.remove('open'); row.querySelector('.spec-txt').setAttribute('aria-expanded','false');
     const d = row.querySelector('.drawer');
     if(d){ if(d.style.maxHeight==='none'){ d.style.maxHeight = d.scrollHeight+'px'; void d.offsetHeight; } d.style.maxHeight = '0px'; d.inert = true; }
   });
@@ -4358,7 +4504,7 @@ function renderMovers(){
 document.addEventListener("click", e => {
   const b = e.target.closest(".chjump"); if(!b) return;
   const { cls, spec } = b.dataset;
-  if(!openRowFor(cls, spec)) openSpecFromOverlay(cls, spec);
+  if(!openRowFor(cls, spec, true)) openSpecFromOverlay(cls, spec);
 });
 
 /* The legend REMEMBERS the user's toggle (localStorage, like the watchlist). The width
@@ -4398,7 +4544,12 @@ function syncControls(){
 function openRowFor(cls, spec, focus=false){
   const row = [...matrix.querySelectorAll('.row')].find(r =>
     r.querySelector('.spec-txt')?.textContent===spec && r.querySelector('.cls')?.textContent===cls);
-  if(row){ if(!row.classList.contains('open')) row.click(); if(focus) row.focus({preventScroll:true}); row.scrollIntoView({ behavior:motionScrollBehavior(), block:"center" }); }
+  if(row){
+    if(!row.classList.contains('open')) toggleRow(row);
+    const trigger = row.querySelector('.spec-txt');
+    if(focus) trigger.focus({preventScroll:true});
+    trigger.scrollIntoView({ behavior:motionScrollBehavior(), block:"center" });
+  }
   return !!row;
 }
 // The masthead mark is the home button: back to the default view. A same-URL navigation
@@ -4673,17 +4824,21 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
     entries.sort((a,b)=> famIdx(a)-famIdx(b)); // current supported WCL samples before historical aggregates
     let cur = catalog.get(L.seriesKey);
     if(!cur || !entries.includes(cur)){ cur = entries[0]; L.seriesKey = cur?cur.key:""; }
+    const options = [];
     const groups = FAMS.map(([fam,flabel])=>{
       const es = entries.filter(e=>familyOf(e)===fam);
       if(!es.length) return "";
-      return `<div class="lgrp"><p class="d-h" style="margin:0 0 7px">${esc(famLabel(fam, flabel, es))}</p><div class="fopts">${
+      const label = esc(famLabel(fam, flabel, es));
+      options.push(`<optgroup label="${label}">${es.map(e=>
+        `<option value="${esc(e.key)}"${e===cur?" selected":""}>${esc(chipLabel(e))}</option>`).join("")}</optgroup>`);
+      return `<div class="lgrp"><p class="d-h" style="margin:0 0 7px">${label}</p><div class="fopts">${
         es.map(e=>`<button class="fopt" data-key="${esc(e.key)}" aria-pressed="${e===cur}">${esc(chipLabel(e))}</button>`).join("")}</div></div>`;
     }).join("");
     const bkt = ["raid","mplus"].map(b=>`<button data-bkt="${b}" aria-pressed="${b===L.bracket}">${b==="raid"?"Raid":"M+"}</button>`).join("");
     const roles = ["DPS","Healer","Tank"].map(r=>`<button data-lr="${r}" aria-pressed="${r===L.role}">${r}</button>`).join("");
     ov.innerHTML = `<div class="finder-panel ladder-panel" role="dialog" aria-modal="true" aria-label="The Ladder — metric leaderboard">
       <div class="finder-head">
-        <div><h2>📊 The Ladder</h2><p>Every quantitative ranking, drawn. Pick a number; specs rank #1&nbsp;→&nbsp;last, colored by class. Click a bar to jump to that spec. Measured numbers stay numbers — the Ladder never turns them into letter grades, never mixes sims with logs, and never crosses roles.</p></div>
+        <div><h2>📊 The Ladder</h2><p>Choose a metric to rank specs within one role. Open a bar for details. Logs and simulations stay separate from tier grades.</p></div>
         <button class="finder-x" id="ladder-close" aria-label="Close">✕</button>
       </div>
       <div class="ladder-hd">
@@ -4691,6 +4846,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
         <div class="seg" role="group" aria-label="Role" id="ladder-role">${roles}</div>
         <input class="laddersearch" id="ladder-search" type="search" value="${esc(L.query)}" placeholder="Highlight a spec…" aria-label="Highlight a spec on the ladder">
       </div>
+      <label class="ladder-picker">Metric<select id="ladder-series" class="sortsel">${options.join("")}</select></label>
       <div class="ladder-groups">${groups}</div>
       <div id="ladder-chart">${cur?caption(cur)+drawLadder(cur):`<p class="ladder-cap">No series for this scope.</p>`}</div>
     </div>`;
@@ -4699,10 +4855,11 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
     ov.querySelectorAll("#ladder-bkt button").forEach(b=>b.onclick=()=>{ L.bracket=b.dataset.bkt; renderPanel("bkt"); writeHash(); });
     ov.querySelectorAll("#ladder-role button").forEach(b=>b.onclick=()=>{ L.role=b.dataset.lr; renderPanel("role"); writeHash(); });
     ov.querySelectorAll(".lgrp .fopt").forEach(b=>b.onclick=()=>{ L.seriesKey=b.dataset.key; renderPanel("series"); writeHash(); });
+    ov.querySelector("#ladder-series").onchange=e=>{ L.seriesKey=e.target.value; renderPanel("picker"); writeHash(); };
     const sb = ov.querySelector("#ladder-search");
     sb.oninput = ()=>{ L.query = sb.value.trim(); applyDim(); };
     applyDim(); // re-apply a persisted highlight to the freshly drawn chart
-    const fsel = { bkt:'#ladder-bkt button[aria-pressed="true"]', role:'#ladder-role button[aria-pressed="true"]', series:'.lgrp .fopt[aria-pressed="true"]' }[focusGroup];
+    const fsel = { picker:'#ladder-series', bkt:'#ladder-bkt button[aria-pressed="true"]', role:'#ladder-role button[aria-pressed="true"]', series:'.lgrp .fopt[aria-pressed="true"]' }[focusGroup];
     if(fsel){ const el = ov.querySelector(fsel); if(el) el.focus(); } // keep focus on the control the user just used
   }
 
@@ -4713,7 +4870,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
   ov.addEventListener("keydown", e=>{
     if(e.key==="Enter"||e.key===" "){ const g=e.target.closest&&e.target.closest(".ladderrow"); if(g){ e.preventDefault(); openSpecFromOverlay(g.dataset.cls,g.dataset.spec); return; } }
     if(e.key==="Tab" && ov.classList.contains("open")){ // focus trap — keep Tab inside the modal
-      const f=[...ov.querySelectorAll('button, input, [tabindex="0"]')]; if(!f.length) return;
+      const f=[...ov.querySelectorAll('button, input, select, [tabindex="0"]')].filter(el=>el.getClientRects().length); if(!f.length) return;
       const first=f[0], last=f[f.length-1];
       if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
       else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
@@ -5038,8 +5195,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
 
   function rows(){
     let list = SPECS.filter(s => A.role === "All" || s.role === A.role);
-    if(A.q){ const q = A.q.toLowerCase();
-      list = list.filter(s => (s.spec+" "+s.class).toLowerCase().includes(q)); }
+    if(A.q) list = list.filter(s=>matchesSpec(s, A.q));
     // Per-column filters compose (AND). Tier columns take a minimum score; rank columns a
     // maximum rank. A row with no value for a filtered column drops out — filtering on a
     // measurement is an assertion that the measurement exists.
@@ -5089,7 +5245,17 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
 
   const ov = document.createElement("div"); ov.className="finder-ov"; ov.id="all-ov"; document.body.appendChild(ov);
 
-  function render(){
+  function sizeTable(scroller, table){
+    const heading = table.tHead.rows[0];
+    table.style.setProperty("--all-h1", heading.offsetHeight + "px");
+    scroller.style.scrollPaddingTop = (table.tHead.offsetHeight + 8) + "px";
+    scroller.style.scrollPaddingLeft = (heading.cells[0].offsetWidth + 4) + "px";
+  }
+  const measureColumns = new ResizeObserver(()=>{
+    const table = ov.querySelector("table.alltab");
+    if(table && ov.classList.contains("open")) sizeTable(table.parentElement, table);
+  });
+  function render(queryOnly = false){
     // Replacing the dialog must retain the control being used and the table's
     // scroll position, including filters in columns reached by horizontal scrolling.
     const active = document.activeElement;
@@ -5177,6 +5343,15 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
       + otherMcs.map(c=>metricBody(s,c)).join("")
       + '</tr>').join("");
 
+    const resultCount = list.length + ' of ' + SPECS.length + ' specs';
+    if(queryOnly === true){
+      // Keep the input, caret and on-screen keyboard intact through a search.
+      ov.querySelector(".alltab tbody").innerHTML = body;
+      ov.querySelector(".all-results").textContent = resultCount;
+      ov.querySelector(".all-wrap").scrollTop = 0;
+      return;
+    }
+
     const bkt = ["raid","mplus"].map(b=>'<button data-bkt="'+b+'" aria-pressed="'+(b===A.bracket)+'">'+(b==="raid"?"Raid":"M+")+'</button>').join("");
     const roles = ["All","DPS","Healer","Tank"].map(r=>'<button data-ar="'+r+'" aria-pressed="'+(r===A.role)+'">'+r+'</button>').join("");
 
@@ -5204,20 +5379,25 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
       + '<details class="wcl-coverage wcl-legend"><summary>How to read comparisons</summary><p>Letters are each source’s tier ratings, their computed consensus, and our labeled forecast. Measured ranks never become grades. <b>·</b> means no such measurement exists for that role; <b>—</b> means none has landed; <b>n=…</b> without a rank means fewer than 10 logs; <b>†</b> marks fewer than 100 parses or leaderboard entries. WCL coverage states insufficient logs and collection failures explicitly. Season labels describe the measurements: historical aggregates retain their original season and dates.'+cycleLegend+'</p></details>'
       + '<div class="all-hd">'+eras+'<div class="seg" role="group" aria-label="Bracket" id="all-bkt">'+bkt+'</div>'
       + '<div class="seg" role="group" aria-label="Role" id="all-role">'+roles+'</div>'
-      + '<span class="all-count">'+list.length+' of '+SPECS.length+' specs'
+      + '<span class="all-count"><span class="all-results" role="status" aria-atomic="true">'+resultCount+'</span>'
         + ((A.sortKey.startsWith("m:") && A.role === "All")
            ? ' · ranks are within-role, so each role has its own #1 — pick a role to read one ladder'
            : '')+'</span></div>'
       + eraNote
       + (!currentMcs.length ? '' : '<div class="wcl-controls"><label>'+ (A.bracket==="raid"?"Mythic raid boss":"M+10 dungeon")+'<select id="all-encounter">'+wclOptions(A.bracket,A.encounters[A.bracket])+'</select></label><label><span><input id="all-archive" type="checkbox"'+(A.archive?" checked":"")+'> Show historical WCL aggregates</span></label></div>'
         + wclCoverageHTML(A.bracket,A.encounters[A.bracket],A.role))
-      + '<div class="all-wrap"><table class="alltab"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></div>';
+      + '<p class="pan-hint">Scroll sideways to compare more columns →</p><div class="all-wrap" role="region" tabindex="0" aria-label="Spec comparisons"><table class="alltab"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></div>';
 
     // The filter row's sticky offset must equal the REAL first-header-row height — a
     // hardcoded value drifts the moment a label wraps, and the drift reads as rows
     // vanishing under the header.
-    const h1 = ov.querySelector("table.alltab thead tr:first-child");
-    if(h1) ov.querySelector("table.alltab").style.setProperty("--all-h1", h1.offsetHeight + "px");
+    const table = ov.querySelector("table.alltab");
+    const scroller = table.parentElement;
+    measureColumns.disconnect();
+    measureColumns.observe(table.tHead);
+    measureColumns.observe(table.tHead.rows[0]);
+    measureColumns.observe(table.tHead.rows[0].cells[0]);
+    sizeTable(scroller, table);
     ov.querySelector("#all-close").onclick = close;
     const enc = ov.querySelector("#all-encounter"), arch = ov.querySelector("#all-archive");
     if(enc) enc.onchange=e=>{A.encounters[A.bracket]=e.target.value; render(); ov.querySelector("#all-encounter").focus();};
@@ -5243,8 +5423,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
       A.filt[key]=value; render();
     });
     const q = ov.querySelector("#all-q");
-    q.oninput = ()=>{ A.q = q.value.trim(); render();
-      const n = ov.querySelector("#all-q"); if(n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
+    q.oninput = ()=>{ A.q = q.value; render(true); };
     if(scrollPos) ov.querySelector(".all-wrap").scrollTo(scrollPos);
     if(focusRef){
       const [attr,value] = focusRef;
@@ -5255,7 +5434,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
     if(ov.classList.contains("open")) writeHash();
   }
 
-  function open(){ opener=document.activeElement; render(); ov.classList.add("open"); replayEntrance(ov);
+  function open(){ opener=document.activeElement; ov.classList.add("open"); render(); replayEntrance(ov);
     document.body.style.overflow="hidden"; writeHash(); const c=ov.querySelector("#all-close"); if(c) setTimeout(()=>c.focus(),0); }
   function close(){ ov.classList.remove("open"); document.body.style.overflow=""; writeHash(); if(opener && opener.focus) opener.focus(); }
   ov.addEventListener("click", e=>{

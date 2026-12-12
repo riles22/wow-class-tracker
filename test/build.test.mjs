@@ -515,10 +515,13 @@ test("every published page carries a link preview naming itself", async () => {
     assert.equal(specPages.length, 40, "one page per spec");
     const pages = [...top, ...specPages];
     const site = "https://wowspectracker.com/";
+    const titles = new Set(), descriptions = new Set();
     for (const name of pages) {
       const html = await readFile(path.join(dist, ...name.split("/")), "utf8");
       const tag = (attr, key) => html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)">`))?.[1];
       const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
+      titles.add(title);
+      descriptions.add(tag("name", "description"));
       assert.ok((tag("name", "description") ?? "").length >= 60, `${name}: a description`);
       assert.equal(tag("property", "og:description"), tag("name", "description"), `${name}: one description, twice`);
       assert.equal(tag("property", "og:title"), title, `${name}: the preview title is the page title`);
@@ -531,6 +534,8 @@ test("every published page carries a link preview naming itself", async () => {
       assert.deepEqual(canonical, [`<link rel="canonical" href="${tag("property", "og:url")}">`], `${name}: one canonical link, its own address`);
       assert.ok(!/__[A-Z_]+__/.test(html.slice(0, html.indexOf("</head>"))), `${name}: no unreplaced token in the head`);
     }
+    assert.equal(titles.size, pages.length, "each published page has a distinct title");
+    assert.equal(descriptions.size, pages.length, "each published page has a distinct description");
     // The card the pages name is published, at the size they declare.
     const card = await readFile(path.join(dist, "og-card.png"));
     assert.deepEqual(card, await readFile(path.join(ROOT, "src", "assets", "og-card.png")), "og-card.png must be copied byte-for-byte");
@@ -553,7 +558,12 @@ test("every published page carries a link preview naming itself", async () => {
     assert.deepEqual(locs.sort(), pages.map(name => site + (name === "index.html" ? "" : name)).sort());
     assert.equal(SITE_URL, site);
     const lastmods = [...sitemap.matchAll(/<url><loc>([^<]*)<\/loc><lastmod>([^<]*)<\/lastmod>/g)].map(m => [m[1], m[2]]);
-    const latest = JSON.parse(index.split("\n").find(l => l.includes("const DATA =")).match(/const DATA = (.*);$/)[1]).meta.latestSnapshot;
+    const { latestSnapshot: latest, forecastReport } = JSON.parse(index.split("\n").find(l => l.includes("const DATA =")).match(/const DATA = (.*);$/)[1]).meta;
+    const staticHTML = index.replace(/<script\b[^]*?<\/script>/gi, "");
+    const links = [...staticHTML.matchAll(/<a href="forecast-report\.html">([^<]+)<\/a>/g)];
+    assert.equal(links.length, 1, "the report has a real incoming link without running JavaScript");
+    if (forecastReport) assert.ok(links[0][1].includes(forecastReport.forecastPatch), "the link names the saved forecast's patch");
+    assert.ok(!index.includes("__FORECAST_REPORT_LINK__"));
     assert.match(latest, /^\d{4}-\d{2}-\d{2}$/);
     assert.deepEqual(lastmods.sort(), [[site, latest], ...specPages.map(name => [site + name, latest])].sort(),
       "the tracker and the spec pages carry a lastmod, the newest snapshot date; the report and the archive state none");
@@ -580,7 +590,7 @@ test("the page markup names every spec and its consensus letters, ahead of the s
     // that holds the payload and draws the grid (the head's motion script draws nothing).
     const body = html.slice(html.indexOf("<body"), html.lastIndexOf("<script", html.indexOf("const DATA =")));
     assert.ok(body.length > 0 && !body.includes("<script"), "no script in the body ahead of the payload script");
-    const mount = body.match(/<div class="matrix" id="matrix">([\s\S]*?)<\/div>/);
+    const mount = body.match(/<div class="matrix" id="matrix" tabindex="-1">([\s\S]*?)<\/div>/);
     assert.ok(mount, "the grid mount is in the markup ahead of the payload script");
     assert.equal(html.split('<table class="sgrid">').length, 2, "exactly one static grid");
     assert.ok(mount[1].startsWith('<table class="sgrid">') && mount[1].endsWith("</table>"), "the mount holds the table and nothing else");

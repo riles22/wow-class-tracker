@@ -339,20 +339,35 @@ function provenanceHTML(artifact) {
     <details><summary>Prior letters and frozen-source receipts for every cell</summary>${table("Prior source receipts", ["Spec", "Bracket", "Contributors and stored letters"], priorReceipts)}</details></details></section>`;
 }
 
+// This report can remain published through the following PTR cycle. Its label
+// always belongs to the saved prediction, even before the first checkpoint.
+function forecastSubject({ artifact }) {
+  const patch = phasePatch(artifact.phase);
+  return /^\d+(?:\.\d+)+$/.test(patch) ? `WoW Midnight ${patch}` : `WoW Midnight (${artifact.date})`;
+}
+
+export const forecastReportHeading = report => `${forecastSubject(report)} tier forecast report`;
+
 export function renderForecastReport(report) {
   if (!report) return null;
+  const heading = forecastReportHeading(report);
+  const title = esc(`${heading} | Spec Tracker`);
+  const { scorecard, settleDays, comparable } = report.summary ?? {};
+  const description = esc(comparable && scorecard?.method === "main-letter" && scorecard.total > 0
+    ? `At the ${settleDays}-day check for ${forecastSubject(report)}, ${scorecard.right} of ${scorecard.total} raid and Mythic+ predictions matched the consensus tier by main letter.`
+    : `Review the pre-launch raid and Mythic+ predictions for ${forecastSubject(report)} and the status of each check against published tier lists.`);
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' ${VISIT_PIXEL_IMG_SRC}; base-uri 'none'; form-action 'none'">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
-<title>Forecast report card — Spec Tracker</title>
-<meta name="description" content="How many of Spec Tracker's pre-launch tier predictions were right, checked against the settled tier lists and compared with keeping the old tiers and with each site's own list.">
+<title>${title}</title>
+<meta name="description" content="${description}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Spec Tracker">
-<meta property="og:title" content="Forecast report card — Spec Tracker">
-<meta property="og:description" content="How many of Spec Tracker's pre-launch tier predictions were right, checked against the settled tier lists and compared with keeping the old tiers and with each site's own list.">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
 <meta property="og:url" content="https://wowspectracker.com/forecast-report.html">
 <link rel="canonical" href="https://wowspectracker.com/forecast-report.html">
 <meta property="og:image" content="https://wowspectracker.com/og-card.png">
@@ -370,7 +385,7 @@ export function renderForecastReport(report) {
 @media(max-width:600px){.source-cohort>summary{padding-right:0}.source-count{position:static;display:block;margin-left:18px;font-size:19px}.source-scope{margin-top:1px}.source-date{display:block;margin-left:18px}.source-title{font-size:16px}.source-group>summary{font-size:18px}}
 @media(max-width:600px){.cellcards{overflow-x:visible}.cellcards table,.cellcards tbody,.cellcards tr,.cellcards td{display:block;width:100%;white-space:normal}.cellcards caption{display:block}.cellcards thead{display:none}.cellcards tr{padding:12px;border-top:1px solid var(--line)}.cellcards td{display:grid;grid-template-columns:minmax(115px,1fr) minmax(0,1fr);gap:12px;border:0;padding:4px 0;overflow-wrap:anywhere}.cellcards td::before{content:attr(data-label);color:var(--muted)}.cellcards td:first-child{display:block;font-weight:700;font-size:15px;color:var(--gold);padding-bottom:8px}.cellcards td:first-child::before{display:none}.cellcards td:nth-child(2){padding-bottom:8px}.source-cohort{padding:8px 12px}}
 </style></head><body><main>
-<header><a href="index.html">← Spec Tracker</a><p class="eyebrow">SPEC TRACKER / FORECAST ACCOUNTABILITY</p><h1>Forecast report card</h1>
+<header><a href="index.html">← Spec Tracker</a><p class="eyebrow">SPEC TRACKER / FORECAST ACCOUNTABILITY</p><h1>${esc(heading)}</h1>
 <p class="lede">How many predictions were right, and what actually happened?</p>
 <p class="scoring-rule"><b>We count the main letter:</b> A−, A and A+ all count as A. The tables keep the original tier labels so you can see the exact prediction and outcome. Numbered picks are checked by their place instead.</p>
 <nav aria-label="Report checkpoints">${report.checkpoints.map(c => `<a href="#checkpoint-${c.settleDays}">+${c.settleDays} days${c.grade ? ` · ${esc(c.grade.actualDate)}` : " · pending"}</a>`).join(" &nbsp;·&nbsp; ")}</nav></header>

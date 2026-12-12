@@ -171,7 +171,17 @@
 </header>
 
 <main class="wrap" id="main">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">All specs</a><span aria-hidden="true">›</span><span aria-current="page">__SPEC__</span></nav>
+  <nav class="crumbs" aria-label="Breadcrumb" itemscope itemtype="https://schema.org/BreadcrumbList">
+    <span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <a href="../index.html"><span itemprop="name">All specs</span></a>
+      <link itemprop="item" href="__SITE__"><meta itemprop="position" content="1">
+    </span>
+    <span aria-hidden="true">›</span>
+    <span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page">
+      <span itemprop="name">__SPEC__</span>
+      <link itemprop="item" href="__URL__"><meta itemprop="position" content="2">
+    </span>
+  </nav>
   <h1>__SPEC__ <span>tier list</span></h1>
   <p class="kicker">__ROLE__ · WoW Midnight __SEASON__</p>
 

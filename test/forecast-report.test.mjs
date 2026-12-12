@@ -31,6 +31,14 @@ test("the report grades all artifact cells at the fixed settled checkpoint, with
   assert.deepEqual(first.baseline, gradeSnapshot(carryForward(originalSnapshot), first.actual, fixture.scales, options),
     "carry-forward must reproduce the prior recorded at freeze");
   const html = renderForecastReport(report);
+  const { forecastPatch, settleDays, scorecard } = report.summary;
+  const heading = `WoW Midnight ${forecastPatch} tier forecast report`;
+  assert.ok(html.includes(`<title>${heading} | Spec Tracker</title>`));
+  assert.ok(html.includes(`<h1>${heading}</h1>`));
+  const description = html.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.ok(description.includes(`${settleDays}-day check for WoW Midnight ${forecastPatch}`));
+  assert.ok(description.includes(`${scorecard.right} of ${scorecard.total} raid and Mythic+ predictions`));
+  assert.ok(description.includes("by main letter"));
   assert.ok(html.includes(`Our forecast: <b>${first.scorecard.right} of ${first.scorecard.total} right</b>`), "headline uses the reader's main-letter counts");
   const allCells = /<caption>All forecast cells at \+14 days<\/caption>[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/.exec(html)?.[1];
   assert.equal([...allCells.matchAll(/<tr>/g)].length, 80, "all declared cells appear in the full report");
@@ -102,6 +110,8 @@ test("pending checkpoints disclose their required date and never manufacture acc
   assert.equal(pending.summary, null);
   assert.ok(pending.checkpoints.every(c => !c.grade));
   const html = renderForecastReport(pending);
+  assert.match(html, /<meta name="description" content="Review the pre-launch raid and Mythic\+ predictions for WoW Midnight /);
+  assert.doesNotMatch(html.split("</head>")[0], /\d+ of \d+|matched the consensus/);
   assert.match(html, /Pending/);
   assert.ok(html.includes(completed.checkpoints[0].settleBy));
   assert.ok(html.includes(completed.checkpoints[1].settleBy));
@@ -177,8 +187,11 @@ test("rendering is deterministic, escapes provenance, and stays entirely offline
   const attack = '</script><img src="https://evil.example/x" onerror="alert(1)">';
   const hostile = structuredClone(report);
   hostile.artifact.gitSha = attack;
+  hostile.artifact.phase = attack;
   hostile.artifact.sourceDates[attack] = attack;
   const html = renderForecastReport(hostile);
+  assert.ok(html.includes(`<title>WoW Midnight (${report.artifact.date}) tier forecast report | Spec Tracker</title>`),
+    "an unrecognised phase falls back to the saved forecast date");
   assert.ok(html.includes("&lt;/script&gt;&lt;img"));
   // The page's one image is its own visit pixel, written by the build; the hostile fixture
   // must not have added another, so it is removed by exact text before the check.

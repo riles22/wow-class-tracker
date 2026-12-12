@@ -284,15 +284,13 @@ export function specPageMeta(spec, published, { phases = PHASES, siteUrl } = {})
     const tier = spec.consensus?.[bracket]?.tier;
     return tier ? `${tier} in ${word}` : `unrated in ${word}`;
   };
-  const lists = (published.sources ?? []).filter(s => s.kind === "tier-list" &&
-    BRACKETS.some(([b]) => (spec.consensus?.[b]?.perSource ?? []).some(p => p.source === s.id))).map(s => s.name);
-  const snapshot = day(published.meta?.latestSnapshot);
+  // A registry-wide snapshot is not the date of every grade or metric on this page.
+  const comparison = BRACKETS.some(([b]) => spec.consensus?.[b]?.perSource?.length > 1);
   return {
     name, season,
-    title: `${name} Tier List: Midnight ${season} Raid and Mythic+ — Spec Tracker`,
-    description: `${name} tier list for WoW Midnight ${season}: ${BRACKETS.map(part).join(" and ")} among ${roleGroup(spec.role)}` +
-      `${lists.length ? `, the consensus of ${joinWords(lists)}` : ""}. Each list's own letter, the logged numbers and the tier set` +
-      `${snapshot ? `, as of ${snapshot}` : ""}.`,
+    title: `${name} Tier List | WoW Midnight ${season}`,
+    description: `${name} consensus for WoW Midnight ${season} — ${BRACKETS.map(part).join(" and ")} among ${roleGroup(spec.role)}.` +
+      (comparison ? " Compare the tier lists and their dates." : ""),
     url: `${siteUrl}${specPageName(spec)}`,
     trackerHref: `../index.html#spec=${specHashSlug(spec)}`,
   };
@@ -306,11 +304,11 @@ export function renderSpecPage(spec, published, { template, phases = PHASES, sit
     const tier = spec.consensus?.[bracket]?.tier;
     return tier ? `${letterChip(tier, `lede-${bracket}`)} in ${word}` : `not rated in ${word}`;
   }).join(" and ");
-  const cycle = phases.ptr?.label;
+  const cycle = !phases.ptrSunset && (spec.projection?.raid || spec.projection?.mplus) && phases.ptr?.label;
   const lede = `<p class="lede">On the ${esc(meta.season)} consensus, ${esc(meta.name)} is ${summary}, among ${esc(roleGroup(spec.role))}.` +
     `${snapshot ? ` Latest snapshot ${time(snapshot)}.` : ""}</p>
 <p class="cta"><a class="open" href="${esc(meta.trackerHref)}">Open ${esc(meta.name)} in the tracker</a>` +
-    `<span>for its patch notes, ${cycle ? `the ${esc(cycle)} forecast, ` : ""}expert takes and known bugs.</span></p>`;
+    `<span>${cycle ? `See the ${esc(cycle)} forecast and check` : "Check"} for patch notes, expert takes and bug reports.</span></p>`;
 
   const tokens = {
     // The page has no script, so its visit is counted by a 1x1 image (src/analytics.mjs).

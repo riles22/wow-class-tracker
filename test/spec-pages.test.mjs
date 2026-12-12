@@ -94,6 +94,16 @@ test("every spec has exactly one page, its letters are the payload's, and the si
         assert.ok(text.includes(spec.spec) && text.includes(spec.class), `${name}: "${text}" names the spec and its class`);
         assert.ok(text.includes(seasonName), `${name}: "${text}" names the live season`);
       }
+      assert.ok(title.length <= 60 && description.length <= 160, `${name}: concise title and description`);
+      for (const [bracket, label] of [["raid", "raid"], ["mplus", "Mythic+"]]) {
+        assert.ok(description.includes(`${spec.consensus?.[bracket]?.tier ?? "unrated"} in ${label}`), `${name}: ${label} matches the published grade`);
+      }
+      const trail = html.match(/<nav class="crumbs"[^]*?<\/nav>/)?.[0] ?? "";
+      assert.match(trail, /itemscope itemtype="https:\/\/schema\.org\/BreadcrumbList"/);
+      assert.equal(trail.split('itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"').length, 3);
+      assert.deepEqual([...trail.matchAll(/<span itemprop="name">([^<]+)<\/span>/g)].map(m => unesc(m[1])), ["All specs", who]);
+      assert.deepEqual([...trail.matchAll(/<link itemprop="item" href="([^"]+)"><meta itemprop="position" content="(\d+)">/g)].map(m => m.slice(1)),
+        [[SITE_URL, "1"], [SITE_URL + name, "2"]], `${name}: the breadcrumb uses canonical addresses`);
       assert.ok(html.includes(`<link rel="canonical" href="${SITE_URL}${name}">`), `${name}: canonical is its own address`);
       assert.ok(html.includes(`<meta property="og:image" content="${SITE_URL}og-card.png">`), `${name}: the preview card`);
       assert.equal(html.split("<h1>").length, 2, `${name}: one h1`);
@@ -289,9 +299,8 @@ test("a spec page escapes everything it prints, dashes an unrated bracket and ke
   const meta = specPageMeta(hostile, published, { phases, siteUrl: "https://example.test/" });
   assert.equal(meta.url, "https://example.test/specs/out-law-zzspecprobe-ro-gue.html");
   assert.equal(meta.trackerHref, "../index.html#spec=ro-gue-out-law-zzspecprobe");
-  assert.equal(meta.title, `Out<law>${MARK} Ro"gue Tier List: Midnight Season 2 Raid and Mythic+ — Spec Tracker`);
-  assert.equal(meta.description, `Out<law>${MARK} Ro"gue tier list for WoW Midnight Season 2: A+ in raid and unrated in Mythic+ among DPS specs, ` +
-    `the consensus of Alpha <i>${MARK}</i> and Beta. Each list's own letter, the logged numbers and the tier set, as of 2026-12-08.`);
+  assert.equal(meta.title, `Out<law>${MARK} Ro"gue Tier List | WoW Midnight Season 2`);
+  assert.equal(meta.description, `Out<law>${MARK} Ro"gue consensus for WoW Midnight Season 2 — A+ in raid and unrated in Mythic+ among DPS specs. Compare the tier lists and their dates.`);
   assert.ok(html.includes(`<link rel="canonical" href="https://example.test/specs/out-law-zzspecprobe-ro-gue.html">`));
   assert.ok(html.includes(`<a class="open" href="../index.html#spec=ro-gue-out-law-zzspecprobe">`));
 
@@ -344,11 +353,16 @@ test("a spec page escapes everything it prints, dashes an unrated bracket and ke
   const bare = renderSpecPage(plain, published, { template, phases, siteUrl: "https://example.test/" });
   assert.ok(bare.includes("Frost Mage is not rated in raid and not rated in Mythic+, among DPS specs."));
   assert.ok(bare.includes("No Season 2 number is on file for this spec yet.") && !bare.includes('id="h-set"') && !bare.includes("data-omitted"));
-  assert.ok(specPageMeta(plain, published, { phases, siteUrl: "https://x.test/" }).description.includes("unrated in raid and unrated in Mythic+ among DPS specs. Each"));
-  // Between cycles the button does not promise a forecast.
+  assert.equal(specPageMeta(plain, published, { phases, siteUrl: "https://x.test/" }).description,
+    "Frost Mage consensus for WoW Midnight Season 2 — unrated in raid and unrated in Mythic+ among DPS specs.");
+  // Only promise a forecast when it exists and the cycle is open.
+  assert.ok(!bare.includes("PTR forecast"));
+  healer.projection = { raid: { tier: "A" } };
+  const during = renderSpecPage(healer, published, { template, phases, siteUrl: "https://example.test/" });
+  assert.ok(during.includes("See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports."));
   const between = renderSpecPage(healer, published, { template, phases: { ...phases, ptr: null }, siteUrl: "https://example.test/" });
-  assert.ok(between.includes("for its patch notes, expert takes and known bugs.") && between.includes("among healers"));
-  assert.ok(html.includes("for its patch notes, the 12.2 PTR forecast, expert takes and known bugs."));
+  assert.ok(between.includes("Check for patch notes, expert takes and bug reports.") && between.includes("among healers"));
+  assert.ok(!between.includes("PTR forecast"));
   // With no cycle open nothing is a PTR number by name alone.
   assert.equal(currentNumbers(hostile, { ...phases, ptr: null }).omitted.ptr, 1);
 });

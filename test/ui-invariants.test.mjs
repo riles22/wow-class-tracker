@@ -1999,9 +1999,9 @@ ui("Compare all retains keyboard focus through sorting and filtering, then opens
   await page.locator('table.alltab tbody tr .all-spec').first().focus();
   await page.keyboard.press('Enter');
   assert.equal(await page.locator('#all-ov').evaluate(el=>el.classList.contains('open')), false);
-  const landing = await page.evaluate(()=>({open:document.activeElement?.matches('.row.open'),
-    cls:document.activeElement?.querySelector('.cls')?.textContent,
-    spec:document.activeElement?.querySelector('.spec-txt')?.textContent}));
+  const landing = await page.evaluate(()=>({open:document.activeElement?.matches('.row.open .spec-txt[aria-expanded="true"]'),
+    cls:document.activeElement?.closest('.row')?.querySelector('.cls')?.textContent,
+    spec:document.activeElement?.textContent}));
   assert.deepEqual(landing, {open:true,...target}, "keyboard activation lands on the opened spec, ready to continue reading");
 });
 
@@ -2059,6 +2059,146 @@ ui("Compare all announces raw scores, ranks, and mixed PTR score ordering accura
   await page.keyboard.press('Space');
   assert.equal(await direction(),'ascending');
   assert.equal(await first(),targets[0]);
+});
+
+ui("spec disclosures, watchlist buttons and clear filters keep independent keyboard focus", async page => {
+  const row = page.locator('.row').first(), toggle = row.locator('button.spec-txt');
+  assert.equal(await page.locator('.row[role="button"]').count(), 0);
+  assert.equal(await toggle.getAttribute('aria-controls'), await row.locator('.drawer').getAttribute('id'));
+  await toggle.focus();
+  for (const [key, open] of [['Enter', true], ['Space', false]]) {
+    await page.keyboard.press(key);
+    assert.equal(await toggle.getAttribute('aria-expanded'), String(open));
+    assert.equal(await row.locator('.drawer').evaluate(el=>el.inert), !open);
+  }
+  const star = row.locator('.starbtn');
+  await star.press('Space');
+  assert.equal(await star.getAttribute('aria-pressed'), 'true');
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  await page.locator('#staronly').press('Space');
+  assert.equal(await page.locator('.row').count(), 1);
+  await star.press('Space');
+  assert.equal(await page.evaluate(()=>document.activeElement.id), 'clearfilters');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(()=>document.activeElement.id), 'search');
+  assert.equal(await page.locator('.row').count(), payload().specs.length);
+});
+
+ui("multi-word matching keeps the Compare all keyboard, caret and sticky column labels", async page => {
+  await page.locator('#search').fill('death knight blood');
+  await page.waitForFunction(()=>document.querySelectorAll('.row').length === 1);
+  assert.equal(await page.locator('.row .spec-txt').textContent(), 'Blood');
+  await page.getByRole('button',{name:'Compare all', exact:true}).click();
+  const scroller = page.locator('.all-wrap');
+  const headers = await scroller.evaluate(el=>{
+    el.scrollTop = 380;
+    const [first,second] = el.querySelectorAll('thead tr');
+    return [el.scrollTop, first.cells[0].getBoundingClientRect().bottom, second.cells[0].getBoundingClientRect().top];
+  });
+  assert.ok(headers[0] > 0 && Math.abs(headers[1] - headers[2]) <= 1, 'first render pins the filter below the heading');
+  const input = page.locator('#all-q');
+  await input.focus();
+  await page.keyboard.type('Blood Death Knight');
+  assert.equal(await input.inputValue(), 'Blood Death Knight');
+  assert.equal(await page.locator('.all-spec').count(), 1);
+  assert.equal(await page.locator('.all-spec').textContent(), 'Blood');
+  assert.match(await page.locator('.all-results').innerText(), /^1 of /);
+  await input.evaluate(el=>el.setSelectionRange(5,5));
+  await page.keyboard.type(' ');
+  assert.equal(await input.evaluate(el=>document.activeElement===el && el.selectionStart), 6);
+  assert.equal(await page.locator('.all-spec').count(), 1);
+});
+
+test("phone roles stay available, all drawer text fits and landscape leaves the selected spec visible", skipOpts, async () => {
+  await ensureBrowser();
+  const page = await browser.newPage({viewport:{width:320,height:680},hasTouch:true});
+  try {
+    await page.goto("file://" + DIST);
+    await page.waitForFunction(pageStarted);
+    assert.ok((await page.locator('.topbar').boundingBox()).height <= 110, 'identity, then search and tools');
+    assert.equal(await page.locator('#ctlfold').evaluate(el=>el.open), false);
+    const tank = page.locator('#roleseg [data-role="Tank"]');
+    await tank.tap();
+    const tanks = payload().specs.filter(s=>s.role==='Tank').length;
+    assert.equal(await page.locator('.row').count(), tanks);
+    assert.equal(await tank.getAttribute('aria-pressed'),'true');
+    assert.ok(await page.locator('#result-status').isVisible());
+    assert.match(await page.locator('#result-status').textContent(), new RegExp('^'+tanks+' of '));
+    await page.locator('#roleseg [data-role="All"]').tap();
+    const overflow = await page.evaluate(()=>{
+      // Set the motion preference before opening 40 drawers so rotation cannot
+      // race their simultaneous collapse and change the scroll destination.
+      document.querySelector('#reduce-motion').click();
+      const rows = [...document.querySelectorAll('.row')];
+      for(const row of rows){
+        row.querySelector('.spec-txt').click();
+        for(const details of row.querySelectorAll('details')) details.open=true;
+      }
+      return rows.flatMap(row=>{
+        const drawer = row.querySelector('.drawer');
+        return drawer.scrollWidth > drawer.clientWidth + 1 ? [drawer.id] : [];
+      });
+    });
+    assert.deepEqual(overflow, [], "including pre-tuning notices and timeline charts");
+    await page.evaluate(()=>closeAllDrawers());
+    await page.setViewportSize({width:812,height:375});
+    await page.waitForFunction(()=>document.querySelector('#ctlfold').open && getComputedStyle(document.querySelector('.controls')).position !== 'sticky');
+    assert.equal(await page.locator('#ctlfold #roleseg').count(),1);
+    await page.evaluate(()=>openRowFor("Rogue","Subtlety",true));
+    await page.waitForFunction(()=>{
+      const target = document.activeElement, rect = target.getBoundingClientRect();
+      return target.matches('.row.open .spec-txt') && rect.top>0 && rect.bottom<innerHeight &&
+        document.elementFromPoint(rect.x+5,rect.y+5)===target;
+    });
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),812);
+  } finally {await page.close();}
+});
+
+ui("the compact Ladder uses the same metric and chart as the full selector", async page => {
+  await page.setViewportSize({width:375,height:812});
+  await page.locator('#ladderbtn').click();
+  const select = page.locator('#ladder-series');
+  assert.ok(await select.isVisible());
+  assert.equal(await page.locator('.ladder-groups').isVisible(),false);
+  const keys = await page.locator('.lgrp .fopt').evaluateAll(nodes=>nodes.map(n=>n.dataset.key));
+  assert.deepEqual(await select.evaluate(s=>Array.from(s.options,o=>o.value)),keys);
+  assert.ok(keys.length > 1);
+  assert.ok((await page.locator('#ladder-chart').boundingBox()).y < 812);
+  await select.selectOption({index:1});
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'ladder-series');
+  assert.equal(await page.locator('.lgrp .fopt[aria-pressed=true]').getAttribute('data-key'),keys[1]);
+  await page.setViewportSize({width:1280,height:850});
+  await page.waitForSelector('.lgrp .fopt[aria-pressed=true]');
+  assert.equal(await page.locator('.lgrp .fopt[aria-pressed=true]').getAttribute('data-key'),keys[1]);
+});
+
+ui("phone comparisons retain the metric and column headings during two-axis scrolling", async page => {
+  await page.setViewportSize({width:320,height:700});
+  await page.locator('#allbtn').click();
+  const visible = await page.locator('.all-wrap').evaluate(el=>{
+    el.scrollTop=480;
+    el.scrollLeft=400;
+    el.scrollIntoView();
+    const heading = el.querySelector('thead .nm').getBoundingClientRect();
+    const input = el.querySelector('#all-q').getBoundingClientRect();
+    return el.scrollLeft > 0 && el.scrollTop > 0 && heading.bottom <= input.top + 1 &&
+      document.elementFromPoint(input.x+10, input.y+10)?.id === 'all-q';
+  });
+  assert.ok(visible,'the sticky name and filter are above the scrolling data');
+  await page.locator('#all-close').click();
+  await page.evaluate(()=>{
+    for(const s of SPECS.slice(0,3)) toggleCompare(s.class+'|'+s.spec);
+    openCompare();
+  });
+  assert.ok(await page.locator('.cmp-scroll').evaluate(el=>{
+    el.scrollLeft=500;
+    el.scrollTop=160;
+    const rect = el.getBoundingClientRect();
+    const corner = el.querySelector('th').getBoundingClientRect();
+    const data = el.querySelector('tbody td').getBoundingClientRect();
+    return el.scrollLeft>0 && el.scrollTop>0 && Math.abs(rect.left-corner.left)<2 &&
+      Math.abs(rect.top-corner.top)<2 && corner.width+data.width<=el.clientWidth+1;
+  }), 'one full value remains readable beside the metric');
 });
 
 ui("tracker search matches role names and displayed role abbreviations", async page => {
@@ -2123,7 +2263,7 @@ ui("NEW opens the exact visible take with stable same-date selection and keyboar
   await badge.focus();
   await page.keyboard.press('Space');
   assert.equal(await page.evaluate(()=>document.activeElement.id),expected.target);
-  assert.equal(await row.getAttribute('aria-expanded'),'true');
+  assert.equal(await row.locator('.spec-txt').getAttribute('aria-expanded'),'true');
   const visibility=await target.evaluate(el=>{
     const folds=[]; for(let p=el.parentElement;p;p=p.parentElement) if(p.matches('details')) folds.push(p.open);
     const box=el.getBoundingClientRect();
@@ -2135,7 +2275,7 @@ ui("NEW opens the exact visible take with stable same-date selection and keyboar
   await badge.click();
   assert.equal(await target.isVisible(),true);
   assert.equal(await page.evaluate(()=>document.activeElement.id),expected.target);
-  assert.equal(await row.getAttribute('aria-expanded'),'true','pointer activation also preserves the open row');
+  assert.equal(await row.locator('.spec-txt').getAttribute('aria-expanded'),'true','pointer activation also preserves the open row');
 });
 
 ui("NEW targets each scoped tuning kind and preserves its exact citation and lines", async page => {
@@ -2374,7 +2514,7 @@ for (const fresh of [false, true]) test(`the phone opening screen includes a com
     await row.locator('.clscell').click();
     const rail = await row.locator('.idcell').boundingBox();
     const drawer = await row.locator('.drawer').boundingBox();
-    assert.equal(await row.getAttribute('aria-expanded'), 'true');
+    assert.equal(await row.locator('.spec-txt').getAttribute('aria-expanded'), 'true');
     assert.ok(Math.abs(rail.height - closedRail.height) <= 1, 'opening the drawer does not expand the star rail');
     assert.ok(rail.y + rail.height <= drawer.y + 1, 'the rail ends before the expanded drawer');
   } finally { await page.close(); }
@@ -3354,15 +3494,16 @@ test("the page has headings to navigate by, and a row names itself", skipOpts, a
     const row = page.locator(".row").first();
     const facts = await row.evaluate(el => { const s = SPECS[Number(el.dataset.idx)];
       return { spec: s.spec, cls: s.class, role: s.role, tiers: [...el.querySelectorAll(".tier")].map(t => t.textContent.trim()) }; });
-    const label = await row.getAttribute("aria-label");
+    const trigger = row.locator("button.spec-txt");
+    const label = await trigger.getAttribute("aria-label");
     assert.ok(label.startsWith(`${facts.spec} ${facts.cls}, ${facts.role}. Overall `), label);
     // Compared as strings: a RegExp built from page text would need every metacharacter escaped.
     const said = /Raid (.*), Mythic\+ (.*)\.$/.exec(label);
     assert.ok(said && said[1].endsWith(facts.tiers[0]) && said[2].endsWith(facts.tiers[1]),
       `the label carries the letters the row shows: ${label} vs ${facts.tiers}`);
     await row.locator(".clscell").click();
-    await page.waitForFunction(() => document.querySelector(".row").getAttribute("aria-expanded") === "true");
-    assert.equal(await page.locator(".row").first().getAttribute("aria-label"), label, "opening the drawer does not change the row's name");
+    await page.waitForFunction(() => document.querySelector(".row .spec-txt").getAttribute("aria-expanded") === "true");
+    assert.equal(await trigger.getAttribute("aria-label"), label, "opening the drawer does not change the row's name");
     const star = await row.locator(".starbtn").boundingBox();
     // Firefox reports 23.99997 for a 24px box.
     assert.ok(Math.round(star.width) >= 24 && Math.round(star.height) >= 24,`the star is a 24px target on a mouse (${star.width}x${star.height})`);
@@ -3383,10 +3524,17 @@ test("static grid: readable with scripts off, replaced with scripts on", skipOpt
     assert.equal(await table.count(), 1, "one static table in the grid mount");
     assert.ok(await table.isVisible(), "the table is visible, not hidden text");
     assert.equal(await page.locator(".row").count(), 0, "no drawn row without scripts");
+    assert.equal(await page.locator('#search').isVisible(), false, 'no inactive search box');
+    assert.equal(await page.locator('.controls').isVisible(), false, 'no inactive controls');
+    assert.match(await page.locator('h1').textContent(), /WoW Midnight/);
+    if(payload().meta.forecastReport) assert.ok(await page.locator('footer a[href="forecast-report.html"]').isVisible());
     const box = await table.boundingBox();
     assert.ok(box.x >= 0 && box.x + box.width <= 375.5, `the table fits a 375px screen (${box.x} + ${box.width})`);
     const lastCell = await table.locator("tbody tr").first().locator("td").last().boundingBox();
     assert.ok(lastCell.x + lastCell.width <= 375.5, "its last column is on screen");
+    await page.setViewportSize({width:320,height:680});
+    const compact = await table.boundingBox();
+    assert.ok(compact.x + compact.width <= 320.5, "all five columns fit on a small phone");
     staticRows = await table.locator("tbody tr").evaluateAll(trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
     assert.ok((await table.locator("caption").textContent()).includes(`Latest snapshot ${payload().meta.latestSnapshot}`),
       "the caption dates the letters by the payload's latest snapshot");
@@ -3521,10 +3669,10 @@ test("spec pages: the link back opens that spec's drawer on the tracker", skipOp
     try {
       await page.goto("file://" + specPageFile(s.spec, s.class));
       await page.locator("a.open").click();
-      await page.waitForFunction(() => document.documentElement.classList.contains("booted") && document.querySelectorAll(".row").length > 0 && document.querySelector('.row[aria-expanded="true"]'), null, { timeout: 15000 });
+      await page.waitForFunction(() => document.documentElement.classList.contains("booted") && document.querySelectorAll(".row").length > 0 && document.querySelector('.row:has(.spec-txt[aria-expanded="true"])'), null, { timeout: 15000 });
       const open = await page.evaluate(() => ({
         url: location.href,
-        rows: [...document.querySelectorAll('.row[aria-expanded="true"]')].map(r => { const x = SPECS[Number(r.dataset.idx)]; return `${x.spec} ${x.class}`; }),
+        rows: [...document.querySelectorAll('.row:has(.spec-txt[aria-expanded="true"])')].map(r => { const x = SPECS[Number(r.dataset.idx)]; return `${x.spec} ${x.class}`; }),
       }));
       assert.deepEqual(open.rows, [`${s.spec} ${s.class}`], `${s.spec} ${s.class}: its drawer, and only its drawer, is open`);
       assert.match(open.url, /\/dist\/index\.html#/, "on the tracker page");

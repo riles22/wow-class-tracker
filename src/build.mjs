@@ -11,7 +11,7 @@ import { buildPayload, publicationPayload, PHASES } from "./render.mjs";
 import { renderSeasonArchive } from "./render-season-archive.mjs";
 import { renderSpecPages, specPageLinksHTML, specPageName, SPEC_PAGE_DIR } from "./render-spec-page.mjs";
 import { loadSnapshots } from "./report-card.mjs";
-import { createForecastReport, renderForecastReport } from "./render-forecast-report.mjs";
+import { createForecastReport, forecastReportHeading, renderForecastReport } from "./render-forecast-report.mjs";
 import { esc, inlineScripts, scriptTagCount } from "./html-safety.mjs";
 import { leaderboardPartitions } from "./wcl-live.mjs";
 import { VISIT_COUNTER, VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
@@ -160,22 +160,18 @@ export async function build(root = ROOT) {
   // Escape "<" so the payload can never terminate the surrounding <script> block.
   const pagePayload = publicationPayload(payload);
   const json = JSON.stringify(pagePayload).replace(/</g, "\\u003c");
-  // The static grid goes in first, into the template alone: exactly one mount, and the
-  // token can never be matched inside the payload.
-  if (template.split(STATIC_GRID_TOKEN).length !== 2) {
-    throw new Error(`src/template.html must hold the ${STATIC_GRID_TOKEN} placeholder exactly once`);
+  // Fill each static block exactly once, before inserting the payload. The report
+  // stays reachable without JavaScript even when no comparable grade is ready.
+  const staticBlocks = {
+    [STATIC_GRID_TOKEN]: staticGridHTML(pagePayload),
+    [SPEC_PAGE_LINKS_TOKEN]: specPageLinksHTML(pagePayload),
+    __FORECAST_REPORT_LINK__: forecastReportHTML
+      ? `<p class="fine"><a href="forecast-report.html">${esc(forecastReportHeading(forecastReport))}</a></p>` : "",
+    [SITE_NOTICE_TOKEN]: siteNoticeLinesHTML({ newTab: true })
+  };
+  for (const token of Object.keys(staticBlocks)) {
+    if (template.split(token).length !== 2) throw new Error(`src/template.html must hold the ${token} placeholder exactly once`);
   }
-  if (template.split(SPEC_PAGE_LINKS_TOKEN).length !== 2) {
-    throw new Error(`src/template.html must hold the ${SPEC_PAGE_LINKS_TOKEN} placeholder exactly once`);
-  }
-  if (template.split(SITE_NOTICE_TOKEN).length !== 2) {
-    throw new Error(`src/template.html must hold the ${SITE_NOTICE_TOKEN} placeholder exactly once`);
-  }
-  // The build-written blocks go into the template in one pass, so none is scanned for
-  // another's token; the payload follows them. The third is the footer's fan-site notice
-  // (src/site-notice.mjs), fixed text that every page shares.
-  const staticBlocks = { [STATIC_GRID_TOKEN]: staticGridHTML(pagePayload), [SPEC_PAGE_LINKS_TOKEN]: specPageLinksHTML(pagePayload),
-    [SITE_NOTICE_TOKEN]: siteNoticeLinesHTML({ newTab: true }) };
   let html = template.replace(new RegExp(Object.keys(staticBlocks).join("|"), "g"), token => staticBlocks[token])
     .replace("__DATA_JSON__", () => json);
 
