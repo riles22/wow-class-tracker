@@ -9479,7 +9479,7 @@
       "patchContext": "12.2 PTR — raid outlook, \"Spec Updates, Raid Testing, and Tier Sets (12.2 PTR)\" (published 2026-12-06), a ten-minute review recorded after the first week of 12.2 Heroic raid testing, covering the Season 3 tier set, the class notes and both hero trees. Supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/HOaLIzxHfd0?t=1",
       "claim": "After Heroic testing he likes the Season 3 set: the two-piece Void Cocoon shields and the four-piece Thunder Focus Tea cooldown reduction (which he measured at about 8.5 seconds with Conduit of the Celestials, more than the tooltip's 5) each came to roughly 6-7% of his healing even with the shield bugged onto himself, though the set locks two talent points he used to move freely. Against that, every healer took a 15% aura nerf, this time including Mistweaver's damage-to-healing conversion, and the Spirit Font rework is a small raid loss. He calls the spec good to play and reads Discipline, Holy Priest and Holy Paladin as the throughput leaders so far, with Restoration Shaman behind; Master of Harmony's changes still leave it well short of Conduit.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Monk",
@@ -9491,7 +9491,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Spec Updates, Raid Testing, and Tier Sets (12.2 PTR)\" (published 2026-12-06), a ten-minute review recorded after the first week of 12.2 Heroic raid testing, covering the Season 3 tier set, the class notes and both hero trees. Supersedes nothing in his Season 2 live lens. He had not yet played 12.2 keys.",
       "url": "https://youtu.be/HOaLIzxHfd0?t=200",
       "claim": "The change he is most excited about is Spirit Font no longer needing injured targets: it now lands on five allies for its full duration. He expects it to help Mythic+ in both quality of life and throughput, since it keeps its value through jumping health bars and lets the Elusive Mist interaction pre-empt one-shots and give its 6% damage reduction more reliably. He notes he still has to test it in keys.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Shaman",
@@ -10057,6 +10057,30 @@
       "patchContext": "12.2 PTR — raid outlook, \"Mythic PTR Testing (4265 io, 10/10M Hunter)\" (published 2026-12-12), a stream VOD of his guild's Mythic Worldcore testing on the 12.2 PTR with other players on voice; only his answers to chat are recorded. His first 12.2 PTR read for this spec; it supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/bIzUYb-XooA?t=1044",
       "claim": "Answering chat, he says Survival is already the best Hunter spec on current tuning, though he stresses it is very early in testing; he calls Survival's Season 3 2-set really good and its 4-set really bad, adding little."
+    },
+    {
+      "class": "Monk",
+      "spec": "Mistweaver",
+      "creator": "Megasett",
+      "date": "2026-12-13",
+      "sentiment": "neutral",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"mistweaver dummy dome testing\" (published 2026-12-13), a 12.2 PTR Dummy Dome stream with a group of healer creators, several pulls of periodic raid damage on stacked players; the testing tool applied its damage unevenly, which he says limits the read. Supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/1BSLCziWMhs?t=7552",
+      "claim": "After a week of 12.2 testing he places Mistweaver mid-pack among healers in raid: strong sustained healing with effectively unlimited mana but little burst, below Preservation, Holy Paladin and (once its set bug is fixed) Discipline, and level with Restoration Shaman, Restoration Druid and Holy Priest. He is happy with that standing and calls the Season 3 set a good Monk set, mainly for the extra Thunder Focus Tea casts. Master of Harmony still trails Conduit of the Celestials by about 1.6 Thunder Focus Tea casts a minute in his comparison.",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Mistweaver",
+      "creator": "Megasett",
+      "date": "2026-12-13",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"mistweaver dummy dome testing\" (published 2026-12-13), a 12.2 PTR Dummy Dome stream with a group of healer creators, several pulls of periodic raid damage on stacked players; the testing tool applied its damage unevenly, which he says limits the read. Supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/1BSLCziWMhs?t=4548",
+      "claim": "He says Mistweaver may be the highest-damage healer in 12.2 PTR keys, citing a +16 Stonecore at about 130k overall damage against 113k from the best Preservation he had seen, and calls the PTR key build the most fun version of the spec he has played. He expects raid gear to carry over to keys better than in Season 2, and he had worried it was overperforming that early.",
+      "superseded": false
     }
   ],
   "metaNotes": [

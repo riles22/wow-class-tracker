@@ -25,6 +25,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-13 (~15:05 UTC, local scheduled run) — 0 feed entries; Devourer set review replaced
+
+- Official ledger: live-hotfixes (2336376) v56, live-hotfixes-1215 (2382684) v24 and live-hotfixes-1217 (2437078) v11 (updated 12-12 02:08Z, the December 11 hotfixes, already resolved) all unchanged; pending differed only in checkedAt; installed; check-official-notes --base=HEAD passes. No new "Midnight Hotfixes" compilation topic.
+- Eclipse thread 2437748: still ends at post 9 (12-10). Wowhead RSS (40 items) and blue tracker posts.json: no 12.2 PTR build, PTR hotfix round or live class tuning since post 9; the newest blue posts are WoW: Forever tuning (topic 2447984) and Eclipse raid-testing schedule updates, both out of scope. 0 feed entries, so the Discord scan stays skipped (scanned through 12-11) and known-bugs `checkedThrough` stays 2026-12-10 (newest entry).
+- Set reviews: [VooDooSaurus's Devourer review](https://www.wowhead.com/news=384214/strong-but-not-rotationally-impactful-devourer-demon-hunter-patch-12-2-tier-set) (Wowhead, 12-13) replaced Aquarios's 12-04 forum test as Devourer's `ptrSetReview` (newest per spec). Checked against post 1's set text (5 fewer Soul Fragments, Star Remnant up to 5 stacks, 50% of Collapsing Star): matches. No verdict, so no writeup.
+
 ## 2026-12-13 UTC — targeted PvE assessments
 
 - Added signed assessments of [Shadow](https://us.forums.blizzard.com/en/wow/t/feedback-shadow-priest-in-midnight-eclipse/2446868), [Holy Priest](https://us.forums.blizzard.com/en/wow/t/12-2-holy-priest-feedback/2437962), [Restoration Druid](https://us.forums.blizzard.com/en/wow/t/restoration-druid-122-feedback/2446360) and [Affliction](https://us.forums.blizzard.com/en/wow/t/affliction-warlock-changes-122-ptr/2438174). Kept source dates and the comments about same-day tuning. Included Julsn's Shadow set observation and [Tpek's Fury follow-up after the fix](https://us.forums.blizzard.com/en/wow/t/122-warrior-feedback-addendum/2446024).

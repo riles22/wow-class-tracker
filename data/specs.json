@@ -3250,10 +3250,10 @@
     },
     "ptrSetReview": {
       "marker": "12.2 PTR",
-      "asOf": "2026-12-04",
-      "author": "Aquarios",
-      "source": "https://us.forums.blizzard.com/en/wow/t/devourer-ptr-tier-bonus-test/2438226",
-      "summary": "Aquarios found that Star Remnants carried over between packs in PTR testing. During combat, using Consume to rebuild resources also spends a Remnant, making it hard to save that damage for a new pack or a priority target."
+      "asOf": "2026-12-13",
+      "author": "VooDooSaurus",
+      "source": "https://www.wowhead.com/news=384214/strong-but-not-rotationally-impactful-devourer-demon-hunter-patch-12-2-tier-set",
+      "summary": "VooDooSaurus calls the set strong, with early sims above the Season 2 set: the cheaper Collapsing Star adds about one cast per Void Metamorphosis, and Star Remnants add damage and souls outside it. But it is passive and less complex than the Season 2 set, and the five-stack cap feels arbitrary. No bugs found."
     }
   },
   {

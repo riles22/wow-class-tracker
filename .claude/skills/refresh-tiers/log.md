@@ -25,6 +25,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-13 (~15:15 UTC, local scheduled run) — Icy Veins verified unchanged; browser lane not re-run
+
+- Icy Veins: all six pages HTTP 200 to curl; `dateModified` 2026-11-30 on each, the same as stored `published`. The 05:06Z local run already merged these pages with today's `snapshot`, so nothing was re-merged or restamped. Browser lane (Wowhead, Archon) not re-run: its pages were read and stamped 2026-12-13 by that run ten hours earlier. Archon's ancillary numbers stay at 2026-12-12.
+
 ## 2026-12-13 UTC — desktop recovery
 
 All six Icy Veins Season 2 pages loaded locally. Checked the full rosters of 27 DPS, seven healers and six tanks per bracket, including Devourer, and all 80 grades matched. The page dates remain November 30. The nightly manifest retains its original outcome.
