@@ -469,6 +469,13 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   enrichment feeds the drawer **Timeline** sparklines (`historySeries` → payload
   `history`) and is the raw data for the post-launch **forecast report card** (grade the
   frozen pre-launch projection against the first settled S2 consensus).
+- **Live trends** (`src/trends.mjs`) compare the first and last exact Raid and
+  Mythic+ scores in each uninterrupted consensus version within 7 or 30 calendar
+  days of the newest saved date. Restrict comparisons to the live season. The
+  overview and Timeline share those dates and deltas. Show only participating
+  sources' recorded grade and coverage changes. The drawer preserves dated
+  changes between adjacent snapshots even when the net change is zero. A scoring reset breaks the
+  consensus plot and restarts the grid spark. Trends never feed scoring.
 - **Two one-shot OWNER actions at 12.1 launch — BOTH EXECUTED** (freeze declared
   2026-08-11, phase flip 2026-08-18; kept because the reasoning generalizes to every
   future cycle). `node src/snapshot.mjs --frozen` on the LAST pre-launch
@@ -637,7 +644,7 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   spark reads `history.specs[key].raid/.mplus` (already shipped by `historySeries()` for the
   drawer Timeline) and the notes line joins `consensus[bracket].perSource`, which already
   carries each source's `label` and `tier`. Two rules on them:
-  (a) the spark **starts at the first `history.enriched` point** and never plots the earlier
+  (a) the spark **starts at the first `history.enriched` point or latest scoring reset, whichever is later** and never plots the earlier
   tier-midpoint reconstruction — render.mjs is explicit that drawing them alike "reads as a
   score move that never happened", and at 72x14px there is no room for two line styles;
   (b) the notes line shows the **spread**, not the roll-call — `± m+ — Icy Veins S+ ↔ Method A`

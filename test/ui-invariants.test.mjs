@@ -2011,11 +2011,67 @@ test("the spark header states the real window, not a hard-coded duration", skipO
   if (head === "Trend") { t.skip("no enriched history: the header's window was not checked"); return; }
   const { history } = payload();
   const dates = history?.dates ?? [];
-  const start = (history?.enriched ?? []).findIndex(Boolean);
+  const start = Math.max((history?.enriched ?? []).findIndex(Boolean), history?.restarts?.at(-1) ?? 0);
   const n = Math.min(12, dates.length - start);
   const days = Math.round((Date.parse(dates.at(-1)) - Date.parse(dates[dates.length - n])) / 86400000);
   assert.equal(head, days + "d",
     `header "${head}" disagrees with the payload's own dates (${days}d over the last ${n} snapshots)`);
+});
+
+ui("Historical trends separate saved methods and open the matching source breakdown on phones", async page => {
+  const { history } = payload();
+  if (!history?.trends?.[30]?.length) {
+    assert.equal(await page.locator("#trend-toggle").isVisible(), false);
+    return;
+  }
+  await page.locator("#trend-toggle").focus();
+  await page.keyboard.press("Enter");
+  const periods = page.locator("#trend-results .trend-period");
+  await page.waitForSelector("#trends");
+  for (const days of [30, 7, 30]) {
+    await page.locator('#trends [data-days="' + days + '"]').click();
+    const saved = history.trends[days];
+    assert.equal(await periods.count(), saved.length);
+    for (const [i, p] of saved.entries()) {
+      assert.ok((await periods.nth(i).innerText()).includes("Method " + p.version));
+      if (p.start === p.end) {
+        assert.equal(await periods.nth(i).locator("button").count(), 0);
+        continue;
+      }
+      for (const [col, bracket] of ["raid", "mplus"].entries()) {
+        const deltas = Object.values(p.rows).map(r=>r[bracket]?.delta).filter(Boolean);
+        const expected = [...deltas.filter(d=>d>0).sort((a,b)=>b-a).slice(0,3),
+          ...deltas.filter(d=>d<0).sort((a,b)=>a-b).slice(0,3)];
+        const scores = await periods.nth(i).locator(".mvr-cols > div").nth(col).locator(".mvr-d").allTextContents();
+        assert.deepEqual(scores.map(s=>parseInt(s,10)), expected);
+      }
+    }
+  }
+  await page.setViewportSize({width:360, height:740});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), true);
+  const first = page.locator("#trends .chjump").first();
+  if (await first.count()) {
+    const [spec, cls, delta] = await first.evaluate(b=>[b.dataset.spec,b.dataset.cls,b.querySelector(".mvr-d").textContent]);
+    await first.click();
+    const row = page.locator(".row.open");
+    assert.equal(await row.locator(".spec-txt").textContent(), spec);
+    assert.equal(await row.locator(".cls").textContent(), cls);
+    const detail = row.locator(".trend-detail");
+    assert.equal(await detail.isVisible(), true);
+    assert.equal(await detail.evaluate(el=>document.activeElement===el), true);
+    assert.ok((await detail.innerText()).includes(delta));
+    const changes = history.trends[30].flatMap(p=>p.changes[cls+"|"+spec] ?? []);
+    assert.equal(await detail.locator("li").count(), changes.length);
+    if (changes.length) {
+      await detail.locator("summary").first().click();
+      const event = await detail.locator("li").first().innerText();
+      const date = d => new Date(d).toLocaleDateString("en-US", { timeZone:"UTC", month:"short", day:"numeric" });
+      assert.ok(event.includes(date(changes[0].start) + " → " + date(changes[0].end)));
+    }
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), true);
+    await page.locator('#trends [data-days="7"]').click();
+    assert.match(await detail.innerText(), /Live trends · 7 days/);
+  }
 });
 
 ui("keyboard sorting preserves the activated header's focus", async page => {

@@ -437,6 +437,17 @@ try {
   .mvr-d{font-family:var(--mono); font-size:11px; font-weight:700; white-space:nowrap}
   .mvr-d[data-d="up"]{color:var(--v-pos)}
   .mvr-d[data-d="down"]{color:var(--v-neg)}
+  #trend-toggle{font:inherit; color:var(--accent-2); background:none; border:0; text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:2px}
+  #trend-toggle:focus-visible,.trend-detail:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px}
+  #trends{order:2; margin-top:8px; padding:12px 16px; background:var(--bg-2); border:1px solid var(--edge); border-radius:10px; font-size:13px}
+  .trend-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px}
+  .trend-period{border-top:1px solid var(--edge); padding-top:9px; margin-top:9px}
+  .trend-period .chjump{align-items:center; min-height:36px; margin:0; padding:5px 0}
+  .trend-detail{scroll-margin-top:10rem; line-height:1.6; font-size:13px}
+  .trend-detail .mnote{display:block}
+  .trend-detail summary{cursor:pointer; padding:6px 0; color:var(--accent-2)}
+  .trend-detail li{margin-bottom:5px}
+  @media(max-width:759px){.trend-period .chjump{min-height:44px}}
   /* the caveat keeps its claim inline and folds only the explanation */
   .caveat-more{display:inline}
   .caveat-more > summary{display:inline; cursor:pointer; color:var(--accent-2); text-decoration:underline dotted; text-underline-offset:3px}
@@ -1524,7 +1535,20 @@ try {
        screens before the first spec, so the explanation has to earn every line. The full
        band table lives in the legend; the number a reader is staring at lives here.
        Keep 88 in sync with data/scales.json `consensus.bands`. -->
-  <div class="note standalone score-note"><span class="count" id="count"></span><span class="count-sep"> · </span><b>Overall 0–100</b>: 100 means every source's top tier; <b>S from 88 up</b>. Tiers compare <b>within role</b>. <span class="divmark">±</span> sources disagree<span class="spreadnote"></span>.<span class="notestamp" id="notestamp"></span></div>
+  <div class="note standalone score-note"><span class="count" id="count"></span><span class="count-sep"> · </span><b>Overall 0–100</b>: 100 means every source's top tier; <b>S from 88 up</b>. Tiers compare <b>within role</b>. <span class="divmark">±</span> sources disagree<span class="spreadnote"></span>.<span class="notestamp" id="notestamp"></span>
+    <button id="trend-toggle" type="button" aria-controls="trends" aria-expanded="false" hidden>Live trends</button>
+  </div>
+  <section id="trends" aria-labelledby="trend-heading" hidden>
+    <div class="trend-head">
+      <b id="trend-heading">Biggest rises and falls · all specs</b>
+      <div class="seg" role="group" aria-label="Trend window">
+        <button type="button" data-days="7" aria-pressed="false">7 days</button>
+        <button type="button" data-days="30" aria-pressed="true">30 days</button>
+      </div>
+    </div>
+    <div class="mnote">Live consensus points between saved dates. Up to three rises and three falls per bracket. Some ties may be omitted. Open a spec for its dated changes.</div>
+    <div id="trend-results" aria-live="polite"></div>
+  </section>
 
   <!-- Deliberately NOT a disclosure: template history records that hiding this buried the
        honesty disclaimer from first-time visitors. Condensed in place instead — the claim
@@ -2929,8 +2953,12 @@ const ROLE_ABBR = { DPS:"DPS", Healer:"HLR", Tank:"TNK" };
    EXACT scores; earlier points are reconstructed from tier midpoints, and render.mjs is
    explicit that drawing them identically "reads as a score move that never happened".
    At 72x14 there is no room for two line styles, so the series simply STARTS at the
-   first enriched point rather than plotting the reconstruction. */
+   first enriched point or latest scoring reset, whichever came later. */
 const SPARK_POINTS = 12;
+function sparkStart(h){
+  const exact = h?.enriched?.findIndex(Boolean) ?? -1;
+  return exact < 0 ? -1 : Math.max(exact, h.restarts?.at(-1) ?? 0);
+}
 /* The column header used to be the literal string "30d". SPARK_POINTS is a point COUNT,
    not a duration, so the two only agree at a daily cadence — and at the real one (48
    snapshots over 54 days) the window is ELEVEN days. The true span was reachable only
@@ -2939,7 +2967,7 @@ const SPARK_POINTS = 12;
    read, so no cadence change can make it lie again. */
 function sparkHeadLabel(){
   const H = DATA.history, dates = (H && H.dates) || [];
-  const start = ((H && H.enriched) || []).findIndex(Boolean);
+  const start = sparkStart(H);
   if(start < 0 || dates.length < 2) return "Trend";
   const n = Math.min(SPARK_POINTS, dates.length - start);
   const from = dates[dates.length - n], to = dates[dates.length - 1];
@@ -2951,7 +2979,7 @@ function sparkCell(s){
   const row = H && H.specs && H.specs[`${s.class}|${s.spec}`];
   const blank = '<span class="sparkcell" aria-hidden="true"></span>';
   if(!row) return blank;
-  const start = (H.enriched || []).findIndex(Boolean);
+  const start = sparkStart(H);
   if(start < 0) return blank;
   const raid = row.raid || [], mp = row.mplus || [];
   const pts = [];
@@ -3383,6 +3411,7 @@ function render(){
   });
   renderChanges(); // narrates the movement lane of the view just rendered — must follow it
   renderMovers();  // era-gated forecast-vs-live compression — same reason it isn't a boot IIFE
+  renderTrends();
   // active-filter cues: light up controls that are off their default
   document.getElementById('fightsel')?.classList.toggle('engaged', !!state.fight);
   document.getElementById('sortsel')?.classList.toggle('engaged', state.sort!=='overall');
@@ -3534,8 +3563,10 @@ function toggleRow(row){
 function openFreshInfo(button){
   const row = button.closest('.row');
   if(!row.classList.contains('open')) toggleRow(row);
+  revealDrawerSection(row, document.getElementById(button.dataset.freshTarget));
+}
+function revealDrawerSection(row, target){
   const drawer = row.querySelector('.drawer');
-  const target = document.getElementById(button.dataset.freshTarget);
   if(!target || !drawer.contains(target)) return;
   for(let parent=target.parentElement;parent && parent!==drawer;parent=parent.parentElement)
     if(parent.matches('details')) parent.open=true;
@@ -4081,15 +4112,77 @@ document.getElementById('search').addEventListener('input', e=>{
 
 /* ---------- drawer timeline: score history over the daily snapshots ---------- */
 const HIST = DATA.history || null;
+const trendToggle = document.getElementById("trend-toggle"), trends = document.getElementById("trends");
+const trendBrackets = [["raid","Raid"], ["mplus","Mythic+"]];
+let trendDays = 30;
+function trendDates(p){
+  const dates = p.start===p.end ? `${fmtDate(p.start)} · baseline only` : `${fmtDate(p.start)} – ${fmtDate(p.end)}`;
+  return `<b>${esc(dates)}</b> <span class="mnote">· Method ${esc(p.version)}${p.reason ? ` · ${esc(p.reason)} Comparison restarts here.` : ""}</span>`;
+}
+function trendPoints(r){
+  return `<span class="mvr-t">${r.from} → ${r.to}</span> <span class="mvr-d" data-d="${r.delta>0?"up":r.delta<0?"down":""}">${r.delta>0?"+":""}${r.delta} ${Math.abs(r.delta)===1?"pt":"pts"}</span>`;
+}
+function trendLeaders(p, bracket, label){
+  const rows = SPECS.map(s=>({s, score:p.rows[`${s.class}|${s.spec}`]?.[bracket]})).filter(r=>r.score);
+  const sorted = rows.filter(r=>r.score.delta).sort((a,b)=>b.score.delta-a.score.delta);
+  const leaders = [...sorted.filter(r=>r.score.delta>0).slice(0,3), ...sorted.filter(r=>r.score.delta<0).slice(-3).reverse()];
+  return `<div><p class="d-h">${label} <span class="mnote">${rows.length} of ${SPECS.length} comparable</span></p>`
+    + (leaders.map(({s,score})=>`<button type="button" class="chjump mvr" data-cls="${esc(s.class)}" data-spec="${esc(s.spec)}">
+      <span><b>${esc(s.spec)} ${esc(s.class)}</b>${score.coverage?' <span class="mnote">· coverage changed</span>':""}</span>
+      ${trendPoints(score)}</button>`).join("") || (rows.length ? "No net change." : "No paired scores.")) + "</div>";
+}
+function renderTrends(){
+  trendToggle.hidden = state.era==="ptr" || !HIST?.trends?.[trendDays]?.length;
+  trends.hidden = trendToggle.hidden || trendToggle.getAttribute("aria-expanded")!=="true";
+  if(trends.hidden) return;
+  trends.querySelectorAll("[data-days]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.days===trendDays)));
+  document.getElementById("trend-results").innerHTML = HIST.trends[trendDays].map(p=>`<div class="trend-period">
+    ${trendDates(p)}${p.start===p.end?"":`<div class="mvr-cols">${trendBrackets.map(([b,label])=>trendLeaders(p,b,label)).join("")}</div>`}
+    </div>`).join("");
+}
+trendToggle.onclick = ()=>{
+  trendToggle.setAttribute("aria-expanded",String(trends.hidden));
+  renderTrends();
+};
+trends.querySelectorAll("[data-days]").forEach(b=>b.onclick=()=>{
+  trendDays = +b.dataset.days;
+  renderTrends();
+  matrix.querySelectorAll(".row .trend-detail").forEach(el=>{
+    el.innerHTML = trendDetailHTML(SPECS[+el.closest(".row").dataset.idx]);
+  });
+});
+function trendReceipt(score){
+  const name = id=>esc(SOURCES.find(src=>src.id===id)?.name ?? id);
+  const notes = [
+    ...(score.coverage||[]).map(c=>`${name(c.source)} ${c.joined?"joined":"left"} the consensus`),
+    ...(score.grades||[]).map(c=>`${name(c.source)} ${esc(c.from)} → ${esc(c.to)}`)
+  ];
+  if(!notes.length && score.delta) notes.push("No source change documented for these dates.");
+  return `${trendPoints(score)}<span class="mnote">${notes.join(" · ")}</span>`;
+}
+function trendDetailHTML(s){
+  const key = `${s.class}|${s.spec}`;
+  return `<b>Live trends · ${trendDays} days</b>` + HIST.trends[trendDays].map(p=>{
+    const row = p.rows[key], changes = p.changes[key];
+    const events = changes ? `<details><summary>${changes.length} recorded ${changes.length===1?"change":"changes"}</summary>
+      <ol>${changes.map(c=>`<li>${fmtDate(c.start)} → ${fmtDate(c.end)} · ${c.bracket==="raid"?"Raid":"Mythic+"} · ${trendReceipt(c)}</li>`).join("")}</ol></details>` : "";
+    return `<div class="trend-period">${trendDates(p)}` + (p.start===p.end ? "" : trendBrackets.map(([bracket,label])=>{
+      const score = row?.[bracket];
+      if(!score) return `<div>${label} · No paired scores.</div>`;
+      return `<div>${label} · ${trendReceipt(score)}</div>`;
+    }).join("")) + events + "</div>";
+  }).join("");
+}
 function sparkSVG(cons, proj){
   const n = cons.length; if(n < 2) return "";
   const W = 210, H = 40, P = 3;
   const x = i => P + i*(W-2*P)/(n-1), y = v => H-P - (v/100)*(H-2*P);
-  const path = arr => { let d = "", pen = false;
-    arr.forEach((v,i)=>{ if(v==null){ pen=false; return; } d += (pen?" L":" M")+x(i).toFixed(1)+" "+y(v).toFixed(1); pen=true; });
+  const restart = i=>HIST.restarts?.includes(i);
+  const path = (arr, split=true) => { let d = "", pen = false;
+    arr.forEach((v,i)=>{ if(v==null){ pen=false; return; } d += (pen && !(split && restart(i))?" L":" M")+x(i).toFixed(1)+" "+y(v).toFixed(1); pen=true; });
     return d.trim(); };
   // Isolated points (null/edge on both sides) draw as zero-length strokes — dot them.
-  const dots = (arr, color) => arr.map((v,i)=> v!=null && (i===0||arr[i-1]==null) && (i===n-1||arr[i+1]==null)
+  const dots = (arr, color, split=true) => arr.map((v,i)=> v!=null && (i===0||arr[i-1]==null||(split&&restart(i))) && (i===n-1||arr[i+1]==null||(split&&restart(i+1)))
     ? `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2" fill="${color}"/>` : "").join("");
   // Split the consensus line where exact scores begin: earlier points are RECONSTRUCTED
   // from tier letters (band midpoints) — drawn faded so the boundary can't read as a
@@ -4103,13 +4196,13 @@ function sparkSVG(cons, proj){
   } else if(firstExact === 0){ exact = path(cons); }
   else { recon = path(cons); } // no enriched history at all — everything is reconstructed
   const projOn = proj && proj.some(v=>v!=null);
-  const p = projOn ? path(proj) : "";
+  const p = projOn ? path(proj, false) : "";
   if(!recon && !exact && !p && !projOn) return "";
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="score history sparkline">`
     + (recon?`<path d="${recon}" fill="none" stroke="var(--accent-2)" stroke-width="1.5" stroke-dasharray="2 3" opacity=".45"/>`:"")
     + (exact?`<path d="${exact}" fill="none" stroke="var(--accent-2)" stroke-width="1.5"/>`:"")
     + (p?`<path d="${p}" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-dasharray="4 3"/>`:"")
-    + dots(cons, "var(--accent-2)") + (projOn ? dots(proj, "var(--gold)") : "") + `</svg>`;
+    + dots(cons, "var(--accent-2)") + (projOn ? dots(proj, "var(--gold)", false) : "") + `</svg>`;
 }
 function timelineHTML(s){
   if(!HIST) return "";
@@ -4122,7 +4215,9 @@ function timelineHTML(s){
   if(!raid && !mplus) return "";
   return `<div class="srcbreak"><p class="d-h">Timeline <span class="mnote">(consensus score 0–100${hasRecon?" · faded start = reconstructed from tier letters":""}${projShown?` · gold = our ${esc(FC_PATCH)} projection`:""} · ${esc(fmtDate(HIST.dates[0]))} → ${esc(fmtDate(HIST.dates[HIST.dates.length-1]))})</span></p>
     ${raid?`<div class="spark"><span class="lbl2">Raid</span>${raid}</div>`:""}
-    ${mplus?`<div class="spark"><span class="lbl2">M+</span>${mplus}</div>`:""}</div>`;
+    ${mplus?`<div class="spark"><span class="lbl2">M+</span>${mplus}</div>`:""}
+    ${HIST.restarts?.length?'<p class="mnote">The consensus line breaks when the scoring method changes.</p>':""}
+    ${state.era!=="ptr" && HIST.trends?.[trendDays]?.length ? `<div tabindex="-1" class="trend-detail">${trendDetailHTML(s)}</div>`:""}</div>`;
 }
 
 /* ---------- Compare: pin up to 3 specs side by side (session-only) ---------- */
@@ -4316,7 +4411,9 @@ function openCompare(focusId){
     if(note){
       const p = document.createElement("p");
       p.className = "mnote"; p.style.margin = "12px 0 0";
-      p.textContent = note.textContent.replace(/\s+/g, " ").trim();
+      const caption = note.cloneNode(true);
+      caption.querySelector("#trend-toggle")?.remove();
+      p.textContent = caption.textContent.replace(/\s+/g, " ").trim();
       ov.querySelector(".legend-sheet").appendChild(p);
     }
     ov.querySelector("#legend-close").onclick = close;
@@ -4504,7 +4601,12 @@ function renderMovers(){
 document.addEventListener("click", e => {
   const b = e.target.closest(".chjump"); if(!b) return;
   const { cls, spec } = b.dataset;
-  if(!openRowFor(cls, spec, true)) openSpecFromOverlay(cls, spec);
+  const fromTrends = trends.contains(b);
+  if(!openRowFor(cls, spec, true)) openSpecFromOverlay(cls, spec, fromTrends);
+  if(fromTrends){
+    const row = document.activeElement.closest(".row");
+    if(row) revealDrawerSection(row, row.querySelector(".trend-detail"));
+  }
 });
 
 /* The legend REMEMBERS the user's toggle (localStorage, like the watchlist). The width

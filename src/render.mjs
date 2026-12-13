@@ -7,6 +7,7 @@ import {
   openCycle, PHASES, scoreFor
 } from "./normalize.mjs";
 import { officialNotesView } from "./official-notes.mjs";
+import { liveTrends } from "./trends.mjs";
 
 /* THE PTR METRIC-NAME CONTRACT, in one place (2026-08-08).
    These strings are LOOKUP KEYS: they must match data/specs.json byte for byte, or the series
@@ -1884,7 +1885,7 @@ export function snapshotStateOf(specs) {
    (oldest → newest). Pre-enrichment snapshots stored only tier LETTERS — those map to
    band-midpoint scores so the line still draws; enriched snapshots (2026-07-09+) carry
    exact consensus scores and the projection's own history (the report-card raw data). */
-export function historySeries(specs, scales, snapshots, projectionVersion = PROJECTION_VERSION) {
+export function historySeries(specs, scales, snapshots, projectionVersion = PROJECTION_VERSION, phases) {
   const bands = scales.consensus.bands; // sorted by descending min
   const midOf = tier => {
     const i = bands.findIndex(b => b.tier === tier);
@@ -1897,6 +1898,8 @@ export function historySeries(specs, scales, snapshots, projectionVersion = PROJ
   if (!ordered.length) return null;
   const out = {
     dates: ordered.map(s => s.date),
+    // Keep old scores visible, but never draw a step across a scoring reset.
+    restarts: ordered.flatMap((s, i) => i && versionOf(s, "consensusVersion") !== versionOf(ordered[i-1], "consensusVersion") ? [i] : []),
     // Which snapshots carry EXACT scores (enrichment, 2026-07-09+). Earlier points are
     // reconstructed from tier letters — the UI must draw them distinctly, or the
     // midpoint→exact boundary reads as a score move that never happened.
@@ -1924,6 +1927,7 @@ export function historySeries(specs, scales, snapshots, projectionVersion = PROJ
     });
     out.specs[key] = row;
   }
+  out.trends = liveTrends(ordered, Object.keys(out.specs), phases);
   return out;
 }
 
@@ -2407,7 +2411,7 @@ export function buildPayload({ specs, sources, scales, community, ptrBuilds, cre
   return {
     specs: decorated,
     sources: stampedSources,
-    history: historySeries(decorated, scales, historySnapshots, renderedProjectionVersion),
+    history: historySeries(decorated, scales, historySnapshots, renderedProjectionVersion, phases),
     scales,
     community: community ?? null,
     ptrBuilds: ptrBuilds ?? null,
