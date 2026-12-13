@@ -9,6 +9,7 @@ import path from "node:path";
 import { validateData, loadData } from "./validate.mjs";
 import { buildPayload, publicationPayload, PHASES } from "./render.mjs";
 import { listScenario } from "./source-reliability.mjs";
+import { gradeContext } from "./grade-context.mjs";
 import { renderSeasonArchive } from "./render-season-archive.mjs";
 import { renderSpecPages, specPageLinksHTML, specPageName, SPEC_PAGE_DIR } from "./render-spec-page.mjs";
 import { renderRolePages, roleLinks } from "./render-role-pages.mjs";
@@ -237,6 +238,8 @@ export async function build(root = ROOT) {
   // The public drawer shares exactly the static address written by this build.
   for (const spec of pagePayload.specs) spec.sharePath = specPageName(spec);
   const interactive = interactivePayload(pagePayload);
+  const baseline = data.historySnapshots.find(s => s.date === pagePayload.meta.movementSince);
+  for (const spec of interactive.specs) spec.gradeContext = gradeContext(spec, pagePayload, baseline);
   const json = JSON.stringify(interactive).replace(/</g, "\\u003c");
   // Fill each static block exactly once, before inserting the payload. The report
   // stays reachable without JavaScript even when no comparable grade is ready.

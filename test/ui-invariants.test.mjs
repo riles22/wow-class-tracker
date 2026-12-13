@@ -144,6 +144,10 @@ const tiersOf = (page, cls, spec) => page.evaluate(([cls, spec]) => {
   return [...row.querySelectorAll(".tier")].map(t => t.textContent.trim());
 }, [cls, spec]);
 
+// WebKit can return empty innerText while the drawer is still clipped.
+const waitForOpenDrawer = page => page.waitForFunction(
+  () => document.querySelector(".row.open .drawer")?.style.maxHeight === "none", null, { timeout: 5000 });
+
 ui("outdated lists can be excluded, shared, audited and restored without changing published data", async page => {
   const data = payload();
   const control = page.locator("#exclude-outdated");
@@ -152,6 +156,16 @@ ui("outdated lists can be excluded, shared, audited and restored without changin
     rows.map(r=>[Number(r.dataset.idx), ...[...r.querySelectorAll(".tiercell .tier")].map(t=>t.textContent)]));
   const before = await matrix();
   assert.equal(await control.isChecked(), false);
+  const sources = page.locator("#source-details > summary");
+  await sources.press("Enter");
+  const affected = page.locator(".grade-diffs");
+  if (await affected.count()) {
+    const first = affected.locator("li").first();
+    assert.equal(await first.isVisible(), false);
+    await affected.locator("summary").press("Space");
+    assert.match(await first.innerText(), /→/);
+  }
+  await sources.press("Enter");
   await control.focus();
   await page.keyboard.press("Space");
   assert.match(await page.evaluate(() => location.hash), /fresh=1/);
@@ -166,13 +180,45 @@ ui("outdated lists can be excluded, shared, audited and restored without changin
   const idx = data.specs.findIndex(s => data.listScenario.rows[s.class + "|" + s.spec]);
   const row = page.locator('.row.clickable[data-idx="' + idx + '"]');
   await row.locator(".spec-txt").click();
+  await waitForOpenDrawer(page);
   assert.match(await row.locator(".list-diff").textContent(), /Published → filtered/);
   assert.match(await row.locator(".srcratings").textContent(), /excluded/);
+  const spec = data.specs[idx];
+  for (const b of ["raid", "mplus"]) {
+    const note = spec.gradeContext[b];
+    const el = row.locator(`[data-bracket="${b}"] [data-grade-check]`);
+    assert.ok((await el.innerText()).endsWith(note.filtered ?? note.check));
+  }
+  assert.equal(await row.locator("[data-grade-change]").count(), 0, "a filter is not a historical move");
   await page.reload();
   assert.equal(await control.isChecked(), true);
   await page.locator("label:has(#exclude-outdated)").click();
   assert.deepEqual(await matrix(), before);
   assert.doesNotMatch(await page.evaluate(() => location.hash), /fresh=1/);
+});
+
+ui("consensus explanations stay inside the open drawer and follow the selected view", async page => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const first = page.locator(".row.clickable").first();
+  assert.equal(await page.locator(".grade-context").count(), 0);
+  const second = await page.locator(".row.clickable").nth(1).boundingBox();
+  assert.ok(second.y + second.height <= 844, "two complete rankings fit on a phone");
+  // A quiet day still exercises a dated movement and untrusted publisher text.
+  await page.evaluate(() => {
+    const first = SPECS[Number(document.querySelector(".row.clickable").dataset.idx)];
+    first.gradeContext.raid.change = "A → S · <new list> joined at S.";
+    META.movementSince = "2030-02-02";
+  });
+  await first.locator(".spec-txt").click();
+  await waitForOpenDrawer(page);
+  const context = first.locator(".grade-context");
+  assert.equal(await context.count(), 2);
+  assert.ok(await context.first().isVisible());
+  assert.match(await context.locator("[data-grade-change]").first().innerText(), /Since Feb 2 .*<new list> joined at S/);
+  assert.equal(await context.locator("new").count(), 0);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  await pickSource(page, payload().sources.find(s => s.kind === "tier-list" && s.era !== "ptr").id);
+  assert.equal(await page.locator(".grade-context").count(), 0, "a single-source grade is not the consensus");
 });
 
 ui("every source view renders that source's OWN ratings", async page => {
@@ -2622,8 +2668,14 @@ ui("retained rating disclosure names each older contributor and its share withou
   const live = await page.evaluate(entries => ({ latest: META.latestSnapshot, since: PHASE.liveSince,
     cells: entries.map(e => Object.fromEntries(Object.keys(e.brackets).map(b => [b, SPECS.filter(s =>
       (s.consensus?.[b]?.perSource ?? []).some(p => p.source === e.source && p.lane !== 'frozen')).length]))) }), expected);
-  assert.equal(await page.locator('#retained-ratings').isVisible(), expected.length>0);
+  const details = page.locator('#source-details');
+  assert.equal(await page.locator('#retained-ratings').isVisible(), false);
   if(!expected.length) return;
+  const summary = details.locator(':scope > summary');
+  assert.ok(await summary.isVisible(), "the source warning stays above the grid");
+  assert.match(await summary.innerText(), /behind|Older ratings|no longer refreshed/);
+  await summary.press("Enter");
+  assert.equal(await page.locator('#retained-ratings').isVisible(), true);
   const text = await page.locator('#retained-ratings').innerText();
   assert.match(text, /^Older ratings still in the consensus: /);
   expected.forEach((e, i) => {

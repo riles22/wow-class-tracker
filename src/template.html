@@ -252,8 +252,9 @@ try {
   /* One line, premise then "How to read it" (2026-12-05, visitor audit): the two used to
      stack, and the premise repeated the ± key the score note states beside the grid. The
      disclosure takes the full width once open. */
-  .pitch{max-width:1120px; margin:0 auto; padding:8px 20px 9px; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:10px}
-  .pitchline{margin:0; font-size:15px; color:var(--ink-dim)}
+  .pitch{max-width:1120px; margin:0 auto; padding:10px 20px 0; display:flex; flex-wrap:wrap; align-items:center; column-gap:18px}
+  .pitchline{margin:0 auto 0 0; font-size:16px; color:var(--ink-dim)}
+  .pitch .stamp{white-space:normal; flex-wrap:wrap; margin:6px 0}
   .pitchline a{display:inline-flex; gap:.25em; align-items:center; color:var(--accent-2); text-underline-offset:3px}
   .quickcmp{display:none}
   .pitch .sub{font-size:12.5px; max-width:88ch; margin-top:0}
@@ -292,7 +293,7 @@ try {
     max-width:1120px; margin:0 auto; padding:0 20px;
     display:flex; gap:10px 14px; align-items:center; flex-wrap:wrap
   }
-  .controls-row + .controls-row{margin-top:9px}
+  .controls-row + .controls-row{margin-top:6px}
   @media(min-width:760px){
     .controls-row{gap:8px 10px}
     .controls-row .seg button{padding-inline:7px}
@@ -379,17 +380,16 @@ try {
   /* phones pay ~330px for the legend; wide screens do not, so it starts open there */
   @media(max-width:759px){ .sub{font-size:13px; max-width:none} }
   .note.standalone:not([hidden]){display:block; font-size:12px; color:var(--ink-faint); margin:6px 0; max-width:78ch}
-  /* Desktop (2026-12-05, visitor audit): the notes above the grid wrapped at 78ch inside a
-     1080px column, two lines each where one fits, and the score note repeated the source
-     count and snapshot date that #toolstatus states directly above it. #notestamp exists for
-     the phone, where #toolstatus sits inside the closed controls fold, so it stays there. */
+  /* Desktop shows the count and date in the control bar. Phones keep
+     both next to the score key when the filters are closed. */
+  #forecast-grade{order:5}
   #forecast-grade .fg-vs{color:var(--ink-dim)}
   @media(min-width:760px){
     .note.standalone:not([hidden]){max-width:none}
     .score-note .notestamp{display:none}
     /* One count line on desktop: #toolstatus states the spec count right above the note, and
        the stamp beside it the snapshot date. The phone keeps both in the note. */
-    .score-note .count, .score-note .count-sep, .toolstatus .ts-snap{display:none}
+    .score-note .count, .score-note .count-sep{display:none}
   }
   /* one-line caption under the controls, only when the active view needs disclosing */
   .viewnote{
@@ -439,17 +439,32 @@ try {
   .mvr-d{font-family:var(--mono); font-size:11px; font-weight:700; white-space:nowrap}
   .mvr-d[data-d="up"]{color:var(--v-pos)}
   .mvr-d[data-d="down"]{color:var(--v-neg)}
-  #trend-toggle{font:inherit; color:var(--accent-2); background:none; border:0; text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:2px}
+  #trend-toggle{font:13px var(--body); color:var(--accent-2); background:none; border:0; text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:2px}
   #trend-toggle:focus-visible,.trend-detail:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px}
-  #list-filter:not([hidden]){order:2; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 14px; margin:1px 0 5px; font-size:13px; color:var(--ink-dim)}
-  #list-filter label,#list-filter summary{cursor:pointer; min-height:32px; line-height:32px; color:var(--accent-2)}
-  #list-filter label{color:var(--ink); font-weight:600}
-  #list-filter summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:3px}
-  #list-filter details[open]{flex:1 1 22rem; min-width:0}
-  #list-filter p,.list-diff{margin:4px 0 8px; line-height:1.5; max-width:78ch; color:var(--ink)}
-  #list-filter ul{padding-left:18px; margin:4px 0 8px; line-height:1.6}
-  #list-filter.active label,.list-diff b{color:var(--gold)}
-  @media(pointer:coarse){#list-filter label,#list-filter summary{min-height:44px; line-height:44px}}
+  .source-bar{order:2; display:flex; flex-wrap:wrap; align-items:center; gap:0 20px; font-size:13px; color:var(--ink-dim)}
+  #list-filter:not([hidden]){display:flex; min-height:36px; font-size:13px; color:var(--ink); cursor:pointer}
+  #list-filter.active,.list-diff b{color:var(--gold)}
+  #list-feedback:empty{display:none}
+  #list-feedback{font-size:12px; color:var(--gold)}
+  .dh-fold{min-width:0}
+  .dh-fold[open]{flex-basis:100%}
+  .dh-fold[open] ~ #list-filter{margin-bottom:4px}
+  .dh-fold p,.list-diff{margin:4px 0 8px; line-height:1.5; max-width:78ch; color:var(--ink)}
+  .dh-fold ul{padding-left:18px; margin:4px 0 8px; line-height:1.6}
+  .dh-fold > summary{display:flex; align-items:center; gap:6px; cursor:pointer; list-style:none; min-height:36px; color:var(--gold); font-size:12.5px}
+  .dh-fold > summary::-webkit-details-marker{display:none}
+  .dh-fold > summary::before{content:"▸"; font-size:10px}
+  .dh-fold[open] > summary::before{transform:rotate(90deg)}
+  .grade-diffs > summary{cursor:pointer; color:var(--accent-2); padding:8px 0; width:fit-content}
+  .dh-fold summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
+  .dh-fold[open] > summary{flex-wrap:wrap}
+  #health-title:not([hidden]) + #list-summary:not(:empty)::before{content:" · "}
+  @media(pointer:coarse){#list-filter:not([hidden]),.dh-fold > summary,.grade-diffs > summary{min-height:44px}}
+  .grade-overview{font:13px/1.5 var(--body); margin:0 0 10px; padding:0 0 9px; border-bottom:1px solid var(--edge)}
+  .grade-context{color:var(--ink-dim); overflow-wrap:anywhere}
+  .grade-context + .grade-context{margin-top:4px}
+  .grade-context strong{font-weight:600; color:var(--ink); margin-right:.4em}
+  .grade-context [data-grade-change]{color:var(--accent-2)}
   #trends{order:2; margin-top:8px; padding:12px 16px; background:var(--bg-2); border:1px solid var(--edge); border-radius:10px; font-size:13px}
   .trend-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px}
   .trend-period{border-top:1px solid var(--edge); padding-top:9px; margin-top:9px}
@@ -877,7 +892,7 @@ try {
      have stacked role + search + starred to get there (audit 2026-08-22). */
   .empty .finderbtn{margin-left:12px}
   .ptrcaveat{
-    display:none; margin:10px 0 0; padding:9px 13px; font-size:12px; line-height:1.5;
+    display:none; margin:3px 0 0; padding:9px 13px; font-size:12px; line-height:1.5;
     color:var(--ink-dim); background:color-mix(in srgb,var(--accent) 7%,transparent);
     border:1px solid color-mix(in srgb,var(--accent) 26%,transparent); border-radius:8px
   }
@@ -905,30 +920,8 @@ try {
     .ptrcaveat > .cv-wide{display:none}
     .ptrcaveat > .cv-fold{display:block}
   }
-  /* Data-health banner (H1): honest, visible marker that a subset of empirical data is
-     frozen upstream while the header's "latest snapshot" reflects the nightly-fresh
-     tiers/sims. Amber, full-bleed under the masthead, only shown when a series is stale. */
-  .datahealth{
-    max-width:var(--wrap,1100px); margin:8px auto 0; padding:0 14px; font-size:12.5px;
-    line-height:1.5; color:var(--ink-dim); border-radius:8px;
-    background:color-mix(in srgb,#e8a13a 10%,transparent);
-    border:1px solid color-mix(in srgb,#e8a13a 36%,transparent)
-  }
-  .dh-fold > summary{
-    display:flex; align-items:center; gap:8px; cursor:pointer; list-style:none;
-    padding:6px 0; font-family:var(--mono); font-size:11px; color:var(--gold)
-  }
-  .dh-fold > summary::-webkit-details-marker{display:none}
-  .dh-fold > summary::before{content:"▸"; font-size:9px; transition:transform .15s}
-  .dh-fold[open] > summary::before{transform:rotate(90deg)}
-  .dh-fold > summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
-  .dh-flag{flex:none}
-  .dh-open{color:var(--ink-faint); text-decoration:underline dotted; text-underline-offset:3px; margin-left:auto}
-  .dh-body{padding:2px 0 10px}
-  html[data-reduce-motion="true"] .dh-fold > summary::before{transition:none}
-  @media(pointer:coarse){ .dh-fold > summary{min-height:44px} }
-  .datahealth b{color:#e8a13a; font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase}
-  /* the enumeration is 200+px of the phone banner; the honest headline above it is not */
+  /* Detailed freshness notes inside the source disclosure. */
+  .datahealth{max-width:96ch; margin:6px 0 12px; font-size:12.5px; line-height:1.6; color:var(--ink-dim)}
   .datahealth .dh-series,
   .datahealth .dh-why{color:var(--ink-faint); font-size:11.5px; margin-top:4px}
   /* Deliberately NOT .count: that carries white-space:nowrap, and appending the source
@@ -1100,7 +1093,13 @@ try {
     .controls-row .stamp{flex-wrap:wrap; white-space:normal; gap:3px 12px}
     .controls-sub .toolstatus{display:none}
     .pitch{padding:0 12px; justify-content:space-between; align-items:center; gap:0 6px}
-    .pitchline{font-size:13px}
+    .pitchline{font-size:14px}
+    .pitch #trend-toggle{font-size:12px; min-height:44px; padding-inline:4px}
+    .score-key{display:block; margin-top:3px}
+    .source-bar{gap:0 12px; justify-content:space-between}
+    .dh-fold:not([open]) #health-title:not([hidden]) + #list-summary{display:none}
+    #list-filter:not([hidden]){font-size:12.5px}
+    @media(max-width:359px){.pitchline{font-size:12px}.source-bar{gap:0 6px} #list-filter:not([hidden]){font-size:12px;gap:5px}}
     .pitchline a{min-height:44px}
     .pitch .sub-more > summary{font-size:12px; min-height:44px; display:inline-flex; align-items:center}
     .note.standalone:not([hidden]){margin:4px 0}
@@ -1423,7 +1422,6 @@ try {
     <button class="finderbtn" id="legendbtn" type="button" title="What the tiers, ±, arrows and the 0–100 score mean" aria-label="Legend — what the tiers, marks and scores mean">?</button>
   </div>
 </header>
-<div id="datahealth" class="datahealth" hidden></div>
 
 <div class="controls">
   <!-- Folded on phones only: the summary is display:none at >=760px and the details ships
@@ -1484,11 +1482,6 @@ try {
       <span class="switch"></span>
       <span>Reduce motion</span>
     </label>
-    <span class="stamp">
-      <span><b>Baseline:</b> __ERA_BASELINE__</span>
-      <span>__ERA_TRACKED_STAMP__</span>
-      <span id="stamp-snapshot"></span>
-    </span>
     <span class="grow"></span>
     <span class="toolstatus" id="toolstatus"></span>
   </div>
@@ -1502,8 +1495,15 @@ try {
      paragraph and the "how to read it" walkthrough fold behind the summary, which is also
      where #tlcount lives (a pinned invariant reads it). -->
 <div class="pitch">
-  <p class="pitchline"><a href="#matrix"><b>Raid and Mythic+</b> rankings ↓</a></p>
-  <div class="sub"><details class="sub-more"><summary>How to read it</summary>Compare <b>WoW Midnight</b> specs by role, then open one for its rankings, simulations and patch notes. <span id="tlcount">Several</span> tier lists feed a computed <b>consensus</b>, with a <b>±</b> marker where they disagree sharply<span class="spreadnote"></span> — flip between them with <b>View</b>, or pick <b>Ours: <span class="fcpatch"></span>&nbsp;✦</b> for this site's own forecast (a projection, never a source). Filter, sort, or search the roster, and click <b>any row</b> for the full read: patch changes, current numbers with ranks, sim fight profile, and community takes. Two tools up top: <b>📊 The Ladder</b> draws any measured ranking as a chart, and <b>⊞ Compare all</b> is the whole roster against every rating and rank on one screen.<p>A healer's S is best among healers, not across the whole game. Open any row for its per-source breakdown.</p></details></div>
+  <p class="pitchline"><a href="#matrix"><b>Raid &amp; Mythic+</b> ↓</a></p>
+  <button id="trend-toggle" type="button" aria-controls="trends" aria-expanded="false" hidden>Live trends</button>
+  <div class="sub"><details class="sub-more"><summary>How to read it</summary>
+    <span class="stamp">
+      <span><b>Baseline:</b> __ERA_BASELINE__</span>
+      <span>__ERA_TRACKED_STAMP__</span>
+      <span id="stamp-snapshot"></span>
+    </span>
+    Compare <b>WoW Midnight</b> specs by role. Open a spec to see which lists changed and whether dropping one list at a time would change the consensus grade. This check measures how much a grade depends on a publisher. <span id="tlcount">Several</span> tier lists feed a computed <b>consensus</b>, with a <b>±</b> marker where they disagree sharply<span class="spreadnote"></span> — flip between them with <b>View</b>, or pick <b>Ours: <span class="fcpatch"></span>&nbsp;✦</b> for this site's own forecast (a projection, never a source). Filter, sort, or search the roster, and click <b>any row</b> for the full read: patch changes, current numbers with ranks, sim fight profile, and community takes. Two tools up top: <b>📊 The Ladder</b> draws any measured ranking as a chart, and <b>⊞ Compare all</b> is the whole roster against every rating and rank on one screen.<p>A healer's S is best among healers, not across the whole game. Open any row for its per-source breakdown.</p></details></div>
 </div>
 
 <main class="wrap" id="main">
@@ -1556,12 +1556,18 @@ try {
        screens before the first spec, so the explanation has to earn every line. The full
        band table lives in the legend; the number a reader is staring at lives here.
        Keep 88 in sync with data/scales.json `consensus.bands`. -->
-  <div class="note standalone score-note"><span class="count" id="count"></span><span class="count-sep"> · </span><b>Overall 0–100</b>: 100 means every source's top tier; <b>S from 88 up</b>. Tiers compare <b>within role</b>. <span class="divmark">±</span> sources disagree<span class="spreadnote"></span>.<span class="notestamp" id="notestamp"></span>
-    <button id="trend-toggle" type="button" aria-controls="trends" aria-expanded="false" hidden>Live trends</button>
+  <div class="note standalone score-note">
+    <span class="count" id="count"></span><span class="count-sep"> · </span><span class="notestamp" id="notestamp"></span>
+    <span class="score-key"><b>Overall 0–100</b> · <b>S from 88 up</b>. 100 means every source's top tier. Compare <b>within role</b>. <span class="divmark">±</span> sources disagree<span class="spreadnote"></span>.</span>
   </div>
-  <div id="list-filter" hidden>
-    <label class="toggle"><input type="checkbox" id="exclude-outdated" aria-controls="matrix" aria-describedby="list-summary"><span class="switch"></span>Exclude outdated lists</label>
-    <details><summary id="list-summary"></summary><div id="list-reasons"></div></details>
+  <div class="source-bar">
+    <details class="dh-fold" id="source-details" hidden>
+      <summary><span id="health-title">Older ratings included</span><span id="list-summary"></span></summary>
+      <p id="retained-ratings" hidden></p>
+      <div id="list-reasons"></div>
+      <div id="datahealth" class="datahealth" hidden></div>
+    </details>
+    <label class="toggle" id="list-filter" hidden><input type="checkbox" id="exclude-outdated" aria-controls="matrix" aria-describedby="list-summary"><span class="switch"></span>Exclude outdated lists</label>
     <span id="list-feedback" role="status" aria-atomic="true"></span>
   </div>
   <section id="trends" aria-labelledby="trend-heading" hidden>
@@ -1587,14 +1593,13 @@ try {
        they did not until 2026-07-25, when the comment described a placement the markup
        never had. A browser invariant asserts the DOM order, not the comment. -->
   <div id="movers"></div>
-  <p id="retained-ratings" class="note standalone" hidden></p>
-  <p id="forecast-grade" class="note standalone" hidden></p>
 
   <h2 class="vh">Spec grid</h2>
   <!-- The build writes the grid here as a plain table (src/build.mjs, staticGridHTML), so
        the page names every spec and its letters before any script runs. render() replaces
        it with the interactive grid on startup. No data is written in this file. -->
   <div class="matrix" id="matrix" tabindex="-1">__STATIC_GRID__</div>
+  <p id="forecast-grade" class="note standalone" hidden></p>
 
   <footer role="contentinfo">
     <div class="foot-grid">
@@ -2072,30 +2077,36 @@ const listCheck = document.getElementById('exclude-outdated');
 listCheck.addEventListener('change', () => { state.fresh = listCheck.checked; render(); });
 function syncListFilter(){
   const host = document.getElementById('list-filter');
-  if(!scenario){ state.fresh=false; return; }
-  host.hidden = !!state.fight || state.source !== "consensus" || cycleOnlyView();
+  if(!scenario) state.fresh=false;
+  host.hidden = !scenario || !!state.fight || state.source !== "consensus" || cycleOnlyView();
   const active = !host.hidden && state.fresh;
   SPECS = active ? scenarioRows : DATA.specs;
   listCheck.checked = active;
   host.classList.toggle('active', active);
   const retained = document.getElementById('retained-ratings');
   retained.hidden = active || !retained.textContent;
+  // One disclosure for overdue data and affected grades. A retained vote
+  // can still need a warning between cycles or without a filter scenario.
+  const title = document.getElementById("health-title");
+  title.hidden = document.getElementById("datahealth").hidden && retained.hidden;
+  document.getElementById("source-details").hidden = title.hidden && host.hidden;
   const summary = document.getElementById('list-summary');
-  if(!summary.textContent){
+  summary.hidden = document.getElementById('list-reasons').hidden = host.hidden;
+  if(scenario && !summary.textContent){
     const names = [...new Set(scenario.pages.map(p=>p.name))].join(", ");
     const changes = [];
     for(const s of scenarioRows) for(const b of ["raid","mplus"]){
       const before = s.published[b]?.tier, after = s.consensus[b]?.tier;
       if(before !== after) changes.push(`${s.spec} ${s.class} · ${b==="raid"?"Raid":"M+"} ${before} → ${after ?? "unrated"}`);
     }
-    summary.textContent = `${names} · ${changes.length} grade${changes.length === 1 ? "" : "s"} differ${changes.length === 1 ? "s" : ""}`;
+    summary.textContent = `Excluding ${names} changes ${changes.length} grade${changes.length === 1 ? "" : "s"}`;
     const reasons = scenario.pages.map(p => {
       const why = p.reasons.map(r=>`${r.kind} ${r.date} (${r.limit}-day limit)`).join(", ");
       return `<li>${esc(p.name)} · ${p.bracket==="raid"?"Raid":"M+"}${p.role==="All"?"":" · "+esc(p.role)} · ${esc(why)}</li>`;
     });
     document.getElementById('list-reasons').innerHTML =
-      `<p>As of ${esc(scenario.asOf)}, these lists exceeded their publication or check limits. Each source has its own limits. The general age warning also covers younger lists and metrics. Turn the filter off to restore published grades.</p><ul>${reasons.join("")}</ul>` +
-      (changes.length ? `<b>Published → without outdated lists · all specs</b><ul>${changes.map(c=>"<li>"+esc(c)+"</li>").join("")}</ul>` : "");
+      `<p>As of ${esc(scenario.asOf)}, these lists exceeded their individual age limits. The warning also covers other sources and metrics.</p><ul>${reasons.join("")}</ul>` +
+      (changes.length ? `<details class="grade-diffs"><summary>Compare published and filtered grades</summary><ul>${changes.map(c=>"<li>"+esc(c)+"</li>").join("")}</ul></details>` : "");
   }
   const status = document.getElementById('list-feedback');
   const note = active ? "Filtered consensus. History, forecasts and spec links use published rankings." : "";
@@ -2210,6 +2221,19 @@ function srcDate(src, bracket, role){
   return apart > (DATA.dataHealth?.tierStaleDays ?? 14)
     ? `published ${fmtDate(p.published)}, checked ${fmtDate(p.snapshot)}`
     : `published ${fmtDate(p.published)}`;
+}
+function gradeContextHTML(s){
+  if(!s.gradeContext || state.fight || cycleOnlyView() || state.source !== "consensus") return "";
+  const rows = ["raid","mplus"].map(b => {
+    const note = s.gradeContext[b], cell = s.consensus[b];
+    const label = b === "raid" ? "Raid" : "M+";
+    const count = cell?.perSource.length ?? 0;
+    const check = s.published ? note.filtered ?? note.check : note.check;
+    const change = !s.published && note.change
+      ? `<div data-grade-change>Since ${esc(fmtDate(META.movementSince))} · ${esc(note.change)}</div>` : "";
+    return `<div class="grade-context" data-bracket="${b}"><div data-grade-check><strong>${label} ${esc(cell?.tier ?? "—")} · ${count} ${count === 1 ? "list" : "lists"}</strong> ${esc(check)}</div>${change}</div>`;
+  }).join("");
+  return `<div class="grade-overview">${rows}</div>`;
 }
 function sourceBreakdownHTML(s){
   // Era-gated tier lists drop out of the 12.0.7-only view entirely — same rule as the
@@ -2594,8 +2618,6 @@ function drawerHTML(s){
   // keyboard users can reach what mouse users see in tooltips. Additive.
   const signals = [];
   if(showPtr && s.outlook) signals.push(`${FC_PATCH} outlook ${s.outlook.direction==="up"?"↗ improving":s.outlook.direction==="down"?"↘ declining":"→ holding"} — ${s.outlook.basis}`);
-  if(s.movement?.raid) signals.push(`Raid tier was ${s.movement.raid.was} on ${s.movement.raid.since}`);
-  if(s.movement?.mplus) signals.push(`M+ tier was ${s.movement.mplus.was} on ${s.movement.mplus.since}`);
   const signalHTML = signals.length ? `<p class="mnote" style="margin:0 0 10px">${signals.map(esc).join("<br>")}</p>` : "";
   // What the open cycle's own notes give this spec, for the opening line (2026-12-05).
   const cyc = PHASE.ptr ? cycleChangeCount(s) : null;
@@ -2637,7 +2659,7 @@ function drawerHTML(s){
   // Inner content only — the .drawer shell is emitted empty by rowHTML and filled lazily
   // on open, so render() rebuilds ~1.3K visible nodes instead of ~9.3K (85% was drawers).
   return `<div class="drawer-in"><div class="drawer-grid">
-     <div>${left}${previewNotesHTML(s)}${buildChangesHTML(s)}${bugsHTML(s)}${metricsHTML(s)}${showPtr?ptrDummyHTML(s):""}${timelineHTML(s)}</div>
+     <div>${gradeContextHTML(s)}${left}${previewNotesHTML(s)}${buildChangesHTML(s)}${bugsHTML(s)}${metricsHTML(s)}${showPtr?ptrDummyHTML(s):""}${timelineHTML(s)}</div>
      <div>${shareControls(s.sharePath, "spec", cmpBtnHTML(s))}${tierset}${profileHTML(s)}${sourceBreakdownHTML(s)}${takesHTML(s)}${metaNotesHTML(s)}${communityHTML(s)}</div>
    </div></div>`;
 }
@@ -3318,13 +3340,13 @@ function render(){
   // The PTR-read legend cluster explains a column that live view hides — hide it too (L9).
   const ptrLeg = document.getElementById('ptrlegend');
   if(ptrLeg) ptrLeg.style.display = state.era === "live" ? "none" : "";
-  const shown = ordered.length, ptrShown = ordered.filter(s=>s.ptr).length;
+  const shown = ordered.length;
   document.getElementById('result-status').textContent = `${shown} of ${SPECS.length} specs shown`;
   // "X of 40" whenever a filter narrows the roster. A bare "27 specs" reads as "27 is all
   // there is" — which is how a phone tester read the DPS filter and reported specs missing
   // (feedback 2026-08-05). Matches the #toolstatus phrasing below; unfiltered stays plain.
   document.getElementById('count').textContent =
-    `${shown}${shown < SPECS.length ? ` of ${SPECS.length}` : ''} spec${shown!==1?'s':''}${state.ptrOnly || !PHASE.ptr || !ptrShown ? '' : ` · ${ptrShown} PTR-tracked`}`;
+    `${shown}${shown < SPECS.length ? ` of ${SPECS.length}` : ''} spec${shown!==1?'s':''}`;
   {
     const st = document.getElementById('toolstatus');
     if(st){
@@ -3387,7 +3409,7 @@ function render(){
       if(ns) ns.textContent = (split
           ? ` ${nRaid}-source (raid) / ${nMplus}-source (M+) consensus`
           : ` ${verified}-source consensus`) +
-        (dated ? ` — ${dated}` : '') + ` · snapshot ${META.latestSnapshot ?? "—"}.`;
+        (dated ? ` — ${dated}` : '') + ` · ${META.latestSnapshot ?? "—"}`;
     }
   }
   // restore drawers that were open before this re-render (fresh DOM, current-era content)
@@ -3451,7 +3473,7 @@ function setSort(key){
    listener pair on #matrix replaces 40 per-row pairs re-created every render. */
 const openRows = new Set();
 /* Sections that are the ANSWER, not the archive — never folded. */
-const DRAWER_ALWAYS_OPEN = new Set(["d-summary", "share-actions"]);
+const DRAWER_ALWAYS_OPEN = new Set(["d-summary", "share-actions", "grade-overview"]);
 
 /* Group a drawer column's children into [heading, ...content] runs and wrap each run in a
    collapsed <details>. Two shapes exist and both must work:
@@ -3849,9 +3871,10 @@ if(META.latestSnapshot){
      away; nothing about it is removed. The headline counts SOURCES behind, one per clause,
      since that is what a reader can act on; retired history is named inside. */
   const headline = groups.length
-    ? `${groups.length} ${groups.length === 1 ? "source is" : "sources are"} behind`
+    ? `${groups.length} ${groups.length === 1 ? "source" : "sources"} behind`
     : `${retiredGroups.reduce((t, g) => t + g.n, 0)} older series no longer refreshed`;
-  el.innerHTML = `<details class="dh-fold"><summary><span class="dh-flag">⚑</span> ${headline} <span class="dh-open">details</span></summary><div class="dh-body">${body}</div></details>`;
+  document.getElementById("health-title").textContent = headline;
+  el.innerHTML = body;
   el.hidden = false;
 })();
 
@@ -4420,7 +4443,6 @@ function openCompare(focusId){
       const p = document.createElement("p");
       p.className = "mnote"; p.style.margin = "12px 0 0";
       const caption = note.cloneNode(true);
-      caption.querySelector("#trend-toggle")?.remove();
       p.textContent = caption.textContent.replace(/\s+/g, " ").trim();
       ov.querySelector(".legend-sheet").appendChild(p);
     }

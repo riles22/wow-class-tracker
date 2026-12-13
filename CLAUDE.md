@@ -516,9 +516,9 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   it never changes frozen data, native source scales or model weights.
 - **UI/UX follow-up (2026-09-09):** the tracker forecast banner uses the same
   main-letter `X of Y right` scorecard as the report; exact-tier statistics remain
-  in technical evidence. **The banner (`#forecast-grade`) is the page's only link to
-  `forecast-report.html`, and since 2026-12-04 (owner decision) it shows whenever the
-  report has a comparable settled grade, between cycles and during one.** It used to show
+  in technical evidence. **The scorecard (`#forecast-grade`) links to
+  `forecast-report.html` below the rankings whenever the report has a comparable
+  settled grade, between cycles and during one.** It used to show
   only while the frozen artifact was the forecast column, so it vanished for the length of
   every open cycle. It names the graded forecast's own patch, "12.1 forecast: X of Y
   right", from `meta.forecastReport.forecastPatch` (`phasePatch` of the artifact's
@@ -531,8 +531,11 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   Creators / Sites disclosures. Compare all uses keyboard-operable sort and spec
   buttons and preserves control focus after filtering; role search includes the
   displayed abbreviations. Supporting text uses readable text tokens in all views.
-  The compact phone preamble still shows source count, snapshot date, retained-source
-  dates, the 0–100 definition, S threshold and within-role qualifier. At 375×812 the
+  Keep the snapshot and source count visible. The source warning opens retained
+  dates, shares and affected grades. Keep scale details in How to read.
+  `src/grade-context.mjs` checks each counted vote separately in the spec drawer.
+  Only attribute changes to publishers when the saved consensus can be reproduced.
+  Filtered views use their own votes and omit published movement. At 375×812 the
   first complete tracker card now fits on the opening screen; older Console
   measurements below are historical. With a cycle open it fits only because, under
   760px, the PTR caveat folds to a one-line chip ("PTR read — early evidence, not
@@ -800,7 +803,7 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   stay two lines: they measured 824px and 900px in a 1080px column, and even cut to the
   facts the invariants pin they came to about 1,060px, so one line would drop dates and
   comparisons the page exists to show.
-  **The health banner is a chip** (`.dh-fold`): 100px -> 31px, expanding to the full banner.
+  **The health summary** (`.dh-fold`) now shares a row with the outdated-list filter.
   A caveat should not be the largest thing in the header.
   Two mobile traps this hit, both fixed: the bar wrapped to **253px** on a 375px phone until
   the tool labels were wrapped in `.btw` and dropped to their glyphs under 560px; and the
