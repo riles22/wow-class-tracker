@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-13 UTC · targeted specialist review · 0 new votes or queue changes
+
+Matched the channels, titles and publication dates in 16 relevant public feeds against the recorded transcript decisions. The December 5 transcript check for Kesslive's December 3 video documented his Augmentation set rating. It remains correctly skipped for spec strength. Whispyr's December 7 and Tactyks's December 10 reads were already attributed. Reused only set commentary in the separate display field. No duplicate takes, supersessions or new prediction panels. The earlier caption block stands. Titles, unsigned advice and unidentifiable guest voices did not supply evidence.
+
 ## 2026-12-13 (~15:10 UTC, local scheduled run) · 1 video distilled · 2 takes · 0 metaNotes · queue 3→3
 
 Anonymous yt-dlp lane: [Megasett's dummy dome stream](https://www.youtube.com/watch?v=1BSLCziWMhs) read (about 2h13m of a healer-creator group test). Two Mistweaver takes (12.2 PTR raid, neutral, mid-pack; 12.2 PTR M+, buff, possibly the top-damage healer in keys); his 12-06 12.2 PTR raid and M+ takes superseded. Guests' reads of their own specs (Preservation, Discipline, Holy Paladin, Restoration Shaman) were not attributed: they are not the channel's creator and the captions have no speaker labels. His closing spoken healer ranking was not captured as a `creator-predictions.json` panel: it is an informal aside without stated tiers, and speaker attribution rests on context. NeekapHere's Retribution test (mF5ETBfe9ws) and AutomaticJak's 70-second Short (6MLLQxrIQQ4, no class or patch signal in the title, not queued) drew HTTP 429 on captions; Obli's replay still has no subtitles. Queued Kalamazi's PTR M+ VOD sI9qiKmkI5g (4h31m, `was_live`). Not queued, no spec or patch signal: Sam's Mythic Ula'tek PoV, Dalaran Gaming PvP duels, MadSkillzzTV and Bansherz Forever raids, Supatease Forever, Hopeful, Shindigg and Critcake key streams. 44 of 44 feeds read.

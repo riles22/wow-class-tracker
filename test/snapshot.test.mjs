@@ -221,20 +221,27 @@ test("--frozen records the published forecast AND the v13 shadow", async () => {
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
-/* Under the frozen 12.1 lane (real data/forecasts present) the page renders the v13
-   artifact, which has no shadow. A snapshot then records what is rendered: version 13 and
-   no shadow, so the history series stays the frozen artifact's and gains no new field. */
-test("under the frozen 12.1 lane a snapshot records v13 and no shadow", async (t) => {
-  const { PHASES } = await import("../src/normalize.mjs");
-  if (PHASES.ptr != null) return t.skip("a cycle is open, so the frozen 12.1 lane is not rendered");
+/* 12.1 had no shadow. The 12.2 freeze includes the v13 shadow. A snapshot
+   must preserve the declaration's versions and predictions in either case. */
+test("a post-flip snapshot records the frozen model and only its saved shadow", async (t) => {
+  if (PHASES.ptr != null) return t.skip("a cycle is open, so the frozen record is not rendered");
   const dir = await sandbox();
   try {
     await cp(path.join(ROOT, "data", "forecasts"), path.join(dir, "data", "forecasts"), { recursive: true });
-    await snapshot(dir, "2026-12-04");
-    const snap = await readSnap(dir, "2026-12-04");
-    assert.equal(snap.projectionVersion, 13);
-    assert.equal(snap.shadowProjectionVersion, undefined);
-    assert.ok(Object.values(snap.specs).every(s => s.shadowProjection === undefined));
+    const { frozenForecast } = await loadData(dir);
+    const date = new Date(Date.parse(frozenForecast.date) + 86400000).toISOString().slice(0, 10);
+    await snapshot(dir, date);
+    const snap = await readSnap(dir, date);
+    assert.equal(snap.projectionVersion, frozenForecast.projectionVersion);
+    assert.equal(snap.shadowProjectionVersion, frozenForecast.shadowProjectionVersion);
+    for (const [key, state] of Object.entries(snap.specs)) {
+      const frozen = frozenForecast.cells[key];
+      assert.equal(!!state.shadowProjection, !!frozen?.shadow, key);
+      for (const b of ["raid", "mplus"]) {
+        assert.equal(state.projection?.[b]?.score, frozen?.[b]?.score, key);
+        assert.equal(state.shadowProjection?.[b]?.score, frozen?.shadow?.[b]?.score, key);
+      }
+    }
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 

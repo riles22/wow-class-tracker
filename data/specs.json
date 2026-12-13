@@ -563,6 +563,13 @@
       "set4": "When consuming Blood Debt, your next Marrowrend generates 3 additional Bone Shield charges and deals Shadow damage to your target and nearby enemies.",
       "source": "https://us.forums.blizzard.com/en/wow/t/midnight-curse-of-ulatek-ptr-development-notes/2317811/11",
       "asOf": "2026-07-08"
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-10",
+      "author": "Tactyks",
+      "source": "https://youtu.be/OlSg6K5gK34?t=112",
+      "summary": "In Mythic raid testing, Tactyks saw the four-piece bring Dancing Rune Weapon’s cooldown below a minute. He estimated roughly 40% uptime or more and expected further tuning before launch."
     }
   },
   {
@@ -6937,6 +6944,13 @@
         "2": 150357,
         "5": 292587
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-03",
+      "author": "Kesslive",
+      "source": "https://youtu.be/6pVZEuNPKxU",
+      "summary": "Kesslive’s first impression of the Season 3 bonuses was positive. He rated the set about 8 or 9 out of 10. That score describes the set alone."
     }
   },
   {
@@ -18421,6 +18435,13 @@
         "3": 188740,
         "5": 467928
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-07",
+      "author": "Whispyr",
+      "source": "https://youtu.be/oWNsluNM3FA?t=33",
+      "summary": "Whispyr liked the Shiv resets and found the set strong against one target. In larger pulls, he found that Void Wave contributed too little. He tested before the December 10 increase of 20% to Void Wave damage."
     }
   },
   {

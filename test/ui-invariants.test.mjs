@@ -1779,7 +1779,6 @@ ui("every visible consensus count equals the number of sources the cells actuall
 ui("a source's column qualifier names the season that source's letters describe", async page => {
   const data = payload();
   const phases = data.meta.phases;
-  const order = phases.seasonOrder ?? ["s1", "s2"];
   const labelOf = s => phases.seasonLabels?.[s] ?? phases.liveLabel;
 
   const qualsFor = async id => page.evaluate(sourceId => {
@@ -1816,17 +1815,17 @@ ui("a source's column qualifier names the season that source's letters describe"
     document.querySelector('#srcseg button[data-source="projection"]').click();
     return [...document.querySelectorAll(".head .hqual")].map(e => e.textContent);
   });
-  const nextLabel = labelOf(order[order.indexOf(phases.liveSeason) + 1]);
+  const patch = fcPatchOf(data.meta);
   const ff = data.meta.frozenForecast;
+  assert.equal(projQuals.length, 2, "the forecast has both raid and Mythic+ qualifiers");
   for (const q of projQuals) {
     if (ff) {
       // B6: the column is a RECORD, and the qualifier — the anti-misattribution
       // surface — must date the freeze so a screenshot cannot read it as a live opinion.
-      assert.equal(q, `12.1 forecast — frozen ${ff.date}`,
+      assert.equal(q, `${patch} forecast — frozen ${ff.date}`,
         `the frozen forecast column must be dated, got "${q}"`);
     } else {
-      assert.match(q, /forecast$/, `the forecast column must say so, got "${q}"`);
-      assert.ok(q.startsWith(nextLabel), `the forecast column names ${nextLabel}, got "${q}"`);
+      assert.equal(q, `${patch} forecast`);
     }
   }
 });
@@ -1839,7 +1838,10 @@ ui("a source's column qualifier names the season that source's letters describe"
    phases.ptr null) and asserts the frozen record renders, labelled as a record. The CSP
    meta is stripped from the fixture: the doctored inline script no longer matches the
    built hash, and a page whose script cannot run would assert nothing. */
-test("the FROZEN forecast column renders in the post-flip live view, labelled as a record", skipOpts, async () => {
+for (const [patch, liveSeason, date, projectionVersion] of [
+  ["12.1", "s2", "2026-08-11", 13],
+  ["12.2", "s3", "2027-01-01", 15] // synthetic date, independent of the release calendar
+]) test(`the FROZEN forecast column renders in the post-flip live view, labelled as a record (${patch})`, skipOpts, async () => {
   const { mkdtemp, rm, writeFile } = await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
   const dir = await mkdtemp(path.join(tmpdir(), "tracker-frozen-"));
@@ -1849,8 +1851,10 @@ test("the FROZEN forecast column renders in the post-flip live view, labelled as
     const j = html.indexOf("\n", i);
     const data = JSON.parse(html.slice(i + 13, j).replace(/;\s*$/, ""));
 
-    data.meta.frozenForecast = { date: "2026-08-11", declaredPhase: "12.1-ptr", projectionVersion: 13, gitSha: null };
-    data.meta.phases = { ...data.meta.phases, ptr: null };   // post-flip: no PTR era exists
+    data.meta.frozenForecast = { date, declaredPhase: `${patch}-ptr`, projectionVersion, gitSha: null };
+    data.meta.phases = { ...data.meta.phases, liveSeason, liveLabel: patch, ptr: null };
+    // On the first live day the new record has no settled grade.
+    delete data.meta.forecastReport;
 
     // Same escape as src/build.mjs: the six characters \u003c, not "<". A JS "\u003c" literal
     // IS "<", so this used to be an identity replace (CodeQL js/identity-replacement, 2026-09-22).
@@ -1876,18 +1880,18 @@ test("the FROZEN forecast column renders in the post-flip live view, labelled as
       // and says it is a record, not a computation
       const pb = await page.evaluate(() => {
         const b = document.querySelector(".projbtn");
-        return { disabled: b?.disabled, title: b?.title ?? "" };
+        return { disabled: b?.disabled, title: b?.title ?? "", label: b?.textContent };
       });
       assert.equal(pb.disabled, false, "the frozen forecast must be viewable in the live view");
-      assert.match(pb.title, /FROZEN pre-launch/, "the button must say it is the frozen record");
+      assert.ok(pb.title.includes(`FROZEN pre-launch ${patch} forecast, declared ${date}`));
+      assert.ok(pb.label.includes(`Ours: ${patch}`));
+      assert.equal(await page.locator("#forecast-grade").isVisible(), false);
 
       // select it: the column qualifier (.hqual — the anti-misattribution surface) must
       // date the freeze, so a screenshot cannot read the record as a live opinion
       await page.evaluate(() => { document.querySelector(".projbtn").click(); });
-      await page.waitForTimeout(200);
-      const qual = await page.evaluate(() =>
-        [...document.querySelectorAll(".head .hqual")].map(e => e.textContent).join(" | "));
-      assert.match(qual, /frozen 2026-08-11/, `the projection column must be dated as frozen, got: ${qual}`);
+      const qualifier = `${patch} forecast — frozen ${date}`;
+      assert.deepEqual(await page.locator(".head .hqual").allTextContents(), [qualifier, qualifier]);
 
       // the movers strip — a projection surface — is visible in the live view under FROZEN_FC
       const movers = await page.evaluate(() => document.getElementById("movers")?.hidden ?? null);
@@ -1906,15 +1910,14 @@ test("the FROZEN forecast column renders in the post-flip live view, labelled as
       // computation. This was the review's finding #2: every other relabel landed, and
       // the one surface everyone can see still said "live consensus blended with…".
       const viewnote = await page.evaluate(() => document.getElementById("viewnote")?.textContent ?? "");
-      assert.match(viewnote, /FROZEN pre-launch 12\.1 forecast/, "the visible caption must name the record");
+      assert.ok(viewnote.includes(`FROZEN pre-launch ${patch} forecast, declared ${date}`));
       assert.doesNotMatch(viewnote, /live consensus blended/, "the visible caption must not describe a live computation");
 
       // a drawer shows the frozen provenance line
       await page.evaluate(() => document.querySelectorAll(".row.clickable")[0].click());
-      await page.waitForTimeout(400);
-      const drawer = await page.evaluate(() => document.querySelector(".row.open .projbreak")?.textContent ?? "");
-      assert.match(drawer, /FROZEN pre-launch record, declared 2026-08-11/,
-        "the drawer's forecast block must carry the declaration");
+      const drawer = await page.locator(".row.open .projbreak").textContent({ timeout: 5000 });
+      assert.ok(drawer.includes(`Our ${patch} forecast`));
+      assert.ok(drawer.includes(`FROZEN pre-launch record, declared ${date}`));
 
       assert.deepEqual(errors, [], `page errors: ${errors.join(" | ")}`);
     } finally { await page.close(); }

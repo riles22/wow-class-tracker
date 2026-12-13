@@ -1,16 +1,76 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fileURLToPath } from "node:url";
-import path from "node:path";
-import { loadData } from "../src/validate.mjs";
-import { loadSnapshots, gradeSnapshot, carryForward } from "../src/report-card.mjs";
+import { settledForecast } from "./fixtures/settled-forecast.mjs";
+import { gradeSnapshot, carryForward } from "../src/report-card.mjs";
+import { eraTokensFor } from "../src/build.mjs";
+import { PHASES, consensusFor, frozenLettersFor } from "../src/normalize.mjs";
+import { applyFrozenForecast, frozenForecastActive, historySeries, publicationPayload, snapshotStateOf } from "../src/render.mjs";
+import { predictionSeason } from "../src/snapshot.mjs";
 import { createForecastReport, renderForecastReport, FORECAST_REPORT_PIXEL } from "../src/render-forecast-report.mjs";
 import { VISIT_COUNTER } from "../src/analytics.mjs";
 import { siteNoticeInlineHTML } from "../src/site-notice.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const fixture = await loadData(ROOT);
-fixture.historySnapshots = await loadSnapshots(ROOT);
+const fixture = await settledForecast();
+
+test("12.2 declaration, patch launch and Season 3 switch keep each forecast in its own cycle", () => {
+  // Synthetic dates and votes. An outlet has already changed to S3 before the game does.
+  const ptr = { marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" };
+  const open = { ...PHASES, liveSeason: "s2", liveLabel: "12.1", patchName: "Eclipse", ptr };
+  const launch = { ...open, ptr: { ...ptr, label: "12.2" } };
+  const live = { ...launch, ptr: null, liveSeason: "s3", liveLabel: "12.2", livePatch: null, liveSince: "2027-01-09" };
+  const key = "Druid|Balance";
+  const brackets = ["raid", "mplus"];
+  const site = { id: "site", scale: "site", kind: "tier-list", pages: brackets.map(bracket => ({ bracket, seasonVerified: "s3" })) };
+  const scales = { ...fixture.scales, scales: { site: { values: { B: 50, S: 95 } } } };
+  const last = { frozenAt: "2026-12-31", letters: { [key]: "B" } };
+  const finals = { s2: { site: { raid: last, mplus: last } } };
+  const consensus = ({ liveSeason }) => Object.fromEntries(brackets.map(b => [b,
+    consensusFor({ site: "S" }, [site], scales, b, liveSeason, frozenLettersFor(finals, key, b, liveSeason))]));
+  const cell = { tier: "A", score: 67, confidence: "low", basis: "pre-launch" };
+  const prediction = { raid: cell, mplus: { ...cell, tier: "S", score: 93 } };
+  const shadow = { raid: { ...cell, tier: "B", score: 50 }, mplus: cell };
+  const before = { class: "Druid", spec: "Balance", role: "DPS", consensus: consensus(open),
+    projection: prediction, shadowProjection: shadow };
+  const freeze = { date: "2027-01-01", phase: "12.2-ptr", projectionVersion: 15, shadowProjectionVersion: 13,
+    rankVersion: 3, consensusVersion: 7 };
+  const artifact = { ...freeze, kind: "frozen-forecast", targetSeason: predictionSeason(open),
+    cells: { [key]: { role: before.role, consensus: before.consensus, ...prediction, shadow } } };
+  const declaration = { ...freeze, frozen: true, specs: snapshotStateOf([before]) };
+  assert.equal(artifact.targetSeason, "s3");
+  assert.match(eraTokensFor(open).__ERA_TRACKED_STAMP__, /^<b>PTR:<\/b> 12\.2 /);
+  assert.match(eraTokensFor(launch).__ERA_TRACKED_STAMP__, /^<b>Live:<\/b> 12\.2 /);
+  for (const phases of [open, launch]) {
+    assert.equal(eraTokensFor(phases).__ERA_BASELINE__, "12.1 / Season 2");
+    assert.equal(consensus(phases).raid.perSource[0].lane, "frozen");
+    assert.equal(frozenForecastActive(artifact, { snapshotPhase: freeze.phase, ptr: phases.ptr }), false);
+  }
+
+  assert.equal(eraTokensFor(live).__ERA_BASELINE__, "12.2 / Season 3");
+  const flipped = { snapshotPhase: "12.2-live", ptr: live.ptr };
+  assert.equal(frozenForecastActive(fixture.frozenForecast, flipped), false);
+  assert.equal(frozenForecastActive(artifact, flipped), true);
+  const [after] = applyFrozenForecast([{ ...before, consensus: consensus(live), projection: null, shadowProjection: null }], artifact);
+  assert.equal(after.consensus.raid.tier, "S");
+  assert.equal(after.projection.raid.tier, "A", "the frozen prediction cannot learn from the new rankings");
+  assert.deepEqual(after.shadowProjection, shadow);
+  assert.ok(!("shadowProjection" in publicationPayload({ specs: [after] }).specs[0]));
+  const result = date => ({ date, phase: flipped.snapshotPhase, projectionVersion: 15,
+    consensusVersion: 8, specs: snapshotStateOf([after]) });
+  const cuts = [declaration, result(live.liveSince)];
+  const series = historySeries([after], scales, cuts, 15, live);
+  assert.deepEqual(series.restarts, [1]);
+  assert.deepEqual(series.specs[key].raid, [50, 95]);
+  assert.deepEqual(series.specs[key].projRaid, [67, 67]);
+
+  const old = fixture.historySnapshots.filter(s => s.date < freeze.date);
+  const report = () => createForecastReport({ frozenForecast: artifact, historySnapshots: [...old, ...cuts], scales });
+  assert.equal(report().summary, null, "the previous grade cannot become this cycle's result");
+  cuts.push(result("2027-01-23"), result("2027-02-06"));
+  assert.equal(report().summary.forecastPatch, "12.2");
+  assert.deepEqual(report().checkpoints.map(c => c.scorecard.right), [1, 1]);
+  assert.deepEqual(createForecastReport({ ...fixture, historySnapshots: [...old, ...cuts] }).summary,
+    createForecastReport({ ...fixture, historySnapshots: old }).summary, "Season 2 retains its grade");
+});
 
 test("the report grades all artifact cells at the fixed settled checkpoint, with the original prior baseline", () => {
   const report = createForecastReport(fixture);

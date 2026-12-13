@@ -25,6 +25,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-13 UTC — targeted expert set reviews
+
+- Added three display-only reviews from verified specialist records. [Tactyks](https://youtu.be/OlSg6K5gK34?t=112) on Blood in raid, [Kesslive](https://youtu.be/6pVZEuNPKxU) on Augmentation and [Whispyr](https://youtu.be/oWNsluNM3FA?t=33) on Assassination. Whispyr's [larger-pull assessment](https://youtu.be/oWNsluNM3FA?t=186) predates post 9's Void Wave buff. No new overall verdict or forecast vote.
+- Compared the bonuses with the [Eclipse thread](https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748), still through post 9. All three official compilations matched the stored section inventory in memory. No new class change in the Wowhead RSS or Blizzard staff feed. No change to bug coverage through December 10. PTR logs remain probe-only.
+- The US and EU set feedback, Dreamgrove, Spiritbloom and guide searches did not establish current expert assessments for Balance, Preservation or Outlaw. Left their set reviews empty. Coverage still lacks 32 current whole-spec writeups, 24 raid and 27 Mythic+ opinions.
+
 ## 2026-12-13 (~15:05 UTC, local scheduled run) — 0 feed entries; Devourer set review replaced
 
 - Official ledger: live-hotfixes (2336376) v56, live-hotfixes-1215 (2382684) v24 and live-hotfixes-1217 (2437078) v11 (updated 12-12 02:08Z, the December 11 hotfixes, already resolved) all unchanged; pending differed only in checkedAt; installed; check-official-notes --base=HEAD passes. No new "Midnight Hotfixes" compilation topic.

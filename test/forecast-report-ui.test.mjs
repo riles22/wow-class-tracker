@@ -5,22 +5,18 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { loadData } from "../src/validate.mjs";
-import { loadSnapshots } from "../src/report-card.mjs";
+import { pathToFileURL } from "node:url";
+import { settledForecast } from "./fixtures/settled-forecast.mjs";
 import { createForecastReport, renderForecastReport } from "../src/render-forecast-report.mjs";
 import { VISIT_COUNTER, withoutVisitCounting } from "../src/analytics.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ENGINE = process.env.PLAYWRIGHT_BROWSER || "chromium";
 if (!["chromium", "firefox", "webkit"].includes(ENGINE)) throw new Error(`Unknown browser: ${ENGINE}`);
 let playwright;
 try { playwright = await import("playwright"); } catch { /* Optional browser dependency. */ }
 let browser;
 const dir = mkdtempSync(path.join(tmpdir(), "forecast-report-ui-"));
-const data = await loadData(ROOT);
-data.historySnapshots = await loadSnapshots(ROOT);
-const report = createForecastReport(data);
+const report = createForecastReport(await settledForecast());
 const artifact = path.join(dir, "forecast-report.html");
 writeFileSync(artifact, renderForecastReport(report));
 writeFileSync(path.join(dir, "index.html"), '<!doctype html><title>Tracker return target</title><h1>Tracker</h1>');

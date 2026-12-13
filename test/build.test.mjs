@@ -4,9 +4,9 @@ import { gzipSync } from "node:zlib";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { build, interactivePayload, stripTemplateNotes, robotsTxt, SITE_URL, staticGridHTML, staticGridRows,
+import { build, eraTokensFor, interactivePayload, stripTemplateNotes, robotsTxt, SITE_URL, staticGridHTML, staticGridRows,
   STATIC_GRID_TOKEN, SPEC_PAGE_LINKS_TOKEN } from "../src/build.mjs";
-import { buildPayload, buildRealmOf, comparePatchVersions } from "../src/render.mjs";
+import { buildPayload, buildRealmOf, comparePatchVersions, phasePatch, SNAPSHOT_PHASE } from "../src/render.mjs";
 import { specPageLinksHTML, specPageName, specPagePlan, SPEC_PAGE_DIR } from "../src/render-spec-page.mjs";
 import { loadData } from "../src/validate.mjs";
 import { leaderboardPartitions } from "../src/wcl-live.mjs";
@@ -201,7 +201,6 @@ test("a mid-season livePatch moves the chip, its phone form and the Live: stamp,
      launch (the launch commit's deliberate edits are listed beside livePatch in CLAUDE.md).
      Its copy of the feed did: see the filter before the dormant build below. */
   const { PHASES, displayedLivePatch } = await import("../src/normalize.mjs");
-  const { eraTokensFor } = await import("../src/build.mjs");
   const livePatch = { label: "12.1.5", since: "2026-12-01" };
   const between = { ...PHASES, ptr: null, livePatch: null };
   const dormant = eraTokensFor(between);
@@ -227,7 +226,7 @@ test("a mid-season livePatch moves the chip, its phone form and the Live: stamp,
      all while a PTR cycle is open (it outranks livePatch, so the page must not move). With
      those swapped back, the page must be byte-identical to the dormant build: same
      payload, so the same column qualifiers, drawer headings and frozen-forecast qualifier
-     ("12.1 forecast — frozen <date>", computed client-side from the payload), and the same
+     ("<patch> forecast — frozen <date>", computed client-side from the payload), and the same
      CSP hashes. */
   const pageDormant = eraTokensFor({ ...PHASES, livePatch: null });
   const pageLaunched = eraTokensFor({ ...PHASES, livePatch });
@@ -288,11 +287,11 @@ test("a mid-season livePatch moves the chip, its phone form and the Live: stamp,
     const published = payloadOf(after);
     assert.ok(!("livePatch" in published.meta.phases), "livePatch is display-only and never ships to the page");
     assert.equal(published.meta.phases.liveLabel, PHASES.liveLabel);
-    // Spelled out for the frozen-forecast qualifier: its inputs are the payload's frozen
-    // date and a template literal, and both are what the dormant page carries.
+    // The browser tests check the rendered qualifier. Its patch must come from the
+    // declaration, never the display-only mid-season patch.
     assert.deepEqual(published.meta.frozenForecast, payloadOf(before).meta.frozenForecast);
     if (published.meta.frozenForecast) {
-      assert.ok(after.includes("`12.1 forecast — frozen ${FROZEN_FC.date}`"), "the frozen qualifier's expression must be unchanged");
+      assert.equal(phasePatch(published.meta.frozenForecast.declaredPhase), phasePatch(SNAPSHOT_PHASE));
     }
   } finally {
     PHASES.livePatch = saved;
@@ -308,7 +307,6 @@ test("the build feed's live-patch ceiling is the patch the Live: stamp names", a
      label "12.1" beside liveLabel "12.0.7" for seven days). While the label carries " PTR"
      the stamp reads "PTR:" and the live patch stays livePatch, else liveLabel. */
   const { PHASES, displayedLivePatch } = await import("../src/normalize.mjs");
-  const { eraTokensFor } = await import("../src/build.mjs");
   const livePatch = { label: "12.1.5", since: "2026-12-01" };
   const states = [
     { ...PHASES, ptr: null, livePatch: null },
@@ -335,9 +333,8 @@ test("the frozen forecast artifact loads, and a phase-MATCHED artifact is INERT"
      measured 31 flip-state failures, and this was the only one B6 itself added). What the
      lane actually guarantees is conditional: an artifact whose phase IS the running phase
      changes nothing. Synthesize that state instead of borrowing it from the calendar. */
-  const { SNAPSHOT_PHASE } = await import("../src/render.mjs");
   const data = await loadData(ROOT);
-  assert.ok(data.frozenForecast, "the 2026-08-11 artifact should load (data/forecasts/)");
+  assert.ok(data.frozenForecast, "the latest frozen artifact should load (data/forecasts/)");
   assert.equal(data.frozenForecast.kind, "frozen-forecast");
 
   const matched = { ...data.frozenForecast, phase: SNAPSHOT_PHASE };   // "pre-flip", whatever today is
@@ -504,7 +501,6 @@ test("a frozen artifact of another patch never becomes the forecast column (stal
   /* docs/s2-flip-runbook.md, "12.2-cycle note". After the Season 3 flip the column is the
      12.2 cycle's own artifact. If that freeze is missed, the newest artifact on disk is
      still 12.1's, and it must not come back as the Season 3 forecast. */
-  const { SNAPSHOT_PHASE, phasePatch } = await import("../src/render.mjs");
   const { PHASES } = await import("../src/normalize.mjs");
   const data = await loadData(ROOT);
   const closed = { ...PHASES, ptr: null };
