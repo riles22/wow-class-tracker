@@ -25,6 +25,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-12 (targeted public PTR coverage)
+
+- Verified the three official hotfix compilations in memory with no unresolved sections. The [Eclipse notes](https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748) still end at post 9 on December 10. No new build or hotfix needed a bug check beyond the existing December 10 receipt.
+- Added [Nimchip on Protection Warrior](https://us.forums.blizzard.com/en/wow/t/protection-warrior-feedback/2437998), [Shac on Enhancement](https://eu.forums.blizzard.com/en/wow/t/week-2-enhancement-feedback/649512) and [Driptinus on Restoration Shaman](https://us.forums.blizzard.com/en/wow/t/resto-shaman-feedback-concerns/2438640). The December 10 Shaman changes are called out separately. The December 4 Restoration assessment remains historical context.
+- Checked the author and original date of each of 12 additional set reviews against the US and EU Eclipse forums. Each review links to its post in specs.json. These reviews alone changed no projections. Coverage now has 4 eligible writeups and 28 specs with set commentary. The remaining gaps are 36 writeups, 12 set reviews, 24 raid takes and 27 Mythic+ takes.
+
 ## 2026-12-12 (desktop follow-up, Mythic comparison and PTR review)
 
 Checked the official notes through the December 10 changes. [Seiryoku's December 7 article](https://us.forums.blizzard.com/en/wow/t/windwalker-feedback-ptr-12-3/2442559) explicitly evaluates the first 12.2 build. Added the positive Windwalker writeup and ten dated, display-only set reviews (Restoration Druid, Devastation, Subtlety, Retribution, Elemental, all three Warlocks, Holy Priest and Fury). Each source is linked in specs.json. Corrected the [Emerald Overflow extension](https://us.forums.blizzard.com/en/wow/t/restoration-druid-122-feedback/2446360), recorded [Pramaxis's December 11 follow-up](https://us.forums.blizzard.com/en/wow/t/resto-shaman-feedback-concerns/2438640/13) and added Destruction's Shadowburn report. Remaining gaps were 38 full writeups, 26 set reviews and 28 specialist reads in each bracket.

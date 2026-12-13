@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-13 (UTC, targeted follow-up)
+
+Checked the publisher data without advancing timestamps. All 40 WoWMeta all-key values and sample counts still match September 15. All 24 stored Bloodmallet charts match November 25 and predate December 1, so the pool stays on hold. Three other DPS charts are still unavailable. Recheck with `npm run sources:check -- --live`.
+
 ## 2026-12-12 (desktop follow-up, Mythic comparison and PTR review)
 
 All nine Archon pages were available in the desktop browser with December 12 data. Checked separate Mythic and Heroic DPS and HPS, M+ score and both popularity series. No numeric values or sample counts changed. Survivability changed for Elemental (S to A), Assassination and Vengeance (both A to B). Mythic raid pages now carry both the throughput letters and their numeric series. The ancillary Heroic pages supply only the Heroic numbers.

@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-13 (UTC, targeted follow-up)
+
+Checked all 44 feeds against the late December 12 nightly. Queued [NeekapHere's Retribution PTR test](https://www.youtube.com/watch?v=mF5ETBfe9ws) before the normal caption window. Obli's Death Knight test remains queued. No replay for the Kalamazi stream and no verified PTR coverage for the Critcake upload. No new opinion attributed.
+
 ## 2026-12-12 (desktop follow-up, Mythic comparison and PTR review)
 
 Preserved the six pending videos for the nightly collector. Corrected the truncated iZen title and added Whispyr's December 11 Assassination test (qwnmYM4Bzzo) and Bansherz's December 12 Hunter test (bIzUYb-XooA) after checking their public feeds. No local paid requests or opinions inferred from titles. Seiryoku's signed December 7 article went into the Windwalker writeup only. The December 3 Discord reaction remains a single specialist's early take.

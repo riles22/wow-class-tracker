@@ -133,6 +133,10 @@ policy this replaces, and any older paragraph about waiting for 12.2, are histor
   `SETTLE_DAYS`) scores the forecast.
 - `node src/check-refresh.mjs --manifest|--age` — refresh integrity gates (nightly
   publish contract / staleness heartbeat) against `data/required-sources.json`
+- `npm run sources:check` — the heartbeat summary shows which live letters would
+  change if an overdue tier list were omitted. Add `-- --live` for an independent
+  comparison of saved WoWMeta ratings and Bloodmallet charts with their publishers.
+  Both modes are read-only and preserve the original data dates and grades.
 
 Always run `npm run test:quiet && npm run build` after any data edit. Never edit `dist/index.html`
 by hand — it is generated.

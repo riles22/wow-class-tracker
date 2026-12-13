@@ -2567,6 +2567,13 @@
         "3": 309010,
         "5": 421321
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-05",
+      "author": "CRiiMSoNz",
+      "source": "https://eu.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/647937/10",
+      "summary": "CRiiMSoNz worries that shortening Eye Beam's cooldown by five seconds makes it harder to line up with the Initiative buff from Vengeful Retreat. The December 10 buffs increased four-piece damage and left that timing unchanged."
     }
   },
   {
@@ -3233,6 +3240,13 @@
         "3": 386063,
         "5": 469062
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-04",
+      "author": "Aquarios",
+      "source": "https://us.forums.blizzard.com/en/wow/t/devourer-ptr-tier-bonus-test/2438226",
+      "summary": "Aquarios found that Star Remnants carried over between packs in PTR testing. During combat, using Consume to rebuild resources also spends a Remnant, making it hard to save that damage for a new pack or a priority target."
     }
   },
   {
@@ -3800,6 +3814,13 @@
       "set4": "Immolation Aura and Sigil of Spite deal 100% increased damage against targets affected by your Sigil of Flame.",
       "source": "https://www.wowhead.com/news/all-midnight-season-2-tier-set-bonuses-more-complex-tier-set-bonuses-381911",
       "asOf": "2026-06-18"
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-11",
+      "author": "Rembourrage",
+      "source": "https://us.forums.blizzard.com/en/wow/t/vengeance-demon-hunter-feedback/2446951",
+      "summary": "Rembourrage warmed to the four-piece after finding that the second Immolation Aura benefited from most of the talents that improve the original cast."
     }
   },
   {
@@ -5102,6 +5123,13 @@
         "15": 522350
       },
       "tier": "MID2"
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-10",
+      "author": "Strangelove",
+      "source": "https://us.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/2437755/84",
+      "summary": "Strangelove likes how Void Slash changes the rotation but finds it less rewarding against a boss than a builder that can fill all five combo points. Later that day, Blizzard lowered the Energy needed per charge from 225 to 200."
     }
   },
   {
@@ -5659,6 +5687,13 @@
       "set4": "Thrash calls up 3 thorns, each impaling a target for Nature damage and dealing additional Nature damage to up to 5 nearby enemies, and extends the duration of Berserk by 0.5 seconds, up to 5 seconds.",
       "source": "https://www.wowhead.com/news/all-midnight-season-2-tier-set-bonuses-more-complex-tier-set-bonuses-381911",
       "asOf": "2026-06-18"
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-11",
+      "author": "Gumble",
+      "source": "https://us.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/2437755/91",
+      "summary": "Gumble doubts that 20% more Maul damage will make Druid of the Claw competitive. They expect Elune's Chosen players to weave in an extra Maul to spend Dark Shards while keeping their existing build."
     }
   },
   {
@@ -9443,6 +9478,13 @@
         "3": 256543,
         "5": 471697
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-09",
+      "author": "Artunias",
+      "source": "https://us.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/2437755/80",
+      "summary": "Artunias enjoys how the set changes the rotation but worries about damage against groups and how much of the total comes from Black Arrow. This review predates the December 10 increase to all Marksmanship damage."
     }
   },
   {
@@ -10773,6 +10815,13 @@
         "3": 323979,
         "5": 599625
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-07",
+      "author": "DatwunGuy",
+      "source": "https://us.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/2437755/72",
+      "summary": "DatwunGuy expects players to build a full Arcane Salvo before using cooldowns. How much they can do before Void Focus loses a charge every five seconds depends on haste and available resources."
     }
   },
   {
@@ -12097,6 +12146,13 @@
         "3": 326825,
         "5": 444435
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-04",
+      "author": "Rooseidon",
+      "source": "https://us.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/2437755/54",
+      "summary": "After the December 4 comet nerf, Rooseidon still enjoyed casting Frozen Orb more often but felt that focusing both bonuses on Orb favored Spellslinger too heavily over Frostfire."
     }
   },
   {
@@ -12663,6 +12719,13 @@
       "set4": "Ignited Keg Smashes cause enemies struck to take 8% increased damage from your Physical abilities, and leave a patch of flames on the ground, dealing Fire damage each second for 5 seconds. (07-23 PTR: bug fixed — Flurry Strikes' Physical damage is now correctly increased by this 4-set bonus.)",
       "source": "https://us.forums.blizzard.com/en/wow/t/midnight-curse-of-ulatek-ptr-development-notes/2317811/17",
       "asOf": "2026-07-23"
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-06",
+      "author": "Vex",
+      "source": "https://us.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/2437755/70",
+      "summary": "In training dummy tests, Vex saw fewer and less predictable Tiger Palms with Press the Advantage. That gave the four-piece fewer chances to reset Blackout Kick and detonate Void Brands."
     }
   },
   {
@@ -13247,6 +13310,13 @@
       "set4": "Rising Sun Kick and Rushing Wind Kick have a chance to cause their next cast to ignore their cooldown and have their mana cost reduced by 100%. (2026-09-01 tuning: the activation chance is 25%, was 20% — the first absolute rate the notes have stated for this bonus, superseding the 2026-08-15 entry that could record only a 33% relative increase.)",
       "source": "https://us.forums.blizzard.com/en/wow/t/class-tuning-incoming-september-1/2342331",
       "asOf": "2026-08-28"
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-04",
+      "author": "Beneyno",
+      "source": "https://us.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/2437755/56",
+      "summary": "In Mythic+ testing, Beneyno liked the extra shielding but felt pushed to cast Sheilun's Gift on healthy allies to get Thunder Focus Tea back sooner. That left fewer stacks for the next burst of damage."
     }
   },
   {
@@ -15091,6 +15161,13 @@
       "set4": "Enemies struck by Judgment or Crusader Strike take 20% additional Holy damage. If they are struck by a critical strike, the additional damage is increased by 100%.",
       "source": "https://us.forums.blizzard.com/en/wow/t/world-of-warcraft-midnight-hotfixes-september-15/2336376/1",
       "asOf": "2026-09-15"
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-04",
+      "author": "Etros",
+      "source": "https://eu.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/647937/5",
+      "summary": "Etros often saves Avenger's Shield to interrupt an enemy cast in Mythic+. If Vanguard resets the cooldown while the shield is still ready, the four-piece loses an opportunity for an extra throw."
     }
   },
   {
@@ -20287,7 +20364,20 @@
         "archon": "A"
       }
     },
-    "ptr": null,
+    "ptr": {
+      "verdict": "Positive",
+      "theme": "More frequent Doom Winds windows reward quick decisions",
+      "summary": "Shac welcomes the second round of Enhancement changes, especially the shorter, more frequent bursts from Doom Winds. The set felt weak in this review, which preceded Blizzard's December 10 fixes.",
+      "changes": [
+        "Outside Ascendance, each Maelstrom Weapon stack spent gives a chance to trigger four seconds of Doom Winds. Shac likes the extra opportunities to make use of a short burst.",
+        "Arc Discharge now works with Thorim's Invocation. Shac found Lava Lash smoother but still noticed a delay before Stormstrike."
+      ],
+      "set2": "Shadowflame Weapon replaces Flametongue Weapon and lets Lava Lash trigger Void Flames. Blizzard fixed the Hot Hand and Elemental Weapon interactions on December 10 and changed Void Flames to deal Shadowflame damage.",
+      "set4": "Void Flames resets Stormstrike and Lava Lash and boosts their damage by 55% for eight seconds. Shac found the effect hard to notice in the earlier build.",
+      "watch": "Retest the set with Hot Hand working and check how often Doom Winds summons extra wolves with Elemental Spirits.",
+      "source": "https://eu.forums.blizzard.com/en/wow/t/week-2-enhancement-feedback/649512",
+      "asOf": "2026-12-09"
+    },
     "metrics": [
       {
         "source": "archon",
@@ -20953,7 +21043,20 @@
         "archon": "A"
       }
     },
-    "ptr": null,
+    "ptr": {
+      "verdict": "Negative",
+      "theme": "Mana and wasted healing troubled the opening build",
+      "summary": "Driptinus, posting as Ictinus, was disappointed by the opening build. Mana still felt tight in raids, and Deep Healing offered little when allies spent most of a fight near full health. This assessment predates the December 10 healing and set buffs.",
+      "changes": [
+        "The first build cut the mana costs of Chain Heal, Healing Wave and Riptide by 10%. Driptinus still wanted stronger mana recovery from Resurgence.",
+        "On December 10, Blizzard increased all Restoration healing by 10% and strengthened both set bonuses."
+      ],
+      "set2": "Driptinus likes how Shadow Conduit Totem moves health from the healthiest ally to the most injured. Blizzard increased its damage and healing by 50% on December 10.",
+      "set4": "In early testing, the totem filled its healing reserve long before Nature's Swiftness was ready. Using that cooldown immediately could waste the stored healing on allies who had already recovered.",
+      "watch": "Blizzard doubled both the storage rate and the cap on December 10. Check how much healing actually reaches injured players when Nature's Swiftness releases it.",
+      "source": "https://us.forums.blizzard.com/en/wow/t/resto-shaman-feedback-concerns/2438640",
+      "asOf": "2026-12-04"
+    },
     "metrics": [
       {
         "source": "archon",
@@ -24201,6 +24304,13 @@
         "3": 440736,
         "5": 527998
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-04",
+      "author": "Funnynin",
+      "source": "https://us.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/2437755/46",
+      "summary": "Funnynin expects Void Burn detonations to work well against packs but offer much less on a lone boss. Saving Colossus Smash for the next pull also means going without fresh stacks in the meantime."
     }
   },
   {
@@ -24895,7 +25005,20 @@
         "archon": "C"
       }
     },
-    "ptr": null,
+    "ptr": {
+      "verdict": "Positive",
+      "theme": "More room to choose talents, with one favorite missing",
+      "summary": "Nimchip welcomes the new Protection tree and the focus on Execute. More builds can reach the talents they want, though losing Into the Fray takes away a faster playstyle that Nimchip enjoys late in a season.",
+      "changes": [
+        "The December 3 build moved several talents. Nimchip finds fewer dead ends but questions the path through Execute talents to reach Shield Charge.",
+        "Executioner's Vigor doubles the Ignore Pain that Brutal Vitality generates from Execute damage. Nimchip would also like Revenge to trigger Phalanx so Colossus builds can use Thunder Clap less often."
+      ],
+      "set2": "Execute deals 10% more damage and triggers a Void Eruption that also hits nearby enemies. Nimchip likes having Execute at the center of the set.",
+      "set4": "Sudden Death triggers more often and Void Eruptions deal double damage.",
+      "watch": "Check whether Colossus builds trigger Phalanx often enough when they spend more time using Revenge.",
+      "source": "https://us.forums.blizzard.com/en/wow/t/protection-warrior-feedback/2437998",
+      "asOf": "2026-12-03"
+    },
     "metrics": [
       {
         "source": "archon",

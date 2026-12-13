@@ -25,6 +25,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-13 (UTC, targeted follow-up)
+
+Method's raid and Mythic+ lists still show August 10 and October 14 respectively. Omitting one list at a time would change 10 raid grades and four Mythic+ grades across 12 specs. Left all votes and weights in place and added the comparison to the daily freshness summary.
+
 ## 2026-12-12 (desktop follow-up, Mythic comparison and PTR review)
 
 All six Icy Veins pages returned the 12.1.7 Season 2 lists dated November 30. All 80 letters matched. The six Wowhead lists also matched all 80 letters with no publication date changes. In the owner's browser all nine Archon pages had usable data. The 40 Heroic pairs and 40 M+ letters matched the registry. After comparing all roles we restored Mythic throughput for raid letters. Eighteen letters changed (nine DPS, five healers, four tanks), including two two-step moves. Eight live raid grades and six raid forecast tiers moved from the source change. Consensus v7 resets the comparison baseline. See [the paired review](../../../docs/forecast-review-2026-12-12.md#source-decisions).

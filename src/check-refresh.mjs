@@ -83,7 +83,7 @@ export const ageDays = (now, then) => (utc(dateOf(now)) - utc(dateOf(then))) / d
 
 /* --- probes: what the repo's committed state says about a source ------------------- */
 
-const matchPages = (probe, sources) => (sources.find(s => s.id === probe.sourceId)?.pages ?? [])
+export const matchPages = (probe, sources) => (sources.find(s => s.id === probe.sourceId)?.pages ?? [])
   .filter(p => probe.bracket == null || p.bracket === probe.bracket)
   .filter(p => probe.labelIncludes == null || (p.label ?? "").includes(probe.labelIncludes))
   .filter(p => !probe.unlabeledOnly || p.label == null);

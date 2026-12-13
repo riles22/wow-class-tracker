@@ -152,6 +152,17 @@ jobs:
             gh issue close "$num"
           fi
 
+      # Keep this read-only diagnostic independent of the alert and colour rules.
+      - name: Show which ratings depend on older publications
+        continue-on-error: true
+        run: |
+          {
+            echo '### Older sources and their effect on live ratings'
+            echo '```text'
+            node src/source-reliability.mjs
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # The run's colour (rules in the header). This `if:` names no status function, so
       # it carries an implicit success(): the step runs only when every earlier step
       # succeeded. The check step writes `stale` as its last command, so `stale` is
