@@ -16,13 +16,6 @@
       "queuedAt": "2026-12-13"
     },
     {
-      "id": "dOZXkQwNe3o",
-      "creator": "AutomaticJak",
-      "title": "PTR Dummy DOME Testing | UI in description!",
-      "published": "2026-12-13",
-      "queuedAt": "2026-12-13"
-    },
-    {
       "id": "1BSLCziWMhs",
       "creator": "Megasett",
       "title": "mistweaver dummy dome testing",
@@ -3516,6 +3509,13 @@
       "title": "Day 2 of Mythic Worldcore Raid Testing!",
       "reason": "Transcript read 2026-12-12 (nightly, Supadata captions, about 2h50m): his second day of Mythic Worldcore raid testing, mostly raid calls with several players on voice. Its tank remarks are a Lightsmith-against-Templar comparison inside Protection Paladin and a fight-design aside whose speaker the captions do not anchor; his day-one stream OlSg6K5gK34 carries the takes. Nothing for takes[] or creator-predictions.json.",
       "verifiedAt": "2026-12-12"
+    },
+    {
+      "id": "dOZXkQwNe3o",
+      "creator": "AutomaticJak",
+      "title": "PTR Dummy DOME Testing | UI in description!",
+      "reason": "Transcript read (Supadata, 2h14m PTR Dummy Dome healing stream with many guest theorycrafters). The spec reads in it are the guests’ own (each speaks for their spec; ASR gives no speakers and the guests are not registered authors). AutomaticJak’s own remarks are hedged or conditional: Holy Paladin “looks really good” but “usually looks really good in PTRs” and untested in keys; Discipline will be strong once its bugged Season 3 tier set is fixed (a forecast about a fixed state); Holy Priest Archon vs Oracle is a within-spec hero comparison. No standing spec-strength read to distil.",
+      "verifiedAt": "2026-12-13"
     }
   ],
   "seen": [
