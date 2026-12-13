@@ -4,7 +4,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { aheadSeasonFor, displayedLivePatch, isLiveEra, openCycle, PHASES, scoreFor } from "./normalize.mjs";
+import { aheadSeasonFor, consensusTier, displayedLivePatch, isLiveEra, openCycle, PHASES, scoreFor } from "./normalize.mjs";
 import { specBuildChanges, BUILD_REALMS, buildRealmOf, PATCH_VERSION, comparePatchVersions } from "./render.mjs";
 import { validateOfficialNotes } from "./official-notes.mjs";
 import { validateWclCoverage } from "./wcl-coverage.mjs";
@@ -1237,6 +1237,24 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
       }
       if (Object.values(ff.cells).some(cell => cell?.shadow != null) && !Number.isInteger(ff.shadowProjectionVersion)) {
         errors.push(`${where}: shadow cells need an integer shadowProjectionVersion — the report card grades them under it`);
+      }
+      if (ff.listBenchmark != null) {
+        const { version, targetSeason, cells } = ff.listBenchmark;
+        const axis = ff.sourceReceipts?.scales;
+        if (version !== 1 || !targetSeason || targetSeason !== ff.targetSeason || !axis?.consensus?.bands?.length
+          || Object.keys(cells ?? {}).length !== Object.keys(ff.cells).length) {
+          errors.push(`${where}: invalid list benchmark version, season, scale or roster`);
+        } else {
+          for (const key of Object.keys(ff.cells)) for (const bracket of BRACKETS) {
+            const p = cells?.[key]?.[bracket];
+            if (p === null) continue;
+            if (!Number.isFinite(p?.score) || p.score < 0 || p.score > 100 || p.tier !== consensusTier(p.score, axis)
+              || !Array.isArray(p.publishers) || !p.publishers.length || !p.publishers.every(id => typeof id === "string" && id)
+              || new Set(p.publishers).size !== p.publishers.length) {
+              errors.push(`${where}: invalid list benchmark for "${key}" ${bracket}, expected a prediction or explicit null`);
+            }
+          }
+        }
       }
     }
   }

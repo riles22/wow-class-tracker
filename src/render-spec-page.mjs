@@ -133,6 +133,13 @@ function ratingsSection(spec, published, phases) {
   const lists = (published.sources ?? []).filter(s => s.kind === "tier-list");
   const entry = (bracket, id) => (spec.consensus?.[bracket]?.perSource ?? []).find(p => p.source === id) ?? null;
   const counted = lists.filter(s => BRACKETS.some(([b]) => entry(b, s.id)));
+  const scenario = published.listScenario?.rows[`${spec.class}|${spec.spec}`];
+  const differences = BRACKETS.filter(([b]) => scenario && Object.hasOwn(scenario, b)).map(([b, title]) => {
+    const after = scenario[b];
+    const omitted = counted.filter(s => entry(b, s.id) && !after?.perSource.includes(s.id));
+    const label = after ? `${esc(after.tier)} (${esc(after.score)}/100)` : "unrated";
+    return `${title} without ${omitted.map(s => esc(s.name)).join(", ")} would be ${label}.`;
+  });
 
   const consensusCell = ([bracket]) => {
     const c = spec.consensus?.[bracket];
@@ -176,6 +183,7 @@ function ratingsSection(spec, published, phases) {
 ${rows}
 </tbody>
 </table>
+${differences.length ? `<p class="note" data-list-impact><b>What if you exclude outdated lists?</b> ${differences.join(" ")} <a href="../index.html#spec=${esc(specHashSlug(spec))}&amp;fresh=1">See recalculated rankings</a>.</p>` : ""}
 <p class="note">${bands ? `Consensus letter by mean score: ${bands}. ` : ""}${spread != null ? `<b>±</b> marks lists ${esc(spread)} or more points apart. ` : ""}A dash means the list does not rank this spec there, or its page does not describe ${esc(season)} and is not counted.</p>
 ${about ? `<ul class="about">\n${about}\n</ul>` : ""}
 ${surv}
@@ -264,12 +272,40 @@ ${set.set4 ? `<dt>4-piece</dt><dd>${esc(set.set4)}</dd>` : ""}
 </section>`;
 }
 
-function pageLinks(spec, history, opinions, news) {
+// Keep test-realm reports distinct from live issues and retire them with their cycle.
+function bugSection(spec, published, phases) {
+  const bugs = (published.knownBugs ?? []).filter(b => b.class === spec.class && (b.spec == null || b.spec === spec.spec) &&
+    (b.realm === "live" ? inSeason(b.reported, phases) :
+      b.realm === "ptr" && !phases.ptrSunset && phases.ptr?.marker === b.patch + " PTR" && b.reported >= phases.ptr.since));
+  if (!bugs.length) return "";
+  const sections = ["live", "ptr"].map(realm => {
+    const group = bugs.filter(b => b.realm === realm).sort((a, b) =>
+      Number(b.status === "open") - Number(a.status === "open") || b.reported.localeCompare(a.reported));
+    if (!group.length) return "";
+    const items = group.map(b => {
+      const status = b.status === "fixed" ? `Fixed ${link(b.fixedSource, time(b.fixed))}` : "Open";
+      const source = b.source ? link(b.source, "Source report") : esc(b.sourceLabel);
+      return `<li data-bug="${esc(b.status)}"><b>${status} · ${esc(b.title)}</b>${b.detail ? "<br>" + esc(b.detail) : ""}` +
+        `<small>Patch ${esc(b.patch)}${b.spec == null ? " · All " + esc(b.class) + " specs" : ""} · Reported ${time(b.reported)} · ${source}</small></li>`;
+    });
+    const heading = realm === "live" ? "Live game" : esc(phases.ptr.label) + " · Test realm only";
+    return `<h3>${heading}</h3><ul class="readings">${items.join("")}</ul>`;
+  });
+  const through = published.bugsCheckedThrough;
+  const open = bugs.filter(b => b.status === "open");
+  const pending = open.some(b => b.reported > through) || published.ptrBuilds?.builds?.some(b => b.date > through);
+  const review = open.length && through ? ` Patch notes checked through ${time(through)}.${pending ? " Newer reports or notes still need review." : ""}` : "";
+  return `<section aria-labelledby="h-bugs"><h2 id="h-bugs">Known bugs and fixes</h2>` +
+    `<p class="note">These reports do not affect rankings.${review}</p>${sections.join("")}</section>`;
+}
+
+function pageLinks(spec, history, opinions, news, bugs) {
   const links = [
     Object.hasOwn(ROLE_PAGES, spec.role) && `<a href="../${ROLE_PAGES[spec.role]}">${esc(spec.role)} rankings</a>`,
     history && '<a href="#h-history">History</a>',
     opinions && '<a href="#h-opinions">Opinions</a>',
     news && '<a href="#h-live">Updates</a>',
+    bugs && '<a href="#h-bugs">Bugs and fixes</a>',
   ].filter(Boolean);
   return links.length ? `<nav class="rolelinks" aria-label="More about this spec">${links.join(" ")}</nav>` : "";
 }
@@ -394,6 +430,7 @@ export function renderSpecPage(spec, published, { template, phases = PHASES, sit
 
   const history = historySection(spec, published);
   const { opinions, news } = liveContext(spec, published, phases);
+  const bugs = bugSection(spec, published, phases);
   const tokens = {
     // The page has no script, so its visit is counted by a 1x1 image (src/analytics.mjs).
     __VISIT_PIXEL__: visitPixelHTML(new URL(meta.url).pathname, meta.name),
@@ -411,8 +448,8 @@ export function renderSpecPage(spec, published, { template, phases = PHASES, sit
     __KICKER__: esc(`${spec.role} · WoW Midnight ${meta.season} (${phases.liveLabel})`),
     __SEASON_CHIP__: esc(`${meta.season} · ${phases.liveLabel}`.toUpperCase()),
     __TRACKER_HREF__: esc(meta.trackerHref),
-    __BODY__: [lede, pageLinks(spec, history, opinions, news), ratingsSection(spec, published, phases),
-      history, opinions, news, numbersSection(spec, published, phases),
+    __BODY__: [lede, pageLinks(spec, history, opinions, news, bugs), ratingsSection(spec, published, phases),
+      history, opinions, news, bugs, numbersSection(spec, published, phases),
       tierSetSection(spec, phases), relatedSection(spec, plan)].filter(Boolean).join("\n\n"),
   };
   return staticPageHTML(template, tokens);

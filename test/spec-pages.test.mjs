@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { build, SITE_URL, staticGridRows, sitemapXml } from "../src/build.mjs";
 import { esc } from "../src/html-safety.mjs";
 import { PHASES } from "../src/render.mjs";
+import { renderRolePage } from "../src/render-role-pages.mjs";
 import { VISIT_COUNTER, visitPixelHTML } from "../src/analytics.mjs";
 import { siteNoticeLinesHTML } from "../src/site-notice.mjs";
 import { FOREVER_SPEC_SLUGS, FOREVER_URL, foreverNoteHTML, foreverSpecHref } from "../src/sister-site.mjs";
@@ -17,6 +18,56 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const unesc = s => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 const dayOf = value => (String(value ?? "").match(/^\d{4}-\d{2}-\d{2}/) ?? [null])[0];
 const BRACKETS = ["raid", "mplus"];
+
+test("spec bug details preserve patch, scope, fix source and review date without mixing PTR cycles", async () => {
+  const template = await readFile(path.join(ROOT, "src", "spec-page-template.html"), "utf8");
+  const spec = { class: "Warrior", spec: "Protection", role: "Tank", metrics: [] };
+  const phases = { ...PHASES, liveSince: "2026-08-01", ptr: { marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" } };
+  const common = { class: "Warrior", realm: "ptr", patch: "12.2", reported: "2026-12-04", status: "open",
+    spec: "Protection", sourceLabel: "Server #bugs", title: "In testing" };
+  const published = { specs: [spec], sources: [], bugsCheckedThrough: "2026-12-06", knownBugs: [
+    { ...common, status: "fixed", fixed: "2026-12-05", fixedSource: "https://example.com/fix", title: "Resolved issue" },
+    { ...common, title: "Old PTR issue", patch: "12.1" },
+    { ...common, title: "Arms issue", spec: "Arms" },
+    { ...common, title: "Old live issue", realm: "live", reported: "2026-07-01" },
+    { ...common, realm: "live", patch: "12.1", title: "All warriors", spec: null },
+    { ...common, reported: "2026-12-07", detail: "<script>bad()</script>", source: "javascript:alert(1)" }
+  ] };
+  const render = phases => renderSpecPage(spec, published, { template, phases, siteUrl: SITE_URL });
+  const page = render(phases);
+  assert.match(page, /href="#h-bugs"/);
+  assert.match(page, /Patch notes checked through .*2026-12-06.*Newer reports/);
+  assert.match(page, /Live game.*All warriors.*All Warrior specs.*12.2 PTR · Test realm only.*In testing.*Resolved issue/);
+  assert.match(page, /href="https:\/\/example.com\/fix".*2026-12-05/);
+  assert.match(page, /&lt;script&gt;bad\(\)&lt;\/script&gt;/);
+  assert.doesNotMatch(page, /Old PTR issue|Old live issue|Arms issue|javascript:|<script>/);
+  assert.doesNotMatch(render({ ...phases, ptr: null }), /In testing|Resolved issue|Test realm only/);
+  const xml = sitemapXml(["specs/a.html", "specs/b.html"], "2026-12-01", [{ name: "specs/a.html", html: page }]);
+  assert.match(xml, /a.html<\/loc><lastmod>2026-12-07/);
+  assert.match(xml, /b.html<\/loc><lastmod>2026-12-01/);
+});
+
+test("role comparisons preserve leaderboard scope, sample, missing data, status, dates and tank limits", async () => {
+  const template = await readFile(path.join(ROOT, "src", "spec-page-template.html"), "utf8");
+  const sample = { kind: "leaderboard-entries", difficulty: 5, metric: "dps", zoneId: 5, encounterId: 10, cap: 100 };
+  const m = { source: "warcraftlogs", bracket: "raid", era: "live", unit: "DPS", value: 12345,
+    n: 15, thin: true, asOf: "2026-12-03", sample, rank: 1, of: 1 };
+  const spec = { class: "Warrior", spec: "Protection", role: "Tank", consensus: { raid: { tier: "B", score: 50 } },
+    metrics: [{ ...m, era: "ptr", value: 99999 }, { ...m, asOf: "2026-06-01", value: 98765 }, m] };
+  const wclCoverage = { season: "s2", encounters: { raid: [{ id: 10, name: "One <boss>" }, { id: 11, name: "Missing" }] },
+    cuts: [{ class: "Warrior", spec: "Protection", bracket: "raid", encounterId: 10, status: "failed", checkedAt: "2026-12-06" },
+      { class: "Warrior", spec: "Protection", bracket: "raid", encounterId: 11, status: "insufficient", checkedAt: "2026-12-06" }] };
+  const render = () => renderRolePage("Tank", { specs: [spec], wclCoverage },
+    { template, phases: { ...PHASES, liveSeason: "s2", liveSince: "2026-08-01" }, siteUrl: SITE_URL });
+  const page = render();
+  assert.match(page, /Tank DPS measures damage dealt/);
+  assert.match(page, /One &lt;boss&gt;/);
+  assert.match(page, /Collection failed · Older sample.*15 entries · Thin sample.*2026-12-03.*2026-12-06.*#1.*12,345.*<td>B<\/td>/);
+  assert.match(page, /Insufficient logs.*<td>—<\/td><td>—<\/td><td>B<\/td>/);
+  assert.doesNotMatch(page, /99,999|98,765|<boss>/);
+  wclCoverage.season = "s1";
+  assert.doesNotMatch(render(), /href="#bosses"|id="bosses"/);
+});
 
 /* 2026-12-08: one static page per spec. The whole site was one URL (deep links are
    hash-based), so a search for one spec had no page of its own. These tests hold the three
@@ -80,8 +131,6 @@ test("every spec has exactly one page, its letters are the payload's, and the si
     assert.deepEqual([...locs].sort(),
       [...top.map(name => SITE_URL + (name === "index.html" ? "" : name)), ...plan.map(p => SITE_URL + p.name), ...roles.map(r => SITE_URL + r)].sort(),
       "one <loc> per page written, no page missing and no address without a page");
-    for (const p of plan)
-      assert.ok(sitemap.includes(`<url><loc>${SITE_URL}${p.name}</loc><lastmod>${published.meta.latestSnapshot}</lastmod></url>`), `${p.name}: listed with the snapshot date`);
 
     const gridRows = new Map(staticGridRows(published).map(r => [r.page, r]));
     const lists = published.sources.filter(s => s.kind === "tier-list");
@@ -92,7 +141,18 @@ test("every spec has exactly one page, its letters are the payload's, and the si
 
     for (const { spec, slug, name, hash } of plan) {
       const html = await readFile(path.join(dist, SPEC_PAGE_DIR, `${slug}.html`), "utf8");
+      const modified = sitemap.match(new RegExp("<loc>" + SITE_URL + name + "</loc><lastmod>([0-9-]+)</lastmod>"))?.[1];
+      assert.ok(modified >= published.meta.latestSnapshot, name + ": dated at least as recently as the snapshot");
+      assert.ok(modified === published.meta.latestSnapshot || html.includes(`<time datetime="${modified}">`), "later dates must appear on the page");
       const who = `${spec.spec} ${spec.class}`;
+      const alternative = published.listScenario?.rows[spec.class + "|" + spec.spec];
+      assert.equal(html.includes("data-list-impact"), !!alternative);
+      if (alternative) {
+        assert.ok(html.includes("#spec=" + specHashSlug(spec) + "&amp;fresh=1"));
+        for (const value of Object.values(alternative)) {
+          assert.ok(html.includes(value ? value.tier + " (" + value.score + "/100)" : "unrated"));
+        }
+      }
       assert.ok(html.includes(`href="../roles/${spec.role.toLowerCase()}.html"`));
 
       // A plain document: no script, a policy that refuses one, nothing left unreplaced.
@@ -208,7 +268,8 @@ test("every spec has exactly one page, its letters are the payload's, and the si
       for (const m of html.matchAll(/\bhref="([^"]*)"/g)) {
         const href = unesc(m[1]);
         assert.ok(href === "../index.html" || href === `../index.html#spec=${hash}` || href === "#main" || /^https:\/\/[a-z0-9.-]+(?:\/|$)/.test(href) ||
-          href === `../roles/${spec.role.toLowerCase()}.html` || (/^#h-(history|opinions|live)$/.test(href) && html.includes(`id="${href.slice(1)}"`)) ||
+          (alternative && href === `../index.html#spec=${hash}&fresh=1`) ||
+          href === `../roles/${spec.role.toLowerCase()}.html` || (/^#h-(history|opinions|live|bugs)$/.test(href) && html.includes(`id="${href.slice(1)}"`)) ||
           href === "/favicon-192.png" || href === "/apple-touch-icon.png" || (siblings.has(href) && href !== `${slug}.html`),
           `${name}: unexpected link ${href}`);
       }

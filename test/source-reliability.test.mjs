@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PHASES } from "../src/normalize.mjs";
-import { publicationImpact, checkWowmeta, checkBloodmallet, tierRecovery } from "../src/source-reliability.mjs";
+import { publicationImpact, checkWowmeta, checkBloodmallet, tierRecovery, listScenario } from "../src/source-reliability.mjs";
+import { decorateSpecs } from "../src/render.mjs";
 
 const scales = JSON.parse(readFileSync(new URL("../data/scales.json", import.meta.url)));
 const config = { requirements: [{ key: "editor", date: { type: "pages", sourceId: "editor" }, published: { maxAgeDays: 45 } }] };
@@ -18,6 +19,36 @@ const inputs = () => ({
       raid: { editor: "C", other: "C" }, mplus: { editor: "A" } } }
   ],
   scales
+});
+
+test("filtered consensus applies all overdue pages together, preserving nulls and the original votes", () => {
+  const { sources, specs } = inputs();
+  const payload = { sources, specs: decorateSpecs(specs, sources, scales), scales, meta: { latestSnapshot: "2026-12-12" } };
+  const before = structuredClone(payload);
+  const { rows } = listScenario(config, payload);
+  assert.equal(rows["Mage|Fire"].raid.tier, "C");
+  assert.deepEqual(rows["Mage|Fire"].mplus.perSource, ["other"]);
+  assert.equal(rows["Priest|Holy"].mplus, null);
+  assert.deepEqual(payload, before);
+  sources[1].pages = [page];
+  const both = listScenario({ requirements: [...config.requirements,
+    { ...config.requirements[0], date: { type: "pages", sourceId: "other" } }] }, payload);
+  assert.equal(both.rows["Mage|Fire"].raid, null);
+});
+
+test("filtered consensus respects page role, check boundary, ancillary pages and frozen votes", () => {
+  const { sources, specs } = inputs();
+  const rules = { requirements: [{ ...config.requirements[0], maxAgeDays: 4 }] };
+  const payload = { sources, specs: decorateSpecs(specs, sources, scales), scales, meta: { latestSnapshot: "2026-12-12" } };
+  const checked = { ...page, role: "DPS", published: "2026-10-28", snapshot: "2026-12-08" };
+  sources[0].pages = [checked, { ...page, ancillary: true }];
+  assert.equal(listScenario(rules, payload), null);
+  checked.snapshot = "2026-12-07";
+  const scenario = listScenario(rules, payload);
+  assert.equal(scenario.pages[0].reasons[0].kind, "checked");
+  assert.deepEqual(Object.keys(scenario.rows), ["Mage|Fire"]);
+  payload.specs[0].consensus.raid.perSource[0].lane = "frozen";
+  assert.equal(listScenario(rules, payload), null);
 });
 
 test("desktop recovery is per page and respects later checks without changing the nightly", () => {

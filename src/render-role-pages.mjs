@@ -7,7 +7,7 @@ import { PHASES } from "./render.mjs";
 import { visitPixelHTML } from "./analytics.mjs";
 import { siteNoticeLinesHTML } from "./site-notice.mjs";
 import { FOREVER_URL } from "./sister-site.mjs";
-import { BRACKETS, ROLE_PAGES, letterChip, scoreChange, seasonNameOf, specPagePlan, staticPageHTML, time } from "./render-spec-page.mjs";
+import { BRACKETS, ROLE_PAGES, currentNumbers, letterChip, scoreChange, seasonNameOf, specPagePlan, staticPageHTML, time } from "./render-spec-page.mjs";
 
 export function roleLinks(current) {
   const links = Object.entries(ROLE_PAGES).filter(([r]) => r !== current)
@@ -34,6 +34,45 @@ function rankings(plan, bracket, label, period) {
     `<tbody>${rows}</tbody></table></section>`;
 }
 
+// Compare only the current season's Mythic leaderboard metric for this role.
+// Keep the published ranks. A failed refresh may still have an older sample.
+function raidComparisons(role, plan, coverage, phases) {
+  if (coverage?.season !== phases.liveSeason || !coverage?.encounters?.raid?.length) return "";
+  const unit = role === "Healer" ? "HPS" : "DPS";
+  const key = (s, id) => `${s.class}|${s.spec}|${id}`;
+  const cuts = new Map((coverage.cuts ?? []).filter(c => c.bracket === "raid").map(c => [key(c, c.encounterId), c]));
+  const peers = plan.map(({ spec, name }) => {
+    const logs = currentNumbers(spec, phases).raid.filter(m => m.source === "warcraftlogs" &&
+      m.sample?.kind === "leaderboard-entries" && m.sample.difficulty === 5 && m.sample.metric === unit.toLowerCase());
+    return { spec, name, logs };
+  });
+  const tables = coverage.encounters.raid.map(({ id, name }, i) => {
+    const rows = peers.map(({ spec, name: file, logs }) => ({
+      spec, file, cut: cuts.get(key(spec, id)), m: logs.find(m => String(m.sample.encounterId) === String(id))
+    })).sort((a, b) => (a.m?.rank ?? Infinity) - (b.m?.rank ?? Infinity));
+    const body = rows.map(({ spec, file, cut, m }) => {
+      const status = cut?.status === "failed" ? "Collection failed" : cut?.status === "insufficient" ? "Insufficient logs" :
+        !cut ? "Collection status unavailable" : !m ? "Awaiting collection" : "";
+      const retained = status && m ? " · Older sample" : "";
+      const checked = cut?.checkedAt ?? m?.sample.observedAt;
+      const sample = m ? `${esc(m.n)} entries${m.thin ? " · Thin sample" : ""} · Latest log ${time(m.asOf)}` : "";
+      const notes = [status + retained, sample, checked && "Checked " + time(checked)].filter(Boolean);
+      return `<tr><th scope="row"><a href="../${file}#h-numbers">${esc(spec.spec)} ${esc(spec.class)}</a>` +
+        `<small>${notes.join("<br>")}</small></th><td>${m?.rank ? "#" + esc(m.rank) : "—"}</td>` +
+        `<td>${m ? esc(m.value.toLocaleString("en-US")) : "—"}</td><td>${esc(spec.consensus?.raid?.tier ?? "—")}</td></tr>`;
+    });
+    const zone = rows.find(r => r.m)?.m.sample.zoneId;
+    const source = zone == null ? "" : `<p class="note"><a href="https://www.warcraftlogs.com/zone/rankings/${encodeURIComponent(zone)}#boss=${encodeURIComponent(id)}" rel="noopener">${esc(name)} on Warcraft Logs</a></p>`;
+    return `<details class="boss"${i === 0 ? " open" : ""}><summary>${esc(name)}</summary>
+<table aria-label="${esc(name)} Mythic ${role} comparison"><thead><tr>
+<th scope="col">Spec</th><th scope="col">Log rank</th><th scope="col">Median ${unit}</th><th scope="col">Raid tier</th>
+</tr></thead><tbody>${body.join("")}</tbody></table>${source}</details>`;
+  });
+  return `<section aria-labelledby="bosses"><h2 id="bosses">Mythic raid results by boss</h2>
+<p class="note">${role === "Tank" ? "Tank DPS measures damage dealt. It cannot tell you which tank survives best. " : ""}Warcraft Logs ranks ${role} specs by median ${unit} among their top leaderboard entries. Players can appear more than once. These samples do not represent all players or affect raid tiers. Dates are UTC.</p>
+${tables.join("\n")}</section>`;
+}
+
 export function renderRolePage(role, published, { siteUrl, template, phases = PHASES }) {
   if (!siteUrl || !Object.hasOwn(ROLE_PAGES, role)) throw new Error("Role page requires a known role and site URL.");
   const file = ROLE_PAGES[role];
@@ -41,14 +80,15 @@ export function renderRolePage(role, published, { siteUrl, template, phases = PH
   if (!plan.length) throw new Error(`No specs for ${role} rankings`);
   const season = seasonNameOf(phases);
   const title = `WoW Midnight ${role} Tier List | Raid and Mythic+ ${season}`;
-  const description = `Compare ${plan.length} ${role} specs in WoW Midnight ${season}. See raid and Mythic+ tier lists, consensus scores and recent changes by specialization.`;
+  const bosses = raidComparisons(role, plan, published.wclCoverage, phases);
+  const description = `Compare ${plan.length} ${role} specs in WoW Midnight ${season}. See raid and Mythic+ tier lists, consensus scores${bosses ? ", Mythic boss results" : ""} and recent changes.`;
   const period = published.history?.trends?.[7]?.[0];
   const comparison = period && period.start !== period.end
     ? `Changes compare ${time(period.start)} with ${time(period.end)}. ${period.reason ? esc(period.reason) + " " : ""}A dash indicates missing data.`
     : "Changes will appear after two comparable snapshots.";
-  const body = `<nav class="rolelinks" aria-label="Jump to rankings"><a href="#raid">Raid</a><a href="#mplus">Mythic+</a></nav>` +
+  const body = `<nav class="rolelinks" aria-label="Jump to rankings"><a href="#raid">Raid</a><a href="#mplus">Mythic+</a>${bosses ? '<a href="#bosses">Results by boss</a>' : ""}</nav>` +
     `<p class="note">Ranked by the average tier-list score out of 100. Open a spec for sources and history. ${comparison}</p>` +
-    BRACKETS.map(([b, label]) => rankings(plan, b, label, period)).join("") + roleLinks(role);
+    BRACKETS.map(([b, label]) => rankings(plan, b, label, period)).join("") + bosses + roleLinks(role);
   return staticPageHTML(template, {
     __TITLE__: esc(title), __PREVIEW_TITLE__: esc(title),
     __DESCRIPTION__: esc(description), __PREVIEW_DESCRIPTION__: esc(description),

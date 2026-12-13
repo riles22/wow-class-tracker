@@ -529,8 +529,11 @@ test("every published page carries a link preview naming itself", async () => {
     const pages = [...top, ...specPages, ...rolePages];
     const site = "https://wowspectracker.com/";
     const titles = new Set(), descriptions = new Set();
+    const newestDate = new Map();
     for (const name of pages) {
       const html = await readFile(path.join(dist, ...name.split("/")), "utf8");
+      const dates = [...html.matchAll(/<time datetime="(\d{4}-\d{2}-\d{2})">/g)].map(m => m[1]);
+      if (dates.length) newestDate.set(name, dates.sort().at(-1));
       const tag = (attr, key) => html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)">`))?.[1];
       const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
       titles.add(title);
@@ -586,8 +589,9 @@ test("every published page carries a link preview naming itself", async () => {
     if (forecastReport) assert.ok(links[0][1].includes(forecastReport.forecastPatch), "the link names the saved forecast's patch");
     assert.ok(!index.includes("__FORECAST_REPORT_LINK__"));
     assert.match(latest, /^\d{4}-\d{2}-\d{2}$/);
-    assert.deepEqual(lastmods.sort(), [[site, latest], ...[...specPages, ...rolePages].map(name => [site + name, latest])].sort(),
-      "the tracker, spec and role pages carry a lastmod, the newest snapshot date; the report and the archive state none");
+    assert.deepEqual(lastmods.sort(), [[site, latest], ...[...specPages, ...rolePages].map(name =>
+      [site + name, newestDate.get(name) > latest ? newestDate.get(name) : latest])].sort(),
+      "ranking pages carry the newest snapshot or later visible evidence date, archives and forecasts state none");
     assert.equal(new Set(locs).size, locs.length, "no page listed twice");
   } finally { await rm(root, { recursive: true, force: true }); }
 });

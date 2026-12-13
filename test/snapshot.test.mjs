@@ -12,7 +12,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-import { snapshot } from "../src/snapshot.mjs";
+import { snapshot, freezeListBenchmark, predictionSeason } from "../src/snapshot.mjs";
+import { PHASES } from "../src/normalize.mjs";
+import { loadData, validateData } from "../src/validate.mjs";
+import { createForecastReport, renderForecastReport } from "../src/render-forecast-report.mjs";
 import { PROJECTION_VERSION } from "../src/render.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -56,6 +59,82 @@ async function moveForecast(dir) {
 const readSnap = async (dir, date) =>
   JSON.parse(await readFile(path.join(dir, "data", "history", `${date}.json`), "utf8"));
 
+test("lists alone use one vote per publisher and only verified, available target-season pages", () => {
+  const page = { seasonVerified: "s3", bracket: "raid", role: "DPS", snapshot: "2027-01-01" };
+  const site = (id, pages = [page]) => ({ id, kind: "tier-list", era: "ptr", scale: "site", pages });
+  const sources = [site("one"), site("one-ptr"), site("two"), site("absent"), site("previous", [{ ...page, seasonVerified: "s2" }]),
+    site("ancillary", [{ ...page, ancillary: true }]), site("later", [{ ...page, snapshot: "2027-01-02" }]),
+    site("wrong-role", [{ ...page, role: "Healer" }]), site("mixed", [page, { ...page, role: "Tank", seasonVerified: "s2" }]),
+    { ...site("metric"), kind: "metrics" }];
+  const scales = { scales: { site: { values: { S: 100, C: 20, B: 55 } } },
+    consensus: { bands: [{ tier: "A", min: 58 }, { tier: "B", min: 40 }, { tier: "C", min: 0 }] } };
+  const raid = Object.fromEntries(sources.map(s => [s.id, "S"]));
+  Object.assign(raid, { "one-ptr": "C", two: "B", absent: null });
+  const spec = { class: "Druid", spec: "Balance", role: "DPS", ratings: { raid, mplus: raid } };
+  const { cells } = freezeListBenchmark([spec], { sources, scales }, "s3", "2027-01-01");
+  assert.deepEqual(cells["Druid|Balance"], {
+    raid: { tier: "B", score: 57.5, publishers: ["one", "two"] }, mplus: null
+  }, "assign the tier before rounding and leave the unrated bracket empty");
+});
+
+test("CLI freeze records the same lists-only receipt in both files and scores both fixed checkpoints", async t => {
+  if (!PHASES.ptr) return t.skip("no open cycle for the list benchmark");
+  const dir = await sandbox();
+  try {
+    await cp(path.join(ROOT, "src"), path.join(dir, "src"), { recursive: true });
+    const run = (program, ...args) => execFileSync(program, args, { cwd: dir, encoding: "utf8", stdio: "pipe" });
+    run("git", "init", "--quiet");
+    run("git", "-c", "user.name=Snapshot test", "-c", "user.email=snapshot@example.invalid",
+      "-c", "commit.gpgsign=false", "commit", "--allow-empty", "--no-verify", "-m", "test cutoff");
+    const registry = path.join(dir, "data", "sources.json");
+    const sources = JSON.parse(await readFile(registry, "utf8"));
+    for (const s of sources.filter(s => s.kind === "tier-list")) {
+      for (const p of s.pages) p.seasonVerified = PHASES.liveSeason;
+    }
+    const method = sources.find(s => s.id === "method");
+    const page = method.pages.find(p => p.bracket === "raid" && !p.ancillary);
+    Object.assign(page, { seasonVerified: predictionSeason(), snapshot: "2027-01-01", published: "2027-01-01" });
+    await writeFile(registry, JSON.stringify(sources));
+    run(process.execPath, "src/snapshot.mjs", "--frozen", "2027-01-01");
+    const data = await loadData(dir);
+    const art = data.frozenForecast;
+    const snap = await readSnap(dir, art.date);
+    assert.deepEqual(snap.listBenchmark, art.listBenchmark);
+    assert.equal(art.listBenchmark.targetSeason, art.targetSeason);
+    const cells = Object.values(art.listBenchmark.cells);
+    assert.ok(cells.every(c => c.raid?.publishers.join() === "method" && c.mplus === null));
+    assert.equal(validateData(data).filter(e => e.includes("list benchmark")).length, 0);
+    const history = path.join(dir, "data", "history");
+    for (const date of ["2027-01-02", "2027-01-16", "2027-01-30"]) {
+      const actual = { date, phase: "12.2-live", consensusVersion: snap.consensusVersion,
+        specs: structuredClone(snap.specs) };
+      for (const [key, state] of Object.entries(actual.specs)) {
+        state.consensus.raid = date === "2027-01-30" ? "A+" : snap.listBenchmark.cells[key].raid.tier;
+      }
+      await writeFile(path.join(history, date + ".json"), JSON.stringify(actual));
+    }
+    const early = run(process.execPath, "src/report-card.mjs");
+    assert.match(early, /\+14 next-season lists only · covered 40\/80 · 40 matched pairs/);
+    assert.match(early, /exact tiers +lists 40\/40/);
+    const late = run(process.execPath, "src/report-card.mjs", "--settled", "2027-01-30");
+    assert.match(late, /\+28 next-season lists only/);
+    assert.match(late, /exact tiers +lists 0\/40/);
+    const settled = await loadData(dir);
+    const report = createForecastReport(settled);
+    assert.deepEqual(report.checkpoints.map(c => c.listComparison.lists.exact), [40, 0]);
+    const html = renderForecastReport(report);
+    assert.match(html, /Next-season lists alone · 40 of 40 right/);
+    assert.match(html, /Matched predictions at \+28 days/);
+    settled.historySnapshots.find(s => s.date === "2027-01-30").phase = "later-ptr";
+    assert.ok(!createForecastReport(settled).checkpoints[1].grade, "a later cycle cannot supply the +28 outcome");
+    cells[0].raid.publishers.push("method");
+    assert.ok(validateData(data).some(e => e.includes("invalid list benchmark")));
+    assert.throws(() => createForecastReport(data), /list benchmark differs/);
+    await writeFile(path.join(dir, "data", "forecasts", "frozen-2027-01-01.json"), JSON.stringify(art));
+    await assert.rejects(() => snapshot(dir, art.date, { frozen: true }), /DIFFERENT forecast/);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
 test("a plain re-snapshot PRESERVES an existing freeze declaration", async () => {
   /* The 2026-08-11 regression, pinned. --frozen ran at 02:52Z and the 10:37Z nightly
      overwrote the same UTC-dated file; the flag vanished from all 36 history files and
@@ -89,6 +168,7 @@ test("an ordinary snapshot writes no frozen key at all", async () => {
     await snapshot(dir, "2026-08-11");
     const snap = await readSnap(dir, "2026-08-11");
     assert.equal(snap.frozen, undefined);
+    assert.equal(snap.listBenchmark, undefined);
     assert.equal(snap.date, "2026-08-11");
     assert.ok(Object.keys(snap.specs).length > 0, "a snapshot must carry spec state");
     assert.equal(snap.sourceReceipts.schemaVersion, 1);

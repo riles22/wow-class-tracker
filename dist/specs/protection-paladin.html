@@ -152,6 +152,14 @@
   .rankings tr > :last-child{width:23%}
   .rankings .tier{margin-right:7px}
   .rankings .score{margin:0; display:inline-block}
+  .boss{border-top:1px solid var(--edge)}
+  .boss summary{padding:10px 0; font-weight:600; line-height:1.55}
+  .boss th:first-child{width:43%}
+  .boss tr > :nth-child(3){width:25%}
+  .boss th,.boss td{padding-inline:5px; font-variant-numeric:tabular-nums}
+  .boss td,.boss thead th:not(:first-child){text-align:right}
+  .boss small{display:block; color:var(--ink-dim); font-size:12px; font-weight:400}
+  .boss a{display:inline-block; min-height:24px}
   .readings{overflow-wrap:anywhere; padding-left:1.25rem; margin:8px 0}
   .readings li{margin-bottom:10px}
   .readings small{display:block; color:var(--ink-dim)}
@@ -230,6 +238,7 @@
 <tr><th scope="row">Archon</th><td><span class="tier t-s" data-letter="archon-raid">S</span><span class="score">100</span><span class="when">checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.archon.gg/wow/tier-list/tank-rankings/raid/mythic/all-bosses" rel="noopener">the list</a></span></td><td><span class="tier t-c" data-letter="archon-mplus">C</span><span class="score">24</span><span class="when">checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.archon.gg/wow/tier-list/tank-rankings/mythic-plus/10/all-dungeons/this-week" rel="noopener">the list</a></span></td></tr>
 </tbody>
 </table>
+<p class="note" data-list-impact><b>What if you exclude outdated lists?</b> Raid without Method would be A+ (87/100). Mythic+ without Method would be B (47/100). <a href="../index.html#spec=paladin-protection&amp;fresh=1">See recalculated rankings</a>.</p>
 <p class="note">Consensus letter by mean score: <b>S</b> from 88 · <b>A+</b> from 74 · <b>A</b> from 58 · <b>B</b> from 40 · <b>C</b> from 0. <b>±</b> marks lists 40 or more points apart. A dash means the list does not rank this spec there, or its page does not describe Season 2 and is not counted.</p>
 <ul class="about">
 <li><b>Icy Veins</b>: A guide site&#39;s own letter grades for the live patch, written by its spec authors. Editorial judgement, not measured play.</li>

@@ -441,6 +441,15 @@ try {
   .mvr-d[data-d="down"]{color:var(--v-neg)}
   #trend-toggle{font:inherit; color:var(--accent-2); background:none; border:0; text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:2px}
   #trend-toggle:focus-visible,.trend-detail:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px}
+  #list-filter:not([hidden]){order:2; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 14px; margin:1px 0 5px; font-size:13px; color:var(--ink-dim)}
+  #list-filter label,#list-filter summary{cursor:pointer; min-height:32px; line-height:32px; color:var(--accent-2)}
+  #list-filter label{color:var(--ink); font-weight:600}
+  #list-filter summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:3px}
+  #list-filter details[open]{flex:1 1 22rem; min-width:0}
+  #list-filter p,.list-diff{margin:4px 0 8px; line-height:1.5; max-width:78ch; color:var(--ink)}
+  #list-filter ul{padding-left:18px; margin:4px 0 8px; line-height:1.6}
+  #list-filter.active label,.list-diff b{color:var(--gold)}
+  @media(pointer:coarse){#list-filter label,#list-filter summary{min-height:44px; line-height:44px}}
   #trends{order:2; margin-top:8px; padding:12px 16px; background:var(--bg-2); border:1px solid var(--edge); border-radius:10px; font-size:13px}
   .trend-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px}
   .trend-period{border-top:1px solid var(--edge); padding-top:9px; margin-top:9px}
@@ -1550,6 +1559,11 @@ try {
   <div class="note standalone score-note"><span class="count" id="count"></span><span class="count-sep"> · </span><b>Overall 0–100</b>: 100 means every source's top tier; <b>S from 88 up</b>. Tiers compare <b>within role</b>. <span class="divmark">±</span> sources disagree<span class="spreadnote"></span>.<span class="notestamp" id="notestamp"></span>
     <button id="trend-toggle" type="button" aria-controls="trends" aria-expanded="false" hidden>Live trends</button>
   </div>
+  <div id="list-filter" hidden>
+    <label class="toggle"><input type="checkbox" id="exclude-outdated" aria-controls="matrix" aria-describedby="list-summary"><span class="switch"></span>Exclude outdated lists</label>
+    <details><summary id="list-summary"></summary><div id="list-reasons"></div></details>
+    <span id="list-feedback" role="status" aria-atomic="true"></span>
+  </div>
   <section id="trends" aria-labelledby="trend-heading" hidden>
     <div class="trend-head">
       <b id="trend-heading">Biggest rises and falls · all specs</b>
@@ -1633,7 +1647,7 @@ try {
 /* Injected at build time by src/build.mjs — do not edit by hand. */
 const DATA = __DATA_JSON__;
 
-const SPECS = DATA.specs;
+let SPECS = DATA.specs;
 const SOURCES = DATA.sources;
 const SCALES = DATA.scales;
 /* The ± threshold, read from data/scales.json, never written down here: every sentence that
@@ -1712,7 +1726,7 @@ function draftSrcHTML(p){
   return "";
 }
 
-const state = { source:"consensus", era:"both", role:"All", ptrOnly:false, starOnly:false, sort:"overall", q:"", fight:"" };
+const state = { source:"consensus", era:"both", role:"All", ptrOnly:false, starOnly:false, sort:"overall", q:"", fight:"", fresh:false };
 const STATE_DEFAULTS = { ...state };
 
 /* ---------- watchlist (localStorage) + deep links (URL hash) ---------- */
@@ -1740,7 +1754,7 @@ function claimPendingView(name){
 }
 let applyingHash = false;
 let lastHash = location.hash.slice(1); // what this page last wrote, or loaded with
-const HASH_KEYS = { src:"source", era:"era", role:"role", ptr:"ptrOnly", star:"starOnly", sort:"sort", q:"q", fight:"fight" };
+const HASH_KEYS = { src:"source", era:"era", role:"role", ptr:"ptrOnly", star:"starOnly", sort:"sort", q:"q", fight:"fight", fresh:"fresh" };
 function writeHash(){
   if(applyingHash) return;
   const p = new URLSearchParams();
@@ -2163,6 +2177,66 @@ function consensusDisplayScore(c){
   const scores = (c?.perSource ?? []).map(p=>p.score).filter(Number.isFinite);
   return scores.length ? +(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(2) : c?.score;
 }
+
+// The original rows remain the published record. Swap only the consensus used
+// by this view, including its sort, drawers and comparisons. Never treat the
+// difference between two filters as movement between two dates.
+const scenario = DATA.listScenario;
+const scenarioRows = scenario && DATA.specs.map(s => {
+  const cells = scenario.rows[`${s.class}|${s.spec}`];
+  const consensus = {...s.consensus};
+  for(const [b, cell] of Object.entries(cells || {})){
+    consensus[b] = cell && {...cell, perSource:s.consensus[b].perSource.filter(v=>cell.perSource.includes(v.source))};
+  }
+  return {...s, consensus, movement:null, published:s.consensus};
+});
+const filteringLists = () => SPECS === scenarioRows;
+const listCheck = document.getElementById('exclude-outdated');
+listCheck.addEventListener('change', () => { state.fresh = listCheck.checked; render(); });
+function syncListFilter(){
+  const host = document.getElementById('list-filter');
+  if(!scenario){ state.fresh=false; return; }
+  host.hidden = !!state.fight || state.source !== "consensus" || cycleOnlyView();
+  const active = !host.hidden && state.fresh;
+  SPECS = active ? scenarioRows : DATA.specs;
+  listCheck.checked = active;
+  host.classList.toggle('active', active);
+  const retained = document.getElementById('retained-ratings');
+  retained.hidden = active || !retained.textContent;
+  const summary = document.getElementById('list-summary');
+  if(!summary.textContent){
+    const names = [...new Set(scenario.pages.map(p=>p.name))].join(", ");
+    const changes = [];
+    for(const s of scenarioRows) for(const b of ["raid","mplus"]){
+      const before = s.published[b]?.tier, after = s.consensus[b]?.tier;
+      if(before !== after) changes.push(`${s.spec} ${s.class} · ${b==="raid"?"Raid":"M+"} ${before} → ${after ?? "unrated"}`);
+    }
+    summary.textContent = `${names} · ${changes.length} grade${changes.length === 1 ? "" : "s"} differ${changes.length === 1 ? "s" : ""}`;
+    const reasons = scenario.pages.map(p => {
+      const why = p.reasons.map(r=>`${r.kind} ${r.date} (${r.limit}-day limit)`).join(", ");
+      return `<li>${esc(p.name)} · ${p.bracket==="raid"?"Raid":"M+"}${p.role==="All"?"":" · "+esc(p.role)} · ${esc(why)}</li>`;
+    });
+    document.getElementById('list-reasons').innerHTML =
+      `<p>As of ${esc(scenario.asOf)}, these lists exceeded their publication or check limits. Each source has its own limits. The general age warning also covers younger lists and metrics. Turn the filter off to restore published grades.</p><ul>${reasons.join("")}</ul>` +
+      (changes.length ? `<b>Published → without outdated lists · all specs</b><ul>${changes.map(c=>"<li>"+esc(c)+"</li>").join("")}</ul>` : "");
+  }
+  const status = document.getElementById('list-feedback');
+  const note = active ? "Filtered consensus. History, forecasts and spec links use published rankings." : "";
+  if(status.textContent !== note) status.textContent = note;
+}
+
+function listDifference(s){
+  if(!scenario || cycleOnlyView() || state.source !== "consensus" || state.fight) return "";
+  const cells = scenario.rows[`${s.class}|${s.spec}`];
+  if(!cells) return "";
+  const grade = c => c ? `${esc(c.tier)} (${c.score}/100)` : "unrated";
+  const lines = Object.entries(cells).map(([b,c]) => {
+    const original = (s.published ?? s.consensus)[b];
+    const removed = original.perSource.filter(v=>!c?.perSource.includes(v.source)).map(v=>v.label);
+    return `${b==="raid"?"Raid":"M+"} · ${grade(original)} → ${grade(c)} without ${esc(removed.join(", "))}`;
+  });
+  return `<p class="list-diff"><b>Published → filtered</b><br>${lines.join("<br>")}</p>`;
+}
 function ratingFor(s, bracket){
   if(state.fight){
     const [fightBracket, slug] = state.fight.split("|");
@@ -2182,7 +2256,7 @@ function ratingFor(s, bracket){
   }
   if(state.source === "consensus"){
     const c = s.consensus ? s.consensus[bracket] : null;
-    if(!c) return { tier:"—", score:-1, div:false, tip:"No ratings yet" };
+    if(!c) return { tier:"—", score:-1, div:false, tip:s.published?.[bracket] ? "No ratings remain after exclusions" : "No ratings yet" };
     const breakdown = c.perSource.map(p => `${p.label}: ${p.tier}`).join(" · ");
     return { tier:c.tier, score:c.score, displayScore:consensusDisplayScore(c), div:c.diverges,
              tip:`Consensus ${c.tier} (${consensusDisplayScore(c)}/100) — ${breakdown}` };
@@ -2276,8 +2350,10 @@ function sourceBreakdownHTML(s){
     };
     const raid = cell("raid"), mplus = cell("mplus");
     if(raid === "—" && mplus === "—") return "";
-    const rd = raid !== "—" ? srcDate(src,"raid",s.role) : "";
-    const md = mplus !== "—" ? srcDate(src,"mplus",s.role) : "";
+    const excluded = b => s.published?.[b]?.perSource.some(v=>v.source===src.id) &&
+      !s.consensus[b]?.perSource.some(v=>v.source===src.id) ? " · excluded" : "";
+    const rd = raid !== "—" ? srcDate(src,"raid",s.role) + excluded("raid") : "";
+    const md = mplus !== "—" ? srcDate(src,"mplus",s.role) + excluded("mplus") : "";
     // The consensus row above averages LIVE lists only, so a PTR list sitting in the same
     // box must say why its letters are not in that mean — otherwise the box reads as
     // "here are the N sources behind the consensus" and quietly miscounts itself.
@@ -2318,7 +2394,7 @@ function sourceBreakdownHTML(s){
   if(!rows && !surv && !proj && !toolRow) return "";
   const sourcesBox = (rows || surv || toolRow) && !ptrView
     ? `<div class="srcbreak srcratings dopen"><p class="d-h">Source ratings</p><div class="setbox">${rows}${surv}${toolRow}</div></div>` : "";
-  return sourcesBox + proj;
+  return listDifference(s) + sourcesBox + proj;
 }
 
 function leaderboardExplanation(){
@@ -3040,6 +3116,13 @@ function noteCell(s){
   const str = v => v == null ? "" : String(v);   // esc()'s null rule, without the escaping
   const projView = state.source === "projection" && state.era !== "live";
   const showMv = !state.fight && (state.source === "consensus" || projView);
+  if(s.published) for(const b of ["raid","mplus"]){
+    const from = s.published[b]?.tier, to = s.consensus[b]?.tier;
+    if(from === to) continue;
+    const diff = `${b==="raid"?"Raid":"M+"} ${from}→${to ?? "—"}`;
+    text.push(diff);
+    bits.push(esc(diff));
+  }
   for(const b of ["raid","mplus"]){
     const mv = showMv ? (projView ? s.projMovement?.[b] : s.movement?.[b]) : null;
     if(!mv) continue;
@@ -3273,6 +3356,8 @@ function render(){
       syncSrcControls();
     }
   }
+  syncListFilter();
+  updateListCount();
   const filtered = SPECS.filter(passFilters);
   const ordered = sortList(filtered);
   const idxOf = new Map(SPECS.map((s,i)=>[s,i]));
@@ -3380,9 +3465,16 @@ function render(){
          describe both without overstating one bracket — say both when they differ. */
       const bracketMax = b => { const c = SPECS.map(s => (s.consensus?.[b]?.perSource ?? []).length).filter(n => n > 0);
         return c.length ? Math.max(...c) : 0; };
-      const nRaid = bracketMax('raid'), nMplus = bracketMax('mplus');
-      const verified = Math.max(nRaid, nMplus);
-      const split = nRaid && nMplus && nRaid !== nMplus;
+      // A role-specific exclusion can leave different numbers of votes across the grid.
+      const countRange = b => {
+        if(!filteringLists()) return bracketMax(b);
+        const counts = (filtered.length ? filtered : SPECS).map(s => s.consensus[b]?.perSource.length ?? 0);
+        const low = Math.min(...counts), high = Math.max(...counts);
+        return low === high ? high : `${low}–${high}`;
+      };
+      const nRaid = countRange('raid'), nMplus = countRange('mplus');
+      const verified = nRaid;
+      const split = nRaid !== nMplus;
       const countPhrase = split
         ? `consensus of ${nRaid} (raid) · ${nMplus} (M+) sources`
         : `consensus of ${verified} source${verified!==1?'s':''}`;
@@ -3397,7 +3489,7 @@ function render(){
       // lag phrasing that would tell a visitor the opposite of what happened.
       const frozenNote = frozenIds.size
         ? ` (${[...frozenIds].map(nameOf).join(', ')} on final ${PHASE.seasonLabels?.[PHASE.liveSeason] ?? PHASE.liveLabel} letters)` : '';
-      st.textContent = `${shown} of ${SPECS.length} specs · ${countPhrase}` + frozenNote;
+      st.textContent = `${shown} of ${SPECS.length} specs · ${filteringLists()?"filtered ":""}${countPhrase}` + frozenNote;
       /* The date in its own span so desktop can hide it: the stamp beside it already says
          "Latest snapshot", and without the repeat the two fit on one line (2026-12-05). The
          phone keeps it, since the stamp scrolls sideways there. textContent is unchanged. */
@@ -3890,7 +3982,7 @@ if(META.latestSnapshot){
    hardcoded "Five" for the first hours after WoWMeta was retyped out of the consensus on
    2026-07-31 — the page contradicting its own toggles. Anything that states how many
    sources there are must come from the registry. */
-(() => {
+function updateListCount(){
   const el = document.getElementById('tlcount');
   if (!el) return;
   // LIVE tier lists only — the sentence says these "feed a computed consensus", and an
@@ -3905,7 +3997,7 @@ if(META.latestSnapshot){
   const raidN = per("raid"), mplusN = per("mplus");
   const lo = Math.min(raidN, mplusN), hi = Math.max(raidN, mplusN);
   el.textContent = lo === hi ? word(hi) : `${word(lo)} to ${word(hi).toLowerCase()}`;
-})();
+}
 
 /* ---------- footer: source registry (tier lists + metrics + notes feeds) ---------- */
 function sourceRegistryHTML(){
@@ -4392,13 +4484,13 @@ function openCompare(focusId){
       const word = o ? (o.direction==="up"?"↗ improving":o.direction==="down"?"↘ declining":"→ holding") : "";
       return ((v?esc(v)+" ":"") + word) || "—"; }]] : [])
   ];
-  const summary = ["WoW Midnight · Consensus", ...list.map(s =>
+  const summary = [filteringLists() ? "WoW Midnight · Consensus excluding outdated lists" : "WoW Midnight · Consensus", ...list.map(s =>
     `${s.spec} ${s.class} — Raid ${s.consensus?.raid?.tier ?? "—"} · M+ ${s.consensus?.mplus?.tier ?? "—"}`
   )].join("\n");
   cmpOv.innerHTML = `<div class="finder-panel" role="dialog" aria-modal="true" aria-label="Compare specs">
-    <div class="finder-head"><div><h2>⚖ Compare</h2><p>The link opens these specs in this order with the latest ratings.</p></div>
+    <div class="finder-head"><div><h2>⚖ Compare</h2><p>${filteringLists() ? "Consensus excludes outdated lists. Forecasts use published rankings." : "The link opens these specs in this order with the latest ratings."}</p></div>
     <button class="finder-x" id="cmp-close" aria-label="Close">✕</button></div>
-    ${shareControls("#" + new URLSearchParams({cmp:list.map(slugOf).join(",")}), "comparison", "", summary)}
+    ${shareControls("#" + new URLSearchParams({cmp:list.map(slugOf).join(","), ...(filteringLists()?{fresh:"1"}:{})}), "comparison", "", summary)}
     ${crossRole?`<p class="mnote cmp-crossrole"><b>Cross-role compare</b> — every number and rank below is <b>within each spec's own role</b> (a healer's HPS against healers, a tank's DPS against tanks). The columns are not comparable to each other; read each one down, not across.</p>`:""}
     <div class="wcl-controls"><label>Mythic raid boss<select id="cmp-raid">${wclOptions("raid",CMP_WCL.raid)}</select></label><label>M+10 dungeon<select id="cmp-mplus">${wclOptions("mplus",CMP_WCL.mplus)}</select></label><label><span><input id="cmp-archive" type="checkbox"${CMP_WCL.archive?" checked":""}> Show historical WCL aggregates</span></label></div>
     <p class="mnote">${leaderboardExplanation()} Each selection is one encounter, with mixed log dates; M+ uses exactly +10 with mixed affixes.</p>
@@ -4511,6 +4603,7 @@ window.addEventListener('scroll', ()=>{ if(utilTick) return; utilTick = true; re
 function renderChanges(){
   const host = document.getElementById('changes');
   if(!host) return;
+  if(filteringLists()){ host.hidden = true; host.innerHTML = ""; return; }
   // Narrate the lane the grid is actually drawing. The projection lane is era-gated out
   // of a 12.0.7-only view exactly like every other projection surface.
   const onProj = state.source === "projection" && projAvailable();
@@ -4591,7 +4684,7 @@ function renderMovers(){
   const host = document.getElementById('movers');
   if(!host) return;
   // Era-gated like every other projection surface — the FROZEN record is exempt.
-  if(!projAvailable()){ host.hidden = true; host.innerHTML = ""; return; }
+  if(filteringLists() || !projAvailable()){ host.hidden = true; host.innerHTML = ""; return; }
   const rows = [];
   for(const s of SPECS) for(const b of ["raid","mplus"]){
     const p = s.projection?.[b], c = s.consensus?.[b];
@@ -5433,7 +5526,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
       +'<button type="button" class="all-sort" data-k="'+esc(key)+'" aria-label="Sort by '+esc(label)+'">'+esc(label)+mk(key)+extra+'</button></th>';
     // In the PTR view the consensus is the live patch's, beside a forecast for the next one:
     // its heading names the patch so a screenshot cannot read it as the cycle's.
-    const consLabel = cycleView ? PHASE.liveLabel+" consensus" : "Consensus";
+    const consLabel = filteringLists() ? "Filtered consensus" : cycleView ? PHASE.liveLabel+" consensus" : "Consensus";
     const columnLabels = Object.fromEntries([["consensus",consLabel],["projection",FC_PATCH+" forecast"],
       ...tcs.map(c=>[c.id,c.name]), ...mcs.map(c=>["m:"+c.key,c.label])]);
     const tierScales = [...new Set(tcs.map(c=>c.scale))];

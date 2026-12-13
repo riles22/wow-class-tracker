@@ -144,6 +144,37 @@ const tiersOf = (page, cls, spec) => page.evaluate(([cls, spec]) => {
   return [...row.querySelectorAll(".tier")].map(t => t.textContent.trim());
 }, [cls, spec]);
 
+ui("outdated lists can be excluded, shared, audited and restored without changing published data", async page => {
+  const data = payload();
+  const control = page.locator("#exclude-outdated");
+  if (!data.listScenario) return assert.equal(await control.isVisible(), false);
+  const matrix = () => page.locator(".row.clickable").evaluateAll(rows =>
+    rows.map(r=>[Number(r.dataset.idx), ...[...r.querySelectorAll(".tiercell .tier")].map(t=>t.textContent)]));
+  const before = await matrix();
+  assert.equal(await control.isChecked(), false);
+  await control.focus();
+  await page.keyboard.press("Space");
+  assert.match(await page.evaluate(() => location.hash), /fresh=1/);
+  const after = await matrix();
+  for (const [i, raid, plus] of after) {
+    const s = data.specs[i];
+    const changed = data.listScenario.rows[s.class + "|" + s.spec];
+    const consensus = { ...s.consensus, ...changed };
+    assert.deepEqual([raid, plus], [consensus.raid?.tier ?? "—", consensus.mplus?.tier ?? "—"]);
+  }
+  assert.equal(await page.locator("#changes").isVisible(), false);
+  const idx = data.specs.findIndex(s => data.listScenario.rows[s.class + "|" + s.spec]);
+  const row = page.locator('.row.clickable[data-idx="' + idx + '"]');
+  await row.locator(".spec-txt").click();
+  assert.match(await row.locator(".list-diff").textContent(), /Published → filtered/);
+  assert.match(await row.locator(".srcratings").textContent(), /excluded/);
+  await page.reload();
+  assert.equal(await control.isChecked(), true);
+  await page.locator("label:has(#exclude-outdated)").click();
+  assert.deepEqual(await matrix(), before);
+  assert.doesNotMatch(await page.evaluate(() => location.hash), /fresh=1/);
+});
+
 ui("every source view renders that source's OWN ratings", async page => {
   const data = payload();
   // Post-flip (phases.ptr null) the era pin makes an era:"ptr" product unreachable by
@@ -828,8 +859,10 @@ test("no agent-writable field can inject markup or a handler into the rendered p
           if (tag === "LINK") return !(/^https:\/\//.test(href) || (rel === "icon" && /^data:image\/svg\+xml,/.test(href)) ||
             (rel === "icon" && href === "/favicon-192.png") || (rel === "apple-touch-icon" && href === "/apple-touch-icon.png"));
           if (href === "../index.html" || href === `../index.html#spec=${hash}` || href === "#main") return false;
+          if (tag === "A" && href === `../index.html#spec=${hash}&fresh=1` &&
+              document.querySelector("[data-list-impact] a")?.getAttribute("href") === href) return false;
           if (/^\.\.\/roles\/(?:tank|healer|dps)\.html$/.test(href)) return false;
-          if (/^#h-(history|opinions|live)$/.test(href) && document.getElementById(href.slice(1))) return false;
+          if (/^#h-(history|opinions|live|bugs)$/.test(href) && document.getElementById(href.slice(1))) return false;
           if (/^[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(href) && href !== `${slug}.html`) return false;
           return !/^https:\/\//.test(href);
         }),

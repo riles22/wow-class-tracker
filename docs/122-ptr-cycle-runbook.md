@@ -400,6 +400,17 @@ the Season 2 archive page via `freeze-season-archive.mjs` before the flip, the W
 contract swap, the sim tier), and the +14 and +28 report card. `docs/s2-flip-runbook.md`
 is the template and its lessons carry over.
 
+At that freeze, the writer also saves `listBenchmark` in both the artifact and the
+declared history file. Each publisher gets one vote from its verified Season 3
+lists available by the cutoff. Unrated specs stay empty. This comparison excludes
+live grades, testing, creator opinions and adjustments. It never changes the forecast.
+
+At +14 and +28, check the matched pairs in `forecast-report.html` or run
+`npm run report-card -- --settled YYYY-MM-DD` with the first saved live date at
+each checkpoint. Compare main letters and exact tiers on those same pairs. Read
+the coverage first. Some publishers also contribute to the settled rankings.
+Keep the model weights unchanged until both checkpoints have been reviewed.
+
 ## Heartbeat and gates involved
 
 - `snapshot-phase` (pipeline key, red every day): inert for 12.2 until Phase 1 item 4,

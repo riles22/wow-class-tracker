@@ -315,7 +315,6 @@ export function frozenLettersFor(seasonFinal, specKey, bracket, liveSeason = PHA
 
 export function consensusFor(ratingsBySource, sources, scales, bracket = null, liveSeason = PHASES.liveSeason, frozenBySource = null) {
   const perSource = [];
-  let frozenCount = 0;
   for (const source of sources) {
     if (source.kind !== "tier-list" || !isLiveEra(source)) continue;
     /* THE FROZEN LANE (2026-08-09, owner decision). A live outlet that has moved to the
@@ -342,12 +341,16 @@ export function consensusFor(ratingsBySource, sources, scales, bracket = null, l
     }
     const score = scoreFor(scales, source.scale, tier);
     if (score === null) continue;
-    if (!live) frozenCount++;
     perSource.push({
       source: source.id, label: source.name, tier, score,
       ...(live ? {} : { lane: "frozen", frozenAsOf: frozenAt })
     });
   }
+  return consensusFromVotes(perSource, scales);
+}
+
+// Both published and optional filtered consensus use the same unrounded mean.
+export function consensusFromVotes(perSource, scales) {
   if (perSource.length === 0) return null;
 
   const mean = perSource.reduce((sum, p) => sum + p.score, 0) / perSource.length;
@@ -357,7 +360,7 @@ export function consensusFor(ratingsBySource, sources, scales, bracket = null, l
     score: Math.round(mean),
     spread,
     diverges: perSource.length > 1 && spread >= scales.consensus.spreadThreshold,
-    frozenCount,
+    frozenCount: perSource.filter(p => p.lane === "frozen").length,
     perSource
   };
 }

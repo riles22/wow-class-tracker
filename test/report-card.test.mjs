@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { gradeSnapshot, bandIndexer, launchPair, loadSnapshots, spearman, ndcgAtK, rankingFor, carryForward, reportWarnings,
-  GRADING_VERSION, parseReportArgs, selectReportPair, shadowOf } from "../src/report-card.mjs";
+  GRADING_VERSION, parseReportArgs, selectReportPair, shadowOf, compareListBenchmark } from "../src/report-card.mjs";
 import { readFile, mkdtemp, mkdir, writeFile, copyFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -474,12 +474,44 @@ test("shadowOf grades the frozen v13 shadow on the same rows and leaves the publ
   assert.equal(shadowOf(snap("2026-08-11", {})), null, "a snapshot without a shadow has nothing to grade");
 });
 
+test("only gradeable common pairs count toward either side of the list benchmark", () => {
+  const forecast = snap("2027-01-01", {
+    "Druid|Balance": { projection: { raid: { tier: "S" }, mplus: { tier: "B" } } },
+    "Mage|Fire": { projection: { raid: { tier: "B" }, mplus: null } }
+  }, { consensusVersion: 2, frozen: true, listBenchmark: { version: 1, cells: {
+    "Druid|Balance": { raid: { tier: "A+" }, mplus: null },
+    "Mage|Fire": { raid: { tier: "A" }, mplus: { tier: "S" } }
+  } } });
+  const actual = snap("2027-01-16", {
+    "Druid|Balance": { consensus: { raid: "A", mplus: "B" } },
+    "Mage|Fire": { consensus: { raid: null, mplus: "S" } }
+  }, { consensusVersion: 2 });
+  const compare = (mode = "grade") => compareListBenchmark(forecast,
+    gradeSnapshot(forecast, actual, SCALES, { mode }), SCALES);
+  const result = compare();
+  assert.equal(result.eligible, 4);
+  assert.equal(result.covered, 3);
+  assert.equal(result.paired, 1);
+  assert.deepEqual(result.forecast, { main: 0, exact: 0 });
+  assert.deepEqual(result.lists, { main: 1, exact: 0 });
+  assert.equal(compare("drift"), null);
+  actual.consensusVersion++;
+  assert.equal(compare(), null, "incomparable outcomes withhold the benchmark");
+  actual.consensusVersion--;
+  for (const c of Object.values(forecast.listBenchmark.cells)) c.raid = c.mplus = null;
+  assert.equal(compare().lists, null);
+  assert.equal(compare().forecast, null);
+  delete forecast.listBenchmark;
+  assert.equal(compare(), null, "a historical freeze never gains a benchmark after settlement");
+});
+
 test("CLI prints the shadow beside the published grade when the frozen snapshot carries one", async () => {
   const dir = await mkdtemp(path.join(tmpdir(), "report-card-shadow-"));
   try {
     await mkdir(path.join(dir, "src"));
     await mkdir(path.join(dir, "data", "history"), { recursive: true });
     await copyFile(path.join(ROOT, "src", "report-card.mjs"), path.join(dir, "src", "report-card.mjs"));
+    await copyFile(path.join(ROOT, "src", "prediction-scorecard.mjs"), path.join(dir, "src", "prediction-scorecard.mjs"));
     await writeFile(path.join(dir, "data", "scales.json"), JSON.stringify(SCALES));
     await writeFile(path.join(dir, "data", "specs.json"), JSON.stringify([
       { class: "Druid", spec: "Balance", role: "DPS" }, { class: "Mage", spec: "Fire", role: "DPS" },

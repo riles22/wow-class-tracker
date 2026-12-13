@@ -930,7 +930,8 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   404 and the tracker had no canonical link. The build now writes both files
   (`robotsTxt`, `sitemapXml` in build.mjs): the sitemap lists exactly the pages that
   build wrote, and the tracker carries a `lastmod`, the registry's newest snapshot
-  date. The spec and role pages also carry it. The forecast report and archive state none.
+  date. Spec and role pages use that date or the newest evidence shown on the page,
+  whichever is later. The forecast report and archive state none.
   Every page has one `rel="canonical"` equal to its `og:url`, and its `og:image` is
   `og-card.png`, a 1200x630 card shown large (`summary_large_image`), where the 192px icon
   drew a thumbnail. The card's source is `src/assets/og-card.html`, which is not
@@ -1032,8 +1033,12 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
     and grade changes, including reversals. Where available, show the latest live
     tuning or patch entry and hotfix, and one specialist and one broader opinion
     dated within the live season. Keep the date and citation for each.
+  - **Known bugs** show reports and confirmed fixes for the current PTR cycle and
+    live season separately. Keep the review date and any pending checks visible.
+    Role pages show Mythic boss leaderboard medians with within-role ranks, sample
+    sizes and dates. These selected logs and bug reports never change a grade.
   - **What is left on the tracker**: the forecast, PTR writeups, full patch and opinion
-    history and known bugs. The page's button,
+    history. The page's button,
     "Open {spec} in the tracker", goes to `../index.html#spec=<class-spec>` for them. That
     slug is `specHashSlug`, which restates the template's `slugOf`; a build test reds if
     the template's line changes, and a UI invariant compares the link with `slugOf` run in
@@ -1041,8 +1046,8 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   - **How a visitor and a crawler reach them** (owner choice: table and footer). The
     static grid's spec names link to them, and the tracker's footer carries a folded "Spec
     pages" list (`specPageLinksHTML`, the `__SPEC_PAGE_LINKS__` token) that is still in the
-    page once the script has replaced the table. The sitemap lists all 40 with the
-    tracker's `lastmod`, since both are drawn from the registry that date belongs to.
+    page once the script has replaced the table. The sitemap lists all 40 with
+    the per-page dates described under Crawler basics.
     `src/serve.mjs` serves `/specs/<name>.html` for a file that is in `dist/specs/`
     (`fileFor`, pinned by `test/serve.test.mjs`; the module listens only when run
     directly, so the test can import it), and the deploy check (`src/verify-deployment.mjs`) adds every page in that folder to its
@@ -1832,6 +1837,20 @@ forever.
 Re-render the Wowhead Discord index via r.jina.ai; check creator links via YouTube oEmbed
 (`youtube.com/oembed?url=...&format=json`). Flag dead invites for manual review — never
 auto-replace.
+
+## Ranking comparisons
+
+**Exclude outdated lists** is optional. The build checks each voting page against
+the publication and collection limits in `data/required-sources.json` as of the
+latest registry snapshot. The broader age banner uses separate display thresholds.
+The alternative uses the same consensus math, omits only affected roles and brackets,
+and preserves frozen votes. No votes means no grade. Affected spec pages show the
+comparison and link to the filtered grid with `fresh=1`. Comparison links preserve
+that choice. Published rankings, saved history, forecasts and spec previews stay intact.
+
+The next approved forecast freeze captures a lists-only benchmark alongside the
+model. See `docs/122-ptr-cycle-runbook.md` for eligibility and paired grading
+at days 14 and 28. A missing prediction stays ungraded.
 
 ## Sharing
 

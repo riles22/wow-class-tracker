@@ -36,6 +36,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { mainTierLetter } from "./prediction-scorecard.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BRACKETS = ["raid", "mplus"];
@@ -351,6 +352,37 @@ export function shadowOf(snapshot) {
   return { ...snapshot, specs, projectionVersion: snapshot.shadowProjectionVersion, shadow: true };
 }
 
+// Use the model's gradeable pairs as the starting point. Comparing a partial
+// list with the model's full count would give them different denominators.
+export function compareListBenchmark(forecast, grade, scales) {
+  const saved = forecast.listBenchmark;
+  if (!saved || !forecast.frozen || grade.mode !== "grade" || !grade.consensusVersion.comparable) return null;
+  if (saved.version !== 1) throw new Error("Unknown list benchmark version");
+  const bands = bandIndexer(scales);
+  const modelRows = new Map(grade.rows.map(r => [`${r.spec}/${r.bracket}`, r]));
+  const rows = [];
+  let covered = 0;
+  for (const key of Object.keys(forecast.specs)) {
+    const spec = key.replace("|", " ");
+    for (const bracket of BRACKETS) {
+      const list = saved.cells[key][bracket];
+      if (list == null) continue;
+      covered++;
+      const model = modelRows.get(`${spec}/${bracket}`);
+      if (!model || bands(list.tier) == null ||
+          ![list.tier, model.forecastTier, model.actualTier].every(mainTierLetter)) continue;
+      rows.push({ spec, bracket, forecast: model.forecastTier, lists: list.tier,
+        actual: model.actualTier, publishers: list.publishers });
+    }
+  }
+  const counts = field => rows.length ? {
+    main: rows.filter(r => mainTierLetter(r[field]) === mainTierLetter(r.actual)).length,
+    exact: rows.filter(r => r[field] === r.actual).length
+  } : null;
+  return { eligible: Object.keys(forecast.specs).length * BRACKETS.length, covered, paired: rows.length,
+    forecast: counts("forecast"), lists: counts("lists"), rows };
+}
+
 export async function loadSnapshots(root = ROOT) {
   const dir = path.join(root, "data", "history");
   const files = (await readdir(dir)).filter(f => f.endsWith(".json")).sort();
@@ -365,6 +397,18 @@ export async function loadSnapshots(root = ROOT) {
    churn hard in week one; grading against day 0 grades the outlets' first guess, not the
    meta. Two checkpoints so a single noisy week cannot define the verdict. */
 export const SETTLE_DAYS = [14, 28];
+
+// The CLI, writer and public report must choose exactly the same receipts. In
+// particular a later PTR cycle cannot stand in for a missing +28 outcome.
+export function forecastWindow(ordered, start, phase) {
+  const cycle = ordered.filter(s => s.date >= start);
+  const launch = cycle.find(s => s.phase != null && s.phase !== phase);
+  if (!launch) return cycle;
+  const nextCycle = cycle.find(s => s.date > launch.date && s.phase != null
+    && s.phase !== phase && s.phase !== launch.phase);
+  return nextCycle ? cycle.filter(s => s.date < nextCycle.date) : cycle;
+}
+
 const addDays = (iso, n) => {
   const [y, m, d] = iso.split("-").map(Number);
   const t = Date.UTC(y, m - 1, d) + n * 86400000;
@@ -452,13 +496,7 @@ export function selectReportPair(snapshots, { forecastDate, settledDate } = {}) 
     BRACKETS.some(b => v.projection?.[b]?.tier != null)));
   const phase = declared?.phase ?? requestedForecast?.phase ?? projected.find(s => s.phase)?.phase;
   const start = declared?.date ?? ordered.find(s => s.phase === phase)?.date ?? ordered[0].date;
-  let cycle = ordered.filter(s => s.date >= start);
-  const launch = cycle.find(s => s.phase != null && s.phase !== phase);
-  if (launch) {
-    const nextCycle = cycle.find(s => s.date > launch.date && s.phase != null
-      && s.phase !== phase && s.phase !== launch.phase);
-    if (nextCycle) cycle = cycle.filter(s => s.date < nextCycle.date);
-  }
+  const cycle = forecastWindow(ordered, start, phase);
   const checkpoints = phase == null ? [] : SETTLE_DAYS.map(settleDays =>
     launchPair(cycle, phase, { settleDays }));
   let forecast = requestedForecast ?? declared ?? projected[0] ?? ordered[0];
@@ -494,7 +532,8 @@ if (isMain) {
   catch (error) { console.error(error.message); process.exit(1); }
   const { forecast, actual, mode } = selected;
 
-  const r = gradeSnapshot(forecast, actual, scales, { mode, specs });
+  const gradingScales = actual.sourceReceipts?.scales ?? forecast.sourceReceipts?.scales ?? scales;
+  const r = gradeSnapshot(forecast, actual, gradingScales, { mode, specs });
   console.log(`\nForecast report card — mode: ${r.mode.toUpperCase()}`);
   console.log(`  grading method v${r.gradingVersion}: tied rankings share positions`);
   if (r.mode === "drift") {
@@ -516,10 +555,19 @@ if (isMain) {
   // The unpublished shadow model, graded on the same rows: the out-of-sample comparison
   // v14 was pre-registered for. Same mode as the published grade, never a separate claim.
   const shadowSnap = shadowOf(forecast);
-  const shadow = shadowSnap ? gradeSnapshot(shadowSnap, actual, scales, { mode, specs }) : null;
+  const shadow = shadowSnap ? gradeSnapshot(shadowSnap, actual, gradingScales, { mode, specs }) : null;
   if (shadow) {
     console.log(`  shadow v${shadow.projectionVersion}`, fmt(shadow.overall),
       `· coverage ${shadow.coverage.graded}/${shadow.coverage.obtainable} (unpublished; frozen beside v${r.projectionVersion})`);
+  }
+  const comparison = compareListBenchmark(forecast, r, gradingScales);
+  if (comparison) {
+    const { covered, eligible, paired, lists, forecast: model } = comparison;
+    console.log(`  +${selected.checkpoint} next-season lists only · covered ${covered}/${eligible} · ${paired} matched pairs`);
+    if (paired) {
+      console.log(`    main letters  lists ${lists.main}/${paired} · forecast ${model.main}/${paired}`);
+      console.log(`    exact tiers   lists ${lists.exact}/${paired} · forecast ${model.exact}/${paired}`);
+    } else console.log("    No common predictions and outcomes to score.");
   }
 
   /* Ranking is what the site is FOR — putting the right specs near the top — and it is
@@ -533,7 +581,7 @@ if (isMain) {
   const rk = r.ranking ?? {};
   if (Object.keys(rk).length) {
     const base = r.mode === "grade"
-      ? gradeSnapshot(carryForward(forecast), actual, scales, { mode: "grade", specs }).ranking
+      ? gradeSnapshot(carryForward(forecast), actual, gradingScales, { mode: "grade", specs }).ranking
       : null;
     console.log("\n  ranking (within role — ordering, not letters):");
     console.log("    NDCG averages tied positions; fractional top-k overlap shares boundary slots equally.");

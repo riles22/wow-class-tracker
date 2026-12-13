@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { validateData, loadData } from "./validate.mjs";
 import { buildPayload, publicationPayload, PHASES } from "./render.mjs";
+import { listScenario } from "./source-reliability.mjs";
 import { renderSeasonArchive } from "./render-season-archive.mjs";
 import { renderSpecPages, specPageLinksHTML, specPageName, SPEC_PAGE_DIR } from "./render-spec-page.mjs";
 import { renderRolePages, roleLinks } from "./render-role-pages.mjs";
@@ -32,16 +33,21 @@ export const SITE_URL = "https://wowspectracker.com/";
 /* What a crawler is told (2026-12-08). Both files 404'd until then, so a search engine
    found the forecast report and the archive only by following the page's own links.
    The sitemap lists exactly the pages this build wrote. The tracker, spec and role pages
-   carry a lastmod, the newest snapshot date in the source registry: they are the pages
-   drawn from that registry, so it is a date the data owns. The forecast report and the
-   archive state none. */
+   use the latest snapshot as a baseline. A later dated report, fix or log check
+   only advances the pages that actually show it. The forecast report and archive state none. */
 const sitemapDated = name => name === "index.html" || name.startsWith(`${SPEC_PAGE_DIR}/`) || name.startsWith("roles/");
 export function robotsTxt() {
   return `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`;
 }
-export function sitemapXml(pages, latestSnapshot) {
-  const lastmod = /^\d{4}-\d{2}-\d{2}$/.test(latestSnapshot ?? "") ? latestSnapshot : null;
+export function sitemapXml(pages, latestSnapshot, rankings = []) {
+  const baseline = /^\d{4}-\d{2}-\d{2}$/.test(latestSnapshot ?? "") ? latestSnapshot : null;
+  // Each static renderer emits ISO <time> tags only for the evidence it shows.
+  const modified = new Map(rankings.map(({ name, html }) => {
+    const dates = [...html.matchAll(/<time datetime="(\d{4}-\d{2}-\d{2})">/g)].map(m => m[1]);
+    return [name, [baseline, ...dates].filter(Boolean).sort().at(-1)];
+  }));
   const urls = pages.map(name => {
+    const lastmod = modified.get(name) ?? baseline;
     const index = name === "index.html";
     return `  <url><loc>${esc(SITE_URL + (index ? "" : name))}</loc>` +
       `${sitemapDated(name) && lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`;
@@ -160,6 +166,8 @@ export async function build(root = ROOT) {
   const forecastReportHTML = renderForecastReport(forecastReport);
   // Escape "<" so the payload can never terminate the surrounding <script> block.
   const pagePayload = publicationPayload(payload);
+  const freshness = JSON.parse(await readFile(path.join(root, "data", "required-sources.json"), "utf8"));
+  pagePayload.listScenario = listScenario(freshness, pagePayload);
   // The public drawer shares exactly the static address written by this build.
   for (const spec of pagePayload.specs) spec.sharePath = specPageName(spec);
   // Drawer notes already carry the applicable highlights. The footer only reads the
@@ -228,7 +236,7 @@ export async function build(root = ROOT) {
      rendered from the publication payload this build serialises above, so a page's
      letters are the grid's. The tracker links to them twice: from the static grid's spec
      names, and from the footer's folded "Spec pages" list (both written above). */
-  const specPages = await renderSpecPages(pagePayload, { root, siteUrl: SITE_URL });
+  const specPages = await renderSpecPages({ ...pagePayload, bugsCheckedThrough: data.knownBugs?.checkedThrough }, { root, siteUrl: SITE_URL });
   const rolePages = await renderRolePages(pagePayload, { root, siteUrl: SITE_URL });
   // Normalize to LF: the HTML parser normalizes CRLF→LF before the browser hashes inline
   // scripts (a CRLF artifact from a Windows checkout would make the CSP hash unmatchable),
@@ -287,7 +295,7 @@ export async function build(root = ROOT) {
   await writeFile(path.join(root, "dist", "robots.txt"), robotsTxt());
   // The IndexNow key file (src/indexnow.mjs): public on purpose, it is how a submission is tied to this host.
   await writeFile(path.join(root, "dist", INDEXNOW_KEY_FILE), INDEXNOW_KEY);
-  await writeFile(path.join(root, "dist", "sitemap.xml"), sitemapXml(published, payload.meta.latestSnapshot));
+  await writeFile(path.join(root, "dist", "sitemap.xml"), sitemapXml(published, payload.meta.latestSnapshot, rankings));
   return {
     outPath,
     specCount: payload.meta.specCount,

@@ -8,11 +8,11 @@ import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { loadData } from "./validate.mjs";
-import { buildPayload, snapshotStateOf, PROJECTION_VERSION, SHADOW_PROJECTION_VERSION, RANK_VERSION, CONSENSUS_VERSION, SNAPSHOT_PHASE } from "./render.mjs";
-import { PHASES } from "./normalize.mjs";
+import { buildPayload, ptrTierRead, snapshotStateOf, PROJECTION_VERSION, SHADOW_PROJECTION_VERSION, RANK_VERSION, CONSENSUS_VERSION, SNAPSHOT_PHASE } from "./render.mjs";
+import { consensusTier, PHASES } from "./normalize.mjs";
 import { captureSourceReceipts } from "./source-predictions.mjs";
 import { captureCreatorPredictions, validateCreatorPredictions } from "./creator-predictions.mjs";
-import { launchPair, loadSnapshots, SETTLE_DAYS } from "./report-card.mjs";
+import { forecastWindow, launchPair, loadSnapshots, SETTLE_DAYS } from "./report-card.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -22,6 +22,29 @@ export function predictionSeason(phases = PHASES) {
   const matches = Object.entries(phases.seasonLabels ?? {}).filter(([, value]) => value.replace(/\s+PTR$/i, '') === label);
   if (matches.length !== 1) throw new Error('snapshot --frozen: PTR target season must resolve uniquely in PHASES.seasonLabels');
   return matches[0][0];
+}
+
+// Save the unadjusted list mean once, before launch. A publisher with several
+// lists gets one vote via ptrTierRead, exactly as in the forecast's list term.
+export function freezeListBenchmark(specs, { sources, scales }, targetSeason, date) {
+  const cells = {};
+  for (const spec of specs) {
+    const pair = {};
+    for (const bracket of ["raid", "mplus"]) {
+      const eligible = sources.filter(source => {
+        const pages = (source.pages ?? []).filter(p => !p.ancillary && p.bracket === bracket);
+        return pages.some(p => p.role === "All" || p.role === spec.role)
+          && pages.every(p => p.seasonVerified === targetSeason && p.snapshot <= date
+            && (p.published == null || p.published <= p.snapshot));
+      });
+      const read = ptrTierRead(spec, bracket, eligible, scales);
+      pair[bracket] = read && {
+        tier: consensusTier(read.score, scales), score: read.score, publishers: read.publishers
+      };
+    }
+    cells[`${spec.class}|${spec.spec}`] = pair;
+  }
+  return { version: 1, targetSeason, cells };
 }
 
 export async function snapshot(root = ROOT, date = new Date().toISOString().slice(0, 10), { frozen = false } = {}) {
@@ -74,11 +97,7 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
   // Preserve its FIRST saved outcome even if another refresh runs on the same UTC day.
   if (prior && !carriedFrozen && data.frozenForecast) {
     const artifact = data.frozenForecast;
-    let cycle = (await loadSnapshots(root)).filter(s => s.date >= artifact.date);
-    const firstLive = cycle.find(s => s.phase && s.phase !== artifact.phase);
-    const nextCycle = firstLive && cycle.find(s => s.date > firstLive.date && s.phase
-      && s.phase !== artifact.phase && s.phase !== firstLive.phase);
-    if (nextCycle) cycle = cycle.filter(s => s.date < nextCycle.date);
+    const cycle = forecastWindow(await loadSnapshots(root), artifact.date, artifact.phase);
     const selected = SETTLE_DAYS.map(settleDays => launchPair(cycle, artifact.phase, { settleDays }))
       .find(pair => pair.frozenExplicit && pair.forecast?.date === artifact.date && pair.actual?.date === date);
     if (selected) {
@@ -145,6 +164,8 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
      a schedule; its only consumer is the report card and whoever argues with it. */
   let frozenPath = null, frozenBody = null;
   if (frozen) {
+    const targetSeason = predictionSeason();
+    if (PHASES.ptr) snap.listBenchmark = freezeListBenchmark(data.specs, sourceReceipts, targetSeason, date);
     const sha = (() => { try { return execSync("git rev-parse HEAD", { cwd: root }).toString().trim(); } catch { return null; } })();
     const dataDir = path.join(root, "data");
     const hash = createHash("sha256");
@@ -191,7 +212,8 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
       rankVersion: RANK_VERSION,
       consensusVersion: CONSENSUS_VERSION,
       gitSha: sha, dataSha256: hash.digest("hex"),
-      targetSeason: predictionSeason(),
+      targetSeason,
+      ...(snap.listBenchmark ? { listBenchmark: snap.listBenchmark } : {}),
       sourceReceipts,
       /* Registry-level composition at freeze time: who was live, who was frozen, and what
          season each page actually described. The per-cell block above answers "what fed
@@ -237,7 +259,8 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
       projectionVersion: a.projectionVersion, shadowProjectionVersion: a.shadowProjectionVersion,
       rankVersion: a.rankVersion,
       consensusVersion: a.consensusVersion,
-      ...(withReceipts ? { targetSeason: a.targetSeason, sourceReceipts: a.sourceReceipts, creatorPredictions: a.creatorPredictions } : {}),
+      ...(withReceipts ? { targetSeason: a.targetSeason, sourceReceipts: a.sourceReceipts,
+        creatorPredictions: a.creatorPredictions, listBenchmark: a.listBenchmark } : {}),
       cells: Object.fromEntries(Object.entries(a.cells ?? {}).map(([key, cell]) => {
         const { sourceRatings, ...oldCell } = cell;
         return [key, withReceipts ? cell : oldCell];

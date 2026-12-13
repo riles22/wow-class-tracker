@@ -1,6 +1,7 @@
 /* A static, reproducible grade of the declared forecast. The artifact supplies both
    the forecast and its carry-forward prior; settled history supplies only the outcome. */
-import { gradeSnapshot, launchPair, SETTLE_DAYS, carryForward, reportWarnings } from "./report-card.mjs";
+import { isDeepStrictEqual } from "node:util";
+import { gradeSnapshot, forecastWindow, launchPair, SETTLE_DAYS, carryForward, compareListBenchmark, reportWarnings } from "./report-card.mjs";
 import { createSourcePredictionReport, ledgerFromArtifact } from "./source-predictions.mjs";
 import { createPredictionScorecard } from "./prediction-scorecard.mjs";
 import { phasePatch } from "./render.mjs";
@@ -21,6 +22,7 @@ const projectionOf = cell => cell == null ? null :
 function artifactSnapshot(artifact) {
   return {
     date: artifact.date, phase: artifact.phase, frozen: true,
+    listBenchmark: artifact.listBenchmark,
     projectionVersion: artifact.projectionVersion, rankVersion: artifact.rankVersion,
     consensusVersion: artifact.consensusVersion,
     specs: Object.fromEntries(Object.entries(artifact.cells).map(([key, cell]) => [key, {
@@ -40,6 +42,9 @@ function verifyDeclaration(artifact, declared, forecast) {
   }
   for (const field of ["projectionVersion", "rankVersion", "consensusVersion"]) {
     if (declared[field] !== artifact[field]) refuse(`${field} differs between artifact and declared history`);
+  }
+  if (!isDeepStrictEqual(artifact.listBenchmark, declared.listBenchmark)) {
+    refuse("next-season list benchmark differs between artifact and declared history");
   }
   if (JSON.stringify(Object.keys(declared.specs).sort()) !== JSON.stringify(Object.keys(forecast.specs).sort())) {
     refuse("artifact and declared history cover different specs");
@@ -69,8 +74,7 @@ export function createForecastReport({ frozenForecast: artifact, historySnapshot
   const snapshots = [...historySnapshots].sort((a, b) => a.date.localeCompare(b.date));
   const forecast = artifactSnapshot(artifact);
   verifyDeclaration(artifact, snapshots.find(s => s.date === artifact.date), forecast);
-  // Keep earlier seasons out of launchPair's post-phase set when another cycle opens.
-  const cycle = snapshots.filter(s => s.date >= artifact.date);
+  const cycle = forecastWindow(snapshots, artifact.date, artifact.phase);
   const roles = Object.entries(artifact.cells).map(([key, cell]) => {
     const [className, spec] = key.split("|");
     return { class: className, spec, role: cell.role };
@@ -100,7 +104,7 @@ export function createForecastReport({ frozenForecast: artifact, historySnapshot
     };
     return { settleDays, launchDate: pair.launchDate, settleBy: pair.settleBy, actual: pair.actual,
       scorecard: scorecard(), baselineScorecard: scorecard(true),
-      grade, baseline,
+      grade, baseline, listComparison: compareListBenchmark(forecast, grade, gradingScales),
       sourcePredictions: createSourcePredictionReport({ ledger: sourcePredictions ?? ledgerFromArtifact(artifact, { launchDate: pair.launchDate }), checkpoint: pair.actual,
         forecast, scales, specs: roles }) };
   });
@@ -191,6 +195,21 @@ function checkpointSummaryHTML(checkpoint) {
     </nav></section>`;
 }
 
+function listComparisonHTML({ listComparison: comparison, settleDays }) {
+  if (!comparison) return "";
+  const { eligible, covered, paired, forecast, lists, rows } = comparison;
+  const coverage = `Next-season lists covered ${covered} of ${eligible} predictions at the forecast cutoff.`;
+  if (!paired) return `<p class="notice">${coverage} No common predictions and outcomes could be scored.</p>`;
+  return `<details><summary>Next-season lists alone · ${lists.main} of ${paired} right vs. our ${forecast.main} of ${paired}</summary>
+    <p>${coverage} Both methods are scored on the same ${paired} pairs with a settled outcome.
+    We averaged each publisher’s list scores before giving each publisher one vote.
+    Some publishers may also contribute to the settled rankings.</p>
+    <p>Exact tiers, including plus and minus grades, matched for ${lists.exact} of ${paired} list predictions and ${forecast.exact} of ${paired} tracker predictions.</p>
+    ${table(`Matched predictions at +${settleDays} days`, ["Spec", "Content", "Publishers", "Lists only", "Our forecast", "Actual"],
+      rows.map(r => row([esc(r.spec), esc(bracketName(r.bracket)), esc(r.publishers.join(", ")),
+        tier(r.lists), tier(r.forecast), tier(r.actual)])), { cards: true })}</details>`;
+}
+
 function checkpointDetailsHTML(checkpoint, forecast) {
   if (!checkpoint.grade) return "";
   const { grade: g, baseline: b, actual } = checkpoint;
@@ -228,7 +247,7 @@ function checkpointDetailsHTML(checkpoint, forecast) {
     <h3>Our forecast</h3>
     <details class="cells-detail"><summary id="checkpoint-${esc(checkpoint.settleDays)}-ours">Our predictions · ${comparable ? scorecardCount(checkpoint.scorecard) : "Not scored"}</summary>
     ${scorecardContextHTML(checkpoint.scorecard)}
-    ${scorecardTableHTML(checkpoint.scorecard, `Our predicted and actual results at +${checkpoint.settleDays} days`)}</details>
+    ${scorecardTableHTML(checkpoint.scorecard, `Our predicted and actual results at +${checkpoint.settleDays} days`)}</details>${listComparisonHTML(checkpoint)}
     <details class="methods"><summary>How this checkpoint was checked · technical detail</summary>
     <p>Launch ${esc(checkpoint.launchDate)}; first eligible date ${esc(checkpoint.settleBy)}.
     Outcome record: <code>data/history/${esc(g.actualDate)}.json</code> (phase ${esc(g.actualPhase)}, consensus v${esc(g.consensusVersion.actual)}).</p>

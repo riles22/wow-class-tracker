@@ -4,9 +4,54 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ageDays, matchPages, probeDate } from "./check-refresh.mjs";
-import { PHASES, LABEL_FLIP_DUE } from "./normalize.mjs";
+import { PHASES, LABEL_FLIP_DUE, consensusFromVotes } from "./normalize.mjs";
 import { decorateSpecs } from "./render.mjs";
 import { loadData } from "./validate.mjs";
+
+// The interactive comparison removes all overdue pages together. Work only from
+// actual votes, so era gates, missing letters and separate frozen votes survive.
+// Use the build's data frontier, never a visitor's clock or the CI run time.
+export function listScenario(config, { specs, sources, scales, meta }) {
+  const asOf = meta.latestSnapshot;
+  if (!asOf) return null;
+  const candidates = [];
+  for (const req of config.requirements) {
+    if (req.date?.type !== "pages") continue;
+    const source = sources.find(s => s.id === req.date.sourceId);
+    if (source?.kind !== "tier-list") continue;
+    for (const page of matchPages(req.date, sources)) {
+      if (page.ancillary) continue;
+      const { bracket, role, published, snapshot } = page;
+      const reasons = [];
+      for (const [kind, date, limit] of [["published", published, req.published?.maxAgeDays],
+        ["checked", snapshot, req.maxAgeDays]]) {
+        if (limit != null && date && ageDays(asOf, date) > limit) reasons.push({ kind, date, limit });
+      }
+      if (reasons.length) candidates.push({ source: source.id, name: source.name,
+        bracket, role: role ?? "All", reasons });
+    }
+  }
+  const used = new Set(), rows = {};
+  for (const s of specs) {
+    for (const b of ["raid", "mplus"]) {
+      const votes = s.consensus[b]?.perSource;
+      if (!votes?.length) continue;
+      const kept = votes.filter(v => {
+        if (v.lane === "frozen") return true;
+        const page = candidates.find(p => p.source === v.source && p.bracket === b &&
+          (p.role === "All" || p.role === s.role));
+        if (page) used.add(page);
+        return !page;
+      });
+      if (kept.length === votes.length) continue;
+      const row = rows[s.class + "|" + s.spec] ??= {};
+      const result = consensusFromVotes(kept, scales);
+      // Reuse the published vote objects in the browser instead of shipping them twice.
+      row[b] = result && { ...result, perSource: kept.map(v => v.source) };
+    }
+  }
+  return used.size ? { asOf, pages: [...used], rows } : null;
+}
 
 // Remove one publication's vote in isolation. A frozen vote came from a
 // different publication and stays in the comparison, even for the same outlet.
