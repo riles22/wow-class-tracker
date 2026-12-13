@@ -537,7 +537,12 @@ try {
   .cmp-tray .cmp-item{display:flex; align-items:center; gap:8px; font-size:13px}
   .cmp-tray .cmp-item button{background:none; border:0; color:var(--ink-faint); cursor:pointer; font-size:13px}
   .cmp-tray .cmp-go{font-family:var(--body); font-weight:600; font-size:13px; background:var(--accent); color:#160a24; border:0; border-radius:8px; padding:7px 12px; cursor:pointer}
-  .cmpbtn{font-family:var(--body); font-size:12px; font-weight:600; color:var(--accent-2); background:none; border:1px solid color-mix(in srgb,var(--accent-2) 40%,transparent); border-radius:7px; padding:3px 9px; cursor:pointer; margin-left:8px}
+  .share-actions{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:4px 0 10px; color:var(--ink-dim); font-size:13px}
+  .share-actions button{min-height:32px}
+  .share-actions button:hover{border-color:var(--accent-2)}
+  .share-actions :focus-visible{outline:2px solid var(--accent-2); outline-offset:2px}
+  .share-actions textarea{flex:1 1 100%; width:100%; min-width:0; padding:7px; font-size:16px; color:var(--ink); background:var(--bg-3); border:1px solid var(--edge-2); border-radius:6px}
+  .cmpbtn,.link-copy{font-family:var(--body); font-size:12px; font-weight:600; color:var(--accent-2); background:none; border:1px solid color-mix(in srgb,var(--accent-2) 40%,transparent); border-radius:7px; padding:3px 9px; cursor:pointer}
   .cmpbtn.on{background:var(--accent-2); color:#08222e; border-color:var(--accent-2)}
   .cmp-scroll{overflow:auto; max-height:70vh; max-height:70dvh}
   .cmp-table{width:100%; border-collapse:separate; border-spacing:0; font-size:13px}
@@ -1196,7 +1201,7 @@ try {
     .seg button, .fopt, .finderbtn, .search, .sortsel, .laddersearch{min-height:44px}
     .toggle{min-height:44px}
     .finder-x{width:44px; height:44px}
-    .cmpbtn{min-height:40px}
+    .share-actions button{min-height:44px}
     .wcl-controls select{min-height:44px}
     /* Measured 2026-08-22: 40 star buttons at 15x13px, 187 footer links at ~15px and
        five disclosure summaries at 16px — all below even the 24x24 AA floor. The star
@@ -2635,7 +2640,7 @@ function drawerHTML(s){
   // on open, so render() rebuilds ~1.3K visible nodes instead of ~9.3K (85% was drawers).
   return `<div class="drawer-in"><div class="drawer-grid">
      <div>${left}${previewNotesHTML(s)}${buildChangesHTML(s)}${bugsHTML(s)}${metricsHTML(s)}${showPtr?ptrDummyHTML(s):""}${timelineHTML(s)}</div>
-     <div>${cmpBtnHTML(s)}${tierset}${profileHTML(s)}${sourceBreakdownHTML(s)}${takesHTML(s)}${metaNotesHTML(s)}${communityHTML(s)}</div>
+     <div>${shareControls(s.sharePath, "spec", cmpBtnHTML(s))}${tierset}${profileHTML(s)}${sourceBreakdownHTML(s)}${takesHTML(s)}${metaNotesHTML(s)}${communityHTML(s)}</div>
    </div></div>`;
 }
 
@@ -3426,7 +3431,7 @@ function setSort(key){
    listener pair on #matrix replaces 40 per-row pairs re-created every render. */
 const openRows = new Set();
 /* Sections that are the ANSWER, not the archive — never folded. */
-const DRAWER_ALWAYS_OPEN = new Set(["d-summary", "cmpbtn"]);
+const DRAWER_ALWAYS_OPEN = new Set(["d-summary", "share-actions"]);
 
 /* Group a drawer column's children into [heading, ...content] runs and wrap each run in a
    collapsed <details>. Two shapes exist and both must work:
@@ -3555,6 +3560,8 @@ matrix.addEventListener('click', e=>{
   }
   const hs = e.target.closest('.hsort'); if(hs){ setSort(hs.dataset.sort); return; }
   const fresh = e.target.closest('button.newbadge, button.bugbadge'); if(fresh){ openFreshInfo(fresh); return; }
+  const copy = e.target.closest('.link-copy');
+  if(copy){ copyPublicLink(copy); return; }
   const cb = e.target.closest('.cmpbtn[data-cmp]');
   if(cb){ // compare toggle lives inside the drawer — handle before the drawer guard
     if(!toggleCompare(cb.dataset.cmp)){ cb.textContent = 'max 3 specs'; setTimeout(syncCmpButtons, 900); }
@@ -4122,6 +4129,41 @@ function timelineHTML(s){
 const COMPARE = new Set();
 const cmpTray = document.createElement("div"); cmpTray.className = "cmp-tray"; document.body.appendChild(cmpTray);
 const cmpOv = document.createElement("div"); cmpOv.className = "finder-ov"; cmpOv.id = "cmp-ov"; document.body.appendChild(cmpOv);
+// Use the public address even from a local file. Never copy the current URL:
+// it can contain private search text, filters, other drawers or unrelated pins.
+function shareControls(path, kind, before = "", summary = ""){
+  const link = document.querySelector('link[rel="canonical"]').href + path;
+  return `<div class="share-actions">${before}
+    <button class="link-copy" type="button" data-link="${esc(link)}">Copy ${kind} link</button>
+    ${summary ? `<button class="link-copy" type="button" data-link="${esc(link)}" data-summary="${esc(summary)}">Copy for Discord</button>` : ""}
+    <span role="status" aria-atomic="true"></span>
+    <textarea hidden readonly rows="2" aria-label="Link to copy"></textarea>
+  </div>`;
+}
+async function copyPublicLink(button){
+  const status = button.parentElement.querySelector('[role="status"]');
+  const field = button.parentElement.querySelector("textarea");
+  const { link, summary } = button.dataset;
+  const text = summary ? summary + "\n" + link : link;
+  field.hidden = true;
+  status.textContent = "";
+  try {
+    if(location.protocol !== "file:" && navigator.clipboard?.writeText){
+      await navigator.clipboard.writeText(text);
+      status.textContent = summary ? "Summary and link copied." : "Link copied.";
+      return;
+    }
+  } catch { /* Permission denied. Offer selectable text instead. */ }
+  field.value = text;
+  field.rows = summary ? 6 : 2;
+  field.setAttribute("aria-label", summary ? "Summary and link to copy" : "Link to copy");
+  field.hidden = false;
+  status.textContent = "Copy the selected text manually.";
+  if(field.getClientRects().length && !field.closest("[inert]")){
+    field.focus();
+    field.select();
+  }
+}
 function cmpBtnHTML(s){
   const key = `${s.class}|${s.spec}`, on = COMPARE.has(key);
   return `<button class="cmpbtn${on?' on':''}" type="button" data-cmp="${esc(key)}" aria-pressed="${on?'true':'false'}">${on?'✓ In compare':'⚖ Compare'}</button>`;
@@ -4157,7 +4199,7 @@ function closeCompare(){
 cmpOv.addEventListener("click", e=>{ if(e.target === cmpOv) closeCompare(); });
 cmpOv.addEventListener("keydown", e=>{
   if(e.key !== "Tab" || !cmpOv.classList.contains("open")) return; // focus trap
-  const f = [...cmpOv.querySelectorAll('button, input, select, [tabindex="0"]')]; if(!f.length) return;
+  const f = [...cmpOv.querySelectorAll('button, input, select, textarea:not([hidden]), [tabindex="0"]')]; if(!f.length) return;
   const first = f[0], last = f[f.length-1];
   if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
   else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
@@ -4223,9 +4265,13 @@ function openCompare(focusId){
       const word = o ? (o.direction==="up"?"↗ improving":o.direction==="down"?"↘ declining":"→ holding") : "";
       return ((v?esc(v)+" ":"") + word) || "—"; }]] : [])
   ];
+  const summary = ["WoW Midnight · Consensus", ...list.map(s =>
+    `${s.spec} ${s.class} — Raid ${s.consensus?.raid?.tier ?? "—"} · M+ ${s.consensus?.mplus?.tier ?? "—"}`
+  )].join("\n");
   cmpOv.innerHTML = `<div class="finder-panel" role="dialog" aria-modal="true" aria-label="Compare specs">
-    <div class="finder-head"><div><h2>⚖ Compare</h2><p>Side by side, same rules as everywhere else — measured numbers stay numbers, and the ${esc(FC_PATCH)} forecast stays labeled as ours.</p></div>
+    <div class="finder-head"><div><h2>⚖ Compare</h2><p>The link opens these specs in this order with the latest ratings.</p></div>
     <button class="finder-x" id="cmp-close" aria-label="Close">✕</button></div>
+    ${shareControls("#" + new URLSearchParams({cmp:list.map(slugOf).join(",")}), "comparison", "", summary)}
     ${crossRole?`<p class="mnote cmp-crossrole"><b>Cross-role compare</b> — every number and rank below is <b>within each spec's own role</b> (a healer's HPS against healers, a tank's DPS against tanks). The columns are not comparable to each other; read each one down, not across.</p>`:""}
     <div class="wcl-controls"><label>Mythic raid boss<select id="cmp-raid">${wclOptions("raid",CMP_WCL.raid)}</select></label><label>M+10 dungeon<select id="cmp-mplus">${wclOptions("mplus",CMP_WCL.mplus)}</select></label><label><span><input id="cmp-archive" type="checkbox"${CMP_WCL.archive?" checked":""}> Show historical WCL aggregates</span></label></div>
     <p class="mnote">${leaderboardExplanation()} Each selection is one encounter, with mixed log dates; M+ uses exactly +10 with mixed affixes.</p>
@@ -4233,6 +4279,7 @@ function openCompare(focusId){
     <tbody>${rows.map(([label,fn])=>`<tr><th scope="row">${label}</th>${list.map(s=>`<td>${fn(s)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
   </div>`;
   cmpOv.querySelector("#cmp-close").onclick = closeCompare;
+  cmpOv.querySelectorAll(".link-copy").forEach(b=>b.onclick = ()=>copyPublicLink(b));
   for(const b of ["raid","mplus"]) cmpOv.querySelector("#cmp-"+b).onchange=e=>{CMP_WCL[b]=e.target.value; openCompare("cmp-"+b);};
   cmpOv.querySelector("#cmp-archive").onchange=e=>{CMP_WCL.archive=e.target.checked; openCompare("cmp-archive");};
   if(!cmpOv.classList.contains("open")) cmpOpener = document.activeElement;

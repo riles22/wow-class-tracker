@@ -289,6 +289,12 @@ export function specPageMeta(spec, published, { phases = PHASES, siteUrl } = {})
   return {
     name, season,
     title: `${name} Tier List | WoW Midnight ${season}`,
+    previewTitle: [name, ...BRACKETS.map(([b, label]) => `${label} ${spec.consensus?.[b]?.tier ?? "unrated"}`)].join(" · "),
+    previewDescription: `WoW Midnight ${season} · ${spec.role} consensus. ` +
+      BRACKETS.map(([b, label]) => {
+        const n = spec.consensus?.[b]?.perSource?.length ?? 0;
+        return `${label} draws on ${n} tier ${n === 1 ? "list" : "lists"}.`;
+      }).join(" ") + " Check each grade and its source date.",
     description: `${name} consensus for WoW Midnight ${season} — ${BRACKETS.map(part).join(" and ")} among ${roleGroup(spec.role)}.` +
       (comparison ? " Compare the tier lists and their dates." : ""),
     url: `${siteUrl}${specPageName(spec)}`,
@@ -318,6 +324,8 @@ export function renderSpecPage(spec, published, { template, phases = PHASES, sit
     // The footer's link to the WoW: Forever tracker: this spec's page there, else its home.
     __FOREVER_NOTE__: foreverNoteHTML(meta.name, specPageSlug(spec)),
     __TITLE__: esc(meta.title),
+    __PREVIEW_TITLE__: esc(meta.previewTitle),
+    __PREVIEW_DESCRIPTION__: esc(meta.previewDescription),
     __DESCRIPTION__: esc(meta.description),
     __URL__: esc(meta.url),
     __SITE__: esc(siteUrl),

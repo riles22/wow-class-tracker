@@ -25,6 +25,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-13 (UTC, targeted follow-up on set coverage)
+
+- The three official compilations matched their recorded revisions in memory. [Eclipse notes](https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748) still end at post 9. No new entry since the December 10 bug check.
+- Checked the public US and EU class and PTR discussions and Wowhead feed. Some forum searches were rate limited. Added signed set feedback on Frost Death Knight, Beast Mastery, Fire Mage, Discipline and Restoration Shaman with direct links and original dates. Set commentary now covers 33 of 40 specs. Blood, Balance, Augmentation, Preservation, Shadow, Assassination and Outlaw still lack a qualifying set review.
+- [MetallicBlue's Outlaw first look](https://us.forums.blizzard.com/en/wow/t/outlaw-feedback-for-122-midnight-initial-impressions/2438064) and [GingerPAC's Arcane assessment](https://us.forums.blizzard.com/en/wow/t/mage-feedback/2437879/26) predate December 8 and 10 tuning respectively. Both remain historical context. All 80 projections matched the previous data. Four whole-spec assessments remain eligible.
+
 ## 2026-12-12 (targeted public PTR coverage)
 
 - Verified the three official hotfix compilations in memory with no unresolved sections. The [Eclipse notes](https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748) still end at post 9 on December 10. No new build or hotfix needed a bug check beyond the existing December 10 receipt.

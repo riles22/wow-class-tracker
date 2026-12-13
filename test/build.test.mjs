@@ -45,6 +45,12 @@ test("build produces the tracker and fetchable launcher icons", async () => {
       "HTML serialization must use the compact publication payload");
     // The drawer's partition names come from the reviewed recipe, not from the template.
     assert.deepEqual(published.meta.wclPartitions, leaderboardPartitions());
+    for (const { spec, name } of specPagePlan(published)) {
+      assert.equal(spec.sharePath, name);
+      const page = await readFile(path.join(root, "dist", name), "utf8");
+      const grades = ["raid", "mplus"].map(b => spec.consensus?.[b]?.tier ?? "unrated");
+      assert.ok(page.includes(`property="og:title" content="${spec.spec} ${spec.class} · Raid ${grades[0]} · Mythic+ ${grades[1]}"`));
+    }
 
     const icons = [
       { name: "favicon-192.png", rel: "icon", width: 192, height: 192 },
@@ -523,8 +529,16 @@ test("every published page carries a link preview naming itself", async () => {
       titles.add(title);
       descriptions.add(tag("name", "description"));
       assert.ok((tag("name", "description") ?? "").length >= 60, `${name}: a description`);
-      assert.equal(tag("property", "og:description"), tag("name", "description"), `${name}: one description, twice`);
-      assert.equal(tag("property", "og:title"), title, `${name}: the preview title is the page title`);
+      if (name.startsWith("specs/")) {
+        assert.match(tag("property", "og:title"), / · Raid \S+ · Mythic\+ \S+$/);
+        for (const field of ["title", "description", "image"]) {
+          assert.equal(tag("name", "twitter:" + field), tag("property", "og:" + field));
+        }
+        assert.match(tag("property", "og:description"), /consensus.*tier list/);
+      } else {
+        assert.equal(tag("property", "og:description"), tag("name", "description"), `${name}: one description, twice`);
+        assert.equal(tag("property", "og:title"), title, `${name}: the preview title is the page title`);
+      }
       assert.equal(tag("property", "og:url"), site + (name === "index.html" ? "" : name), `${name}: its own address`);
       // 2026-12-08: the image is the 1200x630 card, shown large. The 192px icon drew a
       // thumbnail-sized preview on the sites where the link gets pasted.

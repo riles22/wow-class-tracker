@@ -1811,6 +1811,14 @@ Re-render the Wowhead Discord index via r.jina.ai; check creator links via YouTu
 (`youtube.com/oembed?url=...&format=json`). Flag dead invites for manual review — never
 auto-replace.
 
+## Sharing
+
+The drawer's sharePath comes from the same page name as the live spec rankings.
+The search title stays stable while the link preview shows the current live raid and
+Mythic+ grades. A comparison link reopens the latest data for the selected specs in order.
+Copy for Discord also includes the current grades in text because the server never
+receives a URL fragment. Neither action posts or includes personal filters or stars.
+
 ## Layout
 
 ```

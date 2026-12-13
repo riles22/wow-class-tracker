@@ -31,6 +31,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { specPageName } from "../src/render-spec-page.mjs";
 import { VISIT_COUNTER, VISIT_COUNTER_HOSTS, withoutVisitCounting } from "../src/analytics.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -983,6 +984,86 @@ ui("the 12.1 forecast column shows its evidence strength, and only there", async
   await page.waitForTimeout(150);
   assert.equal(await page.evaluate(() => document.querySelectorAll("#matrix .conf").length), 0,
     "consensus is measured, not forecast — no confidence marker");
+});
+
+/* Clipboard writes are simulated. Serve the built file under an intercepted HTTPS
+   origin to test the secure path without contacting the site or the real clipboard. */
+ui("Sharing: links preserve pin order, restore current grades and omit filters, preferences and searches", async page => {
+  await page.route("https://sharing.invalid/**", r => r.request().isNavigationRequest() ? r.fulfill({ path: DIST, contentType: "text/html" }) : r.abort());
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: {
+    async writeText(text){ if(window.denyCopy) throw new Error("denied"); window.copied = text; }
+  }}));
+  await page.goto("https://sharing.invalid/?source=private#sort=name");
+  await page.waitForFunction(pageStarted);
+  const { specs } = payload();
+  const site = "https://wowspectracker.com/";
+  const links = await page.evaluate(() => [...document.querySelectorAll(".row[data-idx]")].map(row => {
+    fillDrawer(row);
+    return [+row.dataset.idx, row.querySelector(".drawer .link-copy").dataset.link];
+  }));
+  assert.equal(links.length, specs.length);
+  for(const [i, url] of links) assert.equal(url, site + specPageName(specs[i]));
+  const indices = [2, 0, 1];
+  for(const i of indices){
+    const row = page.locator(`.row[data-idx="${i}"]`);
+    await row.locator(".spec-txt").click();
+    if(i === indices[0]){
+      await row.getByRole("button", {name:"Copy spec link"}).press("Enter");
+      assert.equal(await page.evaluate(()=>window.copied), site + specPageName(specs[i]));
+      assert.equal(await row.locator(".share-actions [role=status]").textContent(), "Link copied.");
+    }
+    await row.locator(".cmpbtn").click();
+    if(i === indices[0]) assert.ok(await page.locator("#cmp-go").isDisabled());
+    await row.locator(".spec-txt").click();
+  }
+  await page.locator("#search").fill("private search");
+  await page.locator("#cmp-go").click();
+  await page.locator("#cmp-archive").check();
+  const panel = page.locator("#cmp-ov");
+  const selected = indices.map(i=>specs[i]);
+  const slugs = selected.map(s=>`${s.class} ${s.spec}`.toLowerCase().replace(/[^a-z0-9]+/g,"-"));
+  await panel.getByRole("button", {name:"Copy comparison link"}).press("Enter");
+  const url = await page.evaluate(()=>window.copied);
+  assert.equal(url, site + "#" + new URLSearchParams({cmp:slugs.join(",")}));
+  await panel.getByRole("button", {name:"Copy for Discord"}).click();
+  const summary = await page.evaluate(()=>window.copied);
+  assert.deepEqual(summary.split("\n").slice(1), [...selected.map(s =>
+    `${s.spec} ${s.class} — Raid ${s.consensus?.raid?.tier ?? "—"} · M+ ${s.consensus?.mplus?.tier ?? "—"}`), url]);
+  await page.evaluate(()=>{window.denyCopy=true;});
+  await panel.getByRole("button", {name:"Copy for Discord"}).click();
+  assert.equal(await panel.getByRole("textbox").inputValue(), summary);
+  assert.match(await panel.getByRole("status").textContent(), /manually/);
+  assert.ok(await panel.getByRole("textbox").evaluate(f=>document.activeElement===f && f.selectionStart===0 && f.selectionEnd===f.value.length));
+  // Reopen exactly the copied fragment, locally. Dates and grades are looked up anew.
+  await page.goto("https://sharing.invalid/open" + new URL(url).hash);
+  await page.waitForFunction(pageStarted);
+  assert.ok(await panel.isVisible());
+  assert.equal(await page.locator("#cmp-archive").isChecked(), false);
+  assert.deepEqual(await panel.locator("thead th:not(:first-child)").allTextContents(), selected.map(s=>s.spec+s.class));
+  assert.deepEqual(await panel.locator("tbody tr:nth-child(2) td").evaluateAll(cells=>cells.map(c=>c.querySelector(".tier")?.textContent ?? null)),
+    selected.map(s=>s.consensus?.raid?.tier ?? null));
+});
+
+ui("Sharing: local files offer selectable public links at 320px, including two pinned specs", async page => {
+  await page.setViewportSize({width:320,height:640});
+  const indices = await page.evaluate(()=>[...document.querySelectorAll(".row[data-idx]")].slice(0,2).map(row=>+row.dataset.idx));
+  const pair = indices.map(i=>payload().specs[i]);
+  const drawer = page.locator(`.row[data-idx="${indices[0]}"]`);
+  await drawer.locator(".spec-txt").click();
+  await drawer.getByRole("button", {name:"Copy spec link"}).click();
+  const field = drawer.getByRole("textbox", {name:"Link to copy"});
+  assert.equal(await field.inputValue(), "https://wowspectracker.com/" + specPageName(pair[0]));
+  assert.ok(await field.evaluate(el=>el.getBoundingClientRect().right <= innerWidth));
+  await page.evaluate(ids=>ids.forEach(i=>toggleCompare(SPECS[i].class+"|"+SPECS[i].spec)), indices);
+  await page.locator("#cmp-go").click();
+  const panel = page.locator("#cmp-ov");
+  await panel.getByRole("button", {name:"Copy comparison link"}).click();
+  const link = new URL(await panel.getByRole("textbox").inputValue());
+  assert.equal(link.origin, "https://wowspectracker.com");
+  assert.deepEqual(new URLSearchParams(link.hash.slice(1)).get("cmp").split(","),pair.map(s=>`${s.class} ${s.spec}`.toLowerCase().replace(/[^a-z0-9]+/g,"-")));
+  assert.ok(await panel.evaluate(el=>el.scrollWidth<=innerWidth && [...el.querySelectorAll(".share-actions > *")].every(x=>x.getBoundingClientRect().right<=innerWidth)));
+  await page.keyboard.press("Escape");
+  assert.ok(await panel.isHidden());
 });
 
 /* ---------- Compare all: the full-roster matrix ---------- */

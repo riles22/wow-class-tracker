@@ -1229,6 +1229,13 @@
         "3": 375252,
         "5": 389296
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-10",
+      "author": "Zephos",
+      "source": "https://eu.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/647937/20",
+      "summary": "Zephos worries that the extra Killing Machine triggers could let players maintain Breath of Sindragosa indefinitely. They would cap how much each use extends Breath to keep its timing closer to the rotation without the set."
     }
   },
   {
@@ -8821,6 +8828,13 @@
         "3": 231574,
         "5": 390941
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-09",
+      "author": "Katydid",
+      "source": "https://us.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/2437755/82",
+      "summary": "Katydid questioned cutting Void Nova damage after Blizzard had already fixed extra triggers from Kill Command. Blizzard raised Void Nova damage by 50% on December 10, so this concern describes the earlier build."
     }
   },
   {
@@ -10169,7 +10183,20 @@
         "archon": "A"
       }
     },
-    "ptr": null,
+    "ptr": {
+      "verdict": "Negative",
+      "theme": "Building Arcane Salvo against groups takes longer",
+      "summary": "GingerPAC found the opening Arcane rework frustrating. Removing Aether Attunement took away the ability to hit several targets with Arcane Missiles, while the new set asks players to build more Arcane Salvo stacks. This review predates the December 10 buffs.",
+      "changes": [
+        "GingerPAC sees a gap between casts of Arcane Pulse. Casting Missiles to build stacks during that gap now hits only one target.",
+        "On December 10, Blizzard raised Arcane Barrage damage by 10% and increased the Arcane Missiles bonus from the second rank of Prismatic Bolt."
+      ],
+      "set2": "The bonus adds five to the Arcane Salvo cap. GingerPAC expects to spend more time casting Arcane Blast after losing the extra wave of Missiles from Season 2.",
+      "set4": "Void Focus rewards spending a full stack of Arcane Salvo, making the higher cap matter for the timing of Arcane Barrage.",
+      "watch": "Check how often Arcane can reach a full stack against groups after the December 10 changes. Prismatic Bolt can build its extra trigger chance without the five additional stacks.",
+      "source": "https://us.forums.blizzard.com/en/wow/t/mage-feedback/2437879/26",
+      "asOf": "2026-12-05"
+    },
     "metrics": [
       {
         "source": "archon",
@@ -11479,6 +11506,13 @@
         "1": 176830,
         "5": 494476
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-08",
+      "author": "MejiroBright",
+      "source": "https://eu.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/647937/13",
+      "summary": "MejiroBright expects the shorter Meteor cooldown to favor Frostfire because its talents boost Meteor. This first look predates the December 10 changes to stored damage and the fix for the four-piece against a single enemy."
     }
   },
   {
@@ -16427,6 +16461,13 @@
       "set4": "After casting Mind Blast, your next Power Word: Shield or Void Shield absorbs 25% more damage.",
       "source": "https://www.wowhead.com/news/all-midnight-season-2-tier-set-bonuses-more-complex-tier-set-bonuses-381911",
       "asOf": "2026-06-18"
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-04",
+      "author": "Stebbs",
+      "source": "https://us.forums.blizzard.com/en/wow/t/healing-priest-feedback/2438487",
+      "summary": "Stebbs is wary of building the rotation around Shadow Word: Death and enemies at low health. The four-piece brings pets back into play by letting Void Shield empower the next Shadow Word: Death and summon a Voidwraith on that cast."
     }
   },
   {
@@ -18360,7 +18401,18 @@
         "archon": "B"
       }
     },
-    "ptr": null,
+    "ptr": {
+      "verdict": "Positive",
+      "theme": "Fewer weak rolls and less time refreshing Blade Flurry",
+      "summary": "MetallicBlue welcomed the opening changes to Outlaw and expected a smoother rotation for returning players. This first impression came before the December 8 increases to Blade Flurry and Precise Cuts.",
+      "changes": [
+        "Better Lucky Than Good replaces Keep It Rolling and converts a One of a Kind roll into Double Trouble. MetallicBlue expects more predictable combo point generation and fewer stretches short on Energy.",
+        "Blade Flurry lasts 15 seconds, up from 10. MetallicBlue likes being able to spend more time on attacks between refreshes."
+      ],
+      "watch": "On December 8, Blizzard increased Blade Flurry's damage and the Precise Cuts bonus against four or fewer targets. Check how the updated damage compares between small groups and larger pulls.",
+      "source": "https://us.forums.blizzard.com/en/wow/t/outlaw-feedback-for-122-midnight-initial-impressions/2438064",
+      "asOf": "2026-12-03"
+    },
     "metrics": [
       {
         "source": "archon",
@@ -21620,6 +21672,13 @@
       "set4": "Every 1 second, 1 ally inside of Healing Rain gains a watery shield that absorbs damage for 10 seconds (absorb value increased by 300% on 06-30, then reduced by 30% on 07-21).",
       "source": "https://us.forums.blizzard.com/en/wow/t/midnight-curse-of-ulatek-ptr-development-notes/2317811/16",
       "asOf": "2026-08-07"
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-08",
+      "author": "Hodevine (PigeonLake)",
+      "source": "https://us.forums.blizzard.com/en/wow/t/resto-shaman-its-issues-for-s3/2443628",
+      "summary": "Hodevine found that Farseer could release stored healing roughly as fast as it filled. Totemic often hit the cap while waiting for Nature's Swiftness. Blizzard doubled both the storage rate and the cap on December 10, after this test."
     }
   },
   {

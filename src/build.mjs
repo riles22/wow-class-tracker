@@ -159,6 +159,8 @@ export async function build(root = ROOT) {
   const forecastReportHTML = renderForecastReport(forecastReport);
   // Escape "<" so the payload can never terminate the surrounding <script> block.
   const pagePayload = publicationPayload(payload);
+  // The public drawer shares exactly the static address written by this build.
+  for (const spec of pagePayload.specs) spec.sharePath = specPageName(spec);
   const json = JSON.stringify(pagePayload).replace(/</g, "\\u003c");
   // Fill each static block exactly once, before inserting the payload. The report
   // stays reachable without JavaScript even when no comparable grade is ready.

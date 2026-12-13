@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-13 (UTC, 01:28, targeted replay check)
+
+Checked 44 public feeds against the structured queue and prior takes. Added two completed testing replays published within the last hour, [AutomaticJak](https://www.youtube.com/watch?v=dOZXkQwNe3o) and [Megasett](https://www.youtube.com/watch?v=1BSLCziWMhs). Neither advertised a caption track yet. Obli's queued replay returned no subtitles on the Android client. NeekapHere's test was still short of two hours. Kalamazi and Shindigg were live. Four queued items, no new opinions or predictions, no authenticated or metered requests.
+
 ## 2026-12-13 (UTC, targeted follow-up)
 
 Checked all 44 feeds against the late December 12 nightly. Queued [NeekapHere's Retribution PTR test](https://www.youtube.com/watch?v=mF5ETBfe9ws) before the normal caption window. Obli's Death Knight test remains queued. No replay for the Kalamazi stream and no verified PTR coverage for the Critcake upload. No new opinion attributed.
