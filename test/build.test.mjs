@@ -41,6 +41,11 @@ test("build produces the tracker and fetchable launcher icons", async () => {
     assert.ok(!payloadLine.slice(payloadLine.indexOf("=")).includes("</"), "payload must escape < characters");
     const published = JSON.parse(payloadLine.match(/const DATA = (.*);$/)[1]);
     assert.ok(Array.isArray(published.creatorCredits), "publication must carry credits from the complete archive");
+    const full = buildPayload(await loadData(root));
+    assert.deepEqual(published.ptrBuilds.builds, full.ptrBuilds.builds.map(({ highlights, ...entry }) => entry),
+      "the home page avoids shipping a second copy of the patch notes");
+    assert.deepEqual(published.specs.map(s => s.buildChanges), full.specs.map(s => s.buildChanges),
+      "every scoped patch line stays in the corresponding drawer");
     assert.ok(published.creatorTakes.takes.every(t => !t.superseded) && published.creatorTakes.metaNotes.every(n => !n.superseded),
       "HTML serialization must use the compact publication payload");
     // The drawer's partition names come from the reviewed recipe, not from the template.
@@ -519,7 +524,9 @@ test("every published page carries a link preview naming itself", async () => {
     assert.ok(top.includes("index.html") && top.includes("forecast-report.html") && top.length >= 3, `pages built: ${top}`);
     const specPages = (await readdir(path.join(dist, SPEC_PAGE_DIR))).map(f => `${SPEC_PAGE_DIR}/${f}`);
     assert.equal(specPages.length, 40, "one page per spec");
-    const pages = [...top, ...specPages];
+    const rolePages = (await readdir(path.join(dist, "roles"))).map(f => `roles/${f}`);
+    assert.deepEqual(rolePages.sort(), ["roles/dps.html", "roles/healer.html", "roles/tank.html"]);
+    const pages = [...top, ...specPages, ...rolePages];
     const site = "https://wowspectracker.com/";
     const titles = new Set(), descriptions = new Set();
     for (const name of pages) {
@@ -579,8 +586,8 @@ test("every published page carries a link preview naming itself", async () => {
     if (forecastReport) assert.ok(links[0][1].includes(forecastReport.forecastPatch), "the link names the saved forecast's patch");
     assert.ok(!index.includes("__FORECAST_REPORT_LINK__"));
     assert.match(latest, /^\d{4}-\d{2}-\d{2}$/);
-    assert.deepEqual(lastmods.sort(), [[site, latest], ...specPages.map(name => [site + name, latest])].sort(),
-      "the tracker and the spec pages carry a lastmod, the newest snapshot date; the report and the archive state none");
+    assert.deepEqual(lastmods.sort(), [[site, latest], ...[...specPages, ...rolePages].map(name => [site + name, latest])].sort(),
+      "the tracker, spec and role pages carry a lastmod, the newest snapshot date; the report and the archive state none");
     assert.equal(new Set(locs).size, locs.length, "no page listed twice");
   } finally { await rm(root, { recursive: true, force: true }); }
 });

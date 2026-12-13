@@ -122,7 +122,7 @@ policy this replaces, and any older paragraph about waiting for 12.2, are histor
 - `npm run serve` — preview `dist/` at http://localhost:8317 (serves every published
   page: `/` → index.html, `/forecast-report.html` → the forecast report card, `/s1.html` →
   the frozen Season-1 archive, plus `/robots.txt`, `/sitemap.xml`, `/favicon.ico` and `/og-card.png`;
-  serve.mjs allowlists each by name, and serves `/specs/<name>.html` only for a file that
+  serve.mjs allowlists each by name, including `/roles/{dps,tank,healer}.html`, and serves `/specs/<name>.html` only for a file that
   is in `dist/specs/`; any other path under `/specs/` is a 404, with no index fallback)
 - `npm run report-card` — grade the frozen pre-launch projection. Pre-settlement it runs in
   DRIFT mode against the CURRENT live consensus. Pre-flip that consensus was 12.0.7 and
@@ -133,7 +133,9 @@ policy this replaces, and any older paragraph about waiting for 12.2, are histor
   `SETTLE_DAYS`) scores the forecast.
 - `node src/check-refresh.mjs --manifest|--age` — refresh integrity gates (nightly
   publish contract / staleness heartbeat) against `data/required-sources.json`
-- `npm run sources:check` — the heartbeat summary shows which live letters would
+- `npm run sources:check` — the heartbeat summary lists tier pages awaiting a
+  desktop retry. A later verified page clears its own entry, even when the
+  publisher has made no edits. The summary also shows which live letters would
   change if an overdue tier list were omitted. Add `-- --live` for an independent
   comparison of saved WoWMeta ratings and Bloodmallet charts with their publishers.
   Both modes are read-only and preserve the original data dates and grades.
@@ -928,7 +930,8 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   404 and the tracker had no canonical link. The build now writes both files
   (`robotsTxt`, `sitemapXml` in build.mjs): the sitemap lists exactly the pages that
   build wrote, and the tracker carries a `lastmod`, the registry's newest snapshot
-  date (so do the spec pages, below; the forecast report and the archive state none). Every page has one `rel="canonical"` equal to its `og:url`, and its `og:image` is
+  date. The spec and role pages also carry it. The forecast report and archive state none.
+  Every page has one `rel="canonical"` equal to its `og:url`, and its `og:image` is
   `og-card.png`, a 1200x630 card shown large (`summary_large_image`), where the 192px icon
   drew a thumbnail. The card's source is `src/assets/og-card.html`, which is not
   published: edit it, screenshot it at 1200x630 with web fonts loaded, and save over
@@ -1024,8 +1027,13 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
     counted in one sentence ("Not shown here: …") and stay on the tracker under their own
     dates. A leaderboard row is dated by its newest included log and says "leaderboard
     entries".
-  - **What is left on the tracker**: the forecast, writeups, expert takes, the patch feed
-    and known bugs. They belong to a PTR cycle or change daily, so the page's button,
+  - **Score history and context** (2026-12-12). Each spec page uses the last 30 days
+    of saved live trends. It separates scoring methods and records coverage changes
+    and grade changes, including reversals. Where available, show the latest live
+    tuning or patch entry and hotfix, and one specialist and one broader opinion
+    dated within the live season. Keep the date and citation for each.
+  - **What is left on the tracker**: the forecast, PTR writeups, full patch and opinion
+    history and known bugs. The page's button,
     "Open {spec} in the tracker", goes to `../index.html#spec=<class-spec>` for them. That
     slug is `specHashSlug`, which restates the template's `slugOf`; a build test reds if
     the template's line changes, and a UI invariant compares the link with `slugOf` run in
@@ -1038,8 +1046,14 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
     `src/serve.mjs` serves `/specs/<name>.html` for a file that is in `dist/specs/`
     (`fileFor`, pinned by `test/serve.test.mjs`; the module listens only when run
     directly, so the test can import it), and the deploy check (`src/verify-deployment.mjs`) adds every page in that folder to its
-    manifest, so a deploy is verified on 42 pages. `.gitattributes` pins `dist/specs/*.html`
-    to LF.
+    manifest. Each deploy verifies 45 pages, including the three role pages.
+    `.gitattributes` pins `dist/specs/*.html` and `dist/roles/*.html` to LF.
+  - **Role rankings** (`src/render-role-pages.mjs`). The tracker footer links to
+    `roles/dps.html`, `roles/tank.html` and `roles/healer.html`. Each spec links to
+    its own role. Both tables use the published scores and letters, keep unrated
+    specs visible, and show the comparison dates for the latest uninterrupted
+    segment of the 7-day window. The pages link to the corresponding Forever roles,
+    share the script-free spec template and join the sitemap on every build.
   - **Title and description** name the spec, its class and the live season ("Frost Mage
     Tier List | WoW Midnight Season 2"), and the description
     states both letters. Unlike the tracker's, they name the season, so they move at a
@@ -1125,7 +1139,7 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   the module and not a repository secret. The step checks the live key file before it
   sends, sends only addresses that start with the site's own, refuses a sitemap past
   `INDEXNOW_MAX_URLS`, makes one attempt, and is `continue-on-error`, so a refusal or an
-  outage never fails a deploy; its one log line says what happened ("IndexNow: 43 pages,
+  outage never fails a deploy; its one log line says what happened ("IndexNow: 46 pages,
   accepted (HTTP 200)"). The whole sitemap goes every time, because a nightly moves the
   snapshot date every page prints. `test/indexnow.test.mjs` runs it against stand-in
   fetches and pins the step's place in `deploy.yml`; no test talks to the network. The
@@ -1171,7 +1185,8 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   `index.html`, `forecast-report.html` and `s1.html`, with no fragment, because the gearing
   deep link was the only relative href that carried one. Since 2026-12-08 the allowlist
   also admits the spec pages, by one anchored shape, `specs/<words-joined-by-hyphens>.html`,
-  and the invariant counts them: one a spec, all in the footer's list. Any other relative
+  and the invariant counts them: one a spec, all in the footer's list. The three fixed
+  role-ranking addresses are allowed too (2026-12-12). Any other relative
   href is still a finding.
 - **Tracker switch** (2026-12-07, owner decision): the masthead's identity line carries a
   two-item switch, `.gameswitch`: "Retail" as plain text (this page) and "Forever" as the
@@ -1864,6 +1879,7 @@ src/      build.mjs · template.html · render.mjs · normalize.mjs · validate.
           non-current seasons and overwrites) ·
           render-spec-page.mjs + spec-page-template.html (the per-spec pages: 40
           script-free static pages written by every build from the publication payload) ·
+          render-role-pages.mjs (the three role pages built with the same template) ·
           analytics.mjs (the visit counter: GoatCounter's site code, pinned script and hash,
           the pixel for script-free pages, and the browser tests' block on its hosts) ·
           site-notice.mjs (the footer's fan-site notice: the Blizzard trademark and
@@ -1923,6 +1939,7 @@ dist/     index.html  (generated — open directly in a browser; the one LIVE pa
           invariant's href allowlist name each one explicitly)
           + specs/<spec>-<class>.html — one static page per spec, 40 of them, rebuilt and
           committed with the rest of dist/ since 2026-12-08
+          + roles/{dps,tank,healer}.html — role rankings, rebuilt alongside the spec pages
           + robots.txt, sitemap.xml, favicon.ico and og-card.png (the link-preview image), written
           by the build since 2026-12-08
           + <key>.txt — the IndexNow key file, written by the build since 2026-12-09
@@ -2260,7 +2277,7 @@ runs the tracker, forecast-report and archive invariants in Chromium,
 Firefox and WebKit. The Pages
 workflow keeps browsers outside publication and verifies the deployed pages
 (`index.html` and `forecast-report.html`, the gear explorer's page having left on
-2026-10-28, and since 2026-12-08 every page in `dist/specs/`, 42 in all) after
+2026-10-28, every page in `dist/specs/`, and the three fixed role pages, 45 in all) after
 deployment against the normalized hashes from that build's separate
 SHA-bound artifact. Its step in `deploy.yml` is "Verify every public page matches this
 commit" (it said "both public pages" until 2026-12-08, from when there were two). A stale or mismatched page fails the deploy workflow after

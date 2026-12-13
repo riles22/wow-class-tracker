@@ -10,6 +10,7 @@ import { validateData, loadData } from "./validate.mjs";
 import { buildPayload, publicationPayload, PHASES } from "./render.mjs";
 import { renderSeasonArchive } from "./render-season-archive.mjs";
 import { renderSpecPages, specPageLinksHTML, specPageName, SPEC_PAGE_DIR } from "./render-spec-page.mjs";
+import { renderRolePages, roleLinks } from "./render-role-pages.mjs";
 import { loadSnapshots } from "./report-card.mjs";
 import { createForecastReport, forecastReportHeading, renderForecastReport } from "./render-forecast-report.mjs";
 import { esc, inlineScripts, scriptTagCount } from "./html-safety.mjs";
@@ -30,11 +31,11 @@ export const SITE_URL = "https://wowspectracker.com/";
 
 /* What a crawler is told (2026-12-08). Both files 404'd until then, so a search engine
    found the forecast report and the archive only by following the page's own links.
-   The sitemap lists exactly the pages this build wrote. The tracker and the spec pages
+   The sitemap lists exactly the pages this build wrote. The tracker, spec and role pages
    carry a lastmod, the newest snapshot date in the source registry: they are the pages
    drawn from that registry, so it is a date the data owns. The forecast report and the
    archive state none. */
-const sitemapDated = name => name === "index.html" || name.startsWith(`${SPEC_PAGE_DIR}/`);
+const sitemapDated = name => name === "index.html" || name.startsWith(`${SPEC_PAGE_DIR}/`) || name.startsWith("roles/");
 export function robotsTxt() {
   return `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`;
 }
@@ -161,12 +162,19 @@ export async function build(root = ROOT) {
   const pagePayload = publicationPayload(payload);
   // The public drawer shares exactly the static address written by this build.
   for (const spec of pagePayload.specs) spec.sharePath = specPageName(spec);
-  const json = JSON.stringify(pagePayload).replace(/</g, "\\u003c");
+  // Drawer notes already carry the applicable highlights. The footer only reads the
+  // feed's date, links, headline and affected count. Keep the original for other pages.
+  const feed = pagePayload.ptrBuilds;
+  const interactive = feed ? { ...pagePayload, ptrBuilds: {
+    builds: feed.builds.map(({ highlights, ...entry }) => entry)
+  } } : pagePayload;
+  const json = JSON.stringify(interactive).replace(/</g, "\\u003c");
   // Fill each static block exactly once, before inserting the payload. The report
   // stays reachable without JavaScript even when no comparable grade is ready.
   const staticBlocks = {
     [STATIC_GRID_TOKEN]: staticGridHTML(pagePayload),
     [SPEC_PAGE_LINKS_TOKEN]: specPageLinksHTML(pagePayload),
+    __ROLE_LINKS__: roleLinks(),
     __FORECAST_REPORT_LINK__: forecastReportHTML
       ? `<p class="fine"><a href="forecast-report.html">${esc(forecastReportHeading(forecastReport))}</a></p>` : "",
     [SITE_NOTICE_TOKEN]: siteNoticeLinesHTML({ newTab: true })
@@ -221,6 +229,7 @@ export async function build(root = ROOT) {
      letters are the grid's. The tracker links to them twice: from the static grid's spec
      names, and from the footer's folded "Spec pages" list (both written above). */
   const specPages = await renderSpecPages(pagePayload, { root, siteUrl: SITE_URL });
+  const rolePages = await renderRolePages(pagePayload, { root, siteUrl: SITE_URL });
   // Normalize to LF: the HTML parser normalizes CRLF→LF before the browser hashes inline
   // scripts (a CRLF artifact from a Windows checkout would make the CSP hash unmatchable),
   // and it keeps local (Windows) and CI (Linux) builds byte-identical.
@@ -263,15 +272,18 @@ export async function build(root = ROOT) {
   for (const { name, page } of archivePages) {
     await writeFile(path.join(root, "dist", name), page);
   }
-  // The folder is rewritten whole, so a spec that was renamed or left the roster leaves
-  // no orphan page behind to be committed and deployed.
-  await rm(path.join(root, "dist", SPEC_PAGE_DIR), { recursive: true, force: true });
-  await mkdir(path.join(root, "dist", SPEC_PAGE_DIR), { recursive: true });
-  for (const { name, html: page } of specPages) {
+  // Recreate both generated folders so retired ranking pages cannot stay published.
+  for (const folder of [SPEC_PAGE_DIR, "roles"]) {
+    const dir = path.join(root, "dist", folder);
+    await rm(dir, { recursive: true, force: true });
+    await mkdir(dir, { recursive: true });
+  }
+  const rankings = [...specPages, ...rolePages];
+  for (const { name, html: page } of rankings) {
     await writeFile(path.join(root, "dist", ...name.split("/")), page);
   }
   const published = ["index.html", ...(forecastReportHTML ? ["forecast-report.html"] : []), ...archivePages.map(p => p.name),
-    ...specPages.map(p => p.name)];
+    ...rankings.map(p => p.name)];
   await writeFile(path.join(root, "dist", "robots.txt"), robotsTxt());
   // The IndexNow key file (src/indexnow.mjs): public on purpose, it is how a submission is tied to this host.
   await writeFile(path.join(root, "dist", INDEXNOW_KEY_FILE), INDEXNOW_KEY);
@@ -281,6 +293,7 @@ export async function build(root = ROOT) {
     specCount: payload.meta.specCount,
     trackedCount: payload.meta.trackedCount,
     specPages: specPages.length,
+    rolePages: rolePages.length,
     bytes: Buffer.byteLength(html)
   };
 }
@@ -289,7 +302,7 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 if (isMain) {
   try {
     const result = await build();
-    console.log(`✓ built dist/index.html — ${result.specCount} specs, ${result.trackedCount} PTR-tracked, ${(result.bytes / 1024).toFixed(1)} KB; ${result.specPages} spec pages in dist/${SPEC_PAGE_DIR}/`);
+    console.log(`✓ built dist/index.html — ${result.specCount} specs, ${result.trackedCount} PTR-tracked, ${(result.bytes / 1024).toFixed(1)} KB; ${result.specPages} spec pages, ${result.rolePages} role pages`);
   } catch (error) {
     console.error("✗ " + error.message);
     process.exit(1);

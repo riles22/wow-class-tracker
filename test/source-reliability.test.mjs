@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PHASES } from "../src/normalize.mjs";
-import { publicationImpact, checkWowmeta, checkBloodmallet } from "../src/source-reliability.mjs";
+import { publicationImpact, checkWowmeta, checkBloodmallet, tierRecovery } from "../src/source-reliability.mjs";
 
 const scales = JSON.parse(readFileSync(new URL("../data/scales.json", import.meta.url)));
 const config = { requirements: [{ key: "editor", date: { type: "pages", sourceId: "editor" }, published: { maxAgeDays: 45 } }] };
@@ -18,6 +18,27 @@ const inputs = () => ({
       raid: { editor: "C", other: "C" }, mplus: { editor: "A" } } }
   ],
   scales
+});
+
+test("desktop recovery is per page and respects later checks without changing the nightly", () => {
+  const { sources } = inputs();
+  const manifest = { run: "2026-12-13", sources: [{ source: "editor", result: "blocked" }] };
+  const rules = { requirements: [{ ...config.requirements[0], maxAgeDays: 4 }] };
+  sources[0].pages = [{ ...page }, { ...page, bracket: "mplus", snapshot: manifest.run }, { ...page, ancillary: true }];
+  const before = structuredClone({ sources, manifest });
+  const queue = () => tierRecovery(rules, sources, manifest, "2026-12-13");
+  assert.deepEqual(queue().map(p => [p.bracket, p.reason, p.checked, p.published]),
+    [["raid", "blocked", "2026-12-12", "2026-08-10"]]);
+  assert.deepEqual({ sources, manifest }, before);
+  sources[0].pages[0].snapshot = manifest.run;
+  assert.deepEqual(queue(), []);
+  manifest.sources[0].result = "success";
+  sources[0].pages[0].snapshot = "2026-12-08";
+  assert.equal(queue()[0].reason, "overdue");
+  sources[0].pages[0].snapshot = null;
+  assert.equal(queue()[0].checked, null);
+  sources[0].era = "ptr";
+  assert.deepEqual(queue(), []);
 });
 
 test("old publications are measured independently with actual scales and keep the input intact", () => {

@@ -2,13 +2,13 @@
 <html lang="en">
 <!--
   ══════════════════════════════════════════════════════════════════════
-   Spec Tracker: one spec's page  —  Made by riles22
+   Spec Tracker: spec and role pages  —  Made by riles22
    github.com/riles22/wow-class-tracker
    If you share, fork, or repost this file, please keep the credit.
   ══════════════════════════════════════════════════════════════════════
 
   PRESENTATION ONLY. Every name, letter, number and date on this page is injected at
-  build time by src/render-spec-page.mjs, from the same payload the tracker's grid is
+  build time by the spec and role renderers, from the same payload the tracker's grid is
   drawn from. This page carries ZERO JavaScript: it is a plain document a crawler or a
   no-script reader gets whole, and its Content-Security-Policy refuses script outright.
 -->
@@ -60,7 +60,7 @@
     font-variant-numeric:tabular-nums; font-feature-settings:'tnum' 1}
   a{color:var(--accent-2); text-decoration:none}
   a:hover{text-decoration:underline}
-  a:focus-visible{outline:2px solid var(--accent-2); outline-offset:3px; border-radius:3px}
+  a:focus-visible,summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:3px; border-radius:3px}
   .skiplink{position:absolute; left:-9999px; top:8px; background:var(--bg-3); color:var(--ink);
     border:1px solid var(--edge-2); border-radius:7px; padding:8px 12px; z-index:2}
   .skiplink:focus{left:12px}
@@ -143,6 +143,26 @@
   .set dd:last-child{margin-bottom:0}
   .speclinks{list-style:none; margin:0 0 6px; padding:0; display:flex; flex-wrap:wrap; gap:4px 16px;
     font-family:var(--mono); font-size:12.5px}
+  .rolelinks{display:flex; gap:4px 16px; flex-wrap:wrap; font-size:14px; margin:12px 0}
+  .rolelinks a,.rankings a{display:inline-flex; align-items:center; min-height:32px}
+  .rankings th:first-child{width:46%}
+  .rankings td{vertical-align:middle}
+  .rankings thead th{background:var(--bg-3)}
+  .rankings tr > :last-child{width:23%}
+  .rankings .tier{margin-right:7px}
+  .rankings .score{margin:0; display:inline-block}
+  .readings{overflow-wrap:anywhere; padding-left:1.25rem; margin:8px 0}
+  .readings li{margin-bottom:10px}
+  .readings small{display:block; color:var(--ink-dim)}
+  summary{cursor:pointer; color:var(--accent-2); line-height:2.4}
+  .rolelinks + section h2{margin-top:16px}
+  .rolelinks + .note{margin-bottom:8px}
+  .movement{border-left:3px solid var(--edge-2); padding-left:12px; margin:14px 0}
+  .movement p{margin:2px 0 6px}
+  .movement b{color:var(--ink)}
+  .movement .readings{font-size:14px}
+  .gain{color:var(--t-b)}
+  .loss{color:#f69c93}
 
   footer{margin-top:44px; border-top:1px solid var(--edge); padding-top:20px; color:var(--ink-dim); font-size:12.5px}
   .fine{margin:0 0 10px; max-width:76ch; line-height:1.6}
@@ -152,6 +172,8 @@
 
   @media(pointer:coarse){
     .open{min-height:44px}
+    .rolelinks a,.rankings a,summary{min-height:44px}
+    .readings a{display:inline-block; min-height:26px; line-height:26px}
     .brand, .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
   }
   @media(max-width:560px){
@@ -187,12 +209,12 @@
     </span>
   </nav>
   <h1>__SPEC__ <span>tier list</span></h1>
-  <p class="kicker">__ROLE__ · WoW Midnight __SEASON__</p>
+  <p class="kicker">__KICKER__</p>
 
   __BODY__
 
   <footer>
-    <p class="fine">This page is built from the same data as <a href="__TRACKER_HREF__">this spec's row in the tracker</a>, so a letter here is the letter there. It gathers what its sources publish and links back to them; it does not replace them.</p>
+    <p class="fine">These grades use the same data as the <a href="__TRACKER_HREF__">interactive tracker</a>. Follow the source links for the full tier lists.</p>
     __FOREVER_NOTE__
     <p class="credit">Made by <a href="https://github.com/riles22" rel="noopener"><b>riles22</b></a> &nbsp;·&nbsp; Spec Tracker &nbsp;·&nbsp; © 2026
       <span class="keep">An original project. If you share or fork it, please keep the credit.</span>

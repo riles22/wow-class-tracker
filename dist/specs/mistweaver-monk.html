@@ -2,13 +2,13 @@
 <html lang="en">
 <!--
   ══════════════════════════════════════════════════════════════════════
-   Spec Tracker: one spec's page  —  Made by riles22
+   Spec Tracker: spec and role pages  —  Made by riles22
    github.com/riles22/wow-class-tracker
    If you share, fork, or repost this file, please keep the credit.
   ══════════════════════════════════════════════════════════════════════
 
   PRESENTATION ONLY. Every name, letter, number and date on this page is injected at
-  build time by src/render-spec-page.mjs, from the same payload the tracker's grid is
+  build time by the spec and role renderers, from the same payload the tracker's grid is
   drawn from. This page carries ZERO JavaScript: it is a plain document a crawler or a
   no-script reader gets whole, and its Content-Security-Policy refuses script outright.
 -->
@@ -61,7 +61,7 @@
     font-variant-numeric:tabular-nums; font-feature-settings:'tnum' 1}
   a{color:var(--accent-2); text-decoration:none}
   a:hover{text-decoration:underline}
-  a:focus-visible{outline:2px solid var(--accent-2); outline-offset:3px; border-radius:3px}
+  a:focus-visible,summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:3px; border-radius:3px}
   .skiplink{position:absolute; left:-9999px; top:8px; background:var(--bg-3); color:var(--ink);
     border:1px solid var(--edge-2); border-radius:7px; padding:8px 12px; z-index:2}
   .skiplink:focus{left:12px}
@@ -144,6 +144,26 @@
   .set dd:last-child{margin-bottom:0}
   .speclinks{list-style:none; margin:0 0 6px; padding:0; display:flex; flex-wrap:wrap; gap:4px 16px;
     font-family:var(--mono); font-size:12.5px}
+  .rolelinks{display:flex; gap:4px 16px; flex-wrap:wrap; font-size:14px; margin:12px 0}
+  .rolelinks a,.rankings a{display:inline-flex; align-items:center; min-height:32px}
+  .rankings th:first-child{width:46%}
+  .rankings td{vertical-align:middle}
+  .rankings thead th{background:var(--bg-3)}
+  .rankings tr > :last-child{width:23%}
+  .rankings .tier{margin-right:7px}
+  .rankings .score{margin:0; display:inline-block}
+  .readings{overflow-wrap:anywhere; padding-left:1.25rem; margin:8px 0}
+  .readings li{margin-bottom:10px}
+  .readings small{display:block; color:var(--ink-dim)}
+  summary{cursor:pointer; color:var(--accent-2); line-height:2.4}
+  .rolelinks + section h2{margin-top:16px}
+  .rolelinks + .note{margin-bottom:8px}
+  .movement{border-left:3px solid var(--edge-2); padding-left:12px; margin:14px 0}
+  .movement p{margin:2px 0 6px}
+  .movement b{color:var(--ink)}
+  .movement .readings{font-size:14px}
+  .gain{color:var(--t-b)}
+  .loss{color:#f69c93}
 
   footer{margin-top:44px; border-top:1px solid var(--edge); padding-top:20px; color:var(--ink-dim); font-size:12.5px}
   .fine{margin:0 0 10px; max-width:76ch; line-height:1.6}
@@ -153,6 +173,8 @@
 
   @media(pointer:coarse){
     .open{min-height:44px}
+    .rolelinks a,.rankings a,summary{min-height:44px}
+    .readings a{display:inline-block; min-height:26px; line-height:26px}
     .brand, .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
   }
   @media(max-width:560px){
@@ -193,6 +215,8 @@
   <p class="lede">On the Season 2 consensus, Mistweaver Monk is <span class="tier t-b" data-letter="lede-raid">B</span> in raid and <span class="tier t-b" data-letter="lede-mplus">B</span> in Mythic+, among healers. Latest snapshot <time datetime="2026-12-13">2026-12-13</time>.</p>
 <p class="cta"><a class="open" href="../index.html#spec=monk-mistweaver">Open Mistweaver Monk in the tracker</a><span>See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports.</span></p>
 
+<nav class="rolelinks" aria-label="More about this spec"><a href="../roles/healer.html">Healer rankings</a> <a href="#h-history">History</a> <a href="#h-opinions">Opinions</a> <a href="#h-live">Updates</a></nav>
+
 <section aria-labelledby="h-ratings">
 <h2 id="h-ratings">Consensus and each list's letter</h2>
 <p class="note">Letters compare Mistweaver Monk with other healers, not with every spec in the game. The small number beside a letter is its place on one 0–100 scale; the consensus is the mean of the lists' numbers.</p>
@@ -200,10 +224,10 @@
 <thead><tr><th scope="col">List</th><th scope="col">Raid</th><th scope="col">Mythic+</th></tr></thead>
 <tbody>
 <tr class="consrow"><th scope="row">Consensus</th><td><span class="tier t-b" data-letter="cons-raid">B</span><span class="score">49</span><span class="when">mean of 4 lists</span></td><td><span class="tier t-b" data-letter="cons-mplus">B</span><span class="score">54</span><span class="when">mean of 4 lists</span></td></tr>
-<tr><th scope="row">Icy Veins</th><td><span class="tier t-b" data-letter="icyveins-raid">B</span><span class="score">48</span><span class="when">published <time datetime="2026-11-30">2026-11-30</time><br>checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.icy-veins.com/wow/healer-rankings-tier-list" rel="noopener">the list</a></span></td><td><span class="tier t-a" data-letter="icyveins-mplus">A</span><span class="score">66</span><span class="when">published <time datetime="2026-11-30">2026-11-30</time><br>checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.icy-veins.com/wow/mythic-healer-tier-list" rel="noopener">the list</a></span></td></tr>
+<tr><th scope="row">Icy Veins</th><td><span class="tier t-b" data-letter="icyveins-raid">B</span><span class="score">48</span><span class="when">published <time datetime="2026-11-30">2026-11-30</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.icy-veins.com/wow/healer-rankings-tier-list" rel="noopener">the list</a></span></td><td><span class="tier t-a" data-letter="icyveins-mplus">A</span><span class="score">66</span><span class="when">published <time datetime="2026-11-30">2026-11-30</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.icy-veins.com/wow/mythic-healer-tier-list" rel="noopener">the list</a></span></td></tr>
 <tr><th scope="row">Method</th><td><span class="tier t-b" data-letter="method-raid">B</span><span class="score">48</span><span class="when">published <time datetime="2026-08-10">2026-08-10</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.method.gg/guides/tier-list/raiding" rel="noopener">the list</a></span></td><td><span class="tier t-b" data-letter="method-mplus">B</span><span class="score">48</span><span class="when">published <time datetime="2026-10-14">2026-10-14</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.method.gg/guides/tier-list/mythic-plus" rel="noopener">the list</a></span></td></tr>
-<tr><th scope="row">Wowhead</th><td><span class="tier t-b" data-letter="wowhead-raid">B</span><span class="score">52</span><span class="when">published <time datetime="2026-11-03">2026-11-03</time><br>checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.wowhead.com/guide/classes/tier-lists/healer-rankings-raids" rel="noopener">the list</a></span></td><td><span class="tier t-b" data-letter="wowhead-mplus">B</span><span class="score">52</span><span class="when">published <time datetime="2026-10-13">2026-10-13</time><br>checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.wowhead.com/guide/classes/tier-lists/healer-rankings-mythic-plus" rel="noopener">the list</a></span></td></tr>
-<tr><th scope="row">Archon</th><td><span class="tier t-b" data-letter="archon-raid">B</span><span class="score">48</span><span class="when">checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.archon.gg/wow/tier-list/healer-rankings/raid/mythic/all-bosses" rel="noopener">the list</a></span></td><td><span class="tier t-b" data-letter="archon-mplus">B</span><span class="score">48</span><span class="when">checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.archon.gg/wow/tier-list/healer-rankings/mythic-plus/10/all-dungeons/this-week" rel="noopener">the list</a></span></td></tr>
+<tr><th scope="row">Wowhead</th><td><span class="tier t-b" data-letter="wowhead-raid">B</span><span class="score">52</span><span class="when">published <time datetime="2026-11-03">2026-11-03</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.wowhead.com/guide/classes/tier-lists/healer-rankings-raids" rel="noopener">the list</a></span></td><td><span class="tier t-b" data-letter="wowhead-mplus">B</span><span class="score">52</span><span class="when">published <time datetime="2026-10-13">2026-10-13</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.wowhead.com/guide/classes/tier-lists/healer-rankings-mythic-plus" rel="noopener">the list</a></span></td></tr>
+<tr><th scope="row">Archon</th><td><span class="tier t-b" data-letter="archon-raid">B</span><span class="score">48</span><span class="when">checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.archon.gg/wow/tier-list/healer-rankings/raid/mythic/all-bosses" rel="noopener">the list</a></span></td><td><span class="tier t-b" data-letter="archon-mplus">B</span><span class="score">48</span><span class="when">checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.archon.gg/wow/tier-list/healer-rankings/mythic-plus/10/all-dungeons/this-week" rel="noopener">the list</a></span></td></tr>
 </tbody>
 </table>
 <p class="note">Consensus letter by mean score: <b>S</b> from 88 · <b>A+</b> from 74 · <b>A</b> from 58 · <b>B</b> from 40 · <b>C</b> from 0. <b>±</b> marks lists 40 or more points apart. A dash means the list does not rank this spec there, or its page does not describe Season 2 and is not counted.</p>
@@ -215,6 +239,12 @@
 </ul>
 <p class="note">Archon raid survivability tier: <b>A</b>, <time datetime="2026-12-12">2026-12-12</time>. A separate rating from that source; it is not part of the consensus.</p>
 </section>
+
+<section aria-labelledby="h-history"><h2 id="h-history">Score history</h2><p class="note">Live consensus out of 100 over the last 30 days of saved results. Each comparison uses the same scoring method.</p><p class="note"><time datetime="2026-12-12">2026-12-12</time> · Archon switched its raid basis from Heroic to Mythic.</p><div class="movement"><p class="note"><time datetime="2026-12-12">2026-12-12</time> – <time datetime="2026-12-13">2026-12-13</time></p><p><b>Raid</b> 49 → 49 (0 pts) · <b>Mythic+</b> 54 → 54 (0 pts)</p></div><div class="movement"><p class="note"><time datetime="2026-11-13">2026-11-13</time> – <time datetime="2026-12-11">2026-12-11</time></p><p><b>Raid</b> 55 → 55 (0 pts) · <b>Mythic+</b> 48 → 48 (0 pts)</p></div></section>
+
+<section aria-labelledby="h-opinions"><h2 id="h-opinions">Expert commentary</h2><p class="note">Selected opinions from this season. Only tier lists count toward the consensus.</p><ul class="readings"><li><a href="https://youtu.be/L4LNAG87abo?t=702" rel="noopener">izen (Izenhart)</a> · <time datetime="2026-10-26">2026-10-26</time> · Raid<br>He puts Mistweaver in the bottom four raid healers, saying it was expected to stay poor even after its buffs.</li><li><a href="https://youtu.be/JmnjFUK1_cs?t=307" rel="noopener">LBNinja7</a> · <time datetime="2026-10-24">2026-10-24</time> · Raid<br>He puts Mistweaver in the middle of the raid pack with very few kills on the final bosses, but argues the low count is mostly a player-base effect rather than power: long-time Monks left the spec before the buffs arrived. He adds that one player accounts for about a fifth of the Monk parses, so the average may be lower than the chart shows. Supersedes his two 2026-10-02 raid Mistweaver takes.</li></ul></section>
+
+<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><ul class="readings"><li><a href="https://www.wowhead.com/news=383617/world-of-warcraft-midnight-hotfixes-october-27" rel="noopener">Hotfix</a> · <time datetime="2026-10-27">2026-10-27</time><br>— Resolved an issue that caused the Mistline talent to sometimes not properly heal the lowest health target.</li></ul></section>
 
 <section aria-labelledby="h-numbers">
 <h2 id="h-numbers">Season 2 numbers</h2>
@@ -278,7 +308,7 @@
 </section>
 
   <footer>
-    <p class="fine">This page is built from the same data as <a href="../index.html#spec=monk-mistweaver">this spec's row in the tracker</a>, so a letter here is the letter there. It gathers what its sources publish and links back to them; it does not replace them.</p>
+    <p class="fine">These grades use the same data as the <a href="../index.html#spec=monk-mistweaver">interactive tracker</a>. Follow the source links for the full tier lists.</p>
     <p class="fine">Playing WoW: Forever? The <a href="https://forever.wowspectracker.com/" rel="noopener">Forever spec tracker</a> has that game's tier lists.</p>
     <p class="credit">Made by <a href="https://github.com/riles22" rel="noopener"><b>riles22</b></a> &nbsp;·&nbsp; Spec Tracker &nbsp;·&nbsp; © 2026
       <span class="keep">An original project. If you share or fork it, please keep the credit.</span>

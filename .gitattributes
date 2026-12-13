@@ -20,6 +20,7 @@ dist/*.html text eol=lf
 # carry no script hash, but the build writes them LF and the nightly commits them, so
 # unpinned they would show as modified after every Windows rebuild.
 dist/specs/*.html text eol=lf
+dist/roles/*.html text eol=lf
 # robots.txt and sitemap.xml are written LF by the same build (2026-12-08); pinned so a
 # Windows rebuild never shows them as modified.
 dist/robots.txt  text eol=lf

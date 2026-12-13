@@ -17,9 +17,8 @@
      and dated on or after the season opened (PHASES.liveSince, the tracker's own season
      test). PTR test numbers, Warcraft Logs' retained pre-season aggregates and anything
      older are counted in one sentence and left on the tracker, where each has its caveat;
-   - the forecast, writeups, expert takes, patch feed and known bugs are not here at all.
-     They belong to a PTR cycle or change daily, and the page links to the spec's drawer on
-     the tracker for them.
+   - current-season expert opinions and live game changes get their own dated sections.
+     The forecast and PTR notes stay in the interactive tracker.
 
    src/spec-page-template.html is presentation only (rule 4): every name, letter, number and
    date on a page is injected here, and everything data-driven passes through esc(). */
@@ -67,7 +66,7 @@ export function specPagePlan(published) {
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}/;
 const day = value => (String(value ?? "").match(ISO_DAY) ?? [null])[0];
-const time = value => { const d = day(value); return d ? `<time datetime="${d}">${d}</time>` : ""; };
+export const time = value => { const d = day(value); return d ? `<time datetime="${d}">${d}</time>` : ""; };
 const safeHref = url => /^https:\/\//i.test(String(url ?? "")) ? String(url) : null;
 const link = (url, text) => { const href = safeHref(url); return href ? `<a href="${esc(href)}" rel="noopener">${text}</a>` : text; };
 // The tracker prints numbers with toLocaleString("en-US"); the same call keeps the two alike.
@@ -77,14 +76,15 @@ const num = value => typeof value === "number" && Number.isFinite(value) ? value
 const tierClass = tier => "t-" + String(tier).toLowerCase().replace(/\+/g, "plus").replace(/[^a-z]/g, "");
 /* data-letter is what the build test and the UI invariant read a letter by: "cons-raid",
    "icyveins-mplus". It carries the letter's identity, never the letter. */
-const letterChip = (tier, key) => tier
+export const letterChip = (tier, key) => tier
   ? `<span class="tier ${tierClass(tier)}" data-letter="${esc(key)}">${esc(tier)}</span>`
   : `<span class="none" data-letter="${esc(key)}">—</span>`;
 
-const BRACKETS = [["raid", "Raid", "raid"], ["mplus", "Mythic+", "Mythic+"]];
+export const BRACKETS = [["raid", "Raid", "raid"], ["mplus", "Mythic+", "Mythic+"]];
+export const ROLE_PAGES = Object.freeze({ DPS: "roles/dps.html", Tank: "roles/tank.html", Healer: "roles/healer.html" });
 const ROLE_GROUP = { DPS: "DPS specs", Healer: "healers", Tank: "tanks" };
 const roleGroup = role => ROLE_GROUP[role] ?? `${role} specs`;
-const seasonNameOf = (phases, season = phases.liveSeason) => {
+export const seasonNameOf = (phases, season = phases.liveSeason) => {
   const i = (phases.seasonOrder ?? []).indexOf(season);
   return i < 0 ? "the live season" : `Season ${i + 1}`;
 };
@@ -264,6 +264,82 @@ ${set.set4 ? `<dt>4-piece</dt><dd>${esc(set.set4)}</dd>` : ""}
 </section>`;
 }
 
+function pageLinks(spec, history, opinions, news) {
+  const links = [
+    Object.hasOwn(ROLE_PAGES, spec.role) && `<a href="../${ROLE_PAGES[spec.role]}">${esc(spec.role)} rankings</a>`,
+    history && '<a href="#h-history">History</a>',
+    opinions && '<a href="#h-opinions">Opinions</a>',
+    news && '<a href="#h-live">Updates</a>',
+  ].filter(Boolean);
+  return links.length ? `<nav class="rolelinks" aria-label="More about this spec">${links.join(" ")}</nav>` : "";
+}
+
+export function scoreChange(row) {
+  if (!row) return "—";
+  const delta = row.delta;
+  const label = `${delta > 0 ? "+" : ""}${delta} ${Math.abs(delta) === 1 ? "pt" : "pts"}`;
+  return delta ? `<span class="${delta > 0 ? "gain" : "loss"}">${esc(label)}</span>` : label;
+}
+
+function historySection(spec, published) {
+  const key = `${spec.class}|${spec.spec}`;
+  const periods = published.history?.trends?.[30] ?? [];
+  const source = id => esc(published.sources?.find(s => s.id === id)?.name ?? id);
+  const panels = periods.map(p => {
+    const net = BRACKETS.map(([b, label]) => {
+      const item = p.rows[key]?.[b];
+      return item ? `<b>${label}</b> ${esc(item.from)} → ${esc(item.to)} (${scoreChange(item)})` : "";
+    }).filter(Boolean);
+    const changes = [...(p.changes[key] ?? [])].reverse().map(item => {
+      const reasons = [
+        ...(item.grades ?? []).map(g => `${source(g.source)} ${esc(g.from)} → ${esc(g.to)}`),
+        ...(item.coverage ?? []).map(c => `${source(c.source)} ${c.joined ? "joined" : "left"} the consensus`),
+      ];
+      return `<li>${time(item.start)} → ${time(item.end)} · ${item.bracket === "raid" ? "Raid" : "Mythic+"} ` +
+        `${esc(item.from)} → ${esc(item.to)}<small>${reasons.join(" · ") || "No source change recorded."}</small></li>`;
+    });
+    if (!net.length && !changes.length) return "";
+    const more = changes.length > 1 ? `<details><summary>Earlier changes (${changes.length - 1})</summary>` +
+      `<ul class="readings">${changes.slice(1).join("")}</ul></details>` : "";
+    return `<div class="movement"><p class="note">${time(p.start)} – ${time(p.end)}</p>` +
+      `<p>${net.join(" · ")}</p>` +
+      (changes.length ? `<ul class="readings">${changes[0]}</ul>${more}` : "") + "</div>";
+  });
+  if (!panels.some(Boolean)) return "";
+  const resets = periods.filter(p => p.reason).map(p => `${time(p.start)} · ${esc(p.reason)}`);
+  return `<section aria-labelledby="h-history"><h2 id="h-history">Score history</h2>` +
+    `<p class="note">Live consensus out of 100 over the last 30 days of saved results. Each comparison uses the same scoring method.</p>` +
+    (resets.length ? `<p class="note">${resets.join(" ")}</p>` : "") + panels.join("") + "</section>";
+}
+
+/* Select one recent specialist and one broader opinion. A PTR preview from
+   a previous patch can be dated inside this season but still concern testing. */
+function liveContext(spec, published, phases) {
+  const newest = (a, b) => b.date.localeCompare(a.date);
+  const { takes = [], metaNotes = [] } = published.creatorTakes ?? {};
+  const opinions = [takes, metaNotes].map(list => list.filter(t =>
+    t.class === spec.class && t.spec === spec.spec && !t.superseded && (t.claim || t.note) &&
+    inSeason(t.date, phases) && !/\bPTR\b/i.test((t.patchContext ?? "").split(" — ")[0])).sort(newest)[0]).filter(Boolean).sort(newest);
+  const by = opinions.map(t => {
+    const credit = t.via === "discord" ? esc(t.sourceLabel || t.creator) : link(t.url, esc(t.creator));
+    const scope = BRACKETS.find(([b]) => b === t.bracket)?.[1];
+    return `<li>${credit} · ${time(t.date)}${scope ? " · " + scope : ""}<br>${esc(t.claim || t.note)}</li>`;
+  });
+  const feed = (spec.buildChanges ?? []).filter(b =>
+    b.realm === "live" && b.lines?.length && inSeason(b.date, phases)).sort(newest);
+  const updates = [feed[0], feed.find(b => b.kind === "hotfix")].filter((b, i, all) => b && all.indexOf(b) === i);
+  const news = updates.map(b => {
+    const kind = b.kind === "hotfix" ? "Hotfix" : b.kind === "patch-notes" ? "Patch notes" : "Tuning notes";
+    const source = link(b.forumUrl || b.wowheadUrl, kind);
+    return `<li>${source} · ${time(b.date)}<br>${b.lines.map(line => esc(line.text)).join("<br>")}</li>`;
+  });
+  return {
+    opinions: by.length ? `<section aria-labelledby="h-opinions"><h2 id="h-opinions">Expert commentary</h2>` +
+      `<p class="note">Selected opinions from this season. Only tier lists count toward the consensus.</p><ul class="readings">${by.join("")}</ul></section>` : "",
+    news: news.length ? `<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><ul class="readings">${news.join("")}</ul></section>` : "",
+  };
+}
+
 function relatedSection(spec, plan) {
   const others = plan.filter(p => !(p.spec.class === spec.class && p.spec.spec === spec.spec));
   const list = items => items.map(p => `<li><a href="${esc(p.slug)}.html">${esc(p.spec.spec)} ${esc(p.spec.class)}</a></li>`).join("");
@@ -316,6 +392,8 @@ export function renderSpecPage(spec, published, { template, phases = PHASES, sit
 <p class="cta"><a class="open" href="${esc(meta.trackerHref)}">Open ${esc(meta.name)} in the tracker</a>` +
     `<span>${cycle ? `See the ${esc(cycle)} forecast and check` : "Check"} for patch notes, expert takes and bug reports.</span></p>`;
 
+  const history = historySection(spec, published);
+  const { opinions, news } = liveContext(spec, published, phases);
   const tokens = {
     // The page has no script, so its visit is counted by a 1x1 image (src/analytics.mjs).
     __VISIT_PIXEL__: visitPixelHTML(new URL(meta.url).pathname, meta.name),
@@ -330,13 +408,17 @@ export function renderSpecPage(spec, published, { template, phases = PHASES, sit
     __URL__: esc(meta.url),
     __SITE__: esc(siteUrl),
     __SPEC__: esc(meta.name),
-    __ROLE__: esc(spec.role),
-    __SEASON__: esc(`${meta.season} (${phases.liveLabel})`),
+    __KICKER__: esc(`${spec.role} · WoW Midnight ${meta.season} (${phases.liveLabel})`),
     __SEASON_CHIP__: esc(`${meta.season} · ${phases.liveLabel}`.toUpperCase()),
     __TRACKER_HREF__: esc(meta.trackerHref),
-    __BODY__: [lede, ratingsSection(spec, published, phases), numbersSection(spec, published, phases),
+    __BODY__: [lede, pageLinks(spec, history, opinions, news), ratingsSection(spec, published, phases),
+      history, opinions, news, numbersSection(spec, published, phases),
       tierSetSection(spec, phases), relatedSection(spec, plan)].filter(Boolean).join("\n\n"),
   };
+  return staticPageHTML(template, tokens);
+}
+
+export function staticPageHTML(template, tokens) {
   for (const token of Object.keys(tokens)) {
     if (!template.includes(token)) throw new Error(`spec-page-template.html is missing the ${token} placeholder`);
   }
@@ -353,7 +435,7 @@ export function renderSpecPage(spec, published, { template, phases = PHASES, sit
     `font-src https://fonts.gstatic.com; img-src 'self' data: ${VISIT_PIXEL_IMG_SRC}; base-uri 'none'; form-action 'none'`;
   html = html.replace('<meta charset="UTF-8">', `<meta charset="UTF-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">`);
   if (scriptTagCount(html) !== 0) {
-    throw new Error(`render-spec-page: a script tag reached ${meta.name}'s page; these pages are script-free by contract`);
+    throw new Error(`render-spec-page: a script tag reached ${tokens.__SPEC__}'s page; these pages are script-free by contract`);
   }
   return html;
 }

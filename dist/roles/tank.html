@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  ══════════════════════════════════════════════════════════════════════
+   Spec Tracker: spec and role pages  —  Made by riles22
+   github.com/riles22/wow-class-tracker
+   If you share, fork, or repost this file, please keep the credit.
+  ══════════════════════════════════════════════════════════════════════
+
+  PRESENTATION ONLY. Every name, letter, number and date on this page is injected at
+  build time by the spec and role renderers, from the same payload the tracker's grid is
+  drawn from. This page carries ZERO JavaScript: it is a plain document a crawler or a
+  no-script reader gets whole, and its Content-Security-Policy refuses script outright.
+-->
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="riles22">
+<meta name="robots" content="index,follow">
+<title>WoW Midnight Tank Tier List | Raid and Mythic+ Season 2</title>
+<meta name="description" content="Compare 6 Tank specs in WoW Midnight Season 2. See raid and Mythic+ tier lists, consensus scores and recent changes by specialization.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Spec Tracker">
+<meta property="og:title" content="WoW Midnight Tank Tier List | Raid and Mythic+ Season 2">
+<meta property="og:description" content="Compare 6 Tank specs in WoW Midnight Season 2. See raid and Mythic+ tier lists, consensus scores and recent changes by specialization.">
+<meta property="og:url" content="https://wowspectracker.com/roles/tank.html">
+<link rel="canonical" href="https://wowspectracker.com/roles/tank.html">
+<meta property="og:image" content="https://wowspectracker.com/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Spec Tracker: every major WoW tier list, one consensus">
+<meta property="og:image:type" content="image/png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WoW Midnight Tank Tier List | Raid and Mythic+ Season 2">
+<meta name="twitter:description" content="Compare 6 Tank specs in WoW Midnight Season 2. See raid and Mythic+ tier lists, consensus scores and recent changes by specialization.">
+<meta name="twitter:image" content="https://wowspectracker.com/og-card.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect x=%222%22 y=%222%22 width=%2260%22 height=%2260%22 rx=%2214%22 fill=%22%23130B22%22 stroke=%22%23B57BEE%22 stroke-opacity=%22.45%22 stroke-width=%222.5%22/><rect x=%2212%22 y=%2213%22 width=%2240%22 height=%229%22 rx=%224.5%22 fill=%22%23F0C24B%22/><rect x=%2212%22 y=%2227.5%22 width=%2229%22 height=%229%22 rx=%224.5%22 fill=%22%23C77DFF%22/><rect x=%2212%22 y=%2242%22 width=%2219%22 height=%229%22 rx=%224.5%22 fill=%22%236AA8F0%22/></svg>'>
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" type="image/png" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- No JS on this page, so fonts load through a plain stylesheet link, as on the archive. -->
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Palette and type mirror src/template.html and the season archive (shared brand). */
+  :root{
+    --bg:#0B0713; --bg-2:#130B22; --bg-3:#1B1030;
+    --edge:#2A1D45; --edge-2:#3B2A5E;
+    --ink:#EDE7F7; --ink-dim:#A99BC7; --ink-faint:#8B7EAE;
+    --accent:#B57BEE; --accent-2:#7FD8FF; --gold:#F0C24B;
+    --t-s:#F0C24B; --t-aplus:#C77DFF; --t-a:#6AA8F0; --t-bplus:#4FBCBB; --t-b:#45C4A8; --t-c:#8A93A8; --t-d:#D2887A; --t-f:#D27575;
+    --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+    --disp:'Cinzel',Georgia,'Times New Roman',serif;
+    --body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--body);
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+    font-variant-numeric:tabular-nums; font-feature-settings:'tnum' 1}
+  a{color:var(--accent-2); text-decoration:none}
+  a:hover{text-decoration:underline}
+  a:focus-visible,summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:3px; border-radius:3px}
+  .skiplink{position:absolute; left:-9999px; top:8px; background:var(--bg-3); color:var(--ink);
+    border:1px solid var(--edge-2); border-radius:7px; padding:8px 12px; z-index:2}
+  .skiplink:focus{left:12px}
+
+  .bar{border-bottom:1px solid var(--edge); background:var(--bg-2)}
+  .bar-in{max-width:860px; margin:0 auto; padding:12px 16px; display:flex; align-items:center;
+    gap:10px 14px; flex-wrap:wrap}
+  .brand{display:inline-flex; align-items:center; gap:9px; font-family:var(--disp); font-weight:700;
+    font-size:18px; letter-spacing:.01em; color:#fff}
+  .brand:hover{text-decoration:none; color:var(--accent-2)}
+  .brandmark{width:26px; height:26px; flex:none}
+  .patchchip{font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.08em;
+    color:var(--gold); border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);
+    border-radius:6px; padding:4px 9px; white-space:nowrap}
+
+  .wrap{max-width:860px; margin:0 auto; padding:0 16px 64px}
+  .crumbs{font-family:var(--mono); font-size:12px; color:var(--ink-faint); margin:18px 0 0;
+    display:flex; gap:8px; flex-wrap:wrap}
+  h1{font-family:var(--disp); font-weight:700; font-size:clamp(26px,5vw,38px); line-height:1.1;
+    margin:10px 0 4px; color:#fff}
+  h1 span{color:var(--ink-dim); font-weight:600}
+  .kicker{font-family:var(--mono); font-size:12px; letter-spacing:.04em; color:var(--ink-dim); margin:0 0 18px}
+  .lede{font-size:17px; line-height:1.6; margin:0 0 14px; color:var(--ink)}
+  .lede .tier{font-size:15px; vertical-align:1px}
+  .cta{display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; margin:0 0 8px;
+    color:var(--ink-dim); font-size:13.5px}
+  .open{display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:9px;
+    border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);
+    background:color-mix(in srgb,var(--accent) 14%,var(--bg-2)); color:var(--ink); font-weight:600}
+  .open:hover{text-decoration:none; border-color:var(--accent-2)}
+
+  h2{font-family:var(--disp); font-weight:600; font-size:21px; color:#fff; margin:38px 0 8px}
+  h3{font-family:var(--mono); font-size:11px; font-weight:500; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--accent); margin:22px 0 8px}
+  .note{color:var(--ink-dim); font-size:13px; line-height:1.55; margin:0 0 12px; max-width:76ch}
+  .note b{color:var(--ink); font-weight:600}
+
+  table{border-collapse:separate; border-spacing:0; width:100%; table-layout:fixed; font-size:13.5px;
+    border:1px solid var(--edge); border-radius:12px; overflow:hidden; background:var(--bg-2); margin:0 0 12px}
+  th,td{padding:9px 10px; border-bottom:1px solid var(--edge); text-align:left; vertical-align:top;
+    overflow-wrap:anywhere}
+  tbody tr:last-child > *{border-bottom:0}
+  thead th{font-family:var(--mono); font-size:10.5px; font-weight:500; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--ink-dim); border-bottom-color:var(--edge-2)}
+  tbody th{font-weight:600; color:var(--ink)}
+  .ratings thead th:first-child{width:28%}
+  .consrow > *{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+  .numbers thead th:nth-child(2){width:118px}
+  .numbers thead th:nth-child(3){width:104px}
+  .rank{white-space:nowrap}
+  .numbers.sim{max-width:340px}
+  .numbers.sim thead th:first-child{width:96px}
+  .numbers.sim thead th:nth-child(2){width:auto}
+  .numbers thead th:nth-child(n+2), .num, .rank{text-align:right}
+  .num, .rank{font-family:var(--mono); font-weight:500; color:var(--ink)}
+  .unit, .of{color:var(--ink-dim); font-weight:400; font-size:12px}
+  .mname{display:block; font-weight:600}
+  .msrc{display:block; margin-top:3px; font-family:var(--mono); font-size:11px; font-weight:400;
+    line-height:1.5; color:var(--ink-dim)}
+  .msrc b{color:var(--ink); font-weight:500}
+
+  .tier{display:inline-block; min-width:30px; text-align:center; font-family:var(--mono);
+    font-weight:700; font-size:12.5px; border-radius:6px; padding:2px 7px;
+    background:color-mix(in srgb,var(--tc,#8A93A8) 16%,transparent); color:var(--tc,#8A93A8)}
+  .t-s,.t-splus{--tc:var(--t-s)} .t-aplus{--tc:var(--t-aplus)} .t-a{--tc:var(--t-a)}
+  .t-bplus{--tc:var(--t-bplus)} .t-b{--tc:var(--t-b)} .t-c{--tc:var(--t-c)}
+  .t-d{--tc:var(--t-d)} .t-f{--tc:var(--t-f)}
+  .none{color:var(--ink-dim)}
+  .score{font-family:var(--mono); font-size:11.5px; color:var(--ink-dim); margin-left:7px}
+  .div{color:var(--gold); font-weight:700; margin-left:4px}
+  .when{display:block; margin-top:4px; font-family:var(--mono); font-size:10.5px; line-height:1.5; color:var(--ink-dim)}
+  time{white-space:nowrap}
+
+  .about{margin:0 0 12px; padding:0 0 0 18px; color:var(--ink-dim); font-size:13px; line-height:1.55; max-width:76ch}
+  .about li{margin:0 0 6px}
+  .about b{color:var(--ink); font-weight:600}
+  .set{margin:0 0 10px; border:1px solid var(--edge); border-radius:12px; background:var(--bg-2); padding:12px 14px}
+  .set dt{font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--gold)}
+  .set dd{margin:3px 0 12px; color:var(--ink); font-size:14px; overflow-wrap:anywhere}
+  .set dd:last-child{margin-bottom:0}
+  .speclinks{list-style:none; margin:0 0 6px; padding:0; display:flex; flex-wrap:wrap; gap:4px 16px;
+    font-family:var(--mono); font-size:12.5px}
+  .rolelinks{display:flex; gap:4px 16px; flex-wrap:wrap; font-size:14px; margin:12px 0}
+  .rolelinks a,.rankings a{display:inline-flex; align-items:center; min-height:32px}
+  .rankings th:first-child{width:46%}
+  .rankings td{vertical-align:middle}
+  .rankings thead th{background:var(--bg-3)}
+  .rankings tr > :last-child{width:23%}
+  .rankings .tier{margin-right:7px}
+  .rankings .score{margin:0; display:inline-block}
+  .readings{overflow-wrap:anywhere; padding-left:1.25rem; margin:8px 0}
+  .readings li{margin-bottom:10px}
+  .readings small{display:block; color:var(--ink-dim)}
+  summary{cursor:pointer; color:var(--accent-2); line-height:2.4}
+  .rolelinks + section h2{margin-top:16px}
+  .rolelinks + .note{margin-bottom:8px}
+  .movement{border-left:3px solid var(--edge-2); padding-left:12px; margin:14px 0}
+  .movement p{margin:2px 0 6px}
+  .movement b{color:var(--ink)}
+  .movement .readings{font-size:14px}
+  .gain{color:var(--t-b)}
+  .loss{color:#f69c93}
+
+  footer{margin-top:44px; border-top:1px solid var(--edge); padding-top:20px; color:var(--ink-dim); font-size:12.5px}
+  .fine{margin:0 0 10px; max-width:76ch; line-height:1.6}
+  .credit{margin:18px 0 0}
+  .credit b{font-family:var(--disp); font-weight:600; color:var(--gold); letter-spacing:.05em}
+  .credit .keep{display:block; margin-top:3px}
+
+  @media(pointer:coarse){
+    .open{min-height:44px}
+    .rolelinks a,.rankings a,summary{min-height:44px}
+    .readings a{display:inline-block; min-height:26px; line-height:26px}
+    .brand, .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
+  }
+  @media(max-width:560px){
+    table{font-size:12.5px}
+    th,td{padding:8px 8px}
+    .numbers thead th:nth-child(2){width:96px}
+    .numbers thead th:nth-child(3){width:84px}
+    .of{font-size:11px}
+    .lede{font-size:16px}
+  }
+</style>
+</head>
+<body>
+<a class="skiplink" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="../index.html"><svg class="brandmark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#130B22" stroke="#B57BEE" stroke-opacity=".45" stroke-width="2.5"/><rect x="12" y="13" width="40" height="9" rx="4.5" fill="#F0C24B"/><rect x="12" y="27.5" width="29" height="9" rx="4.5" fill="#C77DFF"/><rect x="12" y="42" width="19" height="9" rx="4.5" fill="#6AA8F0"/></svg>Spec Tracker</a>
+    <span class="patchchip">SEASON 2 · 12.1</span>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <nav class="crumbs" aria-label="Breadcrumb" itemscope itemtype="https://schema.org/BreadcrumbList">
+    <span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <a href="../index.html"><span itemprop="name">All specs</span></a>
+      <link itemprop="item" href="https://wowspectracker.com/"><meta itemprop="position" content="1">
+    </span>
+    <span aria-hidden="true">›</span>
+    <span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page">
+      <span itemprop="name">WoW Midnight Tank</span>
+      <link itemprop="item" href="https://wowspectracker.com/roles/tank.html"><meta itemprop="position" content="2">
+    </span>
+  </nav>
+  <h1>WoW Midnight Tank <span>tier list</span></h1>
+  <p class="kicker">Season 2 · 6 specs · Live rankings</p>
+
+  <nav class="rolelinks" aria-label="Jump to rankings"><a href="#raid">Raid</a><a href="#mplus">Mythic+</a></nav><p class="note">Ranked by the average tier-list score out of 100. Open a spec for sources and history. Changes compare <time datetime="2026-12-12">2026-12-12</time> with <time datetime="2026-12-13">2026-12-13</time>. Archon switched its raid basis from Heroic to Mythic. A dash indicates missing data.</p><section aria-labelledby="raid"><h2 id="raid">Raid rankings</h2><p class="note">Highest score · Blood Death Knight (85/100)</p><table class="rankings" aria-labelledby="raid"><thead><tr><th scope="col">Spec</th><th scope="col">Tier / score</th><th scope="col">Change</th></tr></thead><tbody><tr><th scope="row"><a href="../specs/blood-death-knight.html">Blood Death Knight</a></th><td><span class="tier t-aplus" data-letter="blood-death-knight-raid">A+</span><span class="score">85</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/protection-paladin.html">Protection Paladin</a></th><td><span class="tier t-aplus" data-letter="protection-paladin-raid">A+</span><span class="score">78</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/guardian-druid.html">Guardian Druid</a></th><td><span class="tier t-a" data-letter="guardian-druid-raid">A</span><span class="score">70</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/protection-warrior.html">Protection Warrior</a></th><td><span class="tier t-a" data-letter="protection-warrior-raid">A</span><span class="score">67</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/vengeance-demon-hunter.html">Vengeance Demon Hunter</a></th><td><span class="tier t-b" data-letter="vengeance-demon-hunter-raid">B</span><span class="score">55</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/brewmaster-monk.html">Brewmaster Monk</a></th><td><span class="tier t-b" data-letter="brewmaster-monk-raid">B</span><span class="score">54</span></td><td>0 pts</td></tr></tbody></table></section><section aria-labelledby="mplus"><h2 id="mplus">Mythic+ rankings</h2><p class="note">Highest score · Blood Death Knight (98/100)</p><table class="rankings" aria-labelledby="mplus"><thead><tr><th scope="col">Spec</th><th scope="col">Tier / score</th><th scope="col">Change</th></tr></thead><tbody><tr><th scope="row"><a href="../specs/blood-death-knight.html">Blood Death Knight</a></th><td><span class="tier t-s" data-letter="blood-death-knight-mplus">S</span><span class="score">98</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/guardian-druid.html">Guardian Druid</a></th><td><span class="tier t-aplus" data-letter="guardian-druid-mplus">A+</span><span class="score">84</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/vengeance-demon-hunter.html">Vengeance Demon Hunter</a></th><td><span class="tier t-a" data-letter="vengeance-demon-hunter-mplus">A</span><span class="score">62</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/brewmaster-monk.html">Brewmaster Monk</a></th><td><span class="tier t-b" data-letter="brewmaster-monk-mplus">B</span><span class="score">52</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/protection-paladin.html">Protection Paladin</a></th><td><span class="tier t-b" data-letter="protection-paladin-mplus">B</span><span class="score">48</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/protection-warrior.html">Protection Warrior</a></th><td><span class="tier t-b" data-letter="protection-warrior-mplus">B</span><span class="score">48</span></td><td>0 pts</td></tr></tbody></table></section><nav class="rolelinks" aria-label="Rankings by role"><a href="../roles/dps.html">DPS tier list</a> <a href="../roles/healer.html">Healer tier list</a></nav>
+
+  <footer>
+    <p class="fine">These grades use the same data as the <a href="../index.html#era=live&amp;role=Tank">interactive tracker</a>. Follow the source links for the full tier lists.</p>
+    <p class="fine">Playing WoW: Forever? <a href="https://forever.wowspectracker.com/roles/tank.html" rel="noopener">See Forever Tank rankings</a>.</p>
+    <p class="credit">Made by <a href="https://github.com/riles22" rel="noopener"><b>riles22</b></a> &nbsp;·&nbsp; Spec Tracker &nbsp;·&nbsp; © 2026
+      <span class="keep">An original project. If you share or fork it, please keep the credit.</span>
+      <span class="keep">Page visits are counted with <a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a>, which sets no cookies.</span>
+      <span class="keep">World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc. This is a fan-made site, not affiliated with or endorsed by Blizzard Entertainment.</span>
+      <span class="keep">Corrections or removal requests: <a href="https://github.com/riles22/wow-class-tracker/issues" rel="noopener">open an issue on GitHub</a>.</span>
+    </p>
+  </footer>
+</main>
+<img src="https://wowspectracker.goatcounter.com/count?p=%2Froles%2Ftank.html&amp;t=WoW%20Midnight%20Tank%20Tier%20List%20%7C%20Raid%20and%20Mythic%2B%20Season%202" alt="" width="1" height="1" style="position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none">
+
+</body>
+</html>

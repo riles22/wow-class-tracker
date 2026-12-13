@@ -39,6 +39,30 @@ export function publicationImpact(config, { specs, sources, scales, seasonFinal 
   return pages;
 }
 
+// The manifest is a record of the nightly. A later desktop pass can recover
+// individual pages without rewriting it. Only the last checked date clears work.
+export function tierRecovery(config, sources, manifest, asOf) {
+  const queue = [];
+  for (const req of config.requirements) {
+    if (req.date?.type !== "pages") continue;
+    const outlet = sources.find(s => s.id === req.date.sourceId);
+    if (outlet?.kind !== "tier-list" || (outlet.era && outlet.era !== "live")) continue;
+    const receipt = manifest.sources.find(m => m.source === req.key);
+    for (const p of matchPages(req.date, sources)) {
+      if (p.ancillary) continue;
+      const checked = date(p.snapshot) && p.snapshot <= asOf ? p.snapshot : null;
+      const overdue = !checked || (req.maxAgeDays != null && ageDays(asOf, checked) > req.maxAgeDays);
+      const missed = receipt?.result !== "success" && date(manifest.run) && (!checked || checked < manifest.run);
+      if (!overdue && !missed) continue;
+      const route = ["wowhead", "archon"].includes(outlet.id) ? "Brave" :
+        ["method", "icyveins"].includes(outlet.id) ? "local" : "review";
+      queue.push({ source: req.key, bracket: p.bracket, role: p.role, route, checked,
+        published: p.published ?? null, reason: missed ? receipt?.result ?? "missing" : "overdue", url: p.url });
+    }
+  }
+  return queue;
+}
+
 const label = s => s.spec + " " + s.class;
 const date = d => typeof d === "string" && /^\d{4}-\d\d-\d\d$/.test(d) &&
   Number.isFinite(Date.parse(d)) && new Date(d).toISOString().startsWith(d);
@@ -133,6 +157,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (!date(asOf)) throw new Error("Use --as-of=YYYY-MM-DD");
   const read = async name => JSON.parse(await readFile(resolve(root, "data", name + ".json"), "utf8"));
   const [data, config, manifest] = await Promise.all([loadData(root), read("required-sources"), read("run-manifest")]);
+  const recovery = tierRecovery(config, data.sources, manifest, asOf);
   const pages = publicationImpact(config, data, asOf);
   const metrics = {};
   for (const source of ["wowmeta", "bloodmallet"]) {
@@ -148,8 +173,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       process.exitCode = 1;
   }
   if (args.includes("--json")) {
-    console.log(JSON.stringify({ asOf, pages, manifestAt: manifest.startedAt, metrics }, null, 2));
+    console.log(JSON.stringify({ asOf, pages, manifestAt: manifest.startedAt, metrics, recovery }, null, 2));
   } else {
+    console.log("Desktop retry queue — " + recovery.length + " tier pages pending.");
+    for (const p of recovery) {
+      console.log(`  ${p.source} ${p.bracket} ${p.role} (${p.reason}) via ${p.route}. Checked ${p.checked ?? "never"}, published ${p.published ?? "unknown"}.`);
+    }
     console.log("Publication sensitivity as of " + asOf + ". One page excluded at a time. Published grades remain unchanged.");
     if (!pages.length) console.log("No overdue publications contribute live votes.");
     for (const p of pages) {

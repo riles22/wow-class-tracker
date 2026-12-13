@@ -20,6 +20,10 @@ test("the preview server serves a spec page only when its name has the page shap
     const html = "text/html; charset=utf-8";
 
     assert.deepEqual(await fileFor("/specs/frost-mage.html", root), { name: "specs/frost-mage.html", type: html });
+    for (const role of ["dps", "tank", "healer"]) {
+      assert.deepEqual(await fileFor(`/roles/${role}.html`, root), { name: `roles/${role}.html`, type: html });
+    }
+    for (const pathname of ["/roles/", "/roles/rogue.html", "/roles/../secret.html"]) assert.equal(await fileFor(pathname, root), null);
     // The fixed pages keep their names, and an unknown path keeps the index fallback.
     assert.deepEqual(await fileFor("/", root), { name: "index.html", type: html });
     assert.deepEqual(await fileFor("/forecast-report.html", root), { name: "forecast-report.html", type: html });

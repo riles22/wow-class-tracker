@@ -19,6 +19,7 @@ const FILES = new Map([
   ["/index.html", { name: "index.html", type: "text/html; charset=utf-8" }],
   ["/forecast-report.html", { name: "forecast-report.html", type: "text/html; charset=utf-8" }],
   ["/s1.html", { name: "s1.html", type: "text/html; charset=utf-8" }],
+  ...["dps", "tank", "healer"].map(role => [`/roles/${role}.html`, { name: `roles/${role}.html`, type: "text/html; charset=utf-8" }]),
   ["/favicon.ico", { name: "favicon.ico", type: "image/x-icon" }],
   ["/favicon-192.png", { name: "favicon-192.png", type: "image/png" }],
   ["/apple-touch-icon.png", { name: "apple-touch-icon.png", type: "image/png" }],
@@ -40,11 +41,11 @@ async function specPage(pathname, root) {
   return listed ? { name: `specs/${listed}`, type: "text/html; charset=utf-8" } : null;
 }
 
-/** The file a request path is answered with, or null for a 404. Anything under /specs/ that
-    is not a spec page gets no index.html fallback: the tracker served from a subfolder
+/** The file a request path is answered with, or null for a 404. Unknown paths under /specs/
+    or /roles/ get no index.html fallback: the tracker served from a subfolder
     would resolve its own relative links against that folder. */
 export async function fileFor(pathname, root = ROOT) {
-  return FILES.get(pathname) ?? await specPage(pathname, root) ?? (pathname.startsWith("/specs/") ? null : FILES.get("/"));
+  return FILES.get(pathname) ?? await specPage(pathname, root) ?? (/^\/(specs|roles)\//.test(pathname) ? null : FILES.get("/"));
 }
 
 // Listens only when run directly (`npm run serve`), so a test can import fileFor.

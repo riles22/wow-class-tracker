@@ -2,13 +2,13 @@
 <html lang="en">
 <!--
   ══════════════════════════════════════════════════════════════════════
-   Spec Tracker: one spec's page  —  Made by riles22
+   Spec Tracker: spec and role pages  —  Made by riles22
    github.com/riles22/wow-class-tracker
    If you share, fork, or repost this file, please keep the credit.
   ══════════════════════════════════════════════════════════════════════
 
   PRESENTATION ONLY. Every name, letter, number and date on this page is injected at
-  build time by src/render-spec-page.mjs, from the same payload the tracker's grid is
+  build time by the spec and role renderers, from the same payload the tracker's grid is
   drawn from. This page carries ZERO JavaScript: it is a plain document a crawler or a
   no-script reader gets whole, and its Content-Security-Policy refuses script outright.
 -->
@@ -61,7 +61,7 @@
     font-variant-numeric:tabular-nums; font-feature-settings:'tnum' 1}
   a{color:var(--accent-2); text-decoration:none}
   a:hover{text-decoration:underline}
-  a:focus-visible{outline:2px solid var(--accent-2); outline-offset:3px; border-radius:3px}
+  a:focus-visible,summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:3px; border-radius:3px}
   .skiplink{position:absolute; left:-9999px; top:8px; background:var(--bg-3); color:var(--ink);
     border:1px solid var(--edge-2); border-radius:7px; padding:8px 12px; z-index:2}
   .skiplink:focus{left:12px}
@@ -144,6 +144,26 @@
   .set dd:last-child{margin-bottom:0}
   .speclinks{list-style:none; margin:0 0 6px; padding:0; display:flex; flex-wrap:wrap; gap:4px 16px;
     font-family:var(--mono); font-size:12.5px}
+  .rolelinks{display:flex; gap:4px 16px; flex-wrap:wrap; font-size:14px; margin:12px 0}
+  .rolelinks a,.rankings a{display:inline-flex; align-items:center; min-height:32px}
+  .rankings th:first-child{width:46%}
+  .rankings td{vertical-align:middle}
+  .rankings thead th{background:var(--bg-3)}
+  .rankings tr > :last-child{width:23%}
+  .rankings .tier{margin-right:7px}
+  .rankings .score{margin:0; display:inline-block}
+  .readings{overflow-wrap:anywhere; padding-left:1.25rem; margin:8px 0}
+  .readings li{margin-bottom:10px}
+  .readings small{display:block; color:var(--ink-dim)}
+  summary{cursor:pointer; color:var(--accent-2); line-height:2.4}
+  .rolelinks + section h2{margin-top:16px}
+  .rolelinks + .note{margin-bottom:8px}
+  .movement{border-left:3px solid var(--edge-2); padding-left:12px; margin:14px 0}
+  .movement p{margin:2px 0 6px}
+  .movement b{color:var(--ink)}
+  .movement .readings{font-size:14px}
+  .gain{color:var(--t-b)}
+  .loss{color:#f69c93}
 
   footer{margin-top:44px; border-top:1px solid var(--edge); padding-top:20px; color:var(--ink-dim); font-size:12.5px}
   .fine{margin:0 0 10px; max-width:76ch; line-height:1.6}
@@ -153,6 +173,8 @@
 
   @media(pointer:coarse){
     .open{min-height:44px}
+    .rolelinks a,.rankings a,summary{min-height:44px}
+    .readings a{display:inline-block; min-height:26px; line-height:26px}
     .brand, .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
   }
   @media(max-width:560px){
@@ -193,6 +215,8 @@
   <p class="lede">On the Season 2 consensus, Enhancement Shaman is <span class="tier t-b" data-letter="lede-raid">B</span> in raid and <span class="tier t-a" data-letter="lede-mplus">A</span> in Mythic+, among DPS specs. Latest snapshot <time datetime="2026-12-13">2026-12-13</time>.</p>
 <p class="cta"><a class="open" href="../index.html#spec=shaman-enhancement">Open Enhancement Shaman in the tracker</a><span>See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports.</span></p>
 
+<nav class="rolelinks" aria-label="More about this spec"><a href="../roles/dps.html">DPS rankings</a> <a href="#h-history">History</a> <a href="#h-opinions">Opinions</a> <a href="#h-live">Updates</a></nav>
+
 <section aria-labelledby="h-ratings">
 <h2 id="h-ratings">Consensus and each list's letter</h2>
 <p class="note">Letters compare Enhancement Shaman with other DPS specs, not with every spec in the game. The small number beside a letter is its place on one 0–100 scale; the consensus is the mean of the lists' numbers.</p>
@@ -200,10 +224,10 @@
 <thead><tr><th scope="col">List</th><th scope="col">Raid</th><th scope="col">Mythic+</th></tr></thead>
 <tbody>
 <tr class="consrow"><th scope="row">Consensus</th><td><span class="tier t-b" data-letter="cons-raid">B</span><span class="score">49</span><span class="div">±</span><span class="when">mean of 4 lists</span></td><td><span class="tier t-a" data-letter="cons-mplus">A</span><span class="score">60</span><span class="when">mean of 4 lists</span></td></tr>
-<tr><th scope="row">Icy Veins</th><td><span class="tier t-b" data-letter="icyveins-raid">B</span><span class="score">48</span><span class="when">published <time datetime="2026-11-30">2026-11-30</time><br>checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.icy-veins.com/wow/dps-rankings-tier-list" rel="noopener">the list</a></span></td><td><span class="tier t-a" data-letter="icyveins-mplus">A</span><span class="score">66</span><span class="when">published <time datetime="2026-11-30">2026-11-30</time><br>checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.icy-veins.com/wow/mythic-dps-tier-list" rel="noopener">the list</a></span></td></tr>
+<tr><th scope="row">Icy Veins</th><td><span class="tier t-b" data-letter="icyveins-raid">B</span><span class="score">48</span><span class="when">published <time datetime="2026-11-30">2026-11-30</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.icy-veins.com/wow/dps-rankings-tier-list" rel="noopener">the list</a></span></td><td><span class="tier t-a" data-letter="icyveins-mplus">A</span><span class="score">66</span><span class="when">published <time datetime="2026-11-30">2026-11-30</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.icy-veins.com/wow/mythic-dps-tier-list" rel="noopener">the list</a></span></td></tr>
 <tr><th scope="row">Method</th><td><span class="tier t-c" data-letter="method-raid">C</span><span class="score">24</span><span class="when">published <time datetime="2026-08-10">2026-08-10</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.method.gg/guides/tier-list/raiding" rel="noopener">the list</a></span></td><td><span class="tier t-b" data-letter="method-mplus">B</span><span class="score">48</span><span class="when">published <time datetime="2026-10-14">2026-10-14</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.method.gg/guides/tier-list/mythic-plus" rel="noopener">the list</a></span></td></tr>
-<tr><th scope="row">Wowhead</th><td><span class="tier t-b" data-letter="wowhead-raid">B</span><span class="score">52</span><span class="when">published <time datetime="2026-12-02">2026-12-02</time><br>checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.wowhead.com/guide/classes/tier-lists/dps-rankings-raids" rel="noopener">the list</a></span></td><td><span class="tier t-b" data-letter="wowhead-mplus">B</span><span class="score">52</span><span class="when">published <time datetime="2026-10-22">2026-10-22</time><br>checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.wowhead.com/guide/classes/tier-lists/dps-rankings-mythic-plus" rel="noopener">the list</a></span></td></tr>
-<tr><th scope="row">Archon</th><td><span class="tier t-a" data-letter="archon-raid">A</span><span class="score">72</span><span class="when">checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.archon.gg/wow/tier-list/dps-rankings/raid/mythic/all-bosses" rel="noopener">the list</a></span></td><td><span class="tier t-a" data-letter="archon-mplus">A</span><span class="score">72</span><span class="when">checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.archon.gg/wow/tier-list/dps-rankings/mythic-plus/10/all-dungeons/this-week" rel="noopener">the list</a></span></td></tr>
+<tr><th scope="row">Wowhead</th><td><span class="tier t-b" data-letter="wowhead-raid">B</span><span class="score">52</span><span class="when">published <time datetime="2026-12-02">2026-12-02</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.wowhead.com/guide/classes/tier-lists/dps-rankings-raids" rel="noopener">the list</a></span></td><td><span class="tier t-b" data-letter="wowhead-mplus">B</span><span class="score">52</span><span class="when">published <time datetime="2026-10-22">2026-10-22</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.wowhead.com/guide/classes/tier-lists/dps-rankings-mythic-plus" rel="noopener">the list</a></span></td></tr>
+<tr><th scope="row">Archon</th><td><span class="tier t-a" data-letter="archon-raid">A</span><span class="score">72</span><span class="when">checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.archon.gg/wow/tier-list/dps-rankings/raid/mythic/all-bosses" rel="noopener">the list</a></span></td><td><span class="tier t-a" data-letter="archon-mplus">A</span><span class="score">72</span><span class="when">checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.archon.gg/wow/tier-list/dps-rankings/mythic-plus/10/all-dungeons/this-week" rel="noopener">the list</a></span></td></tr>
 </tbody>
 </table>
 <p class="note">Consensus letter by mean score: <b>S</b> from 88 · <b>A+</b> from 74 · <b>A</b> from 58 · <b>B</b> from 40 · <b>C</b> from 0. <b>±</b> marks lists 40 or more points apart. A dash means the list does not rank this spec there, or its page does not describe Season 2 and is not counted.</p>
@@ -215,6 +239,12 @@
 </ul>
 <p class="note">Archon raid survivability tier: <b>A</b>, <time datetime="2026-12-12">2026-12-12</time>. A separate rating from that source; it is not part of the consensus.</p>
 </section>
+
+<section aria-labelledby="h-history"><h2 id="h-history">Score history</h2><p class="note">Live consensus out of 100 over the last 30 days of saved results. Each comparison uses the same scoring method.</p><p class="note"><time datetime="2026-12-12">2026-12-12</time> · Archon switched its raid basis from Heroic to Mythic.</p><div class="movement"><p class="note"><time datetime="2026-12-12">2026-12-12</time> – <time datetime="2026-12-13">2026-12-13</time></p><p><b>Raid</b> 49 → 49 (0 pts) · <b>Mythic+</b> 60 → 60 (0 pts)</p></div><div class="movement"><p class="note"><time datetime="2026-11-13">2026-11-13</time> – <time datetime="2026-12-11">2026-12-11</time></p><p><b>Raid</b> 43 → 49 (<span class="gain">+6 pts</span>) · <b>Mythic+</b> 60 → 60 (0 pts)</p><ul class="readings"><li><time datetime="2026-11-13">2026-11-13</time> → <time datetime="2026-11-14">2026-11-14</time> · Raid 43 → 49<small>Archon B → A</small></li></ul></div></section>
+
+<section aria-labelledby="h-opinions"><h2 id="h-opinions">Expert commentary</h2><p class="note">Selected opinions from this season. Only tier lists count toward the consensus.</p><ul class="readings"><li><a href="https://youtu.be/NARw20LSu00?t=476" rel="noopener">izen (Izenhart)</a> · <time datetime="2026-10-18">2026-10-18</time><br>He says Enhancement suffers from competing with Elemental: it is a small fraction as played in high keys, where Elemental is far more common.</li><li><a href="https://youtu.be/65gAEPrNBlU?t=401" rel="noopener">Dalaran Gaming</a> · <time datetime="2026-10-04">2026-10-04</time><br>He calls the flat 4% to all ability and auto-attack damage a small but useful buff and singles out the auto-attack half as the important part, because Enhancement leans on auto attacks through Forceful Winds and its extra attack triggers. On the 35% Lava Lash buff he is non-committal: he does not know whether it is enough to make a Lava Lash build the go-to in Mythic+, and says time will tell, while welcoming it as a buff for a spec that has not had time in the spotlight.</li></ul></section>
+
+<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><ul class="readings"><li><a href="https://www.wowhead.com/news=383599/more-labyrinth-and-class-bug-fixes-patch-12-1-5-hotfixes-for-october-26th" rel="noopener">Hotfix</a> · <time datetime="2026-10-26">2026-10-26</time><br>— Resolved an issue causing Voltaic Blaze to not hit secondary targets when Ula’tek is the main target.</li></ul></section>
 
 <section aria-labelledby="h-numbers">
 <h2 id="h-numbers">Season 2 numbers</h2>
@@ -291,7 +321,7 @@
 </section>
 
   <footer>
-    <p class="fine">This page is built from the same data as <a href="../index.html#spec=shaman-enhancement">this spec's row in the tracker</a>, so a letter here is the letter there. It gathers what its sources publish and links back to them; it does not replace them.</p>
+    <p class="fine">These grades use the same data as the <a href="../index.html#spec=shaman-enhancement">interactive tracker</a>. Follow the source links for the full tier lists.</p>
     <p class="fine">Playing WoW: Forever? <a href="https://forever.wowspectracker.com/specs/enhancement-shaman.html" rel="noopener">Enhancement Shaman on the Forever spec tracker</a> has that game's tier lists.</p>
     <p class="credit">Made by <a href="https://github.com/riles22" rel="noopener"><b>riles22</b></a> &nbsp;·&nbsp; Spec Tracker &nbsp;·&nbsp; © 2026
       <span class="keep">An original project. If you share or fork it, please keep the credit.</span>

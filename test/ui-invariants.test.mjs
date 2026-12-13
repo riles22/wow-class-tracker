@@ -781,6 +781,7 @@ test("no agent-writable field can inject markup or a handler into the rendered p
           // "Spec pages" list. One folder, one name shape (lowercase words joined by single
           // hyphens), no fragment or query; the links are counted below, so a 41st is a finding.
           .filter(e => !/^specs\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(e.getAttribute("href") ?? ""))
+          .filter(e => !/^roles\/(?:tank|healer|dps)\.html$/.test(e.getAttribute("href") ?? ""))
           .filter(e => !/^(https:|#|$)/.test(e.getAttribute("href") ?? "")).length,
         specPageLinks: [...document.querySelectorAll("[href^='specs/']")].map(e => [e.tagName, e.closest(".specpages") ? "footer" : "elsewhere"].join(":")),
         markVisible: document.body.innerText.includes(mark),
@@ -827,6 +828,8 @@ test("no agent-writable field can inject markup or a handler into the rendered p
           if (tag === "LINK") return !(/^https:\/\//.test(href) || (rel === "icon" && /^data:image\/svg\+xml,/.test(href)) ||
             (rel === "icon" && href === "/favicon-192.png") || (rel === "apple-touch-icon" && href === "/apple-touch-icon.png"));
           if (href === "../index.html" || href === `../index.html#spec=${hash}` || href === "#main") return false;
+          if (/^\.\.\/roles\/(?:tank|healer|dps)\.html$/.test(href)) return false;
+          if (/^#h-(history|opinions|live)$/.test(href) && document.getElementById(href.slice(1))) return false;
           if (/^[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(href) && href !== `${slug}.html`) return false;
           return !/^https:\/\//.test(href);
         }),
@@ -2016,6 +2019,34 @@ test("the spark header states the real window, not a hard-coded duration", skipO
   const days = Math.round((Date.parse(dates.at(-1)) - Date.parse(dates[dates.length - n])) / 86400000);
   assert.equal(head, days + "d",
     `header "${head}" disagrees with the payload's own dates (${days}d over the last ${n} snapshots)`);
+});
+
+ui("phone rankings jump and comparison picks work without opening drawers", async page => {
+  await page.setViewportSize({width:320,height:690});
+  await page.locator("#roleseg [data-role=DPS]").click();
+  const current = page.url();
+  await page.locator('.pitchline a').press('Enter');
+  assert.equal(page.url(), current);
+  assert.equal(await page.evaluate(()=>document.activeElement.id), "matrix");
+  const rows = page.locator(".row");
+  for (let i = 0; i < 2; i++) {
+    const pick = rows.nth(i).locator(".quickcmp");
+    await pick.press("Space");
+    assert.equal(await pick.getAttribute("aria-pressed"), "true");
+  }
+  assert.equal(await page.locator(".row.open").count(), 0);
+  assert.equal(await page.locator("#cmp-go").isEnabled(), true);
+  await rows.first().locator(".spec-txt").press("Enter");
+  const drawerPick = rows.first().locator(".cmpbtn");
+  assert.equal(await drawerPick.getAttribute("aria-pressed"), "true");
+  await drawerPick.press("Enter");
+  assert.equal(await rows.first().locator(".quickcmp").getAttribute("aria-pressed"), "false");
+  const query = await rows.first().locator(".cls").textContent();
+  await page.locator("#search").fill(query);
+  await page.locator("#search").press("Enter");
+  assert.equal(await page.evaluate(()=>document.activeElement.id), "matrix");
+  assert.ok((await page.locator(".row .cls").allTextContents()).every(cls=>cls===query));
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth), 320);
 });
 
 ui("Historical trends separate saved methods and open the matching source breakdown on phones", async page => {
@@ -3790,6 +3821,22 @@ test("spec pages: all 40 show the grid's letters, fit a phone and run no script"
       assert.deepEqual(seen.lists, counted, `${who}: one row per list that counts, in registry order`);
     }
   } finally { await off.close(); }
+});
+
+test("role rankings fit a small phone and link only their own specs with scripts off", skipOpts, async () => {
+  await ensureBrowser();
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
+  try {
+    for (const role of ["DPS", "Tank", "Healer"]) {
+      await page.goto("file://" + path.join(ROOT, "dist", "roles", role.toLowerCase() + ".html"));
+      const expected = payload().specs.filter(s => role === s.role).map(s => `../specs/${specPageSlugOf(s.spec, s.class)}.html`).sort();
+      for (const bracket of ["raid", "mplus"]) {
+        const links = await page.locator(`table[aria-labelledby="${bracket}"] a`).evaluateAll(els => els.map(el => el.getAttribute("href")));
+        assert.deepEqual(links.sort(), expected);
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+    }
+  } finally { await page.close(); }
 });
 
 test("spec pages: the link back opens that spec's drawer on the tracker", skipOpts, async t => {

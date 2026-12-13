@@ -2,13 +2,13 @@
 <html lang="en">
 <!--
   ══════════════════════════════════════════════════════════════════════
-   Spec Tracker: one spec's page  —  Made by riles22
+   Spec Tracker: spec and role pages  —  Made by riles22
    github.com/riles22/wow-class-tracker
    If you share, fork, or repost this file, please keep the credit.
   ══════════════════════════════════════════════════════════════════════
 
   PRESENTATION ONLY. Every name, letter, number and date on this page is injected at
-  build time by src/render-spec-page.mjs, from the same payload the tracker's grid is
+  build time by the spec and role renderers, from the same payload the tracker's grid is
   drawn from. This page carries ZERO JavaScript: it is a plain document a crawler or a
   no-script reader gets whole, and its Content-Security-Policy refuses script outright.
 -->
@@ -61,7 +61,7 @@
     font-variant-numeric:tabular-nums; font-feature-settings:'tnum' 1}
   a{color:var(--accent-2); text-decoration:none}
   a:hover{text-decoration:underline}
-  a:focus-visible{outline:2px solid var(--accent-2); outline-offset:3px; border-radius:3px}
+  a:focus-visible,summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:3px; border-radius:3px}
   .skiplink{position:absolute; left:-9999px; top:8px; background:var(--bg-3); color:var(--ink);
     border:1px solid var(--edge-2); border-radius:7px; padding:8px 12px; z-index:2}
   .skiplink:focus{left:12px}
@@ -144,6 +144,26 @@
   .set dd:last-child{margin-bottom:0}
   .speclinks{list-style:none; margin:0 0 6px; padding:0; display:flex; flex-wrap:wrap; gap:4px 16px;
     font-family:var(--mono); font-size:12.5px}
+  .rolelinks{display:flex; gap:4px 16px; flex-wrap:wrap; font-size:14px; margin:12px 0}
+  .rolelinks a,.rankings a{display:inline-flex; align-items:center; min-height:32px}
+  .rankings th:first-child{width:46%}
+  .rankings td{vertical-align:middle}
+  .rankings thead th{background:var(--bg-3)}
+  .rankings tr > :last-child{width:23%}
+  .rankings .tier{margin-right:7px}
+  .rankings .score{margin:0; display:inline-block}
+  .readings{overflow-wrap:anywhere; padding-left:1.25rem; margin:8px 0}
+  .readings li{margin-bottom:10px}
+  .readings small{display:block; color:var(--ink-dim)}
+  summary{cursor:pointer; color:var(--accent-2); line-height:2.4}
+  .rolelinks + section h2{margin-top:16px}
+  .rolelinks + .note{margin-bottom:8px}
+  .movement{border-left:3px solid var(--edge-2); padding-left:12px; margin:14px 0}
+  .movement p{margin:2px 0 6px}
+  .movement b{color:var(--ink)}
+  .movement .readings{font-size:14px}
+  .gain{color:var(--t-b)}
+  .loss{color:#f69c93}
 
   footer{margin-top:44px; border-top:1px solid var(--edge); padding-top:20px; color:var(--ink-dim); font-size:12.5px}
   .fine{margin:0 0 10px; max-width:76ch; line-height:1.6}
@@ -153,6 +173,8 @@
 
   @media(pointer:coarse){
     .open{min-height:44px}
+    .rolelinks a,.rankings a,summary{min-height:44px}
+    .readings a{display:inline-block; min-height:26px; line-height:26px}
     .brand, .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
   }
   @media(max-width:560px){
@@ -193,6 +215,8 @@
   <p class="lede">On the Season 2 consensus, Devourer Demon Hunter is <span class="tier t-a" data-letter="lede-raid">A</span> in raid and <span class="tier t-aplus" data-letter="lede-mplus">A+</span> in Mythic+, among DPS specs. Latest snapshot <time datetime="2026-12-13">2026-12-13</time>.</p>
 <p class="cta"><a class="open" href="../index.html#spec=demon-hunter-devourer">Open Devourer Demon Hunter in the tracker</a><span>See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports.</span></p>
 
+<nav class="rolelinks" aria-label="More about this spec"><a href="../roles/dps.html">DPS rankings</a> <a href="#h-history">History</a> <a href="#h-opinions">Opinions</a> <a href="#h-live">Updates</a></nav>
+
 <section aria-labelledby="h-ratings">
 <h2 id="h-ratings">Consensus and each list's letter</h2>
 <p class="note">Letters compare Devourer Demon Hunter with other DPS specs, not with every spec in the game. The small number beside a letter is its place on one 0–100 scale; the consensus is the mean of the lists' numbers.</p>
@@ -200,10 +224,10 @@
 <thead><tr><th scope="col">List</th><th scope="col">Raid</th><th scope="col">Mythic+</th></tr></thead>
 <tbody>
 <tr class="consrow"><th scope="row">Consensus</th><td><span class="tier t-a" data-letter="cons-raid">A</span><span class="score">73</span><span class="div">±</span><span class="when">mean of 4 lists</span></td><td><span class="tier t-aplus" data-letter="cons-mplus">A+</span><span class="score">81</span><span class="when">mean of 4 lists</span></td></tr>
-<tr><th scope="row">Icy Veins</th><td><span class="tier t-a" data-letter="icyveins-raid">A</span><span class="score">66</span><span class="when">published <time datetime="2026-11-30">2026-11-30</time><br>checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.icy-veins.com/wow/dps-rankings-tier-list" rel="noopener">the list</a></span></td><td><span class="tier t-aplus" data-letter="icyveins-mplus">A+</span><span class="score">82</span><span class="when">published <time datetime="2026-11-30">2026-11-30</time><br>checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.icy-veins.com/wow/mythic-dps-tier-list" rel="noopener">the list</a></span></td></tr>
+<tr><th scope="row">Icy Veins</th><td><span class="tier t-a" data-letter="icyveins-raid">A</span><span class="score">66</span><span class="when">published <time datetime="2026-11-30">2026-11-30</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.icy-veins.com/wow/dps-rankings-tier-list" rel="noopener">the list</a></span></td><td><span class="tier t-aplus" data-letter="icyveins-mplus">A+</span><span class="score">82</span><span class="when">published <time datetime="2026-11-30">2026-11-30</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.icy-veins.com/wow/mythic-dps-tier-list" rel="noopener">the list</a></span></td></tr>
 <tr><th scope="row">Method</th><td><span class="tier t-a" data-letter="method-raid">A</span><span class="score">72</span><span class="when">published <time datetime="2026-08-10">2026-08-10</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.method.gg/guides/tier-list/raiding" rel="noopener">the list</a></span></td><td><span class="tier t-a" data-letter="method-mplus">A</span><span class="score">72</span><span class="when">published <time datetime="2026-10-14">2026-10-14</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.method.gg/guides/tier-list/mythic-plus" rel="noopener">the list</a></span></td></tr>
-<tr><th scope="row">Wowhead</th><td><span class="tier t-b" data-letter="wowhead-raid">B</span><span class="score">52</span><span class="when">published <time datetime="2026-12-02">2026-12-02</time><br>checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.wowhead.com/guide/classes/tier-lists/dps-rankings-raids" rel="noopener">the list</a></span></td><td><span class="tier t-a" data-letter="wowhead-mplus">A</span><span class="score">70</span><span class="when">published <time datetime="2026-10-22">2026-10-22</time><br>checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.wowhead.com/guide/classes/tier-lists/dps-rankings-mythic-plus" rel="noopener">the list</a></span></td></tr>
-<tr><th scope="row">Archon</th><td><span class="tier t-s" data-letter="archon-raid">S</span><span class="score">100</span><span class="when">checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.archon.gg/wow/tier-list/dps-rankings/raid/mythic/all-bosses" rel="noopener">the list</a></span></td><td><span class="tier t-s" data-letter="archon-mplus">S</span><span class="score">100</span><span class="when">checked <time datetime="2026-12-12">2026-12-12</time></span><span class="when"><a href="https://www.archon.gg/wow/tier-list/dps-rankings/mythic-plus/10/all-dungeons/this-week" rel="noopener">the list</a></span></td></tr>
+<tr><th scope="row">Wowhead</th><td><span class="tier t-b" data-letter="wowhead-raid">B</span><span class="score">52</span><span class="when">published <time datetime="2026-12-02">2026-12-02</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.wowhead.com/guide/classes/tier-lists/dps-rankings-raids" rel="noopener">the list</a></span></td><td><span class="tier t-a" data-letter="wowhead-mplus">A</span><span class="score">70</span><span class="when">published <time datetime="2026-10-22">2026-10-22</time><br>checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.wowhead.com/guide/classes/tier-lists/dps-rankings-mythic-plus" rel="noopener">the list</a></span></td></tr>
+<tr><th scope="row">Archon</th><td><span class="tier t-s" data-letter="archon-raid">S</span><span class="score">100</span><span class="when">checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.archon.gg/wow/tier-list/dps-rankings/raid/mythic/all-bosses" rel="noopener">the list</a></span></td><td><span class="tier t-s" data-letter="archon-mplus">S</span><span class="score">100</span><span class="when">checked <time datetime="2026-12-13">2026-12-13</time></span><span class="when"><a href="https://www.archon.gg/wow/tier-list/dps-rankings/mythic-plus/10/all-dungeons/this-week" rel="noopener">the list</a></span></td></tr>
 </tbody>
 </table>
 <p class="note">Consensus letter by mean score: <b>S</b> from 88 · <b>A+</b> from 74 · <b>A</b> from 58 · <b>B</b> from 40 · <b>C</b> from 0. <b>±</b> marks lists 40 or more points apart. A dash means the list does not rank this spec there, or its page does not describe Season 2 and is not counted.</p>
@@ -215,6 +239,12 @@
 </ul>
 <p class="note">Archon raid survivability tier: <b>A</b>, <time datetime="2026-12-12">2026-12-12</time>. A separate rating from that source; it is not part of the consensus.</p>
 </section>
+
+<section aria-labelledby="h-history"><h2 id="h-history">Score history</h2><p class="note">Live consensus out of 100 over the last 30 days of saved results. Each comparison uses the same scoring method.</p><p class="note"><time datetime="2026-12-12">2026-12-12</time> · Archon switched its raid basis from Heroic to Mythic.</p><div class="movement"><p class="note"><time datetime="2026-12-12">2026-12-12</time> – <time datetime="2026-12-13">2026-12-13</time></p><p><b>Raid</b> 73 → 73 (0 pts) · <b>Mythic+</b> 81 → 81 (0 pts)</p></div><div class="movement"><p class="note"><time datetime="2026-11-13">2026-11-13</time> – <time datetime="2026-12-11">2026-12-11</time></p><p><b>Raid</b> 66 → 73 (<span class="gain">+7 pts</span>) · <b>Mythic+</b> 74 → 81 (<span class="gain">+7 pts</span>)</p><ul class="readings"><li><time datetime="2026-12-07">2026-12-07</time> → <time datetime="2026-12-08">2026-12-08</time> · Mythic+ 74 → 81<small>Archon A → S</small></li></ul><details><summary>Earlier changes (5)</summary><ul class="readings"><li><time datetime="2026-12-06">2026-12-06</time> → <time datetime="2026-12-07">2026-12-07</time> · Mythic+ 81 → 74<small>Archon S → A</small></li><li><time datetime="2026-11-29">2026-11-29</time> → <time datetime="2026-11-30">2026-11-30</time> · Mythic+ 74 → 81<small>Archon A → S</small></li><li><time datetime="2026-11-19">2026-11-19</time> → <time datetime="2026-11-20">2026-11-20</time> · Raid 66 → 73<small>Archon A → S</small></li><li><time datetime="2026-11-16">2026-11-16</time> → <time datetime="2026-11-17">2026-11-17</time> · Raid 73 → 66<small>Archon S → A</small></li><li><time datetime="2026-11-15">2026-11-15</time> → <time datetime="2026-11-16">2026-11-16</time> · Raid 66 → 73<small>Archon A → S</small></li></ul></details></div></section>
+
+<section aria-labelledby="h-opinions"><h2 id="h-opinions">Expert commentary</h2><p class="note">Selected opinions from this season. Only tier lists count toward the consensus.</p><ul class="readings"><li><a href="https://youtu.be/LEXd87NUnDc?t=467" rel="noopener">izen (Izenhart)</a> · <time datetime="2026-11-13">2026-11-13</time> · Mythic+<br>He names Devourer among the off-meta specs whose weekly results have been good for the past weeks, roughly matching some of the top specs, and says it is often seen queuing in the 20 to 22 key range, though Subtlety, Elemental and Arms stay on top.</li><li><a href="https://youtu.be/AlIT9jruzMY?t=736" rel="noopener">Shadarek</a> · <time datetime="2026-10-25">2026-10-25</time> · Mythic+<br>Shadarek calls Devourer (Annihilator) another great Mythic+ option: in his dungeon-route sims it goes from about 439k on Fel-Scarred Havoc to about 494k, roughly 12% ahead of Fel-Scarred and about 26% ahead of Aldrachi Reaver, and he thinks the Annihilator sim may still undercount its AoE. Its priority damage is much better than before after several single-target buffs this season, though single target is still not its strength. He finds it easier to play than last season, very tanky up to about +22, but harder to survive than Havoc around +22 to +23 because Blur is weaker and it lacks physical damage reduction. He rates Fel-Scarred Havoc and Devourer as close, decided by group buffs (Battle Shout favours Havoc, Arcane Intellect favours Devourer) and personal preference.</li></ul></section>
+
+<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><ul class="readings"><li><a href="https://us.forums.blizzard.com/en/wow/t/1215-content-update-notes/2368213" rel="noopener">Patch notes</a> · <time datetime="2026-10-13">2026-10-13</time><br>— Collapsing Star frustration pass (dev note: cancelled casts have been a pain point since Devourer&#39;s introduction): Collapsing Star has increased range after it starts casting, no longer goes on cooldown for 5 seconds when its cast is cancelled, and now slows Fury drain during its cast only for a limited time (across cancels and recasts, about 1.5 full casts in total; after that Fury drain resumes in full); Soulforged Blades critical strike chance for Hungering Slash and Voidblade 18% (was 15%); Voidpurge reduces Void Ray&#39;s cooldown during Void Metamorphosis by 2.5 seconds (was 2 seconds); many talents changed positions (dev note: The Hunt and Eradicate move from the final gate to the middle gate). Void-Scarred (dev note: some bonuses now come from casting Collapsing Star, not only from entering Void Metamorphosis): Demonic Intensity now causes Collapsing Star to reset the cooldown of The Hunt, and its empower effect for The Hunt now increases its damage by 30%; Violent Transformation now resets the cooldown of Soul Immolation, and no longer resets the cooldown of The Hunt, increases The Hunt&#39;s damage (was 25%) or makes The Hunt reset Soul Immolation; Monster Rising Intellect while not in demon form 10% (was 15%) and Collapsing Star damage 20% (was 15%).</li><li><a href="https://www.wowhead.com/news=382657/hotfixes-august-27-2026-world-of-warcraft-blizzard-news" rel="noopener">Hotfix</a> · <time datetime="2026-08-27">2026-08-27</time><br>Demon Hunter (class-wide) — Fixed an issue that allowed Blur’s recent PvP adjustments to affect PvE situations. Blur damage reduction outside of PvP is restored to previous intended values.</li></ul></section>
 
 <section aria-labelledby="h-numbers">
 <h2 id="h-numbers">Season 2 numbers</h2>
@@ -291,7 +321,7 @@
 </section>
 
   <footer>
-    <p class="fine">This page is built from the same data as <a href="../index.html#spec=demon-hunter-devourer">this spec's row in the tracker</a>, so a letter here is the letter there. It gathers what its sources publish and links back to them; it does not replace them.</p>
+    <p class="fine">These grades use the same data as the <a href="../index.html#spec=demon-hunter-devourer">interactive tracker</a>. Follow the source links for the full tier lists.</p>
     <p class="fine">Playing WoW: Forever? The <a href="https://forever.wowspectracker.com/" rel="noopener">Forever spec tracker</a> has that game's tier lists.</p>
     <p class="credit">Made by <a href="https://github.com/riles22" rel="noopener"><b>riles22</b></a> &nbsp;·&nbsp; Spec Tracker &nbsp;·&nbsp; © 2026
       <span class="keep">An original project. If you share or fork it, please keep the credit.</span>

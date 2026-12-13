@@ -50,12 +50,35 @@ test("every spec has exactly one page, its letters are the payload's, and the si
     const bm = plan.find(p => p.spec.class === "Hunter" && p.spec.spec === "Beast Mastery");
     assert.deepEqual([bm.name, bm.hash], ["specs/beast-mastery-hunter.html", "hunter-beast-mastery"]);
 
-    // The sitemap lists exactly the pages this build wrote: the top-level pages and these 40.
+    const roles = ["roles/dps.html", "roles/tank.html", "roles/healer.html"];
+    assert.equal(result.rolePages, roles.length);
+    for (const file of roles) {
+      const page = await readFile(path.join(dist, file), "utf8");
+      const role = { "roles/dps.html": "DPS", "roles/tank.html": "Tank", "roles/healer.html": "Healer" }[file];
+      assert.equal(index.split(`href="${file}"`).length, 2, "linked once on the tracker");
+      assert.match(page, /default-src 'none'/);
+      assert.doesNotMatch(page, /<script|__[A-Z_]+__|\r/);
+      assert.equal(page.match(/<h1>/g)?.length, 1);
+      assert.ok(page.includes(`href="${FOREVER_URL}${file}"`), "links to the same role in Forever");
+      assert.ok(page.includes(`../index.html#era=live&amp;role=${role}`));
+      const title = unesc(page.match(/<title>(.*?)<\/title>/)[1]);
+      assert.ok(title.includes(role) && title.length <= 60);
+      assert.ok(page.includes(visitPixelHTML("/" + file, title)));
+      const peers = plan.filter(p => p.spec.role === role);
+      for (const b of BRACKETS) {
+        const markup = page.split(`<table class="rankings" aria-labelledby="${b}">`)[1].split("</table>")[0];
+        const ranked = [...peers].sort((a, z) => (z.spec.consensus?.[b]?.score ?? -1) - (a.spec.consensus?.[b]?.score ?? -1));
+        assert.deepEqual([...markup.matchAll(/href="\.\.\/(specs\/[^"]+)"/g)].map(m => m[1]), ranked.map(p => p.name));
+        for (const { slug, spec } of peers) {
+          assert.ok(markup.includes(`data-letter="${slug}-${b}">${spec.consensus?.[b]?.tier ?? "—"}</span>`));
+        }
+      }
+    }
     const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
     const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]);
     const top = (await readdir(dist)).filter(f => f.endsWith(".html"));
     assert.deepEqual([...locs].sort(),
-      [...top.map(name => SITE_URL + (name === "index.html" ? "" : name)), ...plan.map(p => SITE_URL + p.name)].sort(),
+      [...top.map(name => SITE_URL + (name === "index.html" ? "" : name)), ...plan.map(p => SITE_URL + p.name), ...roles.map(r => SITE_URL + r)].sort(),
       "one <loc> per page written, no page missing and no address without a page");
     for (const p of plan)
       assert.ok(sitemap.includes(`<url><loc>${SITE_URL}${p.name}</loc><lastmod>${published.meta.latestSnapshot}</lastmod></url>`), `${p.name}: listed with the snapshot date`);
@@ -70,6 +93,7 @@ test("every spec has exactly one page, its letters are the payload's, and the si
     for (const { spec, slug, name, hash } of plan) {
       const html = await readFile(path.join(dist, SPEC_PAGE_DIR, `${slug}.html`), "utf8");
       const who = `${spec.spec} ${spec.class}`;
+      assert.ok(html.includes(`href="../roles/${spec.role.toLowerCase()}.html"`));
 
       // A plain document: no script, a policy that refuses one, nothing left unreplaced.
       assert.ok(!/<script/i.test(html), `${name}: no script tag`);
@@ -184,6 +208,7 @@ test("every spec has exactly one page, its letters are the payload's, and the si
       for (const m of html.matchAll(/\bhref="([^"]*)"/g)) {
         const href = unesc(m[1]);
         assert.ok(href === "../index.html" || href === `../index.html#spec=${hash}` || href === "#main" || /^https:\/\/[a-z0-9.-]+(?:\/|$)/.test(href) ||
+          href === `../roles/${spec.role.toLowerCase()}.html` || (/^#h-(history|opinions|live)$/.test(href) && html.includes(`id="${href.slice(1)}"`)) ||
           href === "/favicon-192.png" || href === "/apple-touch-icon.png" || (siblings.has(href) && href !== `${slug}.html`),
           `${name}: unexpected link ${href}`);
       }
@@ -212,7 +237,9 @@ test("every spec has exactly one page, its letters are the payload's, and the si
     // A spec that leaves the roster leaves no page behind: the folder is rebuilt, not added to.
     const { writeFile } = await import("node:fs/promises");
     await writeFile(path.join(dist, SPEC_PAGE_DIR, "retired-spec.html"), "stale");
+    await writeFile(path.join(dist, "roles", "retired-role.html"), "stale");
     await build(root);
+    assert.deepEqual((await readdir(path.join(dist, "roles"))).sort(), ["dps.html", "healer.html", "tank.html"]);
     assert.deepEqual((await readdir(path.join(dist, SPEC_PAGE_DIR))).sort(), files, "a rebuild removes a page no spec owns");
   } finally { await rm(root, { recursive: true, force: true }); }
 });
@@ -272,6 +299,38 @@ const fixture = () => {
     },
   };
 };
+
+test("static history keeps reversals, coverage and method boundaries separate from dated live opinions and game updates", async () => {
+  const template = await readFile(path.join(ROOT, "src", "spec-page-template.html"), "utf8");
+  const { plain, published } = fixture();
+  const date = "2026-12-07", key = "Mage|Frost";
+  const grade = { bracket: "raid", start: "2026-12-01", end: date, from: 70, to: 75, delta: 5 };
+  const changes = [
+    { ...grade, grades: [{ source: "alpha", from: "B", to: "A" }] },
+    { ...grade, start: date, end: "2026-12-08", from: 75, to: 70, delta: -5, coverage: [{ source: "beta", joined: false }] },
+  ];
+  published.history = { trends: { 30: [
+    { start: "2026-12-09", end: "2026-12-09", reason: "New method.", rows: {}, changes: {} },
+    { start: grade.start, end: "2026-12-08", rows: { [key]: { raid: { from: 70, to: 70, delta: 0 } } }, changes: { [key]: changes } },
+  ] } };
+  const live = { class: "Mage", spec: "Frost", date, creator: "Reader", claim: "Opinion <only>", url: "https://example.com/opinion", bracket: "mplus" };
+  published.creatorTakes = { takes: [
+    { ...live, superseded: true, claim: "Hidden opinion" },
+    { ...live, date: "2026-08-17", claim: "Hidden season" },
+    { ...live, date: "2026-12-08", claim: "Hidden PTR", patchContext: "12.2 PTR — expert" },
+    { ...live, date: "2026-12-08", spec: "Fire", claim: "Hidden spec" },
+    { ...live, patchContext: "Season 2 live — review and PTR news" },
+  ], metaNotes: [{ ...live, claim: null, note: "Second view", via: "discord", sourceLabel: "Staff <approved>", url: "https://example.com/private" }] };
+  plain.buildChanges = [
+    { date, kind: "hotfix", realm: "live", wowheadUrl: "https://example.com/hotfix", lines: [{ text: "Fixed <text>" }] },
+    { date: "2026-12-08", kind: "hotfix", realm: "ptr", lines: [{ text: "Hidden hotfix" }] },
+  ];
+  const html = renderSpecPage(plain, published, { template, phases, siteUrl: "https://example.test/" });
+  for (const expected of ["New method.", "70 → 70 (0 pts)", "B → A", "Beta left the consensus", "Earlier changes (1)",
+    "Opinion &lt;only&gt;", "https://example.com/opinion", "Staff &lt;approved&gt;", "Second view", "https://example.com/hotfix", "Fixed &lt;text&gt;"])
+    assert.ok(html.includes(expected), expected);
+  assert.doesNotMatch(html, /Hidden |example\.com\/private|<text>|<only>/);
+});
 
 test("a spec page escapes everything it prints, dashes an unrated bracket and keeps numbers as numbers", async () => {
   const template = await readFile(path.join(ROOT, "src", "spec-page-template.html"), "utf8");

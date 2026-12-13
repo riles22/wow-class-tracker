@@ -139,6 +139,20 @@ the things a datacenter runner physically cannot do:
 The WCL rows the nightly records `unreachable` are not in scope: nothing reaches them from
 home any more (see "Why local runs exist").
 
+**Recover incomplete nightly lists.** Before any edits run
+`node src/source-reliability.mjs --json`. Its `recovery` array identifies each
+unrecovered tier page by the last successful check, independent of the outlet's
+publication date. Work each missing list once in the normal desktop pass below.
+Icy Veins still comes first. Count the regular Icy Veins, Wowhead and Archon
+reads as those retries. After the browser pass, if Method is queued, re-read
+both of its registered lists using refresh-tiers, verify complete coverage and
+run the same churn and anomaly checks. Do not expand a review-only entry into
+a new collection recipe. A challenge ends the site's pass. Never repeat a
+blocked request in the same pass. Never advance a date on a failed read.
+Re-run the command before reporting and list any remaining source, role and
+bracket, with the last check and reason. The next scheduled pass picks those
+up from the saved receipts. Do not rewrite the nightly manifest to empty the queue.
+
 **Icy Veins, every local run** (audit 2026-10-04, F1). The nightly records it `blocked`, so
 a local run is the only thing that refreshes one of the four consensus lists, and its
 heartbeat key goes red once the stored `snapshot` is more than 4 days old (`maxAgeDays` in

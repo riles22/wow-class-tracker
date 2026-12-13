@@ -6,10 +6,10 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const DEPLOYED_PAGES = Object.freeze(["index.html", "forecast-report.html"]);
+export const DEPLOYED_PAGES = Object.freeze(["index.html", "forecast-report.html", "roles/dps.html", "roles/tank.html", "roles/healer.html"]);
 /* The per-spec pages (2026-12-08, dist/specs/<spec>-<class>.html). Which specs exist is the
    build's business, so the manifest lists whatever pages the build wrote into that folder,
-   after the two fixed pages, and both ends hold their names to one shape and one order. A
+   after the fixed pages, and both ends hold their names to one shape and one order. A
    name of any other shape (a path with "..", a second folder, another extension) is refused
    before any request is made. */
 export const SPEC_PAGE_DIR = "specs";
@@ -50,7 +50,7 @@ export function validateDeploymentManifest(manifest, expectedSha) {
       DEPLOYED_PAGES.some((path, index) => pages[index]?.path !== path) ||
       specPages.some((page, index) => typeof page?.path !== "string" || !SPEC_PAGE_PATH.test(page.path) || (index > 0 && !(specPages[index - 1].path < page.path))) ||
       pages.some(page => !/^[a-f0-9]{64}$/.test(page?.sha256) || !Number.isSafeInteger(page.bytes) || page.bytes <= 0)) {
-    throw new Error("Deployment manifest must contain the two expected pages, then any spec pages in order, each with a valid hash and size.");
+    throw new Error("Deployment manifest must contain the fixed pages, then any spec pages in order, each with a valid hash and size.");
   }
 }
 
