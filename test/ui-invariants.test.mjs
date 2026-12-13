@@ -889,91 +889,56 @@ test("no agent-writable field can inject markup or a handler into the rendered p
   }
 });
 
-ui("an era-gated PTR tier list shows its own 12.1 letters and is unreachable in the 12.0.7 view", async (page, t) => {
+ui("a PTR tier list shows its own patch and ratings and is unavailable in the live view", async page => {
   const data = payload();
+  const phases = data.meta.phases;
+  const brackets = ["raid", "mplus"];
   const ptr = data.sources.find(s => s.kind === "tier-list" && s.era === "ptr");
-  /* DERIVED, not asserted into existence (2026-08-15). This used to hard-assert that an
-     era-gated tier list exists, which is true for the whole of a PTR cycle and false the
-     moment flip step 5 retires `icyveins-ptr` — so it red at the flip state for a registry
-     decision rather than a defect. Skipping when the lane is empty also makes it re-arm by
-     itself at 12.2, when the next PTR list appears; naming a literal id here is the same
-     pin-to-live-registry trap `f02caec` had to undo in four other fixtures. The empty lane
-     is a reported SKIP, not a bare `return` (2026-10-06; 2026-10-04 audit, F71): a bare
-     return counted as a passing invariant that had checked nothing. */
-  if (!ptr) { t.skip("no era-gated PTR tier list in this payload"); return; }
-  const subject = data.specs.find(s => s.ratings?.mplus?.[ptr.id] != null);
-  assert.ok(subject, "expected at least one spec rated by the PTR list");
+  const id = ptr?.id ?? "fixture-ptr";
+  const subject = ptr
+    ? data.specs.find(s => brackets.some(b => s.ratings?.[b]?.[id] != null))
+    : data.specs.find(s => brackets.every(b => s.consensus?.[b]?.tier));
+  assert.ok(subject, "expected a spec with a rating to check");
 
-  if (!data.meta.phases.ptr) {
-    // Post-flip the era pin makes the PTR product unreachable EVERYWHERE (DECISION 3 as
-    // amended 2026-08-12: the sunset happens AT the flip — the receipts live on in the
-    // frozen basis strings and the immutable artifact, not as a pickable column).
-    // Selecting it must land somewhere honest, exactly like the old 12.0.7-only gate.
-    await pickSource(page, ptr.id);
-    await page.waitForTimeout(150);
-    const gate = await page.evaluate(id => ({
-      disabled: document.querySelector(`#srcsel option[value="${id}"]`).disabled,
-      pressedSource: document.querySelector('#srcseg button[aria-pressed="true"]')?.dataset.source ?? null,
-      selValue: document.getElementById("srcsel").value
-    }), ptr.id);
-    assert.equal(gate.disabled, true, "the PTR source OPTION is disabled post-flip");
-    assert.equal(gate.pressedSource, "consensus", "the view falls back to consensus, not a blank grid");
-    assert.equal(gate.selValue, "", "…and the select resets to its placeholder");
-    const [, mplusTier] = await tiersOf(page, subject.class, subject.spec);
-    assert.equal(mplusTier, subject.consensus.mplus.tier, "the grid shows the live consensus");
-    // The "N tier lists feed a computed consensus" blurb counts what ACTUALLY feeds it —
-    // mid-transition that is the season-current outlets only (DECISION 1: the consensus
-    // honestly shrinks), so derive the expectation from perSource, same as the page does.
-    const feeding = Math.max(0, ...data.specs.map(sp => Math.max(
-      sp.consensus?.raid?.perSource?.length ?? 0, sp.consensus?.mplus?.perSource?.length ?? 0)));
-    const words = ["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"];
-    const shown = await page.evaluate(() => document.getElementById("tlcount")?.textContent ?? "");
-    assert.equal(shown, words[feeding], "the derived tier-list count matches the consensus composition");
-    return;
+  // Until an outlet publishes, exercise the gate with a raid-only list in
+  // this browser tab. Leave the built file and the live consensus untouched.
+  const expected = ptr ? brackets.map(b => subject.ratings?.[b]?.[id] ?? "—") : ["A", "—"];
+  if (!ptr) {
+    await page.evaluate(({ id, index, tier }) => {
+      const list = { ...TIER_SOURCES[0], id, name: "Fixture list", era: "ptr" };
+      TIER_SOURCES.push(list);
+      PTR_TIER_IDS.add(id);
+      SPECS[index].ratings.raid[id] = tier;
+      document.getElementById("srcsel").add(new Option(list.name, id));
+    }, { id, index: data.specs.indexOf(subject), tier: expected[0] });
   }
 
-  // 1. In the default (Both) era it behaves like any other source view: its OWN letters.
-  await pickSource(page, ptr.id);
-  await page.waitForTimeout(120);
-  const [raid, mplus] = await tiersOf(page, subject.class, subject.spec);
-  assert.equal(mplus, subject.ratings.mplus[ptr.id], "M+ column shows the PTR list's letter");
-  // Icy Veins publishes no PTR raid list, so the raid column must be an honest dash —
-  // never the live letter or the consensus quietly standing in for a source that is absent.
-  assert.equal(raid, "—", "no PTR raid list exists, so the raid column is a dash");
+  await pickSource(page, id);
+  if (phases.ptr) {
+    assert.deepEqual(await tiersOf(page, subject.class, subject.spec), expected,
+      "show only the selected source's grades, with a dash for an unrated bracket");
+    const note = page.locator("#viewnote");
+    assert.equal(await note.isVisible(), true);
+    const text = await note.textContent();
+    assert.ok(text.includes(phases.ptr.label), "the note names the active PTR cycle");
+    assert.ok(!text.includes(phases.liveLabel + " tiers"), "PTR grades cannot carry the live label");
+    await page.locator('#eraseg button[data-era="live"]').click();
+  }
 
-  // 2. The letters are 12.1, so the view note must not describe them as 12.0.7 tiers.
-  const note = await page.evaluate(() => {
-    const n = document.getElementById("viewnote");
-    return n && !n.hidden ? n.textContent : "";
-  });
-  assert.match(note, /12\.1 PTR/, "the view note names the era of the letters on screen");
-  assert.doesNotMatch(note, /12\.0\.7 tiers/, "PTR letters must never be labelled 12.0.7");
-
-  // 3. Switching to the 12.0.7-only era must take the view away — a 12.1 opinion has no
-  //    place in a live-only read — and land somewhere honest rather than a blank grid.
-  await page.evaluate(() => document.querySelector('#eraseg button[data-era="live"]').click());
-  await page.waitForTimeout(150);
+  // In a closed cycle the live-only restriction already applies at boot.
   const gate = await page.evaluate(id => ({
     disabled: document.querySelector(`#srcsel option[value="${id}"]`).disabled,
     pressedSource: document.querySelector('#srcseg button[aria-pressed="true"]')?.dataset.source ?? null,
     selValue: document.getElementById("srcsel").value
-  }), ptr.id);
-  assert.equal(gate.disabled, true, "the PTR source OPTION is disabled in the 12.0.7 view");
-  assert.equal(gate.pressedSource, "consensus", "the view falls back to consensus, not a blank grid");
-  assert.equal(gate.selValue, "", "…and the select resets to its placeholder");
-  const [, backToConsensus] = await tiersOf(page, subject.class, subject.spec);
-  assert.equal(backToConsensus, subject.consensus.mplus.tier, "the grid now shows the live consensus");
+  }), id);
+  assert.equal(gate.disabled, true, "the PTR list is unavailable in the live view");
+  assert.equal(gate.pressedSource, "consensus", "return to consensus");
+  assert.equal(gate.selValue, "", "reset the dropdown");
+  assert.deepEqual(await tiersOf(page, subject.class, subject.spec),
+    brackets.map(b => subject.consensus?.[b]?.tier ?? "—"), "show the live consensus");
 
-  /* 4. The "N tier lists feed a computed consensus" blurb must count what ACTUALLY feeds it.
-     Derived from perSource, the same quantity the page uses — not from an era filter. Era is
-     only ONE of the two reasons a tier list leaves the consensus; the other is being
-     season-ahead with no frozen record, which an era filter cannot see. Measured 2026-08-14:
-     with Method's pages on s2 and freeze-season not yet run, the page says "Three" while the
-     era count says "Four", and the suite reds on a state that is entirely correct. The
-     nightly hides this because its publish job runs freeze-season BEFORE Gate 1, restoring
-     the contributor — but freezing is allowed to decline ("Refusing to guess"), and a local
-     run can reach Gate 1 without it. The pre-staged flip patch already adopts exactly this
-     derivation for the post-flip branch; this is the same rule applied to the pre-flip path. */
+  // Derive the count from actual votes. A source can also be excluded
+  // because it has moved to a new season before the other publishers.
   const feeding = Math.max(0, ...data.specs.map(sp => Math.max(
     sp.consensus?.raid?.perSource?.length ?? 0, sp.consensus?.mplus?.perSource?.length ?? 0)));
   const words = ["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"];

@@ -39,7 +39,7 @@ export function forumTopicOf(url) {
 /* ---------- pure diff helpers (unit-tested) ---------- */
 
 /* The patch the forecast column names, derived from the payload exactly as the page's
-   FC_PATCH is (template.html): the frozen record's patch while it is the column, else the
+   FC_PATCH is (tracker-disclosures.js): the frozen record's patch while it is the column, else the
    open cycle's, else the season after the live one. The digest said "our 12.1" as a literal
    until 2026-12-05, so the 12.2 cycle's first moves were mailed as 12.1 forecast moves. */
 export function forecastPatchOf(payload) {

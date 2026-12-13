@@ -43,7 +43,7 @@ test("forecastPatchOf names the forecast the page renders: frozen record, open c
   // The digest mailed the 12.2 cycle's first moves as "our 12.1" until 2026-12-05.
   const phases = { liveSeason: "s2", liveLabel: "12.1", seasonOrder: ["s1", "s2", "s3"],
     seasonLabels: { s1: "12.0.7", s2: "12.1", s3: "12.2" }, ptr: null };
-  // the frozen record's patch while it is the column (template.html FC_PATCH, first branch)
+  // the frozen record's patch while it is the column (tracker-disclosures.js FC_PATCH, first branch)
   assert.equal(forecastPatchOf({ meta: { phases, frozenForecast: { declaredPhase: "12.1-ptr" } } }), "12.1");
   // an open cycle's label with the trailing " PTR" stripped, and its plain label at launch
   const open = { ...phases, ptr: { marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" } };

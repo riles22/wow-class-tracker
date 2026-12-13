@@ -1,7 +1,7 @@
 {
   "name": "midnight-ptr-tracker",
   "version": "1.0.0",
-  "description": "WoW Midnight 12.1 PTR spec tracker — multi-source tier data compiled into a single self-contained HTML artifact",
+  "description": "World of Warcraft Midnight spec tracker with live raid and Mythic+ rankings, historical comparisons and PTR forecasts",
   "private": true,
   "type": "module",
   "scripts": {

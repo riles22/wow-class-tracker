@@ -1,4 +1,4 @@
-/* Build: data/*.json + src/template.html → dist/index.html
+/* Build: data/*.json + src/template.html + src/tracker-disclosures.js → dist/index.html
    The application remains self-contained; companion icons give shortcut launchers a
    fetchable image while the inline SVG keeps a standalone file's tab icon working. */
 
@@ -143,6 +143,17 @@ export function eraTokensFor(phases) {
   };
 }
 
+// Keep the disclosures in the tracker's existing script scope, before data
+// substitution and hashing. Only template.html may author script boundaries.
+export function inlineDisclosures(template, source) {
+  const token = "__TRACKER_DISCLOSURES__";
+  if (template.split(token).length !== 2) throw new Error(`src/template.html must hold ${token} exactly once`);
+  if (!source.trim() || scriptTagCount(source) || source.toLowerCase().includes("</script")) {
+    throw new Error("src/tracker-disclosures.js must contain JavaScript without script tags");
+  }
+  return template.replace(token, () => source.trimEnd());
+}
+
 /* In the authored style and script blocks, standalone comment markers
    followed by a space are reserved for maintainer notes. Leave line breaks,
    inline comments and license banners intact. Run only on the source template,
@@ -202,7 +213,10 @@ export async function build(root = ROOT) {
     throw new Error("Data validation failed:\n" + errors.map(e => "  - " + e).join("\n"));
   }
 
-  const template = stripTemplateNotes(await readFile(path.join(root, "src", "template.html"), "utf8"));
+  const template = stripTemplateNotes(inlineDisclosures(
+    await readFile(path.join(root, "src", "template.html"), "utf8"),
+    await readFile(path.join(root, "src", "tracker-disclosures.js"), "utf8")
+  ));
   if (!template.includes("__DATA_JSON__")) {
     throw new Error("src/template.html is missing the __DATA_JSON__ placeholder");
   }

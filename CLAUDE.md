@@ -1,12 +1,13 @@
-# Midnight Spec Tracker — 12.1 "Curse of Ula'tek", Season 2 LIVE
+# Midnight Spec Tracker — Season 2 live, Season 3 on the PTR
 
-Multi-source class/spec performance tracker for WoW Midnight (Patch 12.1, "Curse of
-Ula'tek" — LIVE since 2026-08-18; this file's older sections still speak in the PTR-era
-voice where they record history).
-Data lives in `data/*.json`; a build step compiles it with `src/template.html` into **one
-self-contained artifact — `dist/index.html`** — a personal project. It's published as a
-public GitHub Pages site (https://wowspectracker.com/) that auto-deploys
-on push to `master`; the file also still opens directly in a browser.
+The [Retail tracker](https://wowspectracker.com/) compares WoW Midnight specs.
+The [daily checklist](#daily-checklist) covers routine work. Dated sections below
+record earlier releases and decisions.
+
+`src/build.mjs` combines the saved data with `src/template.html` and
+`src/tracker-disclosures.js`. The interactive page (`dist/index.html`) works
+offline. The build also writes spec and role pages, the forecast report and
+season archives. A push to `master` deploys the site through GitHub Pages.
 
 **The site has its own domain since 2026-12-07** (owner decision): `wowspectracker.com`,
 registered at Porkbun, whose DNS holds an ALIAS on the root and a `www` CNAME, both to
@@ -39,13 +40,12 @@ owner step). What the open changed:
 - **The forecast column is live again**: v15 with D3 weights, with v13 computing as the unpublished
   shadow. The frozen 12.1 artifact stood down (`frozenForecastActive`), its banner with it;
   `forecast-report.html` keeps the 12.1 grades, and the "12.1 forecast: X of Y right" chip
-  still links it. With no 12.2 evidence of its own on file the forecast equals the live
-  consensus letter on all 80 cells at confidence "prior-only" (the synthetic-cycle test),
-  and it moves only as 12.2 evidence dated on or after `since` lands.
-- **The 39 12.1 writeups are archived and cleared**: `data/ptr-writeups/12.1.json` holds
-  them verbatim, keyed "Class|Spec", append-only and Gate-0 immutable like
-  `data/season-final.json`; every `spec.ptr` is null, ready for 12.2 writeups (ptr-watch
-  step 4 writes again, with `asOf` on or after `since`).
+  still links it. In the absence of evidence the forecast falls back to the live
+  consensus at prior-only confidence. Use the cycle marker for creator takes
+  and the date window for date-scoped inputs. Later tuning can retire a take.
+- **The 12.1 writeups are archived** in `data/ptr-writeups/12.1.json`, keyed
+  `Class|Spec` and immutable under Gate 0. The opening reset `spec.ptr` for
+  12.2. New writeups require `asOf` on or after `PHASES.ptr.since`.
 - **Eclipse PTR material is loggable**: ptr-watch logs each development-notes build as
   `kind: "build", realm: "ptr", patch: "12.2"` and PTR hotfix rounds as `kind: "hotfix",
   realm: "ptr", patch: "12.2"`; creator takes and meta notes framed "12.2 PTR — …" join the
@@ -88,31 +88,29 @@ added after launch per runbook Phase C1) and, since 2026-12-04, the 12.1.7 threa
 post-launch checklist, the WCL raid partition switch included. The 2026-09-05 preview
 policy this replaces, and any older paragraph about waiting for 12.2, are history.
 
+## Daily checklist
+
+1. Check the [nightly run](.github/workflows/nightly.yml) and the desktop
+   catch-up separately. On an up-to-date checkout with full history, run
+   `node src/check-refresh.mjs --age`. Check whether a warning concerns a
+   missed run, an overdue source or a page that needs a browser retry.
+2. Run `npm run sources:check` and `npm run coverage` to inspect saved data.
+   Keep gaps visible until credible evidence arrives. A quiet PTR day is normal.
+3. For a requested refresh, follow [local-run](.claude/skills/local-run/SKILL.md)
+   and its linked procedures. Only a full refresh rewrites the run manifest.
+   Keep the original dates on unavailable sources.
+4. For changes, run `npm run validate`, `npm run build`, then `npm run test:quiet`.
+   Review the diff and named skips. After publication check both Pages verification
+   and the separate [browser jobs](.github/workflows/ci.yml).
+
 ## Commands
 
 - `npm test` — schema validation + unit tests + build smoke test
-- `npm run test:quiet` — the SAME suite through a compact reporter (`src/quiet-reporter.mjs`):
-  63 bytes and the exact pass/fail/skip counts when green, full diagnostics with `file:line`
-  when red, same exit code. **Use this in agent and interactive sessions.** Default TAP output
-  is ~84KB, which the tool harness truncates to a 2KB preview — so a verbose run costs a
-  second tool call to find out what failed and never shows the counts. Every deterministic
-  gate (ci.yml, deploy.yml, nightly's completion gate, publish Gate 1) deliberately keeps
-  verbose `npm test`; `test` is NOT redefined, so pointing an agent here cannot move a gate.
-  ⚠️ **Read the skip LINE, not the skip COUNT.** The reporter used to append a Playwright
-  warning whenever `skipped > 0`, and the suite has a permanent skip that has nothing to do
-  with Playwright (freeze-season's assertion is expired until an outlet leaves S2, i.e.
-  months). So every green run carried a false warning — and on 2026-08-23 it worked: it
-  convinced a reader the UI invariants had not run when they had, and that was reported to
-  the owner. It now NAMES the skipped tests (up to five) and says `(UI invariants ran)`,
-  switching to "skipped INCLUDING the UI invariants" only when a UI-invariants file skipped
-  tests and ran none. Since 2026-10-06 (2026-10-04 audit, F71) an invariant whose lane is
-  empty reports `t.skip()` instead of passing on a bare `return`, so a green run with
-  Playwright named three skips that day (freeze-season, the era-gated PTR tier list, the
-  12.0.7-only view), and names four once the official-notes preview lane is empty, as at the
-  12.1.5 launch. Both branches are exercised by hiding `node_modules/playwright` — with it
-  absent the run read **633 pass / 64 skipped** on 2026-10-06, which is exactly what the
-  nightly sees.
-- `npm run build` — data + template → `dist/index.html`
+- `npm run test:quiet` runs the same suite with a compact report. Prefer it
+  for interactive work. Read the names of skipped cases and the line saying
+  whether UI invariants ran. Some tests require a particular season or data
+  source. Browser tests need Playwright and a current build.
+- `npm run build` generates the offline tracker and all companion pages.
 - `npm run validate` — data checks only
 - `npm run audit:creators` — creator/expert-layer audit (scope, firewall, supersession,
   discovery reachability). A REPORT, not a gate; `--strict` exits 1 on any HIGH finding.
@@ -124,13 +122,10 @@ policy this replaces, and any older paragraph about waiting for 12.2, are histor
   the frozen Season-1 archive, plus `/robots.txt`, `/sitemap.xml`, `/favicon.ico` and `/og-card.png`;
   serve.mjs allowlists each by name, including `/roles/{dps,tank,healer}.html`, and serves `/specs/<name>.html` only for a file that
   is in `dist/specs/`; any other path under `/specs/` is a 404, with no index fallback)
-- `npm run report-card` — grade the frozen pre-launch projection. Pre-settlement it runs in
-  DRIFT mode against the CURRENT live consensus. Pre-flip that consensus was 12.0.7 and
-  the forecast was *designed* to diverge from it; post-flip (2026-08-18) the live
-  consensus IS early S2, so drift is now an unsettled preview of the real answer key —
-  still not a grade, because week-one tier lists churn hard.
-  Only GRADE mode (after the settled S2 consensus exists — arrives by itself ~09-01 via
-  `SETTLE_DAYS`) scores the forecast.
+- `npm run report-card` grades the frozen forecast against the first eligible
+  snapshot at least 14 days after launch. For the 12.1 forecast the default
+  uses September 1, 2026. Run `npm run report-card -- --settled 2026-09-15`
+  for the 28-day comparison. Treat output marked DRIFT as a preview.
 - `node src/check-refresh.mjs --manifest|--age` — refresh integrity gates (nightly
   publish contract / staleness heartbeat) against `data/required-sources.json`
 - `npm run sources:check` — the heartbeat summary lists tier pages awaiting a
@@ -140,8 +135,8 @@ policy this replaces, and any older paragraph about waiting for 12.2, are histor
   comparison of saved WoWMeta ratings and Bloodmallet charts with their publishers.
   Both modes are read-only and preserve the original data dates and grades.
 
-Always run `npm run test:quiet && npm run build` after any data edit. Never edit `dist/index.html`
-by hand — it is generated.
+After a data edit, rebuild before testing so the browser checks exercise the new
+pages. Keep generated files in `dist/` synchronized through the build.
 
 ## Hard rules
 
@@ -161,7 +156,10 @@ by hand — it is generated.
    comparison restored **Mythic** throughput for raid letters (consensus v7).
    The ancillary Heroic rankings feed only Heroic numbers. Keep the two difficulties
    separate.
-4. `src/template.html` is presentation only — zero data in it.
+4. Keep `src/template.html` and `src/tracker-disclosures.js` presentation only.
+   The latter owns forecast labels, input disclosures, retained ratings and
+   the grade link. The build inlines it before inserting data and hashing
+   the script for the Content Security Policy.
 5. Data-changing workflows run **plan-first**: propose the diff, then apply. *(Interactive
    sessions only — the unattended nightly routine has no one to propose to; its
    substitute guardrails are the validation-gated merges, the test suite, the
@@ -200,12 +198,13 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
 ```
 - `ratings` keys are tier-list source ids; tiers must exist in that source's scale (null = unrated → "—").
   A source carrying `era: "ptr"` is stored here like any other but is **excluded from the
-  consensus** (`consensusFor`) and hidden in the 12.0.7-only view — see the sources.json
+  consensus** (`consensusFor`) and hidden in the live-only view — see the sources.json
   section. Adding one does NOT bump `CONSENSUS_VERSION`: the live source set is unchanged,
   so no movement baseline is invalidated.
 - `metrics` rows upsert by (source, bracket, name) — see `src/apply-metrics.mjs`. Each
-  may carry `era: "live" | "ptr"` (default live; names containing "12.1 PTR" are
-  inferred ptr). At build time every metric gets `rank`/`of` — its position within
+  may carry `era: "live" | "ptr"`. Without an explicit era, the tracker infers
+  PTR from the active `PHASES.ptr.marker` in the metric name and otherwise
+  defaults to live. At build time every metric gets `rank`/`of` — its position within
   (role, bracket, name), #1 = highest value; all current metrics are higher-is-better
   (extend `metricRanks` in render.mjs with a direction flag before adding one that isn't).
   The UI's Era toggle (which filters verdicts, writeups, era-tagged metrics, creator takes and,
@@ -332,16 +331,16 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   expert-driven ≤9), adjusted by the bracket-scoped expert panel (±6; a ≥3-creator quorum
   may cross one band) and the newest
   general-creator meta read (±3, within-tier), clamped and mapped through the consensus
-  bands, with a confidence tag. **A projection is
-  NOT a source**: it never feeds consensus (it derives from it), is era-gated out of
-  12.0.7-only views, and every surface carries its component basis string.
+  bands, with a confidence tag. A projection derives from the consensus and
+  never feeds it. The live-only view hides open-cycle forecasts. A frozen
+  forecast can appear there as a dated record during grading.
   **From the 12.1 flip to the 12.2 open the RENDERED "Ours: 12.1" column was the FROZEN
   2026-08-11 artifact, not a live recomputation** — `frozenForecastActive` (render.mjs)
   switches the lane so post-launch data cannot leak into the graded record. **With the
   12.2 cycle open the live computation is back as the 12.2 forecast** (the column reads
   "Ours: 12.2"; the artifact stands down because `PHASES.ptr` is set, and the 12.1 grades
   live on in `forecast-report.html`). Every page label that names the forecast reads
-  `FC_PATCH` (template.html: the frozen record's patch while it is the column, else the
+  `FC_PATCH` (tracker-disclosures.js, the frozen record's patch while it is the column, else the
   open cycle's, else the next season's). Until the open commit 44 literal "12.1"s in them
   named it outright, so the live 12.2 column would have rendered as "Ours: 12.1". The
   closed cycle's PTR numbers stay on the page but say whose they are: a PTR metric heading
@@ -555,10 +554,9 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   ending `-ptr`, where it used to compare against the literal `"12.1-ptr"` and would have
   stayed silent on a missed 12.2 flip. **`PHASE_FLIP_DUE` is `null`**, which keeps the gate
   inert the way a null `LABEL_FLIP_DUE` does: Season 3 has no announced date. Setting it
-  is an owner step of the 12.2 open (a date that is not ISO reds as `snapshot-phase`). The first non-`12.1-ptr` snapshot is the endpoint
-  the forecast report card grades the frozen pre-launch projection against, so nothing
-  downstream can infer the boundary if this is missed. Recorded here because a code
-  comment is invisible to whoever notices 12.1 going live (2026-07-24 audit, X3).
+  is an owner step once a date is announced. The first snapshot after the PTR
+  phase establishes the launch boundary. The report uses that boundary to
+  locate the 14- and 28-day outcomes.
 - **`PHASES.livePatch` (`normalize.mjs`) — the in-season patch label,
   `{ label: "12.1.7", since: "2026-12-01" }` since the 12.1.7 launch commit** (added
   2026-09-25, `null` until 12.1.5's launch commit set it to 12.1.5 on 2026-10-13). Each is
@@ -1324,12 +1322,11 @@ a raid forecast.
   history walk requires an **explicit** `seasonVerified === liveSeason` so it throws "Refusing
   to guess" rather than landing on a pre-2026-08-05 commit. A lagging outlet simply drops out
   of the consensus, which is what DECISION 1 already specifies.
-Optional **`era`** (`"live"` default | `"ptr"`) marks a source whose ratings describe a
-patch we are not running: an `era: "ptr"` tier list keeps its toggle button, its column,
-its drawer row and its projection input, but `consensusFor` skips it and the 12.0.7-only
-view disables it. A typo'd era fails validation rather than defaulting to live, and a
-registry with no live-era tier list fails too (the consensus would have nothing to
-average). Currently NONE: `icyveins-ptr` (the 12.1 cycle's M+-only PTR list) was retired
+Optional **`era`** (`"live"` by default) distinguishes PTR lists. An
+`era: "ptr"` list can supply its own letters and inform the forecast.
+`consensusFor` excludes it and the live-only view disables its dropdown
+option. Validation rejects unknown eras and a registry with no live tier list.
+The `icyveins-ptr` source (the 12.1 cycle's M+-only PTR list) was retired
 in the 2026-08-18 flip commit — removed from the registry, ratings and contract, its
 letters superseded by the live Icy Veins S2 pages. Its scale deliberately REMAINS in
 `data/scales.json` (test-pinned) as the template for the next cycle's era-gated source,
@@ -1572,10 +1569,12 @@ the nightly publish gate — "success" claims are cross-checked against the actu
 snapshot/asOf dates (metric families use COVERAGE dates: the min-th-freshest row, so
 one fresh row can't vouch for a stale cut) and, for WCL rows, against
 `wcl-fetch/evidence.json` from the deterministic fetch step — so quiet skips and
-dishonest rows fail the publish. **Every full
-refresh — nightly or local — ends by updating the manifest**; the freshness heartbeat
-(`.github/workflows/freshness.yml` → `check-refresh --age`) also accepts a new history
-snapshot as proof of life, keeps one auto-closing alert issue listing every violation
+dishonest rows fail the publish. **Every full refresh — nightly or local —
+ends by updating the manifest**. A partial desktop catch-up leaves it intact.
+The [heartbeat](.github/workflows/freshness.yml) checks first-parent history
+for a nightly manifest update and a desktop source-registry update separately
+(`src/refresh-history.mjs`). A snapshot alone advances neither clock.
+The heartbeat keeps one auto-closing alert issue listing every violation
 past thresholds, and comments only when the violating set changes. Its RUN goes red
 only on a new key, a pipeline-level key, an untrustworthy check (fail-closed), or a
 Monday reminder for a key no dated `acceptedStale` entry covers (a lapsed acceptance
@@ -1658,13 +1657,10 @@ one such line for each source it refreshed (local-run skill, step 5).
 *(WoWMeta was retyped to `kind: "metrics"` on 2026-07-31 — its letters clustered on player
 count, not performance, and its HTML transport served a 130-day-old prerender. It now
 publishes `lowerBound` as a number; recipe in the refresh-metrics skill.)*
-1. Fetch each page in `sources.json` live; era-verify (the CURRENT live season per
-   `PHASES.liveSeason` — S2 since 2026-08-18 — and Devourer in DPS lists).
-   Archon: parse the `__NEXT_DATA__` JSON script tag from raw HTML (WebFetch markdown
-   drops it); raid = throughput tierList, M+ = score tierList.
-2. Write rows `[{class, spec, bracket, source, tier}]` (exact roster names) to a scratch
-   file → `node src/apply-ratings.mjs <file>` (refuses on unmatched rows).
-3. Update `snapshot` dates in `sources.json`; `npm run test:quiet && npm run build`.
+Follow [refresh-tiers](.claude/skills/refresh-tiers/SKILL.md) for the
+registered pages, transport, era checks, application and verification. For
+Archon, use `src/archon-capture.mjs` on browser reads. Only Mythic throughput
+and M+ score supply letters. The extra Heroic pages supply numbers only.
 
 **`icyveins-ptr` LEFT this loop at the 2026-08-18 flip** (added 2026-07-31, retired with
 the cycle): the live Icy Veins S2 pages carry its letters now, and the source is out of
@@ -1783,14 +1779,11 @@ between weekly re-sims is normal and only a missed cycle reds. Recipe and the tr
 gotcha live in the refresh-metrics skill.
 
 ### Log a new PTR build
-1. Watch Wowhead news RSS (`/news/rss/all`) for "12.1 PTR" + Development Notes/Class
-   Tuning/Datamined; fetch the forum thread `.json` for the new post.
-2. Add the build entry to `data/ptr-builds.json` (newest first) with its `kind` and
-   `realm` (and `patch` on patch notes and on every `realm: "ptr"` entry dated on or after
-   `BUILD_REALM_REQUIRED_FROM` — see the feed section above), update affected specs' `ptr`
-   writeups if their pass landed, rebuild. The ptr-watch skill is the full procedure,
-   including where pre-launch consolidated notes go (the run report, not here) and why PTR
-   builds for an in-season patch are not logged while `PHASES.ptr` is null.
+Use [ptr-watch](.claude/skills/ptr-watch/SKILL.md) for the full procedure.
+Check official notes first. Use the active `PHASES.ptr` marker for the RSS
+search, including hotfixes, and check the development thread's JSON for new
+posts. Keep live tuning separate. When there is no open forecast cycle,
+follow the in-season preview rules.
 
 ### Creator transcript breadth — local vs nightly (2026-08-08, Riley)
 Title-filtering before a transcript fetch is **run-mode dependent**, because the two
@@ -1896,7 +1889,8 @@ data/     specs.json · sources.json · scales.json · ptr-builds.json · commun
           when the next cycle cleared the slot — `12.1.json` since the 12.2 open commit,
           keyed "Class|Spec"; append-only, Gate-0 immutable, read by nothing on the page) ·
           history/ (enriched movement/timeline snapshots written by snapshot.mjs)
-src/      build.mjs · template.html · render.mjs · normalize.mjs · validate.mjs ·
+src/      build.mjs · template.html · tracker-disclosures.js ·
+          render.mjs · normalize.mjs · validate.mjs ·
           apply-ratings.mjs · apply-metrics.mjs · apply-community-overrides.mjs
           (prebuild/prevalidate — hard-fails if absent) · snapshot.mjs · serve.mjs ·
           freeze-season.mjs (deterministic season freeze — publish job + local-run step 4) ·
@@ -1947,17 +1941,11 @@ test/     normalize · validate · render · build · apply-metrics · apply-rat
           here, because a pin on agent-writable data fails publish the night the data moves) ·
           community-overrides · coverage · digest · escaping · fetch-transcripts ·
           fetch-wcl · fetch-published · freeze-season · indexnow · report-card · season-archive ·
-          serve · snapshot · spec-pages · ui-invariants + landing-ui (the tests that execute
-          template.html's client JS need Playwright, which is deliberately not a dependency, so
-          `npm test` SKIPS them on a machine without it and CI runs them in its own job.
-          NOTE: Riley's local checkout HAS playwright + chromium resolved, so `npm test`
-          there runs the whole suite with 0 skipped and really does execute them — do not
-          read a green local run as "the UI invariants were skipped". Treat any pass/skip
-          COUNT written here as stale on sight and read it off the run instead; as of
-          2026-08-15 it is 25 invariants inside 401 total. They read the BUILT
-          dist/index.html, and since 2026-10-06 nothing in the suite rebuilds it, so after
-          any template.html change build first, then run them for real:
-          `npm i --no-save playwright@1.61.1 && npx playwright install chromium && npm run build && npm test`)
+          serve · snapshot · spec-pages · tracker-disclosures ·
+          ui-invariants · forecast-report-ui · season-archive-ui · landing-ui
+          (browser suites read the built pages and skip without Playwright.
+          For a local run with Playwright and Chromium available, use
+          `npm run build && npm run test:quiet`.)
 dist/     index.html  (generated — open directly in a browser; the one LIVE page, which
           the gear explorer's gearing.html joined until its removal on 2026-10-28)
           + forecast-report.html — the forecast report card the forecast banner links to
@@ -2086,14 +2074,11 @@ legacy/   original single-file tracker (pre-conversion reference)
                   (each has the procedure + hard-won gotchas + a log.md memory)
 ```
 
-**The 26 UI invariants now run against every nightly commit** (2026-08-23 owner decision):
-`ci.yml` gained `workflow_dispatch` and the publish job dispatches it after pushing. They had
-never run on a nightly — a `GITHUB_TOKEN` push does not trigger `on: push`, and the job’s own
-`npm test` passes them as SKIPPED (373 tests, 27 skipped, exit 0) because Playwright is
-deliberately absent, so 43 nightly commits deployed unchecked. Dispatched rather than gated:
-`ci.yml` states the browser lives nowhere near the release path and that posture was kept, so a
-UI break is found minutes AFTER the push, not before it. The dispatch is `continue-on-error` —
-a dispatch hiccup must never redden a good publish; the ci.yml run reddens on its own.
+**Browser checks after a nightly publish.** A push with `GITHUB_TOKEN`
+does not trigger push workflows. The publisher explicitly dispatches `ci.yml`
+for the pushed commit. The nightly test environment omits Playwright, so
+check the separate browser run even when publication succeeds. A dispatch
+failure warns without reversing publication.
 Nobody receives that red run by email, though: GitHub mails a failure only to whoever
 triggered the run and starts no `workflow_run` listener for a run github-actions[bot] began
 (observed 2026-10-06), so ci.yml, deploy.yml and nightly.yml now end with a
@@ -2185,7 +2170,9 @@ check-refresh + WCL-credential health) fails the job with the real reason if the
 night is incomplete, and `data/` + skill logs go to the **publish** job as
 an artifact. Check the refresh job summary for the primary, recovery and completion
 outcomes. Raw agent logs and caption text stay off the diagnostic artifact and
-failure log paths. Both agent actions request subprocess scrubbing. (`dispatch-nightly.yml` auto-kicks a nightly run when a
+failure log paths. Both agent actions request subprocess scrubbing. The
+temporary refresh runner installs and verifies Bubblewrap and socat for
+agent isolation. (`dispatch-nightly.yml` auto-kicks a nightly run when a
 change to **`nightly.yml` or `dispatch-nightly.yml` specifically** lands on master (its
 `push.paths` filter — NOT any workflow file; e.g. a `wcl-probe.yml` edit does not
 trigger it), via `gh workflow run` as github-actions[bot] —
@@ -2299,16 +2286,12 @@ verification (`gearing-verify.yml`) served only the gear explorer and were remov
 2026-10-28; both are in git history at `59d1c85`, with `src/check-gearing-guides.mjs` and
 `src/surface-guide-refresh.mjs`.
 
-**Browser and release verification (2026-09-05):** the independent CI browser job
-runs the tracker, forecast-report and archive invariants in Chromium,
-Firefox and WebKit. The Pages
-workflow keeps browsers outside publication and verifies the deployed pages
-(`index.html` and `forecast-report.html`, the gear explorer's page having left on
-2026-10-28, every page in `dist/specs/`, and the three fixed role pages, 45 in all) after
-deployment against the normalized hashes from that build's separate
-SHA-bound artifact. Its step in `deploy.yml` is "Verify every public page matches this
-commit" (it said "both public pages" until 2026-12-08, from when there were two). A stale or mismatched page fails the deploy workflow after
-bounded propagation retries; a successful upload alone is not verification.
+**Browser and release verification.** The independent CI job exercises the
+tracker, forecast report, archive and landing pages in Chromium, Firefox
+and WebKit. Pages verification compares the live index, forecast report,
+each spec page and all three role pages against the build hashes for the
+deployed commit. It fails on a persistent mismatch. Check archive pages,
+`sitemap.xml` and `robots.txt` separately when they change.
 
 **Runner image pin (2026-10-06):** every job runs on `ubuntu-24.04`, not `ubuntu-latest`.
 GitHub moves `ubuntu-latest` to Ubuntu 26.04 in a rollout from 2026-10-19 to 11-19
