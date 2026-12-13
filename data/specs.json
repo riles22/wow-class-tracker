@@ -5721,7 +5721,18 @@
         "archon": "B"
       }
     },
-    "ptr": null,
+    "ptr": {
+      "verdict": "Negative",
+      "theme": "Keeper of the Grove strains mana in raid testing",
+      "summary": "Purplera1n liked the idea behind the Keeper rework but found that tracking more effects delivered too little healing for the effort in Mythic raid testing. The new rotation left few opportunities to conserve mana.",
+      "changes": [
+        "Repeated Rejuvenation casts to trigger Dreamsurge competed with Wild Growth for mana and left less time for the more efficient Regrowth.",
+        "Purplera1n found fewer reasons to maintain Lifebloom after changes to its supporting talents. They still valued its interaction with Efflorescence."
+      ],
+      "watch": "Check how long Keeper can sustain this rotation in a full raid encounter. The assessment and the December 10 healing changes share a date.",
+      "source": "https://us.forums.blizzard.com/en/wow/t/restoration-druid-122-feedback/2446360",
+      "asOf": "2026-12-10"
+    },
     "metrics": [
       {
         "source": "archon",
@@ -16488,7 +16499,18 @@
         "archon": "B"
       }
     },
-    "ptr": null,
+    "ptr": {
+      "verdict": "Mixed",
+      "theme": "Archon gains timing options but loses an independent Halo",
+      "summary": "Hawthorne welcomes the option to shorten Apotheosis and the lower mana cost of Prayer of Healing. Their concern is losing a separate Halo for damage and healing between cooldowns, especially in Mythic+.",
+      "changes": [
+        "Hawthorne already paired Halo and Apotheosis on raid encounters. In dungeons, they sometimes needed Halo earlier for instant casts while moving.",
+        "Focused Outburst helps offset slower mana regeneration. Taking Consistent Form also lets Archon plan around a 90-second Apotheosis."
+      ],
+      "watch": "Compare the number of usable Halos on encounters with damage spikes a minute apart.",
+      "source": "https://us.forums.blizzard.com/en/wow/t/12-2-holy-priest-feedback/2437962",
+      "asOf": "2026-12-03"
+    },
     "metrics": [
       {
         "source": "archon",
@@ -17079,7 +17101,18 @@
         "archon": "B"
       }
     },
-    "ptr": null,
+    "ptr": {
+      "verdict": "Mixed",
+      "theme": "Shorter cooldowns make some timings harder",
+      "summary": "Julsn likes the quicker start to Archon’s damage window in raids and Mythic+. Even after the December 10 damage buff, they question whether Tentacle Slam and the Apex talents earn their place in every build.",
+      "changes": [
+        "Swarm of Tentacles brings Tentacle Slam back sooner. Julsn wants the spell to contribute more damage against groups so Shadow relies less on Psychic Link.",
+        "With a 90-second Voidform, Power Infusion can come back near the end of the window. Julsn finds that awkward for coordinating burst damage."
+      ],
+      "watch": "Check whether Shadow builds still skip Tentacle Slam after tuning, especially on pulls with multiple targets.",
+      "source": "https://us.forums.blizzard.com/en/wow/t/feedback-shadow-priest-in-midnight-eclipse/2446868",
+      "asOf": "2026-12-11"
+    },
     "metrics": [
       {
         "source": "archon",
@@ -17725,6 +17758,13 @@
         "3": 275202,
         "5": 428668
       }
+    },
+    "ptrSetReview": {
+      "marker": "12.2 PTR",
+      "asOf": "2026-12-11",
+      "author": "Julsn",
+      "source": "https://us.forums.blizzard.com/en/wow/t/feedback-shadow-priest-in-midnight-eclipse/2446868",
+      "summary": "Julsn expects the extra Mind Blasts from the shorter cooldown, together with more chances to trigger Mind Flay: Insanity, to give Archon something to cast between Voidforms now that Halo is tied to Voidform."
     }
   },
   {
@@ -21699,7 +21739,18 @@
         "archon": "C"
       }
     },
-    "ptr": null,
+    "ptr": {
+      "verdict": "Positive",
+      "theme": "More build choices, with a tradeoff for Haunt",
+      "summary": "Zyphearison enjoyed the range of builds in the opening Affliction redesign. Their main concern was keeping Haunt on a priority target while spending shards. This is a verdict on how the talents play, with no claim about damage after tuning.",
+      "changes": [
+        "Zyphearison found that spending a shard on Unstable Affliction or Seed of Corruption could end a short remaining Haunt early with Shatter Soul.",
+        "They would also like to spend fewer points reaching talents in the middle of the tree."
+      ],
+      "watch": "Check Haunt uptime when switching targets. The December 4 damage reductions and December 10 Mystic Vulnerability fix limit what early damage tests can tell us.",
+      "source": "https://us.forums.blizzard.com/en/wow/t/affliction-warlock-changes-122-ptr/2438174",
+      "asOf": "2026-12-04"
+    },
     "metrics": [
       {
         "source": "archon",
@@ -25040,10 +25091,10 @@
     },
     "ptrSetReview": {
       "marker": "12.2 PTR",
-      "asOf": "2026-12-07",
-      "author": "Artunias",
-      "source": "https://us.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/2437755/73",
-      "summary": "Artunias likes how naturally Rampage fits both hero trees but finds the set passive. Even on one target, the four-piece can bring Recklessness back out of sync with Bladestorm. This test predates the December 10 fix for multi-target cooldown reduction."
+      "asOf": "2026-12-10",
+      "author": "Tpek",
+      "source": "https://us.forums.blizzard.com/en/wow/t/122-warrior-feedback-addendum/2446024",
+      "summary": "After the multi-target fix, Tpek often held Recklessness for Avatar. The set brings Recklessness back sooner while Avatar and Bladestorm keep their usual timing, so the extra cooldown reduction can go unused."
     }
   },
   {

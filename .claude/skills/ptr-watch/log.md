@@ -25,6 +25,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-13 UTC — targeted PvE assessments
+
+- Added signed assessments of [Shadow](https://us.forums.blizzard.com/en/wow/t/feedback-shadow-priest-in-midnight-eclipse/2446868), [Holy Priest](https://us.forums.blizzard.com/en/wow/t/12-2-holy-priest-feedback/2437962), [Restoration Druid](https://us.forums.blizzard.com/en/wow/t/restoration-druid-122-feedback/2446360) and [Affliction](https://us.forums.blizzard.com/en/wow/t/affliction-warlock-changes-122-ptr/2438174). Kept source dates and the comments about same-day tuning. Included Julsn's Shadow set observation and [Tpek's Fury follow-up after the fix](https://us.forums.blizzard.com/en/wow/t/122-warrior-feedback-addendum/2446024).
+- All three official compilations matched existing section hashes. The Eclipse notes still end at post 9. The Wowhead news feed carried the already recorded Unholy and Survival set reviews. Icy Veins news feed returned 403. Coverage gaps now stand at 32 overall writeups, six set reviews, 24 raid takes and 27 Mythic+ takes.
+
 ## 2026-12-13 (UTC, targeted follow-up on set coverage)
 
 - The three official compilations matched their recorded revisions in memory. [Eclipse notes](https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748) still end at post 9. No new entry since the December 10 bug check.

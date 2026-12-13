@@ -25,6 +25,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-13 UTC — desktop recovery
+
+All six Icy Veins Season 2 pages loaded locally. Checked the full rosters of 27 DPS, seven healers and six tanks per bracket, including Devourer, and all 80 grades matched. The page dates remain November 30. The nightly manifest retains its original outcome.
+
+In Brave, checked all six Wowhead Season 2 tier tables and all six Archon tables. The visible Archon Mythic throughput and Mythic+ score groups were captured with icon labels and checked with the registered URL and a browser-side checksum for each list using archon-capture. All 160 grades matched. Only primary list verification dates advanced. No Archon numbers or ancillary pages were refreshed.
+
 ## 2026-12-13 (UTC, targeted follow-up)
 
 Method's raid and Mythic+ lists still show August 10 and October 14 respectively. Omitting one list at a time would change 10 raid grades and four Mythic+ grades across 12 specs. Left all votes and weights in place and added the comparison to the daily freshness summary.
