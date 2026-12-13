@@ -30,7 +30,7 @@ import { esc, scriptTagCount } from "./html-safety.mjs";
 import { PHASES } from "./render.mjs";
 import { VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
 import { siteNoticeLinesHTML } from "./site-notice.mjs";
-import { foreverNoteHTML } from "./sister-site.mjs";
+import { gameSwitchHTML } from "./sister-site.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -89,6 +89,47 @@ export const seasonNameOf = (phases, season = phases.liveSeason) => {
   return i < 0 ? "the live season" : `Season ${i + 1}`;
 };
 const joinWords = list => list.length <= 1 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`;
+
+// Use the published score visitors see. For an equal gap prefer the higher score,
+// then the first page slug so input order never changes a tie.
+export function closestPeer(spec, plan, bracket) {
+  const score = s => {
+    const c = s.consensus?.[bracket];
+    return c?.tier && Number.isFinite(c.score) && c.score >= 0 && c.score <= 100 ? c.score : null;
+  };
+  const own = score(spec);
+  if (own == null || !Object.hasOwn(ROLE_PAGES, spec.role)) return null;
+  const hash = specHashSlug(spec);
+  const gap = p => Math.abs(score(p.spec) - own);
+  return plan.filter(p => p.hash !== hash && p.spec.role === spec.role && score(p.spec) != null)
+    .sort((a, b) => gap(a) - gap(b) || score(b.spec) - score(a.spec) || a.slug.localeCompare(b.slug, "en"))[0] ?? null;
+}
+
+export function pairLink(spec, peer, bracketLabel, compact = false) {
+  if (!peer) return "";
+  const own = `${spec.spec} ${spec.class}`;
+  const other = `${peer.spec.spec} ${peer.spec.class}`;
+  const title = `Compare ${own} with ${other} · ${bracketLabel}`;
+  const text = compact ? "Compare" : `Compare with ${other}`;
+  const label = compact ? title : `${text} · ${bracketLabel} · ${own}`;
+  return `<a class="pair-link" href="../index.html#cmp=${specHashSlug(spec)},${esc(peer.hash)}" aria-label="${esc(label)}" title="${esc(title)}">${esc(text)}</a>`;
+}
+
+function pairLinks(spec, plan) {
+  const pairs = new Map();
+  for (const [bracket, label] of BRACKETS) {
+    const peer = closestPeer(spec, plan, bracket);
+    if (!peer) continue;
+    if (!pairs.has(peer)) pairs.set(peer, []);
+    pairs.get(peer).push(label);
+  }
+  if (!pairs.size) return "";
+  const links = [...pairs].map(([peer, labels]) => {
+    const label = joinWords(labels);
+    return `<span>${label} ${pairLink(spec, peer, label)}</span>`;
+  });
+  return `<nav class="pairs" aria-label="Compare specs"><b>Closest scores among ${esc(roleGroup(spec.role))}</b>${links.join("")}</nav>`;
+}
 
 /* The tracker's own era test for a metric (template.html metricEra): an explicit era wins,
    else a name carrying the open cycle's marker is that cycle's. */
@@ -436,8 +477,7 @@ export function renderSpecPage(spec, published, { template, phases = PHASES, sit
     __VISIT_PIXEL__: visitPixelHTML(new URL(meta.url).pathname, meta.name),
     // The footer's fan-site notice, the same fixed text on every page (src/site-notice.mjs).
     __SITE_NOTICE__: siteNoticeLinesHTML(),
-    // The footer's link to the WoW: Forever tracker: this spec's page there, else its home.
-    __FOREVER_NOTE__: foreverNoteHTML(meta.name, specPageSlug(spec)),
+    __GAME_SWITCH__: gameSwitchHTML(spec.role, specPageSlug(spec), meta.name),
     __TITLE__: esc(meta.title),
     __PREVIEW_TITLE__: esc(meta.previewTitle),
     __PREVIEW_DESCRIPTION__: esc(meta.previewDescription),
@@ -448,7 +488,7 @@ export function renderSpecPage(spec, published, { template, phases = PHASES, sit
     __KICKER__: esc(`${spec.role} · WoW Midnight ${meta.season} (${phases.liveLabel})`),
     __SEASON_CHIP__: esc(`${meta.season} · ${phases.liveLabel}`.toUpperCase()),
     __TRACKER_HREF__: esc(meta.trackerHref),
-    __BODY__: [lede, pageLinks(spec, history, opinions, news, bugs), ratingsSection(spec, published, phases),
+    __BODY__: [lede, pairLinks(spec, plan), pageLinks(spec, history, opinions, news, bugs), ratingsSection(spec, published, phases),
       history, opinions, news, bugs, numbersSection(spec, published, phases),
       tierSetSection(spec, phases), relatedSection(spec, plan)].filter(Boolean).join("\n\n"),
   };

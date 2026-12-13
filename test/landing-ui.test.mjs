@@ -1,0 +1,130 @@
+/* A real landing-page click must restore the two picks, even without fonts,
+   icons or a network. See test/ui-invariants.test.mjs for the optional Playwright setup. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { withoutVisitCounting } from "../src/analytics.mjs";
+
+const engine = process.env.PLAYWRIGHT_BROWSER || "chromium";
+if (!["chromium", "firefox", "webkit"].includes(engine)) throw new Error("Unsupported Playwright browser");
+const pw = await import("playwright").catch(() => null);
+const skip = !pw ? "Playwright not installed" :
+  !existsSync(new URL("../dist/index.html", import.meta.url)) ? "build dist/ first" : false;
+if (skip && process.env.CI && process.env.PLAYWRIGHT_BROWSER) throw new Error(skip);
+const rows = '.row.clickable';
+const paths = ["/specs/beast-mastery-hunter.html", "/roles/dps.html"];
+const origin = "https://tracker.test";
+
+async function checkWidth(page) {
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  assert.ok(width <= 320, `${page.url()} needs ${width}px on a 320px screen`);
+}
+
+async function checkTarget(page, link) {
+  await link.tap({ trial: true }); // Playwright verifies hit testing, without following the external switch.
+  const box = await link.boundingBox();
+  assert.ok(box.width >= 44 && box.height >= 44, `${await link.innerText()} is ${box.width} × ${box.height}`);
+  assert.ok(box.x >= 0 && box.x + box.width <= 320, "control fits horizontally");
+  assert.ok(await link.evaluate(el => el.tabIndex >= 0), "link is in the tab order");
+  // WebKit follows the system preference to skip links when tabbing.
+  if (engine === "webkit") {
+    await page.keyboard.press("Tab");
+    await link.focus();
+  } else {
+    for (let i = 0; i < 20 && !await link.evaluate(el => el.matches(":focus")); i++)
+      await page.keyboard.press("Tab");
+  }
+  assert.ok(await link.evaluate(el => el.matches(":focus") && getComputedStyle(el).outlineStyle !== "none"),
+    `${await link.innerText()} has visible keyboard focus`);
+}
+
+test("320px landing links, keyboard comparison and first role filter", { skip }, async t => {
+  const browser = withoutVisitCounting(await pw[engine].launch(engine === "chromium" && process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+    ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}));
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 320, height: 812 },
+    hasTouch: true, isMobile: engine !== "firefox", reducedMotion: "reduce" });
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  const documents = new Map([...paths, "/index.html"].map(path =>
+    [path, readFileSync(new URL("../dist" + path, import.meta.url), "utf8")]));
+  await page.route(/^https?:/, route => {
+    const url = new URL(route.request().url());
+    const body = url.origin === origin && documents.get(url.pathname);
+    return body ? route.fulfill({ contentType: "text/html; charset=utf-8", body }) : route.abort();
+  });
+
+  // Gate on usable content, not noisy CI wall-clock timings.
+  await page.addInitScript(selector => document.addEventListener("DOMContentLoaded", () => {
+    window.rankingsReady = { count: document.querySelectorAll(selector).length, ms: Math.round(performance.now()) };
+  }), rows);
+  for (const path of paths) {
+    await page.goto(origin + path);
+    await checkWidth(page);
+    const nav = page.getByRole("navigation", { name: "Game version" });
+    assert.equal(await nav.locator('[aria-current="page"]').innerText(), "Retail");
+    const isSpec = path.startsWith("/specs/");
+    const peer = nav.getByRole("link", { name: isSpec ? /Forever.*Beast Mastery Hunter/i : /Forever.*DPS/i });
+    assert.equal(await peer.getAttribute("href"), "https://forever.wowspectracker.com" + path);
+    await checkTarget(page, peer);
+    const pair = page.locator("a.pair-link").first();
+    if (await pair.count()) {
+      assert.ok(await pair.and(page.getByRole("link", { name: /compare .+/i })).isVisible());
+      await checkTarget(page, pair);
+      const hash = new URL(await pair.getAttribute("href"), page.url()).hash;
+      if (isSpec) await page.keyboard.press("Enter");
+      else await pair.tap();
+      const dialog = page.getByRole("dialog", { name: /compar/i });
+      await dialog.locator(".cmp-table").waitFor();
+      assert.equal(await dialog.locator(".cmp-table thead th").count(), 3);
+      const shared = await dialog.getByRole("button", { name: "Copy comparison link" }).getAttribute("data-link");
+      assert.equal(decodeURIComponent(new URL(shared, origin).hash), decodeURIComponent(hash), "same pair, same order");
+      await page.locator("#cmp-close:focus").waitFor();
+      await checkWidth(page);
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+    } else {
+      // Early in a season there may be too few ratings. Still exercise the tracker.
+      await page.goto(origin + "/index.html");
+      const canCompare = await page.evaluate(isSpec => ["raid", "mplus"].some(bracket => {
+        const rated = DATA.specs.filter(s => s.role === "DPS" && s.consensus?.[bracket]?.tier &&
+          Number.isFinite(s.consensus[bracket].score));
+        return rated.length >= 2 && (!isSpec || rated.some(s => s.spec === "Beast Mastery"));
+      }), isSpec);
+      assert.equal(canCompare, false, "a rated DPS pair needs a comparison link");
+      t.diagnostic(`${path} has no eligible pair`);
+    }
+    const ready = await page.evaluate(() => window.rankingsReady);
+    assert.ok(ready.count > 0, "rankings are present at DOMContentLoaded");
+
+    const tank = page.locator("#roleseg").getByRole("button", { name: "Tank", exact: true });
+    await tank.evaluate((button, selector) => button.addEventListener("click", () => {
+      const start = performance.now();
+      window.firstFrame = new Promise(resolve => requestAnimationFrame(() => resolve({
+        count: document.querySelectorAll(selector).length, ms: Math.round(performance.now() - start)
+      })));
+    }, { once: true, capture: true }), rows);
+    await tank.press("Space");
+    const filtered = await page.evaluate(() => window.firstFrame);
+    assert.equal(await tank.getAttribute("aria-pressed"), "true");
+    assert.ok(filtered.count > 0 && filtered.count < ready.count, "role filter updates by the next frame");
+    t.diagnostic(`${path} → rankings at DOM ready ${ready.ms}ms, filter to next frame ${filtered.ms}ms`);
+    await checkWidth(page);
+  }
+  const older = await page.evaluate(() => (PTR_BUILDS.builds || []).slice(FEED_OPEN).length);
+  if (older) {
+    const fold = page.locator("#buildfeed .feedfold");
+    assert.equal(await fold.evaluate(el => el.open), false);
+    assert.equal(await fold.locator(".srcitem").count(), 0, "older entries are deferred");
+    // Wait for each toggle handler, including the second expansion, before counting.
+    for (const open of [true, false, true]) {
+      const count = await fold.evaluate((el, open) => new Promise(resolve => {
+        el.addEventListener("toggle", () => resolve(el.querySelectorAll(".srcitem").length), { once: true });
+        el.open = open;
+      }), open);
+      assert.equal(count, older, "older entries render exactly once");
+    }
+  }
+  assert.deepEqual(errors, []);
+});

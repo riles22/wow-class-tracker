@@ -10,14 +10,47 @@ import { PHASES } from "../src/render.mjs";
 import { renderRolePage } from "../src/render-role-pages.mjs";
 import { VISIT_COUNTER, visitPixelHTML } from "../src/analytics.mjs";
 import { siteNoticeLinesHTML } from "../src/site-notice.mjs";
-import { FOREVER_SPEC_SLUGS, FOREVER_URL, foreverNoteHTML, foreverSpecHref } from "../src/sister-site.mjs";
-import { currentNumbers, renderSpecPage, specHashSlug, specPageLinksHTML, specPageMeta, specPageName, specPagePlan, specPageSlug,
+import { FOREVER_SPEC_SLUGS, FOREVER_URL, foreverSpecHref } from "../src/sister-site.mjs";
+import { closestPeer, currentNumbers, renderSpecPage, specHashSlug, specPageLinksHTML, specPageMeta, specPageName, specPagePlan, specPageSlug,
   SPEC_HASH_SLUG_SOURCE, SPEC_PAGE_DIR, SPEC_PAGE_SLUG } from "../src/render-spec-page.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const unesc = s => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 const dayOf = value => (String(value ?? "").match(/^\d{4}-\d{2}-\d{2}/) ?? [null])[0];
 const BRACKETS = ["raid", "mplus"];
+
+function assertGameSwitch(html, file, text) {
+  const header = html.split("</header>")[0];
+  assert.match(header, /<nav class="gameswitch" aria-label="Game version"><span aria-current="page">Retail<\/span>/);
+  assert.ok(header.includes(`href="${FOREVER_URL}${file}"`) && header.includes(`>${text}</a></nav>`));
+  assert.equal(html.split(`href="${FOREVER_URL}`).length - 1, 1);
+}
+
+const pairsIn = html => [...html.matchAll(/<a class="pair-link" href="([^"]+)"/g)].map(m => m[1]);
+
+test("comparison links follow the closest ranked peer per bracket and group a shared pick", async () => {
+  const template = await readFile(path.join(ROOT, "src", "spec-page-template.html"), "utf8");
+  const grade = score => score == null ? null : { tier: "B", score, perSource: [] };
+  const mage = (spec, raid, mplus) => ({ class: "Mage", spec, role: "DPS", consensus: { raid: grade(raid), mplus: grade(mplus) } });
+  const own = mage("Frost", 60, 0), fire = mage("Fire", 61, 10), arcane = mage("Arcane", 59, 1);
+  const otherRole = { ...mage("Holy", 60, 0), class: "Priest", role: "Healer" };
+  const unrated = mage("Missing", null, null);
+  const published = { specs: [own, fire, arcane, otherRole, unrated], sources: [] };
+  const render = s => renderSpecPage(s, published, { template, siteUrl: SITE_URL });
+  const link = slug => `../index.html#cmp=mage-frost,mage-${slug}`;
+  assert.deepEqual(pairsIn(render(own)), [link("fire"), link("arcane")], "higher side of an equal gap, and zero counts");
+  assert.deepEqual(pairsIn(render(otherRole)), [], "no eligible peers");
+  assert.deepEqual(pairsIn(render(unrated)), [], "no score of its own");
+  arcane.consensus.raid = grade(61);
+  assert.equal(closestPeer(own, specPagePlan(published).reverse(), "raid").slug, "arcane-mage", "break ties by slug");
+  assert.deepEqual(pairsIn(render(own)), [link("arcane")]);
+  assert.match(render(own), /Raid and Mythic\+ .*Compare with Arcane Mage/);
+  fire.consensus.raid = grade(60);
+  assert.deepEqual(pairsIn(render(own)), [link("fire"), link("arcane")], "exact score tie beats a near match");
+  const rows = renderRolePage("DPS", published, { template, siteUrl: SITE_URL });
+  assert.match(rows, /aria-label="Compare Frost Mage with Fire Mage · Raid"/);
+  assert.doesNotMatch(rows, /#cmp=[^"]*(?:priest-holy|mage-missing)/);
+});
 
 test("spec bug details preserve patch, scope, fix source and review date without mixing PTR cycles", async () => {
   const template = await readFile(path.join(ROOT, "src", "spec-page-template.html"), "utf8");
@@ -110,7 +143,7 @@ test("every spec has exactly one page, its letters are the payload's, and the si
       assert.match(page, /default-src 'none'/);
       assert.doesNotMatch(page, /<script|__[A-Z_]+__|\r/);
       assert.equal(page.match(/<h1>/g)?.length, 1);
-      assert.ok(page.includes(`href="${FOREVER_URL}${file}"`), "links to the same role in Forever");
+      assertGameSwitch(page, file, "Forever");
       assert.ok(page.includes(`../index.html#era=live&amp;role=${role}`));
       const title = unesc(page.match(/<title>(.*?)<\/title>/)[1]);
       assert.ok(title.includes(role) && title.length <= 60);
@@ -120,6 +153,10 @@ test("every spec has exactly one page, its letters are the payload's, and the si
         const markup = page.split(`<table class="rankings" aria-labelledby="${b}">`)[1].split("</table>")[0];
         const ranked = [...peers].sort((a, z) => (z.spec.consensus?.[b]?.score ?? -1) - (a.spec.consensus?.[b]?.score ?? -1));
         assert.deepEqual([...markup.matchAll(/href="\.\.\/(specs\/[^"]+)"/g)].map(m => m[1]), ranked.map(p => p.name));
+        assert.deepEqual(pairsIn(markup), ranked.flatMap(({ spec, hash }) => {
+          const peer = closestPeer(spec, peers, b);
+          return peer ? [`../index.html#cmp=${hash},${peer.hash}`] : [];
+        }));
         for (const { slug, spec } of peers) {
           assert.ok(markup.includes(`data-letter="${slug}-${b}">${spec.consensus?.[b]?.tier ?? "—"}</span>`));
         }
@@ -258,17 +295,19 @@ test("every spec has exactly one page, its letters are the payload's, and the si
       // The link back opens this spec's drawer, by the tracker's own slug.
       assert.equal(hash, specHashSlug(spec));
       assert.equal(html.split(`href="../index.html#spec=${hash}"`).length - 1, 2, `${name}: the button and the footer link open its drawer`);
-      // One link to the WoW: Forever tracker: this spec's page there when that game has one, else its home.
-      const forever = [...html.matchAll(/\bhref="(https:\/\/forever\.wowspectracker\.com\/[^"]*)"/g)].map(m => m[1]);
-      assert.deepEqual(forever, [FOREVER_SPEC_SLUGS.includes(slug) ? `${FOREVER_URL}specs/${slug}.html` : FOREVER_URL], `${name}: its Forever link`);
-      assert.equal(html.split(foreverNoteHTML(`${spec.spec} ${spec.class}`, slug)).length - 1, 1, `${name}: the Forever line, once`);
-      foreverDeep += forever[0] !== FOREVER_URL;
+      const target = slug === "feral-druid" ? "feral-druid-dps" : FOREVER_SPEC_SLUGS.includes(slug) ? slug : null;
+      assertGameSwitch(html, target ? `specs/${target}.html` : `roles/${spec.role.toLowerCase()}.html`,
+        target ? "Forever" : `Forever ${spec.role}`);
+      if (target) foreverDeep++;
+      const pairs = new Set(BRACKETS.map(b => closestPeer(spec, plan, b)).filter(Boolean)
+        .map(p => `../index.html#cmp=${hash},${p.hash}`));
+      assert.deepEqual(pairsIn(html), [...pairs], `${name}: nearest same-role peers once each`);
       // The template's one single-quoted href is its inline SVG icon; every other is checked.
       assert.deepEqual([...html.matchAll(/\bhref='([^']{0,23})/g)].map(m => m[1]), ["data:image/svg+xml,<svg"], `${name}: one inline icon`);
       for (const m of html.matchAll(/\bhref="([^"]*)"/g)) {
         const href = unesc(m[1]);
         assert.ok(href === "../index.html" || href === `../index.html#spec=${hash}` || href === "#main" || /^https:\/\/[a-z0-9.-]+(?:\/|$)/.test(href) ||
-          (alternative && href === `../index.html#spec=${hash}&fresh=1`) ||
+          (alternative && href === `../index.html#spec=${hash}&fresh=1`) || pairs.has(href) ||
           href === `../roles/${spec.role.toLowerCase()}.html` || (/^#h-(history|opinions|live|bugs)$/.test(href) && html.includes(`id="${href.slice(1)}"`)) ||
           href === "/favicon-192.png" || href === "/apple-touch-icon.png" || (siblings.has(href) && href !== `${slug}.html`),
           `${name}: unexpected link ${href}`);
@@ -276,9 +315,9 @@ test("every spec has exactly one page, its letters are the payload's, and the si
     }
     // The hand-kept list of shared Forever pages names only pages this site has too, so every
     // entry is in use and none is a leftover. The roster is not something a nightly moves.
-    assert.equal(foreverDeep, FOREVER_SPEC_SLUGS.length, "every listed Forever page is linked from its own spec page");
+    assert.equal(foreverDeep, FOREVER_SPEC_SLUGS.length + 1, "all shared slugs and Feral DPS");
     assert.equal(new Set(FOREVER_SPEC_SLUGS).size, FOREVER_SPEC_SLUGS.length);
-    assert.equal(foreverSpecHref("outlaw-rogue"), null, "a spec with no Forever page of its name gets the home link");
+    assert.equal(foreverSpecHref("outlaw-rogue"), null, "Outlaw has no direct match");
     /* No floor is asserted on how MANY letters or numbers were compared, on purpose. Those
        counts belong to data the nightly moves: a season flip empties the numbers until the
        first refresh, and a transition can leave a bracket with no list counted. A pin on

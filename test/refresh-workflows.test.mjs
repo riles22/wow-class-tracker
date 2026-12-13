@@ -4,13 +4,13 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 const workflow = name => readFileSync(new URL(`../.github/workflows/${name}.yml`,import.meta.url),"utf8").replace(/\r\n?/g, "\n");
 
-test('all three page browser checks run in every browser job and historical receipts are immutable during refresh', () => {
+test('all page browser checks run in every browser job and historical receipts are immutable during refresh', () => {
   const ci = workflow('ci');
   assert.match(ci, /browser: \[chromium, firefox, webkit\]/);
   const browserCommand = ci.match(/run: node --test ([^\r\n]+)/)?.[1];
   assert.ok(browserCommand, 'CI runs the page browser suites');
   for (const file of ['test/ui-invariants.test.mjs', 'test/forecast-report-ui.test.mjs',
-    'test/season-archive-ui.test.mjs'])
+    'test/season-archive-ui.test.mjs', 'test/landing-ui.test.mjs'])
     assert.ok(browserCommand.split(/\s+/).includes(file), `${file} runs in the browser matrix`);
   assert.match(workflow('nightly'), /git diff --quiet HEAD --[^\n]*data\/predictions\//);
 });

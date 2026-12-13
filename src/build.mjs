@@ -143,6 +143,58 @@ export function eraTokensFor(phases) {
   };
 }
 
+/* In the authored style and script blocks, standalone comment markers
+   followed by a space are reserved for maintainer notes. Leave line breaks,
+   inline comments and license banners intact. Run only on the source template,
+   before inserting any text or JSON and before hashing the finished script. */
+export function stripTemplateNotes(template) {
+  return template.replace(/^(<style>|<script>)\r?\n([\s\S]*?)^(<\/style>|<\/script>)/gm, (_, open, body, close) => {
+    const lines = body.split("\n");
+    for (let i = 0; i < lines.length; i++) {
+      const text = lines[i].trimStart();
+      if (text.startsWith("// ")) lines[i] = "";
+      if (!text.startsWith("/* ")) continue;
+      const start = i;
+      while (i < lines.length && !lines[i].includes("*/")) i++;
+      if (i < lines.length && !lines[i].slice(lines[i].indexOf("*/") + 2).trim()) lines.fill("", start, i + 1);
+    }
+    return open + "\n" + lines.join("\n") + close;
+  });
+}
+
+/* The interactive tracker prints UTC days and a short list of forecast inputs.
+   Keep full audit timestamps, forecast math and diagnostics in the source data
+   and in the payload used to render the static reports. */
+const utcDay = value => typeof value === "string" && value.endsWith("Z") ? value.slice(0, 10) : value;
+function compactMetric(metric) {
+  if (!metric.sample) return metric;
+  const { observedAt, oldestRun, newestRun } = metric.sample;
+  return { ...metric, sample: { ...metric.sample,
+    observedAt: utcDay(observedAt), oldestRun: utcDay(oldestRun), newestRun: utcDay(newestRun) } };
+}
+function compactProjection(cell) {
+  if (!cell?.parts) return cell;
+  const { testing, dummy, ptrList, shift } = cell.parts;
+  return { ...cell, parts: { testing, dummy, ptrList, shift } };
+}
+export function interactivePayload(payload) {
+  const { specs, ptrBuilds, wclCoverage } = payload;
+  return {
+    ...payload,
+    specs: specs.map(spec => ({
+      ...spec,
+      metrics: spec.metrics?.map(compactMetric),
+      projection: spec.projection && Object.fromEntries(Object.entries(spec.projection)
+        .map(([bracket, cell]) => [bracket, compactProjection(cell)]))
+    })),
+    // The drawer already holds the highlights for each affected spec.
+    ptrBuilds: ptrBuilds && { builds: ptrBuilds.builds.map(({ highlights, ...entry }) => entry) },
+    wclCoverage: wclCoverage && { ...wclCoverage, cuts: wclCoverage.cuts.map(({ reason, ...cut }) => ({
+      ...cut, checkedAt: utcDay(cut.checkedAt), ...(cut.status === "success" ? {} : { reason })
+    })) }
+  };
+}
+
 export async function build(root = ROOT) {
   const data = await loadData(root);
   const errors = validateData(data, { fullRoster: true });
@@ -150,7 +202,7 @@ export async function build(root = ROOT) {
     throw new Error("Data validation failed:\n" + errors.map(e => "  - " + e).join("\n"));
   }
 
-  const template = await readFile(path.join(root, "src", "template.html"), "utf8");
+  const template = stripTemplateNotes(await readFile(path.join(root, "src", "template.html"), "utf8"));
   if (!template.includes("__DATA_JSON__")) {
     throw new Error("src/template.html is missing the __DATA_JSON__ placeholder");
   }
@@ -170,12 +222,7 @@ export async function build(root = ROOT) {
   pagePayload.listScenario = listScenario(freshness, pagePayload);
   // The public drawer shares exactly the static address written by this build.
   for (const spec of pagePayload.specs) spec.sharePath = specPageName(spec);
-  // Drawer notes already carry the applicable highlights. The footer only reads the
-  // feed's date, links, headline and affected count. Keep the original for other pages.
-  const feed = pagePayload.ptrBuilds;
-  const interactive = feed ? { ...pagePayload, ptrBuilds: {
-    builds: feed.builds.map(({ highlights, ...entry }) => entry)
-  } } : pagePayload;
+  const interactive = interactivePayload(pagePayload);
   const json = JSON.stringify(interactive).replace(/</g, "\\u003c");
   // Fill each static block exactly once, before inserting the payload. The report
   // stays reachable without JavaScript even when no comparable grade is ready.

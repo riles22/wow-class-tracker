@@ -31,7 +31,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { specPageName } from "../src/render-spec-page.mjs";
+import { specHashSlug, specPageName } from "../src/render-spec-page.mjs";
 import { VISIT_COUNTER, VISIT_COUNTER_HOSTS, withoutVisitCounting } from "../src/analytics.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -837,28 +837,30 @@ test("no agent-writable field can inject markup or a handler into the rendered p
     /* The poisoned spec's OWN page (2026-12-08). It is a second document built from the same
        payload, with its own escaping, so it is probed on its own: the tier set and the
        number above both print there. It is a script-free page, and its links are held to
-       its own short list: back to the tracker (bare, or opening this spec's drawer), to a
+       its own short list: back to the tracker (bare, drawer or same-role pair), to a
        sibling spec page, to its own #main, or out over https. */
     const slug = `${s.spec} ${s.class}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
     const hash = `${s.class} ${s.spec}`.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const pairs = specs.filter(p => p !== s && p.role === s.role).map(p => `../index.html#cmp=${hash},${specHashSlug(p)}`);
     const specPage = await (await ensureBrowser()).newPage({ viewport: { width: 1440, height: 1000 } });
     try {
       const pageErrors = [];
       specPage.on("pageerror", e => pageErrors.push(String(e.message)));
       await specPage.goto("file://" + path.join(root, "dist", "specs", `${slug}.html`));
-      const seen = await specPage.evaluate(([mark, hash, slug, counter]) => ({
+      const seen = await specPage.evaluate(([mark, hash, slug, counter, pairs]) => ({
         pwned: !!window.__pwned,
         scripts: document.querySelectorAll("script").length,
         // The page's own visit pixel is its one image: the last element of the body, asking
         // the counter's endpoint. Any other image is a finding.
         imgs: [...document.querySelectorAll("img")].filter(e => !(e === document.body.lastElementChild && e.getAttribute("src").startsWith(counter + "?p="))).length,
         handlers: [...document.querySelectorAll("*")].filter(e => [...e.attributes].some(a => /^on/i.test(a.name))).length,
-        badHrefs: [...document.querySelectorAll("[href]")].map(e => [e.tagName, e.getAttribute("href") ?? "", e.rel ?? ""]).filter(([tag, href, rel]) => {
+        badHrefs: [...document.querySelectorAll("[href]")].map(e => [e.tagName, e.getAttribute("href") ?? "", e.rel ?? "", e.matches(".pairs a.pair-link")]).filter(([tag, href, rel, pair]) => {
           // The head's hand-authored links: the same three icon shapes the tracker carries,
           // and https for the canonical address and the font stylesheet.
           if (tag === "LINK") return !(/^https:\/\//.test(href) || (rel === "icon" && /^data:image\/svg\+xml,/.test(href)) ||
             (rel === "icon" && href === "/favicon-192.png") || (rel === "apple-touch-icon" && href === "/apple-touch-icon.png"));
           if (href === "../index.html" || href === `../index.html#spec=${hash}` || href === "#main") return false;
+          if (pair && pairs.includes(href)) return false;
           if (tag === "A" && href === `../index.html#spec=${hash}&fresh=1` &&
               document.querySelector("[data-list-impact] a")?.getAttribute("href") === href) return false;
           if (/^\.\.\/roles\/(?:tank|healer|dps)\.html$/.test(href)) return false;
@@ -869,7 +871,7 @@ test("no agent-writable field can inject markup or a handler into the rendered p
         markedSinks: [...document.querySelectorAll("main *")]
           .filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.includes(mark))).length,
         h1: document.querySelector("h1")?.textContent ?? "",
-      }), [MARK, hash, slug, VISIT_COUNTER.endpoint]);
+      }), [MARK, hash, slug, VISIT_COUNTER.endpoint, pairs]);
       assert.equal(seen.pwned, false, "spec page: an injected handler executed");
       assert.equal(seen.scripts, 0, "spec page: a script element reached the DOM");
       assert.equal(seen.imgs, 0, "spec page: an injected <img> reached the DOM");
@@ -3862,10 +3864,19 @@ test("role rankings fit a small phone and link only their own specs with scripts
   try {
     for (const role of ["DPS", "Tank", "Healer"]) {
       await page.goto("file://" + path.join(ROOT, "dist", "roles", role.toLowerCase() + ".html"));
-      const expected = payload().specs.filter(s => role === s.role).map(s => `../specs/${specPageSlugOf(s.spec, s.class)}.html`).sort();
+      const specs = payload().specs.filter(s => role === s.role);
+      const expected = specs.map(s => `../specs/${specPageSlugOf(s.spec, s.class)}.html`).sort();
       for (const bracket of ["raid", "mplus"]) {
-        const links = await page.locator(`table[aria-labelledby="${bracket}"] a`).evaluateAll(els => els.map(el => el.getAttribute("href")));
+        const table = page.locator(`table[aria-labelledby="${bracket}"]`);
+        const links = await table.locator("a:not(.pair-link)").evaluateAll(els => els.map(el => el.getAttribute("href")));
         assert.deepEqual(links.sort(), expected);
+        const rated = specs.filter(s => s.consensus?.[bracket]?.tier).map(specHashSlug);
+        const pairs = await table.locator("a.pair-link").evaluateAll(els => els.map(el => el.getAttribute("href")));
+        assert.equal(pairs.length, rated.length > 1 ? rated.length : 0);
+        for (const href of pairs) {
+          const [, own, peer] = href.match(/^\.\.\/index\.html#cmp=([^,]+),([^,]+)$/) ?? [];
+          assert.ok(own !== peer && rated.includes(own) && rated.includes(peer), href);
+        }
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
     }

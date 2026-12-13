@@ -76,6 +76,12 @@
   .patchchip{font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.08em;
     color:var(--gold); border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);
     border-radius:6px; padding:4px 9px; white-space:nowrap}
+  .gameswitch{display:inline-flex; margin-left:auto; gap:2px; padding:2px; border:1px solid var(--edge-2);
+    border-radius:999px; font-size:13px; font-weight:600; line-height:1.2}
+  .gameswitch > *{display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+    min-width:44px; padding:0 14px; border-radius:999px; text-align:center}
+  .gameswitch [aria-current]{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+  .gameswitch a:hover{color:var(--ink); background:var(--bg-3)}
 
   .wrap{max-width:860px; margin:0 auto; padding:0 16px 64px}
   .crumbs{font-family:var(--mono); font-size:12px; color:var(--ink-faint); margin:18px 0 0;
@@ -146,6 +152,14 @@
     font-family:var(--mono); font-size:12.5px}
   .rolelinks{display:flex; gap:4px 16px; flex-wrap:wrap; font-size:14px; margin:12px 0}
   .rolelinks a,.rankings a{display:inline-flex; align-items:center; min-height:32px}
+  .pairs{display:flex; flex-wrap:wrap; gap:6px 24px; color:var(--ink-dim); font-size:13px; margin:18px 0 12px}
+  .pairs b{width:100%; font-weight:600; color:var(--ink)}
+  .pairs > span,.rank-spec{display:flex; align-items:center; gap:8px}
+  .rank-spec{justify-content:space-between; flex-wrap:wrap; row-gap:2px}
+  a.pair-link{display:inline-flex; align-items:center; justify-content:center; text-align:center; min-width:44px;
+    min-height:44px; padding:4px 10px; border:1px solid var(--edge-2); border-radius:8px;
+    font-size:13px; font-weight:600; line-height:1.35; background:var(--bg-3)}
+  a.pair-link:hover{border-color:var(--accent-2)}
   .rankings th:first-child{width:46%}
   .rankings td{vertical-align:middle}
   .rankings thead th{background:var(--bg-3)}
@@ -183,15 +197,27 @@
     .open{min-height:44px}
     .rolelinks a,.rankings a,summary{min-height:44px}
     .readings a{display:inline-block; min-height:26px; line-height:26px}
-    .brand, .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
+    .brand{min-height:44px}
+    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
   }
   @media(max-width:560px){
+    .bar-in{gap:6px; padding-block:8px}
+    .patchchip{display:none}
+    .brand{font-size:15px; gap:5px}
+    .gameswitch{font-size:12px}
+    .gameswitch > *{padding-inline:8px}
+    .pairs > span{display:grid; grid-template-columns:56px minmax(0,1fr); width:100%}
     table{font-size:12.5px}
     th,td{padding:8px 8px}
     .numbers thead th:nth-child(2){width:96px}
     .numbers thead th:nth-child(3){width:84px}
     .of{font-size:11px}
     .lede{font-size:16px}
+  }
+  @media(max-width:360px){
+    .brand{font-size:14px}
+    .brandmark{width:22px; height:22px}
+    .gameswitch > *{padding-inline:6px}
   }
 </style>
 </head>
@@ -202,6 +228,7 @@
   <div class="bar-in">
     <a class="brand" href="../index.html"><svg class="brandmark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#130B22" stroke="#B57BEE" stroke-opacity=".45" stroke-width="2.5"/><rect x="12" y="13" width="40" height="9" rx="4.5" fill="#F0C24B"/><rect x="12" y="27.5" width="29" height="9" rx="4.5" fill="#C77DFF"/><rect x="12" y="42" width="19" height="9" rx="4.5" fill="#6AA8F0"/></svg>Spec Tracker</a>
     <span class="patchchip">SEASON 2 · 12.1</span>
+    <nav class="gameswitch" aria-label="Game version"><span aria-current="page">Retail</span><a href="https://forever.wowspectracker.com/specs/arcane-mage.html" rel="noopener" aria-label="Forever · Arcane Mage" title="Forever · Arcane Mage">Forever</a></nav>
   </div>
 </header>
 
@@ -222,6 +249,8 @@
 
   <p class="lede">On the Season 2 consensus, Arcane Mage is <span class="tier t-aplus" data-letter="lede-raid">A+</span> in raid and <span class="tier t-aplus" data-letter="lede-mplus">A+</span> in Mythic+, among DPS specs. Latest snapshot <time datetime="2026-12-13">2026-12-13</time>.</p>
 <p class="cta"><a class="open" href="../index.html#spec=mage-arcane">Open Arcane Mage in the tracker</a><span>See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports.</span></p>
+
+<nav class="pairs" aria-label="Compare specs"><b>Closest scores among DPS specs</b><span>Raid <a class="pair-link" href="../index.html#cmp=mage-arcane,hunter-marksmanship" aria-label="Compare with Marksmanship Hunter · Raid · Arcane Mage" title="Compare Arcane Mage with Marksmanship Hunter · Raid">Compare with Marksmanship Hunter</a></span><span>Mythic+ <a class="pair-link" href="../index.html#cmp=mage-arcane,demon-hunter-devourer" aria-label="Compare with Devourer Demon Hunter · Mythic+ · Arcane Mage" title="Compare Arcane Mage with Devourer Demon Hunter · Mythic+">Compare with Devourer Demon Hunter</a></span></nav>
 
 <nav class="rolelinks" aria-label="More about this spec"><a href="../roles/dps.html">DPS rankings</a> <a href="#h-history">History</a> <a href="#h-opinions">Opinions</a> <a href="#h-live">Updates</a></nav>
 
@@ -331,7 +360,6 @@
 
   <footer>
     <p class="fine">These grades use the same data as the <a href="../index.html#spec=mage-arcane">interactive tracker</a>. Follow the source links for the full tier lists.</p>
-    <p class="fine">Playing WoW: Forever? <a href="https://forever.wowspectracker.com/specs/arcane-mage.html" rel="noopener">Arcane Mage on the Forever spec tracker</a> has that game's tier lists.</p>
     <p class="credit">Made by <a href="https://github.com/riles22" rel="noopener"><b>riles22</b></a> &nbsp;·&nbsp; Spec Tracker &nbsp;·&nbsp; © 2026
       <span class="keep">An original project. If you share or fork it, please keep the credit.</span>
       <span class="keep">Page visits are counted with <a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a>, which sets no cookies.</span>

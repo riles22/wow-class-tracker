@@ -76,6 +76,12 @@
   .patchchip{font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.08em;
     color:var(--gold); border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);
     border-radius:6px; padding:4px 9px; white-space:nowrap}
+  .gameswitch{display:inline-flex; margin-left:auto; gap:2px; padding:2px; border:1px solid var(--edge-2);
+    border-radius:999px; font-size:13px; font-weight:600; line-height:1.2}
+  .gameswitch > *{display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+    min-width:44px; padding:0 14px; border-radius:999px; text-align:center}
+  .gameswitch [aria-current]{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+  .gameswitch a:hover{color:var(--ink); background:var(--bg-3)}
 
   .wrap{max-width:860px; margin:0 auto; padding:0 16px 64px}
   .crumbs{font-family:var(--mono); font-size:12px; color:var(--ink-faint); margin:18px 0 0;
@@ -146,6 +152,14 @@
     font-family:var(--mono); font-size:12.5px}
   .rolelinks{display:flex; gap:4px 16px; flex-wrap:wrap; font-size:14px; margin:12px 0}
   .rolelinks a,.rankings a{display:inline-flex; align-items:center; min-height:32px}
+  .pairs{display:flex; flex-wrap:wrap; gap:6px 24px; color:var(--ink-dim); font-size:13px; margin:18px 0 12px}
+  .pairs b{width:100%; font-weight:600; color:var(--ink)}
+  .pairs > span,.rank-spec{display:flex; align-items:center; gap:8px}
+  .rank-spec{justify-content:space-between; flex-wrap:wrap; row-gap:2px}
+  a.pair-link{display:inline-flex; align-items:center; justify-content:center; text-align:center; min-width:44px;
+    min-height:44px; padding:4px 10px; border:1px solid var(--edge-2); border-radius:8px;
+    font-size:13px; font-weight:600; line-height:1.35; background:var(--bg-3)}
+  a.pair-link:hover{border-color:var(--accent-2)}
   .rankings th:first-child{width:46%}
   .rankings td{vertical-align:middle}
   .rankings thead th{background:var(--bg-3)}
@@ -183,15 +197,27 @@
     .open{min-height:44px}
     .rolelinks a,.rankings a,summary{min-height:44px}
     .readings a{display:inline-block; min-height:26px; line-height:26px}
-    .brand, .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
+    .brand{min-height:44px}
+    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
   }
   @media(max-width:560px){
+    .bar-in{gap:6px; padding-block:8px}
+    .patchchip{display:none}
+    .brand{font-size:15px; gap:5px}
+    .gameswitch{font-size:12px}
+    .gameswitch > *{padding-inline:8px}
+    .pairs > span{display:grid; grid-template-columns:56px minmax(0,1fr); width:100%}
     table{font-size:12.5px}
     th,td{padding:8px 8px}
     .numbers thead th:nth-child(2){width:96px}
     .numbers thead th:nth-child(3){width:84px}
     .of{font-size:11px}
     .lede{font-size:16px}
+  }
+  @media(max-width:360px){
+    .brand{font-size:14px}
+    .brandmark{width:22px; height:22px}
+    .gameswitch > *{padding-inline:6px}
   }
 </style>
 </head>
@@ -202,6 +228,7 @@
   <div class="bar-in">
     <a class="brand" href="../index.html"><svg class="brandmark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#130B22" stroke="#B57BEE" stroke-opacity=".45" stroke-width="2.5"/><rect x="12" y="13" width="40" height="9" rx="4.5" fill="#F0C24B"/><rect x="12" y="27.5" width="29" height="9" rx="4.5" fill="#C77DFF"/><rect x="12" y="42" width="19" height="9" rx="4.5" fill="#6AA8F0"/></svg>Spec Tracker</a>
     <span class="patchchip">SEASON 2 · 12.1</span>
+    <nav class="gameswitch" aria-label="Game version"><span aria-current="page">Retail</span><a href="https://forever.wowspectracker.com/roles/tank.html" rel="noopener" aria-label="Forever Tank rankings" title="Forever Tank rankings">Forever</a></nav>
   </div>
 </header>
 
@@ -220,7 +247,7 @@
   <h1>WoW Midnight Tank <span>tier list</span></h1>
   <p class="kicker">Season 2 · 6 specs · Live rankings</p>
 
-  <nav class="rolelinks" aria-label="Jump to rankings"><a href="#raid">Raid</a><a href="#mplus">Mythic+</a><a href="#bosses">Results by boss</a></nav><p class="note">Ranked by the average tier-list score out of 100. Open a spec for sources and history. Changes compare <time datetime="2026-12-12">2026-12-12</time> with <time datetime="2026-12-13">2026-12-13</time>. Archon switched its raid basis from Heroic to Mythic. A dash indicates missing data.</p><section aria-labelledby="raid"><h2 id="raid">Raid rankings</h2><p class="note">Highest score · Blood Death Knight (85/100)</p><table class="rankings" aria-labelledby="raid"><thead><tr><th scope="col">Spec</th><th scope="col">Tier / score</th><th scope="col">Change</th></tr></thead><tbody><tr><th scope="row"><a href="../specs/blood-death-knight.html">Blood Death Knight</a></th><td><span class="tier t-aplus" data-letter="blood-death-knight-raid">A+</span><span class="score">85</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/protection-paladin.html">Protection Paladin</a></th><td><span class="tier t-aplus" data-letter="protection-paladin-raid">A+</span><span class="score">78</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/guardian-druid.html">Guardian Druid</a></th><td><span class="tier t-a" data-letter="guardian-druid-raid">A</span><span class="score">70</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/protection-warrior.html">Protection Warrior</a></th><td><span class="tier t-a" data-letter="protection-warrior-raid">A</span><span class="score">67</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/vengeance-demon-hunter.html">Vengeance Demon Hunter</a></th><td><span class="tier t-b" data-letter="vengeance-demon-hunter-raid">B</span><span class="score">55</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/brewmaster-monk.html">Brewmaster Monk</a></th><td><span class="tier t-b" data-letter="brewmaster-monk-raid">B</span><span class="score">54</span></td><td>0 pts</td></tr></tbody></table></section><section aria-labelledby="mplus"><h2 id="mplus">Mythic+ rankings</h2><p class="note">Highest score · Blood Death Knight (98/100)</p><table class="rankings" aria-labelledby="mplus"><thead><tr><th scope="col">Spec</th><th scope="col">Tier / score</th><th scope="col">Change</th></tr></thead><tbody><tr><th scope="row"><a href="../specs/blood-death-knight.html">Blood Death Knight</a></th><td><span class="tier t-s" data-letter="blood-death-knight-mplus">S</span><span class="score">98</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/guardian-druid.html">Guardian Druid</a></th><td><span class="tier t-aplus" data-letter="guardian-druid-mplus">A+</span><span class="score">84</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/vengeance-demon-hunter.html">Vengeance Demon Hunter</a></th><td><span class="tier t-a" data-letter="vengeance-demon-hunter-mplus">A</span><span class="score">62</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/brewmaster-monk.html">Brewmaster Monk</a></th><td><span class="tier t-b" data-letter="brewmaster-monk-mplus">B</span><span class="score">52</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/protection-paladin.html">Protection Paladin</a></th><td><span class="tier t-b" data-letter="protection-paladin-mplus">B</span><span class="score">48</span></td><td>0 pts</td></tr><tr><th scope="row"><a href="../specs/protection-warrior.html">Protection Warrior</a></th><td><span class="tier t-b" data-letter="protection-warrior-mplus">B</span><span class="score">48</span></td><td>0 pts</td></tr></tbody></table></section><section aria-labelledby="bosses"><h2 id="bosses">Mythic raid results by boss</h2>
+  <nav class="rolelinks" aria-label="Jump to rankings"><a href="#raid">Raid</a><a href="#mplus">Mythic+</a><a href="#bosses">Results by boss</a></nav><p class="note">Ranked by the average tier-list score out of 100. Open a spec for sources and history. Choose Compare to see the closest score in the same rankings. Changes compare <time datetime="2026-12-12">2026-12-12</time> with <time datetime="2026-12-13">2026-12-13</time>. Archon switched its raid basis from Heroic to Mythic. A dash indicates missing data.</p><section aria-labelledby="raid"><h2 id="raid">Raid rankings</h2><p class="note">Highest score · Blood Death Knight (85/100)</p><table class="rankings" aria-labelledby="raid"><thead><tr><th scope="col">Spec</th><th scope="col">Tier / score</th><th scope="col">Change</th></tr></thead><tbody><tr><th scope="row"><div class="rank-spec"><a href="../specs/blood-death-knight.html">Blood Death Knight</a><a class="pair-link" href="../index.html#cmp=death-knight-blood,paladin-protection" aria-label="Compare Blood Death Knight with Protection Paladin · Raid" title="Compare Blood Death Knight with Protection Paladin · Raid">Compare</a></div></th><td><span class="tier t-aplus" data-letter="blood-death-knight-raid">A+</span><span class="score">85</span></td><td>0 pts</td></tr><tr><th scope="row"><div class="rank-spec"><a href="../specs/protection-paladin.html">Protection Paladin</a><a class="pair-link" href="../index.html#cmp=paladin-protection,death-knight-blood" aria-label="Compare Protection Paladin with Blood Death Knight · Raid" title="Compare Protection Paladin with Blood Death Knight · Raid">Compare</a></div></th><td><span class="tier t-aplus" data-letter="protection-paladin-raid">A+</span><span class="score">78</span></td><td>0 pts</td></tr><tr><th scope="row"><div class="rank-spec"><a href="../specs/guardian-druid.html">Guardian Druid</a><a class="pair-link" href="../index.html#cmp=druid-guardian,warrior-protection" aria-label="Compare Guardian Druid with Protection Warrior · Raid" title="Compare Guardian Druid with Protection Warrior · Raid">Compare</a></div></th><td><span class="tier t-a" data-letter="guardian-druid-raid">A</span><span class="score">70</span></td><td>0 pts</td></tr><tr><th scope="row"><div class="rank-spec"><a href="../specs/protection-warrior.html">Protection Warrior</a><a class="pair-link" href="../index.html#cmp=warrior-protection,druid-guardian" aria-label="Compare Protection Warrior with Guardian Druid · Raid" title="Compare Protection Warrior with Guardian Druid · Raid">Compare</a></div></th><td><span class="tier t-a" data-letter="protection-warrior-raid">A</span><span class="score">67</span></td><td>0 pts</td></tr><tr><th scope="row"><div class="rank-spec"><a href="../specs/vengeance-demon-hunter.html">Vengeance Demon Hunter</a><a class="pair-link" href="../index.html#cmp=demon-hunter-vengeance,monk-brewmaster" aria-label="Compare Vengeance Demon Hunter with Brewmaster Monk · Raid" title="Compare Vengeance Demon Hunter with Brewmaster Monk · Raid">Compare</a></div></th><td><span class="tier t-b" data-letter="vengeance-demon-hunter-raid">B</span><span class="score">55</span></td><td>0 pts</td></tr><tr><th scope="row"><div class="rank-spec"><a href="../specs/brewmaster-monk.html">Brewmaster Monk</a><a class="pair-link" href="../index.html#cmp=monk-brewmaster,demon-hunter-vengeance" aria-label="Compare Brewmaster Monk with Vengeance Demon Hunter · Raid" title="Compare Brewmaster Monk with Vengeance Demon Hunter · Raid">Compare</a></div></th><td><span class="tier t-b" data-letter="brewmaster-monk-raid">B</span><span class="score">54</span></td><td>0 pts</td></tr></tbody></table></section><section aria-labelledby="mplus"><h2 id="mplus">Mythic+ rankings</h2><p class="note">Highest score · Blood Death Knight (98/100)</p><table class="rankings" aria-labelledby="mplus"><thead><tr><th scope="col">Spec</th><th scope="col">Tier / score</th><th scope="col">Change</th></tr></thead><tbody><tr><th scope="row"><div class="rank-spec"><a href="../specs/blood-death-knight.html">Blood Death Knight</a><a class="pair-link" href="../index.html#cmp=death-knight-blood,druid-guardian" aria-label="Compare Blood Death Knight with Guardian Druid · Mythic+" title="Compare Blood Death Knight with Guardian Druid · Mythic+">Compare</a></div></th><td><span class="tier t-s" data-letter="blood-death-knight-mplus">S</span><span class="score">98</span></td><td>0 pts</td></tr><tr><th scope="row"><div class="rank-spec"><a href="../specs/guardian-druid.html">Guardian Druid</a><a class="pair-link" href="../index.html#cmp=druid-guardian,death-knight-blood" aria-label="Compare Guardian Druid with Blood Death Knight · Mythic+" title="Compare Guardian Druid with Blood Death Knight · Mythic+">Compare</a></div></th><td><span class="tier t-aplus" data-letter="guardian-druid-mplus">A+</span><span class="score">84</span></td><td>0 pts</td></tr><tr><th scope="row"><div class="rank-spec"><a href="../specs/vengeance-demon-hunter.html">Vengeance Demon Hunter</a><a class="pair-link" href="../index.html#cmp=demon-hunter-vengeance,monk-brewmaster" aria-label="Compare Vengeance Demon Hunter with Brewmaster Monk · Mythic+" title="Compare Vengeance Demon Hunter with Brewmaster Monk · Mythic+">Compare</a></div></th><td><span class="tier t-a" data-letter="vengeance-demon-hunter-mplus">A</span><span class="score">62</span></td><td>0 pts</td></tr><tr><th scope="row"><div class="rank-spec"><a href="../specs/brewmaster-monk.html">Brewmaster Monk</a><a class="pair-link" href="../index.html#cmp=monk-brewmaster,paladin-protection" aria-label="Compare Brewmaster Monk with Protection Paladin · Mythic+" title="Compare Brewmaster Monk with Protection Paladin · Mythic+">Compare</a></div></th><td><span class="tier t-b" data-letter="brewmaster-monk-mplus">B</span><span class="score">52</span></td><td>0 pts</td></tr><tr><th scope="row"><div class="rank-spec"><a href="../specs/protection-paladin.html">Protection Paladin</a><a class="pair-link" href="../index.html#cmp=paladin-protection,warrior-protection" aria-label="Compare Protection Paladin with Protection Warrior · Mythic+" title="Compare Protection Paladin with Protection Warrior · Mythic+">Compare</a></div></th><td><span class="tier t-b" data-letter="protection-paladin-mplus">B</span><span class="score">48</span></td><td>0 pts</td></tr><tr><th scope="row"><div class="rank-spec"><a href="../specs/protection-warrior.html">Protection Warrior</a><a class="pair-link" href="../index.html#cmp=warrior-protection,paladin-protection" aria-label="Compare Protection Warrior with Protection Paladin · Mythic+" title="Compare Protection Warrior with Protection Paladin · Mythic+">Compare</a></div></th><td><span class="tier t-b" data-letter="protection-warrior-mplus">B</span><span class="score">48</span></td><td>0 pts</td></tr></tbody></table></section><section aria-labelledby="bosses"><h2 id="bosses">Mythic raid results by boss</h2>
 <p class="note">Tank DPS measures damage dealt. It cannot tell you which tank survives best. Warcraft Logs ranks Tank specs by median DPS among their top leaderboard entries. Players can appear more than once. These samples do not represent all players or affect raid tiers. Dates are UTC.</p>
 <details class="boss" open><summary>Nek&#39;zali the Soulcoiler</summary>
 <table aria-label="Nek&#39;zali the Soulcoiler Mythic Tank comparison"><thead><tr>
@@ -261,7 +288,6 @@
 
   <footer>
     <p class="fine">These grades use the same data as the <a href="../index.html#era=live&amp;role=Tank">interactive tracker</a>. Follow the source links for the full tier lists.</p>
-    <p class="fine">Playing WoW: Forever? <a href="https://forever.wowspectracker.com/roles/tank.html" rel="noopener">See Forever Tank rankings</a>.</p>
     <p class="credit">Made by <a href="https://github.com/riles22" rel="noopener"><b>riles22</b></a> &nbsp;·&nbsp; Spec Tracker &nbsp;·&nbsp; © 2026
       <span class="keep">An original project. If you share or fork it, please keep the credit.</span>
       <span class="keep">Page visits are counted with <a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a>, which sets no cookies.</span>

@@ -4106,10 +4106,17 @@ const feedItem = b => {
   const head = builds.slice(0, FEED_OPEN).map(feedItem).join("");
   const rest = builds.slice(FEED_OPEN);
   const restHTML = rest.length
-    ? `<details class="feedfold"><summary>${rest.length} older ${rest.length===1?"entry":"entries"}</summary>${rest.map(feedItem).join("")}</details>`
+    ? `<details class="feedfold"><summary>${rest.length} older ${rest.length===1?"entry":"entries"}</summary></details>`
     : "";
   document.getElementById('buildfeed').innerHTML =
     (head + restHTML) || `<div class="srcitem"><span class="mnote">No builds logged yet.</span></div>`;
+  // Build the older entries only on first expansion. Reopening reuses the same links.
+  const fold = document.querySelector("#buildfeed .feedfold");
+  fold?.addEventListener("toggle", () => {
+    if (fold.open && !fold.querySelector(".srcitem")) {
+      fold.insertAdjacentHTML("beforeend", rest.map(feedItem).join(""));
+    }
+  });
 }
 
 /* General-coverage creators (cross-class PTR news — registry in community.json

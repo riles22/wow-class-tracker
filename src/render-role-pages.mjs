@@ -6,8 +6,9 @@ import { esc } from "./html-safety.mjs";
 import { PHASES } from "./render.mjs";
 import { visitPixelHTML } from "./analytics.mjs";
 import { siteNoticeLinesHTML } from "./site-notice.mjs";
-import { FOREVER_URL } from "./sister-site.mjs";
-import { BRACKETS, ROLE_PAGES, currentNumbers, letterChip, scoreChange, seasonNameOf, specPagePlan, staticPageHTML, time } from "./render-spec-page.mjs";
+import { gameSwitchHTML } from "./sister-site.mjs";
+import { BRACKETS, ROLE_PAGES, closestPeer, currentNumbers, letterChip, pairLink, scoreChange,
+  seasonNameOf, specPagePlan, staticPageHTML, time } from "./render-spec-page.mjs";
 
 export function roleLinks(current) {
   const links = Object.entries(ROLE_PAGES).filter(([r]) => r !== current)
@@ -25,7 +26,8 @@ function rankings(plan, bracket, label, period) {
   const rows = sorted.map(({ spec, slug, name: file }) => {
     const c = spec.consensus?.[bracket];
     const trend = period?.rows[`${spec.class}|${spec.spec}`]?.[bracket];
-    return `<tr><th scope="row"><a href="../${file}">${name(spec)}</a></th>` +
+    const compare = pairLink(spec, closestPeer(spec, plan, bracket), label, true);
+    return `<tr><th scope="row"><div class="rank-spec"><a href="../${file}">${name(spec)}</a>${compare}</div></th>` +
       `<td>${letterChip(c?.tier, slug + "-" + bracket)}<span class="score">${esc(c?.score ?? "")}</span></td>` +
       `<td>${scoreChange(trend)}</td></tr>`;
   }).join("");
@@ -87,7 +89,7 @@ export function renderRolePage(role, published, { siteUrl, template, phases = PH
     ? `Changes compare ${time(period.start)} with ${time(period.end)}. ${period.reason ? esc(period.reason) + " " : ""}A dash indicates missing data.`
     : "Changes will appear after two comparable snapshots.";
   const body = `<nav class="rolelinks" aria-label="Jump to rankings"><a href="#raid">Raid</a><a href="#mplus">Mythic+</a>${bosses ? '<a href="#bosses">Results by boss</a>' : ""}</nav>` +
-    `<p class="note">Ranked by the average tier-list score out of 100. Open a spec for sources and history. ${comparison}</p>` +
+    `<p class="note">Ranked by the average tier-list score out of 100. Open a spec for sources and history. Choose Compare to see the closest score in the same rankings. ${comparison}</p>` +
     BRACKETS.map(([b, label]) => rankings(plan, b, label, period)).join("") + bosses + roleLinks(role);
   return staticPageHTML(template, {
     __TITLE__: esc(title), __PREVIEW_TITLE__: esc(title),
@@ -98,7 +100,7 @@ export function renderRolePage(role, published, { siteUrl, template, phases = PH
     __SEASON_CHIP__: esc(`${season} · ${phases.liveLabel}`.toUpperCase()),
     __TRACKER_HREF__: `../index.html#era=live&amp;role=${role}`,
     __SITE_NOTICE__: siteNoticeLinesHTML(),
-    __FOREVER_NOTE__: `<p class="fine">Playing WoW: Forever? <a href="${FOREVER_URL}${file}" rel="noopener">See Forever ${role} rankings</a>.</p>`,
+    __GAME_SWITCH__: gameSwitchHTML(role),
     __VISIT_PIXEL__: visitPixelHTML("/" + file, title),
     __BODY__: body,
   });

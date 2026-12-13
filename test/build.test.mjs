@@ -1,9 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { gzipSync } from "node:zlib";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { build, robotsTxt, SITE_URL, staticGridHTML, staticGridRows, STATIC_GRID_TOKEN, SPEC_PAGE_LINKS_TOKEN } from "../src/build.mjs";
+import { build, interactivePayload, stripTemplateNotes, robotsTxt, SITE_URL, staticGridHTML, staticGridRows,
+  STATIC_GRID_TOKEN, SPEC_PAGE_LINKS_TOKEN } from "../src/build.mjs";
 import { buildPayload, buildRealmOf, comparePatchVersions } from "../src/render.mjs";
 import { specPageLinksHTML, specPageName, specPagePlan, SPEC_PAGE_DIR } from "../src/render-spec-page.mjs";
 import { loadData } from "../src/validate.mjs";
@@ -13,6 +15,48 @@ import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "../src/indexnow.mjs";
 import { ISSUES_URL, SITE_NOTICE_TOKEN, TRADEMARK_NOTICE, contactNoticeHTML, siteNoticeLinesHTML } from "../src/site-notice.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+test("only standalone maintainer notes in authored style and script blocks are trimmed", () => {
+  const source = [
+    "/* visible text */", "<style>", "  /* two", "     lines */", "/*! license */",
+    "a {color:red} /* inline */", "</style>", "<script>", "  // explanation",
+    'const url = "https://example.org/";', "/* keep */ go();", "return", "/* note */", "42", "</script>"
+  ];
+  const expected = source.map((line, i) => [2, 3, 8, 12].includes(i) ? "" : line);
+  assert.equal(stripTemplateNotes(source.join("\n")), expected.join("\n"));
+});
+
+// Leave room for scheduled data growth. Measure the real build on every platform
+// without depending on network or device timing.
+function checkSize(name, html) {
+  const [rawLimit, gzipLimit] = name === "index.html" ? [2240, 416] : [160, 24];
+  const raw = Math.ceil(Buffer.byteLength(html) / 1024);
+  const gzip = Math.ceil(gzipSync(html).length / 1024);
+  assert.ok(raw <= rawLimit, `${name} is ${raw} KiB, above ${rawLimit} KiB`);
+  assert.ok(gzip <= gzipLimit, `${name} is ${gzip} KiB compressed, above ${gzipLimit} KiB`);
+}
+
+test("interactive compression preserves the display inputs and the original report data", () => {
+  const time = "2026-12-11T23:59:59.123Z";
+  const day = "2026-12-11";
+  const inputs = { testing: 0, dummy: null, ptrList: 63, shift: -2 };
+  const source = {
+    specs: [{ projection: { raid: { score: 64, parts: { ...inputs, publisherShares: [] } }, mplus: null },
+      metrics: [{ sample: { observedAt: time, oldestRun: null, newestRun: time, cap: 100 } }, { value: 1 }] }],
+    wclCoverage: { checkedAt: time, cuts: [
+      { status: "success", checkedAt: time, reason: "Usable leaderboard sample" },
+      { status: "failed", checkedAt: null, reason: "Not collected" }
+    ] }
+  };
+  const original = structuredClone(source);
+  const page = interactivePayload(source);
+  assert.deepEqual(page.specs[0].projection, { raid: { score: 64, parts: inputs }, mplus: null });
+  assert.deepEqual(page.specs[0].metrics, [{ sample: { observedAt: day, oldestRun: null, newestRun: day, cap: 100 } }, { value: 1 }]);
+  assert.deepEqual(page.wclCoverage, { checkedAt: time, cuts: [
+    { status: "success", checkedAt: day }, original.wclCoverage.cuts[1]
+  ] });
+  assert.deepEqual(source, original);
+});
 
 test("build produces the tracker and fetchable launcher icons", async () => {
   /* Build into a temp root, never the shared dist/ (2026-10-06). node --test runs the test
@@ -532,6 +576,7 @@ test("every published page carries a link preview naming itself", async () => {
     const newestDate = new Map();
     for (const name of pages) {
       const html = await readFile(path.join(dist, ...name.split("/")), "utf8");
+      if (name === "index.html" || name.startsWith("specs/") || name.startsWith("roles/")) checkSize(name, html);
       const dates = [...html.matchAll(/<time datetime="(\d{4}-\d{2}-\d{2})">/g)].map(m => m[1]);
       if (dates.length) newestDate.set(name, dates.sort().at(-1));
       const tag = (attr, key) => html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)">`))?.[1];

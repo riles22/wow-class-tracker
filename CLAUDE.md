@@ -1121,19 +1121,12 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   on purpose: terms of use (no accounts, nothing sold), a cookie notice (no cookies) and a
   privacy page (the visit-counting line is the whole of it). The Forever tracker carries
   its own copy of the notice with its own issues address.
-  **Forever link on every spec page** (2026-12-09, owner go-ahead). The Forever tracker had
-  one link pointing at it on the whole web, the masthead switch on this page, and its
-  GoatCounter dashboard read 0 visits. Each spec page's footer now carries one line
-  (`foreverNoteHTML`, the `__FOREVER_NOTE__` token): "Playing WoW: Forever?" with a link
-  to the same spec's page on that site when that game has a page of the same name, else
-  to its home page. `src/sister-site.mjs` is the only place the address and the list are
-  written. `FOREVER_SPEC_SLUGS` is hand-kept, 25 slugs read off the two sitemaps that
-  day; that tracker's Feral Druid (two pages) and Combat Rogue have no page of the same
-  name here and get the home link. A slug missing from the list costs only a deep link.
-  A slug that tracker dropped would be a dead link, so its own test suite builds every
-  page the list names. The spec-pages test holds every page to exactly one Forever link
-  and every listed slug to a page of this site. The forecast report and the archive carry
-  no such line.
+  **Game version switch on spec and role pages** (2026-12-12). The header
+  offers a direct Forever link. In `src/sister-site.mjs`, `FOREVER_SPEC_SLUGS`
+  lists 25 identical names. Retail Feral Druid links to Forever Feral DPS.
+  Other specs link to the matching role and name the destination role in the
+  switch. Role pages always go to the same role. Keep the address list in
+  sync with Forever's spec page tests when changing the roster.
   **IndexNow** (2026-12-09, owner go-ahead). `src/indexnow.mjs`. After the deploy's page
   check passes, the `verify` job's last step reads the live sitemap and posts every
   address in it to `api.indexnow.org`, which Bing takes (and through Bing's index,
@@ -1199,9 +1192,8 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   That tracker is a separate public repo (`riles22/wow-forever-tracker`, local folder
   `Documents\Projects\WoW Forever Tracker`) with its own data, rules and deploy, and its
   masthead links back here. Links are the only tie: no data of either tracker is written
-  into the other, and no gate, nightly step or data file here knows it exists. (Since
-  2026-12-09 each spec page's footer also links there, from a hand-kept list of that
-  site's page names in `src/sister-site.mjs`; see "Forever link on every spec page".) It must never
+  into the other. Static spec and role pages also offer a version switch using
+  `src/sister-site.mjs`. On the tracker the switch must never
   cost the bar a row. Measured before it shipped, the two-word form wrapped the bar at
   1000px (60px to 94px) and took a row of its own at 375px (87px to 126px), so under 1100px
   only the link shows, as a chip the height of the patch chip ("Forever ›"), and from 760 to
@@ -1859,6 +1851,22 @@ The search title stays stable while the link preview shows the current live raid
 Mythic+ grades. A comparison link reopens the latest data for the selected specs in order.
 Copy for Discord also includes the current grades in text because the server never
 receives a URL fragment. Neither action posts or includes personal filters or stars.
+Spec and role pages offer the nearest rated spec in the same role by published score
+for each bracket. Ties favor a higher score, then the first page slug. A shared Raid
+and Mythic+ pick gets one link on a spec page. An unrated bracket gets no link.
+
+## Page weight and usability
+
+The build drops standalone maintainer notes in authored style and script blocks
+before substitution and hashing. Reserve lines starting with `// ` or `/* ` for those
+notes. The home page uses UTC days for log samples and cuts, skips repeated success
+text and carries only the forecast inputs used by the UI. Full data stays available
+to reports. The feed creates older entries on first expansion.
+Build tests limit the home page to 2240 KiB raw and 416 KiB gzipped, and individual
+spec and role pages to 160 and 24 KiB respectively. Allow for regular data growth.
+`test/landing-ui.test.mjs` checks keyboard and touch navigation at 320px, verifies
+rankings at DOM ready and checks the first role filter by the next frame. Timings
+are local diagnostics.
 
 ## Layout
 
@@ -1903,8 +1911,8 @@ src/      build.mjs · template.html · render.mjs · normalize.mjs · validate.
           the pixel for script-free pages, and the browser tests' block on its hosts) ·
           site-notice.mjs (the footer's fan-site notice: the Blizzard trademark and
           not-affiliated line and the contact line, one wording for every page) ·
-          sister-site.mjs (the spec pages' footer link to the WoW: Forever tracker, and the
-          hand-kept list of that site's spec pages that share a name with one here) ·
+          sister-site.mjs (the game switch for spec and role pages, with a hand-kept
+          list of matching Forever specs) ·
           indexnow.mjs (the IndexNow key, its key file's name, and the deploy's last step:
           post the live sitemap's addresses to api.indexnow.org, never failing a deploy) ·
           digest.mjs (per-run change digest) ·
@@ -1939,8 +1947,8 @@ test/     normalize · validate · render · build · apply-metrics · apply-rat
           here, because a pin on agent-writable data fails publish the night the data moves) ·
           community-overrides · coverage · digest · escaping · fetch-transcripts ·
           fetch-wcl · fetch-published · freeze-season · indexnow · report-card · season-archive ·
-          serve · snapshot · spec-pages · ui-invariants (the ONLY tests that execute template.html's
-          client JS — they need Playwright, which is deliberately not a dependency, so
+          serve · snapshot · spec-pages · ui-invariants + landing-ui (the tests that execute
+          template.html's client JS need Playwright, which is deliberately not a dependency, so
           `npm test` SKIPS them on a machine without it and CI runs them in its own job.
           NOTE: Riley's local checkout HAS playwright + chromium resolved, so `npm test`
           there runs the whole suite with 0 skipped and really does execute them — do not
