@@ -65,8 +65,8 @@ export function sitemapXml(pages, latestSnapshot, rankings = []) {
    startup, so with scripts on the page is what it was and nothing is drawn twice.
    It takes the PUBLICATION payload, the same object the build serialises for the page,
    so a letter here cannot disagree with the letter the script draws. Order is the page's
-   default: overall (mean of the bracket scores that exist) descending, then class, then
-   spec. It uses none of the row classes the UI invariants read (.row, .tier, .spec-txt,
+   default: within each role, sort by overall descending, then class, then spec.
+   It uses none of the row classes the UI invariants read (.row, .tier, .spec-txt,
    .cls), so a test can never count a static row as a drawn one.
    Each spec name links to that spec's own page (owner decision 2026-12-08; until then the
    table held no link). These are the links a crawler and a no-script reader get; the
@@ -81,7 +81,8 @@ export function staticGridRows(published) {
   };
   const letter = (spec, bracket) => spec.consensus?.[bracket]?.tier ?? "—";
   return [...published.specs]
-    .sort((a, b) => overall(b) - overall(a) || a.class.localeCompare(b.class) || a.spec.localeCompare(b.spec))
+    .sort((a, b) => a.role.localeCompare(b.role) || overall(b) - overall(a) ||
+      a.class.localeCompare(b.class) || a.spec.localeCompare(b.spec))
     .map(spec => ({ spec: spec.spec, class: spec.class, role: spec.role, raid: letter(spec, "raid"), mplus: letter(spec, "mplus"),
       page: specPageName(spec) }));
 }
