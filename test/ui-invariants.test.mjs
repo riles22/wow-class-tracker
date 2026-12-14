@@ -2165,6 +2165,11 @@ ui("grouping defaults to role, preserves sorting and numbers only visible rows",
   const pressed = () => modes.locator('[aria-pressed="true"]').allTextContents();
   assert.deepEqual(await pressed(), ["By role"]);
   assert.deepEqual(await headings.allTextContents(), ["DPS", "Healer", "Tank"]);
+  // A jump into the last role must open the clicked row even before scrolling it by hand.
+  const last = rows.last().locator(".spec-txt");
+  await last.click();
+  assert.equal(await last.getAttribute("aria-expanded"), "true");
+  await last.click();
   const ranks = new Map();
   for(const [idx, n] of await readRows()){
     const role = roster[idx].role;
@@ -2931,11 +2936,7 @@ ui("build-feed lanes: the 07-16 PTR hotfix sits in the PTR lane and the 08-15 li
   assert.equal(target.buildChanges[ptrIdx].realm, "ptr", "the payload resolves the 07-16 hotfix to the PTR realm");
   assert.equal(target.buildChanges[liveIdx].realm, "live", "the payload resolves the 08-15 post to the live realm");
 
-  // A DOM click, not a pointer click: at desktop width rows are content-visibility:auto, and
-  // in WebKit the layout shifts after scrollIntoViewIfNeeded so a pointer click landed on
-  // #matrix instead of the row (5 of 8 local WebKit runs timed out, 2026-09-26). This
-  // invariant is about lane placement, not about hit-testing; the neighbouring
-  // between-cycles invariant opens its drawer the same way.
+  // Inspect lane placement using the same drawer activation as the between-cycles check.
   await page.evaluate(index => document.querySelector(`.row[data-idx="${index}"] .spec-txt`).click(), index);
   await page.waitForFunction(index => document.querySelector(`.row[data-idx="${index}"]`)?.classList.contains("open"), index, { timeout: 5000 });
   const seen = await page.evaluate(([index, ptrIdx, liveIdx]) => {

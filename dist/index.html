@@ -769,32 +769,8 @@ try {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   .row{border-bottom:1px solid var(--hair); transition:background .12s;
-       font-family:var(--mono); font-size:12px;
-       content-visibility:auto; contain-intrinsic-size:auto 22px}
-
-
-
-
-
-  @media(max-width:759px){ .row{content-visibility:visible} }
+       font-family:var(--mono); font-size:12px}
   .row:last-child{border-bottom:0}
   .row.clickable{cursor:pointer}
   .row.clickable:hover{background:var(--bg-3)}
@@ -1040,8 +1016,7 @@ try {
 
     .row{
       grid-template-columns:44px 1fr auto; grid-auto-rows:min-content;
-      row-gap:5px; column-gap:9px; padding:0;
-      contain-intrinsic-size:auto 60px
+      row-gap:5px; column-gap:9px; padding:0
     }
 
 

@@ -678,13 +678,10 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   at 920px. The hide rules are qualified (`.head .sparkcell, .row .sparkcell`) for that reason.
   Item count must equal column count at every width: **11 at >=980px, 9 at 860-979** (spark +
   profile drop), **8 below** (notes drop), and the card layout under 760px.
-  `contain-intrinsic-size` is **22px desktop and 60px card, and both are EXACT** — re-measured
-  2026-08-23 against the shipped artifact, the content box is 22px and 60px on the nose. Earlier
-  prose here claimed real content of 24 and 67 and called the declarations "deliberately low";
-  both figures were wrong and the rationale with them. The rule they invoked still holds — OVER-
-  estimating shrinks the document under the reader and skips rows — it just is not what these
-  values are doing. Re-measure with `getBoundingClientRect().height` minus padding+border on a
-  PAINTED row; an unpainted one reports the placeholder back at you.
+  **Grouping** defaults to role. By class and Rank all preserve filters and sort order.
+  The static table follows the default role and overall order. Lay out the full roster
+  so offscreen rows keep their real height. With `content-visibility:auto`, jumping
+  between roles could shift a row during a click. Drawer contents still load on demand.
   **A phone card with no notes line spans its star rail over three lines, not four**
   (`.row:has(> .notecell:empty) .idcell`, 2026-12-05). The hidden fourth line still added
   its 5px row gap, so the rail ran 5px past the body on every card without a ± or a move.
