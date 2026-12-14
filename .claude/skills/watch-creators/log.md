@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-14 (~15:35 UTC, local scheduled run) · 2 videos transcript-verified · 0 takes · 0 metaNotes · queue 4→2
+
+44 of 44 feeds read; 162 unseen in-cycle videos (since 2026-12-03). The new ones since the 12-13 sweep are WoW: Forever streams, PvP duels and an untitled key stream, with no Retail spec or 12.2 signal, so none was fetched or queued. The anonymous yt-dlp lane needs `--ignore-no-formats-error` now (the android client returns no formats and the format error aborted before the subtitle write). [Tactyks's 12.2 dungeon and tank stream](https://www.youtube.com/watch?v=ZHvxR0Blvik) read (6h): mostly M+, outside his raid-only scope; two raid asides (Blood strong, Protection Paladin solid, Guardian weak) restate his 12-10 takes amid unclear speaker turns, so it went to `skipped[]`. NeekapHere's Retribution test (mF5ETBfe9ws) and izen's Season 3 set video (_1DSPLjazUM) drew HTTP 429; NeekapHere's came through the Brave interactive lane (200, 13 min): a set-and-build test with no spec verdict, now Retribution's `ptrSetReview` and `skipped[]`. izen's stays queued; Obli's replay (PD6mPSsuqBw) still has no subtitles.
+
 ## 2026-12-13 UTC · targeted specialist review · 0 new votes or queue changes
 
 Matched the channels, titles and publication dates in 16 relevant public feeds against the recorded transcript decisions. The December 5 transcript check for Kesslive's December 3 video documented his Augmentation set rating. It remains correctly skipped for spec strength. Whispyr's December 7 and Tactyks's December 10 reads were already attributed. Reused only set commentary in the separate display field. No duplicate takes, supersessions or new prediction panels. The earlier caption block stands. Titles, unsigned advice and unidentifiable guest voices did not supply evidence.

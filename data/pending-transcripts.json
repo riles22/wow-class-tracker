@@ -9,20 +9,6 @@
       "queuedAt": "2026-12-12"
     },
     {
-      "id": "mF5ETBfe9ws",
-      "creator": "NeekapHere",
-      "title": "Herald or Templar? Retribution Paladin Tier Testing on PTR",
-      "published": "2026-12-13",
-      "queuedAt": "2026-12-13"
-    },
-    {
-      "id": "ZHvxR0Blvik",
-      "creator": "Tactyks",
-      "title": "12.2 PTR Dungeon and Tank Testing, Normal Worldcore Later. Maisara/Iron Docks/Stonecore/Underrot",
-      "published": "2026-12-13",
-      "queuedAt": "2026-12-14"
-    },
-    {
       "id": "_1DSPLjazUM",
       "creator": "izen (Izenhart)",
       "title": "Season 3's Tier Set Bonuses | The Most Interesting, Rotation & Talent Affecting Selection",
@@ -3523,6 +3509,20 @@
       "title": "PTR Dummy DOME Testing | UI in description!",
       "reason": "Transcript read (Supadata, 2h14m PTR Dummy Dome healing stream with many guest theorycrafters). The spec reads in it are the guests’ own (each speaks for their spec; ASR gives no speakers and the guests are not registered authors). AutomaticJak’s own remarks are hedged or conditional: Holy Paladin “looks really good” but “usually looks really good in PTRs” and untested in keys; Discipline will be strong once its bugged Season 3 tier set is fixed (a forecast about a fixed state); Holy Priest Archon vs Oracle is a within-spec hero comparison. No standing spec-strength read to distil.",
       "verifiedAt": "2026-12-13"
+    },
+    {
+      "id": "mF5ETBfe9ws",
+      "creator": "NeekapHere",
+      "title": "Herald or Templar? Retribution Paladin Tier Testing on PTR",
+      "reason": "12.2 PTR Retribution tier-set and build test on target dummies with no judgment of spec strength; its set commentary is Retribution’s ptrSetReview (2026-12-14), no take.",
+      "verifiedAt": "2026-12-14"
+    },
+    {
+      "id": "ZHvxR0Blvik",
+      "creator": "Tactyks",
+      "title": "12.2 PTR Dungeon and Tank Testing, Normal Worldcore Later. Maisara/Iron Docks/Stonecore/Underrot",
+      "reason": "6h 12.2 PTR dungeon and tank-testing stream with guests. Its M+ remarks fall outside his raid-only scope, and two brief raid asides (Blood strong, Protection Paladin solid, Guardian weak) restate his 2026-12-10 takes amid unclear speaker turns, so no take.",
+      "verifiedAt": "2026-12-14"
     }
   ],
   "seen": [

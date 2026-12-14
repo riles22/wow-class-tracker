@@ -25,6 +25,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-14 (~15:20 UTC, local scheduled run) — Icy Veins and Wowhead unchanged; Archon raid read, Archon M+ letters held
+
+- Icy Veins (curl, home connection): six pages HTTP 200, 27/7/6 per bracket, 80 rows, 80 non-null, Devourer present, titles "(12.1.7)", `dateModified` 2026-11-30 on all six. 0 letter changes; `snapshot` stamped 2026-12-14, `published` unchanged.
+- Wowhead (Brave via Claude in Chrome, ordinary loads): one `[tier-list=rows]` block per page, 80 rows, titles name Midnight Season 2. Page dates 12-02 / 11-03 / 12-02 (raid) and 10-22 / 10-13 / 10-23 (M+), equal to stored. 0 letter changes; `snapshot` stamped 2026-12-14.
+- Archon (Brave, nine pages, no challenge): `archon-capture.mjs` exit 0 after one transcription fix (my copy of the Heroic DPS page's survivability line failed its hash; corrected from the read). Raid letters merged: Augmentation Evoker S → A, Blood Death Knight B → A. **M+ letters held**: 7 changes (Guardian A → S; Protection Paladin, Vengeance, Protection Warrior, Brewmaster C → B; Mistweaver and Restoration Druid B → C) put Brewmaster's M+ mean at exactly 57.5, and the build test "a cycle that opens with no evidence of its own forecasts the live consensus" failed (forecast A, consensus B): its half-point guard reads the payload's already-rounded score. A test bug, not a data fault; an unattended run cannot edit the test, so the stored M+ letters and their 12-13 snapshots stand until it is fixed. Numbers, popularity and survivability merged (Mythic asOf 12-14, Heroic and M+ 12-13); no value-move findings.
+
 ## 2026-12-13 (~15:15 UTC, local scheduled run) — Icy Veins verified unchanged; browser lane not re-run
 
 - Icy Veins: all six pages HTTP 200 to curl; `dateModified` 2026-11-30 on each, the same as stored `published`. The 05:06Z local run already merged these pages with today's `snapshot`, so nothing was re-merged or restamped. Browser lane (Wowhead, Archon) not re-run: its pages were read and stamped 2026-12-13 by that run ten hours earlier. Archon's ancillary numbers stay at 2026-12-12.

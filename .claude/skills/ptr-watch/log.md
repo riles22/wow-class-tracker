@@ -25,6 +25,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-14 (~15:30 UTC, local scheduled run) — 0 feed entries; two set reviews replaced
+
+- Official ledger: `fetch-official-notes.mjs` read live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3); pending equal to the stored ledger except check times; installed; `check-official-notes --base=HEAD` passes. No new "Midnight Hotfixes" topic.
+- Eclipse thread 2437748 still ends at post 9 (12-10). Wowhead RSS (40 items) and the blue tracker: no 12.2 PTR build, PTR hotfix round or live class tuning since post 9 (newest blue posts are WoW: Forever tuning and Eclipse raid-testing schedule). 0 feed entries, so the Discord scan stays skipped (scanned through 12-11) and known-bugs `checkedThrough` stays 2026-12-10.
+- Set reviews: [Jereico's Augmentation review](https://www.wowhead.com/news=384218/duplicates-for-days-augmentation-evoker-patch-12-2-tier-set-review) (Wowhead, 12-14) replaced Kesslive's 12-03 rating; [NeekapHere's Retribution test](https://youtu.be/mF5ETBfe9ws?t=38) (12-13) replaced bsummerson's 12-04 forum post. Neither gives a verdict, so no writeup. Clarius's Holy Paladin review (12-13) was already stored.
+
 ## 2026-12-13 UTC — targeted expert set reviews
 
 - Added three display-only reviews from verified specialist records. [Tactyks](https://youtu.be/OlSg6K5gK34?t=112) on Blood in raid, [Kesslive](https://youtu.be/6pVZEuNPKxU) on Augmentation and [Whispyr](https://youtu.be/oWNsluNM3FA?t=33) on Assassination. Whispyr's [larger-pull assessment](https://youtu.be/oWNsluNM3FA?t=186) predates post 9's Void Wave buff. No new overall verdict or forecast vote.
