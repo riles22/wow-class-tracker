@@ -328,21 +328,21 @@
             "bracket": "mplus",
             "role": "DPS",
             "url": "https://www.archon.gg/wow/tier-list/dps-rankings/mythic-plus/10/all-dungeons/this-week",
-            "snapshot": "2026-12-13",
+            "snapshot": "2026-12-14",
             "seasonVerified": "s2"
           },
           {
             "bracket": "mplus",
             "role": "Healer",
             "url": "https://www.archon.gg/wow/tier-list/healer-rankings/mythic-plus/10/all-dungeons/this-week",
-            "snapshot": "2026-12-13",
+            "snapshot": "2026-12-14",
             "seasonVerified": "s2"
           },
           {
             "bracket": "mplus",
             "role": "Tank",
             "url": "https://www.archon.gg/wow/tier-list/tank-rankings/mythic-plus/10/all-dungeons/this-week",
-            "snapshot": "2026-12-13",
+            "snapshot": "2026-12-14",
             "seasonVerified": "s2"
           },
           {
@@ -1236,7 +1236,7 @@
       },
       "scores": {
         "raid": 55,
-        "mplus": 62
+        "mplus": 68
       },
       "consensusSources": {
         "raid": [
@@ -1260,7 +1260,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 62,
+          "score": 68,
           "confidence": "low"
         }
       },
@@ -1272,7 +1272,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 62,
+          "score": 68,
           "confidence": "low"
         }
       },
@@ -1287,7 +1287,7 @@
           "icyveins": "A+",
           "method": "A",
           "wowhead": "A",
-          "archon": "C"
+          "archon": "B"
         }
       }
     },
@@ -1490,7 +1490,7 @@
     "Druid|Guardian": {
       "consensus": {
         "raid": "A",
-        "mplus": "A+"
+        "mplus": "S"
       },
       "ranks": {
         "archon|raid|95th pct DPS (Mythic)": 4,
@@ -1524,7 +1524,7 @@
       },
       "scores": {
         "raid": 70,
-        "mplus": 84
+        "mplus": 91
       },
       "consensusSources": {
         "raid": [
@@ -1547,8 +1547,8 @@
           "confidence": "low"
         },
         "mplus": {
-          "tier": "A+",
-          "score": 84,
+          "tier": "S",
+          "score": 91,
           "confidence": "low"
         }
       },
@@ -1559,8 +1559,8 @@
           "confidence": "low"
         },
         "mplus": {
-          "tier": "A+",
-          "score": 84,
+          "tier": "S",
+          "score": 91,
           "confidence": "low"
         }
       },
@@ -1575,7 +1575,7 @@
           "icyveins": "S",
           "method": "S",
           "wowhead": "A",
-          "archon": "A"
+          "archon": "S"
         }
       }
     },
@@ -1618,7 +1618,7 @@
       },
       "scores": {
         "raid": 78,
-        "mplus": 53
+        "mplus": 47
       },
       "consensusSources": {
         "raid": [
@@ -1641,8 +1641,8 @@
           "confidence": "low"
         },
         "mplus": {
-          "tier": "B",
-          "score": 43,
+          "tier": "C",
+          "score": 37,
           "confidence": "low"
         }
       },
@@ -1654,7 +1654,7 @@
         },
         "mplus": {
           "tier": "B",
-          "score": 47,
+          "score": 41,
           "confidence": "low"
         }
       },
@@ -1669,7 +1669,7 @@
           "icyveins": "A+",
           "method": "B",
           "wowhead": "C",
-          "archon": "B"
+          "archon": "C"
         }
       }
     },
@@ -2586,7 +2586,7 @@
       },
       "scores": {
         "raid": 54,
-        "mplus": 52
+        "mplus": 58
       },
       "consensusSources": {
         "raid": [
@@ -2609,8 +2609,8 @@
           "confidence": "low"
         },
         "mplus": {
-          "tier": "B",
-          "score": 54,
+          "tier": "A",
+          "score": 60,
           "confidence": "low"
         }
       },
@@ -2621,8 +2621,8 @@
           "confidence": "low"
         },
         "mplus": {
-          "tier": "B",
-          "score": 54,
+          "tier": "A",
+          "score": 60,
           "confidence": "low"
         }
       },
@@ -2637,7 +2637,7 @@
           "icyveins": "A+",
           "method": "B",
           "wowhead": "B",
-          "archon": "C"
+          "archon": "B"
         }
       }
     },
@@ -2680,7 +2680,7 @@
       },
       "scores": {
         "raid": 49,
-        "mplus": 54
+        "mplus": 48
       },
       "consensusSources": {
         "raid": [
@@ -2703,8 +2703,8 @@
           "confidence": "low"
         },
         "mplus": {
-          "tier": "A",
-          "score": 58,
+          "tier": "B",
+          "score": 52,
           "confidence": "low"
         }
       },
@@ -2715,8 +2715,8 @@
           "confidence": "low"
         },
         "mplus": {
-          "tier": "A",
-          "score": 58,
+          "tier": "B",
+          "score": 52,
           "confidence": "low"
         }
       },
@@ -2731,7 +2731,7 @@
           "icyveins": "A",
           "method": "B",
           "wowhead": "B",
-          "archon": "B"
+          "archon": "C"
         }
       }
     },
@@ -2964,7 +2964,7 @@
       },
       "scores": {
         "raid": 78,
-        "mplus": 48
+        "mplus": 54
       },
       "consensusSources": {
         "raid": [
@@ -2987,8 +2987,8 @@
           "confidence": "low"
         },
         "mplus": {
-          "tier": "B",
-          "score": 52,
+          "tier": "A",
+          "score": 58,
           "confidence": "low"
         }
       },
@@ -2999,8 +2999,8 @@
           "confidence": "low"
         },
         "mplus": {
-          "tier": "B",
-          "score": 52,
+          "tier": "A",
+          "score": 58,
           "confidence": "low"
         }
       },
@@ -3015,7 +3015,7 @@
           "icyveins": "A",
           "method": "B",
           "wowhead": "B",
-          "archon": "C"
+          "archon": "B"
         }
       }
     },
@@ -4518,7 +4518,7 @@
       },
       "scores": {
         "raid": 67,
-        "mplus": 48
+        "mplus": 54
       },
       "consensusSources": {
         "raid": [
@@ -4542,7 +4542,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 62,
+          "score": 68,
           "confidence": "low"
         }
       },
@@ -4554,7 +4554,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 62,
+          "score": 68,
           "confidence": "low"
         }
       },
@@ -4569,7 +4569,7 @@
           "icyveins": "A",
           "method": "B",
           "wowhead": "B",
-          "archon": "C"
+          "archon": "B"
         }
       }
     }
