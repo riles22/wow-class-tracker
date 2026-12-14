@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { build, eraTokensFor, interactivePayload, stripTemplateNotes, robotsTxt, SITE_URL, staticGridHTML, staticGridRows,
   STATIC_GRID_TOKEN, SPEC_PAGE_LINKS_TOKEN } from "../src/build.mjs";
-import { buildPayload, buildRealmOf, comparePatchVersions, phasePatch, SNAPSHOT_PHASE } from "../src/render.mjs";
+import { buildPayload, buildRealmOf, comparePatchVersions, phasePatch, projectionFor, SNAPSHOT_PHASE } from "../src/render.mjs";
+import { consensusFromVotes } from "../src/normalize.mjs";
 import { specPageLinksHTML, specPageName, specPagePlan, SPEC_PAGE_DIR } from "../src/render-spec-page.mjs";
 import { loadData } from "../src/validate.mjs";
 import { leaderboardPartitions } from "../src/wcl-live.mjs";
@@ -411,6 +412,30 @@ test("every PTR metric-name key resolves against real data (2026-08-08)", async 
   }
 });
 
+function assertPriorOnlyBands(consensus, forecast, bands, cell) {
+  // The payload score is already rounded. Only the individual votes retain the exact mean.
+  const votes = consensus.perSource;
+  assert.ok(votes.length, `${cell}: no votes behind the live consensus`);
+  const mean = votes.reduce((sum, vote) => sum + vote.score, 0) / votes.length;
+  const bandOf = score => bands.find(b => score >= b.min)?.tier ?? null;
+  assert.equal(consensus.tier, bandOf(mean), `${cell}: live tier uses the exact mean`);
+  assert.equal(consensus.score, Math.round(mean), `${cell}: live score rounds the mean`);
+  assert.equal(forecast.score, consensus.score, `${cell}: prior-only score matches the live score`);
+  assert.equal(forecast.tier, bandOf(forecast.score), `${cell}: forecast tier uses the rounded score`);
+}
+
+test("a half-point below the cutoff gives a live B and a prior-only A at 58", () => {
+  const bands = [{ tier: "A", min: 58 }, { tier: "B", min: 0 }];
+  const scales = { consensus: { bands, spreadThreshold: 20 } };
+  const votes = [82, 48, 52, 48].map((score, i) => ({ source: `source-${i}`, score }));
+  const mplus = consensusFromVotes(votes, scales);
+  const spec = { class: "Monk", spec: "Brewmaster", role: "Tank", consensus: { mplus } };
+  const forecast = projectionFor(spec, "mplus", scales);
+  assert.equal(forecast.confidence, "prior-only");
+  assertPriorOnlyBands(mplus, forecast, bands, "Brewmaster Monk mplus");
+  assert.deepEqual([mplus.tier, forecast.score, forecast.tier], ["B", 58, "A"]);
+});
+
 test("a cycle that opens with no evidence of its own forecasts the live consensus: every cell, prior-only (audit F8)", async () => {
   /* THE ACCEPTANCE TEST for opening a PTR cycle (2026-12-01, audit 2026-10-04 F8;
      docs/122-ptr-cycle-runbook.md Phase 1). Opening a cycle is one edit to PHASES.ptr, and
@@ -431,9 +456,7 @@ test("a cycle that opens with no evidence of its own forecasts the live consensu
   assert.deepEqual(payload.meta.phases.ptr, phases.ptr, "the synthetic cycle reached the payload");
   assert.equal(payload.meta.frozenForecast, null, "an open cycle renders the live computation, not the frozen artifact");
 
-  const bands = data.scales.consensus.bands;
-  const bandOf = score => bands.find(b => score >= b.min)?.tier ?? null;
-  let cells = 0, priorOnly = 0, onConsensusLetter = 0;
+  let cells = 0, priorOnly = 0;
   for (const spec of payload.specs) {
     const who = `${spec.spec} ${spec.class}`;
     assert.equal(spec.outlook, undefined, `${who}: an outlook arrow with no evidence of this cycle`);
@@ -465,21 +488,10 @@ test("a cycle that opens with no evidence of its own forecasts the live consensu
       if (p.parts.ptrList != null) continue;
       priorOnly++;
       assert.equal(p.confidence, "prior-only", `${cell}: nothing moved it, and it must say so`);
-      assert.equal(p.score, Math.round(consensus.score), `${cell}: the forecast is the live consensus score`);
-      assert.equal(p.tier, bandOf(p.score), `${cell}: banded like any other score`);
-      /* The forecast bands the ROUNDED score and the consensus the exact mean, so a mean
-         within half a point under a band edge could read one letter apart. That is how
-         every prior-only cell has always behaved, and it is not what this test is about. */
-      if (bandOf(consensus.score) === bandOf(Math.round(consensus.score))) {
-        assert.equal(p.tier, consensus.tier, `${cell}: the forecast letter is the live consensus letter`);
-        onConsensusLetter++;
-      }
+      assertPriorOnlyBands(consensus, p, data.scales.consensus.bands, cell);
     }
   }
   assert.ok(cells > 0, "no consensus cell at all: this test proved nothing");
-  // Stated for the reader of a red run; all three are 80 on 2026-12-01.
-  assert.ok(priorOnly <= cells && onConsensusLetter <= priorOnly,
-    `cells ${cells}, prior-only ${priorOnly}, on the consensus letter ${onConsensusLetter}`);
   if (!payload.specs.some(s => ["raid", "mplus"].some(b => s.projection?.[b]?.parts.ptrList != null))) {
     assert.equal(priorOnly, cells, "with no next-patch list every cell is prior-only");
   }
