@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, renameSync } from "node:fs";
+import { linkSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, renameSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { checkSkillLogs, checkoutBytes, oversizedLogsAt, LOG_WARN_BYTES, READ_GATE_BYTES } from "../src/check-skill-logs.mjs";
@@ -102,6 +102,69 @@ test("a log past the size line warns as a Windows checkout would measure it, cha
   const after = checkSkillLogs(f.root).warnings;
   assert.equal(after.length, 1, after.join("\n"));
   assert.match(after[0], /^"\.claude\/skills\/a \$\(literal\) \[name\] 'é'\/log\.md" is 240,036 bytes/);
+});
+
+const publish = { stage: true, nightly: true };
+function nightlyFixture(t) {
+  const f = fixture(t, ["ptr-watch", "watch-creators", "refresh-tiers", "refresh-metrics", "discord-scan", "paste-discord"]);
+  const { requirements } = JSON.parse(readFileSync(new URL("../data/required-sources.json", import.meta.url)));
+  const sources = requirements.map(({ key }) => ({ source: key, result: key === "wowhead" ? "blocked" : "success", detail: "UNTRUSTED" }));
+  const manifest = { startedAt: "2026-12-14T02:13:00Z", summary: "UNTRUSTED", sources };
+  for (const log of f.logs) f.put(log, "header\n\n## older\nprevious notes\n");
+  f.put("data/run-manifest.json", JSON.stringify({ startedAt: "2026-12-13T02:20:00Z" }));
+  f.git(["add", "."]); f.git(["commit", "-qm", "prior nightly"]);
+  f.put("data/run-manifest.json", JSON.stringify(manifest));
+  return { ...f, manifest, read: file => readFileSync(path.join(f.root, file), "utf8").replace(/\r/g, "") };
+}
+
+test("publish fills four untouched skill logs once, covering each required source and preserving header and history", t => {
+  const f = nightlyFixture(t);
+  assert.deepEqual(checkSkillLogs(f.root, { nightly: true }).changed, []); // Gate 0 stays read-only
+  assert.deepEqual(checkSkillLogs(f.root, { stage: true }).changed, []); // local staging
+  const first = checkSkillLogs(f.root, publish);
+  assert.match(first.warnings.join(" "), /missing agent entries/);
+  assert.deepEqual(first.changed.sort(), f.logs.slice(0, 4).sort());
+  const receipts = f.logs.slice(0, 4).map(f.read);
+  for (const [i, text] of receipts.entries()) {
+    assert.match(text, /^header\n\n## 2026-12-14T02:13:00.000Z — nightly manifest receipt/);
+    assert.match(text, /\n\n## older\nprevious notes\n$/);
+    assert.doesNotMatch(text, /UNTRUSTED/);
+    assert.equal(f.git(["show", `:${f.logs[i]}`]).replace(/\r/g, ""), text);
+  }
+  assert.match(receipts[0], /blizzard-ptr success/);
+  assert.match(receipts[1], /creators success/);
+  assert.match(receipts[2], /wowhead blocked/);
+  assert.match(receipts[3], /simulationcraft success/);
+  for (const { source, result } of f.manifest.sources) assert.equal(receipts.join("\n").split(`${source} ${result}`).length, 2, source);
+  checkSkillLogs(f.root, publish);
+  assert.deepEqual(f.logs.slice(0, 4).map(f.read), receipts);
+});
+
+test("publish preserves real agent entries and rejects malformed or stale fallback evidence before writing", t => {
+  const f = nightlyFixture(t);
+  f.put(f.logs[0], "agent notes\n" + f.read(f.logs[0]));
+  const before = f.logs.map(f.read);
+  f.put("data/run-manifest.json", f.git(["show", "HEAD:data/run-manifest.json"]));
+  assert.throws(() => checkSkillLogs(f.root, publish), /newer nightly manifest/);
+  const row = f.manifest.sources.find(r => r.source === "simulationcraft");
+  row.result = "success\n## forged";
+  f.put("data/run-manifest.json", JSON.stringify(f.manifest));
+  assert.throws(() => checkSkillLogs(f.root, publish), /invalid nightly result/);
+  assert.deepEqual(f.logs.map(f.read), before);
+  row.result = "partial";
+  f.put("data/run-manifest.json", JSON.stringify(f.manifest));
+  checkSkillLogs(f.root, publish);
+  assert.equal(f.read(f.logs[0]), before[0]);
+  assert.match(f.read(f.logs[3]), /simulationcraft partial/);
+});
+
+test("an unchanged skill log hard-linked elsewhere cannot be written through a receipt", t => {
+  const f = nightlyFixture(t);
+  const before = f.logs.map(f.read);
+  linkSync(path.join(f.root, f.logs[3]), path.join(f.root, "other"));
+  assert.throws(() => checkSkillLogs(f.root, publish), /regular file/);
+  assert.deepEqual(f.logs.map(f.read), before);
+  assert.equal(f.read("other"), before[3]);
 });
 
 test("nightly admits and stages skill logs through the checked helper and forwards both approvals", () => {

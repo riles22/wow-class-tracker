@@ -1,9 +1,10 @@
 /* Publish-side admission for refresh skill logs. HEAD is the owner-reviewed allowlist;
    neither artifact filenames nor the mutable Git index may extend it. */
 import { execFileSync } from "node:child_process";
-import { lstatSync, readFileSync } from "node:fs";
+import { lstatSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { RESULTS } from "./check-refresh.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCOPE = ".claude/skills/";
@@ -38,7 +39,56 @@ export function oversizedLogsAt(rev, root = ROOT) {
   return oversizedLogs(logsAt(git, rev), file => git(["show", `${rev}:${file}`]));
 }
 
-export function checkSkillLogs(root = ROOT, { stage = false } = {}) {
+// The untrusted runner can be denied edits under .claude/. Only publish, after
+// Gate 3, can fill a missing entry. Never copy agent prose into a receipt.
+const nightlySources = {
+  "ptr-watch": ["blizzard-ptr"],
+  "watch-creators": ["creators"],
+  "refresh-tiers": ["icyveins", "method", "wowhead", "archon-tiers"],
+  "refresh-metrics": [
+    "archon-encounters", "archon-survivability", "archon-metrics", "archon-hps", "archon-heroic-dps",
+    "archon-heroic-hps", "archon-mplus-score", "archon-popularity", "wowmeta", "wcl-live-raid",
+    "wcl-live-mplus", "murlok", "bloodmallet", "simulationcraft", "mythicstats",
+    "wcl-leaderboard-raid", "wcl-leaderboard-mplus",
+  ],
+};
+
+function readRegular(root, file) {
+  const parts = file.split("/");
+  for (let i = 1; i <= parts.length; i++) {
+    const stat = lstatSync(path.join(root, ...parts.slice(0, i)));
+    if (stat.isSymbolicLink() || (i === parts.length ? !stat.isFile() || stat.nlink !== 1 : !stat.isDirectory())) {
+      throw new Error(`Expected a regular file inside real directories: ${JSON.stringify(file)}`);
+    }
+  }
+  return readFileSync(path.join(root, file), "utf8");
+}
+
+function fillMissingLogs(root, git, missing, allowed) {
+  const manifest = "data/run-manifest.json";
+  const { startedAt, sources } = JSON.parse(readRegular(root, manifest));
+  const previous = JSON.parse(git(["show", `HEAD:${manifest}`]));
+  if (!(Date.parse(startedAt) > Date.parse(previous.startedAt))) throw new Error("Expected a newer nightly manifest");
+  const timestamp = new Date(startedAt).toISOString();
+  const results = new Map(sources.map(row => [row.source, row.result]));
+  // Validate every target and value before the first write.
+  const updates = missing.map(file => {
+    if (!allowed.includes(file)) throw new Error(`Missing HEAD skill log: ${file}`);
+    const text = readRegular(root, file);
+    const rows = nightlySources[skillOf(file)].map(source => {
+      if (!RESULTS.has(results.get(source))) throw new Error(`Missing or invalid nightly result for ${source}`);
+      return `${source} ${results.get(source)}`;
+    });
+    const nl = text.includes("\r\n") ? "\r\n" : "\n";
+    const entry = [`## ${timestamp} — nightly manifest receipt`, "",
+      "No agent entry. Results from data/run-manifest.json for this run.", rows.join(", "), "", ""].join(nl);
+    const at = text.search(/^## /m);
+    return [file, at < 0 ? text + nl + entry : text.slice(0, at) + entry + text.slice(at)];
+  });
+  for (const [file, text] of updates) writeFileSync(path.join(root, file), text);
+}
+
+export function checkSkillLogs(root = ROOT, { stage = false, nightly = false } = {}) {
   const git = gitIn(root);
   const allowed = logsAt(git, "HEAD");
   const changed = splitPaths(git(["diff", "--no-renames", "--name-only", "-z", "HEAD", "--", SCOPE]));
@@ -55,14 +105,7 @@ export function checkSkillLogs(root = ROOT, { stage = false } = {}) {
   for (const file of candidates) {
     // A missing or replaced log is not a legitimate content-only refresh. Reject links
     // in every parent too, before reading a path supplied by the artifact.
-    const parts = file.split("/");
-    for (let i = 1; i <= parts.length; i++) {
-      const stat = lstatSync(path.join(root, ...parts.slice(0, i)));
-      if (stat.isSymbolicLink() || (i === parts.length ? !stat.isFile() : !stat.isDirectory())) {
-        throw new Error(`Skill log must be a regular file inside real directories: ${JSON.stringify(file)}`);
-      }
-    }
-    const text = readFileSync(path.join(root, file), "utf8");
+    const text = readRegular(root, file);
     current.set(file, text);
     const was = lines(git(["show", `HEAD:${file}`]));
     const now = lines(text);
@@ -70,6 +113,15 @@ export function checkSkillLogs(root = ROOT, { stage = false } = {}) {
     const kept = [...was].filter(line => now.has(line)).length;
     const pct = Math.round(kept / was.size * 100);
     if (pct < 20) warnings.push(`${JSON.stringify(file)} retained only ${pct}% of its previous lines — check the diff before trusting this run precedent`);
+  }
+  if (stage && nightly) {
+    const missing = Object.keys(nightlySources).map(skill => `${SCOPE}${skill}/log.md`).filter(file => !changed.includes(file));
+    if (missing.length) {
+      fillMissingLogs(root, git, missing, allowed);
+      const result = checkSkillLogs(root, { stage }); // repeat admission and measure the new content
+      result.warnings.push(`Added nightly manifest receipts for missing agent entries in ${missing.map(skillOf).join(", ")}`);
+      return result;
+    }
   }
   // A log this run did not change is identical to HEAD, so its size is read from HEAD
   // rather than from a working-tree path the checks above never examined.
@@ -84,7 +136,8 @@ export function checkSkillLogs(root = ROOT, { stage = false } = {}) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const result = checkSkillLogs(ROOT, { stage: process.argv.includes("--stage") });
+    const nightly = process.env.GITHUB_ACTIONS === "true" && process.env.GITHUB_JOB === "publish";
+    const result = checkSkillLogs(ROOT, { stage: process.argv.includes("--stage"), nightly });
     for (const warning of result.warnings) console.log(`::warning::${warning}`);
   } catch (error) {
     console.error(`Skill-log boundary: ${error.message}`);
