@@ -3278,7 +3278,7 @@
         "icyveins": "A+",
         "method": "A",
         "wowhead": "A",
-        "archon": "C"
+        "archon": "B"
       }
     },
     "ptr": null,
@@ -5161,7 +5161,7 @@
         "icyveins": "S",
         "method": "S",
         "wowhead": "A",
-        "archon": "A"
+        "archon": "S"
       }
     },
     "ptr": null,
@@ -5725,7 +5725,7 @@
         "icyveins": "A+",
         "method": "B",
         "wowhead": "C",
-        "archon": "B"
+        "archon": "C"
       }
     },
     "ptr": {
@@ -12229,7 +12229,7 @@
         "icyveins": "A+",
         "method": "B",
         "wowhead": "B",
-        "archon": "C"
+        "archon": "B"
       }
     },
     "ptr": null,
@@ -12802,7 +12802,7 @@
         "icyveins": "A",
         "method": "B",
         "wowhead": "B",
-        "archon": "B"
+        "archon": "C"
       }
     },
     "ptr": null,
@@ -14678,7 +14678,7 @@
         "icyveins": "A",
         "method": "B",
         "wowhead": "B",
-        "archon": "C"
+        "archon": "B"
       }
     },
     "ptr": null,
@@ -25140,7 +25140,7 @@
         "icyveins": "A",
         "method": "B",
         "wowhead": "B",
-        "archon": "C"
+        "archon": "B"
       }
     },
     "ptr": {
