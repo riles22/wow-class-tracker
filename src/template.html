@@ -765,35 +765,11 @@ try {
     background-image:linear-gradient(90deg,color-mix(in srgb,var(--accent) 9%,transparent),transparent);
     position:sticky; top:calc(var(--controls-h, 0px) + var(--head-h, 0px)); z-index:5
   }
-  /* Skip layout/paint for rows scrolled out of view. Every control toggle rebuilds all
-     40 rows and re-parses each open drawer; measured at 4x CPU throttle this took it from
-     125ms -> 33ms with nothing open and 1,580ms -> 421ms with all 40 drawers open, with
-     pixel-identical output (audit 2026-07-24, P1). contain-intrinsic-size holds the
-     scrollbar steady at the measured row heights.
-     contain-intrinsic-size sets the CONTENT box, so the on-screen row is this + 11px
-     desktop (10 padding + 1 border) / 1px card of chrome — re-measured 2026-08-23; the
-     +19/+27 this line used to claim were both wrong, which is how the stale "real content
-     24 / 67" figures in CLAUDE.md got generated. Measure by forcing content-visibility:
-     visible on every .row — an unpainted row reports the placeholder back at you, which
-     is how the old values survived a spot check.
-     Re-measured 2026-08-05 (mobile report of specs missing under the DPS filter): rows
-     are really 38px desktop / 93px card (mobile range 93-122px as the spec name wraps),
-     against placeholders of 44px and 150px. The card figure over-estimated by ~56px per
-     row: a 27-spec DPS filter claimed 4,779px of list against 3,371px of real content,
-     so ~1,408px — about 12 rows — of the scroll range was phantom. Over-estimating is
-     the harmful direction here: rows paint as you scroll, the document SHRINKS under
-     you, and the browser clamps scrollY to the new smaller maximum, skipping rows the
-     reader never saw. Under-estimating just grows the page, which scroll anchoring
-     absorbs. Track the real heights; if in doubt, err low. */
+  /* Keep all 40 rows at their actual height. When jumping between role groups,
+     placeholders shifted the click target in WebKit. The more expensive drawer
+     content is still built only on first open. */
   .row{border-bottom:1px solid var(--hair); transition:background .12s;
-       font-family:var(--mono); font-size:12px;
-       content-visibility:auto; contain-intrinsic-size:auto 22px}
-  /* Phone rows must keep their real layout during pointer activation. WebKit moved
-     a different row beneath pointerup after lazy content reflowed on pointerdown,
-     losing the click (5/5 reproductions; forcing only open rows visible did not help).
-     Rendering this bounded 40-row phone list fixes the hit target; desktop retains
-     the measured content-visibility optimization above. */
-  @media(max-width:759px){ .row{content-visibility:visible} }
+       font-family:var(--mono); font-size:12px}
   .row:last-child{border-bottom:0}
   .row.clickable{cursor:pointer}
   .row.clickable:hover{background:var(--bg-3)}
@@ -1039,8 +1015,7 @@ try {
        body on three or four lines instead of ten columns. */
     .row{
       grid-template-columns:44px 1fr auto; grid-auto-rows:min-content;
-      row-gap:5px; column-gap:9px; padding:0;
-      contain-intrinsic-size:auto 60px
+      row-gap:5px; column-gap:9px; padding:0
     }
     /* Span the four explicit card lines, not -1 (which only spans the implicit first
        track and makes the 44px star plus rank stretch that line). Exclude the drawer. */
@@ -1447,15 +1422,16 @@ try {
       <label class="lbl" for="fightsel" id="fightlbl">Fight</label>
       <select class="sortsel" id="fightsel" aria-label="Per-fight view"></select>
     </div>
-    <div class="seg" id="groupseg" role="group" aria-label="Group or rank the list" title="Group by class, or rank all 40 in one list">
-      <button data-g="class" aria-pressed="false">Group by class</button>
-      <button data-g="rank" aria-pressed="true">Rank all</button>
+    <div class="seg" id="groupseg" role="group" aria-label="Group rankings">
+      <button data-g="role" aria-pressed="true">By role</button>
+      <button data-g="class" aria-pressed="false">By class</button>
+      <button data-g="rank" aria-pressed="false">Rank all</button>
     </div>
     <div class="ctl">
       <label class="lbl" for="sortsel">Sort</label>
       <select class="sortsel" id="sortsel" aria-label="Sort specs">
         <option value="overall">Overall (Raid + M+)</option>
-        <option value="class">Class</option>
+        <option value="class">Class A–Z</option>
         <option value="spec">Spec A–Z</option>
         <option value="raid">Raid tier</option>
         <option value="mplus">M+ tier</option>
@@ -1731,7 +1707,7 @@ function draftSrcHTML(p){
   return "";
 }
 
-const state = { source:"consensus", era:"both", role:"All", ptrOnly:false, starOnly:false, sort:"overall", q:"", fight:"", fresh:false };
+const state = { source:"consensus", era:"both", role:"All", ptrOnly:false, starOnly:false, group:"role", sort:"overall", q:"", fight:"", fresh:false };
 const STATE_DEFAULTS = { ...state };
 
 /* ---------- watchlist (localStorage) + deep links (URL hash) ---------- */
@@ -1759,7 +1735,7 @@ function claimPendingView(name){
 }
 let applyingHash = false;
 let lastHash = location.hash.slice(1); // what this page last wrote, or loaded with
-const HASH_KEYS = { src:"source", era:"era", role:"role", ptr:"ptrOnly", star:"starOnly", sort:"sort", q:"q", fight:"fight", fresh:"fresh" };
+const HASH_KEYS = { src:"source", era:"era", role:"role", ptr:"ptrOnly", star:"starOnly", group:"group", sort:"sort", q:"q", fight:"fight", fresh:"fresh" };
 function writeHash(){
   if(applyingHash) return;
   const p = new URLSearchParams();
@@ -1767,6 +1743,8 @@ function writeHash(){
     const v = state[sk];
     if(v !== STATE_DEFAULTS[sk]) p.set(k, typeof v === "boolean" ? "1" : v);
   }
+  // Older class-group links used sort=class alone. Disambiguate new class sorts.
+  if(state.sort === "class") p.set("group", state.group);
   if(ptrTabLens() && state.source === STATE_DEFAULTS.source) p.set("src", state.source);
   if(hashSpec) p.set("spec", hashSpec);
   for(const [name, o] of Object.entries(OV_REG)){
@@ -1792,6 +1770,8 @@ function applyHash(){
     const raw = p.get(k);
     state[sk] = typeof STATE_DEFAULTS[sk] === "boolean" ? raw === "1" : raw;
   }
+  if(!p.has("group") && state.sort === "class") state.group = "class";
+  if(!["role","class","rank"].includes(state.group)) state.group = STATE_DEFAULTS.group;
   // sanity: unknown source/era values fall back to defaults rather than blank views
   if(state.source !== "consensus" && state.source !== "projection" && !TIER_SOURCES.some(s=>s.id===state.source)) state.source = "consensus";
   // The accepted era set follows the phase: post-flip (no PTR era, or post-sunset) the
@@ -3139,6 +3119,8 @@ function sortList(list){
     const val = s => (s.fightProfile && s.fightProfile.metricsUsed && typeof s.fightProfile.metricsUsed[key]==="number") ? s.fightProfile.metricsUsed[key] : -1;
     arr.sort((a,b)=> val(b)-val(a) || a.class.localeCompare(b.class) || a.spec.localeCompare(b.spec));
   }
+  // Stable sort keeps the chosen order inside each role or class.
+  if(state.group !== "rank") arr.sort((a,b)=> a[state.group].localeCompare(b[state.group]));
   return arr;
 }
 
@@ -3322,15 +3304,17 @@ function render(){
 
   if(ordered.length===0){
     html += `<div class="empty">No specs match these filters.<button type="button" id="clearfilters" class="finderbtn">Clear filters</button></div>`;
-  } else if(state.sort==="class"){
-    // Grouped by class the global rank is meaningless — number within the class instead.
+  } else {
     let cur=null, n=0;
     ordered.forEach(s=>{
-      if(s.class!==cur){ cur=s.class; n=0; html += `<div class="grouphdr">${esc(cur)}</div>`; }
+      const group = state.group === "rank" ? null : s[state.group];
+      if(group !== cur){
+        cur = group;
+        n = 0;
+        html += `<div class="grouphdr" role="heading" aria-level="2">${esc(group)}</div>`;
+      }
       html += rowHTML(s, idxOf.get(s), simBar, ++n, quals);
     });
-  } else {
-    ordered.forEach((s,i)=> html += rowHTML(s, idxOf.get(s), simBar, i+1, quals) );
   }
 
   matrix.innerHTML = html;
@@ -3429,12 +3413,14 @@ function render(){
   document.getElementById('fightsel')?.classList.toggle('engaged', !!state.fight);
   document.getElementById('sortsel')?.classList.toggle('engaged', state.sort!=='overall');
   document.getElementById('search')?.classList.toggle('engaged', !!state.q);
+  document.querySelectorAll('#groupseg button').forEach(b=> b.setAttribute('aria-pressed', String(b.dataset.g === state.group)));
   // Show choices otherwise hidden in the closed phone filters.
   document.getElementById('phone-view').textContent = [
     state.era !== 'both' && document.querySelector('#eraseg [aria-pressed="true"]')?.textContent,
     state.fight ? document.getElementById('fightsel').selectedOptions[0]?.textContent
       : state.source === 'projection' ? 'Forecast' : TIER_SOURCES.find(s=>s.id===state.source)?.name,
     state.ptrOnly && 'PTR-tracked only', state.starOnly && 'Starred',
+    state.group !== STATE_DEFAULTS.group && document.querySelector('#groupseg [aria-pressed="true"]').textContent,
     state.sort !== 'overall' && document.getElementById('sortsel').selectedOptions[0]?.textContent
   ].filter(Boolean).join(' · ');
   setStickyOffsets(); // header rebuilt above — remeasure the sticky stack
@@ -3442,7 +3428,7 @@ function render(){
 }
 
 /* Sticky-stack offsets: the column header pins below the (variable-height) sticky
-   controls, and class-group headers pin below both. Measured, not hardcoded — the
+   controls, and group headers pin below both. Measured, not hardcoded — the
    controls wrap at different widths, and on mobile they're static (offset 0). */
 const controlsEl = document.querySelector('.controls');
 function setStickyOffsets(){
@@ -3458,13 +3444,11 @@ new ResizeObserver(setStickyOffsets).observe(controlsEl);
 let stickyTimer = null;
 window.addEventListener('resize', ()=>{ clearTimeout(stickyTimer); stickyTimer = setTimeout(setStickyOffsets, 150); });
 
-/* Single entry point for sorting — keeps the clickable headers, the Sort dropdown, and
-   the Group/Rank toggle in sync, then re-renders (header carets rebuild from state.sort). */
+/* Column headers and the dropdown change the order within the selected grouping. */
 function setSort(key){
   const focusKey = document.activeElement?.closest('.hsort')?.dataset.sort;
   state.sort = key;
   const sel = document.getElementById('sortsel'); if(sel) sel.value = key;
-  document.querySelectorAll('#groupseg button').forEach(b=> b.setAttribute('aria-pressed', (b.dataset.g==='class') === (key==='class') ? 'true' : 'false'));
   render();
   if(focusKey) [...matrix.querySelectorAll('.hsort')].find(b=>b.dataset.sort===focusKey)?.focus();
 }
@@ -4126,9 +4110,11 @@ document.getElementById('roleseg').addEventListener('click', e=>{
 });
 document.getElementById('ptronly').addEventListener('change', e=>{ state.ptrOnly = e.target.checked; render(); });
 document.getElementById('staronly').addEventListener('change', e=>{ state.starOnly = e.target.checked; render(); });
-document.getElementById('sortsel').value = state.sort; // sync dropdown to the rank-all default
 document.getElementById('sortsel').addEventListener('change', e=>{ setSort(e.target.value); });
-document.querySelectorAll('#groupseg button').forEach(b=> b.addEventListener('click', ()=> setSort(b.dataset.g==='class'?'class':'overall')));
+document.querySelectorAll('#groupseg button').forEach(b=> b.addEventListener('click', ()=>{
+  state.group = b.dataset.g;
+  render();
+}));
 let searchTimer = null; // debounce the full re-render; state.q updates immediately
 document.getElementById('search').addEventListener('keydown', e=>{
   if(e.key!=='Enter' || e.isComposing) return;
@@ -4665,7 +4651,6 @@ function syncControls(){
   document.querySelectorAll('#eraseg button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.era===state.era?'true':'false'));
   document.querySelectorAll('#roleseg button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.role===state.role?'true':'false'));
   syncSrcControls();
-  document.querySelectorAll('#groupseg button').forEach(x=>x.setAttribute('aria-pressed', (x.dataset.g==='class')===(state.sort==='class')?'true':'false'));
   document.getElementById('ptronly').checked = state.ptrOnly;
   document.getElementById('staronly').checked = state.starOnly;
   document.getElementById('sortsel').value = state.sort;

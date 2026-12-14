@@ -11,7 +11,7 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUMYAxMusohoTeLv9rrntrJacyt67G0YEuCQkrD4UBk=' 'sha256-yt+3AhkWRFgsnvMAv40hfg0sFs2WATyjuopll+kYi5U=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUMYAxMusohoTeLv9rrntrJacyt67G0YEuCQkrD4UBk=' 'sha256-RmxzxYhM/sp3CDJhOU7Og83rdlV7JhJ4qrHP56Z41qU=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
 <title>WoW Tier List for Midnight Raid and Mythic+ — Spec Tracker</title>
@@ -769,32 +769,8 @@ try {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   .row{border-bottom:1px solid var(--hair); transition:background .12s;
-       font-family:var(--mono); font-size:12px;
-       content-visibility:auto; contain-intrinsic-size:auto 22px}
-
-
-
-
-
-  @media(max-width:759px){ .row{content-visibility:visible} }
+       font-family:var(--mono); font-size:12px}
   .row:last-child{border-bottom:0}
   .row.clickable{cursor:pointer}
   .row.clickable:hover{background:var(--bg-3)}
@@ -1040,8 +1016,7 @@ try {
 
     .row{
       grid-template-columns:44px 1fr auto; grid-auto-rows:min-content;
-      row-gap:5px; column-gap:9px; padding:0;
-      contain-intrinsic-size:auto 60px
+      row-gap:5px; column-gap:9px; padding:0
     }
 
 
@@ -1448,15 +1423,16 @@ try {
       <label class="lbl" for="fightsel" id="fightlbl">Fight</label>
       <select class="sortsel" id="fightsel" aria-label="Per-fight view"></select>
     </div>
-    <div class="seg" id="groupseg" role="group" aria-label="Group or rank the list" title="Group by class, or rank all 40 in one list">
-      <button data-g="class" aria-pressed="false">Group by class</button>
-      <button data-g="rank" aria-pressed="true">Rank all</button>
+    <div class="seg" id="groupseg" role="group" aria-label="Group rankings">
+      <button data-g="role" aria-pressed="true">By role</button>
+      <button data-g="class" aria-pressed="false">By class</button>
+      <button data-g="rank" aria-pressed="false">Rank all</button>
     </div>
     <div class="ctl">
       <label class="lbl" for="sortsel">Sort</label>
       <select class="sortsel" id="sortsel" aria-label="Sort specs">
         <option value="overall">Overall (Raid + M+)</option>
-        <option value="class">Class</option>
+        <option value="class">Class A–Z</option>
         <option value="spec">Spec A–Z</option>
         <option value="raid">Raid tier</option>
         <option value="mplus">M+ tier</option>
@@ -1603,34 +1579,22 @@ try {
 <caption>WoW Midnight tier list consensus, Season 2 (12.1): every spec's raid and Mythic+ letter, compared within role. Latest snapshot <time datetime="2026-12-14">2026-12-14</time>.</caption>
 <thead><tr><th scope="col">Spec</th><th scope="col">Class</th><th scope="col">Role</th><th scope="col">Raid</th><th scope="col">Mythic+</th></tr></thead>
 <tbody>
-<tr><th scope="row"><a href="specs/blood-death-knight.html" aria-label="Blood Death Knight">Blood</a></th><td>Death Knight</td><td>Tank</td><td class="sg-t">S</td><td class="sg-t">S</td></tr>
 <tr><th scope="row"><a href="specs/arms-warrior.html" aria-label="Arms Warrior">Arms</a></th><td>Warrior</td><td>DPS</td><td class="sg-t">S</td><td class="sg-t">S</td></tr>
 <tr><th scope="row"><a href="specs/subtlety-rogue.html" aria-label="Subtlety Rogue">Subtlety</a></th><td>Rogue</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">S</td></tr>
 <tr><th scope="row"><a href="specs/arcane-mage.html" aria-label="Arcane Mage">Arcane</a></th><td>Mage</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">A+</td></tr>
-<tr><th scope="row"><a href="specs/guardian-druid.html" aria-label="Guardian Druid">Guardian</a></th><td>Druid</td><td>Tank</td><td class="sg-t">A</td><td class="sg-t">S</td></tr>
 <tr><th scope="row"><a href="specs/assassination-rogue.html" aria-label="Assassination Rogue">Assassination</a></th><td>Rogue</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">S</td></tr>
 <tr><th scope="row"><a href="specs/devourer-demon-hunter.html" aria-label="Devourer Demon Hunter">Devourer</a></th><td>Demon Hunter</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
-<tr><th scope="row"><a href="specs/holy-paladin.html" aria-label="Holy Paladin">Holy</a></th><td>Paladin</td><td>Healer</td><td class="sg-t">B</td><td class="sg-t">S</td></tr>
 <tr><th scope="row"><a href="specs/windwalker-monk.html" aria-label="Windwalker Monk">Windwalker</a></th><td>Monk</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
 <tr><th scope="row"><a href="specs/elemental-shaman.html" aria-label="Elemental Shaman">Elemental</a></th><td>Shaman</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">S</td></tr>
 <tr><th scope="row"><a href="specs/demonology-warlock.html" aria-label="Demonology Warlock">Demonology</a></th><td>Warlock</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">A</td></tr>
 <tr><th scope="row"><a href="specs/frost-death-knight.html" aria-label="Frost Death Knight">Frost</a></th><td>Death Knight</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A</td></tr>
 <tr><th scope="row"><a href="specs/retribution-paladin.html" aria-label="Retribution Paladin">Retribution</a></th><td>Paladin</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
-<tr><th scope="row"><a href="specs/preservation-evoker.html" aria-label="Preservation Evoker">Preservation</a></th><td>Evoker</td><td>Healer</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
 <tr><th scope="row"><a href="specs/unholy-death-knight.html" aria-label="Unholy Death Knight">Unholy</a></th><td>Death Knight</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">A</td></tr>
 <tr><th scope="row"><a href="specs/marksmanship-hunter.html" aria-label="Marksmanship Hunter">Marksmanship</a></th><td>Hunter</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
-<tr><th scope="row"><a href="specs/restoration-shaman.html" aria-label="Restoration Shaman">Restoration</a></th><td>Shaman</td><td>Healer</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
-<tr><th scope="row"><a href="specs/protection-paladin.html" aria-label="Protection Paladin">Protection</a></th><td>Paladin</td><td>Tank</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
 <tr><th scope="row"><a href="specs/balance-druid.html" aria-label="Balance Druid">Balance</a></th><td>Druid</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
 <tr><th scope="row"><a href="specs/shadow-priest.html" aria-label="Shadow Priest">Shadow</a></th><td>Priest</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
-<tr><th scope="row"><a href="specs/holy-priest.html" aria-label="Holy Priest">Holy</a></th><td>Priest</td><td>Healer</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
 <tr><th scope="row"><a href="specs/havoc-demon-hunter.html" aria-label="Havoc Demon Hunter">Havoc</a></th><td>Demon Hunter</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">A</td></tr>
-<tr><th scope="row"><a href="specs/restoration-druid.html" aria-label="Restoration Druid">Restoration</a></th><td>Druid</td><td>Healer</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
-<tr><th scope="row"><a href="specs/vengeance-demon-hunter.html" aria-label="Vengeance Demon Hunter">Vengeance</a></th><td>Demon Hunter</td><td>Tank</td><td class="sg-t">B</td><td class="sg-t">A</td></tr>
-<tr><th scope="row"><a href="specs/protection-warrior.html" aria-label="Protection Warrior">Protection</a></th><td>Warrior</td><td>Tank</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
-<tr><th scope="row"><a href="specs/discipline-priest.html" aria-label="Discipline Priest">Discipline</a></th><td>Priest</td><td>Healer</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
 <tr><th scope="row"><a href="specs/devastation-evoker.html" aria-label="Devastation Evoker">Devastation</a></th><td>Evoker</td><td>DPS</td><td class="sg-t">A+</td><td class="sg-t">C</td></tr>
-<tr><th scope="row"><a href="specs/brewmaster-monk.html" aria-label="Brewmaster Monk">Brewmaster</a></th><td>Monk</td><td>Tank</td><td class="sg-t">B</td><td class="sg-t">B</td></tr>
 <tr><th scope="row"><a href="specs/feral-druid.html" aria-label="Feral Druid">Feral</a></th><td>Druid</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">A</td></tr>
 <tr><th scope="row"><a href="specs/outlaw-rogue.html" aria-label="Outlaw Rogue">Outlaw</a></th><td>Rogue</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">A</td></tr>
 <tr><th scope="row"><a href="specs/enhancement-shaman.html" aria-label="Enhancement Shaman">Enhancement</a></th><td>Shaman</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">A</td></tr>
@@ -1638,11 +1602,23 @@ try {
 <tr><th scope="row"><a href="specs/frost-mage.html" aria-label="Frost Mage">Frost</a></th><td>Mage</td><td>DPS</td><td class="sg-t">A</td><td class="sg-t">C</td></tr>
 <tr><th scope="row"><a href="specs/beast-mastery-hunter.html" aria-label="Beast Mastery Hunter">Beast Mastery</a></th><td>Hunter</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">A</td></tr>
 <tr><th scope="row"><a href="specs/destruction-warlock.html" aria-label="Destruction Warlock">Destruction</a></th><td>Warlock</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">B</td></tr>
-<tr><th scope="row"><a href="specs/mistweaver-monk.html" aria-label="Mistweaver Monk">Mistweaver</a></th><td>Monk</td><td>Healer</td><td class="sg-t">B</td><td class="sg-t">B</td></tr>
 <tr><th scope="row"><a href="specs/fury-warrior.html" aria-label="Fury Warrior">Fury</a></th><td>Warrior</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">B</td></tr>
 <tr><th scope="row"><a href="specs/survival-hunter.html" aria-label="Survival Hunter">Survival</a></th><td>Hunter</td><td>DPS</td><td class="sg-t">C</td><td class="sg-t">B</td></tr>
 <tr><th scope="row"><a href="specs/augmentation-evoker.html" aria-label="Augmentation Evoker">Augmentation</a></th><td>Evoker</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">C</td></tr>
 <tr><th scope="row"><a href="specs/fire-mage.html" aria-label="Fire Mage">Fire</a></th><td>Mage</td><td>DPS</td><td class="sg-t">B</td><td class="sg-t">C</td></tr>
+<tr><th scope="row"><a href="specs/holy-paladin.html" aria-label="Holy Paladin">Holy</a></th><td>Paladin</td><td>Healer</td><td class="sg-t">B</td><td class="sg-t">S</td></tr>
+<tr><th scope="row"><a href="specs/preservation-evoker.html" aria-label="Preservation Evoker">Preservation</a></th><td>Evoker</td><td>Healer</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/restoration-shaman.html" aria-label="Restoration Shaman">Restoration</a></th><td>Shaman</td><td>Healer</td><td class="sg-t">A</td><td class="sg-t">A+</td></tr>
+<tr><th scope="row"><a href="specs/holy-priest.html" aria-label="Holy Priest">Holy</a></th><td>Priest</td><td>Healer</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/restoration-druid.html" aria-label="Restoration Druid">Restoration</a></th><td>Druid</td><td>Healer</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/discipline-priest.html" aria-label="Discipline Priest">Discipline</a></th><td>Priest</td><td>Healer</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/mistweaver-monk.html" aria-label="Mistweaver Monk">Mistweaver</a></th><td>Monk</td><td>Healer</td><td class="sg-t">B</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/blood-death-knight.html" aria-label="Blood Death Knight">Blood</a></th><td>Death Knight</td><td>Tank</td><td class="sg-t">S</td><td class="sg-t">S</td></tr>
+<tr><th scope="row"><a href="specs/guardian-druid.html" aria-label="Guardian Druid">Guardian</a></th><td>Druid</td><td>Tank</td><td class="sg-t">A</td><td class="sg-t">S</td></tr>
+<tr><th scope="row"><a href="specs/protection-paladin.html" aria-label="Protection Paladin">Protection</a></th><td>Paladin</td><td>Tank</td><td class="sg-t">A+</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/vengeance-demon-hunter.html" aria-label="Vengeance Demon Hunter">Vengeance</a></th><td>Demon Hunter</td><td>Tank</td><td class="sg-t">B</td><td class="sg-t">A</td></tr>
+<tr><th scope="row"><a href="specs/protection-warrior.html" aria-label="Protection Warrior">Protection</a></th><td>Warrior</td><td>Tank</td><td class="sg-t">A</td><td class="sg-t">B</td></tr>
+<tr><th scope="row"><a href="specs/brewmaster-monk.html" aria-label="Brewmaster Monk">Brewmaster</a></th><td>Monk</td><td>Tank</td><td class="sg-t">B</td><td class="sg-t">B</td></tr>
 </tbody>
 </table></div>
   <p id="forecast-grade" class="note standalone" hidden></p>
@@ -1778,7 +1754,7 @@ function draftSrcHTML(p){
   return "";
 }
 
-const state = { source:"consensus", era:"both", role:"All", ptrOnly:false, starOnly:false, sort:"overall", q:"", fight:"", fresh:false };
+const state = { source:"consensus", era:"both", role:"All", ptrOnly:false, starOnly:false, group:"role", sort:"overall", q:"", fight:"", fresh:false };
 const STATE_DEFAULTS = { ...state };
 
 
@@ -1806,7 +1782,7 @@ function claimPendingView(name){
 }
 let applyingHash = false;
 let lastHash = location.hash.slice(1); // what this page last wrote, or loaded with
-const HASH_KEYS = { src:"source", era:"era", role:"role", ptr:"ptrOnly", star:"starOnly", sort:"sort", q:"q", fight:"fight", fresh:"fresh" };
+const HASH_KEYS = { src:"source", era:"era", role:"role", ptr:"ptrOnly", star:"starOnly", group:"group", sort:"sort", q:"q", fight:"fight", fresh:"fresh" };
 function writeHash(){
   if(applyingHash) return;
   const p = new URLSearchParams();
@@ -1814,6 +1790,8 @@ function writeHash(){
     const v = state[sk];
     if(v !== STATE_DEFAULTS[sk]) p.set(k, typeof v === "boolean" ? "1" : v);
   }
+
+  if(state.sort === "class") p.set("group", state.group);
   if(ptrTabLens() && state.source === STATE_DEFAULTS.source) p.set("src", state.source);
   if(hashSpec) p.set("spec", hashSpec);
   for(const [name, o] of Object.entries(OV_REG)){
@@ -1839,6 +1817,8 @@ function applyHash(){
     const raw = p.get(k);
     state[sk] = typeof STATE_DEFAULTS[sk] === "boolean" ? raw === "1" : raw;
   }
+  if(!p.has("group") && state.sort === "class") state.group = "class";
+  if(!["role","class","rank"].includes(state.group)) state.group = STATE_DEFAULTS.group;
 
   if(state.source !== "consensus" && state.source !== "projection" && !TIER_SOURCES.some(s=>s.id===state.source)) state.source = "consensus";
 
@@ -3309,6 +3289,8 @@ function sortList(list){
     const val = s => (s.fightProfile && s.fightProfile.metricsUsed && typeof s.fightProfile.metricsUsed[key]==="number") ? s.fightProfile.metricsUsed[key] : -1;
     arr.sort((a,b)=> val(b)-val(a) || a.class.localeCompare(b.class) || a.spec.localeCompare(b.spec));
   }
+
+  if(state.group !== "rank") arr.sort((a,b)=> a[state.group].localeCompare(b[state.group]));
   return arr;
 }
 
@@ -3492,15 +3474,17 @@ function render(){
 
   if(ordered.length===0){
     html += `<div class="empty">No specs match these filters.<button type="button" id="clearfilters" class="finderbtn">Clear filters</button></div>`;
-  } else if(state.sort==="class"){
-
+  } else {
     let cur=null, n=0;
     ordered.forEach(s=>{
-      if(s.class!==cur){ cur=s.class; n=0; html += `<div class="grouphdr">${esc(cur)}</div>`; }
+      const group = state.group === "rank" ? null : s[state.group];
+      if(group !== cur){
+        cur = group;
+        n = 0;
+        html += `<div class="grouphdr" role="heading" aria-level="2">${esc(group)}</div>`;
+      }
       html += rowHTML(s, idxOf.get(s), simBar, ++n, quals);
     });
-  } else {
-    ordered.forEach((s,i)=> html += rowHTML(s, idxOf.get(s), simBar, i+1, quals) );
   }
 
   matrix.innerHTML = html;
@@ -3599,12 +3583,14 @@ function render(){
   document.getElementById('fightsel')?.classList.toggle('engaged', !!state.fight);
   document.getElementById('sortsel')?.classList.toggle('engaged', state.sort!=='overall');
   document.getElementById('search')?.classList.toggle('engaged', !!state.q);
+  document.querySelectorAll('#groupseg button').forEach(b=> b.setAttribute('aria-pressed', String(b.dataset.g === state.group)));
 
   document.getElementById('phone-view').textContent = [
     state.era !== 'both' && document.querySelector('#eraseg [aria-pressed="true"]')?.textContent,
     state.fight ? document.getElementById('fightsel').selectedOptions[0]?.textContent
       : state.source === 'projection' ? 'Forecast' : TIER_SOURCES.find(s=>s.id===state.source)?.name,
     state.ptrOnly && 'PTR-tracked only', state.starOnly && 'Starred',
+    state.group !== STATE_DEFAULTS.group && document.querySelector('#groupseg [aria-pressed="true"]').textContent,
     state.sort !== 'overall' && document.getElementById('sortsel').selectedOptions[0]?.textContent
   ].filter(Boolean).join(' · ');
   setStickyOffsets(); // header rebuilt above — remeasure the sticky stack
@@ -3629,12 +3615,10 @@ let stickyTimer = null;
 window.addEventListener('resize', ()=>{ clearTimeout(stickyTimer); stickyTimer = setTimeout(setStickyOffsets, 150); });
 
 
-
 function setSort(key){
   const focusKey = document.activeElement?.closest('.hsort')?.dataset.sort;
   state.sort = key;
   const sel = document.getElementById('sortsel'); if(sel) sel.value = key;
-  document.querySelectorAll('#groupseg button').forEach(b=> b.setAttribute('aria-pressed', (b.dataset.g==='class') === (key==='class') ? 'true' : 'false'));
   render();
   if(focusKey) [...matrix.querySelectorAll('.hsort')].find(b=>b.dataset.sort===focusKey)?.focus();
 }
@@ -4296,9 +4280,11 @@ document.getElementById('roleseg').addEventListener('click', e=>{
 });
 document.getElementById('ptronly').addEventListener('change', e=>{ state.ptrOnly = e.target.checked; render(); });
 document.getElementById('staronly').addEventListener('change', e=>{ state.starOnly = e.target.checked; render(); });
-document.getElementById('sortsel').value = state.sort; // sync dropdown to the rank-all default
 document.getElementById('sortsel').addEventListener('change', e=>{ setSort(e.target.value); });
-document.querySelectorAll('#groupseg button').forEach(b=> b.addEventListener('click', ()=> setSort(b.dataset.g==='class'?'class':'overall')));
+document.querySelectorAll('#groupseg button').forEach(b=> b.addEventListener('click', ()=>{
+  state.group = b.dataset.g;
+  render();
+}));
 let searchTimer = null; // debounce the full re-render; state.q updates immediately
 document.getElementById('search').addEventListener('keydown', e=>{
   if(e.key!=='Enter' || e.isComposing) return;
@@ -4835,7 +4821,6 @@ function syncControls(){
   document.querySelectorAll('#eraseg button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.era===state.era?'true':'false'));
   document.querySelectorAll('#roleseg button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.role===state.role?'true':'false'));
   syncSrcControls();
-  document.querySelectorAll('#groupseg button').forEach(x=>x.setAttribute('aria-pressed', (x.dataset.g==='class')===(state.sort==='class')?'true':'false'));
   document.getElementById('ptronly').checked = state.ptrOnly;
   document.getElementById('staronly').checked = state.starOnly;
   document.getElementById('sortsel').value = state.sort;

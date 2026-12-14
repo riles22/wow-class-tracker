@@ -2154,6 +2154,59 @@ ui("Historical trends separate saved methods and open the matching source breakd
   }
 });
 
+ui("grouping defaults to role, preserves sorting and numbers only visible rows", async page => {
+  const modes = page.getByRole("group", { name: "Group rankings" });
+  const headings = page.locator("#matrix .grouphdr");
+  const rows = page.locator("#matrix > .row");
+  const roster = payload().specs;
+  const readRows = () => rows.evaluateAll(els => els.map(el => [
+    Number(el.dataset.idx), Number(el.querySelector(".rank").textContent)
+  ]));
+  const pressed = () => modes.locator('[aria-pressed="true"]').allTextContents();
+  assert.deepEqual(await pressed(), ["By role"]);
+  assert.deepEqual(await headings.allTextContents(), ["DPS", "Healer", "Tank"]);
+  // A jump into the last role must open the clicked row even before scrolling it by hand.
+  const last = rows.last().locator(".spec-txt");
+  await last.click();
+  assert.equal(await last.getAttribute("aria-expanded"), "true");
+  await last.click();
+  const ranks = new Map();
+  for(const [idx, n] of await readRows()){
+    const role = roster[idx].role;
+    ranks.set(role, (ranks.get(role) || 0) + 1);
+    assert.equal(n, ranks.get(role));
+  }
+  await page.selectOption("#sortsel", "spec");
+  await modes.getByText("By class").press("Space");
+  assert.deepEqual(await pressed(), ["By class"]);
+  assert.deepEqual(await headings.allTextContents(), [...new Set(roster.map(s => s.class))].sort());
+  const byName = (a,b) => a.spec.localeCompare(b.spec) || a.class.localeCompare(b.class);
+  const expected = [...roster].sort(byName);
+  const grouped = [...expected].sort((a,b) => a.class.localeCompare(b.class));
+  assert.deepEqual(await readRows(), grouped.map((s,i) => [roster.indexOf(s), i - grouped.findIndex(t=>t.class===s.class) + 1]));
+  await page.reload();
+  await page.waitForFunction(pageStarted);
+  assert.deepEqual(await pressed(), ["By class"]);
+  await modes.getByText("Rank all").click();
+  assert.deepEqual(await pressed(), ["Rank all"]);
+  assert.equal(await headings.count(), 0);
+  assert.deepEqual(await readRows(), expected.map((s,i) => [roster.indexOf(s), i+1]));
+  await page.locator('#roleseg [data-role="Tank"]').click();
+  await modes.getByText("By role").click();
+  assert.deepEqual(await headings.allTextContents(), ["Tank"]);
+  assert.deepEqual(await readRows(), expected.filter(s=>s.role==="Tank").map((s,i) => [roster.indexOf(s), i+1]));
+});
+
+ui("legacy class links still group by class and explicit role grouping survives reload", async page => {
+  const current = page.locator('#groupseg [aria-pressed="true"]');
+  assert.equal(await current.textContent(), "By class");
+  await page.locator('#groupseg [data-g="role"]').click();
+  await page.reload();
+  await page.waitForFunction(pageStarted);
+  assert.equal(await current.textContent(), "By role");
+  assert.equal(await page.locator("#sortsel").inputValue(), "class");
+}, "#sort=class");
+
 ui("keyboard sorting preserves the activated header's focus", async page => {
   for(const key of ["Enter", "Space"]){
     await page.locator('.hsort[data-sort="mplus"]').focus();
@@ -2883,11 +2936,7 @@ ui("build-feed lanes: the 07-16 PTR hotfix sits in the PTR lane and the 08-15 li
   assert.equal(target.buildChanges[ptrIdx].realm, "ptr", "the payload resolves the 07-16 hotfix to the PTR realm");
   assert.equal(target.buildChanges[liveIdx].realm, "live", "the payload resolves the 08-15 post to the live realm");
 
-  // A DOM click, not a pointer click: at desktop width rows are content-visibility:auto, and
-  // in WebKit the layout shifts after scrollIntoViewIfNeeded so a pointer click landed on
-  // #matrix instead of the row (5 of 8 local WebKit runs timed out, 2026-09-26). This
-  // invariant is about lane placement, not about hit-testing; the neighbouring
-  // between-cycles invariant opens its drawer the same way.
+  // Inspect lane placement using the same drawer activation as the between-cycles check.
   await page.evaluate(index => document.querySelector(`.row[data-idx="${index}"] .spec-txt`).click(), index);
   await page.waitForFunction(index => document.querySelector(`.row[data-idx="${index}"]`)?.classList.contains("open"), index, { timeout: 5000 });
   const seen = await page.evaluate(([index, ptrIdx, liveIdx]) => {
@@ -3779,7 +3828,7 @@ test("static grid: readable with scripts off, replaced with scripts on", skipOpt
     await page.waitForFunction(pageStarted);
     assert.equal(await page.locator("table.sgrid").count(), 0, "the static table is gone once the grid is drawn");
     assert.equal(await page.locator("#matrix > .row[data-idx]").count(), staticRows.length, "and every spec is drawn once");
-    // The default view (consensus, overall order) says exactly what the static table said.
+    // The default view (consensus, overall order within role) matches the static table.
     const drawn = await page.locator("#matrix > .row[data-idx]").evaluateAll(rows => rows.map(row => [
       row.querySelector(".spec-txt").textContent, row.querySelector(".cls").textContent, row.querySelector(".rolecell").title,
       ...[...row.querySelectorAll(".tier")].map(t => t.textContent.trim())]));

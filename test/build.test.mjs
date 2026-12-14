@@ -735,18 +735,19 @@ test("the static grid follows the page's default order, dashes an unrated bracke
   const published = { meta: { latestSnapshot: "2026-12-08" }, specs: [
     spec("Mage", "Frost", "DPS", ["B", 50], ["B", 50]),
     spec("Druid", "Feral", "DPS", ["A", 60], null),           // one bracket: ranks by that bracket
-    spec("Priest", "Holy", "Healer", null, null),              // unrated: last, both dashes
+    spec("Priest", "Holy", "Healer", null, null),              // unrated: last in role, both dashes
+    spec("Warrior", "Protection", "Tank", ["S", 95], null),    // top score, but tanks follow healers
     spec("Rogue", "Out<law>", "DPS", ["S", 90], ["A+", 80]),
     spec("Druid", "Balance", "DPS", ["B", 50], ["B", 50]),     // ties Mage Frost: class decides
   ] };
   assert.deepEqual(staticGridRows(published).map(r => `${r.class} ${r.spec} ${r.raid} ${r.mplus}`),
-    ["Rogue Out<law> S A+", "Druid Feral A —", "Druid Balance B B", "Mage Frost B B", "Priest Holy — —"]);
+    ["Rogue Out<law> S A+", "Druid Feral A —", "Druid Balance B B", "Mage Frost B B", "Priest Holy — —", "Warrior Protection S —"]);
   const phases = { seasonOrder: ["s1", "s2"], liveSeason: "s2", liveLabel: "12.1" };
   const html = staticGridHTML(published, phases);
   assert.ok(html.includes('<th scope="row"><a href="specs/out-law-rogue.html" aria-label="Out&lt;law&gt; Rogue">Out&lt;law&gt;</a></th>') &&
     !html.includes("Out<law>"), "spec text is escaped, in the cell and in the link's name, and the address is a plain slug");
   assert.deepEqual(staticGridRows(published).map(r => r.page),
-    ["specs/out-law-rogue.html", "specs/feral-druid.html", "specs/balance-druid.html", "specs/frost-mage.html", "specs/holy-priest.html"]);
+    ["specs/out-law-rogue.html", "specs/feral-druid.html", "specs/balance-druid.html", "specs/frost-mage.html", "specs/holy-priest.html", "specs/protection-warrior.html"]);
   assert.ok(html.includes("Season 2 (12.1)"), "the caption names the live season from the phases it was given");
   assert.ok(html.includes('<time datetime="2026-12-08">2026-12-08</time>'));
   // A registry with no usable snapshot date states no date rather than a broken one.
