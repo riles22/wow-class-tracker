@@ -9828,7 +9828,7 @@
       "patchContext": "12.2 PTR — outlook, \"12.2 PTR Warlock Stuff | Raid Testing Thurs + Friday\" (published 2026-12-09), a 3h20m stream VOD of his own PTR dungeon runs and target-dummy checks on the build of the week, with no Warlock changes in it. Asked by chat about Destruction for Season 3; he did not play it on stream. No bracket named. His first 12.2 PTR Destruction read; supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/meLi8NwavH4?t=11704",
       "claim": "He says Destruction has not changed in 12.2 apart from its tier set, and that if it is good in M+ it will be because of the spec itself rather than the new Soulfire-based set. He calls its profile dated and clunky for modern encounters and poorly tuned for the spread cleave it used to excel at, while saying it remains playable.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Death Knight",
@@ -10080,6 +10080,30 @@
       "patchContext": "12.2 PTR — M+ outlook, \"mistweaver dummy dome testing\" (published 2026-12-13), a 12.2 PTR Dummy Dome stream with a group of healer creators, several pulls of periodic raid damage on stacked players; the testing tool applied its damage unevenly, which he says limits the read. Supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/1BSLCziWMhs?t=4548",
       "claim": "He says Mistweaver may be the highest-damage healer in 12.2 PTR keys, citing a +16 Stonecore at about 130k overall damage against 113k from the best Preservation he had seen, and calls the PTR key build the most fun version of the spec he has played. He expects raid gear to carry over to keys better than in Season 2, and he had worried it was overperforming that early.",
+      "superseded": false
+    },
+    {
+      "class": "Warlock",
+      "spec": "Demonology",
+      "creator": "Kalamazi",
+      "date": "2026-12-13",
+      "sentiment": "nerf",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — outlook, \"Saturday PTR Mythic + Chillin\" (published 2026-12-13), a 4h30m stream VOD, about three hours of it his own single-target and AoE target-dummy tests of all three Warlock specs on the 12.2 PTR, ending in a summary he gives himself. Dummy numbers apply to both brackets. His first both-bracket 12.2 PTR Demonology read; his 2026-12-09 M+ and 2026-12-12 raid reads stay live beside it, and nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/sI9qiKmkI5g?t=11005",
+      "claim": "After his dummy tests he calls Demonology terrible right now: the lowest of the three Warlock specs in single target, where Affliction was about 100k ahead of it, and very low in AoE too. He says it needs substantial buffs.",
+      "superseded": false
+    },
+    {
+      "class": "Warlock",
+      "spec": "Destruction",
+      "creator": "Kalamazi",
+      "date": "2026-12-13",
+      "sentiment": "mixed",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — outlook, \"Saturday PTR Mythic + Chillin\" (published 2026-12-13), a 4h30m stream VOD, about three hours of it his own single-target and AoE target-dummy tests of all three Warlock specs on the 12.2 PTR, ending in a summary he gives himself. Dummy numbers apply to both brackets. Supersedes his 2026-12-09 12.2 PTR Destruction read (no bracket, given without playing the spec); his 2026-12-12 raid read stays live beside it, and nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/sI9qiKmkI5g?t=15774",
+      "claim": "Having tested it on dummies, he says Destruction is not terrible: pretty good in AoE, close to Affliction there, and not bad in single target, though about 50-60k behind Affliction, which he rates the best Warlock spec everywhere.",
       "superseded": false
     }
   ],
