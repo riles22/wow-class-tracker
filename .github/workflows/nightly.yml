@@ -401,7 +401,7 @@ jobs:
         continue-on-error: true
         env:
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
-        uses: anthropics/claude-code-action@55f40d5a5f8e26ab89392273c9ba4aa91db07a19 # v1
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
         timeout-minutes: 80    # 12.1 launch night took 54m48s of the old 55 (F57); the job's 135 keeps recovery's 35
         with:
           github_token: ${{ github.token }}
@@ -616,7 +616,7 @@ jobs:
         if: steps.primary_agent.outcome != 'success' || steps.primary_check.outcome != 'success'
         env:
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
-        uses: anthropics/claude-code-action@55f40d5a5f8e26ab89392273c9ba4aa91db07a19 # v1
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
         timeout-minutes: 35
         with:
           github_token: ${{ github.token }}
