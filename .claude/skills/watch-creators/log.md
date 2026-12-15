@@ -24,6 +24,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-15 (~15:40 UTC, local scheduled run) · 2 videos distilled · 2 takes · 0 metaNotes · queue 1→0
+
+44 of 44 feeds read; 176 unseen in-cycle videos (since 2026-12-03), mostly WoW: Forever, PvP duels, key streams and the 12.2 delay news. Anonymous yt-dlp lane: two captions landed, then HTTP 429 on the third video (Maximum's Worldcore review, DDA9covZ79M), and the lane stopped with no retry.
+
+- [Megasett's Dummy Dome 2.0](https://www.youtube.com/watch?v=pu-hQfBzHpU) (12-14, read in full): one 12.2 PTR raid Mistweaver take (neutral), superseding his 12-13 raid take. His 12-13 M+ take stays live. His "top three" healers were not captured as a prediction panel: no tiers stated.
+- [Harrek's Mythic raid testing](https://www.youtube.com/watch?v=nnnVaZgqB14) (12-14, 4h24m; read the opening, every passage naming the spec, its set, healing or Farseer, and the close): one 12.2 PTR raid Restoration Shaman take (buff), from his own closing words, with his set-bug caveat. Other voices on the call were not attributed. His 12.1 take is not touched.
+- Obli's PD6mPSsuqBw left the queue for `skipped[]`: still no caption track three days after publication while the two controls downloaded normally, and the paid service reported it unavailable too.
+- Not fetched or queued: Dalaran Gaming's 12.2 Affliction video (7C1LXOhW4bQ, Warlock is outside his registered classes), Sha's Season 3 trinket showcase (3Yu9v_xsPkQ, item guide), Maximum's raid review (no class signal in the title), the rest of the in-cycle backlog.
+
 ## 2026-12-15T07:59:02.000Z — nightly manifest receipt
 
 No agent entry. Results from data/run-manifest.json for this run.

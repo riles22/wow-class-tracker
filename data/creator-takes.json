@@ -10068,7 +10068,7 @@
       "patchContext": "12.2 PTR — raid outlook, \"mistweaver dummy dome testing\" (published 2026-12-13), a 12.2 PTR Dummy Dome stream with a group of healer creators, several pulls of periodic raid damage on stacked players; the testing tool applied its damage unevenly, which he says limits the read. Supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/1BSLCziWMhs?t=7552",
       "claim": "After a week of 12.2 testing he places Mistweaver mid-pack among healers in raid: strong sustained healing with effectively unlimited mana but little burst, below Preservation, Holy Paladin and (once its set bug is fixed) Discipline, and level with Restoration Shaman, Restoration Druid and Holy Priest. He is happy with that standing and calls the Season 3 set a good Monk set, mainly for the extra Thunder Focus Tea casts. Master of Harmony still trails Conduit of the Celestials by about 1.6 Thunder Focus Tea casts a minute in his comparison.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Monk",
@@ -10104,6 +10104,30 @@
       "patchContext": "12.2 PTR — outlook, \"Saturday PTR Mythic + Chillin\" (published 2026-12-13), a 4h30m stream VOD, about three hours of it his own single-target and AoE target-dummy tests of all three Warlock specs on the 12.2 PTR, ending in a summary he gives himself. Dummy numbers apply to both brackets. Supersedes his 2026-12-09 12.2 PTR Destruction read (no bracket, given without playing the spec); his 2026-12-12 raid read stays live beside it, and nothing in his Season 2 live lens is superseded.",
       "url": "https://youtu.be/sI9qiKmkI5g?t=15774",
       "claim": "Having tested it on dummies, he says Destruction is not terrible: pretty good in AoE, close to Affliction there, and not bad in single target, though about 50-60k behind Affliction, which he rates the best Warlock spec everywhere.",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Mistweaver",
+      "creator": "Megasett",
+      "date": "2026-12-14",
+      "sentiment": "neutral",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"Dummy Dome 2.0 Healer Testing (12.2 PTR)\" (published 2026-12-14), recorded at the end of the PTR's second week with 20 players in vendor gear. He warns that the calibration chamber has one damage pattern, stacks everyone in one place and flatters some specs.",
+      "url": "https://youtu.be/pu-hQfBzHpU?t=428",
+      "claim": "He is pretty happy with where Mistweaver sits on the 12.2 PTR. He puts Preservation, Holy Paladin and Discipline on top and Mistweaver closer to Restoration Druid and Restoration Shaman in throughput, and would like a little more healing. Its mana is close to infinite, so he finds it hard to ask for a direct buff and expects its strength to be sustained healing over a whole fight. The Season 3 set favors Conduit of the Celestials: about four and a half Thunder Focus Tea casts a minute against two and a half with Master of Harmony.",
+      "superseded": false
+    },
+    {
+      "class": "Shaman",
+      "spec": "Restoration",
+      "creator": "Harrek",
+      "date": "2026-12-14",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"The Worldcore Mythic Raid Testing - December 10 - Restoration Shaman PoV\" (published 2026-12-14), a stream of four Mythic bosses tested on December 10 with other players on voice, after that day's healing and set buffs. Only his own closing read and his comments on his set are recorded.",
+      "url": "https://youtu.be/nnnVaZgqB14?t=15795",
+      "claim": "After four Mythic Worldcore bosses he calls Restoration Shaman very strong, but says Blizzard really needs to fix its Season 3 set: the bonus switches itself off during fights and the spec loses a lot of healing when it does. Earlier in the session he said the bug left him healing well below what the spec should manage, as if he had no set at all.",
       "superseded": false
     }
   ],

@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-15 (~15:45 UTC, local scheduled run) — Archon numbers only
+
+- Archon through the browser lane: all seven number series written. Mythic DPS/HPS and raid Popularity asOf 12-15, Heroic DPS/HPS 12-14, M+ score and Popularity 12-14 (healers 12-15). Largest moves: Fire Mage Mythic +2.6%, Discipline Priest Mythic HPS -1.1%, Affliction Warlock M+ score +0.5%. Survivability: Elemental Shaman A → S, Brewmaster Monk C → B. No value-move or family-median finding.
+- Not repeated: Murlok, Mythicstats, SimulationCraft, WoWMeta, Bloodmallet and the WCL leaderboards, all attempted by the nightly eight hours earlier. Bloodmallet still waits on Devourer's chart.
+
 ## 2026-12-15T07:59:02.000Z — nightly manifest receipt
 
 No agent entry. Results from data/run-manifest.json for this run.

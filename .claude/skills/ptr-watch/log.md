@@ -25,6 +25,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-15 (~15:35 UTC, local scheduled run) — 0 feed entries; two set reviews replaced
+
+- Official ledger: live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) equal to the stored ledger except check times; installed; `check-official-notes --base=HEAD` passes. No new "Midnight Hotfixes" topic.
+- Eclipse thread 2437748 still ends at post 9 (12-10; post 8 last edited 12-10). Wowhead RSS (40 items), news index and blue tracker: no 12.2 PTR build, PTR hotfix round or live class tuning since post 9. 0 feed entries, so the Discord scan is not due (scanned through 12-11) and known-bugs `checkedThrough` stays 2026-12-10, the newest entry.
+- Release date: Blizzard now aims to ship Eclipse in mid-February, "likely the 17th, subject to change" (Ion Hazzikostas, relayed in Wowhead news 384222, 12-14). `PHASE_FLIP_DUE` is an owner edit and was not touched.
+- Set reviews: [EllipsisPriest's Shadow review](https://www.wowhead.com/news/the-shadow-priest-tier-set-is-in-a-great-spot-for-patch-12-2-384233) (12-15) replaced Julsn's 12-11 remark; [Harrek's Restoration Shaman test](https://youtu.be/nnnVaZgqB14?t=10618) (12-14, after the 12-10 buffs) replaced Hodevine's 12-08 post. The Shadow article reviews the set only, so no writeup.
+
 ## 2026-12-15T07:59:02.000Z — nightly manifest receipt
 
 No agent entry. Results from data/run-manifest.json for this run.
