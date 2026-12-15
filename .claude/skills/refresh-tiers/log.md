@@ -25,6 +25,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-15T16:14:37.000Z — nightly manifest receipt
+
+No agent entry. Results from data/run-manifest.json for this run.
+icyveins blocked, method success, wowhead blocked, archon-tiers blocked
+
 ## 2026-12-15 (~15:45 UTC, local scheduled run) — Icy Veins and Wowhead unchanged; Archon 2 letter changes
 
 - Icy Veins (curl, home connection): six pages HTTP 200, one table each, 27/7/6 per bracket, 80 unique, 80 non-null, Devourer present, titles "(12.1.7)" and Season 2 bodies, `dateModified` 2026-11-30 on all six. 0 letter changes; `snapshot` 2026-12-15, `published` unchanged.

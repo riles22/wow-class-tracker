@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-15T16:14:37.000Z — nightly manifest receipt
+
+No agent entry. Results from data/run-manifest.json for this run.
+archon-encounters blocked, archon-survivability blocked, archon-metrics blocked, archon-hps blocked, archon-heroic-dps blocked, archon-heroic-hps blocked, archon-mplus-score blocked, archon-popularity blocked, wowmeta partial, wcl-live-raid unreachable, wcl-live-mplus unreachable, murlok success, bloodmallet partial, simulationcraft success, mythicstats success, wcl-leaderboard-raid success, wcl-leaderboard-mplus success
+
 ## 2026-12-15 (~15:45 UTC, local scheduled run) — Archon numbers only
 
 - Archon through the browser lane: all seven number series written. Mythic DPS/HPS and raid Popularity asOf 12-15, Heroic DPS/HPS 12-14, M+ score and Popularity 12-14 (healers 12-15). Largest moves: Fire Mage Mythic +2.6%, Discipline Priest Mythic HPS -1.1%, Affliction Warlock M+ score +0.5%. Survivability: Elemental Shaman A → S, Brewmaster Monk C → B. No value-move or family-median finding.

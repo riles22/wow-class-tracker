@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-15T16:14:37.000Z — nightly manifest receipt
+
+No agent entry. Results from data/run-manifest.json for this run.
+creators success
+
 ## 2026-12-15 (~15:40 UTC, local scheduled run) · 2 videos distilled · 2 takes · 0 metaNotes · queue 1→0
 
 44 of 44 feeds read; 176 unseen in-cycle videos (since 2026-12-03), mostly WoW: Forever, PvP duels, key streams and the 12.2 delay news. Anonymous yt-dlp lane: two captions landed, then HTTP 429 on the third video (Maximum's Worldcore review, DDA9covZ79M), and the lane stopped with no retry.
