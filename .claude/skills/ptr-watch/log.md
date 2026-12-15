@@ -25,6 +25,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-15T07:59:02.000Z — nightly manifest receipt
+
+No agent entry. Results from data/run-manifest.json for this run.
+blizzard-ptr success
+
 ## 2026-12-14 (~15:30 UTC, local scheduled run) — 0 feed entries; two set reviews replaced
 
 - Official ledger: `fetch-official-notes.mjs` read live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3); pending equal to the stored ledger except check times; installed; `check-official-notes --base=HEAD` passes. No new "Midnight Hotfixes" topic.

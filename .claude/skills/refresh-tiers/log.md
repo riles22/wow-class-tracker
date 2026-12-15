@@ -25,6 +25,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-15T07:59:02.000Z — nightly manifest receipt
+
+No agent entry. Results from data/run-manifest.json for this run.
+icyveins blocked, method success, wowhead blocked, archon-tiers blocked
+
 ## 2026-12-14 (local follow-up) — Archon M+ hold cleared after #177
 
 Rechecked the 15:22 UTC Brave capture through archon-capture. All nine page hashes passed and the letter file matched the morning output byte for byte. Replayed only the three Season 2 M+ score lists (27 DPS, 7 healers, 6 tanks, upstream 12-13). The seven changes recorded below now apply. All three snapshots reflect the 12-14 read. No new fetch, metric change or nightly manifest rewrite.

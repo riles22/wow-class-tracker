@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-15T07:59:02.000Z — nightly manifest receipt
+
+No agent entry. Results from data/run-manifest.json for this run.
+archon-encounters blocked, archon-survivability blocked, archon-metrics blocked, archon-hps blocked, archon-heroic-dps blocked, archon-heroic-hps blocked, archon-mplus-score blocked, archon-popularity blocked, wowmeta partial, wcl-live-raid unreachable, wcl-live-mplus unreachable, murlok success, bloodmallet partial, simulationcraft success, mythicstats success, wcl-leaderboard-raid success, wcl-leaderboard-mplus success
+
 ## 2026-12-13 (UTC, targeted follow-up)
 
 Checked the publisher data without advancing timestamps. All 40 WoWMeta all-key values and sample counts still match September 15. All 24 stored Bloodmallet charts match November 25 and predate December 1, so the pool stays on hold. Three other DPS charts are still unavailable. Recheck with `npm run sources:check -- --live`.

@@ -7,13 +7,6 @@
       "title": "The Worldcore MYTHIC PTR testing / Bosses 1-4 / Frost & Unholy DK POV",
       "published": "2026-12-12",
       "queuedAt": "2026-12-12"
-    },
-    {
-      "id": "_1DSPLjazUM",
-      "creator": "izen (Izenhart)",
-      "title": "Season 3's Tier Set Bonuses | The Most Interesting, Rotation & Talent Affecting Selection",
-      "published": "2026-12-13",
-      "queuedAt": "2026-12-14"
     }
   ],
   "skipped": [
@@ -3523,6 +3516,13 @@
       "title": "12.2 PTR Dungeon and Tank Testing, Normal Worldcore Later. Maisara/Iron Docks/Stonecore/Underrot",
       "reason": "6h 12.2 PTR dungeon and tank-testing stream with guests. Its M+ remarks fall outside his raid-only scope, and two brief raid asides (Blood strong, Protection Paladin solid, Guardian weak) restate his 2026-12-10 takes amid unclear speaker turns, so no take.",
       "verifiedAt": "2026-12-14"
+    },
+    {
+      "id": "_1DSPLjazUM",
+      "creator": "izen (Izenhart)",
+      "title": "Season 3's Tier Set Bonuses | The Most Interesting, Rotation & Talent Affecting Selection",
+      "reason": "Transcript read 2026-12-15 (nightly, Supadata captions, about 28 minutes): a 12.2 PTR walk-through of the Season 3 set bonuses that change rotations or talent choices (Frost and Blood Death Knight, Havoc and a Collapsing Star Demon Hunter set, Preservation, Frost Mage, Holy and Protection Paladin, Discipline, Assassination, Elemental, Enhancement, Destruction, Protection Warrior). He says at the start that without sims any of them could prove strong or weak in numbers, so it gives no spec-strength read and yields no metaNote. Its Preservation segment is that spec’s ptrSetReview (2026-12-15), the one spec here that had no set review on file.",
+      "verifiedAt": "2026-12-15"
     }
   ],
   "seen": [
@@ -4077,7 +4077,9 @@
     "sb7LNHsCD2Q",
     "kAb3PLNfGKk",
     "5Itu4dmNP8M",
-    "EjxVtoxgKAY"
+    "EjxVtoxgKAY",
+    "kyaurzboGU8",
+    "wZYs3wXjp7w"
   ],
   "seenNote": "Video ids already considered by an earlier run that carry no richer record — migrated 2026-08-08 from backticked ids in watch-creators/log.md when the seen-set stopped being derived from prose. Distilled videos are cited by their take's url, transcript-verified rejects live in skipped[], and queued ones in videos[]; this lane is only for the remainder. Append here when a run dismisses a video at DISCOVERY (pre-cycle date, already-processed) without fetching a transcript."
 }
