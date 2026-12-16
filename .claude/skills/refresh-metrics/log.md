@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-16T05:52:14.000Z — nightly agent notes
+
+- 2026-12-16 rerun: Murlok 40 rows applied from the collector (source date 2026-12-16); Mythicstats period 1094 HTTP 404 (pending), series kept.
+- WoWMeta snapshotDate 2026-09-15, 40/40 identical, partial. SimC build HEAD 1b05a8134b unchanged, 24/24 identical. Bloodmallet 24/24 charts identical to the pool adopted at 04:54Z (MID2, 2026-12-16).
+- WCL collector: raid 360 / M+ 320 rows landed, 0 retired. Archon numeric families blocked.
+- Results: archon-survivability blocked, archon-metrics blocked, archon-hps blocked, archon-heroic-dps blocked, archon-heroic-hps blocked, archon-mplus-score blocked, archon-popularity blocked, wowmeta partial, wcl-live-raid unreachable, wcl-live-mplus unreachable, murlok success, bloodmallet success, simulationcraft success, mythicstats unreachable, wcl-leaderboard-raid success, wcl-leaderboard-mplus success.
+
 ## 2026-12-16T04:54:50.000Z — nightly agent notes
 
 - 2026-12-16 nightly: Bloodmallet re-sim adopted wholesale: 24/24 stored-pool charts dated 2026-12-16 (MID2, ptr "0"), after the 12.1.7 release date, so the hold lifted; max move 11.7%. Murlok 40 rows (source date 2026-12-16). Mythicstats period 1094 HTTP 404 (pending), series kept. SimC same build 1b05a8134b, 24 identical. WoWMeta snapshotDate 2026-09-15, 40 identical. WCL leaderboards 360 raid + 320 M+ rows from the collector. Archon numbers walled.

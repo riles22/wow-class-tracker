@@ -25,6 +25,16 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-16T05:52:14.000Z — nightly agent notes
+
+- 2026-12-16 rerun (startedAt 05:52Z): 12.2 thread 2437748 JSON read, no post after #10 (2026-12-15, v1, already logged); posts #1/#6-#9 versions unchanged.
+- Wowhead RSS 200: no new 12.2 PTR build or hotfix item since #10; the 12-15 Brewmaster and Shadow tier-set reviews are already stored as ptrSetReview. News index and blue tracker answered 403; the forum staff-post feed showed only Forever topics, the Radiant Screams play-with-the-blues post and the already-ledgered 12.1.7 compilation (2437078 #51, 12-15).
+- No new Midnight hotfix compilation topic. Official-notes ledger: 0 changed or unresolved sections across the three sources; adopted the receipt's checkedAt; check-official-notes passed.
+- Feed entries added: none. No new cycle or thread. 12.2 WCL stays probe-only.
+- Bugs: no feed entry newer than checkedThrough 2026-12-15, so nothing to compare; 18 open bugs, checkedThrough unchanged.
+- Lead for the owner: Wowhead news=384222 (2026-12-14) reports Ion's statement that patch 12.2 is delayed; it predates the 12-15 PHASE_FLIP_DUE decision (2027-02-16), so it is probably already accounted for.
+- Results: blizzard-ptr success.
+
 ## 2026-12-16T04:54:50.000Z — nightly agent notes
 
 - 2026-12-16 nightly: 12.2 thread 2437748 has a new Linxy post #10 (2026-12-15T22:32Z, v1), logged as kind build, realm ptr, patch 12.2, Wowhead mirror news=384250. Class lines for Guardian Druid, Brewmaster and Mistweaver Monk (Mistweaver line under Hero Talents > Master of Harmony > Mistweaver), Holy Priest, Restoration Shaman, Affliction and Demonology Warlock; plus Housing, Radiant Screams, Thraegar's Stand testing and professions in the Non-class line.

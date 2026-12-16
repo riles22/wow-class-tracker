@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-16T05:52:14.000Z — nightly agent notes
+
+- 2026-12-16 rerun: 44/44 feeds polled (many 503s cleared after up to 10 backoff rounds).
+- Supadata: verdict review-required, 1 requested (Kalamazi iw49bpuHxXI, error 400, provider may have consumed a request, no automatic retry). Left in videos[]; 51 counted requests in 30 days, no limit reported.
+- New since the 04:54Z run: Kesslive e_F6LZ54XaI (Barrow Deeps raid guide, Forever raid, no keyword: left unseen) and sz-TRALq7xc (#wowforever short: seen[]). Nothing queued; no takes or metaNotes added.
+- Results: creators success.
+
 ## 2026-12-16T04:54:50.000Z — nightly agent notes
 
 - 2026-12-16 nightly: 44/44 feeds HTTP 200 after retries (9 first answered 503). Keyword filter self-test passed. Supadata verdict ok: 1 requested, 1 fetched (Megasett aBSInivssbw).

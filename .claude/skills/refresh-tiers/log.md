@@ -25,6 +25,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-16T05:52:14.000Z — nightly agent notes
+
+- 2026-12-16 rerun: Method raid 40/40, M+ 40/40 (curl, HTTP 200, bodies Midnight Season 2), 0 moves, published 2026-08-10/2026-10-14 unchanged, nothing written.
+- Icy Veins 6/6 HTTP 403 Cloudflare; Wowhead 6/6 HTTP 202 AWS WAF; Archon HTTP 403 Cloudflare. All left as committed.
+- Results: icyveins blocked, method success, wowhead blocked, archon-tiers blocked.
+
 ## 2026-12-16T04:54:50.000Z — nightly agent notes
 
 - 2026-12-16 nightly: Method curl 200 on both pages, raid 40/40 and M+ 40/40, era s2 from the bodies, 0 letter changes, snapshots -> 2026-12-16. Icy Veins 403 Cloudflare on all six; Wowhead 202 AWS WAF on all six; Archon 403 Cloudflare (raid and M+). Those stay at the 12-15 local browser read.
