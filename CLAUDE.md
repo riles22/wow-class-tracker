@@ -2208,7 +2208,7 @@ live-season letters lifted from git history, so the consensus keeps its composit
 instead of publishing a recomposition as spec movement — needs publish's `fetch-depth: 0`,
 which is why it cannot run agent-side) → `npm test` →
 `npm run build` → `node src/check-refresh.mjs --manifest --publication` (requires committed
-history, roster, encounter and registry baselines plus WCL and publisher receipts, cross-checks WCL rows
+history, roster and registry baselines plus WCL and publisher receipts, cross-checks WCL rows
 against the pre-agent evidence artifact and takes its anomaly ack ONLY from the
 human `anomaly_ack` workflow input and its per-source churn ack ONLY from
 `source_churn_ack`), then snapshots, stages
