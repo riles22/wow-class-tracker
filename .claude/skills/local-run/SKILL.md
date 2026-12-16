@@ -292,9 +292,7 @@ not moved since 2026-08-25 when the lane took them on.
      (hash, column, list, popularity shape); `blocked` with what the page showed when step 3
      stopped the site; `skipped` with the reason when step 1 skipped the lane.
 
-   `archon-encounters` stays out of the lane: record it `blocked` with the reason the
-   nightly gives. A partial run leaves the manifest alone and puts the same results in the
-   report.
+   A partial run leaves the manifest alone and puts the same results in the report.
 8. **Captions:** while the anonymous caption lane is 429-blocked, watch-creators step
    2(b)'s interactive lane runs in the same browser, queue-only. Long `was_live` VODs have
    no browser route.

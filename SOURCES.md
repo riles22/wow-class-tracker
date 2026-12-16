@@ -118,15 +118,11 @@ explorer ranked by harvested guide consensus with SCOPED stat priorities. The tw
 under `docs/` record why the lane existed and why it went, and the explorer's code stays
 in git history (last present at `59d1c85`).
 
-## 3 · Per-fight tiers → the Fight selector
+## 3 · Per-fight tiers (removed)
 
-**Archon per-encounter pages** — 9 raid bosses (throughput) + 8 dungeons (M+ score),
-single-source by design (nobody else publishes per-fight tiers); always labeled Archon
-in the UI, no consensus applies. Stored in `data/encounter-tiers.json`. The registry
-pages behind this section (and survivability below) carry **`ancillary: true`** in
-`sources.json` — they feed this file and drawer metrics, never the letter consensus, so
-their `seasonVerified` no longer gates it (2026-08-19 audit, C1). The Fight selector is
-**season-gated**: it hides while the file's `season` stamp trails `PHASES.liveSeason`.
+Archon's per-boss and per-dungeon tiers fed a Fight selector until 2026-12-15. Its data was
+still Season 1's, so the control had been hidden all of Season 2, and the owner chose to
+remove it. The code and data are in git history, last at `649bf2b`.
 
 ## 4 · Survivability
 

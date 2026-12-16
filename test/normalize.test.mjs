@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { scoreFor, consensusTier, consensusFor, isLiveEra, ptrTierSources, PHASES, sourceSeasonOk,
+import { savedScore, shownScore, scoreFor, consensusTier, consensusFor, isLiveEra, ptrTierSources, PHASES, sourceSeasonOk,
   seasonRank, aheadSeasonFor, nextPatchTierSources, frozenLettersFor,
   openCycle, cycleAdmits } from "../src/normalize.mjs";
 
@@ -34,6 +34,21 @@ test("scoreFor returns null for missing ratings", () => {
   assert.equal(scoreFor(scales, "icyveins", null), null);
   assert.equal(scoreFor(scales, "icyveins", undefined), null);
   assert.equal(scoreFor(scales, "icyveins", "—"), null);
+});
+
+test("a printed score never crosses the band edge its exact mean missed, live or saved", () => {
+  const { bands } = scales.consensus;
+  for (const { min, tier } of bands.filter(b => b.min > 0)) {
+    const below = bands[bands.findIndex(b => b.tier === tier) + 1].tier;
+    assert.equal(shownScore(min - 0.5, scales), min - 1, `${below} just under ${tier}`);
+    assert.equal(shownScore(min, scales), min);
+    assert.equal(shownScore(min + 0.5, scales), min + 1, "ordinary rounding away from an edge");
+    const saved = letter => ({ consensus: { raid: letter }, scores: { raid: min } });
+    assert.equal(savedScore(saved(below), "raid", scales), min - 1, "an older snapshot's rounded score");
+    assert.equal(savedScore(saved(tier), "raid", scales), min);
+  }
+  assert.equal(savedScore({ consensus: { raid: "S" }, scores: { raid: 12 } }, "raid", scales), 12, "never bent to fit a letter it does not match");
+  assert.equal(savedScore({ consensus: { raid: null }, scores: { raid: null } }, "raid", scales), null);
 });
 
 test("scoreFor throws on unknown scale or tier", () => {
@@ -272,7 +287,7 @@ test("aheadSeasonFor refuses a half-flipped bracket rather than mixing two seaso
 });
 
 /* ---- ancillary pages and the season gate (2026-08-19 audit, C1) --------------------
-   Pages marked `ancillary: true` feed encounter-tiers/metrics, never the letter
+   Pages marked `ancillary: true` feed drawer metrics, never the letter
    consensus — so they must not gate it. At the S2 transition Archon's retired S1
    per-dungeon page (un-reverifiable upstream) kept the outlet's fully S2-verified M+
    tier lists dark for weeks. These pin the exclusion in BOTH predicates, because

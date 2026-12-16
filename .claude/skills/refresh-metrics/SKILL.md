@@ -120,8 +120,8 @@ Never commit config.json or echo the secret (env or file) into logs, commits, or
   published rows had neither a date gate nor a row floor and could vanish silently.)
   If a series ever genuinely can't be parsed, mark just that requirement `parse_error`
   with a detail; never leave the others stale by coupling. (Those are the six NUMERIC
-  keys. Archon's other keys, `archon-tiers`, `archon-survivability` and
-  `archon-encounters`, each owe a row of their own; local-run's browser lane, step 7,
+  keys. Archon's other keys, `archon-tiers` and `archon-survivability`,
+  each owe a row of their own; local-run's browser lane, step 7,
   lists them all.)
   **`dps`/`hps` are FLOATS** (175006.94183143) — round them, or the diff rewrites every row
   as a long decimal. Each row's **`parses` IS the series' `n`**: omitting it silently DELETES

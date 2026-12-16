@@ -80,8 +80,6 @@ Edit files in `data/` or `src/` and rebuild.
 - `data/history/`, `data/forecasts/` and `data/predictions/` — snapshots, frozen
   forecasts and comparison records
 - `data/creator-takes.json` — the cited creator-take layer
-- `data/encounter-tiers.json` — Archon's per-boss (throughput) and per-dungeon (score)
-  tiers, behind the Fight selector
 - `data/community.json` — class Discords, verified creators and their areas of expertise
 
 Consensus, movement, fight-profile labels, and the Dummy Dome composite are all computed at

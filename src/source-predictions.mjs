@@ -2,7 +2,7 @@
    grading needs no git/network access and never recalculates the frozen forecast. */
 import { createHash } from 'node:crypto';
 import { gradeSnapshot, rankingFor, GRADING_VERSION } from './report-card.mjs';
-import { PHASES, scoreFor, consensusTier, consensusFor, frozenLettersFor } from './normalize.mjs';
+import { PHASES, savedScore, scoreFor, consensusTier, consensusFor, frozenLettersFor } from './normalize.mjs';
 import { creatorPredictionUrlAllowed, creatorPredictionResource } from './creator-predictions.mjs';
 import { createPredictionScorecard } from './prediction-scorecard.mjs';
 
@@ -221,10 +221,13 @@ function reconstructOutcome(actual, receipt, excludedPublisher = null) {
       const c = consensusFor(sourceRatings[key][bracket], sourceSet, sourceReceipts.scales,
         bracket, sourceReceipts.liveSeason, frozen);
       consensus[bracket] = c?.tier ?? null;
-      scores[bracket] = c?.score ?? null;
+      // A settled grade keeps the numbers it was graded on: the saved score, and for a
+      // holdout the plain rounded mean the record has always used (shownScore came later).
+      scores[bracket] = !c ? null : !excludedPublisher ? saved.scores?.[bracket] ?? null
+        : Math.round(c.perSource.reduce((sum, p) => sum + p.score, 0) / c.perSource.length);
       consensusSources[bracket] = c?.perSource.map(s => s.source) ?? [];
       if (!excludedPublisher && ((saved.consensus?.[bracket] ?? null) !== consensus[bracket]
-        || (saved.scores?.[bracket] ?? null) !== scores[bracket]
+        || (savedScore(saved, bracket, sourceReceipts.scales) ?? null) !== (c?.score ?? null)
         || JSON.stringify(sorted(saved.consensusSources?.[bracket] ?? [])) !== JSON.stringify(sorted(consensusSources[bracket])))) {
         throw new Error(`outcome ${actual.date}: raw receipt disagrees with saved consensus for ${key} ${bracket}`);
       }

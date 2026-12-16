@@ -413,18 +413,19 @@ test("every PTR metric-name key resolves against real data (2026-08-08)", async 
 });
 
 function assertPriorOnlyBands(consensus, forecast, bands, cell) {
-  // The payload score is already rounded. Only the individual votes retain the exact mean.
+  // The payload score is a whole number. Only the individual votes retain the exact mean.
   const votes = consensus.perSource;
   assert.ok(votes.length, `${cell}: no votes behind the live consensus`);
   const mean = votes.reduce((sum, vote) => sum + vote.score, 0) / votes.length;
   const bandOf = score => bands.find(b => score >= b.min)?.tier ?? null;
   assert.equal(consensus.tier, bandOf(mean), `${cell}: live tier uses the exact mean`);
-  assert.equal(consensus.score, Math.round(mean), `${cell}: live score rounds the mean`);
+  assert.ok(Math.abs(consensus.score - mean) < 1, `${cell}: live score is the mean as a whole number`);
+  assert.equal(bandOf(consensus.score), consensus.tier, `${cell}: the live score sits in its own letter's band`);
   assert.equal(forecast.score, consensus.score, `${cell}: prior-only score matches the live score`);
-  assert.equal(forecast.tier, bandOf(forecast.score), `${cell}: forecast tier uses the rounded score`);
+  assert.equal(forecast.tier, consensus.tier, `${cell}: with no evidence the forecast keeps the live letter`);
 }
 
-test("a half-point below the cutoff gives a live B and a prior-only A at 58", () => {
+test("a half-point below the cutoff reads B 57, and a prior-only forecast keeps the B", () => {
   const bands = [{ tier: "A", min: 58 }, { tier: "B", min: 0 }];
   const scales = { consensus: { bands, spreadThreshold: 20 } };
   const votes = [82, 48, 52, 48].map((score, i) => ({ source: `source-${i}`, score }));
@@ -433,7 +434,7 @@ test("a half-point below the cutoff gives a live B and a prior-only A at 58", ()
   const forecast = projectionFor(spec, "mplus", scales);
   assert.equal(forecast.confidence, "prior-only");
   assertPriorOnlyBands(mplus, forecast, bands, "Brewmaster Monk mplus");
-  assert.deepEqual([mplus.tier, forecast.score, forecast.tier], ["B", 58, "A"]);
+  assert.deepEqual([mplus.tier, forecast.score, forecast.tier], ["B", 57, "B"]);
 });
 
 test("a cycle that opens with no evidence of its own forecasts the live consensus: every cell, prior-only (audit F8)", async () => {
@@ -636,8 +637,8 @@ test("every published page carries a link preview naming itself", async () => {
     assert.equal(SITE_URL, site);
     const lastmods = [...sitemap.matchAll(/<url><loc>([^<]*)<\/loc><lastmod>([^<]*)<\/lastmod>/g)].map(m => [m[1], m[2]]);
     const { latestSnapshot: latest, forecastReport } = JSON.parse(index.split("\n").find(l => l.includes("const DATA =")).match(/const DATA = (.*);$/)[1]).meta;
-    const staticHTML = index.replace(/<script\b[^]*?<\/script>/gi, "");
-    const links = [...staticHTML.matchAll(/<a href="forecast-report\.html">([^<]+)<\/a>/g)];
+    const inScript = at => index.lastIndexOf("<script", at) > index.lastIndexOf("</script", at);
+    const links = [...index.matchAll(/<a href="forecast-report\.html">([^<]+)<\/a>/g)].filter(m => !inScript(m.index));
     assert.equal(links.length, 1, "the report has a real incoming link without running JavaScript");
     if (forecastReport) assert.ok(links[0][1].includes(forecastReport.forecastPatch), "the link names the saved forecast's patch");
     assert.ok(!index.includes("__FORECAST_REPORT_LINK__"));

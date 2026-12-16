@@ -112,7 +112,7 @@ export function pairLink(spec, peer, bracketLabel, compact = false) {
   const title = `Compare ${own} with ${other} · ${bracketLabel}`;
   const text = compact ? "Compare" : `Compare with ${other}`;
   const label = compact ? title : `${text} · ${bracketLabel} · ${own}`;
-  return `<a class="pair-link" href="../index.html#cmp=${specHashSlug(spec)},${esc(peer.hash)}" aria-label="${esc(label)}" title="${esc(title)}">${esc(text)}</a>`;
+  return `<a class="pair-link" href="../#cmp=${specHashSlug(spec)},${esc(peer.hash)}" aria-label="${esc(label)}" title="${esc(title)}">${esc(text)}</a>`;
 }
 
 function pairLinks(spec, plan) {
@@ -224,7 +224,7 @@ function ratingsSection(spec, published, phases) {
 ${rows}
 </tbody>
 </table>
-${differences.length ? `<p class="note" data-list-impact><b>What if you exclude outdated lists?</b> ${differences.join(" ")} <a href="../index.html#spec=${esc(specHashSlug(spec))}&amp;fresh=1">See recalculated rankings</a>.</p>` : ""}
+${differences.length ? `<p class="note" data-list-impact><b>What if you exclude outdated lists?</b> ${differences.join(" ")} <a href="../#spec=${esc(specHashSlug(spec))}&amp;fresh=1">See recalculated rankings</a>.</p>` : ""}
 <p class="note">${bands ? `Consensus letter by mean score: ${bands}. ` : ""}${spread != null ? `<b>±</b> marks lists ${esc(spread)} or more points apart. ` : ""}A dash means the list does not rank this spec there, or its page does not describe ${esc(season)} and is not counted.</p>
 ${about ? `<ul class="about">\n${about}\n</ul>` : ""}
 ${surv}
@@ -451,7 +451,7 @@ export function specPageMeta(spec, published, { phases = PHASES, siteUrl } = {})
     description: `${name} consensus for WoW Midnight ${season} — ${BRACKETS.map(part).join(" and ")} among ${roleGroup(spec.role)}.` +
       (comparison ? " Compare the tier lists and their dates." : ""),
     url: `${siteUrl}${specPageName(spec)}`,
-    trackerHref: `../index.html#spec=${specHashSlug(spec)}`,
+    trackerHref: `../#spec=${specHashSlug(spec)}`,
   };
 }
 
@@ -475,6 +475,7 @@ export function renderSpecPage(spec, published, { template, phases = PHASES, sit
   const tokens = {
     // The page has no script, so its visit is counted by a 1x1 image (src/analytics.mjs).
     __VISIT_PIXEL__: visitPixelHTML(new URL(meta.url).pathname, meta.name),
+    __SOURCES_NOTE__: "Follow the source links for the full tier lists.",
     // The footer's fan-site notice, the same fixed text on every page (src/site-notice.mjs).
     __SITE_NOTICE__: siteNoticeLinesHTML(),
     __GAME_SWITCH__: gameSwitchHTML(spec.role, specPageSlug(spec), meta.name),

@@ -128,7 +128,6 @@ export function probeDate(req, data) {
       .filter(s => p.source == null || s.fightProfile?.source === p.source)
       .map(s => s.fightProfile?.asOf).filter(Boolean).sort());
   }
-  if (p.type === "encounterTiers") return data.encounterTiers?.asOf ?? null;
   throw new Error(`unknown date probe type "${p.type}" (${req.key})`);
 }
 
@@ -145,15 +144,6 @@ export function probeRows(req, data) {
   if (p.type === "fightProfiles") return data.specs.filter(s => s.fightProfile?.source === p.source).length;
   if (p.type === "ptrDummy") return data.specs.filter(s => s.ptrDummy != null).length;
   if (p.type === "survivability") return data.specs.filter(s => s.survivability != null).length;
-  if (p.type === "encounterTiers") {
-    // Count TIER ROWS, not encounters. Counting encounters made the floor blind to the
-    // thing that actually breaks: a partial Archon parse keeps all 17 encounters and
-    // empties their tier maps. Truncating every encounter to 3 specs (680 -> 51 rows,
-    // 92.5% of the surface) passed every gate green (audit 2026-07-24, N5).
-    const count = bucket => Object.values(data.encounterTiers?.[bucket] ?? {})
-      .reduce((n, e) => n + Object.keys(e?.tiers ?? {}).length, 0);
-    return count("raid") + count("mplus");
-  }
   throw new Error(`unknown rows probe type "${p.type}" (${req.key})`);
 }
 
@@ -1041,7 +1031,7 @@ export function checkSeasonRatchet(data, prevSources, order = PHASES.seasonOrder
    `blocked` (snapshot left alone, 2 consensus moves) and a +3% edit to an Archon number
    (3057 -> 3148.7) while every Archon row said `blocked` both passed. The collector-fed
    families were already pinned to their receipts (check-stable-metrics, check-wcl-metrics);
-   the four letter lists, Archon's numbers, encounter tiers and survivability, Bloodmallet,
+   the four letter lists, Archon's numbers and survivability, Bloodmallet,
    SimC and WoWMeta were not.
 
    So for every requirement whose row is STRICTLY degraded (unreachable, blocked,
@@ -1056,7 +1046,7 @@ export function checkSeasonRatchet(data, prevSources, order = PHASES.seasonOrder
      · a `ratings` rows probe owns that source's letter in every bracket of every spec;
      · a `metrics` (or `leaderboardChecks`) probe owns every metric row it matches, whole;
      · `fightProfiles` owns spec.fightProfile for its source, `ptrDummy` spec.ptrDummy,
-       `survivability` spec.survivability, and `encounterTiers` data/encounter-tiers.json.
+       and `survivability` spec.survivability.
    A source's registry pages that no `pages` probe matches (Archon's three "Heroic rankings"
    pages, every page of a metrics source) belong jointly to that source's requirements
    without a `pages` probe of their own. Anything owned jointly is held only when EVERY
@@ -1151,8 +1141,6 @@ export function heldData(config, data) {
         for (const s of specs) if (s.ptrDummy != null) own(`ptrDummy|${s.class}|${s.spec}`, `${who(s)} Dummy Dome`, req.key, s.ptrDummy);
       } else if (probe.type === "survivability") {
         for (const s of specs) if (s.survivability != null) own(`survivability|${s.class}|${s.spec}`, `${who(s)} survivability`, req.key, s.survivability);
-      } else if (probe.type === "encounterTiers") {
-        own("encounterTiers", "data/encounter-tiers.json", req.key, data.encounterTiers);
       } else if (probe.type !== "pages") {
         // A probe type the floors and dates learn but this map does not would leave that
         // source's data unheld without a word, so it fails closed as probeDate does.
@@ -1217,9 +1205,8 @@ async function manifestInputs(root, config, data, publication, evidence, publish
     const text = await git("show", `HEAD:${file}`);
     try { return text ? JSON.parse(text) : null; } catch { return null; }
   };
-  const [specs, encounterTiers, registry] = await Promise.all(
-    ["data/specs.json", "data/encounter-tiers.json", "data/sources.json"].map(committed));
-  const prevData = Array.isArray(specs) ? { specs, encounterTiers } : null;
+  const [specs, registry] = await Promise.all(["data/specs.json", "data/sources.json"].map(committed));
+  const prevData = Array.isArray(specs) ? { specs } : null;
   const sources = registry?.sources ?? registry;
   const prevSources = Array.isArray(sources) ? sources : null;
   const errors = [];
@@ -1229,8 +1216,6 @@ async function manifestInputs(root, config, data, publication, evidence, publish
       errors.push("missing or incomplete HEAD:data/specs.json");
     if (!prevSources || data.sources.some(s => !prevSources.some(p => p?.id === s.id && Array.isArray(p.pages))))
       errors.push("missing or incomplete HEAD:data/sources.json");
-    if (!encounterTiers?.raid || !encounterTiers?.mplus)
-      errors.push("missing or incomplete HEAD:data/encounter-tiers.json");
 
     // A missing newest file can otherwise silently shift the comparison back one day.
     const files = await git("ls-tree", "--name-only", "HEAD:data/history");
@@ -1278,7 +1263,7 @@ if (isMain) {
     // The stored files as read, before buildPayload below adds its computed fields to the
     // same objects (every metric gains rank/of, some rankDelta). The degraded-source hold
     // compares STORED values with HEAD's, so it must not see those additions.
-    const stored = structuredClone({ specs: data.specs, sources: data.sources, encounterTiers: data.encounterTiers });
+    const stored = structuredClone({ specs: data.specs, sources: data.sources });
     const dataErrors = validateData(data, { fullRoster: true });
     if (dataErrors.length) failures.push(...dataErrors.map(e => "validate: " + e));
     // WCL fetch evidence: written by the deterministic fetch step; in CI the publish

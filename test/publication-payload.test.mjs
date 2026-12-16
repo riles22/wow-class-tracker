@@ -64,7 +64,7 @@ test("credits preserve superseded-only contributors and original first-URL prece
 
 test("the footer renders compact credits, escapes them and keeps earlier full payloads compatible", async () => {
   const template = await readFile(new URL("../src/template.html", import.meta.url), "utf8");
-  const footer = template.split("/* ---------- footer: collective creator credit")[1].split("/* ---------- per-fight selector")[0];
+  const footer = template.split("/* ---------- footer: collective creator credit")[1].split("/* ---------- controls wiring")[0];
   const body = footer.slice(footer.indexOf("(function(){"));
   const creditElement = { innerHTML: "" };
   const render = new Function("DATA", "COMMUNITY", "CREATOR_TAKES", "document", "esc", "safeHref", body);

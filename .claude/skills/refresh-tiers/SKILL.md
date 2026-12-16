@@ -25,8 +25,8 @@ Fetch the current Midnight tier lists live and merge them into `data/specs.json`
    `consensusFor` drops a source from a bracket's consensus when its page's season does
    not match the current live season (PHASES.liveSeason, normalize.mjs) — the DECISION-1
    transition rule. Mis-recording it either keeps a stale list averaged in or silently
-   shrinks the consensus. Pages flagged `ancillary: true` (Archon per-boss/per-dungeon/
-   survivability) still get `seasonVerified` written for the record, but they no longer
+   shrinks the consensus. Pages flagged `ancillary: true` (Archon's survivability and
+   Heroic-rankings pages) still get `seasonVerified` written for the record, but they no longer
    gate the letter consensus (2026-08-19 audit, C1) — never add or remove that flag in a
    run; it is Gate-0 registry structure.
    lists. Unverifiable → skip that source, never guess.
@@ -81,8 +81,7 @@ Fetch the current Midnight tier lists live and merge them into `data/specs.json`
   In CI read `source-health/evidence.json` first. It checks ordinary representative
   raid/M+ routes and catches HTTP-200 verification pages; it does not certify every
   feed, season, page date, or any fresh observations. Never bypass a challenge or
-  stamp dates from a diagnostic. Read `encounter-tiers.json`'s actual season/date
-  before describing it; its S1 archive stays quarantined until S2 data lands.
+  stamp dates from a diagnostic.
 
 - **Archon raid pages carry THREE tierLists** (popularity/throughput/survivability).
   The default view groups by popularity — read the `metric: "throughput"` tierList.
@@ -251,18 +250,6 @@ letters, not just a wasted run.
   the title "(Patch 12.0.7 / Midnight)" since at least 2026-08-28, and since 2026-09-13 both
   Method pages' `og:description` / `twitter:description` have named "The War Within Season
   3", while each of those bodies ranks Midnight Season 2.
-- **`data/encounter-tiers.json` must carry a `season` stamp** (top-level, e.g.
-  `"season": "s2"`) — the season the Archon encounter pages actually described,
-  era-verified the same way as the tier pages' `seasonVerified`. The UI hides the
-  whole Fight selector when the stamp is not `PHASES.liveSeason` (added 2026-08-19
-  after the S1 file kept serving Imperator et al. into the live S2 grid), so an
-  Archon S2 encounter refresh that forgets the stamp ships a hidden control, and a
-  wrong stamp mixes seasons — stamp what you verified, never what you expect.
-- **When `data/encounter-tiers.json` is rewritten, keep the COMMITTED encounter `name`
-  values.** `page.title` is the generic page headline ("Midnight DPS Rankings and VS / DR /
-  MQD Tier List"), not the boss name — taking it renames every encounter to the same string
-  and destroys the per-boss attribution (2026-07-27). Single-source by design, so nothing
-  cross-checks it.
 
 ### Lessons promoted from `log.md` (2026-10-06 prune)
 

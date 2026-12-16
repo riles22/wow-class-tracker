@@ -17,7 +17,7 @@
      raid pages, or "M+ score (95th pct)" and M+ "Popularity" on the M+ pages;
    - Mythic raid also supplies raid popularity and survivability.
    - the three labeled "Heroic rankings" pages give "95th pct DPS/HPS (Heroic)" only.
-   - per-boss and per-dungeon pages stay out of the lane and are refused.
+   - a page the registry does not list is refused, Archon's per-boss and per-dungeon ones included.
    The Mythic DPS url is registered twice (its letter and "Survivability tiers"
    entries), so pages are matched to every entry at their url, never to one.
 
@@ -210,8 +210,6 @@ export function checkArchonCapture(capture, { specs, sources, scales }, { config
     const entries = registry.get(url);
     if (!entries) return refuse("not a registered Archon page");
     r.labels = entries.map(e => e.label ?? null);
-    const perPage = entries.find(e => (e.label ?? "").includes("Per-"));
-    if (perPage) return refuse(`registered as "${perPage.label}": per-boss and per-dungeon pages stay out of the browser lane`);
     const odd = entries.find(e => e.label && !HEROIC_NUMBERS.test(e.label) && !SURVIVABILITY.test(e.label));
     if (odd) return refuse(`registered as "${odd.label}", which is not a browser-lane page`);
     const roleEntries = entries.filter(e => ROLES.includes(e.role));

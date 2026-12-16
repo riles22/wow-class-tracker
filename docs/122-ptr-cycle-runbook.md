@@ -413,8 +413,12 @@ Keep the model weights unchanged until both checkpoints have been reviewed.
 
 ## Heartbeat and gates involved
 
-- `snapshot-phase` (pipeline key, red every day): inert for 12.2 until Phase 1 item 4,
-  then armed when `PHASE_FLIP_DUE` gets a date.
+- `snapshot-phase` (pipeline key, red every day): armed on 2026-12-15, when the owner set
+  `PHASE_FLIP_DUE` to "2027-02-16". 12.2 is planned for mid-February (reported as the 16th
+  and as the 17th, subject to change). From February 17 it reds the
+  heartbeat until the Season 3 flip is made or the date is moved.
+- `method-published` and `wowmeta`: accepted by date through 2027-02-16 (owner decision
+  2026-12-15). Both return as new alerts on February 17 unless refreshed or renewed.
 - `live-patch-label`: quiet. It asks whether the chip is older than 12.1.7. At the
   Season 3 flip `livePatch` returns to null.
 - New PTR contract rows get their own `maxAgeDays`; a PTR lane that Blizzard closes

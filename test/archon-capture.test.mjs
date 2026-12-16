@@ -125,7 +125,6 @@ test("the registry gives the lane six letter pages and three Heroic pages, the M
   assert.ok(mythicPages.every(isMythic) && heroicPages.length === 3 && heroicPages.every(p => p.ancillary && p.url.includes("/raid/heroic/")));
   const dps = mythicPages.find(p => p.role === "DPS");
   assert.deepEqual(archonPages.filter(p => p.url === dps.url).map(p => p.label?.split(" ")[0] ?? "Letters").sort(), ["Letters", "Survivability"]);
-  assert.ok(archonPages.some(p => p.label?.startsWith("Per-boss")) && archonPages.some(p => p.label?.startsWith("Per-dungeon")));
   // Every family the lane writes is the one its run-manifest requirement probes.
   for (const series of ARCHON_SERIES) {
     const req = config.requirements.find(r => r.key === series.key);
@@ -531,8 +530,9 @@ test("off-scale letters, unknown or wrong-role icons, duplicates and missing spe
 test("unregistered, per-boss, per-dungeon and old-snippet pages are refused; an empty capture is an error", () => {
   const capture = fullCapture();
   const at = url => check({ pages: [rehash({ ...capture.pages[0], url })] }).pages[0].problems.join();
-  assert.match(at(archonPages.find(p => p.label?.startsWith("Per-boss")).url), /per-boss and per-dungeon pages stay out of the browser lane/);
-  assert.match(at(archonPages.find(p => p.label?.startsWith("Per-dungeon")).url), /per-boss and per-dungeon pages stay out of the browser lane/);
+  for (const page of ["raid/mythic/nekzali", "mythic-plus/10/altar-of-fangs/this-week"]) {
+    assert.match(at(`https://www.archon.gg/wow/tier-list/dps-rankings/${page}`), /not a registered Archon page/);
+  }
   assert.match(at("https://www.archon.gg/wow/tier-list/dps-rankings/raid/normal/all-bosses"), /not a registered Archon page/);
   const { numbers, column, ...old } = capture.pages[0];
   const result = check({ pages: [old] });

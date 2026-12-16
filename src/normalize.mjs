@@ -282,8 +282,8 @@ export const nextPatchTierSources = (sources, bracket = null, liveSeason = PHASE
    EARLY out of the pre-launch consensus, in both cases because averaging two seasons
    into one number is the lie this column must never tell (DECISION 1).
 
-   Pages marked `ancillary: true` (per-boss/per-dungeon encounter cuts, survivability —
-   inputs to encounter-tiers.json and drawer metrics, never to the letter consensus) are
+   Pages marked `ancillary: true` (survivability and Heroic rankings —
+   inputs to drawer metrics, never to the letter consensus) are
    OUTSIDE this gate and outside aheadSeasonFor's page set (2026-08-19 audit, C1). The
    season test exists so the consensus never averages two seasons; a page that feeds no
    letters into the mean cannot cause that lie, but at the S2 transition Archon's retired
@@ -349,6 +349,22 @@ export function consensusFor(ratingsBySource, sources, scales, bracket = null, l
   return consensusFromVotes(perSource, scales);
 }
 
+/* The letter comes from the exact mean, so the printed score must not round up into the next
+   band: 57.5 is a B, and printing 58 put "B 58" beside "A from 58 up" (and made a forecast
+   with no evidence of its own read B→A). At a band edge the score steps down instead. */
+export function shownScore(mean, scales) {
+  const rounded = Math.round(mean);
+  return consensusTier(rounded, scales) === consensusTier(mean, scales) ? rounded : Math.floor(mean);
+}
+
+/* A saved snapshot's score by the same rule. Those recorded before 2026-12-15 hold the plain
+   rounded number, and reading it as saved would show a 1-point drop nobody caused. */
+export function savedScore(entry, bracket, scales) {
+  const score = entry?.scores?.[bracket], tier = entry?.consensus?.[bracket];
+  return Number.isFinite(score) && tier != null && consensusTier(score, scales) !== tier
+    && consensusTier(score - 1, scales) === tier ? score - 1 : score;
+}
+
 // Both published and optional filtered consensus use the same unrounded mean.
 export function consensusFromVotes(perSource, scales) {
   if (perSource.length === 0) return null;
@@ -357,7 +373,7 @@ export function consensusFromVotes(perSource, scales) {
   const spread = Math.max(...perSource.map(p => p.score)) - Math.min(...perSource.map(p => p.score));
   return {
     tier: consensusTier(mean, scales),
-    score: Math.round(mean),
+    score: shownScore(mean, scales),
     spread,
     diverges: perSource.length > 1 && spread >= scales.consensus.spreadThreshold,
     frozenCount: perSource.filter(p => p.lane === "frozen").length,
