@@ -25,6 +25,16 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-16T04:54:50.000Z — nightly agent notes
+
+- 2026-12-16 nightly: 12.2 thread 2437748 has a new Linxy post #10 (2026-12-15T22:32Z, v1), logged as kind build, realm ptr, patch 12.2, Wowhead mirror news=384250. Class lines for Guardian Druid, Brewmaster and Mistweaver Monk (Mistweaver line under Hero Talents > Master of Harmony > Mistweaver), Holy Priest, Restoration Shaman, Affliction and Demonology Warlock; plus Housing, Radiant Screams, Thraegar's Stand testing and professions in the Non-class line.
+- Post #10's Restoration Shaman line (2-set +50% from post #9) was 'reverted for this week's PTR'; it is logged as a reverted change worded so it does not vote as a buff. The Demonology 4-set redesign and Guardian line classify null; Brewmaster nerf, Mistweaver/Holy Priest/Affliction buff. The Master of Harmony Cooldown Manager line is logged as a hero-tree line; both Brewmaster and Mistweaver are named for their own lines.
+- Official ledger: live-hotfixes-1217 (topic 2437078) moved v11 -> v13 (2026-12-15T23:03Z) with a December 15 block (Omnium Folio runes +200%, Talebound, Darkhaven, dungeons, Winter Veil); its three class sections are unchanged and 0 are unresolved. Not logged as a feed entry, as the Dec 11 non-class block was not. Linxy reply #51 repeats that block. Other two sources unchanged (checkedAt only).
+- Bugs: post #10 (12-15) against all 18 open 12.2 PTR bugs, none named as fixed. aff-seed-shatter-soul stays open: post #10 redesigns Shatter Soul but does not say the Seed of Corruption issue was fixed. checkedThrough 2026-12-10 -> 2026-12-15.
+- Report: Ion Hazzikostas's statement (Wowhead news=384222, 2026-12-14) moves Eclipse (12.2) to mid-February, 'likely the 17th, subject to change'. PHASE_FLIP_DUE stays null; setting it is an owner step. No new hotfix compilation topic; no era-gated 12.2 tier list seen. WCL 12.2 remains probe-only.
+- Writeups: no new per-spec 12.2 review article in the RSS window beyond tier-set reviews already on file (Shadow Priest and Brewmaster, 12-15). npm run coverage: 34 specs without a writeup, 2 without a set review (Balance Druid, Outlaw Rogue).
+- Results: blizzard-ptr success.
+
 ## 2026-12-15T16:14:37.000Z — nightly manifest receipt
 
 No agent entry. Results from data/run-manifest.json for this run.

@@ -414,7 +414,8 @@ Keep the model weights unchanged until both checkpoints have been reviewed.
 ## Heartbeat and gates involved
 
 - `snapshot-phase` (pipeline key, red every day): armed on 2026-12-15, when the owner set
-  `PHASE_FLIP_DUE` to "2027-02-16", the planned 12.2 launch. From February 17 it reds the
+  `PHASE_FLIP_DUE` to "2027-02-16". 12.2 is planned for mid-February (reported as the 16th
+  and as the 17th, subject to change). From February 17 it reds the
   heartbeat until the Season 3 flip is made or the date is moved.
 - `method-published` and `wowmeta`: accepted by date through 2027-02-16 (owner decision
   2026-12-15). Both return as new alerts on February 17 unless refreshed or renewed.

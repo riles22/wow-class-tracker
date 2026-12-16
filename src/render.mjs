@@ -1221,8 +1221,9 @@ const consensusComparableWith = snap => versionOf(snap, "consensusVersion") === 
 export const SNAPSHOT_PHASE = "12.2-ptr";
 /* The date by which SNAPSHOT_PHASE must no longer be a PTR phase (one ending "-ptr"), or
    null while no such date is known (which keeps the gate inert, the way LABEL_FLIP_DUE
-   works in normalize.mjs). "2027-02-16" SINCE 2026-12-15 (owner decision): the planned 12.2
-   launch, which Blizzard calls likely and subject to change. Season 3 itself has no date
+   works in normalize.mjs). "2027-02-16" SINCE 2026-12-15 (owner decision): 12.2 is
+   planned for mid-February (reported as the 16th and as the 17th, "likely" and subject to
+   change). Season 3 itself has no date
    yet, so from 2027-02-17 the gate asks for one of two things: make the Season 3 flip, or
    move this date (to the season's opening plus a couple of days of slack once Blizzard
    announces it, or to the new launch date if 12.2 slips). The gate (check-refresh.mjs

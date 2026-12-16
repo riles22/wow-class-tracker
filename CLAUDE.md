@@ -35,7 +35,7 @@ until the Season 3 flip. `PHASES.ptr` is `{ marker: "12.2 PTR", label: "12.2 PTR
 "Midnight: Eclipse PTR Development Notes" (topic 2437748, the feed's `thread` key, post 1
 at 2026-12-03T17:52Z). `patchName` is "Eclipse", so the chip reads "12.2 PTR — ECLIPSE"
 and the stamp "PTR: 12.2". `SNAPSHOT_PHASE` is "12.2-ptr"; `PHASE_FLIP_DUE` is
-"2027-02-16", the planned 12.2 launch (owner decision 2026-12-15; Season 3 itself has no date
+"2027-02-16", for a 12.2 launch planned in mid-February (owner decision 2026-12-15; Season 3 itself has no date
 yet). What the open changed:
 - **The forecast column is live again**: v15 with D3 weights, with v13 computing as the unpublished
   shadow. The frozen 12.1 artifact stood down (`frozenForecastActive`), its banner with it;

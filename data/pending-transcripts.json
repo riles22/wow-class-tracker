@@ -2,11 +2,11 @@
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
   "videos": [
     {
-      "id": "aBSInivssbw",
-      "creator": "Megasett",
-      "title": "PTR Mistweaver is a BLAST • #midnight #worldofwarcraft #mistweaver #monk",
+      "id": "iw49bpuHxXI",
+      "creator": "Kalamazi",
+      "title": "Lock Changes! New PTR Build & Raid Night",
       "published": "2026-12-15",
-      "queuedAt": "2026-12-15"
+      "queuedAt": "2026-12-16"
     }
   ],
   "skipped": [
@@ -3530,6 +3530,13 @@
       "title": "The Worldcore MYTHIC PTR testing / Bosses 1-4 / Frost & Unholy DK POV",
       "reason": "No caption track: YouTube still listed no subtitles on 2026-12-15, three days after publication, while two control videos downloaded captions in the same session. The paid caption service also reported it unavailable. Nothing can be distilled from it.",
       "verifiedAt": "2026-12-15"
+    },
+    {
+      "id": "aBSInivssbw",
+      "creator": "Megasett",
+      "title": "PTR Mistweaver is a BLAST • #midnight #worldofwarcraft #mistweaver #monk",
+      "reason": "A 2.5-minute 12.2 PTR gameplay short on the Season 3 set's Thunder Focus Tea cooldown loop with Zen Pulse and Heart of the Jade Serpent, the Spirit Font change and Life Cocoon as a spot heal. Its only strength remark (\"competitive damage and healing\") restates his fuller 2026-12-13 M+ read in one line with no bracket, so it is a reprise, not a new take.",
+      "verifiedAt": "2026-12-16"
     }
   ],
   "seen": [
@@ -4086,7 +4093,8 @@
     "5Itu4dmNP8M",
     "EjxVtoxgKAY",
     "kyaurzboGU8",
-    "wZYs3wXjp7w"
+    "wZYs3wXjp7w",
+    "KruvIM0wE9A"
   ],
   "seenNote": "Video ids already considered by an earlier run that carry no richer record — migrated 2026-08-08 from backticked ids in watch-creators/log.md when the seen-set stopped being derived from prose. Distilled videos are cited by their take's url, transcript-verified rejects live in skipped[], and queued ones in videos[]; this lane is only for the remainder. Append here when a run dismisses a video at DISCOVERY (pre-cycle date, already-processed) without fetching a transcript."
 }
