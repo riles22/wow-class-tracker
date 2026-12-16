@@ -3644,23 +3644,25 @@ ui("Compare all: the forecast gap keeps the published baseline while outdated li
 
   if (!data.listScenario || !data.meta.phases?.ptr) return;
   const read = async hash => {
-    await page.goto("about:blank");
-    await page.goto("file://" + DIST + hash);
-    await page.waitForFunction(pageStarted);
-    await page.waitForSelector("table.alltab tbody tr");
+    const { page: view, errors } = await newPage(hash);
+    await view.waitForSelector("table.alltab tbody tr");
     const out = {};
     for (const bracket of ["raid", "mplus"]) {
-      await page.click(`#all-bkt [data-bkt="${bracket}"]`);
-      Object.assign(out, await page.$$eval("table.alltab tbody tr", (rows, b) => {
+      await view.click(`#all-bkt [data-bkt="${bracket}"]`);
+      Object.assign(out, await view.$$eval("table.alltab tbody tr", (rows, b) => {
         const keys = [...document.querySelectorAll("table.alltab thead tr:first-child th")].map(th => th.dataset.k);
         return Object.fromEntries(rows.map(r => [[b, r.dataset.cls, r.dataset.spec].join("|"),
           r.children[keys.indexOf("c:delta")].textContent.replace(/\s+/g, " ").trim()]));
       }, bracket));
     }
-    return { out, note: await page.locator("#all-eranote").allInnerTexts() };
+    const note = await view.locator("#all-eranote").allInnerTexts();
+    const filtering = await view.evaluate(() => filteringLists());
+    await view.close();
+    assert.deepEqual(errors, [], `${hash}: ${errors.join(" | ")}`);
+    return { out, note, filtering };
   };
   const published = await read("#view=all"), filtered = await read("#view=all&fresh=1");
-  assert.equal(await page.evaluate(() => filteringLists()), true, "the second read has the filter on");
+  assert.deepEqual([published.filtering, filtered.filtering], [false, true], "only the second link has the filter on");
   assert.equal(Object.keys(published.out).length, data.specs.length * 2);
   assert.deepEqual(filtered.out, published.out, "excluding a list moves no forecast gap");
   assert.match(filtered.note.join(" "), /measured from the published consensus/);
