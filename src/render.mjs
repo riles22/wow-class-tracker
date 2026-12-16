@@ -1220,13 +1220,12 @@ const consensusComparableWith = snap => versionOf(snap, "consensusVersion") === 
 // 3 flip moves it to "12.2-live" (PHASE_FLIP_DUE below gates that once dated).
 export const SNAPSHOT_PHASE = "12.2-ptr";
 /* The date by which SNAPSHOT_PHASE must no longer be a PTR phase (one ending "-ptr"), or
-   null while no such date is known. NULL SINCE 2026-12-01, which keeps the gate inert, the
-   way LABEL_FLIP_DUE works in normalize.mjs: the 12.1 flip is done, and Blizzard has not
-   dated Season 3 (re-checked for the 12.2 open commit, 2026-12-05 UTC: no release date
-   announced, so SNAPSHOT_PHASE is "12.2-ptr" with this still null). OWNER ACTION for the
-   12.2 cycle: once the Season 3 opening date is
-   announced, set this to that date plus a couple of days of slack (a delayed launch should
-   not nag), and move it if the launch slips. The gate (check-refresh.mjs
+   null while no such date is known (which keeps the gate inert, the way LABEL_FLIP_DUE
+   works in normalize.mjs). "2027-02-16" SINCE 2026-12-15 (owner decision): the planned 12.2
+   launch, which Blizzard calls likely and subject to change. Season 3 itself has no date
+   yet, so from 2027-02-17 the gate asks for one of two things: make the Season 3 flip, or
+   move this date (to the season's opening plus a couple of days of slack once Blizzard
+   announces it, or to the new launch date if 12.2 slips). The gate (check-refresh.mjs
    `phaseFlipViolation`) tests any phase ending "-ptr", so it needs no edit per cycle; until
    2026-12-01 it compared against the literal "12.1-ptr" and would have stayed silent on a
    missed 12.2 flip. For 12.1 this was "2026-08-20": Season 2 opened 2026-08-18 (12.1
@@ -1254,7 +1253,7 @@ export const SNAPSHOT_PHASE = "12.2-ptr";
    forever, which is exactly the kind of failure the rest of this repo refuses to allow.
    `check-refresh --age` therefore fails red once this date passes with the flip
    undone, turning the one silent failure into a loud one. */
-export const PHASE_FLIP_DUE = null;
+export const PHASE_FLIP_DUE = "2027-02-16";
 
 // Derived from the phase marker so the 12.2 cycle re-points these by config: the name
 // contract itself is ptrMetricNamesFor, at the top of this file. Null between cycles.
@@ -2155,10 +2154,9 @@ export function tierListHealth(sources) {
   for (const source of sources ?? []) {
     if (source.kind !== "tier-list") continue;
     /* Letter pages only (2026-11-02). An ancillary page feeds no letters, so it cannot date
-       the list: Archon's two Season 1 per-boss/per-dungeon pages, last read 2026-08-18 and
-       era-gated off the page, had the banner calling the whole Archon tier list "last
-       fetched 2026-08-18" on a day its six letter pages had just been read. Their data dates
-       itself elsewhere (encounter-tiers.json asOf; Archon's numbers ride the metric path). */
+       the list: two old Archon pages once had the banner calling the whole tier list "last
+       fetched 2026-08-18" on a day its six letter pages had just been read. Archon's numbers
+       date themselves on the metric path. */
     const dated = (source.pages ?? [])
       .filter(p => !p.ancillary)
       .map(p => ({ date: p.published ?? p.snapshot ?? null, attested: p.published ? "published" : "self" }))
@@ -2371,7 +2369,7 @@ export function publicationPayload(payload) {
    name the era (meta.phases, meta.ptrMetricNames). The consensus, the season gate and the
    frozen letter lane keep reading PHASES itself, so a `phases` that changes liveSeason is
    not supported here. */
-export function buildPayload({ specs, sources, scales, community, ptrBuilds, creatorTakes, encounterTiers, historySnapshot, historySnapshots, seasonFinal = null, frozenForecast = null, officialNotes = null, wclCoverage = null, knownBugs = null, now = null, phases = PHASES }) {
+export function buildPayload({ specs, sources, scales, community, ptrBuilds, creatorTakes, historySnapshot, historySnapshots, seasonFinal = null, frozenForecast = null, officialNotes = null, wclCoverage = null, knownBugs = null, now = null, phases = PHASES }) {
   const scope = phases === PHASES ? DEFAULT_SCOPE : forecastScope(phases);
   const scored = dummyDomeScores(metricRanks(fightLabels(decorateSpecs(specs, sources, scales, seasonFinal))), scope);
   // Prefer the full history (skip snapshots identical to the present state); fall back to
@@ -2424,7 +2422,6 @@ export function buildPayload({ specs, sources, scales, community, ptrBuilds, cre
     // Display only (2026-12-06): the drawer's Known bugs section and the row's BUG mark.
     // Assembled after every ranking, which none of it may touch.
     knownBugs: knownBugs?.bugs ?? [],
-    encounterTiers: encounterTiers ?? null,
     dataHealth: dataHealth(decorated, sources),
     meta: {
       specCount: specs.length,

@@ -384,7 +384,7 @@ export function payloadAt(rev) {
     specs: showJson(rev, "specs.json"), sources: showJson(rev, "sources.json"),
     scales: showJson(rev, "scales.json"), community: null,
     ptrBuilds: showJson(rev, "ptr-builds.json"), creatorTakes: showJson(rev, "creator-takes.json"),
-    encounterTiers: null, historySnapshot: null, historySnapshots: [],
+    historySnapshot: null, historySnapshots: [],
     frozenForecast: frozenForecastAt(rev),
     /* The frozen lane, without which this payload's consensus is composed of DIFFERENT
        sources than the published page's. An outlet that has moved to the next season leaves

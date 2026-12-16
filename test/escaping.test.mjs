@@ -40,7 +40,7 @@ test("the payload island can never terminate its own <script> block", async () =
   const payload = buildPayload({
     specs, sources: await load("sources.json"), scales: await load("scales.json"),
     community: await load("community.json"), ptrBuilds: await load("ptr-builds.json"),
-    creatorTakes: await load("creator-takes.json"), encounterTiers: await load("encounter-tiers.json"),
+    creatorTakes: await load("creator-takes.json"),
     historySnapshots: [], now: "2026-07-24",
   });
   const json = JSON.stringify(payload).replace(/</g, "\\u003c");

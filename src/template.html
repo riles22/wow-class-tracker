@@ -322,13 +322,6 @@ try {
   .seg button.projbtn[aria-pressed="true"]{background:var(--gold); border-color:var(--gold); color:#241a06}
   .seg button.projbtn:disabled{opacity:.35; cursor:not-allowed}
   .seg button:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px}
-  /* A picked fight overrides the source entirely, so the segment goes inert and names
-     what actually drives the columns instead of leaving a button lit over other data. */
-  .seg.overridden button{opacity:.3; cursor:not-allowed}
-  .segoverride{
-    display:inline-flex; align-items:center; font-family:var(--body); font-size:13px; font-weight:600;
-    background:var(--accent-2); color:#0c1c22; border-radius:6px; padding:6px 13px; cursor:help
-  }
 
   .toggle{display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-dim); cursor:pointer; user-select:none}
   .toggle input{position:absolute; opacity:0; width:1px; height:1px}
@@ -528,15 +521,6 @@ try {
   .tcol{display:flex; flex-direction:column; align-items:stretch; gap:3px; min-width:0}
   .tcol .tier{width:100%}
   .tind{display:inline-flex; align-items:center; gap:3px; min-width:0}
-  /* Fight view: overall-consensus tier for the non-fight bracket reads as dimmed context (M4). */
-  /* "Context, not this fight" is carried by the dashed/dotted chrome, NOT by fading the
-     letter: a blanket opacity:.5 dropped these tier glyphs to 2.4:1–3.6:1 contrast, below
-     AA, when every tier color clears 4.5:1 at full strength (audit 2026-07-24). */
-  .tiercell.isoverall .tier{
-    opacity:1; border-style:dashed;
-    text-decoration:underline dotted; text-underline-offset:3px
-  }
-  .tiercell.isoverall .tscore{opacity:.45}
   .tscore{display:block; height:3px; border-radius:3px; background:var(--bg-3); overflow:hidden}
   .tscore > i{display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,var(--accent),var(--accent-2))}
   /* divergence marker: a ± glyph, not a bare dot — the shape carries the meaning for
@@ -751,10 +735,10 @@ try {
   .hsort.on{color:var(--accent)}
   .hsort:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
   .hcaret{font-size:8px; line-height:1}
-  /* column-header qualifier ("Vorasius · Archon", "overall") — says which patch/source
+  /* column-header qualifier ("12.1", "12.2 forecast") — says which patch/source
      the letters under it came from, so a screenshot of the grid can't misattribute them.
-     flex-basis:100% drops it onto its own line: the tier columns are far narrower than
-     an encounter name, and inline it overlaps the next column. */
+     flex-basis:100% drops it onto its own line: the tier columns are narrower than
+     a forecast label, and inline it overlaps the next column. */
   .hsort{flex-wrap:wrap}
   .hqual{flex-basis:100%; font-size:10px; letter-spacing:.04em; line-height:1.25; color:var(--ink-faint);
          text-transform:none; overflow-wrap:anywhere}
@@ -1404,7 +1388,7 @@ try {
        guard in the script is load-bearing — widening past 760px MUST force it open, or the
        summary disappears while open=false and the entire toolbar becomes unreachable. -->
   <details class="ctlfold" id="ctlfold" open>
-    <summary class="ctlsum"><span>Filters<span class="ctl-label"> &amp; view</span></span><span class="ctlsum-h">Ratings · Era · Role · Fight · Group · Sort · Starred</span></summary>
+    <summary class="ctlsum"><span>Filters<span class="ctl-label"> &amp; view</span></span><span class="ctlsum-h">Ratings · Era · Role · Group · Sort · Starred</span></summary>
   <div class="controls-row">
     <div class="seg" id="srcseg" role="group" aria-label="Which ratings the tier columns show"></div>
     <div class="seg" id="eraseg" role="group" aria-label="Era" title="Which patch the spec cards show. The PTR tab also switches the tier columns to our forecast for that patch; Both and the live tab show the letters the View picker names.">
@@ -1417,10 +1401,6 @@ try {
       <button data-role="DPS" aria-pressed="false">DPS</button>
       <button data-role="Healer" aria-pressed="false">Healer</button>
       <button data-role="Tank" aria-pressed="false">Tank</button>
-    </div>
-    <div class="ctl" id="fightctl">
-      <label class="lbl" for="fightsel" id="fightlbl">Fight</label>
-      <select class="sortsel" id="fightsel" aria-label="Per-fight view"></select>
     </div>
     <div class="seg" id="groupseg" role="group" aria-label="Group rankings">
       <button data-g="role" aria-pressed="true">By role</button>
@@ -1707,7 +1687,7 @@ function draftSrcHTML(p){
   return "";
 }
 
-const state = { source:"consensus", era:"both", role:"All", ptrOnly:false, starOnly:false, group:"role", sort:"overall", q:"", fight:"", fresh:false };
+const state = { source:"consensus", era:"both", role:"All", ptrOnly:false, starOnly:false, group:"role", sort:"overall", q:"", fresh:false };
 const STATE_DEFAULTS = { ...state };
 
 /* ---------- watchlist (localStorage) + deep links (URL hash) ---------- */
@@ -1735,7 +1715,7 @@ function claimPendingView(name){
 }
 let applyingHash = false;
 let lastHash = location.hash.slice(1); // what this page last wrote, or loaded with
-const HASH_KEYS = { src:"source", era:"era", role:"role", ptr:"ptrOnly", star:"starOnly", group:"group", sort:"sort", q:"q", fight:"fight", fresh:"fresh" };
+const HASH_KEYS = { src:"source", era:"era", role:"role", ptr:"ptrOnly", star:"starOnly", group:"group", sort:"sort", q:"q", fresh:"fresh" };
 function writeHash(){
   if(applyingHash) return;
   const p = new URLSearchParams();
@@ -1788,9 +1768,6 @@ function applyHash(){
   // A stale ptr=1 deep link must not filter by the hidden "PTR-tracked only" lane —
   // same convention as the era clamp above (2026-08-19 audit, B3).
   if(!PHASE.ptr || PHASE.ptrSunset) state.ptrOnly = false;
-  // A fight= deep link is inert while the per-fight view is unavailable (prior-season
-  // encounter data) — same convention as a retired view= overlay param.
-  if(state.fight && DATA.encounterTiers?.season !== PHASE.liveSeason) state.fight = "";
   // Restore a shared compare set (L14): resolve slugs → keys, cap at 3.
   const cmp = p.get("cmp");
   if(cmp && typeof COMPARE !== "undefined"){
@@ -1817,7 +1794,7 @@ const SEASON_ORDER = PHASE.seasonOrder ?? ["s1", "s2"];
 const seasonLabelOf = season => PHASE.seasonLabels?.[season] ?? PHASE.liveLabel;
 function seasonStateOf(page){
   /* Ancillary pages are OUTSIDE the season gate, exactly as sourceSeasonOk/aheadSeasonFor
-     exclude them (2026-08-19 audit, C1). They are encounter-tier and drawer-metric inputs,
+     exclude them (2026-08-19 audit, C1). They are drawer-metric inputs,
      never letter inputs, so "behind" is a category error: the chip claimed the page "is
      excluded from the consensus until it updates" when such a page is never in the
      consensus at all, and never will be. normalize.mjs was fixed for C1; this copy of the
@@ -1901,8 +1878,7 @@ const FROZEN_SOURCES = (() => {
   }
   /* Labels that ENUMERATE era-cycle controls must not advertise ones the phase has
      hidden — a phone user opening the fold found neither "Era" nor the PTR legend the
-     summaries promised (2026-08-19 audit, B5). The Fight entry is handled at render
-     time (its gate is data-driven), so only the era-cycle vocabulary is pruned here. */
+     summaries promised (2026-08-19 audit, B5). */
   if (!PHASE.ptr || PHASE.ptrSunset) {
     const sum = document.querySelector('.ctlsum-h');
     if (sum) sum.textContent = sum.textContent.replace(/\s*Era ·/, '');
@@ -2058,7 +2034,7 @@ listCheck.addEventListener('change', () => { state.fresh = listCheck.checked; re
 function syncListFilter(){
   const host = document.getElementById('list-filter');
   if(!scenario) state.fresh=false;
-  host.hidden = !scenario || !!state.fight || state.source !== "consensus" || cycleOnlyView();
+  host.hidden = !scenario || state.source !== "consensus" || cycleOnlyView();
   const active = !host.hidden && state.fresh;
   SPECS = active ? scenarioRows : DATA.specs;
   listCheck.checked = active;
@@ -2094,7 +2070,7 @@ function syncListFilter(){
 }
 
 function listDifference(s){
-  if(!scenario || cycleOnlyView() || state.source !== "consensus" || state.fight) return "";
+  if(!scenario || cycleOnlyView() || state.source !== "consensus") return "";
   const cells = scenario.rows[`${s.class}|${s.spec}`];
   if(!cells) return "";
   const grade = c => c ? `${esc(c.tier)} (${c.score}/100)` : "unrated";
@@ -2106,22 +2082,6 @@ function listDifference(s){
   return `<p class="list-diff"><b>Published → filtered</b><br>${lines.join("<br>")}</p>`;
 }
 function ratingFor(s, bracket){
-  if(state.fight){
-    const [fightBracket, slug] = state.fight.split("|");
-    if(bracket === fightBracket){
-      const enc = (DATA.encounterTiers?.[fightBracket] || {})[slug];
-      const tier = enc?.tiers?.[`${s.class}|${s.spec}`] ?? null;
-      if(tier == null) return { tier:"—", score:-1, div:false, tip:`${enc?.name ?? slug}: not ranked` };
-      return { tier, score:SCALES.scales.archon.values[tier] ?? 0, div:false,
-               tip:`Archon ${fightBracket==="raid"?"throughput":"M+ score"} tier on ${enc.name}: ${tier}` };
-    }
-    // The non-selected bracket has no per-fight data. Rather than 40 bare em-dashes,
-    // show that bracket's OVERALL consensus tier, dimmed and marked "overall" (M4).
-    const c = s.consensus?.[bracket];
-    if(!c) return { tier:"—", score:-1, div:false, tip:"Per-fight view — no overall rating for this bracket" };
-    return { tier:c.tier, score:-1, div:false, overall:true,
-             tip:`Per-fight view — ${bracket==="raid"?"Raid":"M+"} isn't the selected fight's bracket; showing overall consensus ${c.tier}` };
-  }
   if(state.source === "consensus"){
     const c = s.consensus ? s.consensus[bracket] : null;
     if(!c) return { tier:"—", score:-1, div:false, tip:s.published?.[bracket] ? "No ratings remain after exclusions" : "No ratings yet" };
@@ -2157,12 +2117,8 @@ function tierEl(r, mv){
   const arrow = mv ? `<span class="mv" data-d="${mv.delta>0?'up':'down'}" title="was ${esc(mv.was)} on ${esc(mv.since)}">${mv.delta>0?'▲':'▼'}</span>` : '';
   const dot = r.div ? `<span class="divmark" title="Sources disagree on this rating${SPREAD_MIN != null ? ` by ${SPREAD_MIN}+ points` : ""}" aria-label="sources diverge">±</span>` : '';
   // 0–100 within-tier meter for the two computed views (consensus + our projection).
-  // Suppressed in the per-fight view: there the score is an Archon scale value, and a
-  // meter labeled "Consensus/Projection score" over an Archon number would be a lie.
-  const meter = ((state.source==="consensus" || state.source==="projection") && r.score>=0 && !state.fight)
+  const meter = ((state.source==="consensus" || state.source==="projection") && r.score>=0)
     ? `<span class="tscore" title="${state.source==="consensus"?"Consensus":"Projection"} score ${r.displayScore ?? r.score}/100 (position within tier)"><i style="width:${r.score}%"></i></span>` : '';
-  // Fight view: the non-fight bracket shows its overall consensus tier, dimmed with a
-  // dotted underline so it reads as "context, not this fight" (tooltip explains) (M4).
   /* Confidence, in the GRID rather than only the tooltip (2026-08-02 projection audit,
      P4a). 21 of 40 raid forecasts have a base that is 100% the 12.0.7 consensus — no PTR
      term at all — and they rendered as a letter indistinguishable from a well-evidenced
@@ -2179,7 +2135,7 @@ function tierEl(r, mv){
   };
   const conf = (state.source === "projection" && r.conf && CONF_GLYPH[r.conf])
     ? `<span class="conf" data-c="${esc(r.conf)}" title="${esc(CONF_TIP[r.conf])}" aria-label="${esc(r.conf)} confidence">${CONF_GLYPH[r.conf]}</span>` : '';
-  return `<span class="tiercell${r.overall?' isoverall':''}"><span class="tcol"><span class="tier" data-t="${esc(r.tier)}" title="${esc(r.tip)}">${esc(r.tier)}</span>${meter}</span><span class="tind">${arrow}${dot}${conf}</span></span>`;
+  return `<span class="tiercell"><span class="tcol"><span class="tier" data-t="${esc(r.tier)}" title="${esc(r.tip)}">${esc(r.tier)}</span>${meter}</span><span class="tind">${arrow}${dot}${conf}</span></span>`;
 }
 
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -2203,7 +2159,7 @@ function srcDate(src, bracket, role){
     : `published ${fmtDate(p.published)}`;
 }
 function gradeContextHTML(s){
-  if(!s.gradeContext || state.fight || cycleOnlyView() || state.source !== "consensus") return "";
+  if(!s.gradeContext || cycleOnlyView() || state.source !== "consensus") return "";
   const rows = ["raid","mplus"].map(b => {
     const note = s.gradeContext[b], cell = s.consensus[b];
     const label = b === "raid" ? "Raid" : "M+";
@@ -2994,7 +2950,7 @@ function noteCell(s){
   const full = [];
   const str = v => v == null ? "" : String(v);   // esc()'s null rule, without the escaping
   const projView = state.source === "projection" && state.era !== "live";
-  const showMv = !state.fight && (state.source === "consensus" || projView);
+  const showMv = state.source === "consensus" || projView;
   if(s.published) for(const b of ["raid","mplus"]){
     const from = s.published[b]?.tier, to = s.consensus[b]?.tier;
     if(from === to) continue;
@@ -3010,7 +2966,7 @@ function noteCell(s){
     bits.push(`<span class="${cls}">${label} ${esc(mv.was)}→${esc(now)}</span>`);
     text.push(`${label} ${str(mv.was)}→${str(now)}`);
   }
-  if(!bits.length && !state.fight){
+  if(!bits.length){
     for(const b of ["raid","mplus"]){
       const c = s.consensus?.[b];
       if(!c || !c.diverges) continue;
@@ -3039,7 +2995,7 @@ function rowHTML(s, idx, simBar, rank, quals){
   // The projection moved MORE than the consensus on 07-23->07-24 (13 tier moves vs 9)
   // and rendered an arrow-free grid, because movement was consensus-only (C3).
   const projView = state.source==="projection" && state.era!=="live";
-  const showMv = !state.fight && (state.source==="consensus" || projView);
+  const showMv = state.source==="consensus" || projView;
   const mvOf = (s,b) => showMv ? (projView ? s.projMovement?.[b] : s.movement?.[b]) : null;
   const ov = overallOf(s);
   /* The row's accessible name (audit 2026-12-07, October F32). Unlabelled, a role=button
@@ -3125,46 +3081,7 @@ function sortList(list){
 }
 
 function render(){
-  // The per-fight view is Archon Season-1 data and answers to neither control: it
-  // overrides whatever source is selected, and it is 12.0.7-era. Both were silently
-  // true before (audit 2026-07-24, N1) — a lit "Ours: 12.1 ✦" over Archon boss tiers.
-  // Mirror of the projection rule below: the era that has no data for a view disables it.
-  {
-    const fsel = document.getElementById('fightsel');
-    if(fsel){
-      const blocked = state.era === "ptr";
-      const fightSeasonLabel = PHASE.seasonLabels?.[DATA.encounterTiers?.season] ?? DATA.encounterTiers?.season ?? "";
-      fsel.disabled = blocked;
-      fsel.title = blocked
-        ? "Per-fight tiers are Archon " + fightSeasonLabel + " live data — the PTR era has no per-fight cut; switch Era to Both or " + PHASE.liveLabel + " to use them"
-        : "Archon per-boss (throughput) / per-dungeon (score) tiers — replaces the selected source while a fight is picked";
-      if(blocked && state.fight){ state.fight = ""; fsel.value = ""; }
-    }
-  }
-  // While a fight is picked the source segment is not in control of what the grid shows,
-  // so it must not look like it is: disable it, unpress every button, and say who IS.
-  {
-    const onFight = !!state.fight;
-    srcseg.classList.toggle('overridden', onFight);
-    srcseg.querySelectorAll('button').forEach(x=>{
-      x.disabled = onFight;
-      // Restore the lit control on the way out — state.source survives the fight view,
-      // so the segment has to come back showing which source it is about to use again.
-      x.setAttribute('aria-pressed', (!onFight && x.dataset.source === state.source) ? 'true' : 'false');
-    });
-    const srcselEl = document.getElementById('srcsel');
-    if(srcselEl){ srcselEl.disabled = onFight; if(!onFight) syncSrcControls(); }
-    let chip = srcseg.querySelector('.segoverride');
-    if(onFight && !chip){
-      chip = document.createElement('span');
-      chip.className = 'segoverride';
-      chip.textContent = 'Archon · per-fight';
-      chip.title = 'A fight is selected, so the tier columns show Archon per-encounter tiers ('
-        + (PHASE.seasonLabels?.[DATA.encounterTiers?.season] ?? 'season data')
-        + ') instead of the chosen source. Clear the Fight selector to go back.';
-      srcseg.appendChild(chip);
-    } else if(!onFight && chip){ chip.remove(); }
-  }
+  syncSrcControls();
   // A one-line caption on the control row itself. The projection's only "not a source"
   // disclosure used to be a `title` attribute — invisible on touch — while the resulting
   // matrix looked identical to any source view (audit 2026-07-24). Deliberately inline
@@ -3173,13 +3090,13 @@ function render(){
   {
     const note = document.getElementById('viewnote');
     if(note){
-      const projView = state.source === "projection" && projAvailable() && !state.fight;
+      const projView = state.source === "projection" && projAvailable();
       // A selected PTR tier list is its own case. Without this the eraPtr branch below
       // would announce "the tier columns still show Icy Veins (12.1 PTR)'s 12.0.7 tiers —
       // for a Season-2 read pick Ours: 12.1" over a column that is already a Season-2
       // read: the exact letter misattribution this note exists to prevent.
-      const ptrListView = isPtrSource(state.source) && state.era !== "live" && !state.fight;
-      const eraPtr = state.era === "ptr" && !state.fight && !projView && !ptrListView;
+      const ptrListView = isPtrSource(state.source) && state.era !== "live";
+      const eraPtr = state.era === "ptr" && !projView && !ptrListView;
       note.hidden = !(projView || eraPtr || ptrListView);
       // Name the letters' ACTUAL origin. This note exists to stop letter misattribution,
       // so it must not itself say "consensus" while a single-source view is on screen —
@@ -3214,8 +3131,7 @@ function render(){
   {
     const pb = srcseg.querySelector('.projbtn');
     if(pb){
-      // …but don't re-enable it when the fight view has just disabled the whole segment.
-      pb.disabled = !projAvailable() || !!state.fight;
+      pb.disabled = !projAvailable();
       pb.title = FROZEN_FC
         ? `Our FROZEN pre-launch ${FC_PATCH} forecast, declared ${FROZEN_FC.date} — the record the report card grades. A projection, never a source.`
         : state.era === "live" ? `Our ${FC_PATCH} forecast needs the PTR layer — switch Era to Both or ${PHASE.ptr?.label ?? FC_PATCH}`
@@ -3225,7 +3141,7 @@ function render(){
     // must be unpickable in the 12.0.7-only view, same rule as before the select existed.
     document.querySelectorAll('#srcsel option').forEach(o=>{
       if(!o.value || !isPtrSource(o.value)) return;
-      o.disabled = state.era === "live" || !!state.fight;
+      o.disabled = state.era === "live";
       o.title = state.era === "live"
         ? `A ${PHASE.ptr?.label ?? "PTR"} tier list — switch Era to Both or ${PHASE.ptr?.label ?? "PTR"} to view it`
         : `A ${PHASE.ptr?.label ?? "PTR"} tier list. Shown as its own column; it never feeds the ${PHASE.liveLabel} consensus.`;
@@ -3252,21 +3168,12 @@ function render(){
   }
 
   const hcell = (key, label, aria) => `<button class="hsort${state.sort===key?' on':''}" data-sort="${key}" aria-label="Sort by ${esc(aria || label)}"${state.sort===key?' aria-pressed="true"':''}>${label}${state.sort===key?' <span class="hcaret">▾</span>':''}</button>`;
-  // In the per-fight view the two tier columns hold different things — one is this
-  // encounter's Archon tier, the other is that bracket's overall consensus. Say so in
-  // the header rather than relying on a hover tooltip (audit 2026-07-24, N1).
   // `qual` is the bare attribution string. It is returned separately because the card
   // layout needs it too: .head is display:none under 760px, so on a phone the header was
   // the ONLY thing saying which patch the letters describe — i.e. the attribution added
   // for exactly this reason was invisible on the devices most likely to screenshot it
   // (mobile feedback, 2026-08-05). The row's .mtag labels carry it there.
-  const fightHead = (bracket, label) => {
-    if(state.fight){
-      const [fb, slug] = state.fight.split("|");
-      if(bracket !== fb) return { label: `${label} <span class="hqual">overall</span>`, aria: `${label}, overall consensus`, qual: "overall" };
-      const name = (DATA.encounterTiers?.[fb] || {})[slug]?.name ?? slug;
-      return { label: `${label} <span class="hqual">${esc(name)} · Archon</span>`, aria: `${label}, ${name}, Archon tier`, qual: `${name} · Archon` };
-    }
+  const columnHead = (bracket, label) => {
     /* A column of letters is unattributed unless it says so. Selecting Era = 12.1 PTR
        changes ZERO tier letters (era gates verdicts, writeups and era-tagged metrics, not
        the tier columns), so without this a visitor reasonably reads them as 12.1 tiers.
@@ -3296,7 +3203,7 @@ function render(){
         : PHASE.liveLabel;
     return { label: `${label} <span class="hqual">${qual}</span>`, aria: `${label}, ${qual}`, qual };
   };
-  const rh = fightHead('raid','Raid'), mh = fightHead('mplus','M+');
+  const rh = columnHead('raid','Raid'), mh = columnHead('mplus','M+');
   const quals = { raid: rh.qual, mplus: mh.qual };
   let html = `<div class="head">
       <div>#</div>${hcell('spec','Spec')}${hcell('class','Class')}<div>Role</div>${hcell('overall','Overall')}${hcell('raid',rh.label,rh.aria)}${hcell('mplus',mh.label,mh.aria)}<div class="sparkcell">${sparkHeadLabel()}</div><div class="profcell">Profile</div><div class="notecell">Notes</div><div></div>
@@ -3410,15 +3317,13 @@ function render(){
   renderMovers();  // era-gated forecast-vs-live compression — same reason it isn't a boot IIFE
   renderTrends();
   // active-filter cues: light up controls that are off their default
-  document.getElementById('fightsel')?.classList.toggle('engaged', !!state.fight);
   document.getElementById('sortsel')?.classList.toggle('engaged', state.sort!=='overall');
   document.getElementById('search')?.classList.toggle('engaged', !!state.q);
   document.querySelectorAll('#groupseg button').forEach(b=> b.setAttribute('aria-pressed', String(b.dataset.g === state.group)));
   // Show choices otherwise hidden in the closed phone filters.
   document.getElementById('phone-view').textContent = [
     state.era !== 'both' && document.querySelector('#eraseg [aria-pressed="true"]')?.textContent,
-    state.fight ? document.getElementById('fightsel').selectedOptions[0]?.textContent
-      : state.source === 'projection' ? 'Forecast' : TIER_SOURCES.find(s=>s.id===state.source)?.name,
+    state.source === 'projection' ? 'Forecast' : TIER_SOURCES.find(s=>s.id===state.source)?.name,
     state.ptrOnly && 'PTR-tracked only', state.starOnly && 'Starred',
     state.group !== STATE_DEFAULTS.group && document.querySelector('#groupseg [aria-pressed="true"]').textContent,
     state.sort !== 'overall' && document.getElementById('sortsel').selectedOptions[0]?.textContent
@@ -4064,37 +3969,6 @@ document.getElementById('livelinks').insertAdjacentHTML('beforeend',
     : `<span>${esc(c.name)}</span>`).join('<span class="mnote">&nbsp;·&nbsp;</span>');
 })();
 
-/* ---------- per-fight selector (Archon per-boss / per-dungeon tiers) ---------- */
-(function(){
-  const sel = document.getElementById('fightsel');
-  const enc = DATA.encounterTiers;
-  const raid = Object.entries(enc?.raid || {});
-  const mplus = Object.entries(enc?.mplus || {});
-  /* SEASON GATE (Riley, 2026-08-19): the per-fight tiers are Archon data for the season
-     stamped on the file. Serving a prior season's bosses into the live grid is exactly
-     the cross-season mixing the consensus machinery refuses, so the control hides
-     until the stamp matches the live season (Archon's S2 encounter rebuild lands via
-     the same refresh that flips its tier pages). An unstamped file also hides — the
-     conservative-honest default. A stale fight= deep link stays inert (below). */
-  const fightSeasonOk = enc?.season === PHASE.liveSeason;
-  if((!raid.length && !mplus.length) || !fightSeasonOk){
-    document.getElementById('fightctl').style.display='none';
-    // The controls-fold summary enumerates what's inside — don't advertise a control
-    // this gate just hid (2026-08-19 audit, B5; the Era entry is pruned at boot).
-    const sum = document.querySelector('.ctlsum-h');
-    if (sum) sum.textContent = sum.textContent.replace(/\s*Fight ·/, '');
-    if(state.fight){ state.fight = ""; }
-    window.FIGHT_VIEW_AVAILABLE = false;
-    return;
-  }
-  window.FIGHT_VIEW_AVAILABLE = true;
-  const opt = (bracket, slug, name) => `<option value="${esc(bracket)}|${esc(slug)}">${esc(name)}</option>`;
-  sel.innerHTML = `<option value="">All fights</option>`
-    + (raid.length ? `<optgroup label="Raid bosses (Archon throughput)">${raid.map(([slug,e])=>opt("raid",slug,e.name)).join("")}</optgroup>` : "")
-    + (mplus.length ? `<optgroup label="M+ dungeons (Archon score)">${mplus.map(([slug,e])=>opt("mplus",slug,e.name)).join("")}</optgroup>` : "");
-  sel.addEventListener('change', e=>{ state.fight = e.target.value; render(); });
-})();
-
 /* ---------- controls wiring ---------- */
 document.getElementById('eraseg').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
@@ -4655,8 +4529,6 @@ function syncControls(){
   document.getElementById('staronly').checked = state.starOnly;
   document.getElementById('sortsel').value = state.sort;
   document.getElementById('search').value = state.q;
-  const fsel = document.getElementById('fightsel');
-  if(fsel && [...fsel.options].some(o=>o.value===state.fight)) fsel.value = state.fight; else state.fight = "";
 }
 /* Open a spec's row in the CURRENT view (no filter reset) — deep-link landing + overlay jumps. */
 function openRowFor(cls, spec, focus=false){
@@ -4718,12 +4590,11 @@ document.getElementById("brandhome")?.addEventListener("click", e => {
 function openSpecFromOverlay(cls, spec, keepEra=false){
   document.querySelectorAll(".finder-ov.open").forEach(o=>o.classList.remove("open"));
   document.body.style.overflow="";
-  state.role="All"; state.ptrOnly=false; state.starOnly=false; if(!keepEra) setEra((PHASE.ptr && !PHASE.ptrSunset)?"both":"live"); state.fight=""; state.q="";
+  state.role="All"; state.ptrOnly=false; state.starOnly=false; if(!keepEra) setEra((PHASE.ptr && !PHASE.ptrSunset)?"both":"live"); state.q="";
   document.getElementById('staronly').checked=false;
   document.querySelectorAll('#roleseg button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.role==="All"?'true':'false'));
   document.querySelectorAll('#eraseg button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.era===(keepEra?state.era:"both")?'true':'false'));
   document.getElementById('ptronly').checked=false; document.getElementById('search').value="";
-  if(document.getElementById('fightsel')) document.getElementById('fightsel').value="";
   render();
   openRowFor(cls, spec, true);
 }
@@ -5226,7 +5097,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
      re-read today can still describe last season, which is exactly the Archon raid case
      (verified s1, so its letters show here while contributing to 0 of 40 raid consensus
      cells). Ancillary pages are excluded the way sourceSeasonOk excludes them — they are
-     encounter/metric inputs and never letter inputs. */
+     metric inputs and never letter inputs. */
   function tierColSeason(src){
     const seasons = new Set((src.pages||[])
       .filter(p => p.bracket === A.bracket && !p.ancillary)

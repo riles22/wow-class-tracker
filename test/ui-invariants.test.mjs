@@ -1,5 +1,5 @@
 /* Cross-cutting invariants of the CLIENT code in src/template.html.
-   ~1,400 of that file's lines are JavaScript implementing ratingFor, the fight view, era
+   ~1,400 of that file's lines are JavaScript implementing ratingFor, era
    gating, movement display, the Ladder, the Finder, Compare and hash routing — every
    surface both jobs-to-be-done touch — and before this file nothing executed a single
    line of it (audit 2026-07-24, N6). The bug that prompted it was three lines of branch
@@ -270,46 +270,6 @@ ui("consensus and projection views render their own computed tiers", async page 
     "the projection view must show the projection, not the consensus it derives from");
 });
 
-ui("a selected fight never leaves another view's button lit over Archon data", async page => {
-  const data = payload();
-  const [slug, enc] = Object.entries(data.encounterTiers?.raid ?? {})[0] ?? [];
-  assert.ok(slug, "expected at least one raid encounter");
-
-  // SEASON GATE (2026-08-19): prior-season encounter tiers must never mix into the live
-  // grid — when the data's season stamp is not the live season the Fight control hides
-  // entirely and that IS the invariant; the override machinery below re-tests itself
-  // automatically once Archon's live-season encounter data lands.
-  if (data.encounterTiers?.season !== data.phases?.liveSeason) {
-    const gate = await page.evaluate(() => ({
-      hidden: document.getElementById("fightctl")?.style.display === "none",
-      fightState: !!document.querySelector(".segoverride"),
-    }));
-    assert.ok(gate.hidden, "prior-season fight data must hide the Fight control");
-    assert.ok(!gate.fightState, "no fight override may be active while the control is hidden");
-    return;
-  }
-
-  // pick a non-consensus source first: the regression was that the fight branch ran
-  // BEFORE state.source was ever consulted, so the lit button became a lie
-  await page.evaluate(() => document.querySelector('#srcseg button[data-source="projection"]').click());
-  await page.evaluate(v => {
-    const sel = document.getElementById("fightsel");
-    sel.value = v; sel.dispatchEvent(new Event("change"));
-  }, `raid|${slug}`);
-  await page.waitForTimeout(200);
-
-  const state = await page.evaluate(() => ({
-    pressed: [...document.querySelectorAll("#srcseg button")].filter(b => b.getAttribute("aria-pressed") === "true").length,
-    allDisabled: [...document.querySelectorAll("#srcseg button")].every(b => b.disabled),
-    override: !!document.querySelector(".segoverride"),
-  }));
-  assert.ok(state.allDisabled && state.pressed === 0 && state.override,
-    `with a fight selected the source segment must be inert and labelled, got ${JSON.stringify(state)}`);
-
-  // and the letters must actually be the encounter's
-  const spec = data.specs.find(s => enc.tiers?.[`${s.class}|${s.spec}`]);
-  assert.equal((await tiersOf(page, spec.class, spec.spec))[0], enc.tiers[`${spec.class}|${spec.spec}`]);
-});
 
 ui("era=PTR renders no live-only metric row", async page => {
   await page.evaluate(() => document.querySelector('#eraseg button[data-era="ptr"]').click());
@@ -787,11 +747,6 @@ test("no agent-writable field can inject markup or a handler into the rendered p
     if (cls?.creators?.[0]) cls.creators[0].credential = TEXT_BREAK;   // name is cross-checked
     if (cls?.sites?.[0]) cls.sites[0].name = ATTR_BREAK;
     await save("community.json", community);
-
-    const enc = await load("encounter-tiers.json");
-    const firstRaid = Object.keys(enc.raid ?? {})[0];
-    if (firstRaid) enc.raid[firstRaid].name = TEXT_BREAK;
-    await save("encounter-tiers.json", enc);
 
     /* ptr-builds.json is the most agent-written file in the repo: the nightly ptr-watch
        skill copies `highlights[]` verbatim out of a fetched Discourse thread. It was the
@@ -2114,7 +2069,7 @@ ui("Historical trends separate saved methods and open the matching source breakd
     const saved = history.trends[days];
     assert.equal(await periods.count(), saved.length);
     for (const [i, p] of saved.entries()) {
-      assert.ok((await periods.nth(i).innerText()).includes("Method " + p.version));
+      assert.ok((await periods.nth(i).innerText()).includes("Scoring version " + p.version));
       if (p.start === p.end) {
         assert.equal(await periods.nth(i).locator("button").count(), 0);
         continue;

@@ -137,7 +137,7 @@ const isRealDate = v => {
 /* opts.fullRoster: enforce the real 40-spec Midnight roster — used by the CLI, the build,
    and the apply-* merge scripts (which operate on the repo's real data), but not by unit
    fixtures, which validate small synthetic datasets. */
-export function validateData({ specs, sources, scales, community, ptrBuilds, creatorTakes, encounterTiers, historySnapshots, pendingTranscripts, seasonFinal, frozenForecast, officialNotes, wclCoverage, sourcePredictions, creatorPredictions, knownBugs = null }, opts = {}) {
+export function validateData({ specs, sources, scales, community, ptrBuilds, creatorTakes, historySnapshots, pendingTranscripts, seasonFinal, frozenForecast, officialNotes, wclCoverage, sourcePredictions, creatorPredictions, knownBugs = null }, opts = {}) {
   const errors = [];
   // Every date in the data is a claim about when something was fetched or published —
   // none may sit in the future. +1 day of skew allowed: a nightly UTC run can honestly
@@ -240,7 +240,7 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
       if (page.seasonVerified != null && !PHASES.seasonOrder.includes(page.seasonVerified)) {
         errors.push(`sources.json: source "${source.id}" page seasonVerified must be one of ${PHASES.seasonOrder.join("/")}, got "${page.seasonVerified}"`);
       }
-      // `ancillary: true` marks a page that feeds encounter-tiers/metrics rather than
+      // `ancillary: true` marks a page that feeds drawer metrics rather than
       // the letter consensus, excluding it from the season gate (2026-08-19 audit, C1).
       // Registry structure: Gate 0 keeps it human-owned. Anything but a boolean is a typo.
       if (page.ancillary !== undefined && typeof page.ancillary !== "boolean") {
@@ -1062,29 +1062,6 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
     if (snap?.specs == null || typeof snap.specs !== "object") errors.push(`data/history: snapshot ${snap?.date ?? "?"} has no specs state`);
   }
 
-  // --- encounter tiers (per-boss / per-dungeon Archon tiers; a whole displayed file) ---
-  if (encounterTiers != null) {
-    isoOk(encounterTiers.asOf, "encounter-tiers.json: asOf");
-    // season: which season the Archon pages described at harvest (stamped by the
-    // refresh, like sources.json seasonVerified). The UI hides the Fight selector
-    // when it is not the live season — prior-season fight tiers must never mix into
-    // the live grid (Riley, 2026-08-19). Optional: an unstamped file just hides the
-    // control, which is the conservative-honest failure mode, not a red.
-    if (encounterTiers.season != null && !PHASES.seasonOrder.includes(encounterTiers.season))
-      errors.push(`encounter-tiers.json: season "${encounterTiers.season}" is not in PHASES.seasonOrder`);
-    const archon = scales.scales?.archon;
-    for (const bracket of ["raid", "mplus"]) {
-      for (const [slug, enc] of Object.entries(encounterTiers[bracket] ?? {})) {
-        if (typeof enc.name !== "string" || !enc.name) errors.push(`encounter-tiers.json: ${bracket}/${slug} needs a name`);
-        for (const [k, tier] of Object.entries(enc.tiers ?? {})) {
-          const [cls, sp] = k.split("|");
-          if (!specKeys.has(`${cls}|${sp}`)) errors.push(`encounter-tiers.json: ${bracket}/${slug} references unknown spec "${k}"`);
-          if (archon && archon.values?.[tier] === undefined) errors.push(`encounter-tiers.json: ${bracket}/${slug} "${k}" tier "${tier}" not in the archon scale`);
-        }
-      }
-    }
-  }
-
   // --- pending transcript queue (agent-maintained; ids reach the deterministic
   // fetch step's URLs, so the 11-char id shape is a hard requirement here) ---
   if (pendingTranscripts != null) {
@@ -1339,10 +1316,9 @@ export function tierSetUpkeepBuilds(builds, phases = PHASES) {
 
 export async function loadData(root) {
   const read = async name => JSON.parse(await readFile(path.join(root, "data", name), "utf8"));
-  const [specs, sources, scales, community, ptrBuilds, creatorTakes, encounterTiers] = await Promise.all([
+  const [specs, sources, scales, community, ptrBuilds, creatorTakes] = await Promise.all([
     read("specs.json"), read("sources.json"), read("scales.json"),
-    read("community.json"), read("ptr-builds.json"), read("creator-takes.json"),
-    read("encounter-tiers.json")
+    read("community.json"), read("ptr-builds.json"), read("creator-takes.json")
   ]);
   // History snapshots from data/history/, newest first. The cap bounds two consumers:
   // movement baselines (pickBaseline stops at the first DIFFERING snapshot, so any cap
@@ -1425,7 +1401,7 @@ export async function loadData(root) {
     if (matches.length > 1) throw new Error("source predictions: multiple ledgers name the same frozen forecast");
     sourcePredictions = matches[0] ?? null;
   } catch (error) { if (error?.code !== "ENOENT") throw error; }
-  return { specs, sources, scales, community, ptrBuilds, creatorTakes, encounterTiers,
+  return { specs, sources, scales, community, ptrBuilds, creatorTakes,
            historySnapshot: historySnapshots[0] ?? null, historySnapshots, pendingTranscripts,
            seasonFinal, frozenForecast, officialNotes, wclCoverage, sourcePredictions, creatorPredictions, knownBugs };
 }

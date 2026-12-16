@@ -287,7 +287,7 @@ test("aheadSeasonFor refuses a half-flipped bracket rather than mixing two seaso
 });
 
 /* ---- ancillary pages and the season gate (2026-08-19 audit, C1) --------------------
-   Pages marked `ancillary: true` feed encounter-tiers/metrics, never the letter
+   Pages marked `ancillary: true` feed drawer metrics, never the letter
    consensus — so they must not gate it. At the S2 transition Archon's retired S1
    per-dungeon page (un-reverifiable upstream) kept the outlet's fully S2-verified M+
    tier lists dark for weeks. These pin the exclusion in BOTH predicates, because

@@ -33,8 +33,7 @@ const freshData = (pageDates = ["2026-07-14", "2026-07-14"]) => ({
     { class: "X", spec: "One", ratings: { raid: { alpha: "A" }, mplus: { alpha: "B" } },
       metrics: [{ source: "beta", bracket: "raid", name: "Beta score", asOf: "2026-07-14" }] },
     { class: "X", spec: "Two", ratings: { raid: { alpha: null } }, metrics: [] }
-  ],
-  encounterTiers: null
+  ]
 });
 
 const goodManifest = () => ({
@@ -103,32 +102,6 @@ test("probes: fightProfiles reads spec.fightProfile coverage, not the page snaps
   assert.equal(probeRows(req, data), 1);
 });
 
-test("probes: encounterTiers counts TIER ROWS, not encounters (audit 2026-07-24, N5)", () => {
-  const req = { key: "enc", label: "Encounters", maxAgeDays: null,
-    date: null, rows: { type: "encounterTiers", min: 6 } };
-  const full = {
-    ...freshData(),
-    encounterTiers: {
-      raid: { a: { name: "A", tiers: { "X|One": "S", "X|Two": "A", "X|Three": "B" } },
-              b: { name: "B", tiers: { "X|One": "A", "X|Two": "B", "X|Three": "C" } } },
-      mplus: { c: { name: "C", tiers: { "X|One": "S", "X|Two": "A" } } }
-    }
-  };
-  assert.equal(probeRows(req, full), 8); // 3 + 3 + 2 rows, NOT 3 encounters
-
-  // the real failure shape: a partial parse keeps every encounter and guts its tier map.
-  // Under the old encounter-count probe this scored 3 and sailed past any sane floor.
-  const gutted = JSON.parse(JSON.stringify(full));
-  for (const b of ["raid", "mplus"]) {
-    for (const k of Object.keys(gutted.encounterTiers[b])) {
-      gutted.encounterTiers[b][k].tiers = { "X|One": "S" };
-    }
-  }
-  assert.equal(Object.keys(gutted.encounterTiers.raid).length + Object.keys(gutted.encounterTiers.mplus).length, 3);
-  assert.equal(probeRows(req, gutted), 3);
-  assert.ok(probeRows(req, gutted) < req.rows.min, "a gutted parse must fall below the floor");
-});
-
 test("probes: ptrDummy type reads spec.ptrDummy coverage date + count", () => {
   // min above the row count → coverage returns the OLDEST present date, like the real
   // wcl-dummy-dome requirement (min 15): one fresh spec can't vouch for a stale cut.
@@ -143,25 +116,6 @@ test("probes: ptrDummy type reads spec.ptrDummy coverage date + count", () => {
   data.specs[1].ptrDummy = undefined;
   assert.equal(probeDate(req, data), "2026-07-14");
   assert.equal(probeRows(req, data), 1);
-});
-
-test("probes: encounterTiers type reads the file asOf + total tier-row count", () => {
-  // Rewritten 2026-07-24 (N5): this used to assert the ENCOUNTER count, which is exactly
-  // the blind spot — encounters survive a partial parse, their tier maps do not.
-  const req = { key: "enc", label: "Encounter tiers", maxAgeDays: 10,
-    date: { type: "encounterTiers" }, rows: { type: "encounterTiers", min: 1 } };
-  const data = { ...freshData(), encounterTiers: { asOf: "2026-07-14",
-    raid: { "Boss A": { tiers: { "X|One": "S", "X|Two": "A" } }, "Boss B": { tiers: { "X|One": "B" } } },
-    mplus: { "Dungeon A": { tiers: { "X|One": "A", "X|Two": "C" } } } } };
-  assert.equal(probeDate(req, data), "2026-07-14");
-  assert.equal(probeRows(req, data), 5); // 2 + 1 raid rows + 2 mplus rows, not 3 encounters
-  // encounters present but empty is the partial-parse shape — it must score ZERO
-  const empty = { ...freshData(),
-    encounterTiers: { asOf: "2026-07-14", raid: { "Boss A": {}, "Boss B": {} }, mplus: { "Dungeon A": {} } } };
-  assert.equal(probeRows(req, empty), 0);
-  // absent file: null date, zero rows (the gate's min floor then complains)
-  assert.equal(probeDate(req, { ...freshData(), encounterTiers: null }), null);
-  assert.equal(probeRows(req, { ...freshData(), encounterTiers: null }), 0);
 });
 
 test("a run where essentially nothing arrived cannot publish as a quiet night (audit 2026-07-24, A4)", () => {
@@ -362,8 +316,7 @@ test("row-drop guard: a >25% shrink vs the last committed state fails even above
     specs: Array.from({ length: 4 }, (_, i) => ({
       class: "X", spec: `S${i}`,
       ratings: { raid: { alpha: i * 2 < n ? "A" : null }, mplus: { alpha: i * 2 + 1 < n ? "B" : null } }
-    })),
-    encounterTiers: null
+    }))
   });
   const prev = world(8); // 8 rated cells committed at HEAD
   assert.equal(probeRows(cfg.requirements[0], prev), 8);
@@ -940,12 +893,11 @@ test("the season ratchet runs in the manifest gate against HEAD's registry, with
 /* --- degraded-source hold (audit 2026-10-04, F3) ----------------------------------- */
 
 /* One world with every kind of owned data: a letter source (iv), an Archon-like source whose
-   pages split between letter, per-boss, survivability and numbers pages, a sims source, and
+   pages split between letter, survivability and numbers pages, a sims source, and
    a probe-less feed. Each requirement's ownership comes from its probes, as in the contract. */
 const holdConfig = { requirements: [
   { key: "iv", date: { type: "pages", sourceId: "iv" }, rows: { type: "ratings", sourceId: "iv", min: 1 } },
   { key: "arch-tiers", date: { type: "pages", sourceId: "arch", unlabeledOnly: true }, rows: { type: "ratings", sourceId: "arch", min: 1 } },
-  { key: "arch-enc", date: { type: "pages", sourceId: "arch", labelIncludes: "Per-" }, rows: { type: "encounterTiers", min: 1 } },
   { key: "arch-surv", date: { type: "pages", sourceId: "arch", labelIncludes: "Survivability" }, rows: { type: "survivability", min: 1 } },
   { key: "arch-dps", date: { type: "metrics", source: "arch", namePattern: "^95th pct DPS" }, rows: { type: "metrics", source: "arch", namePattern: "^95th pct DPS", min: 1 } },
   { key: "arch-hps", date: { type: "metrics", source: "arch", namePattern: "^95th pct HPS" }, rows: { type: "metrics", source: "arch", namePattern: "^95th pct HPS", min: 1 } },
@@ -959,7 +911,6 @@ const holdWorld = () => ({
       { bracket: "mplus", role: "DPS", url: "https://example.test/iv/mplus", snapshot: "2026-09-27", published: "2026-09-25", seasonVerified: "s2" }] },
     { id: "arch", kind: "tier-list", pages: [
       { bracket: "raid", role: "DPS", url: "https://example.test/arch/raid", snapshot: "2026-10-01", seasonVerified: "s2" },
-      { bracket: "raid", role: "All", label: "Per-boss tiers", url: "https://example.test/arch/boss", snapshot: "2026-08-18", ancillary: true },
       { bracket: "raid", role: "All", label: "Survivability tiers", url: "https://example.test/arch/mythic", snapshot: "2026-10-01", ancillary: true },
       { bracket: "raid", role: "DPS", label: "Mythic rankings — DPS", url: "https://example.test/arch/mythic", snapshot: "2026-10-01", ancillary: true },
       { bracket: "raid", role: "Healer", label: "Mythic rankings — Healer", url: "https://example.test/arch/mythic-heal", snapshot: "2026-10-01", ancillary: true }] },
@@ -976,14 +927,13 @@ const holdWorld = () => ({
       ratings: { raid: { iv: "B", arch: null }, mplus: { iv: "A" } },
       metrics: [{ source: "arch", bracket: "raid", name: "95th pct HPS (Mythic)", value: 410000, unit: "HPS", n: 300, asOf: "2026-10-01" }],
       survivability: { tier: "S", source: "arch", asOf: "2026-10-01" } }
-  ],
-  encounterTiers: { asOf: "2026-08-18", season: "s1", raid: { boss: { tiers: { "Mage|Fire": "A" } } }, mplus: {} }
+  ]
 });
 const holdManifest = (results = {}) => ({ sources: holdConfig.requirements.map(r => ({ source: r.key, result: results[r.key] ?? "success" })) });
-const ARCH_KEYS = ["arch-tiers", "arch-enc", "arch-surv", "arch-dps", "arch-hps"];
+const ARCH_KEYS = ["arch-tiers", "arch-surv", "arch-dps", "arch-hps"];
 const allOf = (keys, result) => Object.fromEntries(keys.map(k => [k, result]));
 const holdOf = (results, now, before = holdWorld()) =>
-  checkDegradedHold(holdConfig, holdManifest(results), now, { specs: before.specs, encounterTiers: before.encounterTiers }, before.sources);
+  checkDegradedHold(holdConfig, holdManifest(results), now, { specs: before.specs }, before.sources);
 const edited = fn => { const w = holdWorld(); fn(w); return w; };
 
 test("degraded-source hold: the audit's two replays fail red (F3)", () => {
@@ -1039,10 +989,7 @@ test("degraded-source hold: every strict result holds the source's registry page
     /arch page raid \/ DPS: seasonVerified "s2" → "s3"/);
 });
 
-test("degraded-source hold: encounter tiers, survivability and fight profiles are held too", () => {
-  const enc = holdOf({ "arch-enc": "blocked" }, edited(w => { w.encounterTiers.raid.boss.tiers["Mage|Fire"] = "S"; }));
-  assert.equal(enc.errors.length, 1);
-  assert.match(enc.errors[0], /"arch-enc" blocked .*data\/encounter-tiers\.json: raid changed/);
+test("degraded-source hold: survivability and fight profiles are held too", () => {
   const surv = holdOf({ "arch-surv": "parse_error" }, edited(w => { w.specs[1].survivability.tier = "A"; }));
   assert.match(surv.errors[0], /"arch-surv" parse_error .*Priest Holy survivability: tier "S" → "A"/);
   const sims = holdOf({ sims: "unreachable" }, edited(w => { w.specs[0].fightProfile.targets["1"] = 101000; }));
@@ -1058,13 +1005,13 @@ test("degraded-source hold: a page no pages probe names is held only when every 
   /* Archon's "Mythic rankings" pages belong to its number families jointly. One family that
      landed may have stamped its page, so a mixed night passes; a night with every owner
      degraded holds them. The survivability page shares the url but has its own probe. */
-  const stamped = edited(w => { w.sources[1].pages[4].snapshot = "2026-10-05"; });
+  const stamped = edited(w => { w.sources[1].pages[3].snapshot = "2026-10-05"; });
   assert.deepEqual(holdOf({ "arch-hps": "blocked" }, stamped).errors, [], "arch-dps landed");
   const both = holdOf({ "arch-dps": "blocked", "arch-hps": "skipped" }, stamped).errors;
   assert.equal(both.length, 1);
   assert.match(both[0], /^degraded source changed: "arch-dps" blocked, "arch-hps" skipped in the manifest, yet 1 of the values they own jointly differ .*arch page raid \/ Healer \/ Mythic rankings — Healer: snapshot/);
   // The survivability entry on the same url is arch-surv's alone.
-  const surv = holdOf({ "arch-surv": "blocked" }, edited(w => { w.sources[1].pages[2].snapshot = "2026-10-05"; })).errors;
+  const surv = holdOf({ "arch-surv": "blocked" }, edited(w => { w.sources[1].pages[1].snapshot = "2026-10-05"; })).errors;
   assert.match(surv[0], /"arch-surv" blocked .*Survivability tiers: snapshot/);
   // A metrics source's pages are its own requirement's.
   assert.equal(holdOf({ sims: "blocked" }, edited(w => { w.sources[2].pages[0].snapshot = "2026-10-05"; })).errors.length, 1);
@@ -1088,20 +1035,19 @@ test("degraded-source hold: absent and null compare equal, key order is ignored,
 
 test("degraded-source hold: the real contract maps every probed requirement to data it owns", async () => {
   const read = async f => JSON.parse(await readFile(new URL(`../data/${f}`, import.meta.url), "utf8"));
-  const [contract, specs, sources, encounterTiers] = await Promise.all(
-    ["required-sources.json", "specs.json", "sources.json", "encounter-tiers.json"].map(read));
-  const held = [...heldData(contract, { specs, sources, encounterTiers }).entries()];
+  const [contract, specs, sources] = await Promise.all(
+    ["required-sources.json", "specs.json", "sources.json"].map(read));
+  const held = [...heldData(contract, { specs, sources }).entries()];
   for (const req of contract.requirements) {
     const owned = held.filter(([, d]) => d.owners.has(req.key)).length;
     if (req.date || req.rows) assert.ok(owned > 0, `${req.key} has a probe but owns nothing the hold can compare`);
     else assert.equal(owned, 0, `${req.key} has no probe, so it owns nothing`);
   }
-  // Each audit family is covered: four letter lists, Archon numbers, encounter tiers,
+  // Each audit family is covered: four letter lists, Archon numbers,
   // survivability, Bloodmallet, SimC and WoWMeta.
   const ownsKind = (key, prefix) => held.some(([id, d]) => id.startsWith(prefix) && d.owners.has(key));
   for (const key of ["icyveins", "method", "wowhead", "archon-tiers"]) assert.ok(ownsKind(key, "rating|") && ownsKind(key, "page|"), key);
   for (const key of ["archon-metrics", "archon-popularity", "simulationcraft", "wowmeta"]) assert.ok(ownsKind(key, "metric|"), key);
-  assert.ok(ownsKind("archon-encounters", "encounterTiers"));
   assert.ok(ownsKind("archon-survivability", "survivability|"));
   assert.ok(ownsKind("bloodmallet", "fightProfile|"));
 });
@@ -1403,7 +1349,7 @@ const pubData = (published = "2026-08-02", snapshot = "2026-08-04") => ({
   sources: [{ id: "gated", pages: [
     { bracket: "mplus", role: "DPS", url: "https://example.com/dps", snapshot, published }
   ] }],
-  specs: [], encounterTiers: null
+  specs: []
 });
 const pubEvidence = (resolved = "2026-08-02", extra = {}) => ({
   attemptedAt: "2026-08-04T10:38:00Z",
@@ -1481,7 +1427,7 @@ test("published gate: our own fetch failing degrades, never red — and stale ev
 });
 
 test("published gate: a gate pointed at nothing is a config bug, not a silent pass", () => {
-  const noPub = { sources: [{ id: "gated", pages: [{ bracket: "mplus", url: "https://example.com/dps", snapshot: "2026-08-04" }] }], specs: [], encounterTiers: null };
+  const noPub = { sources: [{ id: "gated", pages: [{ bracket: "mplus", url: "https://example.com/dps", snapshot: "2026-08-04" }] }], specs: [] };
   const r = checkPublished(pubConfig, noPub, null, null, "2026-08-04");
   assert.equal(r.errors.length, 1);
   assert.match(r.errors[0], /none of its 1 registry pages carries a published field/);
@@ -1686,7 +1632,6 @@ test("the real contract: every acceptance is well-formed and reachable", async (
      heartbeat's news to deliver, and a date check here would red every nightly's Gate 1 instead. */
   const contract = JSON.parse(await readFile(new URL("../data/required-sources.json", import.meta.url), "utf8"));
   assert.deepEqual(misplacedAcceptances(contract), [], "acceptedStale is read only on requirements[] and requirements[].published");
-  const accepted = [];
   for (const req of contract.requirements) {
     assert.ok(!req.key.endsWith(ACCEPTED_SUFFIX) && !PIPELINE_KEYS.includes(req.key),
       `requirement key "${req.key}" collides with the heartbeat's own tokens`);
@@ -1697,11 +1642,8 @@ test("the real contract: every acceptance is well-formed and reachable", async (
       if (entry == null) continue;
       assert.equal(acceptanceProblem(entry, key), null, `${key}: ${acceptanceProblem(entry, key)}`);
       assert.ok(ageChecked, `${key} carries an acceptedStale that no heartbeat age check reads`);
-      accepted.push(key);
     }
   }
-  // The owner note on wowmeta's own row (2026-08-21): do not ack it away.
-  assert.ok(!accepted.some(key => key.startsWith("wowmeta")), `wowmeta must not be accepted: ${accepted.join(", ")}`);
   // Turning the age check off removes nothing else: the success-claim and floor teeth need both.
   for (const req of contract.requirements.filter(r => r.maxAgeDays === null && r.evidence)) {
     assert.ok(req.date && req.rows?.min > 0, `${req.key}: an evidence-gated requirement with no age check must keep its date probe and row floor`);

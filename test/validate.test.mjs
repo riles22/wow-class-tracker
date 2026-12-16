@@ -177,19 +177,13 @@ test("PTR metric era stays explicit and correct across active, closed, and later
   } finally { PHASES.ptr = originalPtr; }
 });
 
-test("validateData checks encounter-tiers, specsAffected, draft provenance, and full roster", async () => {
+test("validateData checks specsAffected, draft provenance, and full roster", async () => {
   const data = await loadData(ROOT);
   const broken = await withWriteups(structuredClone(data));
-  const [slug, enc] = Object.entries(broken.encounterTiers.raid)[0];
-  enc.tiers["Bard|Minstrel"] = "S";
-  Object.values(enc.tiers)[0] = enc.tiers[Object.keys(enc.tiers)[1]]; // keep shape valid
-  enc.tiers[Object.keys(broken.encounterTiers.raid[slug].tiers)[1]] = "SS";
   broken.ptrBuilds.builds[0].specsAffected.push("Swashbuckler Rogue");
   const writeup = broken.specs.find(s => s.ptr);
   delete writeup.ptr.source; delete writeup.ptr.sourceLabel;
   const errors = validateData(broken);
-  assert.ok(errors.some(e => e.includes('unknown spec "Bard|Minstrel"')));
-  assert.ok(errors.some(e => e.includes('tier "SS" not in the archon scale')));
   assert.ok(errors.some(e => e.includes('"Swashbuckler Rogue" matches no roster spec')));
   // auto-confirm policy: EVERY writeup must carry provenance (attribution is the honesty)
   assert.ok(errors.some(e => e.includes("writeup needs a source URL or sourceLabel")));

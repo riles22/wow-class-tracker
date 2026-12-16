@@ -47,8 +47,8 @@ test("320px landing links, keyboard comparison and first role filter", { skip },
   page.setDefaultTimeout(5000);
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  const documents = new Map([...paths, "/index.html"].map(path =>
-    [path, readFileSync(new URL("../dist" + path, import.meta.url), "utf8")]));
+  const documents = new Map([...paths, "/"].map(path =>
+    [path, readFileSync(new URL("../dist" + (path === "/" ? "/index.html" : path), import.meta.url), "utf8")]));
   await page.route(/^https?:/, route => {
     const url = new URL(route.request().url());
     const body = url.origin === origin && documents.get(url.pathname);
@@ -86,7 +86,7 @@ test("320px landing links, keyboard comparison and first role filter", { skip },
       await dialog.waitFor({ state: "hidden" });
     } else {
       // Early in a season there may be too few ratings. Still exercise the tracker.
-      await page.goto(origin + "/index.html");
+      await page.goto(origin + "/");
       const canCompare = await page.evaluate(isSpec => ["raid", "mplus"].some(bracket => {
         const rated = DATA.specs.filter(s => s.role === "DPS" && s.consensus?.[bracket]?.tier &&
           Number.isFinite(s.consensus[bracket].score));

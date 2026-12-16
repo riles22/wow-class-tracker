@@ -34,9 +34,9 @@ until the Season 3 flip. `PHASES.ptr` is `{ marker: "12.2 PTR", label: "12.2 PTR
 "2026-12-03" }`: `since` is the creation date of Blizzard's first development-notes post,
 "Midnight: Eclipse PTR Development Notes" (topic 2437748, the feed's `thread` key, post 1
 at 2026-12-03T17:52Z). `patchName` is "Eclipse", so the chip reads "12.2 PTR — ECLIPSE"
-and the stamp "PTR: 12.2". `SNAPSHOT_PHASE` is "12.2-ptr"; `PHASE_FLIP_DUE` stays null
-until Blizzard dates Season 3 (no date announced as of 2026-12-05 UTC; setting it is an
-owner step). What the open changed:
+and the stamp "PTR: 12.2". `SNAPSHOT_PHASE` is "12.2-ptr"; `PHASE_FLIP_DUE` is
+"2027-02-16", the planned 12.2 launch (owner decision 2026-12-15; Season 3 itself has no date
+yet). What the open changed:
 - **The forecast column is live again**: v15 with D3 weights, with v13 computing as the unpublished
   shadow. The frozen 12.1 artifact stood down (`frozenForecastActive`), its banner with it;
   `forecast-report.html` keeps the 12.1 grades, and the "12.1 forecast: X of Y right" chip
@@ -555,9 +555,10 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   a standing nag. Update `PHASE_FLIP_DUE` alongside the flip if launch slips. Since
   2026-12-01 the gate is `phaseFlipViolation` (check-refresh.mjs) and covers any phase
   ending `-ptr`, where it used to compare against the literal `"12.1-ptr"` and would have
-  stayed silent on a missed 12.2 flip. **`PHASE_FLIP_DUE` is `null`**, which keeps the gate
-  inert the way a null `LABEL_FLIP_DUE` does: Season 3 has no announced date. Setting it
-  is an owner step once a date is announced. The first snapshot after the PTR
+  stayed silent on a missed 12.2 flip. **`PHASE_FLIP_DUE` is "2027-02-16"**, the planned
+  12.2 launch, which Blizzard calls likely and subject to change (owner decision 2026-12-15;
+  null, which keeps the gate inert, until then). Season 3 has no announced date, so from
+  February 17 the gate asks for the flip or for a new date. The first snapshot after the PTR
   phase establishes the launch boundary. The report uses that boundary to
   locate the 14- and 28-day outcomes.
 - **`PHASES.livePatch` (`normalize.mjs`) — the in-season patch label,
@@ -1037,7 +1038,7 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
     sizes and dates. These selected logs and bug reports never change a grade.
   - **What is left on the tracker**: the forecast, PTR writeups, full patch and opinion
     history. The page's button,
-    "Open {spec} in the tracker", goes to `../index.html#spec=<class-spec>` for them. That
+    "Open {spec} in the tracker", goes to `../#spec=<class-spec>` for them. That
     slug is `specHashSlug`, which restates the template's `slugOf`; a build test reds if
     the template's line changes, and a UI invariant compares the link with `slugOf` run in
     the page.
@@ -1201,16 +1202,10 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   at 375px. A UI invariant pins the href and that the switch shares the identity line at
   1440, 1024 and 375px. An absolute https href needs no entry in the injection invariant's
   relative-href allowlist.
-- **Fight view**: `data/encounter-tiers.json` holds Archon per-boss (throughput) and
-  per-dungeon (score) tiers — single-source by design, labeled as Archon in the UI; the
-  Fight selector swaps the matching tier column. Refresh alongside the tier lists.
-  **Season-gated since the 2026-08-19 launch review**: the selector hides (and `fight=`
-  deep links go inert) while the file's `season` stamp ≠ `PHASES.liveSeason` — so it is
-  HIDDEN right now, until Archon's S2 encounter rebuild lands and stamps `s2`. The
-  per-boss/per-dungeon/survivability REGISTRY pages are `ancillary: true` in
-  sources.json (2026-08-19 audit, C1): era-verify still writes their `seasonVerified`
-  for the record, but they no longer gate the letter consensus — they feed this file
-  and drawer metrics, never the mean.
+- **No per-fight view** (removed 2026-12-15, owner decision). The Fight selector read Archon's
+  per-boss and per-dungeon tiers, whose data was still Season 1's, so it had been hidden all of
+  Season 2. Its code, `data/encounter-tiers.json` and its contract row are in git history, last
+  at `649bf2b`. An old `fight=` link is ignored and the rest of the link still applies.
 - `spec.tierSet` = the Season 2 set bonuses as fact: `{ set2, set4, asOf, source }`,
   official-notes/datamine-sourced (host-allowlisted). The drawer's "Season 2 tier set"
   box renders it as the primary line with the writeup's `ptr.set2/set4` as commentary
@@ -1266,8 +1261,8 @@ Mid-transition the consensus honestly shrinks ("consensus of 2") and recovers as
 update; the toolbar count, Source select and footer registry all say who is lagging —
 and since 2026-08-19 the toolbar says BOTH brackets' counts when a transition splits
 them ("consensus of 3 (raid) · 4 (M+) sources"), because one number would overstate a
-bracket. Pages marked **`ancillary: true`** (Archon's per-boss/per-dungeon/survivability
-cuts — encounter-tiers/metrics inputs, never letter inputs) are OUTSIDE the season gate
+bracket. Pages marked **`ancillary: true`** (Archon's survivability and Heroic-rankings
+pages — metric inputs, never letter inputs) are OUTSIDE the season gate
 in both `sourceSeasonOk` and `aheadSeasonFor` (2026-08-19 audit, C1: Archon's retired,
 un-reverifiable S1 per-dungeon page was keeping its fully S2-verified M+ lists dark).
 The flag is registry structure — Gate-0 protected, added only as a reviewed human edit.
@@ -1339,6 +1334,9 @@ legitimate host fails the run red and is added there as a reviewed code edit).
 ### `data/scales.json` — tier scales + normalization
 Each scale maps tiers onto one 0–100 axis; consensus = mean of available tier-list scores
 mapped through `consensus.bands`, divergence dot when spread ≥ `spreadThreshold`.
+The letter comes from the exact mean. The printed score is that mean rounded, held inside its
+letter's band (`shownScore`, 2026-12-15): Brewmaster Mythic+ had read "B 58" beside "A from 58".
+Older snapshots keep their saved scores, and `savedScore` corrects them when they are read.
 **`spreadThreshold` is 40 since 2026-12-05** (owner choice after a visitor audit; it was
 22, which marked 66 of 80 cells, 37 of 40 in raid, so ± stopped meaning anything). At 40 it
 marks 24 of 80 on that day's data. Display only: it changes no letter, score or snapshot,
@@ -1646,7 +1644,7 @@ data and its registry page fields (`snapshot`, `published`, `seasonVerified`, �
 What a requirement owns is read off its own probes in `required-sources.json`, never a
 field list: a `pages` date probe owns the pages it matches, `ratings` the source's letters,
 `metrics` and `leaderboardChecks` the rows they match, `fightProfiles`, `ptrDummy` and
-`survivability` those spec fields, `encounterTiers` all of `data/encounter-tiers.json`.
+`survivability` those spec fields.
 Registry pages no `pages` probe matches (Archon's three "Heroic rankings" pages, every page
 of a metrics source) belong jointly to that source's requirements without a `pages` probe,
 and anything owned jointly is held only when every owner is strictly degraded. The PTR
@@ -1881,7 +1879,6 @@ data/     specs.json · sources.json · scales.json · ptr-builds.json · commun
           see apply-community-overrides.mjs) ·
           creator-takes.json (qualitative layer — cited specialist takes[] + general-creator
           metaNotes[] season/meta outlook, never tiers) ·
-          encounter-tiers.json (per-boss/dungeon Archon tiers) ·
           required-sources.json (refresh contract: required sources, staleness thresholds,
           row floors, anomaly and per-source churn limits) · run-manifest.json (per-run status file — see
           "Run manifest + integrity gates") ·
@@ -2255,30 +2252,19 @@ entry (a date that is not a real `YYYY-MM-DD`, `reviewBy` before `since`, an emp
 reason, an unknown field, an entry on a pipeline key, or one placed anywhere but those two
 positions) accepts nothing and raises the pipeline key `accepted-stale-invalid`, checked
 every day even while its key is fresh.
-As of 2026-12-01 no requirement carries an `acceptedStale` entry. The last two were
-reviewed that day. `icyveins-published`'s (to 2026-12-01, for its lagging raid tank page)
-was removed because all six Icy Veins pages self-dated 2026-11-30. `archon-encounters`'s
-(to 2026-12-01) was replaced by a null `maxAgeDays` (owner decision 2026-12-01, below).
-`method-published` carries none. Its acceptance ran to 2026-11-15 with a pre-decision to
-drop Method's raid page if it still self-dated 2026-08-10 then; it did, and on 2026-11-29
-the owner chose to keep the page (dropping it moved 9 of 40 raid consensus letters) and
-not to renew, so the lapsed entry was removed and the key reds the heartbeat as a plain
-key on the Monday reminder. Do not drop the page on the old pre-decision; it is
-superseded. `archon-tiers` carries none, because the browser lane refreshes
+**Two entries are in force, both through 2027-02-16** (owner decision 2026-12-15), the planned
+12.2 launch: `method-published`, for Method's raid page, which still dates itself 2026-08-10, and
+`wowmeta`, whose publisher has put out nothing newer than 2026-09-15. On February 17 both return
+as new alerts. Method's page stays in the consensus (owner decision 2026-11-29: dropping it moved
+9 of 40 raid letters). `archon-tiers` carries none, because the browser lane refreshes
 it, and since 2026-10-28 neither do the other seven `archon-*` keys: the lane's Mythic-page
 extension (#114) refreshed them on 2026-10-27, so their 2026-11-01 entries (`since`
 2026-09-25, not renewed) were removed, and a stale one now reds the heartbeat as a plain
-key. `wowmeta` deliberately carries none (owner note 2026-08-21 on its row).
+key.
 `wcl-live-raid`/`wcl-live-mplus` no longer age at all: their `maxAgeDays` is null, the
 same form `blizzard-ptr` and `creators` already used, so the heartbeat skips them while
 the manifest row, the WCL evidence cross-check and the row floor still hold them to
-account. `archon-encounters` joined them on 2026-12-01 (owner decision): its per-boss and
-per-dungeon pages stay outside the browser lane, and `data/encounter-tiers.json` still holds
-Archon's Season 1 tiers, so the Fight selector has been hidden all of Season 2 and a dated
-acceptance would only bring the same question back. Its manifest row and row floor still
-apply; bringing the Fight view back means adding those pages to the lane, rebuilding the
-file for the live season and giving the row a `maxAgeDays` again. (The gear explorer's datasets were a `gearing` block of their own until the
-explorer was removed on 2026-10-28.)
+account.
 The old combined snapshot/manifest age rule was retired on 2026-12-12.
 Alerts cover published changes. A delayed checker or a same-day rerun can still
 change when a missed publication is noticed.

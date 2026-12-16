@@ -48,7 +48,7 @@ const nightlySources = {
   "watch-creators": ["creators"],
   "refresh-tiers": ["icyveins", "method", "wowhead", "archon-tiers"],
   "refresh-metrics": [
-    "archon-encounters", "archon-survivability", "archon-metrics", "archon-hps", "archon-heroic-dps",
+    "archon-survivability", "archon-metrics", "archon-hps", "archon-heroic-dps",
     "archon-heroic-hps", "archon-mplus-score", "archon-popularity", "wowmeta", "wcl-live-raid",
     "wcl-live-mplus", "murlok", "bloodmallet", "simulationcraft", "mythicstats",
     "wcl-leaderboard-raid", "wcl-leaderboard-mplus",

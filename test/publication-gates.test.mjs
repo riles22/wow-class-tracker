@@ -139,7 +139,7 @@ test("publication CLI needs all receipts and HEAD baselines, local mode can run 
   assert.equal(local.status, 0, local.stderr);
   assert.match(local.stdout, /no history snapshot/);
   assert.match(local.stdout, /no HEAD baseline/);
-  blocked("HEAD:data/specs.json", "HEAD:data/encounter-tiers.json", "HEAD:data/sources.json",
+  blocked("HEAD:data/specs.json", "HEAD:data/sources.json",
     "HEAD:data/history", "wcl-fetch/evidence.json", "published-evidence/evidence.json");
 
   const data = await loadData(root);
@@ -147,7 +147,7 @@ test("publication CLI needs all receipts and HEAD baselines, local mode can run 
   const latest = "data/history/" + day + ".json";
   mkdirSync(join(root, "data/history"));
   put(latest, { date: day, specs });
-  git("add", "data/specs.json", "data/sources.json", "data/encounter-tiers.json", "data/history");
+  git("add", "data/specs.json", "data/sources.json", "data/history");
   commit(git);
   const wclPath = "wcl-fetch/evidence.json", pagePath = "published-evidence/evidence.json";
   const wcl = { schemaVersion: 2, liveSeason: PHASES.liveSeason, attemptedAt, verdict: "network-failed", landed: {} };
@@ -178,7 +178,7 @@ test("publication CLI needs all receipts and HEAD baselines, local mode can run 
   rmSync(join(root, latest));
   blocked("HEAD:data/history");
   put(latest, { date: day, specs });
-  for (const file of ["specs", "sources", "encounter-tiers"]) {
+  for (const file of ["specs", "sources"]) {
     const name = "data/" + file + ".json";
     const before = get(name);
     put(name, {});
@@ -186,5 +186,5 @@ test("publication CLI needs all receipts and HEAD baselines, local mode can run 
     put(name, before);
   }
   commit(git);
-  blocked("HEAD:data/specs.json", "HEAD:data/sources.json", "HEAD:data/encounter-tiers.json");
+  blocked("HEAD:data/specs.json", "HEAD:data/sources.json");
 });

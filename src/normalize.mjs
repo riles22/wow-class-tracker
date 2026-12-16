@@ -282,8 +282,8 @@ export const nextPatchTierSources = (sources, bracket = null, liveSeason = PHASE
    EARLY out of the pre-launch consensus, in both cases because averaging two seasons
    into one number is the lie this column must never tell (DECISION 1).
 
-   Pages marked `ancillary: true` (per-boss/per-dungeon encounter cuts, survivability —
-   inputs to encounter-tiers.json and drawer metrics, never to the letter consensus) are
+   Pages marked `ancillary: true` (survivability and Heroic rankings —
+   inputs to drawer metrics, never to the letter consensus) are
    OUTSIDE this gate and outside aheadSeasonFor's page set (2026-08-19 audit, C1). The
    season test exists so the consensus never averages two seasons; a page that feeds no
    letters into the mean cannot cause that lie, but at the S2 transition Archon's retired
