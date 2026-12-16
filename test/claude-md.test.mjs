@@ -244,3 +244,13 @@ test("CLAUDE.md: coverage counts are computed, never hand-kept", async () => {
   assert.deepEqual(coverage.noRaidTake, specs.filter(s => !expertRead(s, takes, "raid")).map(name));
   assert.deepEqual(coverage.noMplusTake, specs.filter(s => !expertRead(s, takes, "mplus")).map(name));
 });
+
+test("CLAUDE.md stays short enough to load in every session", () => {
+  /* It reached 189 KB by 2026-12-15 because every change added its history here. Only people
+     edit it (the nightly never ships it), so this cannot cost a night. WHEN THIS FAILS: move
+     the reasons and measurements to docs/project-record.md and keep the rule. */
+  const GUIDE_LIMIT = 40 * 1024;
+  const size = Buffer.byteLength(claudeMd.replace(/\r\n/g, "\n"));
+  assert.ok(size <= GUIDE_LIMIT,
+    `CLAUDE.md is ${size} bytes, over the ${GUIDE_LIMIT} limit. Move history to docs/project-record.md.`);
+});

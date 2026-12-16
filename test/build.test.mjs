@@ -199,7 +199,7 @@ test("a mid-season livePatch moves the chip, its phone form and the Live: stamp,
      launch commit sets livePatch (nothing would move, 2026-09-25 review), and a later PTR
      cycle's ptr would outrank the fixture. Forced, this proves the same thing before the
      launch commit, after it and during a PTR cycle, so its assertions needed no edit at
-     launch (the launch commit's deliberate edits are listed beside livePatch in CLAUDE.md).
+     launch (the launch commit's deliberate edits are listed beside livePatch in docs/project-record.md).
      Its copy of the feed did: see the filter before the dormant build below. */
   const { PHASES, displayedLivePatch } = await import("../src/normalize.mjs");
   const livePatch = { label: "12.1.5", since: "2026-12-01" };

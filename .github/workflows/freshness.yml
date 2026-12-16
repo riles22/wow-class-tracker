@@ -44,7 +44,7 @@ on:
     # last 20 (2026-09-09..09-25) started 13:43-16:34 UTC against a 10:37 cron and all
     # finished by 16:54; GitHub started this heartbeat's last 20 runs (2026-09-06..09-25)
     # 1h54m-3h45m after its 17:23 cron. Odd minute for the same congestion reason as the
-    # nightly. The single-miss margin arithmetic lives in CLAUDE.md.
+    # nightly. The single-miss margin arithmetic is in docs/project-record.md.
     - cron: "23 19 * * *"
   workflow_dispatch:
 
