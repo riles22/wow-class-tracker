@@ -5139,7 +5139,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
     const L = PHASE.ptr.label, live = PHASE.liveLabel;
     return [
       ...(FROZEN_FC ? [] : [{ key:"delta", label:"vs "+live,
-        tip:`Our ${FC_PATCH} forecast score minus the live ${live} consensus score for this bracket, in points on the 0–100 axis. A letter pair shows when the forecast lands in a different tier.` }]),
+        tip:`Our ${FC_PATCH} forecast score minus the ${filteringLists() ? "published" : "live"} ${live} consensus score for this bracket, in points on the 0–100 axis. A letter pair shows when the forecast lands in a different tier.` }]),
       { key:"outlook", label:FC_PATCH+" outlook",
         tip:`Which way the ${L} points for the spec as a whole (not per bracket): from its writeup when one is on file, else the experts' takes, else the balance of buff and nerf lines in the official notes.` },
       { key:"takes", label:"Expert takes",
@@ -5154,11 +5154,13 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
   const plural = (n, word) => n+" "+word+(n === 1 ? "" : "s");
   function cycleCell(s, key){
     if(key === "delta"){
-      const p = s.projection?.[A.bracket], c = s.consensus?.[A.bracket];
+      // The forecast starts from the published consensus, so its gap is measured from that
+      // one even while the outdated-list filter swaps the consensus this table shows.
+      const p = s.projection?.[A.bracket], c = (s.published ?? s.consensus)?.[A.bracket];
       if(!p || !c || !Number.isFinite(p.score) || !Number.isFinite(c.score))
         return { score:null, html:'<span class="all-none" title="No forecast and live consensus to compare for this bracket">—</span>' };
       const d = Math.round(p.score - c.score);
-      const tip = `Forecast ${p.tier} (${p.score}/100) against live consensus ${c.tier} (${consensusDisplayScore(c)}/100): ${signed(d)} points`;
+      const tip = `Forecast ${p.tier} (${p.score}/100) against ${s.published ? "published" : "live"} consensus ${c.tier} (${consensusDisplayScore(c)}/100): ${signed(d)} points`;
       return { score:d, html:`<span class="mv" data-d="${d > 0 ? "up" : d < 0 ? "down" : ""}" title="${esc(tip)}">${d === 0 ? "=" : signed(d)}</span>`
         + (p.tier !== c.tier ? ` <span class="mnote">${esc(c.tier)}→${esc(p.tier)}</span>` : "") };
     }
@@ -5483,7 +5485,8 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
     // Visible, not a tooltip: a touch reader has no hover, and this is the surface people screenshot.
     const noteParts = !cycleColsOn() ? [] : [
       cycleView ? '<b>'+cycleL+' view.</b> “Ours: '+esc(FC_PATCH)+'” is our forecast for that patch; “'+liveL+' consensus” is today’s live tier lists, kept beside it for comparison.' : '',
-      ptrColsEmpty() ? 'No '+cycleL+' logs are on file yet, so no testing column shows.' : ''
+      ptrColsEmpty() ? 'No '+cycleL+' logs are on file yet, so no testing column shows.' : '',
+      filteringLists() && ccs.some(c=>c.key==="delta") ? 'Forecasts use published rankings, so “vs '+liveL+'” is measured from the published consensus, not the filtered one shown here.' : ''
     ].filter(Boolean);
     const eraNote = noteParts.length ? '<p class="all-eranote" id="all-eranote">'+noteParts.join(' ')+'</p>' : '';
     const cycleLegend = !ccs.length ? '' : ' The '+cycleL+' columns restate each spec’s card so the table can be sorted by them: the forecast’s gap to the live consensus in points, the outlook arrow and what set it, expert takes counted by what they say, the official note lines, and open bugs. None of them is a tier list, and none feeds one.';

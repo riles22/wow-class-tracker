@@ -1564,7 +1564,17 @@ cited evidence FOR a human ack — **the anomaly gate itself only accepts the
 human-supplied `anomaly_ack` workflow input**, and the churn gate only its own
 `source_churn_ack`, never anything agent-written; a
 manifest carrying the old `anomalyAck` field is rejected outright).
-`node src/check-refresh.mjs --manifest` enforces it in
+**The nightly's run notes go in `runNotes`** (2026-12-15): one optional list of plain
+strings per skill, `{ "ptr-watch": ["…"], "watch-creators": […], "refresh-tiers": […],
+"refresh-metrics": […] }`, saying what that skill did, found and left open. Since the
+2026-12-12 switch to the default permission mode the runner cannot write under
+`.claude/` (Claude Code protects that path and no allow rule overrides it), so four days of
+`log.md` entries were lost. Publish copies the notes into each `log.md` as one entry
+(`src/check-skill-logs.mjs`: one line each, at most 20 of 1,500 characters), and writes a
+receipt of source results for a skill with none. Write them fresh each run; a recovery agent
+keeps the primary's and adds its own. A malformed note is dropped and never fails the night.
+Local runs edit `log.md` directly and leave the field out.
+`node src/check-refresh.mjs --manifest` enforces the contract in
 the nightly publish gate — "success" claims are cross-checked against the actual stored
 snapshot/asOf dates (metric families use COVERAGE dates: the min-th-freshest row, so
 one fresh row can't vouch for a stale cut) and, for WCL rows, against

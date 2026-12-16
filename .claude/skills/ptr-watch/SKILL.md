@@ -591,6 +591,10 @@ article), read the open cycle: "12.2 PTR", patch 12.2.
    swept · ledger state · feed entries added · whether a new PTR cycle has opened. While a
    cycle is open, also record each WCL PTR zone's state (for 12.1 they were zone-54 PTR
    raid, zone-52 Dummy Dome, zone-56 PTR M+ and zone-57 Tidebound Grotto).
+   In the nightly, put these notes in
+   `data/run-manifest.json` under `runNotes["ptr-watch"]` instead (CLAUDE.md, "Run manifest"):
+   the runner cannot write under `.claude/`, and publish copies them here.
+   That covers everything else this file says to record in `log.md`.
    Prune `log.md` only in a local or interactive run, after moving any lesson that lives
    only in the entries being dropped into this file (the log's header says why).
 

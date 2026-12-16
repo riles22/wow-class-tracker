@@ -69,6 +69,9 @@ Fetch the current Midnight tier lists live and merge them into `data/specs.json`
    `cat >>` at the end. The log is NEWEST-FIRST and says so in its own header. This line said
    "Append" until 2026-08-15; obeying it is what left THIS log chronologically scrambled, so
    that a Read returned a July first page while this skill said to read "the last run".
+   In the nightly, put these notes in
+   `data/run-manifest.json` under `runNotes["refresh-tiers"]` instead (CLAUDE.md, "Run manifest"):
+   the runner cannot write under `.claude/`, and publish copies them here.
 
 ## Gotchas (hard-won — trust these over intuition)
 
