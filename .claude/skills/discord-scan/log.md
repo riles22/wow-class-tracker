@@ -5,6 +5,13 @@ run, after moving any lesson they hold into SKILL.md. Each entry records the
 **scanned-through** date the next run starts from. No post text, and no name of a player
 the server does not mark.
 
+- 2026-12-16 (interactive follow-up; scanned-through unchanged, 2026-12-16): Riley supplied the
+  public link to Yanix's Beast Mastery 12.2 review (Trueshot Lodge, Theorycrafters & Experts,
+  role read on the profile the same day). All seven slides read. It gives no overall verdict,
+  so by owner decision it landed as Beast Mastery's `ptrSetReview` (replacing Katydid's
+  12-09 post, which described an earlier build) and two bugs, `bm-bloodshed-no-dire-beast`
+  and `bm-bestial-wrath-pet-buff`; no writeup and no take. Not landed: the talent-tree and
+  AoE-scaling criticism, which has no lane without a verdict.
 - 2026-12-16 (local scheduled run, unattended, for Eclipse post #10) · **scanned-through:
   2026-12-16** for every author: the window ran from 2026-12-11 on all 14 servers. Searches
   per server: `12.2`, `ptr`, `tier set`, `bug`, each with `after:2026-12-10` (no `hotfix`:

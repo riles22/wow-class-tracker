@@ -302,6 +302,30 @@
       "reported": "2026-12-16",
       "sourceLabel": "Warcraft Priests #holy-general — Discord",
       "status": "open"
+    },
+    {
+      "id": "bm-bloodshed-no-dire-beast",
+      "class": "Hunter",
+      "spec": "Beast Mastery",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Bloodshed's bleed does not summon Dire Beasts",
+      "detail": "Yanix logged 360 ticks over three five-minute dummy tests with no Dire Beast, where about 14 were expected.",
+      "reported": "2026-12-16",
+      "source": "https://docs.google.com/presentation/d/e/2PACX-1vSjasxPvbjThGWvgRKCEbohhG2Uh7na1yDhn2g7jAi7kXAukodg0oHxip0RtzEIUk_9RsWUx3tzzhW_/pub",
+      "status": "open"
+    },
+    {
+      "id": "bm-bestial-wrath-pet-buff",
+      "class": "Hunter",
+      "spec": "Beast Mastery",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Bestial Wrath's own hit is not buffed by Bestial Wrath for the Call Pet and Animal Companion pets",
+      "detail": "The Apex talent's pet does get the buff, so its hit lands 20% harder than theirs.",
+      "reported": "2026-12-16",
+      "source": "https://docs.google.com/presentation/d/e/2PACX-1vSjasxPvbjThGWvgRKCEbohhG2Uh7na1yDhn2g7jAi7kXAukodg0oHxip0RtzEIUk_9RsWUx3tzzhW_/pub",
+      "status": "open"
     }
   ]
 }
