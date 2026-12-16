@@ -46,7 +46,7 @@ test("the refresh runner exercises socat inside Bubblewrap before either agent c
   }
 });
 
-test("both agents scrub their subprocess environment and publish only step outcomes as diagnostics", () => {
+test("both agents scrub their subprocess environment and publish only step outcomes and an outline as diagnostics", () => {
   for (const name of ["Primary full refresh", "Recovery pass"]) {
     const action = step(name);
     assert.match(action, /CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"/);
@@ -58,8 +58,17 @@ test("both agents scrub their subprocess environment and publish only step outco
   }
   const refresh = nightly.split("\n  refresh:\n")[1].split("\n  publish:\n")[0];
   assert.doesNotMatch(refresh, /agent-transcripts|claude-execution-output|agent-primary\.json|execution_file|tail -c/);
-  assert.equal(refresh.match(/uses: actions\/upload-artifact@/g)?.length, 1);
+  // Two uploads: the refresh output, and the outline that src/agent-outline.mjs makes from the
+  // agents' session files. The script runs from HEAD, and only its own output file leaves.
+  assert.equal(refresh.match(/uses: actions\/upload-artifact@/g)?.length, 2);
   assert.match(refresh, /name: nightly-refresh/);
+  assert.deepEqual(script("Outline the agent passes").trim().split("\n").map(line => line.trim()), [
+    'git show HEAD:src/agent-outline.mjs > "$RUNNER_TEMP/agent-outline.mjs"',
+    'node "$RUNNER_TEMP/agent-outline.mjs" "$HOME/.claude/projects" "$RUNNER_TEMP/nightly-outline.txt"',
+  ]);
+  const upload = step("Upload the agent outline");
+  assert.match(upload, /name: nightly-outline\s+retention-days: 7\s+if-no-files-found: ignore\s+path: \$\{\{ runner\.temp \}\}\/nightly-outline\.txt\n\n/);
+  assert.equal(refresh.match(/\.claude\/projects/g)?.length, 1);
   const report = step("Summarize refresh outcomes");
   assert.match(report, /if: always\(\)/);
   assert.deepEqual([...report.matchAll(/\$\{\{ (.*?) \}\}/g)].map(m => m[1]),

@@ -522,8 +522,7 @@ jobs:
             public-route diagnostics before attempting Archon; never solve/replay a human
             verification challenge. Availability is not verified game data or a new date.
             Report each requirement honestly, keep failed-fetch dates unchanged, and parse
-            source data only if actually accessible. Read encounter-tiers.json itself for
-            its season/date; its S1 archive remains quarantined until S2 observations land.
+            source data only if actually accessible.
 
             Rebuild data/run-manifest.json from scratch for THIS run — the committed copy is
             the PREVIOUS run's record and never excuses skipping work. It must contain today's
@@ -676,7 +675,6 @@ jobs:
             Never bypass a verification challenge or turn a successful HTTP response into
             fresh data without parsing/era verification. Retain last verified S2 letters
             with their original dates; they still contribute to consensus during outages.
-            Read encounter-tiers.json's actual season/date rather than copying old run prose.
 
             STABLE METRICS: use only the deterministic metrics-fetch/evidence.json
             and updates.json for Murlok/Mythicstats; apply the prepared updates,
@@ -783,6 +781,26 @@ jobs:
           printf '### Refresh outcomes\n\n- Primary agent — %s\n- Primary check — %s\n- Recovery agent — %s\n- Final check — %s\n' \
             "$(outcome "$PRIMARY")" "$(outcome "$PRIMARY_CHECK")" \
             "$(outcome "$RECOVERY")" "$(outcome "$FINAL_CHECK")" >> "$GITHUB_STEP_SUMMARY"
+
+      # What each pass did, for a night that went wrong: one line per tool call with its
+      # start, duration, tool name and result (src/agent-outline.mjs, read from HEAD because
+      # the agents can edit the checkout). Never a command, address, page text, caption or
+      # agent writing; those are why the raw transcripts left this repository's artifacts.
+      - name: Outline the agent passes
+        if: always()
+        continue-on-error: true
+        run: |
+          git show HEAD:src/agent-outline.mjs > "$RUNNER_TEMP/agent-outline.mjs"
+          node "$RUNNER_TEMP/agent-outline.mjs" "$HOME/.claude/projects" "$RUNNER_TEMP/nightly-outline.txt"
+      - name: Upload the agent outline
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nightly-outline
+          retention-days: 7
+          if-no-files-found: ignore
+          path: ${{ runner.temp }}/nightly-outline.txt
 
       # Everything the publish job may commit travels here — data/ (incl. the run
       # manifest) and the skill logs. dist/ is deliberately NOT transferred: publish

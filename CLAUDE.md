@@ -1917,6 +1917,7 @@ src/      build.mjs · template.html · tracker-disclosures.js ·
           indexnow.mjs (the IndexNow key, its key file's name, and the deploy's last step:
           post the live sitemap's addresses to api.indexnow.org, never failing a deploy) ·
           digest.mjs (per-run change digest) ·
+          agent-outline.mjs (the nightly's safe outline of each agent pass, one line per tool call) ·
           coverage.mjs (`npm run coverage` — the open cycle's writeup and take gaps,
           computed; the digest's coverage line and the claude-md test read the same function) ·
           check-refresh.mjs (manifest/freshness/anomaly/per-source churn/season-label/
@@ -1939,7 +1940,7 @@ src/      build.mjs · template.html · tracker-disclosures.js ·
           the S2 zone ENUMERATION the flip's WCL contract swap reads its zone ids from, and,
           while a PTR cycle is open, per-spec entry counts on that cycle's PTR zones, chosen
           by partition label; see docs/wcl-supported-collection.md, "PTR coverage")
-test/     normalize · validate · render · build · apply-metrics · apply-ratings ·
+test/     normalize · validate · render · build · apply-metrics · apply-ratings · agent-outline ·
           check-refresh · claude-md (pins THIS file's numeric claims against the code and
           data that own them — added 2026-08-15 after an audit found nothing checked
           CLAUDE.md against reality and it had been calling a 7-band scale 6-band since
@@ -2176,8 +2177,12 @@ a final deterministic completion gate (manifest rewritten + tests + build +
 check-refresh + WCL-credential health) fails the job with the real reason if the
 night is incomplete, and `data/` + skill logs go to the **publish** job as
 an artifact. Check the refresh job summary for the primary, recovery and completion
-outcomes. Raw agent logs and caption text stay off the diagnostic artifact and
-failure log paths. Both agent actions request subprocess scrubbing. The
+outcomes. **For a bad night, download the `nightly-outline` artifact** (owner decision
+2026-12-15; kept 7 days, on every run): `src/agent-outline.mjs` writes one line per tool call
+from Claude Code's own session files, with its start, duration, tool name and whether it
+failed, and it survives a pass that timed out. It never carries a command, an address, page
+text, a caption or agent writing. Raw agent logs and caption text stay off every artifact and
+failure log path. Both agent actions request subprocess scrubbing. The
 temporary refresh runner installs and verifies Bubblewrap and socat for
 agent isolation. (`dispatch-nightly.yml` auto-kicks a nightly run when a
 change to **`nightly.yml` or `dispatch-nightly.yml` specifically** lands on master (its
