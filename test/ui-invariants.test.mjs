@@ -3622,6 +3622,51 @@ ui("Compare all: the cycle's columns restate the spec's forecast gap, outlook, t
   assert.ok(checked > 30, `expected most rows to carry a gap, saw ${checked}`);
 });
 
+/* The forecast is built on the published consensus. With "Exclude outdated lists" on, the table
+   shows the filtered one, and "vs 12.1" used to subtract that: 36 of 40 raid gaps were wrong on
+   2026-12-15. The fixture pins the cell whatever tonight's data holds; the real filter is
+   compared as well while a list is outdated. */
+ui("Compare all: the forecast gap keeps the published baseline while outdated lists are excluded", async page => {
+  const data = payload();
+  if (data.meta.frozenForecast) return;
+  const fx = await page.evaluate(cycle => {
+    PHASE.ptr = cycle; PHASE.ptrSunset = false; state.era = "both";
+    const s = SPECS.find(x => x.projection?.raid && x.consensus?.raid);
+    s.projection = { ...s.projection, raid: { ...s.projection.raid, tier: "A", score: 80 } };
+    s.published = { ...s.consensus, raid: { ...s.consensus.raid, tier: "A", score: 77 } };
+    s.consensus = { ...s.consensus, raid: { ...s.consensus.raid, tier: "B", score: 50 } };
+    render();
+    return { cls: s.class, spec: s.spec };
+  }, ALL_CYCLE);
+  await page.click("#allbtn");
+  await page.waitForSelector("table.alltab tbody tr");
+  assert.equal((await allCells(page, fx.cls, fx.spec))["c:delta"], "+3", "80 against the published 77, not the filtered 50");
+
+  if (!data.listScenario || !data.meta.phases?.ptr) return;
+  const read = async hash => {
+    await page.goto("about:blank");
+    await page.goto("file://" + DIST + hash);
+    await page.waitForFunction(pageStarted);
+    await page.waitForSelector("table.alltab tbody tr");
+    const out = {};
+    for (const bracket of ["raid", "mplus"]) {
+      await page.click(`#all-bkt [data-bkt="${bracket}"]`);
+      Object.assign(out, await page.$$eval("table.alltab tbody tr", (rows, b) => {
+        const keys = [...document.querySelectorAll("table.alltab thead tr:first-child th")].map(th => th.dataset.k);
+        return Object.fromEntries(rows.map(r => [[b, r.dataset.cls, r.dataset.spec].join("|"),
+          r.children[keys.indexOf("c:delta")].textContent.replace(/\s+/g, " ").trim()]));
+      }, bracket));
+    }
+    return { out, note: await page.locator("#all-eranote").allInnerTexts() };
+  };
+  const published = await read("#view=all"), filtered = await read("#view=all&fresh=1");
+  assert.equal(await page.evaluate(() => filteringLists()), true, "the second read has the filter on");
+  assert.equal(Object.keys(published.out).length, data.specs.length * 2);
+  assert.deepEqual(filtered.out, published.out, "excluding a list moves no forecast gap");
+  assert.match(filtered.note.join(" "), /measured from the published consensus/);
+  assert.doesNotMatch(published.note.join(" "), /published consensus/);
+});
+
 /* A PTR measurement column shows once a spec has a row for it. The series are keyed to the open
    cycle, so before its logs land every cell was a dash, and visible text now says so instead. */
 ui("Compare all: a PTR measurement column with no rows is not drawn, and the table says why", async page => {

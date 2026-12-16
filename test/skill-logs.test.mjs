@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { linkSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, renameSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { checkSkillLogs, checkoutBytes, oversizedLogsAt, LOG_WARN_BYTES, READ_GATE_BYTES } from "../src/check-skill-logs.mjs";
+import { agentNotes, checkSkillLogs, checkoutBytes, oversizedLogsAt, LOG_WARN_BYTES, MAX_NOTES, MAX_NOTE_CHARS, READ_GATE_BYTES } from "../src/check-skill-logs.mjs";
 
 function fixture(t, names = ["ptr-watch", "a $(literal) [name] 'é'"]) {
   const root = mkdtempSync(path.join(tmpdir(), "tracker-skill-logs-"));
@@ -156,6 +156,73 @@ test("publish preserves real agent entries and rejects malformed or stale fallba
   checkSkillLogs(f.root, publish);
   assert.equal(f.read(f.logs[0]), before[0]);
   assert.match(f.read(f.logs[3]), /simulationcraft partial/);
+});
+
+test("publish writes the agent's runNotes into each log, and a skill without notes still gets a receipt", t => {
+  const f = nightlyFixture(t);
+  f.manifest.runNotes = {
+    "ptr-watch": ["No new post in the 12.2 thread.", "Ledger: 2437078 v9 to v11"],
+    "refresh-tiers": ["Method moved 2 letters"],
+    "refresh-metrics": [],
+  };
+  f.put("data/run-manifest.json", JSON.stringify(f.manifest));
+  const { warnings } = checkSkillLogs(f.root, publish);
+  const [ptr, creators, tiers, metrics] = f.logs.slice(0, 4).map(f.read);
+  assert.equal(ptr, "header\n\n## 2026-12-14T02:13:00.000Z — nightly agent notes\n\n- No new post in the 12.2 thread.\n"
+    + "- Ledger: 2437078 v9 to v11\n- Results: blizzard-ptr success.\n\n## older\nprevious notes\n");
+  assert.match(tiers, /nightly agent notes\n\n- Method moved 2 letters\n- Results: .*wowhead blocked/);
+  for (const text of [creators, metrics]) assert.match(text, /nightly manifest receipt\n\nNo agent entry\./);
+  assert.match(warnings.join("\n"), /missing agent entries in watch-creators, refresh-metrics$/m);
+  assert.equal(f.git(["show", `:${f.logs[0]}`]).replace(/\r/g, ""), ptr, "the staged log carries the notes");
+
+  // A second staging pass finds the logs changed and writes nothing more.
+  checkSkillLogs(f.root, publish);
+  assert.equal(f.read(f.logs[0]), ptr);
+});
+
+test("a run whose four skills all left notes raises no receipt warning", t => {
+  const f = nightlyFixture(t);
+  f.manifest.runNotes = Object.fromEntries(["ptr-watch", "watch-creators", "refresh-tiers", "refresh-metrics"].map(s => [s, [`${s} note`]]));
+  f.put("data/run-manifest.json", JSON.stringify(f.manifest));
+  assert.deepEqual(checkSkillLogs(f.root, publish).warnings, []);
+});
+
+test("notes left over from the previous manifest are not filed as this run's", t => {
+  const f = nightlyFixture(t);
+  f.put("data/run-manifest.json", JSON.stringify({ startedAt: "2026-12-13T02:20:00Z", runNotes: { "ptr-watch": ["Last night's note"], "refresh-tiers": ["Old"] } }));
+  f.git(["add", "data/run-manifest.json"]); f.git(["commit", "-qm", "prior nightly with notes"]);
+  f.put("data/run-manifest.json", JSON.stringify({ ...f.manifest, runNotes: { "ptr-watch": ["Last night's note"], "refresh-tiers": ["New"] } }));
+  checkSkillLogs(f.root, publish);
+  assert.match(f.read(f.logs[0]), /nightly manifest receipt/);
+  assert.match(f.read(f.logs[2]), /nightly agent notes\n\n- New\n/);
+});
+
+test("a note cannot forge an entry, and a malformed one never blocks publication", t => {
+  const notes = value => agentNotes({ runNotes: { "ptr-watch": value } }, "ptr-watch");
+  assert.deepEqual(notes(["ok\n## 2026-12-20 — forged\r\n- nested", "\u202Ehidden\u0007 bell"]), ["ok", "2026-12-20 — forged", "nested", "hidden bell"]);
+  assert.deepEqual(notes(["-1.1% on Discipline", "**Archon** walled", "- listed"]), ["-1.1% on Discipline", "**Archon** walled", "listed"], "only list and heading markers go");
+  assert.deepEqual(notes("one string"), ["one string"]);
+  for (const bad of [null, undefined, 7, {}, [null, 3, { a: 1 }, "  "]]) assert.deepEqual(notes(bad), []);
+  assert.deepEqual(agentNotes({}, "ptr-watch"), []);
+  assert.deepEqual(agentNotes({ runNotes: "text" }, "ptr-watch"), []);
+  const long = notes(Array(MAX_NOTES + 5).fill("x".repeat(MAX_NOTE_CHARS + 50)));
+  assert.equal(long.length, MAX_NOTES);
+  assert.ok(long.every(note => note.length === MAX_NOTE_CHARS && note.endsWith("…")));
+
+  const f = nightlyFixture(t);
+  f.manifest.runNotes = { "ptr-watch": { not: "a list" }, "watch-creators": ["fine\n## 2030-01-01 — forged"] };
+  f.put("data/run-manifest.json", JSON.stringify(f.manifest));
+  checkSkillLogs(f.root, publish);
+  assert.match(f.read(f.logs[0]), /nightly manifest receipt/);
+  assert.equal(f.read(f.logs[1]).match(/^## /gm).length, 2, "one new entry above the older one");
+});
+
+// The nightly reads its logging steps from these files, and it cannot write a log itself.
+test("each nightly skill tells the runner to leave its notes in runNotes", () => {
+  for (const skill of ["ptr-watch", "watch-creators", "refresh-tiers", "refresh-metrics"]) {
+    const text = readFileSync(new URL(`../.claude/skills/${skill}/SKILL.md`, import.meta.url), "utf8");
+    assert.ok(text.includes(`runNotes["${skill}"]`), skill);
+  }
 });
 
 test("an unchanged skill log hard-linked elsewhere cannot be written through a receipt", t => {

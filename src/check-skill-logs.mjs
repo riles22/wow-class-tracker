@@ -39,8 +39,10 @@ export function oversizedLogsAt(rev, root = ROOT) {
   return oversizedLogs(logsAt(git, rev), file => git(["show", `${rev}:${file}`]));
 }
 
-// The untrusted runner can be denied edits under .claude/. Only publish, after
-// Gate 3, can fill a missing entry. Never copy agent prose into a receipt.
+// Claude Code refuses unattended writes under .claude/ in the nightly's permission mode,
+// and no allow rule overrides that, so the agents cannot edit these logs. They leave their
+// notes in the manifest's runNotes instead, and publish, after Gate 3, writes the entry.
+// A skill with no notes gets a receipt of its source results, which never carries prose.
 const nightlySources = {
   "ptr-watch": ["blizzard-ptr"],
   "watch-creators": ["creators"],
@@ -52,6 +54,21 @@ const nightlySources = {
     "wcl-leaderboard-raid", "wcl-leaderboard-mplus",
   ],
 };
+
+/* One skill's notes from the manifest. The text is the agent's own, as a direct log edit
+   always was, so it is bounded and flattened: each note becomes one line, which can never
+   start a heading or pass for another run's entry. A wrong shape yields no notes rather
+   than an error, because a bad note must not cost the night its data. */
+export const MAX_NOTES = 20, MAX_NOTE_CHARS = 1_500;
+export function agentNotes(manifest, skill) {
+  return [manifest?.runNotes?.[skill]].flat()
+    .filter(note => typeof note === "string")
+    .flatMap(note => note.split(/\r?\n/))
+    .map(note => note.replace(/[\s\p{Cc}\p{Cf}]+/gu, " ").trim().replace(/^(?:(?:[-*+]|#+) )+/, ""))
+    .filter(Boolean)
+    .slice(0, MAX_NOTES)
+    .map(note => note.length > MAX_NOTE_CHARS ? note.slice(0, MAX_NOTE_CHARS - 1) + "…" : note);
+}
 
 function readRegular(root, file) {
   const parts = file.split("/");
@@ -66,26 +83,37 @@ function readRegular(root, file) {
 
 function fillMissingLogs(root, git, missing, allowed) {
   const manifest = "data/run-manifest.json";
-  const { startedAt, sources } = JSON.parse(readRegular(root, manifest));
+  const current = JSON.parse(readRegular(root, manifest));
+  const { startedAt, sources } = current;
   const previous = JSON.parse(git(["show", `HEAD:${manifest}`]));
   if (!(Date.parse(startedAt) > Date.parse(previous.startedAt))) throw new Error("Expected a newer nightly manifest");
   const timestamp = new Date(startedAt).toISOString();
   const results = new Map(sources.map(row => [row.source, row.result]));
   // Validate every target and value before the first write.
+  const noted = [];
   const updates = missing.map(file => {
     if (!allowed.includes(file)) throw new Error(`Missing HEAD skill log: ${file}`);
     const text = readRegular(root, file);
-    const rows = nightlySources[skillOf(file)].map(source => {
+    const skill = skillOf(file);
+    // Notes carried over unchanged from the last manifest describe that run, not this one.
+    const notes = agentNotes(current, skill);
+    const own = notes.length > 0 && JSON.stringify(notes) !== JSON.stringify(agentNotes(previous, skill));
+    if (own) noted.push(file);
+    const rows = nightlySources[skill].map(source => {
       if (!RESULTS.has(results.get(source))) throw new Error(`Missing or invalid nightly result for ${source}`);
       return `${source} ${results.get(source)}`;
     });
     const nl = text.includes("\r\n") ? "\r\n" : "\n";
-    const entry = [`## ${timestamp} — nightly manifest receipt`, "",
-      "No agent entry. Results from data/run-manifest.json for this run.", rows.join(", "), "", ""].join(nl);
+    const entry = own
+      ? [`## ${timestamp} — nightly agent notes`, "", ...notes.map(note => `- ${note}`),
+        `- Results: ${rows.join(", ")}.`, "", ""].join(nl)
+      : [`## ${timestamp} — nightly manifest receipt`, "",
+        "No agent entry. Results from data/run-manifest.json for this run.", rows.join(", "), "", ""].join(nl);
     const at = text.search(/^## /m);
     return [file, at < 0 ? text + nl + entry : text.slice(0, at) + entry + text.slice(at)];
   });
   for (const [file, text] of updates) writeFileSync(path.join(root, file), text);
+  return missing.filter(file => !noted.includes(file));
 }
 
 export function checkSkillLogs(root = ROOT, { stage = false, nightly = false } = {}) {
@@ -117,9 +145,9 @@ export function checkSkillLogs(root = ROOT, { stage = false, nightly = false } =
   if (stage && nightly) {
     const missing = Object.keys(nightlySources).map(skill => `${SCOPE}${skill}/log.md`).filter(file => !changed.includes(file));
     if (missing.length) {
-      fillMissingLogs(root, git, missing, allowed);
+      const receipts = fillMissingLogs(root, git, missing, allowed);
       const result = checkSkillLogs(root, { stage }); // repeat admission and measure the new content
-      result.warnings.push(`Added nightly manifest receipts for missing agent entries in ${missing.map(skillOf).join(", ")}`);
+      if (receipts.length) result.warnings.push(`Added nightly manifest receipts for missing agent entries in ${receipts.map(skillOf).join(", ")}`);
       return result;
     }
   }
