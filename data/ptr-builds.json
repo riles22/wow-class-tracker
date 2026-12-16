@@ -3,6 +3,37 @@
   "thread": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
   "builds": [
     {
+      "date": "2026-12-15",
+      "kind": "build",
+      "realm": "ptr",
+      "patch": "12.2",
+      "label": "Midnight: Eclipse (12.2) PTR Development Notes, post #10 — Housing updates (Showcase, copy-paste and multi-select decor, buying extra decor copies at home), a Radiant Screams play-with-the-developers event, Thraegar’s Stand dungeon testing, new gathering reagents, and class changes for 7 specs: a Guardian Druid Wild Guardian duration change, a Mistweaver Monk vitality cap increase (Master of Harmony) and a Brewmaster Monk Celestial Brew cut, Holy Priest Season 3 set buffs, a redesigned Affliction Warlock Shatter Soul and Demonology Warlock Season 3 4-set, and the Restoration Shaman Season 3 2-set +50% from post #9 reverted for this week’s PTR. Read from the canonical source: Linxy, us.forums topic 2437748 post 10, created 2026-12-15T22:32:05Z (version 1), as topic JSON with its heading nesting INTACT (the Mistweaver line sits under Hero Talents › Master of Harmony › Mistweaver; the Hellcaller fix under Affliction). Wowhead mirror: news=384250. Changes to Season 3 set bonuses are written as set edits (“Midnight Season 3 N-Set Bonus:”) so they vote; none touches the live Season 2 spec.tierSet. Logged by the 2026-12-16 nightly (~05:00 UTC).",
+      "forumPostNumber": 10,
+      "forumUrl": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/10",
+      "wowheadUrl": "https://www.wowhead.com/news=384250/new-class-tuning-and-new-gathering-reagents-patch-12-2-ptr-development-notes",
+      "icyveinsUrl": null,
+      "specsAffected": [
+        "Guardian Druid",
+        "Brewmaster Monk",
+        "Mistweaver Monk",
+        "Holy Priest",
+        "Restoration Shaman",
+        "Affliction Warlock",
+        "Demonology Warlock"
+      ],
+      "highlights": [
+        "Guardian Druid — Wild Guardian spirits now extend their duration if a new spirit would be summoned while one is already active; cooldown resets still occur.",
+        "Monk (Master of Harmony hero talents) — Aspect of Harmony’s vitality state indicators may now be tracked in the Cooldown Manager.",
+        "Mistweaver Monk — Master of Harmony: vitality cap increased to 300% of maximum health (was 100%).",
+        "Brewmaster Monk — Celestial Brew’s adjustment to magical stagger effectiveness reduced to 80% (was 100%); added a button highlight when the Midnight Season 3 4-set bonus resets the cooldown of Blackout Kick; Elixir of Determination’s cooldown may now be tracked in the Cooldown Manager.",
+        "Holy Priest — Midnight Season 3 2-Set Bonus: Discordant Note healing increased by 300%; Midnight Season 3 4-Set Bonus: casting Benediction conjures 5 Discordant Notes, and Echo of Light left by Discordant Note heals at 300% effectiveness (developers’ note: the set’s throughput did not match its intended value, so it is being increased to align more closely with the other healer set bonuses).",
+        "Restoration Shaman — Midnight Season 3 2-Set Bonus: post #9's damage and healing change to the bonus has been reverted for this week's PTR.",
+        "Affliction Warlock — Shatter Soul has been redesigned: it now increases the initial damage of Haunt by 30% and reduces its cooldown by 5 seconds (developers’ note: the previous version caused Haunt to fall off unexpectedly during heavy Soul Shard spending); Hellcaller: fixed an issue where Unstable Affliction would increase the stack count of Wither when cast through Shared Suffering.",
+        "Demonology Warlock — Midnight Season 3 4-Set Bonus: redesigned — when Doom reaches 3 stacks, it immediately detonates at 200% effectiveness (developers’ note: the previous 4-piece created an awkward opening sequence; the redesign is meant to need less tabbing between targets and smooth out the opener).",
+        "Non-class: Housing — Showcase (browse featured homes, submit a snapshot of your own, Visitor Codes), copy-paste and multi-select for decor, and buying more copies of owned decor while at home. Radiant Screams play-with-the-developers event on 2026-12-16 (us.forums topic 2451978). Season 3 — Thraegar’s Stand dungeon testing this week (us.forums topic 2451637). Professions — 5 new gathering reagents in the Mantle Vault, exchangeable with Laro Jann in the Deepskar camp."
+      ]
+    },
+    {
       "date": "2026-12-10",
       "kind": "build",
       "realm": "ptr",

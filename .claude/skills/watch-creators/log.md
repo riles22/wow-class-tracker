@@ -24,6 +24,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-16T04:54:50.000Z — nightly agent notes
+
+- 2026-12-16 nightly: 44/44 feeds HTTP 200 after retries (9 first answered 503). Keyword filter self-test passed. Supadata verdict ok: 1 requested, 1 fetched (Megasett aBSInivssbw).
+- aBSInivssbw (Megasett, 'PTR Mistweaver is a BLAST', 2026-12-15): a 2.5-minute set-gameplay short; its only strength remark restates his fuller 2026-12-13 M+ take with no bracket, so it is a reprise -> skipped[]. No take, no metaNote.
+- Queued iw49bpuHxXI (Kalamazi, 'Lock Changes! New PTR Build & Raid Night', 2026-12-15): covers post #10's Warlock changes. seen[] += KruvIM0wE9A (Psybear, description #wowforever).
+- Left unseen and unqueued: Bansherz retail raid stream VOD and +24 key PoV with log link (uncommentated shape), Dalaran Gaming Forever livestream and PvP duels, Harrek Forever raid video, Sha's 12.2 delay commentary (news, no spec read).
+- Results: creators success.
+
 ## 2026-12-15T16:14:37.000Z — nightly manifest receipt
 
 No agent entry. Results from data/run-manifest.json for this run.
