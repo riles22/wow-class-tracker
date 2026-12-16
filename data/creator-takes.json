@@ -9805,7 +9805,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"12.2 PTR Warlock Stuff | Raid Testing Thurs + Friday\" (published 2026-12-09), a 3h20m stream VOD of his own PTR dungeon runs and target-dummy checks on the build of the week, with no Warlock changes in it. He tested Demonology in one M+ key and on a five-target dummy. His first 12.2 PTR Demonology read; supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/meLi8NwavH4?t=10803",
       "claim": "He calls the new Season 3 Demonology set a step backwards and badly undertuned: in his test its 2-piece and 4-piece together came to roughly 3% of his damage, little more than the baseline Doom they build on, and he expects Blizzard to change the set or raise its numbers a lot. He still thinks the spec itself is fine (\"Demo seems not that bad\"), notes it changed little otherwise, and says it is too early to judge its tuning.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Warlock",
@@ -10128,6 +10128,55 @@
       "patchContext": "12.2 PTR — raid outlook, \"The Worldcore Mythic Raid Testing - December 10 - Restoration Shaman PoV\" (published 2026-12-14), a stream of four Mythic bosses tested on December 10 with other players on voice, after that day's healing and set buffs. Only his own closing read and his comments on his set are recorded.",
       "url": "https://youtu.be/nnnVaZgqB14?t=15795",
       "claim": "After four Mythic Worldcore bosses he calls Restoration Shaman very strong, but says Blizzard really needs to fix its Season 3 set: the bonus switches itself off during fights and the spec loses a lot of healing when it does. Earlier in the session he said the bug left him healing well below what the spec should manage, as if he had no set at all.",
+      "superseded": false
+    },
+    {
+      "superseded": false,
+      "class": "Warlock",
+      "spec": "Demonology",
+      "creator": "Kalamazi",
+      "date": "2026-12-15",
+      "sentiment": "nerf",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Lock Changes! New PTR Build & Raid Night\" (published 2026-12-15), a 4h43m stream VOD: target-dummy tests of the redesigned Season 3 Demonology 4-set from development-notes post 10, then one PTR dungeon key as Demonology, with other players speaking on the stream; only his own reads are recorded. Supersedes his 2026-12-09 12.2 PTR M+ read; his 2026-12-12 raid and 2026-12-13 both-brackets reads stay live, and nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/iw49bpuHxXI?t=14384",
+      "claim": "Playing it in a PTR key after the set redesign, he calls Demonology probably the worst spec overall in Mythic+ right now and says it needs buffs. In his eight-target dummy tests Doom came to only about 3-5% of his damage, because the new 4-set strengthens the marked target alone and leaves the surrounding enemies with a single basic Doom hit; he suspects part of that is a bug."
+    },
+    {
+      "superseded": false,
+      "class": "Paladin",
+      "spec": "Holy",
+      "creator": "AutomaticJak",
+      "date": "2026-12-09",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Talebound then PTR KEYS | UI in description!\" (published 2026-12-09), a stream VOD in which he sets up PTR healers and answers chat about the healer field before the week's Mythic raid testing; other players are on voice and only his own reads are recorded. He gives it as an outlook for next season, not as a test result. His first 12.2 PTR read for this spec; nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/-02b_hoFsno?t=15994",
+      "claim": "Going through the healers he says Holy Paladin looks like a good healer for 12.2 and, from a Mythic+ point of view, looks really good. He likes its Season 3 set a lot, while saying its maximum healing output still has to be seen."
+    },
+    {
+      "superseded": false,
+      "class": "Paladin",
+      "spec": "Holy",
+      "creator": "AutomaticJak",
+      "date": "2026-12-09",
+      "sentiment": "mixed",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"Talebound then PTR KEYS | UI in description!\" (published 2026-12-09), a stream VOD in which he sets up PTR healers and answers chat about the healer field before the week's Mythic raid testing; other players are on voice and only his own reads are recorded. He gives it as an outlook for next season, not as a test result. His first 12.2 PTR read for this spec; nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/-02b_hoFsno?t=16305",
+      "claim": "He expects Holy Paladin to be pretty good next season and thinks the set bonus should be really good, but is unsure about raid: it may be more of the same there, with very good spot healing that falls behind the healers built for raw throughput."
+    },
+    {
+      "class": "Shaman",
+      "spec": "Restoration",
+      "creator": "Hodevine",
+      "date": "2026-12-12",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, a post in Earthshrine #restoration (2026-12-12) while testing the Season 3 set on the 12.2 PTR. It was written when the set carried the 50% buff from development-notes post 9, which post 10 took back for the week of December 15. Their first 12.2 PTR take; only Mythic+ is named.",
+      "via": "discord",
+      "sourceLabel": "Hodevine (Earthshrine #restoration) — Discord",
+      "claim": "Expects Restoration Shaman to be incredibly strong in Mythic+ at least, if the Season 3 set went live as it was on the PTR that day.",
       "superseded": false
     }
   ],

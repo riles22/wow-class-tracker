@@ -162,7 +162,7 @@
             "bracket": "raid",
             "role": "DPS",
             "url": "https://www.icy-veins.com/wow/dps-rankings-tier-list",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "published": "2026-11-30",
             "seasonVerified": "s2"
           },
@@ -170,7 +170,7 @@
             "bracket": "raid",
             "role": "Healer",
             "url": "https://www.icy-veins.com/wow/healer-rankings-tier-list",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "published": "2026-11-30",
             "seasonVerified": "s2"
           },
@@ -178,7 +178,7 @@
             "bracket": "raid",
             "role": "Tank",
             "url": "https://www.icy-veins.com/wow/tank-rankings-tier-list",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "published": "2026-11-30",
             "seasonVerified": "s2"
           },
@@ -186,7 +186,7 @@
             "bracket": "mplus",
             "role": "DPS",
             "url": "https://www.icy-veins.com/wow/mythic-dps-tier-list",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "published": "2026-11-30",
             "seasonVerified": "s2"
           },
@@ -194,7 +194,7 @@
             "bracket": "mplus",
             "role": "Healer",
             "url": "https://www.icy-veins.com/wow/mythic-healer-tier-list",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "published": "2026-11-30",
             "seasonVerified": "s2"
           },
@@ -202,7 +202,7 @@
             "bracket": "mplus",
             "role": "Tank",
             "url": "https://www.icy-veins.com/wow/mythic-tank-tier-list",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "published": "2026-11-30",
             "seasonVerified": "s2"
           }
@@ -248,7 +248,7 @@
             "bracket": "raid",
             "role": "DPS",
             "url": "https://www.wowhead.com/guide/classes/tier-lists/dps-rankings-raids",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "published": "2026-12-02",
             "seasonVerified": "s2"
           },
@@ -256,7 +256,7 @@
             "bracket": "raid",
             "role": "Healer",
             "url": "https://www.wowhead.com/guide/classes/tier-lists/healer-rankings-raids",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "published": "2026-11-03",
             "seasonVerified": "s2"
           },
@@ -264,7 +264,7 @@
             "bracket": "raid",
             "role": "Tank",
             "url": "https://www.wowhead.com/guide/classes/tier-lists/tank-rankings-raids",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "published": "2026-12-02",
             "seasonVerified": "s2"
           },
@@ -272,7 +272,7 @@
             "bracket": "mplus",
             "role": "DPS",
             "url": "https://www.wowhead.com/guide/classes/tier-lists/dps-rankings-mythic-plus",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "published": "2026-10-22",
             "seasonVerified": "s2"
           },
@@ -280,7 +280,7 @@
             "bracket": "mplus",
             "role": "Healer",
             "url": "https://www.wowhead.com/guide/classes/tier-lists/healer-rankings-mythic-plus",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "published": "2026-10-13",
             "seasonVerified": "s2"
           },
@@ -288,7 +288,7 @@
             "bracket": "mplus",
             "role": "Tank",
             "url": "https://www.wowhead.com/guide/classes/tier-lists/tank-rankings-mythic-plus",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "published": "2026-10-23",
             "seasonVerified": "s2"
           }
@@ -307,42 +307,42 @@
             "bracket": "raid",
             "role": "DPS",
             "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/mythic/all-bosses",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "seasonVerified": "s2"
           },
           {
             "bracket": "raid",
             "role": "Healer",
             "url": "https://www.archon.gg/wow/tier-list/healer-rankings/raid/mythic/all-bosses",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "seasonVerified": "s2"
           },
           {
             "bracket": "raid",
             "role": "Tank",
             "url": "https://www.archon.gg/wow/tier-list/tank-rankings/raid/mythic/all-bosses",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "seasonVerified": "s2"
           },
           {
             "bracket": "mplus",
             "role": "DPS",
             "url": "https://www.archon.gg/wow/tier-list/dps-rankings/mythic-plus/10/all-dungeons/this-week",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "seasonVerified": "s2"
           },
           {
             "bracket": "mplus",
             "role": "Healer",
             "url": "https://www.archon.gg/wow/tier-list/healer-rankings/mythic-plus/10/all-dungeons/this-week",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "seasonVerified": "s2"
           },
           {
             "bracket": "mplus",
             "role": "Tank",
             "url": "https://www.archon.gg/wow/tier-list/tank-rankings/mythic-plus/10/all-dungeons/this-week",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "seasonVerified": "s2"
           },
           {
@@ -350,7 +350,7 @@
             "role": "All",
             "label": "Survivability tiers (Mythic raid)",
             "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/mythic/all-bosses",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "seasonVerified": "s2",
             "ancillary": true
           },
@@ -359,7 +359,7 @@
             "role": "DPS",
             "label": "Heroic rankings — DPS (95th-pct numbers)",
             "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/heroic/all-bosses",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "seasonVerified": "s2",
             "ancillary": true
           },
@@ -368,7 +368,7 @@
             "role": "Healer",
             "label": "Heroic rankings — Healer (95th-pct numbers)",
             "url": "https://www.archon.gg/wow/tier-list/healer-rankings/raid/heroic/all-bosses",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "seasonVerified": "s2",
             "ancillary": true
           },
@@ -377,7 +377,7 @@
             "role": "Tank",
             "label": "Heroic rankings — Tank (95th-pct numbers)",
             "url": "https://www.archon.gg/wow/tier-list/tank-rankings/raid/heroic/all-bosses",
-            "snapshot": "2026-12-15",
+            "snapshot": "2026-12-16",
             "seasonVerified": "s2",
             "ancillary": true
           }
@@ -795,7 +795,7 @@
         "mplus": "A"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 4,
+        "archon|raid|95th pct DPS (Mythic)": 3,
         "archon|raid|Popularity": 9,
         "archon|mplus|M+ score (95th pct)": 5,
         "archon|mplus|Popularity": 10,
@@ -992,8 +992,8 @@
       },
       "ranks": {
         "archon|raid|95th pct DPS (Mythic)": 14,
-        "archon|raid|Popularity": 8,
-        "archon|mplus|M+ score (95th pct)": 8,
+        "archon|raid|Popularity": 7,
+        "archon|mplus|M+ score (95th pct)": 7,
         "archon|mplus|Popularity": 8,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 8,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 16,
@@ -1087,7 +1087,7 @@
         "mplus": "A+"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 8,
+        "archon|raid|95th pct DPS (Mythic)": 7,
         "archon|raid|Popularity": 16,
         "archon|mplus|M+ score (95th pct)": 4,
         "archon|mplus|Popularity": 9,
@@ -1282,7 +1282,7 @@
         "archon|raid|95th pct DPS (Mythic)": 5,
         "archon|raid|Popularity": 4,
         "archon|mplus|M+ score (95th pct)": 22,
-        "archon|mplus|Popularity": 12,
+        "archon|mplus|Popularity": 13,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 6,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 24,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 17,
@@ -1772,7 +1772,7 @@
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Venomous Abyss, pooled)": 21,
         "warcraftlogs|mplus|Median raw DPS (12.1 PTR M+ keys, pooled)": 22,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 24,
-        "archon|raid|95th pct DPS (Heroic)": 17,
+        "archon|raid|95th pct DPS (Heroic)": 18,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 14,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 20,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 19,
@@ -2045,7 +2045,7 @@
         "mplus": "B"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 3,
+        "archon|raid|95th pct DPS (Mythic)": 2,
         "archon|raid|Popularity": 5,
         "archon|mplus|M+ score (95th pct)": 21,
         "archon|mplus|Popularity": 19,
@@ -2342,7 +2342,7 @@
       },
       "ranks": {
         "archon|mplus|M+ score (95th pct)": 23,
-        "archon|mplus|Popularity": 23,
+        "archon|mplus|Popularity": 24,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 19,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 25,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 26,
@@ -2353,7 +2353,7 @@
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 5T)": 18,
         "warcraftlogs|mplus|Median raw DPS (12.1 PTR M+ keys, pooled)": 15,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 21,
-        "archon|raid|95th pct DPS (Heroic)": 27,
+        "archon|raid|95th pct DPS (Heroic)": 26,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 25,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 25,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 21,
@@ -2369,7 +2369,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 21,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 26,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 25,
-        "archon|raid|95th pct DPS (Mythic)": 20,
+        "archon|raid|95th pct DPS (Mythic)": 18,
         "archon|raid|Popularity": 25,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 24,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 26,
@@ -2438,9 +2438,9 @@
         "mplus": "C"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 18,
-        "archon|raid|Popularity": 20,
-        "archon|mplus|M+ score (95th pct)": 26,
+        "archon|raid|95th pct DPS (Mythic)": 20,
+        "archon|raid|Popularity": 19,
+        "archon|mplus|M+ score (95th pct)": 25,
         "archon|mplus|Popularity": 11,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 4,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 22,
@@ -2878,7 +2878,7 @@
         },
         "mplus": {
           "tier": "S",
-          "score": 98,
+          "score": 100,
           "confidence": "low"
         }
       },
@@ -2890,7 +2890,7 @@
         },
         "mplus": {
           "tier": "S",
-          "score": 98,
+          "score": 100,
           "confidence": "low"
         }
       },
@@ -3007,7 +3007,7 @@
         "mplus": "A+"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 2,
+        "archon|raid|95th pct DPS (Mythic)": 4,
         "archon|raid|Popularity": 6,
         "archon|mplus|M+ score (95th pct)": 9,
         "archon|mplus|Popularity": 2,
@@ -3293,7 +3293,7 @@
         "mplus": "B"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 7,
+        "archon|raid|95th pct DPS (Mythic)": 8,
         "archon|raid|Popularity": 12,
         "archon|mplus|M+ score (95th pct)": 20,
         "archon|mplus|Popularity": 12,
@@ -3395,7 +3395,7 @@
       "ranks": {
         "archon|raid|95th pct DPS (Mythic)": 15,
         "archon|raid|Popularity": 18,
-        "archon|mplus|M+ score (95th pct)": 7,
+        "archon|mplus|M+ score (95th pct)": 8,
         "archon|mplus|Popularity": 19,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 25,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 14,
@@ -3407,7 +3407,7 @@
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 2T)": 15,
         "warcraftlogs|mplus|Median raw DPS (12.1 PTR M+ keys, pooled)": 8,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 17,
-        "archon|raid|95th pct DPS (Heroic)": 18,
+        "archon|raid|95th pct DPS (Heroic)": 17,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 20,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 19,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 20,
@@ -3505,7 +3505,7 @@
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 5T)": 14,
         "warcraftlogs|mplus|Median raw DPS (12.1 PTR M+ keys, pooled)": 16,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 27,
-        "archon|raid|95th pct DPS (Heroic)": 26,
+        "archon|raid|95th pct DPS (Heroic)": 27,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 26,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 27,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 26,
@@ -3604,7 +3604,7 @@
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Venomous Abyss, pooled)": 10,
         "warcraftlogs|mplus|Median raw DPS (12.1 PTR M+ keys, pooled)": 17,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 1,
-        "archon|raid|95th pct DPS (Heroic)": 7,
+        "archon|raid|95th pct DPS (Heroic)": 6,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 1,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 6,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 1,
@@ -3942,7 +3942,7 @@
         },
         "mplus": {
           "tier": "A+",
-          "score": 81,
+          "score": 83,
           "confidence": "low"
         }
       },
@@ -3954,7 +3954,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 70,
+          "score": 72,
           "confidence": "low"
         }
       },
@@ -3981,7 +3981,7 @@
       "ranks": {
         "archon|raid|95th pct DPS (Mythic)": 12,
         "archon|raid|Popularity": 15,
-        "archon|mplus|M+ score (95th pct)": 25,
+        "archon|mplus|M+ score (95th pct)": 26,
         "archon|mplus|Popularity": 22,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 24,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 13,
@@ -4091,7 +4091,7 @@
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Venomous Abyss, pooled)": 20,
         "warcraftlogs|mplus|Median raw DPS (12.1 PTR M+ keys, pooled)": 13,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 8,
-        "archon|raid|95th pct DPS (Heroic)": 6,
+        "archon|raid|95th pct DPS (Heroic)": 7,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 7,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 9,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 2,
@@ -4148,7 +4148,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 63,
+          "score": 62,
           "confidence": "low"
         }
       },

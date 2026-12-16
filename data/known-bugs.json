@@ -32,7 +32,7 @@
       "realm": "ptr",
       "patch": "12.2",
       "title": "Season 3 set's empowered Shadow Word: Death does not leave Shadow Word: Death's cooldown available",
-      "detail": "Clandon says testing the set means little until this is fixed.",
+      "detail": "Clandon says testing the set means little until this is fixed. Reported fixed in Warcraft Priests #disc-general on 2026-12-15 (Clandon), after development-notes post 10; no official note says so yet.",
       "reported": "2026-12-04",
       "sourceLabel": "Clandon (Warcraft Priests #disc-general) — Discord",
       "status": "open"
@@ -178,7 +178,7 @@
       "realm": "ptr",
       "patch": "12.2",
       "title": "Summon Darkglare's aura is removed early",
-      "detail": "Reported as still present after development-notes post 8.",
+      "detail": "Reported as still present after development-notes post 8, and again by Kalamazi on 2026-12-16 after post 10: the shorter Darkglare's 10-second window overrides the 20 seconds of the main one.",
       "reported": "2026-12-08",
       "sourceLabel": "Council of the Black Harvest #affliction — Discord",
       "status": "open"
@@ -241,6 +241,66 @@
       "detail": "Cherry reported rolling two Shadowburn bonuses in a build that could not cast the spell.",
       "reported": "2026-12-08",
       "source": "https://eu.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/647937/15",
+      "status": "open"
+    },
+    {
+      "id": "aff-mystic-vulnerability-ua-wither",
+      "class": "Warlock",
+      "spec": "Affliction",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Mystic Vulnerability still increases damage taken per stack of Unstable Affliction and Wither",
+      "detail": "Development-notes post 9 fixed the same problem for Agony. Kalamazi expects a fix to lower the spec's damage noticeably.",
+      "reported": "2026-12-16",
+      "source": "https://youtu.be/tT3KO-tzEo8?t=1219",
+      "status": "open"
+    },
+    {
+      "id": "aff-shatter-soul-haunt-reset",
+      "class": "Warlock",
+      "spec": "Affliction",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "With the redesigned Shatter Soul, Haunt's cooldown sometimes resets at random",
+      "detail": "Found by Kalamazi while testing development-notes post 10; the cause is not known.",
+      "reported": "2026-12-16",
+      "source": "https://youtu.be/tT3KO-tzEo8?t=90",
+      "status": "open"
+    },
+    {
+      "id": "mm-blood-fletching-void-shot",
+      "class": "Hunter",
+      "spec": "Marksmanship",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Void Shot critical strikes do not trigger Blood Fletching",
+      "detail": "Azortharion says simulations that leave the bug out favour a different build.",
+      "reported": "2026-12-12",
+      "sourceLabel": "Azortharion (Trueshot Lodge #mm-ptr) — Discord",
+      "status": "open"
+    },
+    {
+      "id": "aug-s3-4set-void-strike-replace",
+      "class": "Evoker",
+      "spec": "Augmentation",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Season 3 4-set: the upgraded Void Strike does not properly replace Azure Strike",
+      "detail": "Still reported after development-notes post 10, along with a global-cooldown fault when Azure Strike is cast.",
+      "reported": "2026-12-15",
+      "sourceLabel": "Wyrmrest Temple #augmentation — Discord",
+      "status": "open"
+    },
+    {
+      "id": "hpriest-echo-of-light-300",
+      "class": "Priest",
+      "spec": "Holy",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "All Echo of Light healing is about 300% stronger, not only the part left by Discordant Notes",
+      "detail": "Found after development-notes post 10 raised the Season 3 4-set's Echo of Light. Holy Priest's PTR healing numbers from that build read too high until it is fixed.",
+      "reported": "2026-12-16",
+      "sourceLabel": "Warcraft Priests #holy-general — Discord",
       "status": "open"
     }
   ]

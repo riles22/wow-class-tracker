@@ -24,6 +24,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-16 (~15:30 UTC, local scheduled run) · 2 videos distilled · 3 takes · 0 metaNotes · queue 1→0
+
+44 of 44 feeds read; 182 unseen in-cycle videos (since 2026-12-03). Anonymous yt-dlp lane: nine captions landed, then HTTP 429 on the tenth video (NeekapHere's weekly news, WCnDQXaPmd4), and the lane stopped with no retry.
+
+- [Kalamazi's raid-night stream](https://www.youtube.com/watch?v=iw49bpuHxXI) (12-15, 4h43m; the queued video; read the Warlock passages, the dummy tests and the close): one 12.2 PTR M+ Demonology take (nerf), superseding his 12-09 M+ take. His raid remarks (Affliction and Demonology ahead of Destruction) restate his 12-12 reads, so nothing was written for them.
+- [AutomaticJak's 12-09 stream](https://www.youtube.com/watch?v=-02b_hoFsno) (read the healer discussion near the end): two Holy Paladin takes, 12.2 PTR M+ (buff) and raid (mixed), his first for that spec this cycle. His Discipline remarks are older than his 12-11 reads; his Preservation remark hedges both ways.
+- To `skipped[]` with reasons: Kalamazi's 12-16 change breakdown (set review and bug reports, no verdict), Critcake's Fury PTR keys, AutomaticJak's 12-06 Discipline keys, Clandon's 12-04 raid testing, Sha's tank keys, Whispyr's second raid-testing day and Kalamazi's 12-06 stream (not mined: every lens is replaced by later reads).
+- Not fetched or queued: Dalaran Gaming's 12.2 Affliction video (Warlock is outside his registered classes), boss and item guides, 12.2 delay news, WoW: Forever, PvP duels and key streams, and the rest of the in-cycle backlog.
+
 ## 2026-12-16T05:52:14.000Z — nightly agent notes
 
 - 2026-12-16 rerun: 44/44 feeds polled (many 503s cleared after up to 10 backoff rounds).

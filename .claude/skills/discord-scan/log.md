@@ -5,6 +5,41 @@ run, after moving any lesson they hold into SKILL.md. Each entry records the
 **scanned-through** date the next run starts from. No post text, and no name of a player
 the server does not mark.
 
+- 2026-12-16 (local scheduled run, unattended, for Eclipse post #10) · **scanned-through:
+  2026-12-16** for every author: the window ran from 2026-12-11 on all 14 servers. Searches
+  per server: `12.2`, `ptr`, `tier set`, `bug`, each with `after:2026-12-10` (no `hotfix`:
+  no live hotfix with class lines landed); first results page only. Follow-ups for the
+  open-bug re-checks: `putrefy`, `void slash`, `overflow`, `cenarius`, `crash`, `lock and
+  load`, `vigilance`, `shatter soul`, `heavy handed`. Read all 14; none skipped; the focus
+  check ran before every query and stopped five batches (a closed banner moved the search box,
+  and Discord keeps each server's last query), so nothing was typed outside a Search box.
+  Landed: a take from Hodevine (Earthshrine, MVP (Restoration), read on the profile
+  2026-12-16, a new Shaman entry; Restoration, M+, `buff`, 12-12). Three 12.2 PTR bugs:
+  `mm-blood-fletching-void-shot` (Azortharion, Trueshot Lodge #mm-ptr, 12-12),
+  `aug-s3-4set-void-strike-replace` (Wyrmrest Temple #augmentation, 12-15) and
+  `hpriest-echo-of-light-300` (Warcraft Priests #holy-general, 12-16). No writeup: no post
+  gave an overall verdict. **Open bugs re-checked:** `disc-s3-swd-cooldown` reported fixed by
+  Clandon in #disc-general on 12-15, with no official note: stays open, one sentence added.
+  Still reported broken inside the window: `hpal-s3-2set-uncapped` (Clarius, 12-13 and 12-15)
+  and `aff-mystic-vulnerability-ua-wither` (asked about 12-13). Nothing new on
+  `feral-login-crash`, `feral-swipe-void-slash`, `feral-s3-4set-duration`,
+  `unholy-s3-2set-putrefy-stacks`, `rdruid-emerald-overflow-rejuv`,
+  `rdruid-doc-hot-extension-without-call`, `mm-s3-lnl-midcast-void-shot`,
+  `hpal-vigilance-divine-protection`, `pwar-s3-2set-heavy-handed`,
+  `fury-s3-4set-reck-cdr-aoe`, `aff-darkglare-aura-early`, `aff-seed-shatter-soul` or
+  `rsham-s3-set-disables-midcombat` (an Earthshrine MVP expects the 2-set bug to be fixed; no
+  one confirmed it). The two Unholy bugs and the Destruction one came from articles and
+  forums, not a server. Roles read off the profile popout and not counted: a Protection
+  Warrior player with Valarjar (Skyhold), a Shadow player with a news role (Warcraft Priests),
+  an Augmentation player with the spec role only (Wyrmrest Temple). Not landed, below the bar:
+  a Brewmaster "mastery bug" with no description, a Devourer 2-set bug its reporter cannot
+  reproduce, talk of Holy Priest notes healing enemies (unclear whether post #10 fixed it),
+  Shadow AoE complaints. Report only: Yanix (Trueshot Lodge, Theorycrafters & Experts) linked
+  a long Beast Mastery 12.2 write-up in #bm-ptr on 12-16; links inside posts are not opened.
+  Roles moved from Unclear: none. No post addressed Claude. Content-filter gaps: none.
+  Transport notes: clicking the server icon keeps page helpers alive between servers; clear
+  the old query with the box's own X; read the messages around a hit before landing it (an
+  "infinite Brand" set bug turned out to be a Dragonflight story).
 - 2026-12-11 (local scheduled run, unattended, for Eclipse post #9) · **scanned-through:
   2026-12-11** for every author: the window ran from 2026-12-10 on all 14 servers. Searches
   per server: `12.2`, `ptr`, `tier set`, `bug`, each with `after:2026-12-09` (no `hotfix`: no

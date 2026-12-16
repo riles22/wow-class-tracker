@@ -25,6 +25,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-16 (~15:15 UTC, local scheduled run) — 0 feed entries; two set reviews replaced
+
+- Official ledger: live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) equal to the stored ledger except check times; installed; `check-official-notes --base=HEAD` passes. No new "Midnight Hotfixes" topic.
+- Eclipse thread 2437748 still ends at post 10 (12-15, version 1). Wowhead RSS (40 items) and the forum staff-post feed: no 12.2 PTR build, PTR hotfix round or live class tuning since post 10; the December 15 12.1.7 hotfixes are non-class and already in the ledger.
+- Set reviews: [Itamae's Vengeance review](https://www.wowhead.com/news=384257/not-much-to-say-about-vengeances-2-set-but-the-4-set-is-interesting-in-patch-12) (Wowhead, 12-16) replaced Rembourrage's 12-11 post; [Kalamazi's test of the redesigned Demonology 4-set](https://youtu.be/tT3KO-tzEo8?t=342) (12-16) replaced Cherry's 12-08 post, which described the old design. The Vengeance article reviews the set only, so no writeup.
+- Bugs: `checkedThrough` stays 2026-12-15, the newest feed entry, which the nightly compared with all 18 then open. Two Affliction bugs added from Kalamazi's video (`aff-mystic-vulnerability-ua-wither`, `aff-shatter-soul-haunt-reset`), and his detail on `aff-darkglare-aura-early`. The Discord scan ran because post 10 is newer than its last scan.
+
 ## 2026-12-16T05:52:14.000Z — nightly agent notes
 
 - 2026-12-16 rerun (startedAt 05:52Z): 12.2 thread 2437748 JSON read, no post after #10 (2026-12-15, v1, already logged); posts #1/#6-#9 versions unchanged.

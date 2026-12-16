@@ -1,14 +1,6 @@
 {
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
-  "videos": [
-    {
-      "id": "iw49bpuHxXI",
-      "creator": "Kalamazi",
-      "title": "Lock Changes! New PTR Build & Raid Night",
-      "published": "2026-12-15",
-      "queuedAt": "2026-12-16"
-    }
-  ],
+  "videos": [],
   "skipped": [
     {
       "id": "02rLfzEKLq4",
@@ -3536,6 +3528,55 @@
       "creator": "Megasett",
       "title": "PTR Mistweaver is a BLAST • #midnight #worldofwarcraft #mistweaver #monk",
       "reason": "A 2.5-minute 12.2 PTR gameplay short on the Season 3 set's Thunder Focus Tea cooldown loop with Zen Pulse and Heart of the Jade Serpent, the Spirit Font change and Life Cocoon as a spot heal. Its only strength remark (\"competitive damage and healing\") restates his fuller 2026-12-13 M+ read in one line with no bracket, so it is a reprise, not a new take.",
+      "verifiedAt": "2026-12-16"
+    },
+    {
+      "id": "tT3KO-tzEo8",
+      "creator": "Kalamazi",
+      "title": "Even MORE 12.2 PTR Warlock Changes & Overhauls!",
+      "reason": "Transcript read in full 2026-12-16 (22 minutes): a mechanics walk-through of post 10's Warlock changes with no spec-strength verdict. Its read of the redesigned Demonology 4-set is that spec's ptrSetReview, and its Affliction bug reports are in known-bugs.json. His strength read of Demonology came from the 2026-12-15 stream.",
+      "verifiedAt": "2026-12-16"
+    },
+    {
+      "id": "aR7cJEJfj2Y",
+      "creator": "Critcake",
+      "title": "S3 PTR Fury M+ testing",
+      "reason": "Captions scanned for verdicts and the close read 2026-12-16: a Fury PTR key stream, mostly encounter dialogue and party chat. Its spec remarks (more Recklessness uptime even once the 4-set bug is fixed, weak cooldowns if the raid leans on damage amps) restate his 2026-12-05 read without grading the spec.",
+      "verifiedAt": "2026-12-16"
+    },
+    {
+      "id": "Bi55plZnxMc",
+      "creator": "AutomaticJak",
+      "title": "PTR M+! Holy/Disc | UI in description!",
+      "reason": "Captions scanned for verdicts and the close read 2026-12-16: his first Season 3 PTR dungeons as Discipline (\"so far so good\", Oracle more consistent than Voidweaver). An in-spec comparison and a first impression, both replaced by his fuller 2026-12-11 Discipline reads.",
+      "verifiedAt": "2026-12-16"
+    },
+    {
+      "id": "s77l5pP4tuk",
+      "creator": "Clandon",
+      "title": "PTR Raid Testing",
+      "reason": "Captions scanned for verdicts 2026-12-16: a guild raid-testing VOD with many voices and no speaker labels. The Discipline remarks compare Oracle with Voidweaver and say the broken set feels clunky; his 2026-12-08 read of the spec is later and fuller.",
+      "verifiedAt": "2026-12-16"
+    },
+    {
+      "id": "tWh8tqtlp58",
+      "creator": "Sha",
+      "title": "PTR Testing | BDK & Pwar probably",
+      "reason": "Captions scanned for verdicts 2026-12-16: Blood and Protection Warrior PTR keys, outside his Brewmaster scope. One exchange names Brewmaster among the two weakest tanks for next season with fine survivability, a short reprise of his 2026-12-10 tank test.",
+      "verifiedAt": "2026-12-16"
+    },
+    {
+      "id": "F4YyVlsnPEM",
+      "creator": "Kalamazi",
+      "title": "12.2 PTR Warlock M+ Testing & Christmas Tree",
+      "reason": "Captions fetched 2026-12-16 but not mined: a 2026-12-06 stream whose Mythic+ Warlock testing is replaced in every lens by his reads of 2026-12-09, 12-12, 12-13 and 12-15, all made on later builds.",
+      "verifiedAt": "2026-12-16"
+    },
+    {
+      "id": "eqnGHrdkbnA",
+      "creator": "Whispyr",
+      "title": "[PTR Assassination] Day 2 Raid Testing",
+      "reason": "Captions scanned for every Assassination passage 2026-12-16: raid-testing pulls on voice. His set remarks (adds gameplay, Shiv's 2,000% bonus, combo points from the cone) are the same read he gave in full in his 2026-12-07 overview, which is on file for both brackets.",
       "verifiedAt": "2026-12-16"
     }
   ],

@@ -1031,7 +1031,7 @@
           "specs": [
             "Holy"
           ],
-          "latest": "How Is Healing in Midnight Season 2? (v-h_ahehYaA, 2026-10-06) — distilled 2026-10-06 into 5 takes, his end-of-season healing summation after Mythic Ula’tek and +20s on both Priest specs: Holy Priest buff in M+ (both Priest specs can compete at +20, i.e. inside the 0.1% title range, and Holy’s freedom from mana is why it is in a fantastic position — which he says is not sustainable design), Discipline Priest mixed in M+ (pushes far from the start but falls off in some dungeons, and he counts it among the healers lagging behind; the dungeon Atonement change was a massive step up with room to go further), Restoration Druid buff in BOTH brackets on one claim (rising through the M+ ranks on accumulated buffs, and as a direct consequence now one of the top raid HPS healers — his worked example for wanting separate raid and M+ healing modifiers), and Mistweaver Monk nerf in raid (the late mastery rework of the previous PTR cycle left it, in his view, in a very poor raid position). His Holy Paladin and Restoration Shaman passages are mana-economy design criticism, and his single Preservation sentence illustrates the modifier tension rather than stating a standing read, so none of the three was distilled."
+          "latest": "Talebound then PTR KEYS (-02b_hoFsno, 2026-12-09) — distilled 2026-12-16 into two 12.2 PTR Holy Paladin takes: really good from a Mythic+ point of view, with raid throughput the open question."
         },
         {
           "name": "MadSkillzzTV",
@@ -1491,6 +1491,21 @@
           },
           "latest": "Season 3 Tier Set — Earthshrine #restoration (2026-12-04)",
           "verifiedDate": "2026-12-06"
+        },
+        {
+          "name": "Hodevine",
+          "credential": "Earthshrine MVP with the Restoration role, which the server gives to helpful, knowledgeable members of its Restoration channels",
+          "specs": [
+            "Restoration"
+          ],
+          "transcribable": false,
+          "discordMark": {
+            "server": "Earthshrine",
+            "role": "MVP (Restoration)",
+            "verifiedDate": "2026-12-16"
+          },
+          "latest": "Restoration Shaman and its Season 3 set on the 12.2 PTR — Earthshrine #restoration (2026-12-12)",
+          "verifiedDate": "2026-12-16"
         }
       ],
       "sites": [
@@ -1513,7 +1528,7 @@
           "credential": "Wowhead Affliction guide author; Team Liquid",
           "url": "https://www.youtube.com/watch?v=yOY7U5bDvsU",
           "channelId": "UCp4IOwajCQ50sEqp-SA4g8g",
-          "latest": "12.2 PTR Warlock Stuff | Raid Testing Thurs + Friday (meLi8NwavH4, 2026-12-09) — distilled 2026-12-10 into three 12.2 PTR takes: reworked Affliction is good but not overpowered in PTR keys (top 20%, maybe top 10%), the new Season 3 Demonology set is badly undertuned (about 3% of his damage) while the spec itself seems fine, and Destruction is unchanged apart from its set with a profile he calls dated.",
+          "latest": "Lock Changes! New PTR Build & Raid Night (iw49bpuHxXI, 2026-12-15) — distilled 2026-12-16 into one 12.2 PTR M+ take: after the 4-set redesign he calls Demonology probably the worst spec overall in Mythic+ and says it needs buffs.",
           "verifiedDate": "2026-05-30"
         },
         {
