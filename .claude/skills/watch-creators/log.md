@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-16T20:05:12.000Z — nightly agent notes
+
+- 2026-12-16 nightly (20:05Z): 44/44 feeds HTTP 200. Keyword filter self-test passed (positive and negative cases). Supadata verdict ok: 0 requested (queue empty at start); 51 counted requests in 30 days, no limit reported.
+- New since the 15:30Z local run: queued iPNqfvcdvmk (Harrek, "Calibration Chamber: 12.2 PTR Dummy Dome Healer Testing", 12-16) and OlNiR94aflY (AutomaticJak, "Every Healer's Mana Changes in Midnight S3", 12-16). seen[] += K-RPszNcqpg (izen, description places it in WoW: Forever raids) and wkBIip0_YeA (Supatease, "Testing PVP After Gear Changes WoW Forever").
+- Left unseen and unqueued: Dalaran Gaming 12.2 PTR livestream p5Yrlp6TqHw (may still be live; general roundup) and Winter Veil farming video, Critcake "PTR Arms/Fury M+" key stream 3KP2FxhzqRE (his earlier PTR key stream was a verified skip), MadSkillzz Forever Resto stream, Supatease gold farming. No takes or metaNotes added.
+- Results: creators success.
+
 ## 2026-12-16 (~15:30 UTC, local scheduled run) · 2 videos distilled · 3 takes · 0 metaNotes · queue 1→0
 
 44 of 44 feeds read; 182 unseen in-cycle videos (since 2026-12-03). Anonymous yt-dlp lane: nine captions landed, then HTTP 429 on the tenth video (NeekapHere's weekly news, WCnDQXaPmd4), and the lane stopped with no retry.

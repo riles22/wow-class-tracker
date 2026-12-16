@@ -1,6 +1,21 @@
 {
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
-  "videos": [],
+  "videos": [
+    {
+      "id": "iPNqfvcdvmk",
+      "creator": "Harrek",
+      "title": "Calibration Chamber: 12.2 PTR Dummy Dome Healer Testing",
+      "published": "2026-12-16",
+      "queuedAt": "2026-12-16"
+    },
+    {
+      "id": "OlNiR94aflY",
+      "creator": "AutomaticJak",
+      "title": "Every Healer's Mana Changes in Midnight S3",
+      "published": "2026-12-16",
+      "queuedAt": "2026-12-16"
+    }
+  ],
   "skipped": [
     {
       "id": "02rLfzEKLq4",
@@ -4136,7 +4151,9 @@
     "kyaurzboGU8",
     "wZYs3wXjp7w",
     "KruvIM0wE9A",
-    "sz-TRALq7xc"
+    "sz-TRALq7xc",
+    "K-RPszNcqpg",
+    "wkBIip0_YeA"
   ],
   "seenNote": "Video ids already considered by an earlier run that carry no richer record — migrated 2026-08-08 from backticked ids in watch-creators/log.md when the seen-set stopped being derived from prose. Distilled videos are cited by their take's url, transcript-verified rejects live in skipped[], and queued ones in videos[]; this lane is only for the remainder. Append here when a run dismisses a video at DISCOVERY (pre-cycle date, already-processed) without fetching a transcript."
 }

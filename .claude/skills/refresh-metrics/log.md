@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-16T20:05:12.000Z — nightly agent notes
+
+- 2026-12-16 nightly: Murlok 40 rows applied from the collector (source date 2026-12-16). Mythicstats invalid on period 1094 (population not verified), 0 rows, period-1093 series kept.
+- SimC: new build HEAD 6fb04ed143 (hotfix 2026-12-15), Last-Modified 2026-12-16; 24 DPS specs merged at asOf 2026-12-16 (Outlaw -4.4%, the hunters and Frost Mage about +3%, the rest about +1%). Bloodmallet 24/24 charts identical (MID2, 2026-12-16). WoWMeta snapshotDate 2026-09-15, 40/40 identical. WCL: collector success, raid 360 / M+ 320 rows landed, check-wcl-metrics run. Archon numbers blocked.
+- Results: archon-survivability blocked, archon-metrics blocked, archon-hps blocked, archon-heroic-dps blocked, archon-heroic-hps blocked, archon-mplus-score blocked, archon-popularity blocked, wowmeta partial, wcl-live-raid unreachable, wcl-live-mplus unreachable, murlok success, bloodmallet success, simulationcraft success, mythicstats parse_error, wcl-leaderboard-raid success, wcl-leaderboard-mplus success.
+
 ## 2026-12-16 (~15:20 UTC, local scheduled run) — Archon numbers only
 
 - Archon through the browser lane: all seven number series written. Mythic DPS/HPS and raid Popularity asOf 12-16, Heroic DPS/HPS, M+ score and M+ Popularity 12-15. Largest moves: Fire Mage Mythic +0.9%, Protection Warrior Heroic +0.6%, Restoration Druid M+ score -0.4%. Survivability: Preservation Evoker A → B. No value-move or family-median finding.

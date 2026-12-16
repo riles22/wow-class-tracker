@@ -25,6 +25,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-16T20:05:12.000Z — nightly agent notes
+
+- 2026-12-16 nightly (startedAt 20:05Z): 12.2 thread 2437748 JSON read, posts_count 6, highest 10; no post after #10 (2026-12-15, v1, already logged); #1 v4, #6 v1, #7 v1, #8 v3, #9 v1 unchanged.
+- Wowhead RSS 200 (40 items): no 12.2 PTR build, PTR hotfix round or live class tuning since #10. New: "One of the Strongest in a Long Time: Mistweaver Monk Tier Set Review for Patch 12.2" (news=384259, Swirl, 12-16) checked against post #1's Season 3 set text and stored as Mistweaver ptrSetReview, replacing Beneyno's 12-04 forum review (set-only article, no writeup). Also "Three More Levels Coming to Player Housing in Patch 12.2" (non-class) and the 12-14 "Midnight Patch 12.2 Delayed" news (PHASE_FLIP_DUE is an owner decision; reported, not acted on).
+- Forum staff-post feed 200: Radiant Screams play-with-the-blues #4 (12-16, playtest start, no tuning), Forever topics, and the already-ledgered 12.1.7 compilation 2437078 #51. No new Midnight hotfix compilation topic.
+- Official-notes ledger: live-hotfixes (138 sections), -1215 (23), -1217 (3) identical to the stored ledger except checkedAt; adopted the receipt; check-official-notes --base=HEAD passes. 0 unresolved.
+- Feed entries added: none. Bugs: checkedThrough stays 2026-12-15 (newest feed entry, no newer entry to compare). No new cycle or thread. 12.2 WCL stays probe-only; no 12.2 WCL rows written.
+- Results: blizzard-ptr success.
+
 ## 2026-12-16 (~15:15 UTC, local scheduled run) — 0 feed entries; two set reviews replaced
 
 - Official ledger: live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) equal to the stored ledger except check times; installed; `check-official-notes --base=HEAD` passes. No new "Midnight Hotfixes" topic.
