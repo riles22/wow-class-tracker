@@ -793,7 +793,7 @@ recorded decision; Riley settled them on 2026-10-06.
 - **No history snapshot after a local run whose only data change is bookkeeping**, such as
   the ledger's `checkedAt` stamps (step 8). A snapshot dated after the newest manifest reads
   as proof of life to the freshness heartbeat and can hide a missed nightly (the 2026-09-02
-  case in CLAUDE.md). The 2026-09-13 local run skipped it and the 09-18 one wrote one;
+  case in docs/project-record.md). The 2026-09-13 local run skipped it and the 09-18 one wrote one;
   skipping is the rule now.
 
 ### Lessons promoted from `log.md` (2026-12-09 prune)
