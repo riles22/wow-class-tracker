@@ -4132,7 +4132,7 @@ const trendBrackets = [["raid","Raid"], ["mplus","Mythic+"]];
 let trendDays = 30;
 function trendDates(p){
   const dates = p.start===p.end ? `${fmtDate(p.start)} · baseline only` : `${fmtDate(p.start)} – ${fmtDate(p.end)}`;
-  return `<b>${esc(dates)}</b> <span class="mnote">· Method ${esc(p.version)}${p.reason ? ` · ${esc(p.reason)} Comparison restarts here.` : ""}</span>`;
+  return `<b>${esc(dates)}</b> <span class="mnote">· Scoring version ${esc(p.version)}${p.reason ? ` · ${esc(p.reason)} Comparison restarts here.` : ""}</span>`;
 }
 function trendPoints(r){
   return `<span class="mvr-t">${r.from} → ${r.to}</span> <span class="mvr-d" data-d="${r.delta>0?"up":r.delta<0?"down":""}">${r.delta>0?"+":""}${r.delta} ${Math.abs(r.delta)===1?"pt":"pts"}</span>`;

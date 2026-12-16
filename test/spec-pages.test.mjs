@@ -37,7 +37,7 @@ test("comparison links follow the closest ranked peer per bracket and group a sh
   const unrated = mage("Missing", null, null);
   const published = { specs: [own, fire, arcane, otherRole, unrated], sources: [] };
   const render = s => renderSpecPage(s, published, { template, siteUrl: SITE_URL });
-  const link = slug => `../index.html#cmp=mage-frost,mage-${slug}`;
+  const link = slug => `../#cmp=mage-frost,mage-${slug}`;
   assert.deepEqual(pairsIn(render(own)), [link("fire"), link("arcane")], "higher side of an equal gap, and zero counts");
   assert.deepEqual(pairsIn(render(otherRole)), [], "no eligible peers");
   assert.deepEqual(pairsIn(render(unrated)), [], "no score of its own");
@@ -73,7 +73,8 @@ test("spec bug details preserve patch, scope, fix source and review date without
   assert.match(page, /Live game.*All warriors.*All Warrior specs.*12.2 PTR · Test realm only.*In testing.*Resolved issue/);
   assert.match(page, /href="https:\/\/example.com\/fix".*2026-12-05/);
   assert.match(page, /&lt;script&gt;bad\(\)&lt;\/script&gt;/);
-  assert.doesNotMatch(page, /Old PTR issue|Old live issue|Arms issue|javascript:|<script>/);
+  assert.doesNotMatch(page, /Old PTR issue|Old live issue|Arms issue|javascript:/);
+  assert.ok(!page.toLowerCase().includes("<script"), "a hostile title stays text");
   assert.doesNotMatch(render({ ...phases, ptr: null }), /In testing|Resolved issue|Test realm only/);
   const xml = sitemapXml(["specs/a.html", "specs/b.html"], "2026-12-01", [{ name: "specs/a.html", html: page }]);
   assert.match(xml, /a.html<\/loc><lastmod>2026-12-07/);
@@ -144,7 +145,7 @@ test("every spec has exactly one page, its letters are the payload's, and the si
       assert.doesNotMatch(page, /<script|__[A-Z_]+__|\r/);
       assert.equal(page.match(/<h1>/g)?.length, 1);
       assertGameSwitch(page, file, "Forever");
-      assert.ok(page.includes(`../index.html#era=live&amp;role=${role}`));
+      assert.ok(page.includes(`../#era=live&amp;role=${role}`));
       const title = unesc(page.match(/<title>(.*?)<\/title>/)[1]);
       assert.ok(title.includes(role) && title.length <= 60);
       assert.ok(page.includes(visitPixelHTML("/" + file, title)));
@@ -155,7 +156,7 @@ test("every spec has exactly one page, its letters are the payload's, and the si
         assert.deepEqual([...markup.matchAll(/href="\.\.\/(specs\/[^"]+)"/g)].map(m => m[1]), ranked.map(p => p.name));
         assert.deepEqual(pairsIn(markup), ranked.flatMap(({ spec, hash }) => {
           const peer = closestPeer(spec, peers, b);
-          return peer ? [`../index.html#cmp=${hash},${peer.hash}`] : [];
+          return peer ? [`../#cmp=${hash},${peer.hash}`] : [];
         }));
         for (const { slug, spec } of peers) {
           assert.ok(markup.includes(`data-letter="${slug}-${b}">${spec.consensus?.[b]?.tier ?? "—"}</span>`));
@@ -294,20 +295,20 @@ test("every spec has exactly one page, its letters are the payload's, and the si
 
       // The link back opens this spec's drawer, by the tracker's own slug.
       assert.equal(hash, specHashSlug(spec));
-      assert.equal(html.split(`href="../index.html#spec=${hash}"`).length - 1, 2, `${name}: the button and the footer link open its drawer`);
+      assert.equal(html.split(`href="../#spec=${hash}"`).length - 1, 2, `${name}: the button and the footer link open its drawer`);
       const target = slug === "feral-druid" ? "feral-druid-dps" : FOREVER_SPEC_SLUGS.includes(slug) ? slug : null;
       assertGameSwitch(html, target ? `specs/${target}.html` : `roles/${spec.role.toLowerCase()}.html`,
         target ? "Forever" : `Forever ${spec.role}`);
       if (target) foreverDeep++;
       const pairs = new Set(BRACKETS.map(b => closestPeer(spec, plan, b)).filter(Boolean)
-        .map(p => `../index.html#cmp=${hash},${p.hash}`));
+        .map(p => `../#cmp=${hash},${p.hash}`));
       assert.deepEqual(pairsIn(html), [...pairs], `${name}: nearest same-role peers once each`);
       // The template's one single-quoted href is its inline SVG icon; every other is checked.
       assert.deepEqual([...html.matchAll(/\bhref='([^']{0,23})/g)].map(m => m[1]), ["data:image/svg+xml,<svg"], `${name}: one inline icon`);
       for (const m of html.matchAll(/\bhref="([^"]*)"/g)) {
         const href = unesc(m[1]);
-        assert.ok(href === "../index.html" || href === `../index.html#spec=${hash}` || href === "#main" || /^https:\/\/[a-z0-9.-]+(?:\/|$)/.test(href) ||
-          (alternative && href === `../index.html#spec=${hash}&fresh=1`) || pairs.has(href) ||
+        assert.ok(href === "../" || href === `../#spec=${hash}` || href === "#main" || /^https:\/\/[a-z0-9.-]+(?:\/|$)/.test(href) ||
+          (alternative && href === `../#spec=${hash}&fresh=1`) || pairs.has(href) ||
           href === `../roles/${spec.role.toLowerCase()}.html` || (/^#h-(history|opinions|live|bugs)$/.test(href) && html.includes(`id="${href.slice(1)}"`)) ||
           href === "/favicon-192.png" || href === "/apple-touch-icon.png" || (siblings.has(href) && href !== `${slug}.html`),
           `${name}: unexpected link ${href}`);
@@ -457,11 +458,11 @@ test("a spec page escapes everything it prints, dashes an unrated bracket and ke
   // Address, title and the link back, from the slugs.
   const meta = specPageMeta(hostile, published, { phases, siteUrl: "https://example.test/" });
   assert.equal(meta.url, "https://example.test/specs/out-law-zzspecprobe-ro-gue.html");
-  assert.equal(meta.trackerHref, "../index.html#spec=ro-gue-out-law-zzspecprobe");
+  assert.equal(meta.trackerHref, "../#spec=ro-gue-out-law-zzspecprobe");
   assert.equal(meta.title, `Out<law>${MARK} Ro"gue Tier List | WoW Midnight Season 2`);
   assert.equal(meta.description, `Out<law>${MARK} Ro"gue consensus for WoW Midnight Season 2 — A+ in raid and unrated in Mythic+ among DPS specs. Compare the tier lists and their dates.`);
   assert.ok(html.includes(`<link rel="canonical" href="https://example.test/specs/out-law-zzspecprobe-ro-gue.html">`));
-  assert.ok(html.includes(`<a class="open" href="../index.html#spec=ro-gue-out-law-zzspecprobe">`));
+  assert.ok(html.includes(`<a class="open" href="../#spec=ro-gue-out-law-zzspecprobe">`));
 
   // Letters: the consensus, the lede's copy, each list that counts, a dash where one does not.
   const chip = key => html.match(new RegExp(`<span class="([^"]*)" data-letter="${key}">([^<]*)</span>`))?.slice(1) ?? null;

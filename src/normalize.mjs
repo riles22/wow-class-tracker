@@ -349,6 +349,22 @@ export function consensusFor(ratingsBySource, sources, scales, bracket = null, l
   return consensusFromVotes(perSource, scales);
 }
 
+/* The letter comes from the exact mean, so the printed score must not round up into the next
+   band: 57.5 is a B, and printing 58 put "B 58" beside "A from 58 up" (and made a forecast
+   with no evidence of its own read B→A). At a band edge the score steps down instead. */
+export function shownScore(mean, scales) {
+  const rounded = Math.round(mean);
+  return consensusTier(rounded, scales) === consensusTier(mean, scales) ? rounded : Math.floor(mean);
+}
+
+/* A saved snapshot's score by the same rule. Those recorded before 2026-12-15 hold the plain
+   rounded number, and reading it as saved would show a 1-point drop nobody caused. */
+export function savedScore(entry, bracket, scales) {
+  const score = entry?.scores?.[bracket], tier = entry?.consensus?.[bracket];
+  return Number.isFinite(score) && tier != null && consensusTier(score, scales) !== tier
+    && consensusTier(score - 1, scales) === tier ? score - 1 : score;
+}
+
 // Both published and optional filtered consensus use the same unrounded mean.
 export function consensusFromVotes(perSource, scales) {
   if (perSource.length === 0) return null;
@@ -357,7 +373,7 @@ export function consensusFromVotes(perSource, scales) {
   const spread = Math.max(...perSource.map(p => p.score)) - Math.min(...perSource.map(p => p.score));
   return {
     tier: consensusTier(mean, scales),
-    score: Math.round(mean),
+    score: shownScore(mean, scales),
     spread,
     diverges: perSource.length > 1 && spread >= scales.consensus.spreadThreshold,
     frozenCount: perSource.filter(p => p.lane === "frozen").length,

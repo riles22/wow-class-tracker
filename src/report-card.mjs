@@ -363,7 +363,7 @@ export function compareListBenchmark(forecast, grade, scales) {
   const rows = [];
   let covered = 0;
   for (const key of Object.keys(forecast.specs)) {
-    const spec = key.replace("|", " ");
+    const spec = key.split("|").join(" ");
     for (const bracket of BRACKETS) {
       const list = saved.cells[key][bracket];
       if (list == null) continue;

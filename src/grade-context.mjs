@@ -1,4 +1,4 @@
-import { consensusFor, consensusFromVotes, frozenLettersFor } from "./normalize.mjs";
+import { consensusFor, consensusFromVotes, frozenLettersFor, savedScore } from "./normalize.mjs";
 
 // One publisher at a time, using the same unrounded mean and tier boundaries
 // as the selected consensus. This measures dependence on votes, not accuracy.
@@ -30,7 +30,7 @@ function savedVotes(snapshot, key, bracket, saved) {
       bracket, receipt.liveSeason, frozen);
     const votes = result?.perSource ?? [];
     if ((result?.tier ?? null) !== saved.consensus[bracket] ||
-        (result?.score ?? null) !== saved.scores?.[bracket] ||
+        (result?.score ?? null) !== savedScore(saved, bracket, receipt.scales) ||
         votes.length !== ids.length || !votes.every(v => ids.includes(v.source))) return null;
     return votes;
   } catch {
@@ -39,11 +39,11 @@ function savedVotes(snapshot, key, bracket, saved) {
   }
 }
 
-function gradeChange(snapshot, key, bracket, current) {
+function gradeChange(snapshot, key, bracket, current, scales) {
   const saved = snapshot.specs?.[key];
   const was = saved?.consensus?.[bracket], now = current?.tier ?? null;
   if (was === undefined) return null;
-  const score = saved.scores?.[bracket];
+  const score = savedScore(saved, bracket, scales);
   const changedScore = Number.isFinite(score) && Number.isFinite(current?.score) && score !== current.score;
   if (was === now && !changedScore) return null;
   const delta = was === now ? `Score ${score} → ${current.score}` : `${was ?? "Unrated"} → ${now ?? "unrated"}`;
@@ -87,7 +87,7 @@ export function gradeContext(spec, { meta, scales, listScenario }, snapshot) {
     if (filtered && Object.hasOwn(filtered, bracket)) {
       row.filtered = gradeCheck(votes.filter(v => filtered[bracket]?.perSource.includes(v.source)), scales);
     }
-    const change = comparable && gradeChange(snapshot, key, bracket, current);
+    const change = comparable && gradeChange(snapshot, key, bracket, current, scales);
     if (change) row.change = change;
     result[bracket] = row;
   }

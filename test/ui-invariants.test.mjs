@@ -32,6 +32,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { specHashSlug, specPageName } from "../src/render-spec-page.mjs";
+import { fileFor } from "../src/serve.mjs";
 import { VISIT_COUNTER, VISIT_COUNTER_HOSTS, withoutVisitCounting } from "../src/analytics.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -887,7 +888,7 @@ test("no agent-writable field can inject markup or a handler into the rendered p
        sibling spec page, to its own #main, or out over https. */
     const slug = `${s.spec} ${s.class}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
     const hash = `${s.class} ${s.spec}`.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    const pairs = specs.filter(p => p !== s && p.role === s.role).map(p => `../index.html#cmp=${hash},${specHashSlug(p)}`);
+    const pairs = specs.filter(p => p !== s && p.role === s.role).map(p => `../#cmp=${hash},${specHashSlug(p)}`);
     const specPage = await (await ensureBrowser()).newPage({ viewport: { width: 1440, height: 1000 } });
     try {
       const pageErrors = [];
@@ -905,9 +906,9 @@ test("no agent-writable field can inject markup or a handler into the rendered p
           // and https for the canonical address and the font stylesheet.
           if (tag === "LINK") return !(/^https:\/\//.test(href) || (rel === "icon" && /^data:image\/svg\+xml,/.test(href)) ||
             (rel === "icon" && href === "/favicon-192.png") || (rel === "apple-touch-icon" && href === "/apple-touch-icon.png"));
-          if (href === "../index.html" || href === `../index.html#spec=${hash}` || href === "#main") return false;
+          if (href === "../" || href === `../#spec=${hash}` || href === "#main") return false;
           if (pair && pairs.includes(href)) return false;
-          if (tag === "A" && href === `../index.html#spec=${hash}&fresh=1` &&
+          if (tag === "A" && href === `../#spec=${hash}&fresh=1` &&
               document.querySelector("[data-list-impact] a")?.getAttribute("href") === href) return false;
           if (/^\.\.\/roles\/(?:tank|healer|dps)\.html$/.test(href)) return false;
           if (/^#h-(history|opinions|live|bugs)$/.test(href) && document.getElementById(href.slice(1))) return false;
@@ -3956,7 +3957,7 @@ test("spec pages: all 40 show the grid's letters, fit a phone and run no script"
       assert.deepEqual(seen.h1, [`${who} tier list`], `${who}: one heading, naming the spec`);
       assert.ok(seen.title.startsWith(`${who} Tier List`) && seen.title.includes(season), `${who}: the title names spec, class and season (${seen.title})`);
       // The way back opens this spec's drawer: the address is the tracker's own slugOf.
-      assert.deepEqual(seen.back, [`../index.html#spec=${row.hash}`], `${who}: the button goes to this spec's drawer`);
+      assert.deepEqual(seen.back, [`../#spec=${row.hash}`], `${who}: the button goes to this spec's drawer`);
       assert.equal(seen.backText, `Open ${who} in the tracker`);
       assert.ok(seen.styled, `${who}: the page's stylesheet was applied before it was measured`);
       assert.ok(seen.backBox && seen.backBox[1] >= 40, `${who}: the button is a comfortable target (${seen.backBox})`);
@@ -3990,7 +3991,7 @@ test("role rankings fit a small phone and link only their own specs with scripts
         const pairs = await table.locator("a.pair-link").evaluateAll(els => els.map(el => el.getAttribute("href")));
         assert.equal(pairs.length, rated.length > 1 ? rated.length : 0);
         for (const href of pairs) {
-          const [, own, peer] = href.match(/^\.\.\/index\.html#cmp=([^,]+),([^,]+)$/) ?? [];
+          const [, own, peer] = href.match(/^\.\.\/#cmp=([^,]+),([^,]+)$/) ?? [];
           assert.ok(own !== peer && rated.includes(own) && rated.includes(peer), href);
         }
       }
@@ -4011,7 +4012,14 @@ test("spec pages: the link back opens that spec's drawer on the tracker", skipOp
     const errors = [];
     page.on("pageerror", e => errors.push(String(e.message)));
     try {
-      await page.goto("file://" + specPageFile(s.spec, s.class));
+      // The link names the site root, so follow it on a web address, by the preview's own rules.
+      const site = "https://tracker.test";
+      await page.route(site + "/**", async route => {
+        const file = await fileFor(new URL(route.request().url()).pathname);
+        return file ? route.fulfill({ contentType: file.type, body: readFileSync(path.join(ROOT, "dist", ...file.name.split("/"))) })
+          : route.fulfill({ status: 404, body: "" });
+      });
+      await page.goto(`${site}/${specPageName(s)}`);
       await page.locator("a.open").click();
       await page.waitForFunction(() => document.documentElement.classList.contains("booted") && document.querySelectorAll(".row").length > 0 && document.querySelector('.row:has(.spec-txt[aria-expanded="true"])'), null, { timeout: 15000 });
       const open = await page.evaluate(() => ({
@@ -4019,7 +4027,7 @@ test("spec pages: the link back opens that spec's drawer on the tracker", skipOp
         rows: [...document.querySelectorAll('.row:has(.spec-txt[aria-expanded="true"])')].map(r => { const x = SPECS[Number(r.dataset.idx)]; return `${x.spec} ${x.class}`; }),
       }));
       assert.deepEqual(open.rows, [`${s.spec} ${s.class}`], `${s.spec} ${s.class}: its drawer, and only its drawer, is open`);
-      assert.match(open.url, /\/dist\/index\.html#/, "on the tracker page");
+      assert.ok(open.url.startsWith(site + "/#"), `on the tracker's one address (${open.url})`);
       assert.deepEqual(errors, [], `page errors: ${errors.join(" | ")}`);
     } finally { await page.close(); }
   }

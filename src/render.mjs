@@ -4,7 +4,7 @@
 
 import {
   aheadSeasonFor, consensusFor, cycleAdmits, frozenLettersFor, isLiveEra, nextPatchTierSources,
-  openCycle, PHASES, scoreFor
+  openCycle, PHASES, savedScore, scoreFor
 } from "./normalize.mjs";
 import { officialNotesView } from "./official-notes.mjs";
 import { liveTrends } from "./trends.mjs";
@@ -1894,7 +1894,9 @@ export function historySeries(specs, scales, snapshots, projectionVersion = PROJ
     return Math.round((bands[i].min + hi) / 2);
   };
   const ordered = [...(snapshots ?? [])].filter(s => s?.date && s.specs)
-    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+    .map(snap => ({ ...snap, specs: Object.fromEntries(Object.entries(snap.specs).map(([key, e]) =>
+      [key, e?.scores ? { ...e, scores: { raid: savedScore(e, "raid", scales), mplus: savedScore(e, "mplus", scales) } } : e])) }));
   if (!ordered.length) return null;
   const out = {
     dates: ordered.map(s => s.date),

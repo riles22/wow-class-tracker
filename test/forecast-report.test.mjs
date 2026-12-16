@@ -265,7 +265,7 @@ test("rendering is deterministic, escapes provenance, and stays entirely offline
   // The two site icons are the page's only same-site fetches (audit 2026-12-07, F64); the
   // CSP admits them through img-src 'self', plus the visit counter's pixel, and nothing else.
   assert.ok(html.includes(`default-src 'none'; style-src 'unsafe-inline'; img-src 'self' ${VISIT_COUNTER.endpoint}; base-uri 'none'; form-action 'none'`));
-  assert.ok(links.every(link => link === "index.html" || link === "favicon-192.png" || link === "apple-touch-icon.png" || /^#checkpoint-\d+(?:-(?:ours|creators|sites))?$/.test(link) || /^https?:\/\//.test(link)));
+  assert.ok(links.every(link => link === "./" || link === "favicon-192.png" || link === "apple-touch-icon.png" || /^#checkpoint-\d+(?:-(?:ours|creators|sites))?$/.test(link) || /^https?:\/\//.test(link)));
   assert.match(html, /\.tablewrap\{[^}]*overflow-x:auto/);
 });
 

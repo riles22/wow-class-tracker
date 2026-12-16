@@ -404,13 +404,13 @@ export function renderForecastReport(report) {
 @media(max-width:600px){.source-cohort>summary{padding-right:0}.source-count{position:static;display:block;margin-left:18px;font-size:19px}.source-scope{margin-top:1px}.source-date{display:block;margin-left:18px}.source-title{font-size:16px}.source-group>summary{font-size:18px}}
 @media(max-width:600px){.cellcards{overflow-x:visible}.cellcards table,.cellcards tbody,.cellcards tr,.cellcards td{display:block;width:100%;white-space:normal}.cellcards caption{display:block}.cellcards thead{display:none}.cellcards tr{padding:12px;border-top:1px solid var(--line)}.cellcards td{display:grid;grid-template-columns:minmax(115px,1fr) minmax(0,1fr);gap:12px;border:0;padding:4px 0;overflow-wrap:anywhere}.cellcards td::before{content:attr(data-label);color:var(--muted)}.cellcards td:first-child{display:block;font-weight:700;font-size:15px;color:var(--gold);padding-bottom:8px}.cellcards td:first-child::before{display:none}.cellcards td:nth-child(2){padding-bottom:8px}.source-cohort{padding:8px 12px}}
 </style></head><body><main>
-<header><a href="index.html">← Spec Tracker</a><p class="eyebrow">SPEC TRACKER / FORECAST ACCOUNTABILITY</p><h1>${esc(heading)}</h1>
+<header><a href="./">← Spec Tracker</a><p class="eyebrow">SPEC TRACKER / FORECAST ACCOUNTABILITY</p><h1>${esc(heading)}</h1>
 <p class="lede">How many predictions were right, and what actually happened?</p>
 <p class="scoring-rule"><b>We count the main letter:</b> A−, A and A+ all count as A. The tables keep the original tier labels so you can see the exact prediction and outcome. Numbered picks are checked by their place instead.</p>
 <nav aria-label="Report checkpoints">${report.checkpoints.map(c => `<a href="#checkpoint-${c.settleDays}">+${c.settleDays} days${c.grade ? ` · ${esc(c.grade.actualDate)}` : " · pending"}</a>`).join(" &nbsp;·&nbsp; ")}</nav></header>
 <div class="checkpoint-summaries">${report.checkpoints.map(checkpointSummaryHTML).join("\n")}</div>
 ${report.checkpoints.map(c => checkpointDetailsHTML(c, report.forecast)).join("\n")}
 ${provenanceHTML(report.artifact)}
-<footer>Each completed checkpoint keeps its first eligible historical outcome. Later refreshes do not replace it. <a href="index.html">Return to the tracker</a>. Page visits are counted with <a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a>, which sets no cookies. ${siteNoticeInlineHTML()}</footer>
+<footer>Each completed checkpoint keeps its first eligible historical outcome. Later refreshes do not replace it. <a href="./">Return to the tracker</a>. Page visits are counted with <a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a>, which sets no cookies. ${siteNoticeInlineHTML()}</footer>
 </main>${FORECAST_REPORT_PIXEL}</body></html>\n`.replace(/[ \t]+\n/g, "\n");
 }

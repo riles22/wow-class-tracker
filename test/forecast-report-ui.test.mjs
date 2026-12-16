@@ -37,7 +37,7 @@ const ui = (name, fn) => test(name, { skip: !playwright ? "playwright not instal
   page.on("request", r => { if (/^https?:/.test(r.url())) requests.push(r.url()); });
   try {
     await page.goto(pathToFileURL(artifact).href);
-    await fn(page);
+    await fn(page, requests);
     assert.deepEqual(errors, [], "report has no runtime errors");
     const pixel = VISIT_COUNTER.endpoint + "?p=%2Fforecast-report.html";
     assert.deepEqual(requests.filter(url => !url.startsWith(pixel)), [], "source citations do not request external content on load or disclosure");
@@ -133,10 +133,10 @@ ui("creator comparisons retain their counts and all five fields on small phones"
   }
 });
 
-ui("forecast report keyboard reaches checkpoints, opens disclosures and returns to tracker", async page => {
+ui("forecast report keyboard reaches checkpoints, opens disclosures and returns to tracker", async (page, requests) => {
   // WebKit follows the host preference that skips links in ordinary Tab navigation.
   // Explicit focus still verifies keyboard activation and its visible focus indicator.
-  if (ENGINE === "webkit") await page.locator('header > a[href="index.html"]').focus();
+  if (ENGINE === "webkit") await page.locator('header > a[href="./"]').focus();
   else await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "← Spec Tracker");
   const outline = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
@@ -151,8 +151,14 @@ ui("forecast report keyboard reaches checkpoints, opens disclosures and returns 
   assert.equal(await summary.evaluate(e => e.parentElement.open), true);
   await page.keyboard.press("Enter");
   assert.equal(await summary.evaluate(e => e.parentElement.open), false);
-  await page.locator('header > a[href="index.html"]').click();
+  // The link names the site root, which only a web address can answer.
+  const site = "https://report.test/";
+  await page.route(site + "**", route => route.fulfill({ contentType: "text/html; charset=utf-8",
+    body: readFileSync(route.request().url() === site ? path.join(dir, "index.html") : artifact, "utf8") }));
+  await page.goto(site + "forecast-report.html");
+  await page.locator('header > a[href="./"]').click();
   assert.equal(await page.title(), "Tracker return target");
+  requests.splice(0, requests.length, ...requests.filter(url => !url.startsWith(site)));
 });
 
 ui("checkpoint shortcuts reach operable breakdown summaries on desktop and phones", async page => {
