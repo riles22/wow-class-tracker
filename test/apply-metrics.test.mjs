@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { applyMetrics } from "../src/apply-metrics.mjs";
+import { COLLECTED_NAMES } from "../src/wcl-ptr-capture.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let root; // temp fixture root with a full copy of data/
@@ -43,6 +44,18 @@ test("a validation failure after merge writes nothing", async () => {
   ] });
   await assert.rejects(applyMetrics(p, root), /failed validation — nothing written/);
   assert.equal(await readFile(specsPath(), "utf8"), before_);
+});
+
+test("a PTR row is retired only beside a refresh of its own series (2026-12-17)", async () => {
+  const name = [...COLLECTED_NAMES][0];
+  const row = spec => ({ class: "Rogue", spec, bracket: "raid", source: "warcraftlogs", name, value: 50, unit: "score", n: 20, asOf: "2026-12-17", era: "ptr" });
+  const tuple = { class: "Rogue", spec: "Outlaw", bracket: "raid", source: "warcraftlogs", name };
+  const stored = async () => (await readSpecs()).filter(s => s.class === "Rogue" && s.metrics.some(m => m.name === name)).map(s => s.spec).sort();
+  await applyMetrics(await input({ metrics: [row("Outlaw"), row("Subtlety")] }), root);
+  await assert.rejects(applyMetrics(await input({ retire: [tuple] }), root), /without refreshing its series — nothing written/);
+  assert.ok((await stored()).includes("Outlaw"));
+  assert.equal((await applyMetrics(await input({ metrics: [row("Subtlety")], retire: [tuple] }), root)).wclRetired, 1);
+  assert.equal((await stored()).includes("Outlaw"), false);
 });
 
 test("metrics upsert by (source, bracket, name) — replaces without duplicating, era survives", async () => {

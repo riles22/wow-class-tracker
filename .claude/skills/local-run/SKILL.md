@@ -314,7 +314,9 @@ not moved since 2026-08-25 when the lane took them on.
      node src/wcl-ptr-capture.mjs <capture.json> <metrics.json>
      node src/apply-metrics.mjs <metrics.json>
      ```
-     It writes every page's rows or none. A refusal is reported with its message; never edit a
+     It writes every page's rows or none, and retires the row of a spec with no logs this week.
+     Between test sessions it refuses a week with too few parses, and the stored numbers stand:
+     that is expected, not a fault. Any other refusal is reported with its message; never edit a
      capture to make it pass except to correct a copying mistake against the page.
    - Stamp `snapshot` on the zone-60 entry in `data/sources.json`. Report the difficulties
      used. The published forecast does not read this series, so no forecast letter may move. The nightly never runs this step, and it has no

@@ -3,7 +3,7 @@
    Usage: node src/wcl-ptr-capture.mjs --pages
             prints the page addresses and the shape to copy from each
           node src/wcl-ptr-capture.mjs <capture.json> <metrics-out.json>
-            checks a capture and writes { metrics } for apply-metrics
+            checks a capture and writes { metrics, retire } for apply-metrics
    Exit 0: written. Exit 1: refused, nothing written.
 
    Why the pages: the API answers "Invalid raid zone specified." for every PTR zone
@@ -47,6 +47,11 @@
    SHOWN, NOT FORECAST. The published model does not read this series; an unpublished trial
    does, and the 12.2 report card grades it (render.mjs, the v15 amendment of 2026-12-17).
 
+   A ROLLING WEEK LOSES SPECS. A spec nobody logged this week is absent from the page. Its stored
+   row would sit in a refreshed ranking with an older week's number, so it is retired. When
+   fewer than half of a role's specs reach MIN_RANK_N, the week is too thin to replace what is
+   stored: the capture is refused and the older numbers stand under their own date.
+
    DPS ONLY (READ_ROLES). The pages measure damage and healing done, which is not how good a
    tank or healer is: in a trial that put Blood Death Knight last of the six tanks. Adding
    "Tank" or "Healer" to READ_ROLES is an owner decision; the code below already covers them. */
@@ -65,6 +70,8 @@ export const RECIPE = { marker: "12.2 PTR", zone: 60, zoneName: "The Worldcore (
 /* The ptrMetricNamesFor families this cycle collects. The rest (Dummy Dome, M+, Robydoby) have
    no 12.2 recipe, so the page finds no such series. A new recipe adds its family here. */
 export const COLLECTED_SERIES = ["raidTestingScore"];
+/* The stored names apply-metrics may retire a row of (a rolling week loses specs, below). */
+export const COLLECTED_NAMES = new Set(COLLECTED_SERIES.flatMap(key => Object.values(ptrMetricNamesFor(RECIPE.marker)[key])));
 export const MIN_FIELD = 4;
 export const WEIGHT_CAP = 50;
 const MAX_AGE_HOURS = 24;
@@ -148,7 +155,7 @@ function readPage(page, want, roster) {
 export function checkPtrCapture(capture, { specs }, { phases = PHASES, now = new Date() } = {}) {
   const errors = [], lines = [];
   if (phases.ptr?.marker !== RECIPE.marker) {
-    return { errors: [`the open cycle is ${phases.ptr?.marker ?? "none"}; this recipe reads ${RECIPE.marker} only`], lines, metrics: [] };
+    return { errors: [`the open cycle is ${phases.ptr?.marker ?? "none"}; this recipe reads ${RECIPE.marker} only`], lines, metrics: [], retire: [] };
   }
   const at = Date.parse(capture?.capturedAt ?? "");
   if (!Number.isFinite(at) || at > +now + 300_000 || +now - at > MAX_AGE_HOURS * 3600_000) {
@@ -165,19 +172,23 @@ export function checkPtrCapture(capture, { specs }, { phases = PHASES, now = new
     errors.push(...bad);
     cuts.push({ role: want.role, difficulty: want.difficulty, rows });
   }
-  if (errors.length) return { errors, lines, metrics: [] };
+  if (errors.length) return { errors, lines, metrics: [], retire: [] };
 
-  const names = ptrMetricNamesFor(RECIPE.marker).raidTestingScore, asOf = capture.capturedAt.slice(0, 10), metrics = [];
+  const names = ptrMetricNamesFor(RECIPE.marker).raidTestingScore, asOf = capture.capturedAt.slice(0, 10), metrics = [], retire = [];
   for (const { role } of ROLES) {
     const { values, used, skipped } = combineDifficulties(cuts.filter(c => c.role === role));
     lines.push(`${role}: ${values.length} specs from ${used.join(", ") || "no difficulty"}`
       + skipped.map(s => `; ${s.difficulty} left out (${s.field} cuts of ${MIN_RANK_N}+ parses, needs ${MIN_FIELD})`).join(""));
-    /* apply-metrics upserts, so a spec that dropped off would keep an older value inside a
-       refreshed field. Refuse the capture instead, as archon-capture does. */
+    const mine = specs.filter(s => s.role === role), ranked = values.filter(v => v.n >= MIN_RANK_N).length;
+    if (ranked * 2 < mine.length) {
+      errors.push(`${role}: only ${ranked} of ${mine.length} specs have ${MIN_RANK_N} or more parses this week; the stored numbers stand`);
+      continue;
+    }
     const got = new Set(values.map(v => `${v.class}|${v.spec}`));
-    for (const s of specs) {
-      if (s.role === role && !got.has(`${s.class}|${s.spec}`) && (s.metrics ?? []).some(m => m.name === names[role])) {
-        errors.push(`${role}: ${s.spec} ${s.class} has a stored row but no value in this capture`);
+    for (const s of mine) {
+      if (!got.has(`${s.class}|${s.spec}`) && (s.metrics ?? []).some(m => m.source === "warcraftlogs" && m.name === names[role])) {
+        retire.push({ class: s.class, spec: s.spec, source: "warcraftlogs", bracket: "raid", name: names[role] });
+        lines.push(`  retired  ${s.spec} ${s.class}: no logs this week`);
       }
     }
     for (const v of values.toSorted((a, b) => b.value - a.value)) {
@@ -186,8 +197,7 @@ export function checkPtrCapture(capture, { specs }, { phases = PHASES, now = new
         value: v.value, unit: "score", n: v.n, asOf, era: "ptr" });
     }
   }
-  if (!metrics.length) errors.push("no difficulty has enough parses for any role yet");
-  return { errors, lines, metrics: errors.length ? [] : metrics };
+  return errors.length ? { errors, lines, metrics: [], retire: [] } : { errors, lines, metrics, retire };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -205,7 +215,7 @@ if (isMain) {
         console.error("✗ refused; nothing written");
         process.exitCode = 1;
       } else {
-        await writeFile(path.resolve(args[1]), JSON.stringify({ metrics: result.metrics }, null, 2) + "\n");
+        await writeFile(path.resolve(args[1]), JSON.stringify({ metrics: result.metrics, ...(result.retire.length ? { retire: result.retire } : {}) }, null, 2) + "\n");
         console.log(`✓ ${result.metrics.length} rows → ${args[1]}; next: node src/apply-metrics.mjs ${args[1]}`);
       }
     } catch (error) {

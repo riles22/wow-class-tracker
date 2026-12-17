@@ -112,12 +112,23 @@ test("a wrong view or a miscopied page refuses the whole capture", () => {
   }
 });
 
-test("a spec with a stored row that vanishes upstream refuses the capture", () => {
+test("a spec nobody logged this week is retired, not left with an older week's number", () => {
+  const name = ptrMetricNamesFor(RECIPE.marker).raidTestingScore.DPS;
   const stored = specs.map(s => s.spec === "Foxtrot" && s.role === "DPS"
-    ? { ...s, metrics: [{ name: ptrMetricNamesFor(RECIPE.marker).raidTestingScore.DPS, value: 1 }] } : s);
+    ? { ...s, metrics: [{ source: "warcraftlogs", name, value: 1 }] } : s);
   const drop = capture(c => { for (const p of c.pages) { p.chart.pop(); p.rows.pop(); } });
-  assert.match(check(drop, { specs: stored }).errors.join(), /Foxtrot Fighter Class has a stored row/);
-  assert.deepEqual(check(drop).errors, [], "a spec never stored may be absent");
+  const { errors, metrics, retire } = check(drop, { specs: stored });
+  assert.deepEqual(errors, []);
+  assert.deepEqual(retire, [{ class: "Fighter Class", spec: "Foxtrot", source: "warcraftlogs", bracket: "raid", name }]);
+  assert.equal(metrics.some(m => m.spec === "Foxtrot"), false);
+  assert.deepEqual(check(drop).retire, [], "a spec never stored has nothing to retire");
+});
+
+test("a week too thin to rank half the role keeps the stored numbers", () => {
+  const thin = capture(c => c.pages.forEach((p, i) => { p.rows = p.rows.map((r, j) => r.replace(/\|20$/, j < 2 ? "|20" : "|2")); if (i) { p.rows = []; p.chart = []; } }));
+  const { errors, metrics, retire } = check(thin);
+  assert.match(errors.join(), /only 0 of 6 specs have 10 or more parses this week; the stored numbers stand/);
+  assert.deepEqual([metrics, retire], [[], []]);
 });
 
 test("the recipe is closed outside its own cycle", () => {

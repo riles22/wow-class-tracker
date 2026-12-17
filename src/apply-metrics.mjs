@@ -21,6 +21,8 @@
                   WARCRAFT LOGS — fetch-wcl.mjs's partition-switch cleanup (owner decision
                   2026-10-27): the tuple must name a stored leaderboard row on a reviewed
                   partition other than its bracket's pin, or the whole merge is refused.
+                  OR it names a PTR series of wcl-ptr-capture.mjs (2026-12-17) that the same
+                  file refreshes for other specs: that spec had no logs in the new week.
                   Any other source or series, or a tuple also present in "metrics", refuses
                   the whole merge; this is not a general delete path.
    Metrics upsert by (source, bracket, name); profiles replace fightProfile.
@@ -34,6 +36,7 @@ import { validateData, loadData } from "./validate.mjs";
 import { MYTHICSTATS_RETIRE_MAX_SHARE } from "./fetch-stable-metrics.mjs";
 import { STABLE_SERIES } from "./stable-metric-parsers.mjs";
 import { LIVE_LEADERBOARDS } from "./wcl-live.mjs";
+import { COLLECTED_NAMES } from "./wcl-ptr-capture.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -73,6 +76,13 @@ export async function applyMetrics(dataPath, root = ROOT) {
       throw new Error(`${label} is also upserted — nothing written`);
     }
     const i = (spec.metrics ?? []).findIndex(m => m.source === row.source && m.bracket === row.bracket && m.name === row.name);
+    if (wcl && COLLECTED_NAMES.has(row.name)) {
+      if (!(input.metrics ?? []).some(m => m.source === row.source && m.bracket === row.bracket && m.name === row.name)) {
+        throw new Error(`${label} retires a PTR row without refreshing its series — nothing written`);
+      }
+      if (i >= 0) { spec.metrics.splice(i, 1); wclRetired++; }
+      continue;
+    }
     if (wcl) {
       const recipe = LIVE_LEADERBOARDS.brackets.find(cfg => cfg.bracket === row.bracket), sample = spec.metrics?.[i]?.sample;
       if (!recipe || sample?.kind !== "leaderboard-entries" || sample.partition === recipe.partition
