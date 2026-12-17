@@ -347,7 +347,9 @@ workflow input counts: `anomaly_ack`, `value_move_ack` or `source_churn_ack`.
 - **Warcraft Logs:** only `src/fetch-wcl.mjs` holds credentials and writes those rows. They are
   leaderboard medians, one boss or dungeon at a time, up to 100 entries: not unique players, not a
   whole-population percentile, and not rDPS (that field is FFXIV only). `wcl-live-raid` and
-  `wcl-live-mplus` stay honestly unreachable. A partition or zone change is a reviewed commit. See
+  `wcl-live-mplus` stay honestly unreachable. A partition or zone change is a reviewed commit. The
+  one exception is PTR raid testing for DPS specs: a local run reads three statistics pages, and
+  `src/wcl-ptr-capture.mjs` combines Normal, Heroic and Mythic. See
   `docs/wcl-supported-collection.md`.
 - **Murlok and Mythicstats** come only from the collector's receipt.
 - **PTR notes:** the official forum thread is the source. A new patch means a new thread.

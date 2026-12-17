@@ -141,7 +141,7 @@ Run `npm run coverage` to see gaps in writeups, set reviews and specialist opini
 | [Blizzard Eclipse development notes](https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748) | Primary evidence for 12.2 changes by build. Identify the official thread again each cycle. |
 | **Wowhead news RSS and articles** | Discover tuning and datamining. Keep whole-spec writeups separate from set reviews. |
 | **Icy Veins news** | Secondary mirror for announcements. |
-| **Warcraft Logs PTR** | [Probe only](docs/wcl-supported-collection.md) until a collection recipe and refresh requirements have been reviewed. Never carry prior-cycle samples into the current forecast. |
+| **[Warcraft Logs PTR raid statistics](https://www.warcraftlogs.com/zone/statistics/60)** | DPS specs on Normal, Heroic and Mythic, [combined into one score](docs/wcl-supported-collection.md) and read in the desktop browser at most every third day. The Dummy Dome, M+ and API lanes stay probe only. Never carry prior-cycle samples into the current forecast. |
 
 The 12.1 PTR closed on 2026-08-18. Zones 52, 54 and 56 remain historical
 observations. The [12.1 writeups](data/ptr-writeups/12.1.json) are archived.

@@ -146,6 +146,29 @@ is named in the `done` line. A control read of the closed 12.1 Dummy Dome (encou
 metric and page only, as the August recipe sent it) says whether the API still serves PTR
 rankings to this client at all.
 
+**PTR raid testing from the website (owner decision 2026-12-17).** Every probe since
+2026-12-05 was refused on every PTR zone, the closed 12.1 Dummy Dome included, while the site
+shows the same zones' statistics. So a local run reads three pages of zone 60 (The Worldcore)
+in the owner's browser, and `src/wcl-ptr-capture.mjs` checks and combines them. The nightly
+does not take part. What was measured that day, and why the recipe is shaped as it is:
+- **Median, not the default view.** The default "All Percentiles" score is roughly the 75th
+  percentile. The recipe asks for the 50th and refuses a page that does not say so.
+- **Normal, Heroic and Mythic together** (owner request). DPS medians spanned 50 to 82 on Normal
+  and 34 to 73 on Heroic, so raw scores are never averaged. Each spec is placed within its role
+  per difficulty, and the places are averaged by parses, counting at most 50 per difficulty.
+- **DPS only.** With tanks and healers in, Blood Death Knight's raid forecast fell from S 91 to
+  C 33 for doing the least tank damage. D3 already reads M+ testing for DPS specs alone.
+- **The effect is large by design.** PTR test numbers carry .45 against the live consensus's .10,
+  and no next-patch list exists yet, so for a DPS spec with this row they are about 82% of the
+  raid forecast. The weights are frozen until the 12.2 checkpoints are graded.
+- **Not the Dummy Dome (zone 66) yet.** Its statistics split by enemy count, and the composite
+  needs 10 parses at three counts. At 2 and 3 enemies almost every spec had one or two, so no
+  spec would have qualified. WCL's all-setups score cannot stand in: it only includes setups
+  with 50 or more kills.
+- **Terms.** Section 5.4 of Archon's terms (updated 2026-06-29, covering their websites) allows
+  automated access through the API or with written permission. The owner was told and decided to
+  read these pages, with credit and links. If Archon objects or a page challenges, stop.
+
 **A switch is one reviewed recipe commit, never an agent edit.** The 12.1.5 switch
 (October 26; the full checklist is step C2 of `docs/1215-launch-runbook.md`) made these
 changes:

@@ -208,7 +208,7 @@ not moved since 2026-08-25 when the lane took them on.
    read it with `get_page_text`, or keep it on `window` and read it in 900-character slices.
 
    Never the per-boss or per-dungeon Archon pages (the checker refuses them), and never
-   the Warcraft Logs website (the API is its lane).
+   the Warcraft Logs website beyond step 9's three pages (the API is its lane).
 3. **Stop at the first challenge.** A page without its data (Archon: no `__NEXT_DATA__`;
    Wowhead: no `[tier-list=rows]` block) or showing a verification or "checking your
    browser" page ends that site's read for the run. Never click, wait out, reload past or
@@ -296,6 +296,28 @@ not moved since 2026-08-25 when the lane took them on.
 8. **Captions:** while the anonymous caption lane is 429-blocked, watch-creators step
    2(b)'s interactive lane runs in the same browser, queue-only. Long `was_live` VODs have
    no browser route.
+9. **Warcraft Logs PTR raid testing** (owner decision 2026-12-17), last in the lane and only
+   while the 12.2 cycle is open. The API refuses every PTR zone, so the same browser reads
+   three statistics pages: DPS specs on Normal, Heroic and Mythic.
+   - **At most every third day.** Skip it, and say so, when the stored "12.2 PTR raid testing
+     score (normalized)" rows have an `asOf` less than 3 days old.
+   - `node src/wcl-ptr-capture.mjs --pages` prints the addresses and the shape to copy. One
+     ordinary load each; step 3's rule on challenges applies. Never another WCL page, never a
+     link followed from one.
+   - **Read with `get_page_text`, not `javascript_tool`.** The browser tool's filter refuses a
+     script's output here as "Cookie/query string data". Riley allowed the page-text reader
+     for these pages only (2026-12-17). If that is refused too, stop and report it; the
+     rule against working around the filter stands everywhere else.
+   - Save the capture in the scratchpad, then:
+     ```
+     node src/wcl-ptr-capture.mjs <capture.json> <metrics.json>
+     node src/apply-metrics.mjs <metrics.json>
+     ```
+     It writes every page's rows or none. A refusal is reported with its message; never edit a
+     capture to make it pass except to correct a copying mistake against the page.
+   - Stamp `snapshot` on the zone-60 entry in `data/sources.json`. Report the difficulties used
+     and the forecast letters that moved. The nightly never runs this step, and it has no
+     manifest row.
 
 Bloodmallet, Murlok and Mythicstats answer plain HTTP, so they stay out of the lane.
 
