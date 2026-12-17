@@ -156,11 +156,13 @@ does not take part. What was measured that day, and why the recipe is shaped as 
 - **Normal, Heroic and Mythic together** (owner request). DPS medians spanned 50 to 82 on Normal
   and 34 to 73 on Heroic, so raw scores are never averaged. Each spec is placed within its role
   per difficulty, and the places are averaged by parses, counting at most 50 per difficulty.
-- **DPS only.** With tanks and healers in, Blood Death Knight's raid forecast fell from S 91 to
-  C 33 for doing the least tank damage. D3 already reads M+ testing for DPS specs alone.
-- **The effect is large by design.** PTR test numbers carry .45 against the live consensus's .10,
-  and no next-patch list exists yet, so for a DPS spec with this row they are about 82% of the
-  raid forecast. The weights are frozen until the 12.2 checkpoints are graded.
+- **One week, not two.** The default range mixes builds. Every Heroic log in it predated the
+  12-10 tuning of 18 specs, so the recipe asks for seven days and refuses any other range.
+- **DPS only.** Damage done is not how good a tank is: it put Blood Death Knight last of six.
+- **Shown, not forecast.** Fed to the forecast it would have been about 82% of a DPS spec's raid
+  score and moved 19 of 27 letters, on a weight no graded raid data supports. The published
+  model leaves it out and an unpublished trial (v16) reads it, so the 12.2 report card can judge
+  it. The reasons are in `src/render.mjs`, the v15 amendment.
 - **Not the Dummy Dome (zone 66) yet.** Its statistics split by enemy count, and the composite
   needs 10 parses at three counts. At 2 and 3 enemies almost every spec had one or two, so no
   spec would have qualified. WCL's all-setups score cannot stand in: it only includes setups

@@ -13,6 +13,7 @@
      url         exactly as --pages prints it
      title       the page title
      percentile  the selected percentile filter, "50th Percentile"
+     window      the selected range filter, "Over a Range of 1 Week"
      aggregate   the selected aggregate filter, "Aggregate Using Normalized Scores"
      chart       the spec names the chart lists, in order ("Unholy Death Knight")
      rows        the table, in order: "Death Knight|Unholy|82.28|90.13|53"
@@ -22,6 +23,10 @@
    THE PERCENTILE MATTERS. The page's default view ("All Percentiles") prints roughly the
    75th percentile in its Score column, not the median (seen 2026-12-17), so the addresses
    ask for dataset=50 and the checker requires the page to say so.
+
+   SO DOES THE WINDOW. The default is two weeks, which mixes builds: on 2026-12-17 every
+   Heroic log predated the 12-10 tuning of 18 specs. One week (sample=7) drops a difficulty
+   nobody has tested lately, and its page then reads "No data available in table".
 
    The text is copied by hand, so the checker compares what the page states twice: the
    chart and the table name the same specs in the same order, and scores only go down.
@@ -39,11 +44,12 @@
    n is the parses behind the places used. The build ranks the series within role and gives
    no rank below MIN_RANK_N.
 
-   DPS ONLY (READ_ROLES). The forecast reads this series for any role that has it, at its PTR
-   test weight, and the pages measure damage and healing done. In a trial on 2026-12-17 that
-   took Blood Death Knight's raid forecast from S 91 to C 33 for doing the least damage of the
-   six tanks. The model already reads M+ testing for DPS specs alone. Adding "Tank" or "Healer" to
-   READ_ROLES is an owner decision; the addresses and checks below already cover them. */
+   SHOWN, NOT FORECAST. The published model does not read this series; an unpublished trial
+   does, and the 12.2 report card grades it (render.mjs, the v15 amendment of 2026-12-17).
+
+   DPS ONLY (READ_ROLES). The pages measure damage and healing done, which is not how good a
+   tank or healer is: in a trial that put Blood Death Knight last of the six tanks. Adding
+   "Tank" or "Healer" to READ_ROLES is an owner decision; the code below already covers them. */
 
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -73,11 +79,11 @@ const ROLES = [
 
 export const PAGES = ROLES.flatMap(r => DIFFICULTIES.map(d => ({
   role: r.role, difficulty: d.name,
-  url: `https://www.warcraftlogs.com/zone/statistics/${RECIPE.zone}?difficulty=${d.id}&dataset=50${r.query}`,
+  url: `https://www.warcraftlogs.com/zone/statistics/${RECIPE.zone}?difficulty=${d.id}&dataset=50&sample=7${r.query}`,
   title: `${r.title} Statistics - ${d.name} ${RECIPE.zoneName} | Warcraft Logs`,
 })));
 
-const PERCENTILE = "50th Percentile", AGGREGATE = "Aggregate Using Normalized Scores";
+const PERCENTILE = "50th Percentile", WINDOW = "Over a Range of 1 Week", AGGREGATE = "Aggregate Using Normalized Scores";
 
 /* Midrank percentile, 0-1. `member` says whether v is itself one of the field's values. */
 function place(field, v, member) {
@@ -114,6 +120,7 @@ function readPage(page, want, roster) {
   const errors = [], at = `${want.role} ${want.difficulty}`;
   if (page.title !== want.title) errors.push(`${at}: title is "${page.title}", expected "${want.title}"`);
   if (page.percentile !== PERCENTILE) errors.push(`${at}: percentile filter is "${page.percentile}", expected "${PERCENTILE}"`);
+  if (page.window !== WINDOW) errors.push(`${at}: range filter is "${page.window}", expected "${WINDOW}"`);
   if (page.aggregate !== AGGREGATE) errors.push(`${at}: aggregate filter is "${page.aggregate}", expected "${AGGREGATE}"`);
   if (!Array.isArray(page.chart) || !Array.isArray(page.rows)) return { errors: [...errors, `${at}: chart and rows must be lists`], rows: [] };
   const rows = [], seen = new Set();
@@ -188,7 +195,7 @@ if (isMain) {
   const args = process.argv.slice(2);
   if (args.length === 1 && args[0] === "--pages") {
     for (const p of PAGES) console.log(`${p.role} ${p.difficulty}\n  ${p.url}\n  ${p.title}`);
-    console.log(`\nFrom each: url, title, percentile ("${PERCENTILE}"), aggregate ("${AGGREGATE}"), chart (spec names in order), rows ("Class|Spec|score|max|parses")`);
+    console.log(`\nFrom each: url, title, percentile ("${PERCENTILE}"), window ("${WINDOW}"), aggregate ("${AGGREGATE}"), chart (spec names in order), rows ("Class|Spec|score|max|parses")`);
   } else if (args.length === 2 && !args.some(a => a.startsWith("-"))) {
     try {
       const result = checkPtrCapture(JSON.parse(await readFile(path.resolve(args[0]), "utf8")), await loadData(ROOT));

@@ -5,7 +5,7 @@ import { expertRead, EXPERT_MIN, dataHealth, fightLabels, metricRanks, outlookFo
 import { forecastScope, ptrMetricNamesFor, frozenForecastActive, phasePatch, SNAPSHOT_PHASE } from "../src/render.mjs";
 import { BUILD_REALMS, buildRealmOf, feedEntryLabel, comparePatchVersions, PATCH_VERSION } from "../src/render.mjs";
 import { retainedRatings, latestSpecTuning, eligibleWriteup } from "../src/render.mjs";
-import { PROJECTION_MODELS, SHADOW_PROJECTION_VERSION, projections, publicationPayload, applyFrozenForecast } from "../src/render.mjs";
+import { PROJECTION_MODELS, SHADOW_PROJECTION_VERSION, TRIAL_PROJECTION_VERSION, projections, publicationPayload, applyFrozenForecast } from "../src/render.mjs";
 import { PHASES } from "../src/normalize.mjs";
 
 /* v15 uses v14's D3 weights and keeps v13 as its unpublished shadow (render.mjs, the v15
@@ -13,6 +13,9 @@ import { PHASES } from "../src/normalize.mjs";
    still runs every build. v14's own arithmetic has its tests at the end of this file. */
 const V13 = PROJECTION_MODELS[13];
 const V14 = PROJECTION_MODELS[14];
+/* The published model does not read raid testing (2026-12-17). V16 is the same model with it,
+   so a fixture about the raid term's arithmetic passes V16. */
+const V16 = PROJECTION_MODELS[16];
 
 /* The specialist-take lane is keyed on the CURRENT cycle's marker (PHASES.ptr) and is
    CLOSED between cycles: post-flip, ptr is null until the 12.2 thread appears, no take
@@ -459,7 +462,9 @@ test("projectionFor: full-signal math is exact and transparent", () => {
   assert.equal(p.score, 99);
   // v14: base = (.10*80 + .45*96.67)/.55 = 93.64, +10 → clamped at 100. No anchor here, so
   // the Dummy Dome is not recentred (the identity anchor, as for the testing term).
-  assert.equal(projectionFor(spec, "raid", PROJ_SCALES, notes, [], takes).score, 100);
+  assert.equal(projectionFor(spec, "raid", PROJ_SCALES, notes, [], takes, null, MODEL_SCOPE, V16).score, 100);
+  // Published: no raid testing, so base = (.10*80 + .45*90)/.55 = 88.18, +10 → 98.
+  assert.equal(projectionFor(spec, "raid", PROJ_SCALES, notes, [], takes).score, 98);
   assert.equal(p.tier, "S");
   // Cycle open: testing + dummy + outlook + expert = 4 of 4 signals. Closed: the take
   // lane cannot be consulted, so the same fixture honestly reads 3 of 4.
@@ -475,8 +480,9 @@ test("projectionFor: prior-only, PTR-only, and no-data cases stay honest", () =>
   const priorOnly = projectionFor({ class:"X", spec:"P", role:"DPS", consensus:{ raid:{ score: 62 } } }, "raid", PROJ_SCALES);
   assert.equal(priorOnly.score, 62); // weights renormalize to the one component
   assert.equal(priorOnly.confidence, "prior-only");
-  const ptrOnly = projectionFor({ class:"X", spec:"Q", role:"DPS",
-    metrics: [{ bracket:"raid", name: RAID_TESTING, rank: 27, of: 27 }] }, "raid", PROJ_SCALES);
+  const tested = { class:"X", spec:"Q", role:"DPS", metrics: [{ bracket:"raid", name: RAID_TESTING, rank: 27, of: 27 }] };
+  const ptrOnly = projectionFor(tested, "raid", PROJ_SCALES, [], [], [], null, MODEL_SCOPE, V16);
+  assert.equal(projectionFor(tested, "raid", PROJ_SCALES), null, "raid testing alone gives the published model nothing to read");
   assert.equal(ptrOnly.score, 0); // bottom of the testing field, nothing else
   assert.equal(ptrOnly.confidence, "low");
   assert.equal(projectionFor({ class:"X", spec:"R", role:"DPS" }, "raid", PROJ_SCALES), null, "nothing to project from → null, not a guess");
@@ -1429,8 +1435,8 @@ test("projectionFor: an outlook the model refused to apply is not counted as evi
   // A neutral take fills the expert slot so the band boundary still separates the two.
   const tk = [{ class: "X", spec: "C", creator: "w", sentiment: "neutral",
     date: "2026-07-20", patchContext: MARKER }];
-  const undated = projectionFor({ ...base, ptr: { verdict: "Negative" } }, "raid", PROJ_SCALES, [], [], tk);
-  const dated = projectionFor({ ...base, ptr: { verdict: "Negative", asOf: "2026-07-01" } }, "raid", PROJ_SCALES, [], [], tk);
+  const undated = projectionFor({ ...base, ptr: { verdict: "Negative" } }, "raid", PROJ_SCALES, [], [], tk, null, MODEL_SCOPE, V16);
+  const dated = projectionFor({ ...base, ptr: { verdict: "Negative", asOf: "2026-07-01" } }, "raid", PROJ_SCALES, [], [], tk, null, MODEL_SCOPE, V16);
   assert.equal(undated.parts.signals, dated.parts.signals - 1,
     "the dated verdict is evidence; the undated one the model ignored is not");
   assert.ok(["low", "medium"].includes(undated.confidence));
@@ -2398,7 +2404,7 @@ test("evidence window: Dummy Dome rows of a closed cycle are neither scored nor 
 test("evidence window: the testing series are keyed by the open cycle's marker", () => {
   const spec = name => ({ class: "X", spec: "T", role: "DPS", consensus: { raid: { score: 60 } },
     metrics: [{ bracket: "raid", name, rank: 1, of: 27 }] });
-  const read = (name, scope) => projectionForScoped(spec(name), "raid", PROJ_SCALES, [], [], [], null, scope);
+  const read = (name, scope) => projectionForScoped(spec(name), "raid", PROJ_SCALES, [], [], [], null, scope, V16);
   assert.equal(read("12.1 PTR raid testing score (normalized)", OPEN_122).parts.testing, null,
     "the closed cycle's raid score is not a 12.2 measurement");
   assert.equal(read("12.2 PTR raid testing score (normalized)", OPEN_122).parts.testing, 100);
@@ -2544,6 +2550,28 @@ test("v14 weights the publisher shares it discloses", () => {
   assert.equal(share(v13, "wowhead"), 46.2, ".30 / .65");
 });
 
+test("the published model ignores raid testing; the trial is the same model with it", () => {
+  assert.equal(TRIAL_PROJECTION_VERSION, 16);
+  const { version: _p, raidTesting, ...published } = PROJECTION_MODELS[PROJECTION_VERSION];
+  const { version: _t, ...trial } = V16;
+  assert.equal(raidTesting, false);
+  assert.deepEqual(trial, published, "only the raid term may separate them, or the trial grades something else");
+  const spec = rank => ({ class: "X", spec: "S", role: "DPS", consensus: { raid: { score: 62 }, mplus: { score: 62 } },
+    metrics: rank ? [{ bracket: "raid", name: RAID_TESTING, rank, of: 27 }] : [] });
+  const run = rank => { const s = [spec(rank)]; projections(s, PROJ_SCALES, null, [], MODEL_SCOPE); return s[0]; };
+  const [none, top, bottom] = [run(null), run(1), run(27)];
+  assert.equal(top.projection.raid.score, none.projection.raid.score);
+  assert.equal(bottom.projection.raid.score, none.projection.raid.score);
+  assert.equal(top.projection.raid.parts.testing, null);
+  assert.equal(top.projection.raid.parts.testingEligible, false, "refused, not missing");
+  assert.equal(top.projection.raid.confidence, "prior-only", "a number the model refuses is not evidence for it");
+  assert.ok(top.trialProjection.raid.score > bottom.trialProjection.raid.score, "the trial does read it");
+  assert.deepEqual(top.trialProjection.mplus.score, top.projection.mplus.score, "M+ is untouched");
+  const state = snapshotStateOf([top])["X|S"];
+  assert.equal(state.trialProjection.raid.score, top.trialProjection.raid.score, "recorded for the report card");
+  assert.equal("trialProjection" in publicationPayload({ specs: [top], community: null, creatorTakes: null }).specs[0], false, "never on the page");
+});
+
 test("projections() runs both models; the shadow reaches snapshots and never the page", () => {
   const specs = [{ class: "X", spec: "S", role: "DPS",
     consensus: { raid: { score: 62 }, mplus: { score: 62 } }, ptrDummy: { score: 90 } }];
@@ -2565,9 +2593,10 @@ test("projections() runs both models; the shadow reaches snapshots and never the
 
 test("applyFrozenForecast: the shadow beside a frozen column is the artifact's own, or none", () => {
   const live = () => [{ class: "X", spec: "S", projection: { raid: { tier: "A", score: 72 }, mplus: null },
-    shadowProjection: { raid: { tier: "B", score: 55 }, mplus: null } }];
+    shadowProjection: { raid: { tier: "B", score: 55 }, mplus: null }, trialProjection: { raid: { tier: "C", score: 30 }, mplus: null } }];
   const bare = applyFrozenForecast(live(), { date: "2026-08-11", cells: { "X|S": { raid: { tier: "S", score: 90 }, mplus: null } } });
   assert.equal("shadowProjection" in bare[0], false, "a shadow computed today must not sit beside a frozen forecast");
+  assert.equal("trialProjection" in bare[0], false, "nor a trial");
   const withShadow = applyFrozenForecast(live(), { date: "2027-01-01", cells: { "X|S": {
     raid: { tier: "S", score: 90 }, mplus: null, shadow: { raid: { tier: "A", score: 80 }, mplus: null } } } });
   assert.deepEqual(withShadow[0].shadowProjection, { raid: { tier: "A", score: 80 }, mplus: null });

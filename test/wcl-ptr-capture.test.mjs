@@ -14,7 +14,7 @@ const specs = ROLES.flatMap(role => ["Alpha", "Bravo", "Cobra", "Delta", "Echo",
 
 const page = (want, n = 20) => {
   const mine = specs.filter(s => s.role === want.role);
-  return { url: want.url, title: want.title, percentile: "50th Percentile", aggregate: "Aggregate Using Normalized Scores",
+  return { url: want.url, title: want.title, percentile: "50th Percentile", window: "Over a Range of 1 Week", aggregate: "Aggregate Using Normalized Scores",
     chart: mine.map(s => `${s.spec} ${s.class}`), rows: mine.map((s, i) => `${s.class}|${s.spec}|${80 - i * 5}.5|90|${n}`) };
 };
 const capture = edit => {
@@ -26,11 +26,11 @@ const check = (c, over = {}) => checkPtrCapture(c, { specs: over.specs ?? specs 
 const cut = (difficulty, rows) => ({ difficulty, rows: rows.map(([spec, score, n]) => ({ class: "C", spec, score, n })) });
 const value = (cuts, spec) => combineDifficulties(cuts).values.find(v => v.spec === spec);
 
-test("three difficulties for DPS alone, each asking for the 50th percentile", () => {
+test("three difficulties for DPS alone, each asking for the median of one week", () => {
   assert.deepEqual(READ_ROLES, ["DPS"], "tank damage and healing done are not read as strength; adding a role is an owner decision");
   assert.deepEqual(PAGES.map(p => p.difficulty), ["Normal", "Heroic", "Mythic"]);
   assert.equal(new Set(PAGES.map(p => p.url)).size, 3);
-  for (const p of PAGES) assert.match(p.url, /^https:\/\/www\.warcraftlogs\.com\/zone\/statistics\/60\?difficulty=[345]&dataset=50/);
+  for (const p of PAGES) assert.match(p.url, /^https:\/\/www\.warcraftlogs\.com\/zone\/statistics\/60\?difficulty=[345]&dataset=50&sample=7$/);
 });
 
 test("a clean capture becomes one row per spec under the forecast's own series name", () => {
@@ -90,6 +90,7 @@ test("an empty difficulty page is allowed", () => {
 test("a wrong view or a miscopied page refuses the whole capture", () => {
   const cases = [
     [c => { c.pages[0].percentile = "All Percentiles"; }, /percentile filter/],
+    [c => { c.pages[0].window = "Over a Range of 2 Weeks"; }, /range filter/],
     [c => { c.pages[0].aggregate = "Aggregate Using Per Second Amounts"; }, /aggregate filter/],
     [c => { c.pages[0].title = c.pages[1].title; }, /title is/],
     [c => { c.pages.pop(); }, /missing \(every page or none\)/],

@@ -302,7 +302,8 @@ not moved since 2026-08-25 when the lane took them on.
    - **At most every third day.** Skip it, and say so, when the stored "12.2 PTR raid testing
      score (normalized)" rows have an `asOf` less than 3 days old.
    - `node src/wcl-ptr-capture.mjs --pages` prints the addresses and the shape to copy. One
-     ordinary load each; step 3's rule on challenges applies. Never another WCL page, never a
+     ordinary load each; step 3's rule on challenges applies. The pages must show the median of
+     one week. "No data available in table" is an empty page, which is allowed. Never another WCL page, never a
      link followed from one.
    - **Read with `get_page_text`, not `javascript_tool`.** The browser tool's filter refuses a
      script's output here as "Cookie/query string data". Riley allowed the page-text reader
@@ -315,8 +316,8 @@ not moved since 2026-08-25 when the lane took them on.
      ```
      It writes every page's rows or none. A refusal is reported with its message; never edit a
      capture to make it pass except to correct a copying mistake against the page.
-   - Stamp `snapshot` on the zone-60 entry in `data/sources.json`. Report the difficulties used
-     and the forecast letters that moved. The nightly never runs this step, and it has no
+   - Stamp `snapshot` on the zone-60 entry in `data/sources.json`. Report the difficulties
+     used. The published forecast does not read this series, so no forecast letter may move. The nightly never runs this step, and it has no
      manifest row.
 
 Bloodmallet, Murlok and Mythicstats answer plain HTTP, so they stay out of the lane.

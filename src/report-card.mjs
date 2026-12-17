@@ -352,6 +352,17 @@ export function shadowOf(snapshot) {
   return { ...snapshot, specs, projectionVersion: snapshot.shadowProjectionVersion, shadow: true };
 }
 
+/* The published model plus raid testing (render.mjs, the v15 amendment of 2026-12-17). Read
+   the same way as the shadow. Its gap to the published grade is what that one input is worth. */
+export function trialOf(snapshot) {
+  if (snapshot?.trialProjectionVersion == null) return null;
+  const specs = {};
+  for (const [k, v] of Object.entries(snapshot.specs ?? {})) {
+    specs[k] = { ...v, projection: v.trialProjection ?? null };
+  }
+  return { ...snapshot, specs, projectionVersion: snapshot.trialProjectionVersion, trial: true };
+}
+
 // Use the model's gradeable pairs as the starting point. Comparing a partial
 // list with the model's full count would give them different denominators.
 export function compareListBenchmark(forecast, grade, scales) {
@@ -559,6 +570,12 @@ if (isMain) {
   if (shadow) {
     console.log(`  shadow v${shadow.projectionVersion}`, fmt(shadow.overall),
       `· coverage ${shadow.coverage.graded}/${shadow.coverage.obtainable} (unpublished; frozen beside v${r.projectionVersion})`);
+  }
+  const trialSnap = trialOf(forecast);
+  if (trialSnap) {
+    const trial = gradeSnapshot(trialSnap, actual, gradingScales, { mode, specs });
+    console.log(`  trial v${trial.projectionVersion}`, fmt(trial.overall),
+      `· raid ${fmt(trial.byBracket.raid)} (published raid ${fmt(r.byBracket.raid)}; v${r.projectionVersion} plus raid testing, unpublished)`);
   }
   const comparison = compareListBenchmark(forecast, r, gradingScales);
   if (comparison) {

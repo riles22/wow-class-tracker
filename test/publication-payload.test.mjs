@@ -9,7 +9,7 @@ import { PHASES } from "../src/normalize.mjs";
 /* Run with PHASES as committed (a frozen artifact may carry its own shadow)
    and with a synthetic cycle open, where the live computation
    carries the unpublished v13 shadow (`spec.shadowProjection`, v14 note in render.mjs).
-   The shadow is the one value publication drops from a spec; every other computed value
+   The shadow and the raid-testing trial are all publication drops from a spec; every other computed value
    stays. */
 for (const [lane, phases] of [["PHASES as committed", PHASES],
   ["a synthetic cycle open", { ...PHASES, ptr: { marker: "99.9 PTR", label: "99.9 PTR", since: "2999-01-01" } }]]) {
@@ -28,8 +28,8 @@ for (const [lane, phases] of [["PHASES as committed", PHASES],
       const expected = analytical.meta.frozenForecast ? !!data.frozenForecast.cells[key]?.shadow : true;
       assert.equal(!!spec.shadowProjection, expected, `shadow must follow the rendered model for ${key}`);
     }
-    assert.ok(published.specs.every(s => !("shadowProjection" in s)), "the shadow model never reaches the page");
-    assert.deepEqual(published.specs, analytical.specs.map(({ shadowProjection: _s, ...spec }) => spec),
+    assert.ok(published.specs.every(s => !("shadowProjection" in s) && !("trialProjection" in s)), "the unpublished models never reach the page");
+    assert.deepEqual(published.specs, analytical.specs.map(({ shadowProjection: _s, trialProjection: _t, ...spec }) => spec),
       "specs must retain every other value, including computed forecasts");
     for (const key of Object.keys(analytical).filter(k => k !== "creatorTakes" && k !== "specs")) {
       assert.deepEqual(published[key], analytical[key], `${key} must retain every value, including computed forecasts and history`);

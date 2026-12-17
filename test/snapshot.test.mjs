@@ -208,6 +208,8 @@ test("--frozen records the published forecast AND the v13 shadow", async () => {
     const snap = await readSnap(dir, "2026-08-11");
     assert.equal(art.projectionVersion, PROJECTION_VERSION);
     assert.equal(art.shadowProjectionVersion, 13);
+    assert.equal(art.trialProjectionVersion, 16);
+    assert.equal(snap.trialProjectionVersion, 16);
     assert.equal(snap.projectionVersion, PROJECTION_VERSION);
     assert.equal(snap.shadowProjectionVersion, 13);
     for (const [key, cell] of Object.entries(art.cells)) {
@@ -216,6 +218,8 @@ test("--frozen records the published forecast AND the v13 shadow", async () => {
         assert.ok(cell.shadow[bracket].parts, `${key} ${bracket}: artifact shadow keeps its components`);
         assert.equal(snap.specs[key].shadowProjection?.[bracket]?.tier, cell.shadow[bracket].tier,
           `${key} ${bracket}: snapshot and artifact agree on the shadow`);
+        assert.ok(cell.trial?.[bracket]?.parts, `${key} ${bracket}: artifact trial keeps its components`);
+        assert.equal(snap.specs[key].trialProjection?.[bracket]?.score, cell.trial[bracket].score, `${key} ${bracket}: and on the trial`);
       }
     }
   } finally { await rm(dir, { recursive: true, force: true }); }

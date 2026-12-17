@@ -789,7 +789,7 @@ export function outlookFor(spec, ptrBuilds, takes = [], scope = DEFAULT_SCOPE) {
       expertPhrase +
       (buffs || nerfs ? ` · highlighted tuning lines +${buffs}/−${nerfs}` : "") +
       (contradicts ? ` (the ${verdict.toLowerCase()} writeup disagrees with the tuning tally)` : "") +
-      (testing?.rank ? ` · PTR raid-testing (zone 54) rank #${testing.rank}/${testing.of}` : "")
+      (testing?.rank ? ` · PTR raid-testing rank #${testing.rank}/${testing.of}` : "")
   };
 }
 
@@ -1088,6 +1088,21 @@ export { PHASES };
    direction as well as before its adjustment can cross a tier. Exclude opinions
    older than the spec's latest PTR tuning. Dates are day-grained, so keep ties.
    v13 remains the unmodified shadow. Neither it nor v14 uses these rules. */
+/* v15, amended 2026-12-17: the published model does not read RAID testing (owner decision,
+   the day before the first 12.2 raid row could land). NOT a version bump: no 12.2 raid row
+   had ever been stored, so no published score or letter moves. Why it is refused:
+     · D3's .45 was measured on the M+ term. The 12.1 raid series reached no cell, so nothing
+       graded says raid testing predicts anything, yet with no next-patch list it would be
+       about 82% of a DPS spec's raid forecast (.45 against the prior's .10);
+     · in a trial on real 2026-12-17 pages it moved 19 of 27 DPS raid letters. The term is a
+       rank, so small score gaps become large ones, and the three difficulties agreed only
+       loosely (rank correlation .44 to .56).
+   The series is shown as a number instead, and v16 is the same model WITH the raid term: an
+   unpublished trial computed, recorded and frozen like the v13 shadow, so the 12.2 report card
+   can say whether the term earns a place. v13 stays unmodified and still reads it, so compare
+   v16 with the published model, not v13, to judge this one input.
+   A raid cell's confidence loses that signal from its denominator, by the v3 rule that a
+   signal the model never reads is not obtainable. */
 const d3 = Object.freeze({
   version: 14,
   weights: Object.freeze({ prior: 0.10, empirical: 0.45, list: 0.60 }),
@@ -1105,13 +1120,17 @@ export const PROJECTION_MODELS = Object.freeze({
     recentreDummy: false
   }),
   14: d3,
-  15: Object.freeze({ ...d3, version: 15, currentOpinions: true })
+  15: Object.freeze({ ...d3, version: 15, currentOpinions: true, raidTesting: false }),
+  16: Object.freeze({ ...d3, version: 16, currentOpinions: true })
 });
 export const PROJECTION_VERSION = 15;
 /* The unpublished shadow model (v14 note above). Computed beside the published model,
    stored as `shadowProjection` per spec and `shadowProjectionVersion` per snapshot and
    artifact, stripped from the page by publicationPayload. Graded by report-card.mjs. */
 export const SHADOW_PROJECTION_VERSION = 13;
+/* The unpublished trial: the published model plus raid testing (the v15 amendment above).
+   Stored as `trialProjection` and `trialProjectionVersion`, under the shadow's rules. */
+export const TRIAL_PROJECTION_VERSION = 16;
 
 /* Rank-map version, stamped beside it. `snapshotStateOf().ranks` feeds movement
    comparison, and its meaning changed in the same commit as PROJECTION_VERSION v2:
@@ -1356,8 +1375,9 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
      which is the open cycle's marker and, between cycles, the same string the literal
      held; the M+ key stays on scope.names, null between cycles, exactly as before. */
   // (v14) Whether this model reads the testing term at all for this role and bracket: D3
-  // reads the M+ percentile for DPS only. The raid term is unchanged (see the v14 note).
-  const readsTesting = bracket === "raid" || !model.mplusTestingRoles || model.mplusTestingRoles.includes(spec.role);
+  // reads the M+ percentile for DPS only, and the published model reads no raid term (v15 note).
+  const readsTesting = bracket === "raid" ? model.raidTesting !== false
+    : !model.mplusTestingRoles || model.mplusTestingRoles.includes(spec.role);
   const rawTesting = !readsTesting ? null : bracket === "raid"
     ? rankPct(spec, "raid", ptrMetricNamesFor(scope.storedMarker).raidTestingScore[spec.role])
     : rankPct(spec, "mplus", scope.names?.mplusTesting?.[spec.role]);
@@ -1810,9 +1830,10 @@ export function empiricalAnchors(specs) {
   return out;
 }
 
-/* Both models run on every build: the published one into `spec.projection`, the shadow
+/* Every model runs on every build: the published one into `spec.projection`, the shadow
    (v13, unpublished — see the v14 note) into `spec.shadowProjection`, which only
-   snapshotStateOf and snapshot.mjs read and publicationPayload strips from the page. */
+   snapshotStateOf and snapshot.mjs read and publicationPayload strips from the page. The
+   trial (v16, the published model plus raid testing) goes into `spec.trialProjection` alike. */
 export function projections(specs, scales, creatorTakes, sources = [], scope = DEFAULT_SCOPE) {
   const metaNotes = creatorTakes?.metaNotes ?? [];
   const takes = creatorTakes?.takes ?? [];
@@ -1827,6 +1848,8 @@ export function projections(specs, scales, creatorTakes, sources = [], scope = D
     if (published) spec.projection = published;
     const shadow = run(spec, PROJECTION_MODELS[SHADOW_PROJECTION_VERSION]);
     if (shadow) spec.shadowProjection = shadow;
+    const trial = run(spec, PROJECTION_MODELS[TRIAL_PROJECTION_VERSION]);
+    if (trial) spec.trialProjection = trial;
   }
   return specs;
 }
@@ -1875,6 +1898,9 @@ export function snapshotStateOf(specs) {
     // (shadowOf in report-card.mjs). Absent while a frozen artifact without one renders.
     if (s.shadowProjection) {
       entry.shadowProjection = { raid: slim(s.shadowProjection.raid), mplus: slim(s.shadowProjection.mplus) };
+    }
+    if (s.trialProjection) {
+      entry.trialProjection = { raid: slim(s.trialProjection.raid), mplus: slim(s.trialProjection.mplus) };
     }
     out[`${s.class}|${s.spec}`] = entry;
   }
@@ -2337,6 +2363,8 @@ export function applyFrozenForecast(specs, artifact) {
     // computed today must never sit beside a frozen forecast as if frozen with it.
     if (cell?.shadow) spec.shadowProjection = { raid: cell.shadow.raid ?? null, mplus: cell.shadow.mplus ?? null };
     else delete spec.shadowProjection;
+    if (cell?.trial) spec.trialProjection = { raid: cell.trial.raid ?? null, mplus: cell.trial.mplus ?? null };
+    else delete spec.trialProjection;
   }
   return specs;
 }
@@ -2353,8 +2381,8 @@ export function publicationPayload(payload) {
   for (const cr of payload.community?.generalCreators ?? []) credit(cr.name, cr.url);
   for (const note of payload.creatorTakes?.metaNotes ?? []) credit(note.creator, note.url);
   return { ...payload,
-    // The shadow projection model is unpublished by design (v14 note): never in the page.
-    specs: (payload.specs ?? []).map(({ shadowProjection: _shadow, ...spec }) => spec),
+    // The shadow and trial models are unpublished by design (v14, v15 notes): never in the page.
+    specs: (payload.specs ?? []).map(({ shadowProjection: _shadow, trialProjection: _trial, ...spec }) => spec),
     creatorCredits: [...byName.values()],
     creatorTakes: payload.creatorTakes ? { ...payload.creatorTakes,
       takes: (payload.creatorTakes.takes ?? []).filter(t => !t.superseded),
