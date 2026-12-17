@@ -25,6 +25,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-17 (~15:25 UTC, local scheduled run) — 0 feed entries; Balance Druid set review added
+
+- Official ledger: live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) equal to the stored ledger except check times; installed. No new "Midnight Hotfixes" topic.
+- Eclipse thread 2437748 still ends at post 10 (12-15, version 1); posts 1, 6, 7, 8 and 9 keep their versions. Wowhead RSS (40 items) and the forum staff-post feed: no 12.2 PTR build, PTR hotfix round or live class tuning since post 10. New items are WoW: Forever raids and hotfixes, housing levels and a DDoS notice.
+- Set review: [Chicken's Balance Druid review](https://www.wowhead.com/news=384274/will-void-damage-throw-off-the-balance-of-balance-druids-patch-12-2-tier-set) (Wowhead, 12-17), checked against posts 1 and 9; the spec's first. It reviews the set only, so no writeup. Outlaw Rogue is now the only spec without a set review.
+- Bugs: `checkedThrough` stays 2026-12-15, the newest feed entry. The Discord scan is not due: no entry is dated on or after its 2026-12-16 scanned-through date.
+- No new cycle or thread. 12.2 WCL stays probe-only.
+
 ## 2026-12-16T20:05:12.000Z — nightly agent notes
 
 - 2026-12-16 nightly (startedAt 20:05Z): 12.2 thread 2437748 JSON read, posts_count 6, highest 10; no post after #10 (2026-12-15, v1, already logged); #1 v4, #6 v1, #7 v1, #8 v3, #9 v1 unchanged.

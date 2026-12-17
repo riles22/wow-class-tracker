@@ -2,18 +2,11 @@
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
   "videos": [
     {
-      "id": "iPNqfvcdvmk",
-      "creator": "Harrek",
-      "title": "Calibration Chamber: 12.2 PTR Dummy Dome Healer Testing",
-      "published": "2026-12-16",
-      "queuedAt": "2026-12-16"
-    },
-    {
-      "id": "OlNiR94aflY",
-      "creator": "AutomaticJak",
-      "title": "Every Healer's Mana Changes in Midnight S3",
-      "published": "2026-12-16",
-      "queuedAt": "2026-12-16"
+      "id": "p5Yrlp6TqHw",
+      "creator": "Dalaran Gaming",
+      "title": "PATCH 12.2 PTR! New Dungeon And More Class Buffs/Nerfs This Week! - World of Warcraft (Livestream)",
+      "published": "2026-12-17",
+      "queuedAt": "2026-12-17"
     }
   ],
   "skipped": [
@@ -3593,6 +3586,13 @@
       "title": "[PTR Assassination] Day 2 Raid Testing",
       "reason": "Captions scanned for every Assassination passage 2026-12-16: raid-testing pulls on voice. His set remarks (adds gameplay, Shiv's 2,000% bonus, combo points from the cone) are the same read he gave in full in his 2026-12-07 overview, which is on file for both brackets.",
       "verifiedAt": "2026-12-16"
+    },
+    {
+      "id": "OlNiR94aflY",
+      "creator": "AutomaticJak",
+      "title": "Every Healer's Mana Changes in Midnight S3",
+      "reason": "Captions read in full 2026-12-17: a 45-second recap of the announced Season 3 mana changes for each healer. It gives no read of any spec's strength and closes by asking viewers which healer looks most powerful.",
+      "verifiedAt": "2026-12-17"
     }
   ],
   "seen": [

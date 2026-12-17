@@ -24,6 +24,16 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-17 (~15:40 UTC, local scheduled run) · 2 videos read · 1 take · 0 metaNotes · queue 2→1
+
+44 of 44 feeds read; 179 unseen in-cycle videos (since 2026-12-03). Anonymous yt-dlp lane: the android client first failed with "Requested format is not available" (no captions written, not a 429); `--ignore-no-formats-error` cleared it, one caption landed, then HTTP 429 on the second video and the lane stopped with no retry. In-browser lane (Brave): the player's own caption request for the remaining queued video answered 200.
+
+- [Harrek's healer Dummy Dome session](https://www.youtube.com/watch?v=iPNqfvcdvmk) (published 12-16, 2h35m, read in full; recorded Saturday 12-12 by his own remarks): one 12.2 PTR raid Restoration Shaman take (buff), superseding his 12-14 raid take. It predates post 10's revert of the 2-set buff, and the take says so; the model's tuning cutoff for the spec is 12-10, and no letter moved. His "Preservation will be overpowered" remark is outside his scope.
+- Guests in that session were not attributed (the 12-13 precedent: captions carry no speaker labels). Megasett's closing read is already on file from his own 12-14 video. For a person: the chapter list names "Final Thoughts" for Priest, Paladin, Meg on Monk, Sweggles on Monk and Evoker, and the host appears to address Clandon and YouTee by name, so their Discipline and Preservation reads (8221 s, 8433 s) could land if their identity is confirmed.
+- To `skipped[]`: AutomaticJak's 45-second mana recap (OlNiR94aflY), no strength read.
+- Queued: Dalaran Gaming's 12.2 PTR livestream p5Yrlp6TqHw, now finished (1h54m).
+- Left unseen: AutomaticJak's "PTR M+ Healing" stream (lcnir7XPj7Q, 3h53m; no filter keyword in the title, worth a first try next local run), Critcake's Arms/Fury PTR keys, Sha's Thraegar's Stand guide and a stream that had not started, Bansherz key PoVs, WoW: Forever and PvP videos, and the rest of the backlog.
+
 ## 2026-12-16T20:05:12.000Z — nightly agent notes
 
 - 2026-12-16 nightly (20:05Z): 44/44 feeds HTTP 200. Keyword filter self-test passed (positive and negative cases). Supadata verdict ok: 0 requested (queue empty at start); 51 counted requests in 30 days, no limit reported.

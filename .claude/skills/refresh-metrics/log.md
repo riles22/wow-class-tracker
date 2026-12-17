@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-17 (~15:35 UTC, local scheduled run) — Archon numbers only
+
+- Archon through the browser lane: all seven number series written. Mythic DPS/HPS and raid Popularity asOf 12-17, Heroic DPS/HPS, M+ score and M+ Popularity 12-16. Largest moves: Protection Warrior Mythic +1.9%, Blood Death Knight Heroic +1.4%, Preservation Evoker Heroic HPS +1.1%, Survival Hunter M+ score +0.6%. Survivability: 40 tiers, 0 changed. No value-move or family-median finding.
+- Not repeated: Murlok, Mythicstats, SimulationCraft, WoWMeta, Bloodmallet and the WCL leaderboards, all attempted by the 12-16 nightly.
+
 ## 2026-12-16T20:05:12.000Z — nightly agent notes
 
 - 2026-12-16 nightly: Murlok 40 rows applied from the collector (source date 2026-12-16). Mythicstats invalid on period 1094 (population not verified), 0 rows, period-1093 series kept.

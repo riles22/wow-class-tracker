@@ -10128,7 +10128,7 @@
       "patchContext": "12.2 PTR — raid outlook, \"The Worldcore Mythic Raid Testing - December 10 - Restoration Shaman PoV\" (published 2026-12-14), a stream of four Mythic bosses tested on December 10 with other players on voice, after that day's healing and set buffs. Only his own closing read and his comments on his set are recorded.",
       "url": "https://youtu.be/nnnVaZgqB14?t=15795",
       "claim": "After four Mythic Worldcore bosses he calls Restoration Shaman very strong, but says Blizzard really needs to fix its Season 3 set: the bonus switches itself off during fights and the spec loses a lot of healing when it does. Earlier in the session he said the bug left him healing well below what the spec should manage, as if he had no set at all.",
-      "superseded": false
+      "superseded": true
     },
     {
       "superseded": false,
@@ -10177,6 +10177,18 @@
       "via": "discord",
       "sourceLabel": "Hodevine (Earthshrine #restoration) — Discord",
       "claim": "Expects Restoration Shaman to be incredibly strong in Mythic+ at least, if the Season 3 set went live as it was on the PTR that day.",
+      "superseded": false
+    },
+    {
+      "class": "Shaman",
+      "spec": "Restoration",
+      "creator": "Harrek",
+      "date": "2026-12-16",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"Calibration Chamber: 12.2 PTR Dummy Dome Healer Testing\" (published 2026-12-16), a group test of every healer on the raid-damage training dummies, recorded on Saturday 2026-12-12. That was before post 10 (2026-12-15) reverted the 50% buff to the Season 3 2-set, and he says the spec leans heavily on that set.",
+      "url": "https://youtu.be/iPNqfvcdvmk?t=8760",
+      "claim": "He thinks Restoration Shaman will be strong in 12.2 and puts its power at a competitive level, while declining to place it against the other healers yet. Much of that rests on the Season 3 set, which he calls very, very strong: the 2-set moves health from the healthiest player to the most injured one, and the 4-set pays off hugely when Nature's Swiftness is timed well, though it overheals by about 80% and works against pressing Swiftness on cooldown. Mana, his main complaint in Season 2, is much better. He prefers Farseer for that reason, warning it is harder to play than Totemic.",
       "superseded": false
     }
   ],
