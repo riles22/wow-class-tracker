@@ -25,6 +25,16 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-17T16:57:35.000Z — nightly agent notes
+
+- 2026-12-17 nightly (startedAt 16:57Z): 12.2 thread 2437748 JSON read, posts_count 6, highest 10; no post after #10 (2026-12-15, already logged); #1 v4, #6 v1, #7 v1, #8 v3, #9 v1, #10 v1 unchanged. No new development-notes topic.
+- Wowhead RSS 200 (40 items) and news index 200 (top id 384275): no 12.2 PTR build, PTR hotfix round or live 12.1.7 class tuning since #10. New: "Good, but Could be Better: Windwalker Monk Patch 12.2 Tier Set Review" (news=384275, Babylonius, 12-17) checked against post #1's Season 3 set text (no later change) and stored as Windwalker ptrSetReview (set-only article, no writeup). Outlaw Rogue is the only spec without a set review. Hyjal Summit / Barrow Deeps items (384273, 384276) are WoW: Forever.
+- Forum staff-post feed 200: Radiant Screams play-with-the-blues #4 (12-16, no tuning), a raid-lockout reply, Forever topics, and the already-ledgered 12.1.7 compilation 2437078 #51. No new Midnight hotfix compilation topic.
+- Official ledger: all three compilations (2336376 v56, 2382684 v24, 2437078 v13) unchanged in body and sections; only checkedAt moved to the 16:56Z receipt; check-official-notes passed with no unresolved section.
+- Bugs: no feed entry newer than checkedThrough 2026-12-15; 25 open bugs, nothing to compare; checkedThrough stays 2026-12-15. Coverage: 34 specs without a 12.2 writeup; no cited per-spec 12.2 review appeared; class Discords are local-only.
+- WCL 12.2 stays probe-only; no 12.2 PTR metric rows written. No era-gated 12.2 tier list seen.
+- Results: blizzard-ptr success.
+
 ## 2026-12-17 (~15:25 UTC, local scheduled run) — 0 feed entries; Balance Druid set review added
 
 - Official ledger: live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) equal to the stored ledger except check times; installed. No new "Midnight Hotfixes" topic.

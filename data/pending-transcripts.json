@@ -7,6 +7,13 @@
       "title": "PATCH 12.2 PTR! New Dungeon And More Class Buffs/Nerfs This Week! - World of Warcraft (Livestream)",
       "published": "2026-12-17",
       "queuedAt": "2026-12-17"
+    },
+    {
+      "id": "3KP2FxhzqRE",
+      "creator": "Critcake",
+      "title": "PTR Arms/Fury M+",
+      "published": "2026-12-16",
+      "queuedAt": "2026-12-17"
     }
   ],
   "skipped": [
@@ -4153,7 +4160,9 @@
     "KruvIM0wE9A",
     "sz-TRALq7xc",
     "K-RPszNcqpg",
-    "wkBIip0_YeA"
+    "wkBIip0_YeA",
+    "7iu5SAm3tqQ",
+    "gkIBwihfjRw"
   ],
   "seenNote": "Video ids already considered by an earlier run that carry no richer record — migrated 2026-08-08 from backticked ids in watch-creators/log.md when the seen-set stopped being derived from prose. Distilled videos are cited by their take's url, transcript-verified rejects live in skipped[], and queued ones in videos[]; this lane is only for the remainder. Append here when a run dismisses a video at DISCOVERY (pre-cycle date, already-processed) without fetching a transcript."
 }

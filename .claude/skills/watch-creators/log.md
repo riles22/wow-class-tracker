@@ -24,6 +24,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-17T16:57:35.000Z — nightly agent notes
+
+- 2026-12-17 nightly: 44/44 YouTube feeds HTTP 200. Supadata summary verdict ok, 1 requested, 0 fetched: p5Yrlp6TqHw (Dalaran Gaming 12.2 PTR livestream) unavailable, retry 2026-12-18, stays queued.
+- Queued 3KP2FxhzqRE (Critcake, "PTR Arms/Fury M+", 12-16): 12.2 PTR content for two specs with no 12.2 takes. Added to seen[]: 7iu5SAm3tqQ and gkIBwihfjRw (Psybear; descriptions tag #wowforever / #WoWforever).
+- Left unseen, not queued: title-only Forever uploads (Shadarek uAeMQ_y-xH8, MadSkillzzTV ajqzqvhqYf4, Bansherz UaMCEcxDSmM, Shindigg stOZWL7UGdA), a key PoV with a log link (Bansherz 11hv1bq2PME), stream VODs (AutomaticJak lcnir7XPj7Q, Sha -75RUjAWXnk), a dungeon first look (Sha Mw0ZfB8_SHM), a Winter Veil farming guide (Dalaran Gaming 3rXePmNm6mg) and Supatease PvP/#classic uploads. The older in-cycle backlog stays for the local yt-dlp sweep.
+- No takes or metaNotes added (no transcript arrived).
+- Results: creators success.
+
 ## 2026-12-17 (~16:15 UTC, owner follow-up) · 2 guest takes from Harrek's session · queue unchanged (1)
 
 Riley confirmed the two guest voices in [Harrek's healer Dummy Dome session](https://www.youtube.com/watch?v=iPNqfvcdvmk), so their closing reads landed under their own names: Clandon on Discipline (8221 s and 8665 s) and YouTee on Preservation (8433 s), both 12.2 PTR raid, buff. Dated by publication (12-16) with the 12-12 recording date in the framing; post 10 changed neither spec. YouTee's is Preservation's first expert read this cycle and moves its raid forecast A+ 85 → S 89; nothing else moved. Clandon's unscoped 12-08 take stays live: a raid take does not replace a both-brackets read. YouTee quoted a number for the Merithra's Blessing change that does not match the official notes, so the take leaves it out. The Monk and Holy Paladin guests were not part of the confirmation and stay unattributed.

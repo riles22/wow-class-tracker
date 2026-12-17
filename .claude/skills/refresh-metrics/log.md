@@ -24,6 +24,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-17T16:57:35.000Z — nightly agent notes
+
+- 2026-12-17 nightly: Murlok collector success, 40 rows, source date 2026-12-17, applied. Mythicstats collector partial on period 1094 (0 rows), stored period-1093 series retained.
+- SimC MID2_Raid.txt Last-Modified 2026-12-17 07:34 GMT, header 12.1.7.71423 hotfix 2026-12-15, HEAD 32e64b4263 (was 6fb04ed143): 46 ranking lines, 24 DPS specs mapped, 23 values moved (all under 5%), merged with asOf 2026-12-17 (Last-Modified basis).
+- Bloodmallet: 24/24 stored-pool charts HTTP 200, MID2, ptr "0", timestamps 2026-12-16, identical to stored on the stored target counts; nothing merged. WoWMeta: snapshotDate 2026-09-15, 40 rows identical; nothing merged.
+- WCL collector: raid success 360 rows, M+ success 320 rows, 0 failed cuts, nothing retired; check-wcl-metrics passed. Archon numbers walled and held.
+- Results: archon-survivability blocked, archon-metrics blocked, archon-hps blocked, archon-heroic-dps blocked, archon-heroic-hps blocked, archon-mplus-score blocked, archon-popularity blocked, wowmeta partial, wcl-live-raid unreachable, wcl-live-mplus unreachable, murlok success, bloodmallet success, simulationcraft success, mythicstats partial, wcl-leaderboard-raid success, wcl-leaderboard-mplus success.
+
 ## 2026-12-17 (~15:35 UTC, local scheduled run) — Archon numbers only
 
 - Archon through the browser lane: all seven number series written. Mythic DPS/HPS and raid Popularity asOf 12-17, Heroic DPS/HPS, M+ score and M+ Popularity 12-16. Largest moves: Protection Warrior Mythic +1.9%, Blood Death Knight Heroic +1.4%, Preservation Evoker Heroic HPS +1.1%, Survival Hunter M+ score +0.6%. Survivability: 40 tiers, 0 changed. No value-move or family-median finding.
