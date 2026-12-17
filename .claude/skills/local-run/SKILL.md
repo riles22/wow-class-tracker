@@ -299,8 +299,9 @@ not moved since 2026-08-25 when the lane took them on.
 9. **Warcraft Logs PTR raid testing** (owner decision 2026-12-17), last in the lane and only
    while the 12.2 cycle is open. The API refuses every PTR zone, so the same browser reads
    three statistics pages: DPS specs on Normal, Heroic and Mythic.
-   - **At most every third day.** Skip it, and say so, when the stored "12.2 PTR raid testing
-     score (normalized)" rows have an `asOf` less than 3 days old.
+   - **At most every third day.** Skip it, and say so, when the zone-60 entry's `snapshot` in
+     `data/sources.json` is less than 3 days old, unless no "12.2 PTR raid testing score
+     (normalized)" row is stored yet. That date is the last read, landed or held.
    - `node src/wcl-ptr-capture.mjs --pages` prints the addresses and the shape to copy. One
      ordinary load each; step 3's rule on challenges applies. The pages must show the median of
      one week. "No data available in table" is an empty page, which is allowed. Never another WCL page, never a
