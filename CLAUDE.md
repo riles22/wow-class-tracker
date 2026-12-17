@@ -196,8 +196,8 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 - `projectionFor` in `src/render.mjs` computes it. Never write `spec.projection` by hand, and change
   weights in code only. PROJECTION_VERSION 15
   uses the D3 weights: live consensus .10, PTR test numbers .45, next-patch lists .60,
-  renormalized when one is absent. v13 runs beside it as an unpublished shadow, and the 12.2 report
-  card grades both. **Do not retune before both 12.2 checkpoints are graded.**
+  renormalized when one is absent. Raid testing is shown but not read (2026-12-17). v13 and v16
+  (v15 plus raid testing) run beside it unpublished, and the 12.2 report card grades all three. **Do not retune before both 12.2 checkpoints are graded.**
 - It also shifts by the tuning outlook (±10), the expert panel (±6) and the newest general-creator
   read (±3, inside the tier). `EXPERT_QUORUM` = 3 distinct current voices per bracket are needed
   before opinion changes a DPS letter; tanks and healers need one. `MIN_RANK_N` is 10.
@@ -347,7 +347,9 @@ workflow input counts: `anomaly_ack`, `value_move_ack` or `source_churn_ack`.
 - **Warcraft Logs:** only `src/fetch-wcl.mjs` holds credentials and writes those rows. They are
   leaderboard medians, one boss or dungeon at a time, up to 100 entries: not unique players, not a
   whole-population percentile, and not rDPS (that field is FFXIV only). `wcl-live-raid` and
-  `wcl-live-mplus` stay honestly unreachable. A partition or zone change is a reviewed commit. See
+  `wcl-live-mplus` stay honestly unreachable. A partition or zone change is a reviewed commit. The
+  one exception is PTR raid testing for DPS specs: a local run reads three statistics pages, and
+  `src/wcl-ptr-capture.mjs` combines Normal, Heroic and Mythic. See
   `docs/wcl-supported-collection.md`.
 - **Murlok and Mythicstats** come only from the collector's receipt.
 - **PTR notes:** the official forum thread is the source. A new patch means a new thread.

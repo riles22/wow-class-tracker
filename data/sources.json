@@ -339,6 +339,13 @@
         "label": "S2 +10 dungeon leaderboard samples (8 dungeons; top 100 entries/spec)",
         "url": "https://www.warcraftlogs.com/zone/rankings/55",
         "snapshot": "2026-09-06"
+      },
+      {
+        "bracket": "raid",
+        "role": "DPS",
+        "label": "12.2 PTR raid testing (zone 60, The Worldcore; Normal, Heroic and Mythic combined)",
+        "url": "https://www.warcraftlogs.com/zone/statistics/60",
+        "snapshot": "2026-12-17"
       }
     ],
     "summary": "Freshly checked per-encounter WoW leaderboard samples, with up to 100 entries per spec and explicit log dates. Historical population medians remain separate and dated; no new tier grades are inferred."

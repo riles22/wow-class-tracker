@@ -394,12 +394,21 @@ test("every PTR metric-name key resolves against real data (2026-08-08)", async 
   /* A cycle that has just opened has no series of its own yet (2026-12-01): no stored
      metric carries its marker, so every key is unresolved and that is the honest state,
      not drift. The page renders each as "no such measurement". The walk re-arms the day
-     the first series carrying the marker lands. The recipe commit that lands it has to
-     bring the name contract (ptrMetricNamesFor) to what the new cycle actually collects in
-     the same change: the contract still lists 12.1's families, one of them a 12.1 dungeon. */
-  const cycleHasSeries = marker != null && [...known].some(name => name.includes(marker));
-  if (cycleHasSeries) {
-    assert.deepEqual(unresolved, [], "PTR series keys that match no metric in data/specs.json");
+     the first series carrying the marker lands.
+     The contract still lists every family 12.1 had, and 12.2 collects fewer, so the 12.2
+     recipe declares its own (COLLECTED_SERIES, 2026-12-17). Both directions are checked: a
+     declared family must resolve, and a stored series carrying the marker must belong to a
+     declared family, so a misspelled or undeclared series still fails here. Another cycle's
+     recipe has to declare its families too; until it does, every key is held to the data. */
+  const cycleNames = [...known].filter(name => marker != null && name.includes(marker));
+  if (cycleNames.length) {
+    const { RECIPE, COLLECTED_SERIES } = await import("../src/wcl-ptr-capture.mjs");
+    const declared = RECIPE.marker === marker ? COLLECTED_SERIES : Object.keys(names);
+    assert.deepEqual(unresolved.filter(u => declared.includes(u.split(".")[0])), [],
+      "PTR series keys that match no metric in data/specs.json");
+    const allowed = new Set(declared.flatMap(series => Object.values(names[series])));
+    assert.deepEqual(cycleNames.filter(name => !allowed.has(name)), [],
+      "stored PTR series that no declared family names");
   }
 
   // And they must carry the current phase's marker — the launch flip has to move them.

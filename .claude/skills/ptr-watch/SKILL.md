@@ -147,10 +147,12 @@ grotto) are history. Its 39 writeups were archived by the open commit to
   Season 3 bonuses go in the 12.2 writeup's `set2`/`set4` commentary when
   the spec has a writeup, and move to `tierSet` at the Season 3 flip (an owner step). A
   LIVE-realm set change still updates `tierSet` exactly as step 3 says.
-- **WCL stays probe-only for 12.2.** Steps 5–7b are the closed 12.1 cycle's recipes; never
-  run them against 12.2 zones and never write a metric row whose name carries "12.2 PTR".
-  12.2 WCL collection starts only with an owner-reviewed recipe commit and contract rows
-  (runbook Phase 3). There are no 12.2 PTR rows in `data/required-sources.json`, so there
+- **WCL has one 12.2 recipe, and it is not in this skill.** A local run reads the PTR raid
+  statistics pages for DPS specs (local-run, browser lane step 9; `src/wcl-ptr-capture.mjs`).
+  The API stays probe-only, and so do the 12.2 Dummy Dome and M+ zones. Steps 5–7b are the
+  closed 12.1 cycle's recipes; never run them against 12.2 zones, and never write a "12.2 PTR"
+  metric row any other way. Another series needs an owner-reviewed recipe commit (runbook
+  Phase 3). There are no 12.2 PTR rows in `data/required-sources.json`, so there
   is nothing to mark in the manifest.
 - **No era-gated 12.2 tier list is registered.** If an outlet publishes a 12.2 or Season 3
   list, report it (URL, date) in the run report; registering it is an owner edit.
@@ -221,7 +223,7 @@ grotto) are history. Its 39 writeups were archived by the open commit to
 - **Dormant lanes (skip; do NOT mark them unreachable in the manifest — their contract
   rows were removed at the flip):** steps 5–7b, the four 12.1 WCL PTR zone sweeps. Their
   recipes below are kept verbatim as transport lessons that cost weeks to learn, NOT as
-  the 12.2 recipe: 12.2 WCL is probe-only until an owner-reviewed recipe lands (above).
+  the 12.2 recipe (above).
   Stored zone-52/54/56 rows in specs.json are the closed cycle's final receipts; never
   refresh or delete them.
 - **Thread rediscovery**: the 12.2 thread is topic 2437748 and the `thread` key already

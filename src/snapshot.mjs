@@ -8,7 +8,7 @@ import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { loadData } from "./validate.mjs";
-import { buildPayload, ptrTierRead, snapshotStateOf, PROJECTION_VERSION, SHADOW_PROJECTION_VERSION, RANK_VERSION, CONSENSUS_VERSION, SNAPSHOT_PHASE } from "./render.mjs";
+import { buildPayload, ptrTierRead, snapshotStateOf, PROJECTION_VERSION, SHADOW_PROJECTION_VERSION, TRIAL_PROJECTION_VERSION, RANK_VERSION, CONSENSUS_VERSION, SNAPSHOT_PHASE } from "./render.mjs";
 import { consensusTier, PHASES } from "./normalize.mjs";
 import { captureSourceReceipts } from "./source-predictions.mjs";
 import { captureCreatorPredictions, validateCreatorPredictions } from "./creator-predictions.mjs";
@@ -146,8 +146,13 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
   const shadowVersion = payload.meta?.frozenForecast
     ? (data.frozenForecast?.shadowProjectionVersion ?? null) : SHADOW_PROJECTION_VERSION;
   const hasShadow = shadowVersion != null && payload.specs.some(sp => sp.shadowProjection);
+  // The raid-testing trial (render.mjs, the v15 amendment) follows the shadow's rules exactly.
+  const trialVersion = payload.meta?.frozenForecast
+    ? (data.frozenForecast?.trialProjectionVersion ?? null) : TRIAL_PROJECTION_VERSION;
+  const hasTrial = trialVersion != null && payload.specs.some(sp => sp.trialProjection);
   const snap = { date, phase: SNAPSHOT_PHASE, projectionVersion: projVersion,
     ...(hasShadow ? { shadowProjectionVersion: shadowVersion } : {}),
+    ...(hasTrial ? { trialProjectionVersion: trialVersion } : {}),
     rankVersion: RANK_VERSION, consensusVersion: CONSENSUS_VERSION,
     ...(frozen || carriedFrozen ? { frozen: true } : {}),
     sourceReceipts,
@@ -185,6 +190,8 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
            render.mjs; audit 2026-10-04 F34). Never rendered. */
         ...(hasShadow && sp.shadowProjection
           ? { shadow: { raid: sp.shadowProjection.raid ?? null, mplus: sp.shadowProjection.mplus ?? null } } : {}),
+        ...(hasTrial && sp.trialProjection
+          ? { trial: { raid: sp.trialProjection.raid ?? null, mplus: sp.trialProjection.mplus ?? null } } : {}),
         /* The consensus this forecast was built on, cell by cell, INCLUDING which
            contributors were frozen (2026-08-09). `sourceDates` below records each source's
            NEWEST page snapshot, which for an outlet that has moved to the next season is
@@ -209,6 +216,7 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
       kind: "frozen-forecast", date, phase: SNAPSHOT_PHASE,
       projectionVersion: PROJECTION_VERSION,
       ...(hasShadow ? { shadowProjectionVersion: shadowVersion } : {}),
+      ...(hasTrial ? { trialProjectionVersion: trialVersion } : {}),
       rankVersion: RANK_VERSION,
       consensusVersion: CONSENSUS_VERSION,
       gitSha: sha, dataSha256: hash.digest("hex"),
@@ -257,6 +265,7 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
     const substanceOf = (a, withReceipts) => JSON.stringify({
       kind: a.kind, date: a.date, phase: a.phase,
       projectionVersion: a.projectionVersion, shadowProjectionVersion: a.shadowProjectionVersion,
+      trialProjectionVersion: a.trialProjectionVersion,
       rankVersion: a.rankVersion,
       consensusVersion: a.consensusVersion,
       ...(withReceipts ? { targetSeason: a.targetSeason, sourceReceipts: a.sourceReceipts,
