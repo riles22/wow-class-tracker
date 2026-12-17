@@ -19,9 +19,11 @@ import { liveTrends } from "./trends.mjs";
    this for PHASES.ptr.marker and ships in the payload as meta.ptrMetricNames, which is what
    the template reads. Null for a null marker — the callers already treat an absent series
    as "no such measurement", which is the honest rendering. */
+/* 12.1's M+ rows keep the "rDPS" they were stored under. WCL's rdps is FFXIV-only, so a cycle
+   collected since that was found (2026-09-05) says DPS. */
 export const ptrMetricNamesFor = m => m == null ? null : {
   mplusTesting: {
-    DPS: `Median rDPS (${m} M+ testing)`,
+    DPS: m === "12.1 PTR" ? `Median rDPS (${m} M+ testing)` : `Median DPS (${m} M+ testing)`,
     Tank: `Median rDPS (${m} M+ testing, tank)`,
     Healer: `Median HPS (${m} M+ testing)`
   },

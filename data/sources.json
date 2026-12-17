@@ -346,6 +346,13 @@
         "label": "12.2 PTR raid testing (zone 60, The Worldcore; Normal, Heroic and Mythic combined)",
         "url": "https://www.warcraftlogs.com/zone/statistics/60",
         "snapshot": "2026-12-17"
+      },
+      {
+        "bracket": "mplus",
+        "role": "DPS",
+        "label": "12.2 PTR M+ testing (zone 64, all dungeons and key levels; last week)",
+        "url": "https://www.warcraftlogs.com/zone/statistics/64",
+        "snapshot": "2026-12-17"
       }
     ],
     "summary": "Freshly checked per-encounter WoW leaderboard samples, with up to 100 entries per spec and explicit log dates. Historical population medians remain separate and dated; no new tier grades are inferred."

@@ -1,10 +1,10 @@
-/* The open cycle's PTR raid testing, read from Warcraft Logs' statistics pages in a real
+/* The open cycle's PTR raid and M+ testing, read from Warcraft Logs' statistics pages in a real
    browser (owner decision 2026-12-17) and checked here before it reaches apply-metrics.
    Usage: node src/wcl-ptr-capture.mjs --pages
             prints the page addresses and the shape to copy from each
           node src/wcl-ptr-capture.mjs <capture.json> <metrics-out.json>
             checks a capture and writes { metrics, retire } for apply-metrics
-   Exit 0: written. Exit 1: refused, nothing written.
+   Exit 0: written (a series held for too few parses is named). Exit 1: nothing written.
 
    Why the pages: the API answers "Invalid raid zone specified." for every PTR zone
    (docs/wcl-supported-collection.md, "PTR coverage"), while the site shows the statistics.
@@ -14,7 +14,9 @@
      title       the page title
      percentile  the selected percentile filter, "50th Percentile"
      window      the selected range filter, "Over a Range of 1 Week"
-     aggregate   the selected aggregate filter, "Aggregate Using Normalized Scores"
+     aggregate   the selected aggregate filter: "Aggregate Using Normalized Scores" on the raid
+                 pages, "Aggregate Using Per Second Amounts" on the M+ page
+     keys        M+ page only: the keystone filter, "All Keystone Levels"
      chart       the spec names the chart lists, in order ("Unholy Death Knight")
      rows        the table, in order: "Death Knight|Unholy|82.28|90.13|53"
                  (class, spec, score, max, parses)
@@ -44,13 +46,24 @@
    n is the parses behind the places used. The build ranks the series within role and gives
    no rank below MIN_RANK_N.
 
-   SHOWN, NOT FORECAST. The published model does not read this series; an unpublished trial
+   RAID TESTING IS SHOWN, NOT FORECAST. The published model does not read it; an unpublished trial
    does, and the 12.2 report card grades it (render.mjs, the v15 amendment of 2026-12-17).
 
    A ROLLING WEEK LOSES SPECS. A spec nobody logged this week is absent from the page. Its stored
    row would sit in a refreshed ranking with an older week's number, so it is retired. When
    fewer than half of a role's specs reach MIN_RANK_N, the week is too thin to replace what is
-   stored: the capture is refused and the older numbers stand under their own date.
+   stored: that series is held and its older numbers stand under their own date.
+
+   M+ TESTING FEEDS THE FORECAST, SO IT WAITS FOR ENOUGH RUNS. The published model reads the M+
+   median for DPS specs. Replayed on 2026-12-17 from the 12.1 history snapshots, its order of the
+   27 DPS specs against the +28 settled M+ consensus (Spearman) was:
+     July 8 to 25      56 to 70 runs for the median spec    .29 to .31
+     July 28 to Aug 11  85 to 118                           .52 to .72
+   The live consensus managed .21 to .27 over the same dates. So the series is held until the
+   median spec has MPLUS_MIN_MEDIAN runs; on 2026-12-17 it had 20, and landing it would have moved
+   20 of 27 M+ letters. One cycle, a threshold read off its own result, and later builds were
+   also closer to launch: treat 85 as a floor with a reason, not as a law. The median pools every
+   dungeon and key level, as 12.1's did, so a spec whose testers ran lower keys reads lower.
 
    DPS ONLY (READ_ROLES). The pages measure damage and healing done, which is not how good a
    tank or healer is: in a trial that put Blood Death Knight last of the six tanks. Adding
@@ -66,14 +79,18 @@ import { MIN_RANK_N, ptrMetricNamesFor } from "./render.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 /* One cycle's zone. A new cycle is a reviewed edit here, never a guess from a zone name. */
-export const RECIPE = { marker: "12.2 PTR", zone: 60, zoneName: "The Worldcore (PTR)" };
-/* The ptrMetricNamesFor families this cycle collects. The rest (Dummy Dome, M+, Robydoby) have
-   no 12.2 recipe, so the page finds no such series. A new recipe adds its family here. */
-export const COLLECTED_SERIES = ["raidTestingScore"];
+export const RECIPE = { marker: "12.2 PTR", zone: 60, zoneName: "The Worldcore (PTR)", mplusZone: 64, mplusZoneName: "Mythic+ Season 3 (PTR)" };
+/* The ptrMetricNamesFor keys this cycle collects, "family.role". The rest (Dummy Dome, tank and
+   healer M+, Robydoby) have no 12.2 recipe, so the page finds no such series. */
+export const COLLECTED_SERIES = ["raidTestingScore.DPS", "mplusTesting.DPS"];
 /* The stored names apply-metrics may retire a row of (a rolling week loses specs, below). */
-export const COLLECTED_NAMES = new Set(COLLECTED_SERIES.flatMap(key => Object.values(ptrMetricNamesFor(RECIPE.marker)[key])));
+export const COLLECTED_NAMES = new Set(COLLECTED_SERIES.map(key => {
+  const [family, role] = key.split(".");
+  return ptrMetricNamesFor(RECIPE.marker)[family][role];
+}));
 export const MIN_FIELD = 4;
 export const WEIGHT_CAP = 50;
+export const MPLUS_MIN_MEDIAN = 85;
 const MAX_AGE_HOURS = 24;
 
 const DIFFICULTIES = [{ id: 3, name: "Normal" }, { id: 4, name: "Heroic" }, { id: 5, name: "Mythic" }];
@@ -84,13 +101,17 @@ const ROLES = [
   { role: "Healer", query: "&class=Healers&metric=hps", title: "Healer Healing" },
 ].filter(r => READ_ROLES.includes(r.role));
 
-export const PAGES = ROLES.flatMap(r => DIFFICULTIES.map(d => ({
-  role: r.role, difficulty: d.name,
+const PERCENTILE = "50th Percentile", WINDOW = "Over a Range of 1 Week", AGGREGATE = "Aggregate Using Normalized Scores";
+const PER_SECOND = "Aggregate Using Per Second Amounts", ALL_KEYS = "All Keystone Levels";
+export const PAGES = [...ROLES.flatMap(r => DIFFICULTIES.map(d => ({
+  role: r.role, aggregate: AGGREGATE, difficulty: d.name,
   url: `https://www.warcraftlogs.com/zone/statistics/${RECIPE.zone}?difficulty=${d.id}&dataset=50&sample=7${r.query}`,
   title: `${r.title} Statistics - ${d.name} ${RECIPE.zoneName} | Warcraft Logs`,
-})));
-
-const PERCENTILE = "50th Percentile", WINDOW = "Over a Range of 1 Week", AGGREGATE = "Aggregate Using Normalized Scores";
+}))), {
+  role: "DPS", aggregate: PER_SECOND, keys: ALL_KEYS, difficulty: "M+",
+  url: `https://www.warcraftlogs.com/zone/statistics/${RECIPE.mplusZone}?metric=dps&class=DPS&dataset=50&sample=7&aggregate=amount`,
+  title: `DPS Damage Statistics - ${RECIPE.mplusZoneName} | Warcraft Logs`,
+}];
 
 /* Midrank percentile, 0-1. `member` says whether v is itself one of the field's values. */
 function place(field, v, member) {
@@ -128,13 +149,15 @@ function readPage(page, want, roster) {
   if (page.title !== want.title) errors.push(`${at}: title is "${page.title}", expected "${want.title}"`);
   if (page.percentile !== PERCENTILE) errors.push(`${at}: percentile filter is "${page.percentile}", expected "${PERCENTILE}"`);
   if (page.window !== WINDOW) errors.push(`${at}: range filter is "${page.window}", expected "${WINDOW}"`);
-  if (page.aggregate !== AGGREGATE) errors.push(`${at}: aggregate filter is "${page.aggregate}", expected "${AGGREGATE}"`);
+  if (page.aggregate !== want.aggregate) errors.push(`${at}: aggregate filter is "${page.aggregate}", expected "${want.aggregate}"`);
+  if (want.keys && page.keys !== want.keys) errors.push(`${at}: keystone filter is "${page.keys}", expected "${want.keys}"`);
   if (!Array.isArray(page.chart) || !Array.isArray(page.rows)) return { errors: [...errors, `${at}: chart and rows must be lists`], rows: [] };
   const rows = [], seen = new Set();
   page.rows.forEach((line, i) => {
-    const m = /^([A-Z][A-Za-z ]+)\|([A-Z][A-Za-z ]+)\|(\d+(?:\.\d+)?)\|(\d+(?:\.\d+)?)\|([\d,]+)$/.exec(line);
+    const m = /^([A-Z][A-Za-z ]+)\|([A-Z][A-Za-z ]+)\|([\d,]+(?:\.\d+)?)\|([\d,]+(?:\.\d+)?)\|([\d,]+)$/.exec(line);
     if (!m) { errors.push(`${at}: row ${i + 1} is not class|spec|score|max|parses: "${line}"`); return; }
-    const row = { class: m[1], spec: m[2], score: Number(m[3]), max: Number(m[4]), n: Number(m[5].replace(/,/g, "")) };
+    const num = text => Number(text.replace(/,/g, ""));
+    const row = { class: m[1], spec: m[2], score: num(m[3]), max: num(m[4]), n: num(m[5]) };
     const key = `${row.class}|${row.spec}`;
     if (roster.get(key) !== want.role) errors.push(`${at}: ${row.spec} ${row.class} is not a ${want.role} spec on the roster`);
     if (seen.has(key)) errors.push(`${at}: ${row.spec} ${row.class} is listed twice`);
@@ -155,7 +178,7 @@ function readPage(page, want, roster) {
 export function checkPtrCapture(capture, { specs }, { phases = PHASES, now = new Date() } = {}) {
   const errors = [], lines = [];
   if (phases.ptr?.marker !== RECIPE.marker) {
-    return { errors: [`the open cycle is ${phases.ptr?.marker ?? "none"}; this recipe reads ${RECIPE.marker} only`], lines, metrics: [], retire: [] };
+    return { errors: [`the open cycle is ${phases.ptr?.marker ?? "none"}; this recipe reads ${RECIPE.marker} only`], lines, metrics: [], retire: [], held: [] };
   }
   const at = Date.parse(capture?.capturedAt ?? "");
   if (!Number.isFinite(at) || at > +now + 300_000 || +now - at > MAX_AGE_HOURS * 3600_000) {
@@ -172,32 +195,45 @@ export function checkPtrCapture(capture, { specs }, { phases = PHASES, now = new
     errors.push(...bad);
     cuts.push({ role: want.role, difficulty: want.difficulty, rows });
   }
-  if (errors.length) return { errors, lines, metrics: [], retire: [] };
+  if (errors.length) return { errors, lines, metrics: [], retire: [], held: [] };
 
-  const names = ptrMetricNamesFor(RECIPE.marker).raidTestingScore, asOf = capture.capturedAt.slice(0, 10), metrics = [], retire = [];
-  for (const { role } of ROLES) {
-    const { values, used, skipped } = combineDifficulties(cuts.filter(c => c.role === role));
-    lines.push(`${role}: ${values.length} specs from ${used.join(", ") || "no difficulty"}`
-      + skipped.map(s => `; ${s.difficulty} left out (${s.field} cuts of ${MIN_RANK_N}+ parses, needs ${MIN_FIELD})`).join(""));
+  const names = ptrMetricNamesFor(RECIPE.marker).raidTestingScore, asOf = capture.capturedAt.slice(0, 10), metrics = [], retire = [], held = [];
+  /* One role's series: too thin a week holds it, a spec with no logs is retired. */
+  const land = (label, role, bracket, name, unit, values, minMedian = 0) => {
     const mine = specs.filter(s => s.role === role), ranked = values.filter(v => v.n >= MIN_RANK_N).length;
+    // Over the whole roster: a spec with no runs counts as none, not as missing from the median.
+    const runs = mine.map(s => values.find(v => v.class === s.class && v.spec === s.spec)?.n ?? 0).sort((a, b) => a - b);
+    if (runs[runs.length >> 1] < minMedian) {
+      held.push(`${label}: the median spec has ${runs[runs.length >> 1]} runs this week and needs ${minMedian}; the stored numbers stand`);
+      return;
+    }
     if (ranked * 2 < mine.length) {
-      errors.push(`${role}: only ${ranked} of ${mine.length} specs have ${MIN_RANK_N} or more parses this week; the stored numbers stand`);
-      continue;
+      held.push(`${label}: only ${ranked} of ${mine.length} specs have ${MIN_RANK_N} or more parses this week; the stored numbers stand`);
+      return;
     }
     const got = new Set(values.map(v => `${v.class}|${v.spec}`));
     for (const s of mine) {
-      if (!got.has(`${s.class}|${s.spec}`) && (s.metrics ?? []).some(m => m.source === "warcraftlogs" && m.name === names[role])) {
-        retire.push({ class: s.class, spec: s.spec, source: "warcraftlogs", bracket: "raid", name: names[role] });
+      if (!got.has(`${s.class}|${s.spec}`) && (s.metrics ?? []).some(m => m.source === "warcraftlogs" && m.name === name)) {
+        retire.push({ class: s.class, spec: s.spec, source: "warcraftlogs", bracket, name });
         lines.push(`  retired  ${s.spec} ${s.class}: no logs this week`);
       }
     }
     for (const v of values.toSorted((a, b) => b.value - a.value)) {
-      lines.push(`  ${String(v.value).padStart(5)}  ${v.spec} ${v.class}, n ${v.n}${v.n < MIN_RANK_N ? " (no rank)" : ""}: ${v.from}`);
-      metrics.push({ class: v.class, spec: v.spec, source: "warcraftlogs", bracket: "raid", name: names[role],
-        value: v.value, unit: "score", n: v.n, asOf, era: "ptr" });
+      lines.push(`  ${String(v.value).padStart(6)}  ${v.spec} ${v.class}, n ${v.n}${v.n < MIN_RANK_N ? " (no rank)" : ""}${v.from ? `: ${v.from}` : ""}`);
+      metrics.push({ class: v.class, spec: v.spec, source: "warcraftlogs", bracket, name, value: v.value, unit, n: v.n, asOf, era: "ptr" });
     }
+  };
+  for (const { role } of ROLES) {
+    const { values, used, skipped } = combineDifficulties(cuts.filter(c => c.role === role && c.difficulty !== "M+"));
+    lines.push(`raid ${role}: ${values.length} specs from ${used.join(", ") || "no difficulty"}`
+      + skipped.map(s => `; ${s.difficulty} left out (${s.field} cuts of ${MIN_RANK_N}+ parses, needs ${MIN_FIELD})`).join(""));
+    land(`raid ${role}`, role, "raid", names[role], "score", values);
   }
-  return errors.length ? { errors, lines, metrics: [], retire: [] } : { errors, lines, metrics, retire };
+  const keys = cuts.find(c => c.difficulty === "M+").rows;
+  lines.push(`M+ DPS: ${keys.length} specs`);
+  land("M+ DPS", "DPS", "mplus", ptrMetricNamesFor(RECIPE.marker).mplusTesting.DPS, "DPS",
+    keys.map(r => ({ class: r.class, spec: r.spec, value: Math.round(r.score), n: r.n })), MPLUS_MIN_MEDIAN);
+  return { errors, lines, metrics, retire, held };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -205,14 +241,15 @@ if (isMain) {
   const args = process.argv.slice(2);
   if (args.length === 1 && args[0] === "--pages") {
     for (const p of PAGES) console.log(`${p.role} ${p.difficulty}\n  ${p.url}\n  ${p.title}`);
-    console.log(`\nFrom each: url, title, percentile ("${PERCENTILE}"), window ("${WINDOW}"), aggregate ("${AGGREGATE}"), chart (spec names in order), rows ("Class|Spec|score|max|parses")`);
+    console.log(`\nFrom each: url, title, percentile ("${PERCENTILE}"), window ("${WINDOW}"), aggregate ("${AGGREGATE}"; M+ "${PER_SECOND}"), keys (M+ only, "${ALL_KEYS}"), chart (spec names in order), rows ("Class|Spec|score|max|parses")`);
   } else if (args.length === 2 && !args.some(a => a.startsWith("-"))) {
     try {
       const result = checkPtrCapture(JSON.parse(await readFile(path.resolve(args[0]), "utf8")), await loadData(ROOT));
       for (const line of result.lines) console.log(line);
-      if (result.errors.length) {
+      for (const h of result.held) console.log("– held, " + h);
+      if (result.errors.length || !result.metrics.length) {
         for (const e of result.errors) console.error("✗ " + e);
-        console.error("✗ refused; nothing written");
+        console.error("✗ nothing written");
         process.exitCode = 1;
       } else {
         await writeFile(path.resolve(args[1]), JSON.stringify({ metrics: result.metrics, ...(result.retire.length ? { retire: result.retire } : {}) }, null, 2) + "\n");

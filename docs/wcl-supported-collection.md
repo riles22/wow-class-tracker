@@ -163,6 +163,12 @@ does not take part. What was measured that day, and why the recipe is shaped as 
   score and moved 19 of 27 letters, on a weight no graded raid data supports. The published
   model leaves it out and an unpublished trial (v16) reads it, so the 12.2 report card can judge
   it. The reasons are in `src/render.mjs`, the v15 amendment.
+- **M+ testing feeds the forecast once there is enough of it** (zone 64, the same read). Replayed
+  from the 12.1 snapshots, its order of the 27 DPS specs against the +28 settled M+ consensus was
+  .29 to .31 (Spearman) while the median spec had 56 to 70 runs, and .52 to .72 from 85 up. The
+  live consensus managed .21 to .27. So the recipe holds it until the median spec has 85 runs. On
+  2026-12-17 it had 20, and landing it would have moved 20 of 27 M+ letters. One cycle only, and
+  the later 12.1 builds were also nearer launch, so part of the gain may be time, not runs.
 - **Not the Dummy Dome (zone 66) yet.** Its statistics split by enemy count, and the composite
   needs 10 parses at three counts. At 2 and 3 enemies almost every spec had one or two, so no
   spec would have qualified. WCL's all-setups score cannot stand in: it only includes setups

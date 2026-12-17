@@ -348,8 +348,8 @@ workflow input counts: `anomaly_ack`, `value_move_ack` or `source_churn_ack`.
   leaderboard medians, one boss or dungeon at a time, up to 100 entries: not unique players, not a
   whole-population percentile, and not rDPS (that field is FFXIV only). `wcl-live-raid` and
   `wcl-live-mplus` stay honestly unreachable. A partition or zone change is a reviewed commit. The
-  one exception is PTR raid testing for DPS specs: a local run reads three statistics pages, and
-  `src/wcl-ptr-capture.mjs` combines Normal, Heroic and Mythic. See
+  one exception is PTR testing for DPS specs: a local run reads four statistics pages, and
+  `src/wcl-ptr-capture.mjs` combines the raid difficulties. The forecast reads M+ only, held until the median spec has 85 runs. See
   `docs/wcl-supported-collection.md`.
 - **Murlok and Mythicstats** come only from the collector's receipt.
 - **PTR notes:** the official forum thread is the source. A new patch means a new thread.

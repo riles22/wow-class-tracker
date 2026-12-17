@@ -2167,7 +2167,7 @@ test("forecastScope: closed reads the stored cycle's series and filters nothing;
   assert.equal(OPEN_122.marker, "12.2 PTR");
   assert.deepEqual(OPEN_122.cycle, { marker: "12.2 PTR", patch: "12.2", since: "2026-12-03" });
   assert.equal(OPEN_122.storedMarker, "12.2 PTR", "an open cycle looks up its own series");
-  assert.equal(OPEN_122.names.mplusTesting.DPS, "Median rDPS (12.2 PTR M+ testing)");
+  assert.equal(OPEN_122.names.mplusTesting.DPS, "Median DPS (12.2 PTR M+ testing)");
   // the label drops " PTR" at launch; the cycle is still the same patch
   assert.equal(forecastScope({ ...PHASES, ptr: { ...CYCLE_122, label: "12.2" } }).cycle.patch, "12.2");
   // a cycle with no recorded start has no window anything can be shown to fall inside

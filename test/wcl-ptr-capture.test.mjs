@@ -2,7 +2,7 @@
 // and numbers only: nothing here may depend on data a nightly can move.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PAGES, READ_ROLES, RECIPE, WEIGHT_CAP, combineDifficulties, checkPtrCapture } from "../src/wcl-ptr-capture.mjs";
+import { PAGES, READ_ROLES, RECIPE, WEIGHT_CAP, MPLUS_MIN_MEDIAN, combineDifficulties, checkPtrCapture } from "../src/wcl-ptr-capture.mjs";
 import { ptrMetricNamesFor } from "../src/render.mjs";
 
 const phases = { ptr: { marker: RECIPE.marker, since: "2026-12-03" } };
@@ -12,9 +12,11 @@ const ROLES = ["DPS", "Tank", "Healer"];
 const specs = ROLES.flatMap(role => ["Alpha", "Bravo", "Cobra", "Delta", "Echo", "Foxtrot"]
   .map(spec => ({ class: `${role === "DPS" ? "Fighter" : role} Class`, spec, role, metrics: [] })));
 
-const page = (want, n = 20) => {
+const page = (want, n = want.difficulty === "M+" ? 100 : 20) => {
   const mine = specs.filter(s => s.role === want.role);
-  return { url: want.url, title: want.title, percentile: "50th Percentile", window: "Over a Range of 1 Week", aggregate: "Aggregate Using Normalized Scores",
+  return { url: want.url, title: want.title, percentile: "50th Percentile", window: "Over a Range of 1 Week",
+    aggregate: want.difficulty === "M+" ? "Aggregate Using Per Second Amounts" : "Aggregate Using Normalized Scores",
+    ...(want.difficulty === "M+" ? { keys: "All Keystone Levels" } : {}),
     chart: mine.map(s => `${s.spec} ${s.class}`), rows: mine.map((s, i) => `${s.class}|${s.spec}|${80 - i * 5}.5|90|${n}`) };
 };
 const capture = edit => {
@@ -26,22 +28,26 @@ const check = (c, over = {}) => checkPtrCapture(c, { specs: over.specs ?? specs 
 const cut = (difficulty, rows) => ({ difficulty, rows: rows.map(([spec, score, n]) => ({ class: "C", spec, score, n })) });
 const value = (cuts, spec) => combineDifficulties(cuts).values.find(v => v.spec === spec);
 
-test("three difficulties for DPS alone, each asking for the median of one week", () => {
+test("three raid difficulties and M+ for DPS alone, each asking for the median of one week", () => {
   assert.deepEqual(READ_ROLES, ["DPS"], "tank damage and healing done are not read as strength; adding a role is an owner decision");
-  assert.deepEqual(PAGES.map(p => p.difficulty), ["Normal", "Heroic", "Mythic"]);
-  assert.equal(new Set(PAGES.map(p => p.url)).size, 3);
-  for (const p of PAGES) assert.match(p.url, /^https:\/\/www\.warcraftlogs\.com\/zone\/statistics\/60\?difficulty=[345]&dataset=50&sample=7$/);
+  assert.deepEqual(PAGES.map(p => p.difficulty), ["Normal", "Heroic", "Mythic", "M+"]);
+  assert.equal(new Set(PAGES.map(p => p.url)).size, 4);
+  assert.match(PAGES[3].url, /zone\/statistics\/64\?metric=dps&class=DPS&dataset=50&sample=7&aggregate=amount$/);
+  for (const p of PAGES.slice(0, 3)) assert.match(p.url, /^https:\/\/www\.warcraftlogs\.com\/zone\/statistics\/60\?difficulty=[345]&dataset=50&sample=7$/);
 });
 
 test("a clean capture becomes one row per spec under the forecast's own series name", () => {
   const { errors, metrics } = check(capture());
   assert.deepEqual(errors, []);
   assert.deepEqual(new Set(metrics.map(m => m.class)), new Set(["Fighter Class"]), "no tank or healer rows");
-  assert.equal(metrics.length, 6);
+  assert.equal(metrics.length, 12);
+  const keys = metrics.filter(m => m.bracket === "mplus");
+  assert.deepEqual(keys[0], { class: "Fighter Class", spec: "Alpha", source: "warcraftlogs", bracket: "mplus",
+    name: "Median DPS (12.2 PTR M+ testing)", value: 81, unit: "DPS", n: 100, asOf: "2026-12-17", era: "ptr" });
   const top = metrics.find(m => m.class === "Fighter Class" && m.spec === "Alpha");
   assert.deepEqual(top, { class: "Fighter Class", spec: "Alpha", source: "warcraftlogs", bracket: "raid",
     name: ptrMetricNamesFor(RECIPE.marker).raidTestingScore.DPS, value: 100, unit: "score", n: 60, asOf: "2026-12-17", era: "ptr" });
-  assert.equal(metrics.find(m => m.class === "Fighter Class" && m.spec === "Foxtrot").value, 0);
+  assert.equal(metrics.find(m => m.bracket === "raid" && m.spec === "Foxtrot").value, 0);
 });
 
 test("difficulties are compared by place, never by raw score", () => {
@@ -93,6 +99,8 @@ test("a wrong view or a miscopied page refuses the whole capture", () => {
     [c => { c.pages[0].window = "Over a Range of 2 Weeks"; }, /range filter/],
     [c => { c.pages[0].aggregate = "Aggregate Using Per Second Amounts"; }, /aggregate filter/],
     [c => { c.pages[0].title = c.pages[1].title; }, /title is/],
+    [c => { c.pages[3].keys = "10"; }, /keystone filter/],
+    [c => { c.pages[3].aggregate = "Aggregate Using Normalized Scores"; }, /aggregate filter/],
     [c => { c.pages.pop(); }, /missing \(every page or none\)/],
     [c => { c.pages.push(c.pages[0]); }, /captured twice/],
     [c => { c.pages[0].url = "https://www.warcraftlogs.com/zone/statistics/53"; }, /not a page of this recipe/],
@@ -119,16 +127,37 @@ test("a spec nobody logged this week is retired, not left with an older week's n
   const drop = capture(c => { for (const p of c.pages) { p.chart.pop(); p.rows.pop(); } });
   const { errors, metrics, retire } = check(drop, { specs: stored });
   assert.deepEqual(errors, []);
-  assert.deepEqual(retire, [{ class: "Fighter Class", spec: "Foxtrot", source: "warcraftlogs", bracket: "raid", name }]);
+  assert.deepEqual(retire, [{ class: "Fighter Class", spec: "Foxtrot", source: "warcraftlogs", bracket: "raid", name }], "only the series that stored it");
   assert.equal(metrics.some(m => m.spec === "Foxtrot"), false);
   assert.deepEqual(check(drop).retire, [], "a spec never stored has nothing to retire");
 });
 
-test("a week too thin to rank half the role keeps the stored numbers", () => {
-  const thin = capture(c => c.pages.forEach((p, i) => { p.rows = p.rows.map((r, j) => r.replace(/\|20$/, j < 2 ? "|20" : "|2")); if (i) { p.rows = []; p.chart = []; } }));
-  const { errors, metrics, retire } = check(thin);
-  assert.match(errors.join(), /only 0 of 6 specs have 10 or more parses this week; the stored numbers stand/);
-  assert.deepEqual([metrics, retire], [[], []]);
+test("a week too thin to rank half the role holds that series and lands the other", () => {
+  const thin = capture(c => { for (const p of c.pages.slice(0, 3)) p.rows = p.rows.map(r => r.replace(/\|20$/, "|2")); });
+  const { errors, metrics, retire, held } = check(thin);
+  assert.deepEqual(errors, []);
+  assert.match(held.join(), /^raid DPS: only 0 of 6 specs have 10 or more parses this week; the stored numbers stand$/);
+  assert.deepEqual(new Set(metrics.map(m => m.bracket)), new Set(["mplus"]));
+  assert.deepEqual(retire, []);
+});
+
+test("M+ testing waits until the median spec has enough runs, because the forecast reads it", () => {
+  const runs = list => capture(c => { c.pages[3].rows = c.pages[3].rows.map((r, i) => r.replace(/\|100$/, `|${list[i]}`)); });
+  const few = check(runs([900, 900, 900, 84, 84, 84].map((n, i) => (i < 2 ? 900 : 84))));
+  assert.deepEqual(few.errors, []);
+  assert.match(few.held.join(), /^M\+ DPS: the median spec has 84 runs this week and needs 85; the stored numbers stand$/);
+  assert.deepEqual(new Set(few.metrics.map(m => m.bracket)), new Set(["raid"]), "two heavily tested specs cannot carry the field, and raid still lands");
+  assert.equal(MPLUS_MIN_MEDIAN, 85);
+  assert.equal(check(runs([900, 85, 85, 85, 12, 12])).metrics.filter(m => m.bracket === "mplus").length, 6);
+  const missing = capture(c => { c.pages[3].rows.splice(2); c.pages[3].chart.splice(2); });
+  assert.match(check(missing).held.join(), /median spec has 0 runs/, "specs with no runs count as none");
+});
+
+test("thousands separators are read as one number", () => {
+  const big = capture(c => { c.pages[3].rows = c.pages[3].rows.map((r, i) => r.replace(/\|[\d.]+\|90\|/, `|${6 - i}59,953.76|802,530.40|`)); });
+  const { errors, metrics } = check(big);
+  assert.deepEqual(errors, []);
+  assert.equal(metrics.find(m => m.bracket === "mplus" && m.spec === "Alpha").value, 659954);
 });
 
 test("the recipe is closed outside its own cycle", () => {

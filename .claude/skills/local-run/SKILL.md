@@ -208,7 +208,7 @@ not moved since 2026-08-25 when the lane took them on.
    read it with `get_page_text`, or keep it on `window` and read it in 900-character slices.
 
    Never the per-boss or per-dungeon Archon pages (the checker refuses them), and never
-   the Warcraft Logs website beyond step 9's three pages (the API is its lane).
+   the Warcraft Logs website beyond step 9's four pages (the API is its lane).
 3. **Stop at the first challenge.** A page without its data (Archon: no `__NEXT_DATA__`;
    Wowhead: no `[tier-list=rows]` block) or showing a verification or "checking your
    browser" page ends that site's read for the run. Never click, wait out, reload past or
@@ -296,14 +296,16 @@ not moved since 2026-08-25 when the lane took them on.
 8. **Captions:** while the anonymous caption lane is 429-blocked, watch-creators step
    2(b)'s interactive lane runs in the same browser, queue-only. Long `was_live` VODs have
    no browser route.
-9. **Warcraft Logs PTR raid testing** (owner decision 2026-12-17), last in the lane and only
+9. **Warcraft Logs PTR testing** (owner decision 2026-12-17), last in the lane and only
    while the 12.2 cycle is open. The API refuses every PTR zone, so the same browser reads
-   three statistics pages: DPS specs on Normal, Heroic and Mythic.
-   - **At most every third day.** Skip it, and say so, when the stored "12.2 PTR raid testing
-     score (normalized)" rows have an `asOf` less than 3 days old.
+   four statistics pages: DPS specs on Normal, Heroic and Mythic raid, and in M+.
+   - **At most every third day.** Skip it, and say so, when the zone-60 entry's `snapshot` in
+     `data/sources.json` is less than 3 days old, unless no "12.2 PTR raid testing score
+     (normalized)" row is stored yet. That date is the last read, landed or held.
    - `node src/wcl-ptr-capture.mjs --pages` prints the addresses and the shape to copy. One
      ordinary load each; step 3's rule on challenges applies. The pages must show the median of
-     one week. "No data available in table" is an empty page, which is allowed. Never another WCL page, never a
+     one week. "No data available in table" is an empty page, which is allowed.
+     Never another WCL page, never a
      link followed from one.
    - **Read with `get_page_text`, not `javascript_tool`.** The browser tool's filter refuses a
      script's output here as "Cookie/query string data". Riley allowed the page-text reader
@@ -315,11 +317,14 @@ not moved since 2026-08-25 when the lane took them on.
      node src/apply-metrics.mjs <metrics.json>
      ```
      It writes every page's rows or none, and retires the row of a spec with no logs this week.
-     Between test sessions it refuses a week with too few parses, and the stored numbers stand:
-     that is expected, not a fault. Any other refusal is reported with its message; never edit a
+     It holds a raid week with too few parses, and M+ until the median spec has 85 runs; the
+     stored numbers stand. Expect M+ to be held for weeks: it is not a fault. Report the median.
+     Any other refusal is reported with its message; never edit a
      capture to make it pass except to correct a copying mistake against the page.
-   - Stamp `snapshot` on the zone-60 entry in `data/sources.json`. Report the difficulties
-     used. The published forecast does not read this series, so no forecast letter may move. The nightly never runs this step, and it has no
+   - Stamp `snapshot` on the zone-60 and zone-64 entries in `data/sources.json`. Report the difficulties
+     used. The published forecast reads the M+ numbers and not the raid ones: list the
+     M+ forecast letters that moved, and report any raid letter that did as a fault.
+     The nightly never runs this step, and it has no
      manifest row.
 
 Bloodmallet, Murlok and Mythicstats answer plain HTTP, so they stay out of the lane.
