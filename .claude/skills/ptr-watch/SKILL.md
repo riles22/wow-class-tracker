@@ -148,8 +148,8 @@ grotto) are history. Its 39 writeups were archived by the open commit to
   the spec has a writeup, and move to `tierSet` at the Season 3 flip (an owner step). A
   LIVE-realm set change still updates `tierSet` exactly as step 3 says.
 - **WCL has one 12.2 recipe, and it is not in this skill.** A local run reads the PTR raid
-  statistics pages for DPS specs (local-run, browser lane step 9; `src/wcl-ptr-capture.mjs`).
-  The API stays probe-only, and so do the 12.2 Dummy Dome and M+ zones. Steps 5–7b are the
+  and M+ statistics pages for DPS specs (local-run, browser lane step 9; `src/wcl-ptr-capture.mjs`).
+  The API stays probe-only, and so does the 12.2 Dummy Dome zone. Steps 5–7b are the
   closed 12.1 cycle's recipes; never run them against 12.2 zones, and never write a "12.2 PTR"
   metric row any other way. Another series needs an owner-reviewed recipe commit (runbook
   Phase 3). There are no 12.2 PTR rows in `data/required-sources.json`, so there

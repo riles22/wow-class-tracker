@@ -396,17 +396,20 @@ test("every PTR metric-name key resolves against real data (2026-08-08)", async 
      not drift. The page renders each as "no such measurement". The walk re-arms the day
      the first series carrying the marker lands.
      The contract still lists every family 12.1 had, and 12.2 collects fewer, so the 12.2
-     recipe declares its own (COLLECTED_SERIES, 2026-12-17). Both directions are checked: a
-     declared family must resolve, and a stored series carrying the marker must belong to a
-     declared family, so a misspelled or undeclared series still fails here. Another cycle's
+     recipe declares its own (COLLECTED_SERIES, 2026-12-17). A stored
+     series carrying the marker must be a declared one, so a misspelled or undeclared series
+     still fails here. Another cycle's
      recipe has to declare its families too; until it does, every key is held to the data. */
   const cycleNames = [...known].filter(name => marker != null && name.includes(marker));
   if (cycleNames.length) {
     const { RECIPE, COLLECTED_SERIES } = await import("../src/wcl-ptr-capture.mjs");
-    const declared = RECIPE.marker === marker ? COLLECTED_SERIES : Object.keys(names);
-    assert.deepEqual(unresolved.filter(u => declared.includes(u.split(".")[0])), [],
-      "PTR series keys that match no metric in data/specs.json");
-    const allowed = new Set(declared.flatMap(series => Object.values(names[series])));
+    const every = Object.entries(names).flatMap(([family, byRole]) => Object.keys(byRole).map(role => `${family}.${role}`));
+    const declared = RECIPE.marker === marker ? COLLECTED_SERIES : every;
+    const nameOf = key => names[key.split(".")[0]][key.split(".")[1]];
+    // A declared series can be held for too few runs, so it may be absent; but if this recipe is
+    // not the open cycle's, every key is expected, as before.
+    if (RECIPE.marker !== marker) assert.deepEqual(unresolved, [], "PTR series keys that match no metric in data/specs.json");
+    const allowed = new Set(declared.map(nameOf));
     assert.deepEqual(cycleNames.filter(name => !allowed.has(name)), [],
       "stored PTR series that no declared family names");
   }
