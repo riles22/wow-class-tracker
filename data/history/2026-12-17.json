@@ -1906,8 +1906,8 @@
       },
       "projection": {
         "raid": {
-          "tier": "A+",
-          "score": 85,
+          "tier": "S",
+          "score": 89,
           "confidence": "low"
         },
         "mplus": {
@@ -1918,8 +1918,8 @@
       },
       "shadowProjection": {
         "raid": {
-          "tier": "A+",
-          "score": 85,
+          "tier": "S",
+          "score": 89,
           "confidence": "low"
         },
         "mplus": {

@@ -10190,6 +10190,30 @@
       "url": "https://youtu.be/iPNqfvcdvmk?t=8760",
       "claim": "He thinks Restoration Shaman will be strong in 12.2 and puts its power at a competitive level, while declining to place it against the other healers yet. Much of that rests on the Season 3 set, which he calls very, very strong: the 2-set moves health from the healthiest player to the most injured one, and the 4-set pays off hugely when Nature's Swiftness is timed well, though it overheals by about 80% and works against pressing Swiftness on cooldown. Mana, his main complaint in Season 2, is much better. He prefers Farseer for that reason, warning it is harder to play than Totemic.",
       "superseded": false
+    },
+    {
+      "class": "Priest",
+      "spec": "Discipline",
+      "creator": "Clandon",
+      "date": "2026-12-16",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, Clandon as a guest in Harrek's \"Calibration Chamber: 12.2 PTR Dummy Dome Healer Testing\" (published 2026-12-16), his closing thoughts after a group test of every healer on the raid-damage training dummies, recorded on Saturday 2026-12-12. The tracker's owner confirmed the speaker.",
+      "url": "https://youtu.be/iPNqfvcdvmk?t=8221",
+      "claim": "He says Discipline looks better than in Season 2: its healing was surprisingly good even though the Season 3 set was not working, which he puts at about 30% of his output. He expects a much burstier spec again, with planned Atonement ramps worthwhile after the scaling fixes and several Shadow Word: Deaths chained in one window. How good that is will depend on the fights, and he does not trust it to ship unchanged.",
+      "superseded": false
+    },
+    {
+      "class": "Evoker",
+      "spec": "Preservation",
+      "creator": "YouTee",
+      "date": "2026-12-16",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, YouTee as a guest in Harrek's \"Calibration Chamber: 12.2 PTR Dummy Dome Healer Testing\" (published 2026-12-16), his closing thoughts after a group test of every healer on the raid-damage training dummies, recorded on Saturday 2026-12-12. The tracker's owner confirmed the speaker.",
+      "url": "https://youtu.be/iPNqfvcdvmk?t=8433",
+      "claim": "He is very excited for Preservation in 12.2. It is back to a heavy ramp style that heals in big bursts, and playing Chronowarden again for stronger Echoes and wider ramps feels phenomenal to him. He says the Season 3 set has many good interactions and will be very good in Mythic+ too. The catch is that it is much more punishing: release the ramp at the wrong time and it does almost no healing. He expects a few interactions to be removed and a few added before launch.",
+      "superseded": false
     }
   ],
   "metaNotes": [
