@@ -10214,6 +10214,30 @@
       "url": "https://youtu.be/iPNqfvcdvmk?t=8433",
       "claim": "He is very excited for Preservation in 12.2. It is back to a heavy ramp style that heals in big bursts, and playing Chronowarden again for stronger Echoes and wider ramps feels phenomenal to him. He says the Season 3 set has many good interactions and will be very good in Mythic+ too. The catch is that it is much more punishing: release the ramp at the wrong time and it does almost no healing. He expects a few interactions to be removed and a few added before launch.",
       "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Arms",
+      "creator": "Critcake",
+      "date": "2026-12-17",
+      "sentiment": "neutral",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"How's Arms on the S3 Midnight PTR? - +15 Thraegar's Stand (new dungeon!)\" (published 2026-12-17), his first run of the new Season 3 dungeon on Arms with the new set, with commentary. Published after the 12-10 fix to Fury's 2-set and after development-notes post 10. His first 12.2 PTR Arms read; it supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/bu7zAWiMIYk?t=944",
+      "claim": "After a +15 on the PTR he says Arms seems okay right now and that it looks better than Fury in keys again, now that Fury's bugged set has been fixed. He does not know how Arms performs in raid, and earlier in the run he says he has not seen what other classes are doing on the PTR, so he cannot tell whether his damage is good or only looks good; a Priest in the group was also giving him Power Infusion. On the Season 3 set he felt no difference in how Arms plays: it adds damage during the Colossus Smash window and does pretty good damage in AoE.",
+      "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Fury",
+      "creator": "Critcake",
+      "date": "2026-12-17",
+      "sentiment": "nerf",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"How's Arms on the S3 Midnight PTR? - +15 Thraegar's Stand (new dungeon!)\" (published 2026-12-17), a viewer question about Fury answered during an Arms key on the PTR. Published after the 12-10 fix to Fury's Season 3 2-set. An M+ read, so his 2026-12-05 both-brackets Fury take stays live beside it; it supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/bu7zAWiMIYk?t=735",
+      "claim": "Asked about Fury on the PTR, he thinks it is not that great right now. The Season 3 Fury set had been really overpowered because it was bugged; with the bug fixed, the good interactions are gone from the set and, in his words, Fury is just Fury again. Later in the same run he puts Arms ahead of Fury in keys for that reason.",
+      "superseded": false
     }
   ],
   "metaNotes": [

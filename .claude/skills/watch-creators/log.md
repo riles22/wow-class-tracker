@@ -24,6 +24,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-18 (~15:45 UTC, local scheduled run) · 1 video distilled · 2 takes · 0 metaNotes · queue 2→2
+
+44 of 44 feeds read; 186 unseen in-cycle videos (since 2026-12-03). Anonymous yt-dlp lane: HTTP 429 on the first probe (the queued Dalaran Gaming stream, p5Yrlp6TqHw), and the lane stopped with no retry. Both queued videos (p5Yrlp6TqHw and Critcake's 3KP2FxhzqRE) measured as `was_live` VODs of about 1h54m, which have no browser route, so they stay queued for Supadata.
+
+- [Critcake's Arms run of the new dungeon](https://www.youtube.com/watch?v=bu7zAWiMIYk) (12-17, 33 min, not a stream; read in full through the in-browser lane in Brave, the player's own caption request answered 200): two 12.2 PTR M+ takes. Arms neutral ("seems okay", better than Fury in keys again; he says he has not compared it with other classes), his first 12.2 Arms read. Fury nerf (not that great now that the bugged Season 3 set was fixed). His 12-05 both-brackets Fury take stays live: an M+ take does not replace a both-brackets read. His remark that Colossus is undertuned compares hero talents inside the spec and was not written. Timestamps are from caption blocks of about 400 characters, so the Fury link may open a few seconds early.
+- Left unseen, for a later run: AutomaticJak's 58-second "State of Disc Priest" (Vl_vyBOftXM, published 40 minutes before this run; under a minute, but his last such short carried a read) and his 3h53m PTR M+ healing stream (lcnir7XPj7Q); Sha's +17 Thraegar's Stand commentary (e-80sKjpWHE) and Tactyks' test of the same dungeon (QVLENvrJLVY; his scope is raid only); Nintern's Season 3 trinket analysis (Qp55afmU-Os, gear, no strength read expected); Bansherz's PTR testing stream (OD6R5gjckrM); Dalaran Gaming's 12.2 Priest video (Priest is outside his classes).
+- Not WoW Midnight PvE or no read: WoW: Forever raids, hotfixes and guides, PvP duels, key PoVs with log links, Season 3 cosmetic rewards (izen), shorts.
+
 ## 2026-12-17T16:57:35.000Z — nightly agent notes
 
 - 2026-12-17 nightly: 44/44 YouTube feeds HTTP 200. Supadata summary verdict ok, 1 requested, 0 fetched: p5Yrlp6TqHw (Dalaran Gaming 12.2 PTR livestream) unavailable, retry 2026-12-18, stays queued.

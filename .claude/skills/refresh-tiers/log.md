@@ -25,6 +25,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-18 (~15:35 UTC, local scheduled run) — Icy Veins and Wowhead unchanged; Archon 7 tank letters back up
+
+- Icy Veins (curl, home connection): six pages HTTP 200, one table each, 27/7/6 per bracket, 80 unique, 80 non-null, Devourer present, titles "(12.1.7)" and Season 2 bodies, `dateModified` 2026-11-30 on all six. 0 letter changes; `snapshot` 2026-12-18, `published` unchanged.
+- Wowhead (Brave, `navigator.brave` object, ordinary loads): one `[tier-list=rows]` block per page, 80 unique, titles Midnight Season 2. Page dates 12-02 / 11-03 / 12-02 (raid) and 10-22 / 10-13 / 10-23 (M+), equal to stored. 0 letter changes; `snapshot` 2026-12-18.
+- Archon (same Brave, nine pages, no challenge; `archon-capture.mjs` exit 0, every hash accepted): 80/80 letters, 7 changed, every one a single step up and every one a tank. Raid: Guardian Druid and Blood Death Knight B → A. M+: Guardian A → S; Protection Paladin, Vengeance, Protection Warrior and Brewmaster C → B. All seven undo a step from yesterday's read; the M+ DPS steps down from yesterday stand. Churn raid 2, M+ 5, no two-step, no movement finding. Ten snapshots stamped as the checker listed. Raid pages carry no "Season N" cue; era from the Midnight titles and the full Season 2 roster. `lastUpdated` 12-18 on the Mythic raid pages, 12-17 on the M+ and Heroic pages.
+- Method was read by the nightly (12-17 ~17:00 UTC) and was not repeated; the recovery queue was empty.
+
 ## 2026-12-17T16:57:35.000Z — nightly agent notes
 
 - 2026-12-17 nightly: Method both pages HTTP 200 via curl, raid 40/40 and M+ 40/40 unique specs (raid S6/A11/B17/C6, M+ S6/A12/B18/C4), Devourer present, Season 2 bodies, 0 letter changes; Last Updated 10 Aug (raid) / 14 Oct (M+) match stored published; snapshot 2026-12-17.

@@ -25,6 +25,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-18 (~15:40 UTC, local scheduled run) — 0 feed entries
+
+- Official ledger: live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) equal to the stored ledger except check times; installed; `check-official-notes --base=HEAD` passes. No new "Midnight Hotfixes" topic.
+- Eclipse thread 2437748 still ends at post 10 (12-15, version 1); posts 1 (v4), 6, 7, 8 (v3) and 9 keep their versions. Wowhead RSS (40 items), the news index (top id 384290) and the forum staff-post feed: no 12.2 PTR build, PTR hotfix round or live class tuning since post 10. New items are WoW: Forever hotfixes and raid changes, shop news and a podcast.
+- For a person: [Wowhead's recap of Season 2 rewards being removed](https://www.wowhead.com/news=384280/midnight-season-2-achievements-and-rewards-being-removed-soon) (12-17) says Season 3 is "approaching soon"; the part read gives no date. `PHASE_FLIP_DUE` is an owner decision.
+- No new set review or per-spec 12.2 writeup source. Outlaw Rogue is still the only spec without a set review; 34 specs have no writeup.
+- Bugs: `checkedThrough` stays 2026-12-15, the newest feed entry; nothing newer to compare the 25 open bugs with. The Discord scan is not due: no entry is dated on or after its 2026-12-16 scanned-through date.
+- No new cycle or thread. WCL PTR testing is in the refresh-metrics log.
+
 ## 2026-12-17T16:57:35.000Z — nightly agent notes
 
 - 2026-12-17 nightly (startedAt 16:57Z): 12.2 thread 2437748 JSON read, posts_count 6, highest 10; no post after #10 (2026-12-15, already logged); #1 v4, #6 v1, #7 v1, #8 v3, #9 v1, #10 v1 unchanged. No new development-notes topic.

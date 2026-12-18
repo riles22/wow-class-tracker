@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-18 (~15:40 UTC, local scheduled run) — Archon numbers; first 12.2 PTR raid testing rows
+
+- Archon through the browser lane: all seven number series written. Mythic DPS/HPS and raid Popularity asOf 12-18, Heroic DPS/HPS, M+ score and M+ Popularity 12-17. Largest moves: Guardian Druid Mythic +2.4% and Heroic +1.7%, Discipline Priest Mythic HPS +0.9%, Restoration Druid Heroic HPS +0.7%, Windwalker M+ score +0.5%. Survivability: 40 tiers, 4 changed, all tanks one step up (Blood Death Knight A → S, Vengeance and Brewmaster B → A, Protection Paladin C → B). No value-move or family-median finding.
+- Warcraft Logs PTR testing (browser lane step 9, read with `get_page_text`; four ordinary loads, no challenge; every page said 50th Percentile and 1 Week). No "12.2 PTR raid testing" row was stored yet, so the read ran although the zone-60 `snapshot` was a day old. Raid: Normal 27 specs (n 1 to 211), Heroic "No data available in table", Mythic 18 specs with 1 to 4 parses each. `wcl-ptr-capture.mjs` exit 0: 27 raid rows written from Normal alone; Heroic and Mythic left out (0 cuts of 10 or more parses, 4 needed). Outlaw Rogue has 1 parse and no rank. M+: 27 specs, held, the median spec has 22 runs this week of the 85 needed (20 on 12-17). Zone-60 and zone-64 `snapshot` 2026-12-18; next read is due 12-21.
+- Bloodmallet, Murlok, Mythicstats, SimC, WoWMeta and the WCL leaderboards were read by the 12-17 nightly and were not repeated.
+
 ## 2026-12-17T16:57:35.000Z — nightly agent notes
 
 - 2026-12-17 nightly: Murlok collector success, 40 rows, source date 2026-12-17, applied. Mythicstats collector partial on period 1094 (0 rows), stored period-1093 series retained.
