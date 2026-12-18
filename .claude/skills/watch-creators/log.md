@@ -24,6 +24,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-18T16:32:29.000Z — nightly agent notes
+
+- 2026-12-18 nightly — 44/44 feeds HTTP 200; keyword filter self-test passed; 185 unseen in-cycle videos (mostly older backlog left unseen on purpose).
+- Supadata verdict ok (53 counted requests / 30 days, no limit). Critcake 3KP2FxhzqRE 'PTR Arms/Fury M+' (2026-12-16, 1,416 chunks) moved to skipped[]: it is the stream VOD containing the +15 Thraegar's Stand Arms key he uploaded as bu7zAWiMIYk (distilled by the 12-18 local run); its Arms and Fury reads are the same statements, plus one reprise of the Fury read. p5Yrlp6TqHw (Dalaran Gaming livestream) retry-wait, stays queued.
+- Queued: Sha e-80sKjpWHE '+17 Thraegar's Stand Commentary | Season 3 PTR' (Brewmaster scope) and AutomaticJak Vl_vyBOftXM 'State of Disc Priest In 60 Seconds!' (Discipline scope, 12.2; same shape as his 45-second 12-17 recap that was read).
+- Left unseen, not queued: Tactyks QVLENvrJLVY (12.2 PTR dungeon; Method M+ author, raid scope only), Dalaran Gaming 8kQG912OCnI (Priest; no Priest registry entry), Nintern Qp55afmU-Os (trinket analysis, guide-shaped), Bansherz OD6R5gjckrM (PTR testing stream published ~3h before the poll, possibly still live; a local run can measure it), izen pgWH0UX61gI (Season 3 rewards/transmog), PvP and WoW: Forever uploads. 0 takes, 0 metaNotes.
+- Results: creators success.
+
 ## 2026-12-18 (~15:45 UTC, local scheduled run) · 1 video distilled · 2 takes · 0 metaNotes · queue 2→2
 
 44 of 44 feeds read; 186 unseen in-cycle videos (since 2026-12-03). Anonymous yt-dlp lane: HTTP 429 on the first probe (the queued Dalaran Gaming stream, p5Yrlp6TqHw), and the lane stopped with no retry. Both queued videos (p5Yrlp6TqHw and Critcake's 3KP2FxhzqRE) measured as `was_live` VODs of about 1h54m, which have no browser route, so they stay queued for Supadata.

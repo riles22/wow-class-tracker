@@ -9,11 +9,18 @@
       "queuedAt": "2026-12-17"
     },
     {
-      "id": "3KP2FxhzqRE",
-      "creator": "Critcake",
-      "title": "PTR Arms/Fury M+",
-      "published": "2026-12-16",
-      "queuedAt": "2026-12-17"
+      "id": "e-80sKjpWHE",
+      "creator": "Sha",
+      "title": "+17 Thraegar's Stand Commentary | Season 3 PTR",
+      "published": "2026-12-17",
+      "queuedAt": "2026-12-18"
+    },
+    {
+      "id": "Vl_vyBOftXM",
+      "creator": "AutomaticJak",
+      "title": "State of Disc Priest In 60 Seconds!",
+      "published": "2026-12-18",
+      "queuedAt": "2026-12-18"
     }
   ],
   "skipped": [
@@ -3600,6 +3607,13 @@
       "title": "Every Healer's Mana Changes in Midnight S3",
       "reason": "Captions read in full 2026-12-17: a 45-second recap of the announced Season 3 mana changes for each healer. It gives no read of any spec's strength and closes by asking viewers which healer looks most powerful.",
       "verifiedAt": "2026-12-17"
+    },
+    {
+      "id": "3KP2FxhzqRE",
+      "creator": "Critcake",
+      "title": "PTR Arms/Fury M+",
+      "reason": "Transcript read in full 2026-12-18 (Supadata, 1,416 chunks): the 2026-12-16 stream VOD that contains the +15 Thraegar's Stand Arms key he says he will upload, published 2026-12-17 as bu7zAWiMIYk and already distilled. Its Arms read (seems okay, better than Fury in keys again) and Fury read (set bug fixed, Fury is just Fury again) are the same statements as those two takes, and a later 'Fury definitely seems way weaker than it was' during an aborted Fury key restates the same read. No new claim, so no take (re-upload and reprise rules).",
+      "verifiedAt": "2026-12-18"
     }
   ],
   "seen": [

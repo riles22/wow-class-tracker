@@ -25,6 +25,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-18T16:32:29.000Z — nightly agent notes
+
+- 2026-12-18 nightly (~16:33Z) — 0 feed entries. Channels: 12.2 thread 2437748 JSON (posts_count 6, highest 10, nothing after #10; versions unchanged), Wowhead RSS (40 items), news index, news search ('12.2 PTR', 'Patch 12.2', 'Season 3', sorted by date), blue tracker (50 entries) and forum blizzard-tracker staff feed. No new development-notes post, no 12.2 PTR hotfix round, no live 12.1.7 class tuning since the 12-15 compilation block. Newest staff items are WoW: Forever (2403040 hotfixes, 2453136 Forever 1.60.2 PTR notes) and a raid-lockout reply. No new 'Midnight Hotfixes' compilation topic. No new forecast cycle (12.2 stays the open one).
+- Official ledger: live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) identical to the stored ledger except checkedAt (moved to 2026-12-18T16:31:12.036Z); check-official-notes --base=HEAD passes.
+- Set review: Elemental Shaman ptrSetReview replaced with Wowhead news=384293 (HawkCorrigan, 2026-12-18, 'Boring, Uninspired, and Just Plain Weak'); the 12-03 Gistwiki forum read was older. Checked against post #1's set text and post #8's tooltip fix: consistent. No new spec writeup material found (34 of 40 specs still without one; Outlaw Rogue still without a set review). No era-gated 12.2 tier list seen.
+- Bugs: no feed entry newer than checkedThrough 2026-12-15, so nothing to compare; 25 open bugs unchanged. WCL 12.2 PTR zones: not touched (probe-only, local browser lane).
+- Report: Wowhead news=384222 (2026-12-14) says Patch 12.2 is delayed past the eight-week cadence; PHASE_FLIP_DUE is an owner decision.
+- Results: blizzard-ptr success.
+
 ## 2026-12-18 (~15:40 UTC, local scheduled run) — 0 feed entries
 
 - Official ledger: live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) equal to the stored ledger except check times; installed; `check-official-notes --base=HEAD` passes. No new "Midnight Hotfixes" topic.

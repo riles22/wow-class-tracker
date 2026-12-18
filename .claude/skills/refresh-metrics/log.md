@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-18T16:32:29.000Z — nightly agent notes
+
+- 2026-12-18 nightly — Murlok 40 rows (source date 12-18) and Mythicstats period 1094 40 rows (sum 100.1, 0 retired) applied from the collector; check-stable-metrics passes. SimC new build 12.1.7.71535 (HEAD 5f60698efe) merged 24 rows, asOf 12-18 (Last-Modified). Bloodmallet 24/24 charts identical (12-16), nothing merged. WoWMeta 40/40 identical, snapshotDate 09-15. WCL leaderboards 360 raid + 320 M+ rows landed by the collector; check-wcl-metrics passes. Archon numbers walled, held. Robydoby not fetched (12.1 PTR sheets belong to the closed cycle).
+- Results: archon-survivability blocked, archon-metrics blocked, archon-hps blocked, archon-heroic-dps blocked, archon-heroic-hps blocked, archon-mplus-score blocked, archon-popularity blocked, wowmeta partial, wcl-live-raid unreachable, wcl-live-mplus unreachable, murlok success, bloodmallet partial, simulationcraft success, mythicstats success, wcl-leaderboard-raid success, wcl-leaderboard-mplus success.
+
 ## 2026-12-18 (~15:40 UTC, local scheduled run) — Archon numbers; first 12.2 PTR raid testing rows
 
 - Archon through the browser lane: all seven number series written. Mythic DPS/HPS and raid Popularity asOf 12-18, Heroic DPS/HPS, M+ score and M+ Popularity 12-17. Largest moves: Guardian Druid Mythic +2.4% and Heroic +1.7%, Discipline Priest Mythic HPS +0.9%, Restoration Druid Heroic HPS +0.7%, Windwalker M+ score +0.5%. Survivability: 40 tiers, 4 changed, all tanks one step up (Blood Death Knight A → S, Vengeance and Brewmaster B → A, Protection Paladin C → B). No value-move or family-median finding.

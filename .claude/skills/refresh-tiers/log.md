@@ -25,6 +25,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-18T16:32:29.000Z — nightly agent notes
+
+- 2026-12-18 nightly — Method (curl) 80/80, 0 changed, Season 2 bodies, page dates 08-10 and 10-14; snapshot moved to 12-18. Icy Veins 6x HTTP 403 Cloudflare, Wowhead 6x HTTP 202 AWS WAF, Archon walled (source-health 403/human-verification, one agent curl 403): all held exactly as committed from today's desktop run. No seasonVerified change, so no freeze needed.
+- Results: icyveins blocked, method success, wowhead blocked, archon-tiers blocked.
+
 ## 2026-12-18 (~15:35 UTC, local scheduled run) — Icy Veins and Wowhead unchanged; Archon 7 tank letters back up
 
 - Icy Veins (curl, home connection): six pages HTTP 200, one table each, 27/7/6 per bracket, 80 unique, 80 non-null, Devourer present, titles "(12.1.7)" and Season 2 bodies, `dateModified` 2026-11-30 on all six. 0 letter changes; `snapshot` 2026-12-18, `published` unchanged.
