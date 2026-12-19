@@ -24,6 +24,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-19 (~15:12 UTC, local scheduled run) · 2 videos read · 0 takes · 0 metaNotes · queue 3→2
+
+44 of 44 feeds read; 192 unseen in-cycle videos (since 2026-12-03). Anonymous yt-dlp lane: HTTP 429 on the first probe (e-80sKjpWHE), and the lane stopped with no retry. In-browser lane (Brave): the player's own caption request answered 200 for both short queued videos.
+
+- To `skipped[]`, both read in full: AutomaticJak's 58-second Discipline recap (Vl_vyBOftXM, design summary, no strength read) and Sha's +17 commentary on the new dungeon (e-80sKjpWHE; his one Brewmaster line repeats his 12-10 take).
+- For a person: in that video Sha, playing Blood Death Knight, calls the spec extremely strong on the PTR and expects it to be nerfed (292 s and 841 s). He is registered for Brewmaster only, so nothing was written; widening his scope is an owner decision.
+- Queued: AutomaticJak's finished stream "PTR MW/RSham" (Z8tn1i7eUVw, 3h21m, `was_live`, no browser route). Dalaran Gaming's p5Yrlp6TqHw (1h54m, `was_live`) stays queued.
+- Left unseen: Sha's "PTR Pwar & VDH Testing" stream (-75RUjAWXnk, outside his scope), AutomaticJak's lcnir7XPj7Q, Bansherz's PTR stream and key PoVs, Tactyks' dungeon test, Zorthas and izen on Season 3 raid and dungeon design, Nintern's trinket analysis, WoW: Forever and PvP videos, and the older backlog.
+
 ## 2026-12-18T16:32:29.000Z — nightly agent notes
 
 - 2026-12-18 nightly — 44/44 feeds HTTP 200; keyword filter self-test passed; 185 unseen in-cycle videos (mostly older backlog left unseen on purpose).

@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-19 (~15:12 UTC, local scheduled run) — Archon numbers
+
+- Archon through the browser lane: all seven number series written. Mythic DPS/HPS and raid Popularity asOf 12-19, Heroic DPS/HPS 12-18, M+ score and M+ Popularity 12-19 (healers 12-18). Medians +0.1% to +0.6%; largest moves Protection Warrior Mythic +1.1%, Blood Death Knight Heroic +1.1%, Subtlety Rogue M+ score +0.6%, Restoration Druid Heroic HPS +0.5%, Mistweaver Mythic HPS +0.4%. Survivability: 40 tiers, 1 changed (Elemental Shaman S → A). No value-move or family-median finding.
+- Warcraft Logs PTR testing (step 9) skipped: the zone-60 `snapshot` is 1 day old and rows are stored. Next read due 12-21.
+- Bloodmallet, Murlok, Mythicstats, SimC, WoWMeta and the WCL leaderboards were read by the 12-18 nightly and were not repeated.
+
 ## 2026-12-18T16:32:29.000Z — nightly agent notes
 
 - 2026-12-18 nightly — Murlok 40 rows (source date 12-18) and Mythicstats period 1094 40 rows (sum 100.1, 0 retired) applied from the collector; check-stable-metrics passes. SimC new build 12.1.7.71535 (HEAD 5f60698efe) merged 24 rows, asOf 12-18 (Last-Modified). Bloodmallet 24/24 charts identical (12-16), nothing merged. WoWMeta 40/40 identical, snapshotDate 09-15. WCL leaderboards 360 raid + 320 M+ rows landed by the collector; check-wcl-metrics passes. Archon numbers walled, held. Robydoby not fetched (12.1 PTR sheets belong to the closed cycle).

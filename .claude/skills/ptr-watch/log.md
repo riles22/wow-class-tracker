@@ -25,6 +25,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-19 (~15:12 UTC, local scheduled run) — 0 feed entries; Protection Warrior set review added
+
+- Official ledger: live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) equal to the stored ledger except check times; installed; `check-official-notes --base=HEAD` passes. No new "Midnight Hotfixes" topic.
+- Eclipse thread 2437748 still ends at post 10 (12-15, version 1); posts 1 (v4), 6, 7, 8 (v3) and 9 keep their versions. Wowhead RSS (40 items), the news index (top id 384308), the blue tracker and the forum staff-post feed: no 12.2 PTR build, PTR hotfix round or live class tuning since post 10. New staff posts are all WoW: Forever.
+- Set review: [Reholy's Protection Warrior review](https://www.wowhead.com/news=384292/a-step-in-the-right-direction-protection-warrior-tier-set-review-for-patch-12-2) (Wowhead, 12-18), checked against post 1's set text. It reviews the set only, so Nimchip's writeup stands. It also says Void Eruption was missing from damage meters and has been fixed; no official post says so, and no stored bug covers it.
+- Bugs: `checkedThrough` stays 2026-12-15, the newest feed entry. The Discord scan is not due: no entry is dated on or after its 2026-12-16 scanned-through date.
+- No new cycle or thread. Outlaw Rogue is still the only spec without a set review; 34 specs have no writeup.
+
 ## 2026-12-18T16:32:29.000Z — nightly agent notes
 
 - 2026-12-18 nightly (~16:33Z) — 0 feed entries. Channels: 12.2 thread 2437748 JSON (posts_count 6, highest 10, nothing after #10; versions unchanged), Wowhead RSS (40 items), news index, news search ('12.2 PTR', 'Patch 12.2', 'Season 3', sorted by date), blue tracker (50 entries) and forum blizzard-tracker staff feed. No new development-notes post, no 12.2 PTR hotfix round, no live 12.1.7 class tuning since the 12-15 compilation block. Newest staff items are WoW: Forever (2403040 hotfixes, 2453136 Forever 1.60.2 PTR notes) and a raid-lockout reply. No new 'Midnight Hotfixes' compilation topic. No new forecast cycle (12.2 stays the open one).

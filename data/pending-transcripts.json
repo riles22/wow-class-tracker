@@ -9,18 +9,11 @@
       "queuedAt": "2026-12-17"
     },
     {
-      "id": "e-80sKjpWHE",
-      "creator": "Sha",
-      "title": "+17 Thraegar's Stand Commentary | Season 3 PTR",
-      "published": "2026-12-17",
-      "queuedAt": "2026-12-18"
-    },
-    {
-      "id": "Vl_vyBOftXM",
+      "id": "Z8tn1i7eUVw",
       "creator": "AutomaticJak",
-      "title": "State of Disc Priest In 60 Seconds!",
-      "published": "2026-12-18",
-      "queuedAt": "2026-12-18"
+      "title": "PTR MW/RSham | UI in description!",
+      "published": "2026-12-19",
+      "queuedAt": "2026-12-19"
     }
   ],
   "skipped": [
@@ -3614,6 +3607,20 @@
       "title": "PTR Arms/Fury M+",
       "reason": "Transcript read in full 2026-12-18 (Supadata, 1,416 chunks): the 2026-12-16 stream VOD that contains the +15 Thraegar's Stand Arms key he says he will upload, published 2026-12-17 as bu7zAWiMIYk and already distilled. Its Arms read (seems okay, better than Fury in keys again) and Fury read (set bug fixed, Fury is just Fury again) are the same statements as those two takes, and a later 'Fury definitely seems way weaker than it was' during an aborted Fury key restates the same read. No new claim, so no take (re-upload and reprise rules).",
       "verifiedAt": "2026-12-18"
+    },
+    {
+      "id": "e-80sKjpWHE",
+      "creator": "Sha",
+      "title": "+17 Thraegar's Stand Commentary | Season 3 PTR",
+      "reason": "Captions read in full 2026-12-19: a commentary on timing the new dungeon at +17 on the 12.2 PTR, played on Blood Death Knight. Its one Brewmaster line (damage is quite low) repeats his 2026-12-10 take with less detail. His strong Blood praise and his remarks on Arms, Subtlety, Mistweaver, Discipline and Holy Paladin are outside his registered spec.",
+      "verifiedAt": "2026-12-19"
+    },
+    {
+      "id": "Vl_vyBOftXM",
+      "creator": "AutomaticJak",
+      "title": "State of Disc Priest In 60 Seconds!",
+      "reason": "Captions read in full 2026-12-19: a 58-second recap of the Season 3 Discipline design (execute focus, the new set, more pet uptime and mana, softer Atonement falloff). It describes the changes and asks viewers what they think; it gives no read of how strong the spec is.",
+      "verifiedAt": "2026-12-19"
     }
   ],
   "seen": [
