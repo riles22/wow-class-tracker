@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-19T15:38:58.000Z — nightly agent notes
+
+- 2026-12-19 nightly: Murlok 40 rows (source date 12-19), Mythicstats period 1094 40 rows unchanged; check-stable-metrics passes. SimC new run HEAD 995ecb275d (hotfix 2026-12-18), 24 DPS rows merged at Last-Modified 2026-12-19, all moves under 0.5%. Bloodmallet 24/24 identical (12-16), partial. WoWMeta unchanged (09-15). WCL leaderboards success 360/320. Archon blocked.
+- Results: archon-survivability blocked, archon-metrics blocked, archon-hps blocked, archon-heroic-dps blocked, archon-heroic-hps blocked, archon-mplus-score blocked, archon-popularity blocked, wowmeta partial, wcl-live-raid unreachable, wcl-live-mplus unreachable, murlok success, bloodmallet partial, simulationcraft success, mythicstats success, wcl-leaderboard-raid success, wcl-leaderboard-mplus success.
+
 ## 2026-12-19 (~15:12 UTC, local scheduled run) — Archon numbers
 
 - Archon through the browser lane: all seven number series written. Mythic DPS/HPS and raid Popularity asOf 12-19, Heroic DPS/HPS 12-18, M+ score and M+ Popularity 12-19 (healers 12-18). Medians +0.1% to +0.6%; largest moves Protection Warrior Mythic +1.1%, Blood Death Knight Heroic +1.1%, Subtlety Rogue M+ score +0.6%, Restoration Druid Heroic HPS +0.5%, Mistweaver Mythic HPS +0.4%. Survivability: 40 tiers, 1 changed (Elemental Shaman S → A). No value-move or family-median finding.

@@ -24,6 +24,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-19T15:38:58.000Z — nightly agent notes
+
+- 2026-12-19 nightly: 44/44 feeds HTTP 200 (keyword filter self-test passed). Supadata verdict ok, 2 fetched, 55 counted requests in 30 days, no limit configured.
+- AutomaticJak Z8tn1i7eUVw (PTR MW/RSham, 2026-12-19): 6 takes framed "12.2 PTR": Discipline raid and M+ buff (supersede his 12-11 Discipline raid/M+ takes), Preservation raid buff (first), Mistweaver both buff (first), Restoration Shaman M+ buff (his 12-11 both-bracket take stays live), Holy Paladin M+ buff (supersedes 12-09 M+; 12-09 raid stays). Not recorded: his Holy Priest set comment (set only) and a live Season 2 Holy Priest aside.
+- Dalaran Gaming p5Yrlp6TqHw (12.2 PTR livestream, 2026-12-17): 1 take, Outlaw M+ mixed (supersedes his 12-08 12.2 PTR Outlaw M+ buff). Arcane/Enhancement one-word list mentions and Shadow Priest (outside his registry scope) not recorded.
+- Not queued: Tactyks QVLENvrJLVY (new-dungeon testing; his M+ reads are firewalled by the Method list), Sha -75RUjAWXnk (Prot Warrior/VDH testing, outside his Brewmaster scope), Nintern Qp55afmU-Os (trinket analysis, guide-shaped), Bansherz key PoVs and Forever streams, izen aa1-G2YPyeY and Zorthas TcEtnyawFH0 (dungeon/raid design, no spec reads). Left unseen. Maximum KCl6Ule3eDM and aO09qS4XYQs (Path of Exile) to seen[]. Queue empty.
+- audit:creators MED for AutomaticJak Restoration Shaman (12-11 vs 12-19) is intended: the 12-11 take is bracket both and the new one is M+ only, so per the both-vs-single-lens rule both stay live. The other 5 MED supersede flags predate this run.
+- Results: creators success.
+
 ## 2026-12-19 (~15:12 UTC, local scheduled run) · 2 videos read · 0 takes · 0 metaNotes · queue 3→2
 
 44 of 44 feeds read; 192 unseen in-cycle videos (since 2026-12-03). Anonymous yt-dlp lane: HTTP 429 on the first probe (e-80sKjpWHE), and the lane stopped with no retry. In-browser lane (Brave): the player's own caption request answered 200 for both short queued videos.

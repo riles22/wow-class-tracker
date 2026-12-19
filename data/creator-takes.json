@@ -9852,7 +9852,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Outlaw Rogue Is FINALLY Uncapped! (Patch 12.2 PTR Rogue Changes)\" (published 2026-12-08), his walkthrough of the 12.2 PTR Outlaw changes with target-dummy testing, framed for Mythic+ pulls. His first 12.2 PTR read; supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/Wq1_2pImecs?t=354",
       "claim": "He calls the rework a really good thing for Outlaw: Blade Flurry is now soft-capped rather than hard-capped at five targets, so its AoE at eight or more targets rises significantly and fits big-pull Mythic+, where Outlaw had fallen behind Assassination and Subtlety. He expects it to be a little weaker at five or fewer targets, about level with the other Rogue specs at two to four, and hopes its sustained damage makes it somewhat competitive. He also likes Better Lucky Than Good removing bad Roll the Bones results and the builder and Dispatch buffs, against a roughly 20% Killing Spree cut.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Death Knight",
@@ -9999,7 +9999,7 @@
       "claim": "Answering chat on which tank will dominate Season 3, he says it is early because the tank number tuning has not happened yet, but that Paladin is looking a lot better, and he names Blood Death Knight with Protection Paladin as his first guess at the raid tank pairing; he adds that a Protection Paladin made the kick-heavy later bosses much easier in testing."
     },
     {
-      "superseded": false,
+      "superseded": true,
       "class": "Priest",
       "spec": "Discipline",
       "creator": "AutomaticJak",
@@ -10011,7 +10011,7 @@
       "claim": "He says Discipline (with Holy) looks really good in raid testing and has good mana, even though its Season 3 set is bugged: Void Shield should let Shadow Word: Death be cast without its cooldown, and that is not happening, so the spec is not at full strength. Once it works he expects Discipline to be very, very good."
     },
     {
-      "superseded": false,
+      "superseded": true,
       "class": "Priest",
       "spec": "Discipline",
       "creator": "AutomaticJak",
@@ -10143,7 +10143,7 @@
       "claim": "Playing it in a PTR key after the set redesign, he calls Demonology probably the worst spec overall in Mythic+ right now and says it needs buffs. In his eight-target dummy tests Doom came to only about 3-5% of his damage, because the new 4-set strengthens the marked target alone and leaves the surrounding enemies with a single basic Doom hit; he suspects part of that is a bug."
     },
     {
-      "superseded": false,
+      "superseded": true,
       "class": "Paladin",
       "spec": "Holy",
       "creator": "AutomaticJak",
@@ -10238,6 +10238,90 @@
       "url": "https://youtu.be/bu7zAWiMIYk?t=735",
       "claim": "Asked about Fury on the PTR, he thinks it is not that great right now. The Season 3 Fury set had been really overpowered because it was bugged; with the bug fixed, the good interactions are gone from the set and, in his words, Fury is just Fury again. Later in the same run he puts Arms ahead of Fury in keys for that reason.",
       "superseded": false
+    },
+    {
+      "superseded": false,
+      "class": "Priest",
+      "spec": "Discipline",
+      "creator": "AutomaticJak",
+      "date": "2026-12-19",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"PTR MW/RSham | UI in description!\" (published 2026-12-19), a stream VOD of 12.2 PTR Mythic+ keys on Mistweaver and then Restoration Shaman, with other players on voice; only his own reads and answers to chat are recorded. Supersedes his 2026-12-11 12.2 PTR raid take for this spec; nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/Z8tn1i7eUVw?t=8702",
+      "claim": "He says Discipline and Preservation are probably the two strongest raid healers on the PTR right now, and that with the Season 3 set now fixed he expects Discipline to be really overpowered, which the next day's Dummy Dome test should measure. He describes it as a return to form: bursty, encouraged to keep raid-wide Atonement up, with a good ramp clearly visible on the raid frames."
+    },
+    {
+      "superseded": false,
+      "class": "Priest",
+      "spec": "Discipline",
+      "creator": "AutomaticJak",
+      "date": "2026-12-19",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"PTR MW/RSham | UI in description!\" (published 2026-12-19), a stream VOD of 12.2 PTR Mythic+ keys on Mistweaver and then Restoration Shaman, with other players on voice; only his own reads and answers to chat are recorded. Supersedes his 2026-12-11 12.2 PTR M+ take for this spec; nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/Z8tn1i7eUVw?t=6360",
+      "claim": "He calls Discipline his best S-tier healer so far, says it is overpowered and expects it to be nerfed, and names it the safest S tier overall; he says it is really overpowered in keys, with its pets accounting for a very large share of its AoE damage."
+    },
+    {
+      "superseded": false,
+      "class": "Evoker",
+      "spec": "Preservation",
+      "creator": "AutomaticJak",
+      "date": "2026-12-19",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"PTR MW/RSham | UI in description!\" (published 2026-12-19), a stream VOD of 12.2 PTR Mythic+ keys on Mistweaver and then Restoration Shaman, with other players on voice; only his own reads and answers to chat are recorded. His first 12.2 PTR read for this spec; he says he has not yet played it in keys. Nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/Z8tn1i7eUVw?t=4622",
+      "claim": "He says Preservation is crazy strong in raid, one of the two strongest raid healers with Discipline: Merithra's Blessing now has an AoE burst heal, and Chronowarden's stronger Echoes replicate it for very large healing."
+    },
+    {
+      "superseded": false,
+      "class": "Monk",
+      "spec": "Mistweaver",
+      "creator": "AutomaticJak",
+      "date": "2026-12-19",
+      "sentiment": "buff",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — outlook, \"PTR MW/RSham | UI in description!\" (published 2026-12-19), a stream VOD of 12.2 PTR Mythic+ keys on Mistweaver and then Restoration Shaman, with other players on voice; only his own reads and answers to chat are recorded. His first 12.2 PTR read for this spec; nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/Z8tn1i7eUVw?t=8702",
+      "claim": "He says Mistweaver looks good in raid but would not put it in the overpowered tier with Discipline and Preservation, and was good in keys, where he likes the play style and the cooldown reduction feeding Thunder Focus Tea; the downsides he names are weak spot healing and being tied to melee range."
+    },
+    {
+      "superseded": false,
+      "class": "Shaman",
+      "spec": "Restoration",
+      "creator": "AutomaticJak",
+      "date": "2026-12-19",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"PTR MW/RSham | UI in description!\" (published 2026-12-19), a stream VOD of 12.2 PTR Mythic+ keys on Mistweaver and then Restoration Shaman, with other players on voice; only his own reads and answers to chat are recorded. His 2026-12-11 12.2 PTR take for this spec covers both brackets and stays live beside this M+ read; nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/Z8tn1i7eUVw?t=10080",
+      "claim": "After keys on the PTR he says Restoration Shaman feels good so far: its mana holds up, he can always heal his way out of trouble, and Nature's Swiftness adds the reliable cooldown he felt Shaman lacked in Season 2. He has not yet tried Farseer, which he expects to feel even better."
+    },
+    {
+      "superseded": false,
+      "class": "Paladin",
+      "spec": "Holy",
+      "creator": "AutomaticJak",
+      "date": "2026-12-19",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"PTR MW/RSham | UI in description!\" (published 2026-12-19), a stream VOD of 12.2 PTR Mythic+ keys on Mistweaver and then Restoration Shaman, with other players on voice; only his own reads and answers to chat are recorded. Supersedes his 2026-12-09 12.2 PTR M+ take for this spec; his 2026-12-09 raid take stays live, and nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/Z8tn1i7eUVw?t=11460",
+      "claim": "He says Holy Paladin felt really good in keys and that, choosing between it and Restoration Shaman today, he would pick Paladin: it feels well-rounded, and gaining two Holy Power at once with a burst of healing on each Virtue cast is very satisfying."
+    },
+    {
+      "superseded": false,
+      "class": "Rogue",
+      "spec": "Outlaw",
+      "creator": "Dalaran Gaming",
+      "date": "2026-12-17",
+      "sentiment": "mixed",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"PATCH 12.2 PTR! New Dungeon And More Class Buffs/Nerfs This Week!\" (published 2026-12-17), a livestream VOD of 12.2 PTR Mythic+ keys played as Outlaw, including the new dungeon; only his own reads are recorded. Supersedes his 2026-12-08 12.2 PTR M+ take for this spec; nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/p5Yrlp6TqHw?t=3661",
+      "claim": "After playing Outlaw in PTR dungeons he says it is fun and the dungeons felt fine, with his damage a little better than other Outlaw players he has seen, but that it needs more tuning: its single-target damage is not the worst, yet he does not expect it to be good this season and fears it will again lose out to Subtlety and Assassination, because it lacks the burst that damage-amp windows reward. He would like its cleave target cap raised or the spec reworked."
     }
   ],
   "metaNotes": [

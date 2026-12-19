@@ -1,21 +1,6 @@
 {
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
-  "videos": [
-    {
-      "id": "p5Yrlp6TqHw",
-      "creator": "Dalaran Gaming",
-      "title": "PATCH 12.2 PTR! New Dungeon And More Class Buffs/Nerfs This Week! - World of Warcraft (Livestream)",
-      "published": "2026-12-17",
-      "queuedAt": "2026-12-17"
-    },
-    {
-      "id": "Z8tn1i7eUVw",
-      "creator": "AutomaticJak",
-      "title": "PTR MW/RSham | UI in description!",
-      "published": "2026-12-19",
-      "queuedAt": "2026-12-19"
-    }
-  ],
+  "videos": [],
   "skipped": [
     {
       "id": "02rLfzEKLq4",
@@ -4183,7 +4168,9 @@
     "K-RPszNcqpg",
     "wkBIip0_YeA",
     "7iu5SAm3tqQ",
-    "gkIBwihfjRw"
+    "gkIBwihfjRw",
+    "KCl6Ule3eDM",
+    "aO09qS4XYQs"
   ],
   "seenNote": "Video ids already considered by an earlier run that carry no richer record — migrated 2026-08-08 from backticked ids in watch-creators/log.md when the seen-set stopped being derived from prose. Distilled videos are cited by their take's url, transcript-verified rejects live in skipped[], and queued ones in videos[]; this lane is only for the remainder. Append here when a run dismisses a video at DISCOVERY (pre-cycle date, already-processed) without fetching a transcript."
 }

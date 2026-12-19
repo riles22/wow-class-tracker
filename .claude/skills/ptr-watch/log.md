@@ -25,6 +25,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-19T15:38:58.000Z — nightly agent notes
+
+- 2026-12-19 nightly: Official ledger live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) identical to the stored ledger except check times; installed; check-official-notes --base=HEAD passes. No new "Midnight Hotfixes" topic in the blue tracker or the forum staff feed.
+- Eclipse thread 2437748 still ends at post 10 (12-15); posts 1 (v4), 6, 7, 8 (v3), 9 and 10 keep their versions. Wowhead RSS (40 items), news index (top id 384175) and blue tracker: no 12.2 PTR build, PTR hotfix round or live 12.1.7 tuning. New 12.2 items are non-class (Astalor nemesis boss preview, Blood Elf eye customization, housing levels). No new thread, no new cycle. 0 feed entries.
+- Set reviews: every Wowhead 12.2 tier set review in the RSS window (Vengeance, Mistweaver, Balance, Windwalker, Elemental, Protection Warrior) is already stored. Coverage: 34 of 40 specs without a writeup, Outlaw Rogue the only spec without a set review; no cited 12.2 writeup source surfaced this run.
+- Bugs: no feed entry newer than checkedThrough 2026-12-15, so the 25 open bugs had nothing new to compare against; checkedThrough unchanged.
+- Results: blizzard-ptr success.
+
 ## 2026-12-19 (~15:12 UTC, local scheduled run) — 0 feed entries; Protection Warrior set review added
 
 - Official ledger: live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) equal to the stored ledger except check times; installed; `check-official-notes --base=HEAD` passes. No new "Midnight Hotfixes" topic.

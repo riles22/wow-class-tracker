@@ -1,91 +1,91 @@
 {
-  "run": "2026-12-18",
-  "startedAt": "2026-12-18T16:32:29Z",
-  "summary": "Nightly 12-18: no new 12.2 PTR post or live hotfix; Elemental set review updated; SimC new build merged; Mythicstats period 1094 landed; Method 0 moves; IV/Wowhead/Archon walled",
+  "run": "2026-12-19",
+  "startedAt": "2026-12-19T15:38:58Z",
+  "summary": "Nightly 12-19: no new 12.2 PTR post or live hotfix; 7 creator takes (AutomaticJak, Dalaran); SimC new build merged; Method 0 moves; IV/Wowhead/Archon walled",
   "sources": [
     {
       "source": "icyveins",
       "result": "blocked",
-      "previousAsOf": "2026-12-18",
-      "newAsOf": "2026-12-18",
-      "detail": "Nightly ~16:36Z: all six registered pages answered HTTP 403 Cloudflare 'Attention Required' (~5.4 KB, 0 tier-list-entry) to a browser-UA curl with Accept/Accept-Language. Letters, snapshots (2026-12-18, from today's desktop run) and published dates left exactly as committed."
+      "previousAsOf": "2026-12-19",
+      "newAsOf": "2026-12-19",
+      "detail": "Nightly ~15:55Z: all six registered pages answered HTTP 403 Cloudflare 'Just a moment' (~5.4 KB, 0 tier-list-entry) to a browser-UA curl with Accept/Accept-Language. Letters, snapshots (2026-12-19, from today's desktop run) and published dates left exactly as committed."
     },
     {
       "source": "method",
       "result": "success",
-      "previousAsOf": "2026-12-17",
-      "newAsOf": "2026-12-18",
-      "detail": "Both pages HTTP 200 (curl, ~16:36Z): raid 40/40 and M+ 40/40 unique specs from div.tier__tier (raid S6/A11/B17/C6, M+ S6/A12/B18/C4; 8 M+ dungeon-block titles unmatched by roster as expected, no duplicates, Devourer present). Bodies rank Midnight Season 2 (seasonVerified s2 unchanged). 0 letters changed. Page dates unchanged: raid 'Last Updated 10th August 2026', M+ '14th October 2026', matching published-evidence."
+      "previousAsOf": "2026-12-18",
+      "newAsOf": "2026-12-19",
+      "detail": "Both pages HTTP 200 (curl, ~15:55Z): raid 40/40 and M+ 40/40 unique specs from div.tier__tier (raid S6/A11/B17/C6, M+ S6/A12/B18/C4; 8 M+ dungeon-block titles unmatched by roster as expected, no duplicates, Devourer present). Bodies rank Midnight Season 2 (meta tags still say TWW Season 3; seasonVerified s2 unchanged). 0 letters changed. Page dates unchanged: raid 'Last Updated 10th August 2026', M+ '14th October 2026'."
     },
     {
       "source": "wowhead",
       "result": "blocked",
-      "previousAsOf": "2026-12-18",
-      "newAsOf": "2026-12-18",
-      "detail": "Nightly ~16:36Z: all six tier-list pages answered HTTP 202 with the 2,020-byte AWS WAF challenge (gokuProps) and no [tier-list=rows] block to the full browser header set. Letters, snapshots (2026-12-18, desktop run) and published dates left exactly as committed."
+      "previousAsOf": "2026-12-19",
+      "newAsOf": "2026-12-19",
+      "detail": "Nightly ~15:55Z: all six tier-list pages answered HTTP 202 with the 2,020-byte AWS WAF challenge (gokuProps) and no [tier-list=rows] block to the full browser header set. Letters, snapshots (2026-12-19, desktop run) and published dates left exactly as committed."
     },
     {
       "source": "archon-tiers",
       "result": "blocked",
-      "previousAsOf": "2026-12-18",
-      "newAsOf": "2026-12-18",
-      "detail": "Source-health receipt (16:31Z: raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page, no __NEXT_DATA__) and one ordinary agent curl at ~16:36Z (M+ healer route HTTP 403, 5.5 KB, no __NEXT_DATA__). Not bypassed. Letters and page snapshots retained exactly as committed with their own dates (last verified by the desktop browser lane)."
+      "previousAsOf": "2026-12-19",
+      "newAsOf": "2026-12-19",
+      "detail": "Source-health receipt (15:37Z: raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page, no __NEXT_DATA__) and one ordinary agent curl at ~15:55Z (M+ healer route HTTP 403, 3.1 KB, no __NEXT_DATA__). Not bypassed. Letters and page snapshots retained exactly as committed with their own dates (last verified by today's desktop browser lane)."
     },
     {
       "source": "archon-survivability",
       "result": "blocked",
-      "previousAsOf": "2026-12-18",
-      "newAsOf": "2026-12-18",
-      "detail": "Source-health receipt (16:31Z: raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page, no __NEXT_DATA__) and one ordinary agent curl at ~16:36Z (M+ healer route HTTP 403, 5.5 KB, no __NEXT_DATA__). Not bypassed. Survivability tiers and page snapshot retained exactly as committed with their own dates (last verified by the desktop browser lane)."
+      "previousAsOf": "2026-12-19",
+      "newAsOf": "2026-12-19",
+      "detail": "Source-health receipt (15:37Z: raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page, no __NEXT_DATA__) and one ordinary agent curl at ~15:55Z (M+ healer route HTTP 403, 3.1 KB, no __NEXT_DATA__). Not bypassed. Survivability tiers and page snapshot retained exactly as committed with their own dates (last verified by today's desktop browser lane)."
     },
     {
       "source": "archon-metrics",
       "result": "blocked",
-      "previousAsOf": "2026-12-18",
-      "newAsOf": "2026-12-18",
-      "detail": "Source-health receipt (16:31Z: raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page, no __NEXT_DATA__) and one ordinary agent curl at ~16:36Z (M+ healer route HTTP 403, 5.5 KB, no __NEXT_DATA__). Not bypassed. 95th pct DPS (Mythic) rows retained exactly as committed with their own dates (last verified by the desktop browser lane)."
+      "previousAsOf": "2026-12-19",
+      "newAsOf": "2026-12-19",
+      "detail": "Source-health receipt (15:37Z: raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page, no __NEXT_DATA__) and one ordinary agent curl at ~15:55Z (M+ healer route HTTP 403, 3.1 KB, no __NEXT_DATA__). Not bypassed. 95th pct DPS (Mythic) rows retained exactly as committed with their own dates (last verified by today's desktop browser lane)."
     },
     {
       "source": "archon-hps",
       "result": "blocked",
-      "previousAsOf": "2026-12-18",
-      "newAsOf": "2026-12-18",
-      "detail": "Source-health receipt (16:31Z: raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page, no __NEXT_DATA__) and one ordinary agent curl at ~16:36Z (M+ healer route HTTP 403, 5.5 KB, no __NEXT_DATA__). Not bypassed. 95th pct HPS (Mythic) rows retained exactly as committed with their own dates (last verified by the desktop browser lane)."
+      "previousAsOf": "2026-12-19",
+      "newAsOf": "2026-12-19",
+      "detail": "Source-health receipt (15:37Z: raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page, no __NEXT_DATA__) and one ordinary agent curl at ~15:55Z (M+ healer route HTTP 403, 3.1 KB, no __NEXT_DATA__). Not bypassed. 95th pct HPS (Mythic) rows retained exactly as committed with their own dates (last verified by today's desktop browser lane)."
     },
     {
       "source": "archon-heroic-dps",
       "result": "blocked",
-      "previousAsOf": "2026-12-17",
-      "newAsOf": "2026-12-17",
-      "detail": "Source-health receipt (16:31Z: raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page, no __NEXT_DATA__) and one ordinary agent curl at ~16:36Z (M+ healer route HTTP 403, 5.5 KB, no __NEXT_DATA__). Not bypassed. 95th pct DPS (Heroic) rows retained exactly as committed with their own dates (last verified by the desktop browser lane)."
+      "previousAsOf": "2026-12-18",
+      "newAsOf": "2026-12-18",
+      "detail": "Source-health receipt (15:37Z: raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page, no __NEXT_DATA__) and one ordinary agent curl at ~15:55Z (M+ healer route HTTP 403, 3.1 KB, no __NEXT_DATA__). Not bypassed. 95th pct DPS (Heroic) rows retained exactly as committed with their own dates (last verified by today's desktop browser lane)."
     },
     {
       "source": "archon-heroic-hps",
       "result": "blocked",
-      "previousAsOf": "2026-12-17",
-      "newAsOf": "2026-12-17",
-      "detail": "Source-health receipt (16:31Z: raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page, no __NEXT_DATA__) and one ordinary agent curl at ~16:36Z (M+ healer route HTTP 403, 5.5 KB, no __NEXT_DATA__). Not bypassed. 95th pct HPS (Heroic) rows retained exactly as committed with their own dates (last verified by the desktop browser lane)."
+      "previousAsOf": "2026-12-18",
+      "newAsOf": "2026-12-18",
+      "detail": "Source-health receipt (15:37Z: raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page, no __NEXT_DATA__) and one ordinary agent curl at ~15:55Z (M+ healer route HTTP 403, 3.1 KB, no __NEXT_DATA__). Not bypassed. 95th pct HPS (Heroic) rows retained exactly as committed with their own dates (last verified by today's desktop browser lane)."
     },
     {
       "source": "archon-mplus-score",
       "result": "blocked",
-      "previousAsOf": "2026-12-17",
-      "newAsOf": "2026-12-17",
-      "detail": "Source-health receipt (16:31Z: raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page, no __NEXT_DATA__) and one ordinary agent curl at ~16:36Z (M+ healer route HTTP 403, 5.5 KB, no __NEXT_DATA__). Not bypassed. M+ score (95th pct) rows retained exactly as committed with their own dates (last verified by the desktop browser lane)."
+      "previousAsOf": "2026-12-19",
+      "newAsOf": "2026-12-19",
+      "detail": "Source-health receipt (15:37Z: raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page, no __NEXT_DATA__) and one ordinary agent curl at ~15:55Z (M+ healer route HTTP 403, 3.1 KB, no __NEXT_DATA__). Not bypassed. M+ score (95th pct) rows retained exactly as committed with their own dates (last verified by today's desktop browser lane)."
     },
     {
       "source": "archon-popularity",
       "result": "blocked",
-      "previousAsOf": "2026-12-17",
-      "newAsOf": "2026-12-17",
-      "detail": "Source-health receipt (16:31Z: raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page, no __NEXT_DATA__) and one ordinary agent curl at ~16:36Z (M+ healer route HTTP 403, 5.5 KB, no __NEXT_DATA__). Not bypassed. Popularity rows retained exactly as committed with their own dates (last verified by the desktop browser lane)."
+      "previousAsOf": "2026-12-19",
+      "newAsOf": "2026-12-19",
+      "detail": "Source-health receipt (15:37Z: raid route HTTP 403 Cloudflare challenge, M+ route HTTP 200 human-verification page, no __NEXT_DATA__) and one ordinary agent curl at ~15:55Z (M+ healer route HTTP 403, 3.1 KB, no __NEXT_DATA__). Not bypassed. Popularity rows retained exactly as committed with their own dates (last verified by today's desktop browser lane)."
     },
     {
       "source": "wowmeta",
       "result": "partial",
       "previousAsOf": "2026-09-15",
       "newAsOf": "2026-09-15",
-      "detail": "JSON API HTTP 200 (~16:38Z): manifest snapshotDate still 2026-09-15 (Last-Modified 2026-09-15); rankings file Last-Modified 2026-12-08; 3 selected blocks (dps 27, hps 7, tank 6 = 40 rows), all 40 lowerBound values and n identical to stored. Nothing merged; source-owned date unchanged (acceptedStale through 2027-02-16)."
+      "detail": "JSON API HTTP 200 (~15:58Z): manifest snapshotDate still 2026-09-15 (Last-Modified 2026-09-15); rankings file Last-Modified 2026-12-08; 3 selected blocks (dps 27, hps 7, tank 6 = 40 rows), all 40 lowerBound values and n identical to stored. Nothing merged; source-owned date unchanged (acceptedStale through 2027-02-16)."
     },
     {
       "source": "wcl-live-raid",
@@ -104,79 +104,79 @@
     {
       "source": "murlok",
       "result": "success",
-      "previousAsOf": "2026-12-17",
-      "newAsOf": "2026-12-18",
-      "detail": "Deterministic collector receipt (metrics-fetch/evidence.json, 16:31Z): status success, 3 pages HTTP 200, 40 rows (27/7/6), source <time datetime> 2026-12-18 on all three pages; updates.json applied via apply-metrics; check-stable-metrics passes."
+      "previousAsOf": "2026-12-18",
+      "newAsOf": "2026-12-19",
+      "detail": "Deterministic collector receipt (metrics-fetch/evidence.json, 15:37Z): status success, 3 pages HTTP 200, 40 rows (27/7/6), source <time datetime> 2026-12-19 on all three pages; updates.json applied via apply-metrics; check-stable-metrics passes."
     },
     {
       "source": "bloodmallet",
       "result": "partial",
       "previousAsOf": "2026-12-16",
       "newAsOf": "2026-12-16",
-      "detail": "All 24 stored-pool charts (talent_target_scaling/castingpatchwerk) HTTP 200 at ~16:39Z, tier MID2, ptr \"0\", every chart timestamp 2026-12-16 (on or after the 12.1.7 hold date 2026-12-01); targets on the stored counts, tier and dates identical to storage, so nothing merged. Upstream has not re-simmed since 12-16 (2 days), hence partial."
+      "detail": "All 24 stored-pool charts (talent_target_scaling/castingpatchwerk) HTTP 200 at ~15:59Z, tier MID2, ptr \"0\", every chart timestamp 2026-12-16 (on or after the 12.1.7 hold date 2026-12-01); targets, tier and dates identical to storage, so nothing merged. Upstream has not re-simmed since 12-16 (3 days), hence partial."
     },
     {
       "source": "simulationcraft",
       "result": "success",
-      "previousAsOf": "2026-12-17",
-      "newAsOf": "2026-12-18",
-      "detail": "MID2_Raid.txt HTTP 200 (1.45 MB, Last-Modified 2026-12-18 07:34 GMT), new build: header 12.1.7.71535 hotfix 2026-12-18, git HEAD 5f60698efe (stored was 32e64b4263). DPS Ranking 46 lines -> 24 DPS specs best variant (7 tank profiles excluded; Balance, Augmentation, Devastation absent upstream), all 24 values moved, none by more than 10%. asOf = Last-Modified date 2026-12-18 (current practice; header hotfix date is also 2026-12-18)."
+      "previousAsOf": "2026-12-18",
+      "newAsOf": "2026-12-19",
+      "detail": "MID2_Raid.txt HTTP 200 (Last-Modified 2026-12-19 07:31 GMT), new run: header 12.1.7.71535 hotfix 2026-12-18, git HEAD 995ecb275d (stored was 5f60698efe). DPS Ranking 46 lines -> 24 DPS specs best variant (tank profiles excluded; Balance, Augmentation, Devastation absent upstream), all within 0.5%. asOf = Last-Modified date 2026-12-19 (current practice; header hotfix date 2026-12-18)."
     },
     {
       "source": "mythicstats",
       "result": "success",
-      "previousAsOf": "2026-12-15",
+      "previousAsOf": "2026-12-18",
       "newAsOf": "2026-12-18",
-      "detail": "Deterministic collector receipt (16:31Z): /period/latest -> period 1094 HTTP 200, status success, 40 rows (27/7/6), sum 100.1 (Ranged 27.8, Melee 32.3, Tank 20.1, Healer 19.9), 0 omitted, 0 retired; undated source (observed-undated-source), changed rows take the fetch date. updates.json applied; check-stable-metrics passes."
+      "detail": "Deterministic collector receipt (15:37Z): /period/latest -> period 1094 HTTP 200, status success, 40 rows (27/7/6), sum 100.1 (Ranged 27.8, Melee 32.3, Tank 20.1, Healer 19.9), 0 omitted, 0 retired; same period as stored, values unchanged so source dates kept (coverage 2026-12-18). updates.json applied; check-stable-metrics passes."
     },
     {
       "source": "blizzard-ptr",
       "result": "success",
       "previousAsOf": null,
       "newAsOf": null,
-      "detail": "12.2 thread 2437748 JSON (~16:33Z): posts_count 6, highest 10, no post after #10 (logged); versions unchanged (#1 v4, #8 v3, others v1). Wowhead RSS (40 items), news index and news search 200: no 12.2 build, PTR hotfix round or live class tuning since 12-15. Blue tracker and forum staff feed: no new staff tuning topic (newest Midnight compilation post 12-15, already in ledger). Official ledger: 3 sources, check times only; check-official-notes passes."
+      "detail": "12.2 thread 2437748 JSON (~15:50Z): posts_count 6, highest 10, no post after #10 (logged); versions unchanged. Wowhead RSS (40 items), news index (top 384175) and blue tracker 200; forum staff feed: no 12.2 build, PTR hotfix round or live class tuning since 12-15. Official ledger: 3 sources, check times only; check-official-notes passes."
     },
     {
       "source": "creators",
       "result": "success",
       "previousAsOf": null,
       "newAsOf": null,
-      "detail": "44/44 YouTube feeds HTTP 200. Supadata verdict ok: 1 fetched (Critcake 3KP2FxhzqRE, transcript-verified skip: stream VOD of the already-distilled 12-17 upload), p5Yrlp6TqHw retry-wait (stays queued). Queued Sha e-80sKjpWHE and AutomaticJak Vl_vyBOftXM. 0 takes, 0 metaNotes."
+      "detail": "44/44 YouTube feeds HTTP 200. Supadata verdict ok: 2 fetched (Dalaran Gaming p5Yrlp6TqHw, AutomaticJak Z8tn1i7eUVw), both distilled: 7 takes (4 older 12.2 PTR takes superseded), 0 metaNotes. Queue now empty; no new in-scope video to queue; 2 non-WoW streams to seen[]."
     },
     {
       "source": "wcl-leaderboard-raid",
       "result": "success",
-      "previousAsOf": "2026-12-17",
-      "newAsOf": "2026-12-18",
-      "detail": "Deterministic collector (wcl-fetch/evidence.json, attempted 2026-12-18T16:28:33.690Z): bracket status success - 360 median rows; landed 360; retired 0; 0 failed cuts. Per-encounter top-100-entry medians, not population medians."
+      "previousAsOf": "2026-12-18",
+      "newAsOf": "2026-12-19",
+      "detail": "Deterministic collector (wcl-fetch/evidence.json, attempted 2026-12-19T15:34:49.854Z): bracket status success - 360 median rows; landed 360; retired 0; 0 failed cuts. Per-encounter top-100-entry medians, not population medians."
     },
     {
       "source": "wcl-leaderboard-mplus",
       "result": "success",
-      "previousAsOf": "2026-12-17",
-      "newAsOf": "2026-12-18",
-      "detail": "Deterministic collector (wcl-fetch/evidence.json, attempted 2026-12-18T16:28:33.690Z): bracket status success - 320 median rows; landed 320; retired 0; 0 failed cuts. Per-encounter top-100-entry medians, not population medians."
+      "previousAsOf": "2026-12-18",
+      "newAsOf": "2026-12-19",
+      "detail": "Deterministic collector (wcl-fetch/evidence.json, attempted 2026-12-19T15:34:49.854Z): bracket status success - 320 median rows; landed 320; retired 0; 0 failed cuts. Per-encounter top-100-entry medians, not population medians."
     }
   ],
   "runNotes": {
     "ptr-watch": [
-      "2026-12-18 nightly (~16:33Z) — 0 feed entries. Channels: 12.2 thread 2437748 JSON (posts_count 6, highest 10, nothing after #10; versions unchanged), Wowhead RSS (40 items), news index, news search ('12.2 PTR', 'Patch 12.2', 'Season 3', sorted by date), blue tracker (50 entries) and forum blizzard-tracker staff feed. No new development-notes post, no 12.2 PTR hotfix round, no live 12.1.7 class tuning since the 12-15 compilation block. Newest staff items are WoW: Forever (2403040 hotfixes, 2453136 Forever 1.60.2 PTR notes) and a raid-lockout reply. No new 'Midnight Hotfixes' compilation topic. No new forecast cycle (12.2 stays the open one).",
-      "Official ledger: live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) identical to the stored ledger except checkedAt (moved to 2026-12-18T16:31:12.036Z); check-official-notes --base=HEAD passes.",
-      "Set review: Elemental Shaman ptrSetReview replaced with Wowhead news=384293 (HawkCorrigan, 2026-12-18, 'Boring, Uninspired, and Just Plain Weak'); the 12-03 Gistwiki forum read was older. Checked against post #1's set text and post #8's tooltip fix: consistent. No new spec writeup material found (34 of 40 specs still without one; Outlaw Rogue still without a set review). No era-gated 12.2 tier list seen.",
-      "Bugs: no feed entry newer than checkedThrough 2026-12-15, so nothing to compare; 25 open bugs unchanged. WCL 12.2 PTR zones: not touched (probe-only, local browser lane).",
-      "Report: Wowhead news=384222 (2026-12-14) says Patch 12.2 is delayed past the eight-week cadence; PHASE_FLIP_DUE is an owner decision."
+      "2026-12-19 nightly: Official ledger live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) identical to the stored ledger except check times; installed; check-official-notes --base=HEAD passes. No new \"Midnight Hotfixes\" topic in the blue tracker or the forum staff feed.",
+      "Eclipse thread 2437748 still ends at post 10 (12-15); posts 1 (v4), 6, 7, 8 (v3), 9 and 10 keep their versions. Wowhead RSS (40 items), news index (top id 384175) and blue tracker: no 12.2 PTR build, PTR hotfix round or live 12.1.7 tuning. New 12.2 items are non-class (Astalor nemesis boss preview, Blood Elf eye customization, housing levels). No new thread, no new cycle. 0 feed entries.",
+      "Set reviews: every Wowhead 12.2 tier set review in the RSS window (Vengeance, Mistweaver, Balance, Windwalker, Elemental, Protection Warrior) is already stored. Coverage: 34 of 40 specs without a writeup, Outlaw Rogue the only spec without a set review; no cited 12.2 writeup source surfaced this run.",
+      "Bugs: no feed entry newer than checkedThrough 2026-12-15, so the 25 open bugs had nothing new to compare against; checkedThrough unchanged."
     ],
     "watch-creators": [
-      "2026-12-18 nightly — 44/44 feeds HTTP 200; keyword filter self-test passed; 185 unseen in-cycle videos (mostly older backlog left unseen on purpose).",
-      "Supadata verdict ok (53 counted requests / 30 days, no limit). Critcake 3KP2FxhzqRE 'PTR Arms/Fury M+' (2026-12-16, 1,416 chunks) moved to skipped[]: it is the stream VOD containing the +15 Thraegar's Stand Arms key he uploaded as bu7zAWiMIYk (distilled by the 12-18 local run); its Arms and Fury reads are the same statements, plus one reprise of the Fury read. p5Yrlp6TqHw (Dalaran Gaming livestream) retry-wait, stays queued.",
-      "Queued: Sha e-80sKjpWHE '+17 Thraegar's Stand Commentary | Season 3 PTR' (Brewmaster scope) and AutomaticJak Vl_vyBOftXM 'State of Disc Priest In 60 Seconds!' (Discipline scope, 12.2; same shape as his 45-second 12-17 recap that was read).",
-      "Left unseen, not queued: Tactyks QVLENvrJLVY (12.2 PTR dungeon; Method M+ author, raid scope only), Dalaran Gaming 8kQG912OCnI (Priest; no Priest registry entry), Nintern Qp55afmU-Os (trinket analysis, guide-shaped), Bansherz OD6R5gjckrM (PTR testing stream published ~3h before the poll, possibly still live; a local run can measure it), izen pgWH0UX61gI (Season 3 rewards/transmog), PvP and WoW: Forever uploads. 0 takes, 0 metaNotes."
+      "2026-12-19 nightly: 44/44 feeds HTTP 200 (keyword filter self-test passed). Supadata verdict ok, 2 fetched, 55 counted requests in 30 days, no limit configured.",
+      "AutomaticJak Z8tn1i7eUVw (PTR MW/RSham, 2026-12-19): 6 takes framed \"12.2 PTR\": Discipline raid and M+ buff (supersede his 12-11 Discipline raid/M+ takes), Preservation raid buff (first), Mistweaver both buff (first), Restoration Shaman M+ buff (his 12-11 both-bracket take stays live), Holy Paladin M+ buff (supersedes 12-09 M+; 12-09 raid stays). Not recorded: his Holy Priest set comment (set only) and a live Season 2 Holy Priest aside.",
+      "Dalaran Gaming p5Yrlp6TqHw (12.2 PTR livestream, 2026-12-17): 1 take, Outlaw M+ mixed (supersedes his 12-08 12.2 PTR Outlaw M+ buff). Arcane/Enhancement one-word list mentions and Shadow Priest (outside his registry scope) not recorded.",
+      "Not queued: Tactyks QVLENvrJLVY (new-dungeon testing; his M+ reads are firewalled by the Method list), Sha -75RUjAWXnk (Prot Warrior/VDH testing, outside his Brewmaster scope), Nintern Qp55afmU-Os (trinket analysis, guide-shaped), Bansherz key PoVs and Forever streams, izen aa1-G2YPyeY and Zorthas TcEtnyawFH0 (dungeon/raid design, no spec reads). Left unseen. Maximum KCl6Ule3eDM and aO09qS4XYQs (Path of Exile) to seen[]. Queue empty.",
+      "audit:creators MED for AutomaticJak Restoration Shaman (12-11 vs 12-19) is intended: the 12-11 take is bracket both and the new one is M+ only, so per the both-vs-single-lens rule both stay live. The other 5 MED supersede flags predate this run."
     ],
     "refresh-tiers": [
-      "2026-12-18 nightly — Method (curl) 80/80, 0 changed, Season 2 bodies, page dates 08-10 and 10-14; snapshot moved to 12-18. Icy Veins 6x HTTP 403 Cloudflare, Wowhead 6x HTTP 202 AWS WAF, Archon walled (source-health 403/human-verification, one agent curl 403): all held exactly as committed from today's desktop run. No seasonVerified change, so no freeze needed."
+      "2026-12-19 nightly: Method 80/80 rows (raid 40, M+ 40, Devourer present, no duplicates), curl transport, 0 letter changes, snapshot -> 2026-12-19, page dates unchanged (raid 10 Aug, M+ 14 Oct). Icy Veins 403 Cloudflare, Wowhead 202 AWS WAF, Archon 403/human verification: letters and dates held from today's desktop run. No seasonVerified change."
     ],
     "refresh-metrics": [
-      "2026-12-18 nightly — Murlok 40 rows (source date 12-18) and Mythicstats period 1094 40 rows (sum 100.1, 0 retired) applied from the collector; check-stable-metrics passes. SimC new build 12.1.7.71535 (HEAD 5f60698efe) merged 24 rows, asOf 12-18 (Last-Modified). Bloodmallet 24/24 charts identical (12-16), nothing merged. WoWMeta 40/40 identical, snapshotDate 09-15. WCL leaderboards 360 raid + 320 M+ rows landed by the collector; check-wcl-metrics passes. Archon numbers walled, held. Robydoby not fetched (12.1 PTR sheets belong to the closed cycle)."
+      "2026-12-19 nightly: Murlok 40 rows (source date 12-19), Mythicstats period 1094 40 rows unchanged; check-stable-metrics passes. SimC new run HEAD 995ecb275d (hotfix 2026-12-18), 24 DPS rows merged at Last-Modified 2026-12-19, all moves under 0.5%. Bloodmallet 24/24 identical (12-16), partial. WoWMeta unchanged (09-15). WCL leaderboards success 360/320. Archon blocked."
     ]
   }
 }
