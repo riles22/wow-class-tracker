@@ -56,3 +56,52 @@ export function withoutVisitCounting(browser) {
   };
   return browser;
 }
+
+/* Separate from visit counting. Only instrument the interactive tracker in an
+   explicitly configured deployment. The builder hashes this inline listener
+   along with the rest of the head script. No SDK, persistence or autocapture. */
+function listenForFeatureClicks(endpoint, token) {
+  if (location.origin !== "https://wowspectracker.com" || navigator.webdriver ||
+      navigator.globalPrivacyControl || navigator.doNotTrack === "1" ||
+      window.doNotTrack === "1" || typeof window.crypto?.randomUUID !== "function") return;
+  const events = new Map([
+    ["allbtn", "wow_compare_all_open"], ["cmp-go", "wow_compare_open"],
+    ["ladderbtn", "wow_ladder_open"], ["eraptr", "wow_forecast_select"]
+  ]);
+  document.addEventListener("click", e => {
+    if (!e.isTrusted) return;
+    const button = e.target?.closest?.("button");
+    const event = events.get(button?.id);
+    if (!event || button.disabled) return;
+    try {
+      fetch(endpoint, {
+        method: "POST", credentials: "omit", referrerPolicy: "no-referrer",
+        redirect: "error", keepalive: true, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ api_key: token, distinct_id: window.crypto.randomUUID(), event,
+          properties: { $geoip_disable: true, $process_person_profile: false } })
+      }).catch(() => {});
+    } catch { /* Optional counts must never interrupt the selected action. */ }
+  }, { capture: true, passive: true });
+}
+
+export function withFeatureCounts(template, env) {
+  const host = env.WOW_POSTHOG_HOST;
+  const token = env.WOW_POSTHOG_PROJECT_TOKEN;
+  if (!["https://us.i.posthog.com", "https://eu.i.posthog.com"].includes(host) ||
+      typeof token !== "string" || !/^phc_[a-zA-Z0-9_-]{16,128}$/.test(token)) {
+    return { template, connect: "" };
+  }
+  const endpoint = host + "/i/v0/e/";
+  const anchor = "document.head.appendChild(g);";
+  const notice = "__SITE_NOTICE__";
+  if (template.split(anchor).length !== 2 || template.split(notice).length !== 2) {
+    throw new Error("Check the feature listener insertion point and footer notice");
+  }
+  const script = "(" + listenForFeatureClicks.toString() + ")(" +
+    JSON.stringify(endpoint) + "," + JSON.stringify(token) + ");";
+  return {
+    template: template.replace(anchor, () => anchor + "\n" + script).replace(notice,
+      '<span class="keep">PostHog counts clicks on comparison, Ladder and PTR controls without cookies or visitor profiles. Do Not Track and Global Privacy Control disable these counts.</span> ' + notice),
+    connect: " " + endpoint
+  };
+}

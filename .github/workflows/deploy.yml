@@ -65,6 +65,20 @@ jobs:
         run: npm run build
       - name: Sanity-check the artifact exists
         run: test -s dist/index.html
+      - name: Warn if the committed dist drifted from the rebuilt one (non-fatal)
+        run: |
+          drift="$(git status --porcelain -- dist)"
+          if [ -n "$drift" ]; then
+            echo "::warning::committed dist/ differs from the CI rebuild — it was likely committed from stale data or never rebuilt; the DEPLOYED site uses the fresh build, but the committed copy is misleading."
+            echo "$drift"
+          fi
+      # The committed build stays independent of this site's public project configuration.
+      - name: Include optional feature counts before hashing the Pages artifact
+        if: ${{ vars.WOW_POSTHOG_HOST != '' && vars.WOW_POSTHOG_PROJECT_TOKEN != '' }}
+        env:
+          WOW_POSTHOG_HOST: ${{ vars.WOW_POSTHOG_HOST }}
+          WOW_POSTHOG_PROJECT_TOKEN: ${{ vars.WOW_POSTHOG_PROJECT_TOKEN }}
+        run: npm run build
       - name: Record expected page hashes for this build commit
         run: node src/verify-deployment.mjs --create --dist dist --manifest "$RUNNER_TEMP/deployment-expected.json" --sha "$DEPLOY_SHA"
       - name: Preserve trusted verification manifest
@@ -74,13 +88,6 @@ jobs:
           path: ${{ runner.temp }}/deployment-expected.json
           retention-days: 7
           if-no-files-found: error
-      - name: Warn if the committed dist drifted from the rebuilt one (non-fatal)
-        run: |
-          drift="$(git status --porcelain -- dist)"
-          if [ -n "$drift" ]; then
-            echo "::warning::committed dist/ differs from the CI rebuild — it was likely committed from stale data or never rebuilt; the DEPLOYED site uses the fresh build, but the committed copy is misleading."
-            echo "$drift"
-          fi
       - name: Configure Pages (auto-enables on first run)
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         with:

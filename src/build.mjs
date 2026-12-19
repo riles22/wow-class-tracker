@@ -17,7 +17,7 @@ import { loadSnapshots } from "./report-card.mjs";
 import { createForecastReport, forecastReportHeading, renderForecastReport } from "./render-forecast-report.mjs";
 import { esc, inlineScripts, scriptTagCount } from "./html-safety.mjs";
 import { leaderboardPartitions } from "./wcl-live.mjs";
-import { VISIT_COUNTER, VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
+import { VISIT_COUNTER, VISIT_PIXEL_IMG_SRC, visitPixelHTML, withFeatureCounts } from "./analytics.mjs";
 import { SITE_NOTICE_TOKEN, siteNoticeLinesHTML } from "./site-notice.mjs";
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "./indexnow.mjs";
 
@@ -215,10 +215,11 @@ export async function build(root = ROOT) {
     throw new Error("Data validation failed:\n" + errors.map(e => "  - " + e).join("\n"));
   }
 
-  const template = stripTemplateNotes(inlineDisclosures(
+  const rawTemplate = stripTemplateNotes(inlineDisclosures(
     await readFile(path.join(root, "src", "template.html"), "utf8"),
     await readFile(path.join(root, "src", "tracker-disclosures.js"), "utf8")
   ));
+  const { template, connect } = withFeatureCounts(rawTemplate, process.env);
   if (!template.includes("__DATA_JSON__")) {
     throw new Error("src/template.html is missing the __DATA_JSON__ placeholder");
   }
@@ -329,7 +330,7 @@ export async function build(root = ROOT) {
   // the script's own fallback when the report is refused.
   const csp = `default-src 'none'; script-src ${scriptHashes.join(" ")} ${VISIT_COUNTER.script}; ` +
     "style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; " +
-    `img-src 'self' data: ${VISIT_PIXEL_IMG_SRC}; connect-src ${VISIT_COUNTER.endpoint}; base-uri 'none'; form-action 'none'`;
+    `img-src 'self' data: ${VISIT_PIXEL_IMG_SRC}; connect-src ${VISIT_COUNTER.endpoint}${connect}; base-uri 'none'; form-action 'none'`;
   html = html.replace('<meta charset="UTF-8">', `<meta charset="UTF-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">`);
 
   await mkdir(path.join(root, "dist"), { recursive: true });
