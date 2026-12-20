@@ -11,7 +11,7 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUMYAxMusohoTeLv9rrntrJacyt67G0YEuCQkrD4UBk=' 'sha256-ukEhMYheUFnqSKjmObWlCgzNbqzv65LCcoOPu4sCfFg=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUMYAxMusohoTeLv9rrntrJacyt67G0YEuCQkrD4UBk=' 'sha256-HF7Q/VjPKU7AcjL4JLoXV+lNuLAibpnOQ6hlQscNAQ0=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
 <title>WoW Tier List for Midnight Raid and Mythic+ — Spec Tracker</title>
@@ -714,6 +714,8 @@ try {
   .row .tcol{flex-direction:row; align-items:center; gap:0}
   .row .tcol .tier{width:auto}
   .row .tind{gap:2px; flex:none}
+  .row .tiercell:has(.fc-base){display:inline-grid; grid-template-columns:auto auto; row-gap:0}
+  .fc-base{grid-column:1/-1; font-size:11px; line-height:1.3; color:var(--ink-dim)}
   .sparkcell{display:flex; align-items:center; min-width:0}
   .sparkcell svg{display:block}
   .profcell{font-family:var(--mono); font-size:10px; color:var(--ink-mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -1030,6 +1032,7 @@ try {
   .metaline .mtag{display:none}
   @media(max-width:759px){
     .metaline{display:flex}
+    .metaline:has(.conf){display:grid; grid-template-columns:minmax(0,max-content) auto; justify-content:start; gap:6px}
     .metaline .mtag{display:inline} /* must be re-shown HERE — the rule inside the card block above loses the cascade to the display:none default */
     .controls{position:static} /* sticky controls ate ~55% of a phone viewport */
     .seg{flex-wrap:wrap} /* the source segment is ~500px unwrapped — wrap instead of forcing horizontal pan */
@@ -1055,9 +1058,12 @@ try {
     .pitch{padding:0 12px; justify-content:space-between; align-items:center; gap:0 6px}
     .pitchline{font-size:14px}
     .pitch #trend-toggle{font-size:12px; min-height:44px; padding-inline:4px}
-    .score-key{display:block; margin-top:3px}
+    .score-key:not([hidden]){display:block; margin-top:3px}
     .source-bar{gap:0 12px; justify-content:space-between}
-    .dh-fold:not([open]) #health-title:not([hidden]) + #list-summary{display:none}
+    .dh-fold:not([open]){flex:1 1 130px}
+    .dh-fold:not([open]) > summary{display:grid; grid-template-columns:auto minmax(0,1fr); align-content:center; gap:0 4px; line-height:1.3}
+    .dh-fold:not([open]) > summary::before{grid-row:1 / span 2}
+    .dh-fold:not([open]) #health-title + #list-summary::before{content:none}
     #list-filter:not([hidden]){font-size:12.5px}
     @media(max-width:359px){.pitchline{font-size:12px}.source-bar{gap:0 6px} #list-filter:not([hidden]){font-size:12px;gap:5px}}
     .pitchline a{min-height:44px}
@@ -1460,7 +1466,7 @@ try {
       <span><b>PTR:</b> 12.2 “Eclipse”</span>
       <span id="stamp-snapshot"></span>
     </span>
-    Compare <b>WoW Midnight</b> specs by role. Open a spec to see which lists changed and whether dropping one list at a time would change the consensus grade. This check measures how much a grade depends on a publisher. <span id="tlcount">Several</span> tier lists feed a computed <b>consensus</b>, with a <b>±</b> marker where they disagree sharply<span class="spreadnote"></span> — flip between them with <b>View</b>, or pick <b>Ours: <span class="fcpatch"></span>&nbsp;✦</b> for this site's own forecast (a projection, never a source). Filter, sort, or search the roster, and click <b>any row</b> for the full read: patch changes, current numbers with ranks, sim fight profile, and community takes. Two tools up top: <b>📊 The Ladder</b> draws any measured ranking as a chart, and <b>⊞ Compare all</b> is the whole roster against every rating and rank on one screen.<p>A healer's S is best among healers, not across the whole game. Open any row for its per-source breakdown.</p></details></div>
+    Compare <b>WoW Midnight</b> specs by role. Open a spec to see which lists changed and whether dropping one list at a time would change the consensus grade. This check measures how much a grade depends on a publisher. <span id="tlcount">Several</span> tier lists feed a computed <b>consensus</b>, with a <b>±</b> marker where they disagree sharply<span class="spreadnote"></span>. Use <b>Source</b> to see one list, or pick <b><span class="fcpatch"></span> Forecast</b> for this site's own forecast (a projection, never a source). Filter, sort, or search the roster, and click <b>any row</b> for the full read: patch changes, current numbers with ranks, sim fight profile, and community takes. Two tools up top: <b>📊 The Ladder</b> draws any measured ranking as a chart, and <b>⊞ Compare all</b> is the whole roster against every rating and rank on one screen.<p>A healer's S is best among healers, not across the whole game. Open any row for its per-source breakdown.</p></details></div>
 </div>
 
 <main class="wrap" id="main">
@@ -1515,7 +1521,8 @@ try {
        Keep 88 in sync with data/scales.json `consensus.bands`. -->
   <div class="note standalone score-note">
     <span class="count" id="count"></span><span class="count-sep"> · </span><span class="notestamp" id="notestamp"></span>
-    <span class="score-key"><b>Overall 0–100</b> · <b>S from 88 up</b>. 100 means every source's top tier. Compare <b>within role</b>. <span class="divmark">±</span> sources disagree<span class="spreadnote"></span>.</span>
+    <span class="score-key" id="active-key" hidden></span>
+    <span class="score-key" id="consensus-key"><b>Overall 0–100</b> · <b>S from 88 up</b>. 100 means every source's top tier. Compare <b>within role</b>. <span class="divmark">±</span> sources disagree<span class="spreadnote"></span>.</span>
   </div>
   <div class="source-bar">
     <details class="dh-fold" id="source-details" hidden>
@@ -2037,6 +2044,23 @@ const FC_PATCH = FROZEN_FC?.declaredPhase ? String(FROZEN_FC.declaredPhase).spli
   : seasonLabelOf(SEASON_ORDER[SEASON_ORDER.indexOf(PHASE.liveSeason) + 1]);
 
 
+function liveBaseline(s, b){
+  const p = s.projection?.[b], c = s.consensus?.[b], parts = p?.parts;
+  return !FROZEN_FC && !!parts && !!c && parts.testing == null && parts.dummy == null
+    && parts.ptrList == null && parts.shift === 0 && p.score === c.score && p.tier === c.tier;
+}
+function forecastKey(rows){
+  const grades = rows.flatMap(s => ["raid","mplus"].map(b => s.projection?.[b])).filter(Boolean);
+  if(!grades.length) return "No forecast grades in this selection.";
+  const low = grades.filter(p => p.confidence === "low").length;
+  const prior = grades.filter(p => p.confidence === "prior-only").length;
+  const baseline = rows.some(s => ["raid","mplus"].some(b => liveBaseline(s, b)));
+  return `${low} of ${grades.length} forecast grades have low confidence.`
+    + (prior ? ` ${prior} have no PTR evidence.` : "")
+    + (baseline ? " Baseline = live grade and score with no PTR adjustment." : "");
+}
+
+
 
 
 
@@ -2262,7 +2286,7 @@ function ratingFor(s, bracket){
   if(state.source === "projection"){
     const p = s.projection ? s.projection[bracket] : null;
     if(!p) return { tier:"—", score:-1, div:false, tip:"No projection — no live baseline or PTR data to project from" };
-    return { tier:p.tier, score:p.score, div:false, conf:p.confidence,
+    return { tier:p.tier, score:p.score, div:false, conf:p.confidence, baseline:liveBaseline(s, bracket),
              tip:`Our ${FC_PATCH} ${bracket==="raid"?"raid":"M+"} projection: ${p.tier} (${p.score}/100, confidence ${p.confidence}) — ${p.basis}` };
   }
   const src = TIER_SOURCES.find(x => x.id === state.source);
@@ -2305,7 +2329,7 @@ function tierEl(r, mv){
   };
   const conf = (state.source === "projection" && r.conf && CONF_GLYPH[r.conf])
     ? `<span class="conf" data-c="${esc(r.conf)}" title="${esc(CONF_TIP[r.conf])}" aria-label="${esc(r.conf)} confidence">${CONF_GLYPH[r.conf]}</span>` : '';
-  return `<span class="tiercell"><span class="tcol"><span class="tier" data-t="${esc(r.tier)}" title="${esc(r.tip)}">${esc(r.tier)}</span>${meter}</span><span class="tind">${arrow}${dot}${conf}</span></span>`;
+  return `<span class="tiercell"><span class="tcol"><span class="tier" data-t="${esc(r.tier)}" title="${esc(r.tip)}">${esc(r.tier)}</span>${meter}</span><span class="tind">${arrow}${dot}${conf}</span>${r.baseline ? '<span class="fc-base">Baseline</span>' : ''}</span>`;
 }
 
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -3171,7 +3195,11 @@ function rowHTML(s, idx, simBar, rank, quals){
 
 
 
-  const tierWord = b => { const t = ratingFor(s, b)?.tier; return `${quals?.[b] ? quals[b] + " " : ""}${t && t !== "—" ? t : "unrated"}`; };
+  const tierWord = b => {
+    const r = ratingFor(s, b);
+    return `${quals?.[b] ? quals[b] + " " : ""}${r.tier === "—" ? "unrated" : r.tier}`
+      + (r.conf ? `, ${r.conf} confidence` : "") + (r.baseline ? ", live baseline with no PTR adjustment" : "");
+  };
   const rowLabel = `${s.spec} ${s.class}, ${s.role}. Overall ${ov != null ? Math.round(ov) : "unrated"}. Raid ${tierWord("raid")}, Mythic+ ${tierWord("mplus")}.`;
 
 
@@ -3288,9 +3316,9 @@ function render(){
           ? `<b>Our FROZEN pre-launch ${esc(FC_PATCH)} forecast</b>, declared ${esc(FROZEN_FC.date)} — the record the report card grades, not a live computation. A projection, never a source: it never feeds the consensus.`
           : fcNote)
         : ptrListView
-          ? `<b>${esc(srcName)}</b> — someone else's <b>${esc(PHASE.ptr?.label ?? "PTR")}</b> letters, shown as their own column. Never averaged into the ${esc(PHASE.liveLabel)} consensus; one weighted input to <b>Ours: ${esc(FC_PATCH)} ✦</b>.`
+          ? `<b>${esc(srcName)}</b> — someone else's <b>${esc(PHASE.ptr?.label ?? "PTR")}</b> letters, shown as their own column. Never averaged into the ${esc(PHASE.liveLabel)} consensus; one weighted input to <b>${esc(FC_PATCH)} Forecast</b>.`
         : eraPtr
-          ? `The tier columns show ${letters}, which you picked. This tab's own letters are <b>Ours: ${esc(FC_PATCH)} ✦</b>, our ${esc(FC_PATCH)} forecast.`
+          ? `The tier columns show ${letters}, which you picked. Choose <b>${esc(FC_PATCH)} Forecast</b> for this site's projection.`
           : "";
     }
   }
@@ -3449,7 +3477,16 @@ function render(){
 
       const frozenNote = frozenIds.size
         ? ` (${[...frozenIds].map(nameOf).join(', ')} on final ${PHASE.seasonLabels?.[PHASE.liveSeason] ?? PHASE.liveLabel} letters)` : '';
-      st.textContent = `${shown} of ${SPECS.length} specs · ${filteringLists()?"filtered ":""}${countPhrase}` + frozenNote;
+      const activeView = state.source === "projection"
+        ? `${FC_PATCH} Forecast` + (FROZEN_FC ? ` · frozen ${FROZEN_FC.date}` : "")
+        : state.source === "consensus" ? "" : `${nameOf(state.source)} ratings`;
+      const key = document.getElementById("active-key");
+      document.getElementById("consensus-key").hidden = !!activeView;
+      key.hidden = !activeView;
+      if(activeView) key.textContent = "Overall 0–100 · " + (state.source === "projection"
+        ? forecastKey(ordered) : "Average of this publisher’s available scores. Compare within role.");
+      const prefix = filteringLists() ? "filtered " : "";
+      st.textContent = `${shown} of ${SPECS.length} specs · ${activeView || prefix + countPhrase + frozenNote}`;
 
 
 
@@ -3467,10 +3504,11 @@ function render(){
         const when = frozenAt(id);
         return when ? `${nameOf(id)}: final ${PHASE.seasonLabels?.[PHASE.liveSeason] ?? PHASE.liveLabel} letters, ${when}` : `${nameOf(id)}: final letters`;
       }).join(' · ');
-      if(ns) ns.textContent = (split
-          ? ` ${nRaid}-source (raid) / ${nMplus}-source (M+) consensus`
-          : ` ${verified}-source consensus`) +
-        (dated ? ` — ${dated}` : '') + ` · ${META.latestSnapshot ?? "—"}`;
+      const coverage = split
+        ? `${nRaid}-source (raid) / ${nMplus}-source (M+) consensus`
+        : `${verified}-source consensus`;
+      if(ns) ns.textContent = (activeView || prefix + coverage + (dated ? ` — ${dated}` : ""))
+        + ` · ${activeView ? "snapshot " : ""}${META.latestSnapshot ?? "—"}`;
     }
   }
 
@@ -3726,7 +3764,7 @@ srcseg.innerHTML =
       return `<option value="${esc(s.id)}">${esc(s.name)}${esc(suffix)}</option>`;
     }).join("") +
   `</select>` +
-  `<button data-source="projection" class="projbtn" aria-pressed="false" title="${esc(FROZEN_FC ? `Our FROZEN pre-launch ${FC_PATCH} forecast, declared ${FROZEN_FC.date}. A projection, never a source.` : forecastButtonTitle())}">Ours: ${esc(FC_PATCH)} ✦</button>`;
+  `<button data-source="projection" class="projbtn" aria-pressed="false" title="${esc(FROZEN_FC ? `Our FROZEN pre-launch ${FC_PATCH} forecast, declared ${FROZEN_FC.date}. A projection, never a source.` : forecastButtonTitle())}">${esc(FC_PATCH)} Forecast</button>`;
 srcseg.addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b || b.disabled) return;
   state.source = b.dataset.source;
@@ -4397,8 +4435,8 @@ function openCompare(focusId){
 
 
     ...(projAvailable() ? [
-      [`Ours: ${esc(FC_PATCH)} · Raid${FROZEN_FC?` <span class="mnote">frozen ${esc(FROZEN_FC.date)}</span>`:""}`, s=>projCell(s,"raid")],
-      [`Ours: ${esc(FC_PATCH)} · M+${FROZEN_FC?` <span class="mnote">frozen ${esc(FROZEN_FC.date)}</span>`:""}`, s=>projCell(s,"mplus")]
+      [`${esc(FC_PATCH)} Forecast · Raid${FROZEN_FC?` <span class="mnote">frozen ${esc(FROZEN_FC.date)}</span>`:""}`, s=>projCell(s,"raid")],
+      [`${esc(FC_PATCH)} Forecast · M+${FROZEN_FC?` <span class="mnote">frozen ${esc(FROZEN_FC.date)}</span>`:""}`, s=>projCell(s,"mplus")]
     ] : []),
     ["WCL Mythic boss · top sample", s=>cmpLeaderboard(s,"raid")],
     ["WCL M+10 dungeon · top sample", s=>cmpLeaderboard(s,"mplus")],
@@ -4544,7 +4582,7 @@ function renderChanges(){
 
   const onProj = state.source === "projection" && projAvailable();
   const key    = onProj ? "projMovement" : "movement";
-  const label  = onProj ? `Ours: ${FC_PATCH}` : "Consensus";
+  const label  = onProj ? `${FC_PATCH} Forecast` : "Consensus";
   const tierNow = (s, b) => (onProj ? s.projection?.[b]?.tier : s.consensus?.[b]?.tier) ?? "—";
 
   const moves = [];
@@ -5482,7 +5520,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
       + currentMcs.map(metricHead).join("")
       + tcs.map(c=>sortHead(c.id,c.shortName||c.name,c.name+(isPtrSource(c.id)?" — a "+(PHASE.ptr?.label ?? "PTR")+" list, excluded from the live consensus":""),colChip(tierColSeason(c), c.name+"'s "+(A.bracket==="raid"?"raid":"M+")+" list"))).join("")
       + pair(sortHead("consensus",consLabel,"Mean of the live-era tier lists, on a shared 0–100 axis"),
-          proj ? sortHead("projection","Ours: "+FC_PATCH+" ✦","Our own "+FC_PATCH+" forecast — a projection, never a source"+(FROZEN_FC?' — FROZEN pre-launch record, declared '+FROZEN_FC.date:''),FROZEN_FC?'<br><span class="mnote">frozen '+esc(FROZEN_FC.date)+'</span>':'',"all-ours") : '')
+          proj ? sortHead("projection",FC_PATCH+" Forecast","Our own "+FC_PATCH+" forecast — a projection, never a source"+(FROZEN_FC?' — FROZEN pre-launch record, declared '+FROZEN_FC.date:''),FROZEN_FC?'<br><span class="mnote">frozen '+esc(FROZEN_FC.date)+'</span>':'',"all-ours") : '')
       + ccs.map(c=>sortHead("c:"+c.key,c.label,c.tip)).join("")
       + otherMcs.map(metricHead).join("")
       + '</tr><tr class="filt"><th class="nm"><input class="all-fs" id="all-q" type="search" placeholder="filter specs…" value="'+esc(A.q)+'" aria-label="Filter specs by name"></th>'
@@ -5525,7 +5563,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
       : (currentMcs.length ? 'Select an encounter to compare current WCL samples.' : 'Every spec against every rating and rank.')+sortHelp+' Ranks stay within each spec’s role.';
 
     const noteParts = !cycleColsOn() ? [] : [
-      cycleView ? '<b>'+cycleL+' view.</b> “Ours: '+esc(FC_PATCH)+'” is our forecast for that patch; “'+liveL+' consensus” is today’s live tier lists, kept beside it for comparison.' : '',
+      cycleView ? '<b>'+cycleL+' view.</b> “'+esc(FC_PATCH)+' Forecast” is our forecast for that patch; “'+liveL+' consensus” is today’s live tier lists, kept beside it for comparison.' : '',
       ptrColsEmpty() ? 'No '+cycleL+' logs are on file yet, so no testing column shows.' : '',
       filteringLists() && ccs.some(c=>c.key==="delta") ? 'Forecasts use published rankings, so “vs '+liveL+'” is measured from the published consensus, not the filtered one shown here.' : ''
     ].filter(Boolean);

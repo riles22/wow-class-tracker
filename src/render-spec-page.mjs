@@ -27,7 +27,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { esc, scriptTagCount } from "./html-safety.mjs";
-import { PHASES } from "./render.mjs";
+import { PHASES, displayedLivePatch } from "./normalize.mjs";
 import { VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
 import { siteNoticeLinesHTML } from "./site-notice.mjs";
 import { gameSwitchHTML } from "./sister-site.mjs";
@@ -437,13 +437,15 @@ export function specPageMeta(spec, published, { phases = PHASES, siteUrl } = {})
     const tier = spec.consensus?.[bracket]?.tier;
     return tier ? `${tier} in ${word}` : `unrated in ${word}`;
   };
+  const snapshot = day(published.meta?.latestSnapshot);
   // A registry-wide snapshot is not the date of every grade or metric on this page.
   const comparison = BRACKETS.some(([b]) => spec.consensus?.[b]?.perSource?.length > 1);
   return {
     name, season,
     title: `${name} Tier List | WoW Midnight ${season}`,
     previewTitle: [name, ...BRACKETS.map(([b, label]) => `${label} ${spec.consensus?.[b]?.tier ?? "unrated"}`)].join(" · "),
-    previewDescription: `WoW Midnight ${season} · ${spec.role} consensus. ` +
+    previewDescription: `WoW Midnight ${season} · Patch ${displayedLivePatch(phases)}` +
+      (snapshot ? ` · Snapshot ${snapshot}` : "") + ` · ${spec.role} consensus. ` +
       BRACKETS.map(([b, label]) => {
         const n = spec.consensus?.[b]?.perSource?.length ?? 0;
         return `${label} draws on ${n} tier ${n === 1 ? "list" : "lists"}.`;

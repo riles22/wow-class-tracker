@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, SITE_URL, staticGridRows, sitemapXml } from "../src/build.mjs";
 import { esc } from "../src/html-safety.mjs";
-import { PHASES } from "../src/render.mjs";
+import { PHASES, displayedLivePatch } from "../src/normalize.mjs";
 import { renderRolePage } from "../src/render-role-pages.mjs";
 import { VISIT_COUNTER, visitPixelHTML } from "../src/analytics.mjs";
 import { siteNoticeLinesHTML } from "../src/site-notice.mjs";
@@ -208,6 +208,10 @@ test("every spec has exactly one page, its letters are the payload's, and the si
 
       // Its own title, description and address, naming spec, class and the live season.
       const meta = specPageMeta(spec, published, { siteUrl: SITE_URL });
+      assert.ok(meta.previewDescription.includes(`Patch ${displayedLivePatch(PHASES)} · Snapshot ${published.meta.latestSnapshot}`));
+      for (const tag of ["og:description", "twitter:description"]) {
+        assert.ok(html.includes(`"${tag}" content="${esc(meta.previewDescription)}"`), name + ": dated " + tag);
+      }
       const title = unesc(html.match(/<title>([^<]*)<\/title>/)[1]);
       const description = unesc(html.match(/<meta name="description" content="([^"]*)">/)[1]);
       assert.equal(title, meta.title);
