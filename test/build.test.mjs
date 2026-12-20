@@ -190,7 +190,7 @@ test("build produces the tracker and fetchable launcher icons", async () => {
   }
 });
 
-test("a mid-season livePatch moves the chip, its phone form and the Live: stamp, nothing else", async () => {
+test("a mid-season livePatch moves the comparison date label and live display tokens only", async () => {
   /* PHASES.livePatch was dormant (null) until the 12.1.5 launch commit set it; this test
      was built before that commit so the launch edit was a known quantity. `since` below is
      a test fixture date, not a release date: the build never reads it.
@@ -224,7 +224,7 @@ test("a mid-season livePatch moves the chip, its phone form and the Live: stamp,
      PHASES.livePatch forced to null, then set to the fixture (the launch edit's exact
      effect: the payload builder sees it too). PHASES.ptr stays as it really is, so the
      expected swaps come from the real ptr state: the three tokens between cycles, none at
-     all while a PTR cycle is open (it outranks livePatch, so the page must not move). With
+     all while a PTR cycle is open. The live comparison patch is independent of the PTR chip. With
      those swapped back, the page must be byte-identical to the dormant build: same
      payload, so the same column qualifiers, drawer headings and frozen-forecast qualifier
      ("<patch> forecast — frozen <date>", computed client-side from the payload), and the same
@@ -273,7 +273,9 @@ test("a mid-season livePatch moves the chip, its phone form and the Live: stamp,
     PHASES.livePatch = saved;
 
     const swaps = pageMoved.map(k => [markup[k](pageLaunched[k]), markup[k](pageDormant[k])]);
-    let restored = after;
+    const comparisonPatch = patch => `data-comparison-patch="${displayedLivePatch({ ...PHASES, livePatch: patch })}"`;
+    assert.ok(after.includes(comparisonPatch(livePatch)));
+    let restored = after.replace(comparisonPatch(livePatch), comparisonPatch(null));
     for (const [from, to] of swaps) {
       assert.equal(after.split(from).length - 1, 1, `the launched page must carry ${from} exactly once`);
       restored = restored.replace(from, to);
@@ -281,7 +283,7 @@ test("a mid-season livePatch moves the chip, its phone form and the Live: stamp,
     if (restored !== before) {
       let i = 0;
       while (i < before.length && restored[i] === before[i]) i++;
-      assert.fail(`with livePatch set, nothing but the three patch-naming surfaces may change; first difference at ` +
+      assert.fail(`with livePatch set, only the live display tokens and comparison patch may change; first difference at ` +
         `${i}: ${JSON.stringify(before.slice(Math.max(0, i - 80), i + 80))} vs ${JSON.stringify(restored.slice(Math.max(0, i - 80), i + 80))}`);
     }
     const payloadOf = h => JSON.parse(h.split("\n").find(l => l.includes("const DATA =")).match(/const DATA = (.*);$/)[1]);

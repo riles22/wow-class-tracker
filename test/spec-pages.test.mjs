@@ -186,9 +186,12 @@ test("every spec has exactly one page, its letters are the payload's, and the si
       const alternative = published.listScenario?.rows[spec.class + "|" + spec.spec];
       assert.equal(html.includes("data-list-impact"), !!alternative);
       if (alternative) {
-        assert.ok(html.includes("#spec=" + specHashSlug(spec) + "&amp;fresh=1"));
+        const impact = html.match(/<p class="lede">.*?<\/p>\s*<p class="note" data-list-impact>(.*?)<\/p>\s*<p class="cta">/)?.[1];
+        assert.ok(impact, `${name}: the comparison sits between the grades and tracker button`);
+        assert.ok(impact.includes("#spec=" + specHashSlug(spec) + "&amp;fresh=1"));
+        assert.ok(impact.includes('href="#h-ratings"') && html.includes('id="h-ratings"'));
         for (const value of Object.values(alternative)) {
-          assert.ok(html.includes(value ? value.tier + " (" + value.score + "/100)" : "unrated"));
+          assert.ok(impact.includes(value ? value.tier + " (" + value.score + "/100)" : "unrated"));
         }
       }
       assert.ok(html.includes(`href="../roles/${spec.role.toLowerCase()}.html"`));
@@ -313,7 +316,7 @@ test("every spec has exactly one page, its letters are the payload's, and the si
         const href = unesc(m[1]);
         assert.ok(href === "../" || href === `../#spec=${hash}` || href === "#main" || /^https:\/\/[a-z0-9.-]+(?:\/|$)/.test(href) ||
           (alternative && href === `../#spec=${hash}&fresh=1`) || pairs.has(href) ||
-          href === `../roles/${spec.role.toLowerCase()}.html` || (/^#h-(history|opinions|live|bugs)$/.test(href) && html.includes(`id="${href.slice(1)}"`)) ||
+          href === `../roles/${spec.role.toLowerCase()}.html` || (/^#h-(ratings|history|opinions|live|bugs)$/.test(href) && html.includes(`id="${href.slice(1)}"`)) ||
           href === "/favicon-192.png" || href === "/apple-touch-icon.png" || (siblings.has(href) && href !== `${slug}.html`),
           `${name}: unexpected link ${href}`);
       }
@@ -404,6 +407,25 @@ const fixture = () => {
     },
   };
 };
+
+test("the opening comparison names omitted lists, unchanged grades and missing votes without changing the published grades", async () => {
+  const template = await readFile(path.join(ROOT, "src", "spec-page-template.html"), "utf8");
+  const { plain, published } = fixture();
+  const grade = { tier: "S", score: 90, perSource: [{ source: "alpha" }, { source: "beta" }] };
+  plain.consensus = { raid: grade, mplus: grade };
+  const render = () => renderSpecPage(plain, published, { template, phases, siteUrl: SITE_URL });
+  assert.ok(!render().includes("data-list-impact"));
+  const scenario = { raid: { tier: "A+", score: 84, perSource: ["beta"] }, mplus: { tier: "S", score: 95, perSource: ["beta"] } };
+  published.listScenario = { rows: { "Mage|Frost": scenario } };
+  const alpha = esc(published.sources[0].name);
+  const html = render();
+  assert.ok(html.includes(`Without ${alpha}, raid would be <b>A+ (84/100)</b> and Mythic+ would stay <b>S (95/100)</b>.`));
+  for (const b of BRACKETS) assert.ok(html.includes(`data-letter="lede-${b}">S</span>`));
+  scenario.mplus = null;
+  assert.ok(render().includes(`Without ${alpha} and Beta, Mythic+ would be <b>unrated</b>.`));
+  delete scenario.raid;
+  assert.ok(!render().includes("raid would"));
+});
 
 test("static history keeps reversals, coverage and method boundaries separate from dated live opinions and game updates", async () => {
   const template = await readFile(path.join(ROOT, "src", "spec-page-template.html"), "utf8");
