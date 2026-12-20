@@ -169,18 +169,31 @@ function listPage(source, bracket, role) {
   return pages.find(p => p.role === role) ?? pages.find(p => p.role === "All" || p.role == null) ?? null;
 }
 
+// Only the build decides which votes to omit. Group brackets only when they lose the same lists.
+function listImpact(spec, published) {
+  const scenario = published.listScenario?.rows[`${spec.class}|${spec.spec}`];
+  if (!scenario) return "";
+  const byLists = new Map();
+  for (const [b, , word] of BRACKETS) {
+    if (!Object.hasOwn(scenario, b)) continue;
+    const before = spec.consensus[b];
+    const after = scenario[b];
+    const omitted = published.sources.filter(s => before.perSource.some(p => p.source === s.id) && !after?.perSource.includes(s.id));
+    const names = joinWords(omitted.map(s => esc(s.name)));
+    const label = after ? `${esc(after.tier)} (${esc(after.score)}/100)` : "unrated";
+    if (!byLists.has(names)) byLists.set(names, []);
+    byLists.get(names).push(`${word} would ${after?.tier === before.tier ? "stay" : "be"} <b>${label}</b>`);
+  }
+  const summary = [...byLists].map(([names, results]) => `Without ${names}, ${joinWords(results)}.`).join(" ");
+  return `<p class="note" data-list-impact>${summary}<br>` +
+    `<a href="../#spec=${esc(specHashSlug(spec))}&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>`;
+}
+
 function ratingsSection(spec, published, phases) {
   const season = seasonNameOf(phases);
   const lists = (published.sources ?? []).filter(s => s.kind === "tier-list");
   const entry = (bracket, id) => (spec.consensus?.[bracket]?.perSource ?? []).find(p => p.source === id) ?? null;
   const counted = lists.filter(s => BRACKETS.some(([b]) => entry(b, s.id)));
-  const scenario = published.listScenario?.rows[`${spec.class}|${spec.spec}`];
-  const differences = BRACKETS.filter(([b]) => scenario && Object.hasOwn(scenario, b)).map(([b, title]) => {
-    const after = scenario[b];
-    const omitted = counted.filter(s => entry(b, s.id) && !after?.perSource.includes(s.id));
-    const label = after ? `${esc(after.tier)} (${esc(after.score)}/100)` : "unrated";
-    return `${title} without ${omitted.map(s => esc(s.name)).join(", ")} would be ${label}.`;
-  });
 
   const consensusCell = ([bracket]) => {
     const c = spec.consensus?.[bracket];
@@ -224,7 +237,6 @@ function ratingsSection(spec, published, phases) {
 ${rows}
 </tbody>
 </table>
-${differences.length ? `<p class="note" data-list-impact><b>What if you exclude outdated lists?</b> ${differences.join(" ")} <a href="../#spec=${esc(specHashSlug(spec))}&amp;fresh=1">See recalculated rankings</a>.</p>` : ""}
 <p class="note">${bands ? `Consensus letter by mean score: ${bands}. ` : ""}${spread != null ? `<b>±</b> marks lists ${esc(spread)} or more points apart. ` : ""}A dash means the list does not rank this spec there, or its page does not describe ${esc(season)} and is not counted.</p>
 ${about ? `<ul class="about">\n${about}\n</ul>` : ""}
 ${surv}
@@ -468,6 +480,7 @@ export function renderSpecPage(spec, published, { template, phases = PHASES, sit
   const cycle = !phases.ptrSunset && (spec.projection?.raid || spec.projection?.mplus) && phases.ptr?.label;
   const lede = `<p class="lede">On the ${esc(meta.season)} consensus, ${esc(meta.name)} is ${summary}, among ${esc(roleGroup(spec.role))}.` +
     `${snapshot ? ` Latest snapshot ${time(snapshot)}.` : ""}</p>
+${listImpact(spec, published)}
 <p class="cta"><a class="open" href="${esc(meta.trackerHref)}">Open ${esc(meta.name)} in the tracker</a>` +
     `<span>${cycle ? `See the ${esc(cycle)} forecast and check` : "Check"} for patch notes, expert takes and bug reports.</span></p>`;
 

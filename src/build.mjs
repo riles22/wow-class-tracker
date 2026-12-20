@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { validateData, loadData } from "./validate.mjs";
 import { buildPayload, publicationPayload, PHASES } from "./render.mjs";
+import { displayedLivePatch } from "./normalize.mjs";
 import { listScenario } from "./source-reliability.mjs";
 import { gradeContext } from "./grade-context.mjs";
 import { renderSeasonArchive } from "./render-season-archive.mjs";
@@ -248,6 +249,7 @@ export async function build(root = ROOT) {
     [STATIC_GRID_TOKEN]: staticGridHTML(pagePayload),
     [SPEC_PAGE_LINKS_TOKEN]: specPageLinksHTML(pagePayload),
     __ROLE_LINKS__: roleLinks(),
+    __COMPARISON_PATCH__: esc(displayedLivePatch(PHASES)),
     __FORECAST_REPORT_LINK__: forecastReportHTML
       ? `<p class="fine"><a href="forecast-report.html">${esc(forecastReportHeading(forecastReport))}</a></p>` : "",
     [SITE_NOTICE_TOKEN]: siteNoticeLinesHTML({ newTab: true })

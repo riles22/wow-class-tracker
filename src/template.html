@@ -570,6 +570,10 @@ try {
   .cmp-table th{position:sticky; background:var(--bg-2); z-index:1}
   .cmp-table thead th{top:0; min-width:128px; z-index:2; overflow-wrap:anywhere}
   .cmp-table th:first-child{left:0}
+  .cmp-scope{color:var(--ink); font-weight:600}
+  .cmp-table .cmp-options{position:sticky; left:0; max-width:calc(100vw - 48px)}
+  .cmp-table .cmp-options p{margin:0 0 6px}
+  .cmp-table .cmp-options .wcl-controls{margin:4px 0 8px}
   .cmp-table thead th:first-child{z-index:3}
   @media(max-width:560px){
     .finder-panel:has(.cmp-scroll){padding:14px 10px; margin:0; border-radius:0}
@@ -1468,7 +1472,7 @@ try {
     Compare <b>WoW Midnight</b> specs by role. Open a spec to see which lists changed and whether dropping one list at a time would change the consensus grade. This check measures how much a grade depends on a publisher. <span id="tlcount">Several</span> tier lists feed a computed <b>consensus</b>, with a <b>±</b> marker where they disagree sharply<span class="spreadnote"></span>. Use <b>Source</b> to see one list, or pick <b><span class="fcpatch"></span> Forecast</b> for this site's own forecast (a projection, never a source). Filter, sort, or search the roster, and click <b>any row</b> for the full read: patch changes, current numbers with ranks, sim fight profile, and community takes. Two tools up top: <b>📊 The Ladder</b> draws any measured ranking as a chart, and <b>⊞ Compare all</b> is the whole roster against every rating and rank on one screen.<p>A healer's S is best among healers, not across the whole game. Open any row for its per-source breakdown.</p></details></div>
 </div>
 
-<main class="wrap" id="main">
+<main class="wrap" id="main" data-comparison-patch="__COMPARISON_PATCH__">
 
   <!-- What changed leads: this is a page people check daily, and the change
        narration used to sit 773px down on desktop / 1,658px on a phone, below the
@@ -1723,16 +1727,22 @@ function claimPendingView(name){
 let applyingHash = false;
 let lastHash = location.hash.slice(1); // what this page last wrote, or loaded with
 const HASH_KEYS = { src:"source", era:"era", role:"role", ptr:"ptrOnly", star:"starOnly", group:"group", sort:"sort", q:"q", fresh:"fresh" };
-function writeHash(){
-  if(applyingHash) return;
+function ratingParams(publicView = false){
   const p = new URLSearchParams();
   for(const [k, sk] of Object.entries(HASH_KEYS)){
+    // The explicit view link keeps rating filters, never private searches or local stars.
+    if(publicView && (k === "q" || k === "star" || (k === "fresh" && !filteringLists()))) continue;
     const v = state[sk];
     if(v !== STATE_DEFAULTS[sk]) p.set(k, typeof v === "boolean" ? "1" : v);
   }
   // Older class-group links used sort=class alone. Disambiguate new class sorts.
   if(state.sort === "class") p.set("group", state.group);
   if(ptrTabLens() && state.source === STATE_DEFAULTS.source) p.set("src", state.source);
+  return p;
+}
+function writeHash(){
+  if(applyingHash) return;
+  const p = ratingParams();
   if(hashSpec) p.set("spec", hashSpec);
   for(const [name, o] of Object.entries(OV_REG)){
     if(!o.isOpen()) continue;
@@ -2072,7 +2082,7 @@ function syncListFilter(){
       (changes.length ? `<details class="grade-diffs"><summary>Compare published and filtered grades</summary><ul>${changes.map(c=>"<li>"+esc(c)+"</li>").join("")}</ul></details>` : "");
   }
   const status = document.getElementById('list-feedback');
-  const note = active ? "Filtered consensus. History, forecasts and spec links use published rankings." : "";
+  const note = active ? "Filtered consensus. History, forecasts and consensus pages use published rankings." : "";
   if(status.textContent !== note) status.textContent = note;
 }
 
@@ -2182,7 +2192,8 @@ function sourceBreakdownHTML(s){
   // Era-gated tier lists drop out of the 12.0.7-only view entirely — same rule as the
   // projection below, for the same reason: in a live-only view a 12.1 letter is noise at
   // best and a misread baseline at worst.
-  const rows = TIER_SOURCES.filter(src => !(isPtrSource(src.id) && state.era === "live")).map(src => {
+  const rows = TIER_SOURCES.filter(src => !(isPtrSource(src.id) && state.era === "live"))
+    .sort((a,b) => Number(b.id === state.source) - Number(a.id === state.source)).map(src => {
     // A stored-but-null rating means the source LISTS this spec and has not placed it
     // (Icy Veins' PTR "TBD"). That is different from not rating it at all, and the
     // difference is worth a word: without it the row vanishes entirely and the drawer
@@ -2223,7 +2234,7 @@ function sourceBreakdownHTML(s){
      the live season, so that view shows the cycle's forecast, opened, and not the ratings. */
   const ptrView = cycleOnlyView();
   const proj = (s.projection && projAvailable())
-    ? `<div class="srcbreak projbreak${ptrView ? " dopen" : ""}"><p class="d-h">Our ${esc(FC_PATCH)} forecast ${FROZEN_FC ? `<span class="mnote">· FROZEN pre-launch record, declared ${esc(FROZEN_FC.date)} — what the report card grades, not a live computation</span>` : `<span class="mnote">· computed by this site from the live source ratings plus PTR data — not a source, and it never feeds the consensus</span>`}</p><div class="setbox">
+    ? `<div class="srcbreak projbreak${ptrView || state.source === "projection" ? " dopen" : ""}"><p class="d-h">Our ${esc(FC_PATCH)} forecast ${FROZEN_FC ? `<span class="mnote">· FROZEN pre-launch record, declared ${esc(FROZEN_FC.date)} — what the report card grades, not a live computation</span>` : `<span class="mnote">· computed by this site from the live source ratings plus PTR data — not a source, and it never feeds the consensus</span>`}</p><div class="setbox">
         <div class="setrow"><span class="pc" style="color:var(--gold)">Raid</span><span class="pct">${projLine(s.projection.raid)}</span></div>
         <div class="setrow"><span class="pc" style="color:var(--gold)">M+</span><span class="pct">${projLine(s.projection.mplus)}</span></div>
       </div></div>`
@@ -2238,7 +2249,7 @@ function sourceBreakdownHTML(s){
   if(!rows && !surv && !proj && !toolRow) return "";
   const sourcesBox = (rows || surv || toolRow) && !ptrView
     ? `<div class="srcbreak srcratings dopen"><p class="d-h">Source ratings</p><div class="setbox">${rows}${surv}${toolRow}</div></div>` : "";
-  return listDifference(s) + sourcesBox + proj;
+  return listDifference(s) + (state.source === "projection" ? proj + sourcesBox : sourcesBox + proj);
 }
 
 function leaderboardExplanation(){
@@ -2602,8 +2613,8 @@ function drawerHTML(s){
   // Inner content only — the .drawer shell is emitted empty by rowHTML and filled lazily
   // on open, so render() rebuilds ~1.3K visible nodes instead of ~9.3K (85% was drawers).
   return `<div class="drawer-in"><div class="drawer-grid">
-     <div>${gradeContextHTML(s)}${left}${previewNotesHTML(s)}${buildChangesHTML(s)}${bugsHTML(s)}${metricsHTML(s)}${showPtr?ptrDummyHTML(s):""}${timelineHTML(s)}</div>
-     <div>${shareControls(s.sharePath, "spec", cmpBtnHTML(s))}${tierset}${profileHTML(s)}${sourceBreakdownHTML(s)}${takesHTML(s)}${metaNotesHTML(s)}${communityHTML(s)}</div>
+     <div>${gradeContextHTML(s)}${shareControls(s.sharePath, {before:cmpBtnHTML(s), spec:s})}${sourceBreakdownHTML(s)}${metricsHTML(s)}${showPtr?ptrDummyHTML(s):""}${timelineHTML(s)}${profileHTML(s)}</div>
+     <div>${left}${previewNotesHTML(s)}${buildChangesHTML(s)}${bugsHTML(s)}${tierset}${takesHTML(s)}${metaNotesHTML(s)}${communityHTML(s)}</div>
    </div></div>`;
 }
 
@@ -4134,12 +4145,15 @@ function timelineHTML(s){
 const COMPARE = new Set();
 const cmpTray = document.createElement("div"); cmpTray.className = "cmp-tray"; document.body.appendChild(cmpTray);
 const cmpOv = document.createElement("div"); cmpOv.className = "finder-ov"; cmpOv.id = "cmp-ov"; document.body.appendChild(cmpOv);
-// Use the public address even from a local file. Never copy the current URL:
-// it can contain private search text, filters, other drawers or unrelated pins.
-function shareControls(path, kind, before = "", summary = ""){
-  const link = document.querySelector('link[rel="canonical"]').href + path;
+// Construct links from the public canonical address, even when opened from a local file.
+function shareControls(path, {before = "", summary = "", spec = null}){
+  const site = document.querySelector('link[rel="canonical"]').href;
+  const link = site + path;
+  const params = spec && ratingParams(true);
+  if(spec) params.set("spec", slugOf(spec));
   return `<div class="share-actions">${before}
-    <button class="link-copy" type="button" data-link="${esc(link)}">Copy ${kind} link</button>
+    <button class="link-copy" type="button" data-link="${esc(link)}">${spec ? "Copy consensus page" : "Copy comparison link"}</button>
+    ${spec ? `<button class="link-copy" type="button" data-link="${esc(site+"#"+params)}">Copy this view</button>` : ""}
     ${summary ? `<button class="link-copy" type="button" data-link="${esc(link)}" data-summary="${esc(summary)}">Copy for Discord</button>` : ""}
     <span role="status" aria-atomic="true"></span>
     <textarea hidden readonly rows="2" aria-label="Link to copy"></textarea>
@@ -4237,8 +4251,10 @@ function openCompare(focusId){
   for(const b of ["raid","mplus"]) if(!wclEncounters(b).some(e=>String(e.id)===String(CMP_WCL[b]))) CMP_WCL[b]=wclEncounters(b)[0]?.id || "";
   const tierCell = (s,b)=>{ const c = s.consensus?.[b]; return c ? `<span class="tier" data-t="${esc(c.tier)}">${esc(c.tier)}</span> <span class="mnote">${consensusDisplayScore(c)}/100</span>` : "—"; };
   const projCell = (s,b)=>{ const p = s.projection?.[b]; return p ? `<span class="tier" data-t="${esc(p.tier)}">${esc(p.tier)}</span> <span class="mnote">${p.score}/100 · confidence ${esc(p.confidence)}</span>` : "—"; };
-  const crossRole = new Set(list.map(s=>s.role)).size > 1;
-  const rows = [
+  const roles = [...new Set(list.map(s=>s.role))];
+  const crossRole = roles.length > 1;
+  const scope = `Patch ${document.getElementById("main").dataset.comparisonPatch} · Snapshot ${META.latestSnapshot ?? "—"}`;
+  const grades = [
     ["Role", s=>esc(s.role)],
     ["Consensus · Raid", s=>tierCell(s,"raid")],
     ["Consensus · M+", s=>tierCell(s,"mplus")],
@@ -4251,6 +4267,8 @@ function openCompare(focusId){
       [`${esc(FC_PATCH)} Forecast · Raid${FROZEN_FC?` <span class="mnote">frozen ${esc(FROZEN_FC.date)}</span>`:""}`, s=>projCell(s,"raid")],
       [`${esc(FC_PATCH)} Forecast · M+${FROZEN_FC?` <span class="mnote">frozen ${esc(FROZEN_FC.date)}</span>`:""}`, s=>projCell(s,"mplus")]
     ] : []),
+  ];
+  const metrics = [
     ["WCL Mythic boss · top sample", s=>cmpLeaderboard(s,"raid")],
     ["WCL M+10 dungeon · top sample", s=>cmpLeaderboard(s,"mplus")],
     ...(CMP_WCL.archive ? [["Historical WCL raid aggregate", s=>cmpHistoricalMedian(s,"raid")],
@@ -4272,18 +4290,22 @@ function openCompare(focusId){
       const word = o ? (o.direction==="up"?"↗ improving":o.direction==="down"?"↘ declining":"→ holding") : "";
       return ((v?esc(v)+" ":"") + word) || "—"; }]] : [])
   ];
-  const summary = [filteringLists() ? "WoW Midnight · Consensus excluding outdated lists" : "WoW Midnight · Consensus", ...list.map(s =>
-    `${s.spec} ${s.class} — Raid ${s.consensus?.raid?.tier ?? "—"} · M+ ${s.consensus?.mplus?.tier ?? "—"}`
+  const renderRows = rows => rows.map(([label,fn])=>`<tr><th scope="row">${label}</th>${list.map(s=>`<td>${fn(s)}</td>`).join("")}</tr>`).join("");
+  const summary = [`WoW Midnight · Consensus${filteringLists() ? " excluding outdated lists" : ""} · ${scope}`, ...list.map(s =>
+    `${s.spec} ${s.class} (${s.role}) — Raid ${s.consensus?.raid?.tier ?? "—"} · M+ ${s.consensus?.mplus?.tier ?? "—"}`
   )].join("\n");
   cmpOv.innerHTML = `<div class="finder-panel" role="dialog" aria-modal="true" aria-label="Compare specs">
-    <div class="finder-head"><div><h2>⚖ Compare</h2><p>${filteringLists() ? "Consensus excludes outdated lists. Forecasts use published rankings." : "The link opens these specs in this order with the latest ratings."}</p></div>
+    <div class="finder-head"><div><h2>⚖ Compare</h2><p class="cmp-scope">${esc(roles.join(" / "))} · ${esc(scope)}</p><p>${filteringLists() ? "Consensus excludes outdated lists. Forecasts use published rankings." : "The link opens these specs in this order with the latest ratings."}</p></div>
     <button class="finder-x" id="cmp-close" aria-label="Close">✕</button></div>
-    ${shareControls("#" + new URLSearchParams({cmp:list.map(slugOf).join(","), ...(filteringLists()?{fresh:"1"}:{})}), "comparison", "", summary)}
+    ${shareControls("#" + new URLSearchParams({cmp:list.map(slugOf).join(","), ...(filteringLists()?{fresh:"1"}:{})}), {summary})}
     ${crossRole?`<p class="mnote cmp-crossrole"><b>Cross-role compare</b> — every number and rank below is <b>within each spec's own role</b> (a healer's HPS against healers, a tank's DPS against tanks). The columns are not comparable to each other; read each one down, not across.</p>`:""}
+    <div class="cmp-scroll" tabindex="0" role="region" aria-label="Selected specs by metric"><table class="cmp-table"><thead><tr><th scope="col">Metric</th>${list.map(s=>`<th style="color:${CLASS_COLOR_TEXT[s.class]||'#888'}">${esc(s.spec)}<br><span class="mnote">${esc(s.class)}</span></th>`).join("")}</tr></thead>
+    <tbody>${renderRows(grades)}
+    <tr><td colspan="${list.length + 1}"><div class="cmp-options">
     <div class="wcl-controls"><label>Mythic raid boss<select id="cmp-raid">${wclOptions("raid",CMP_WCL.raid)}</select></label><label>M+10 dungeon<select id="cmp-mplus">${wclOptions("mplus",CMP_WCL.mplus)}</select></label><label><span><input id="cmp-archive" type="checkbox"${CMP_WCL.archive?" checked":""}> Show historical WCL aggregates</span></label></div>
     <p class="mnote">${leaderboardExplanation()} Each selection is one encounter, with mixed log dates; M+ uses exactly +10 with mixed affixes.</p>
-    <div class="cmp-scroll" tabindex="0" role="region" aria-label="Selected specs by metric"><table class="cmp-table"><thead><tr><th scope="col">Metric</th>${list.map(s=>`<th style="color:${CLASS_COLOR_TEXT[s.class]||'#888'}">${esc(s.spec)}<br><span class="mnote">${esc(s.class)}</span></th>`).join("")}</tr></thead>
-    <tbody>${rows.map(([label,fn])=>`<tr><th scope="row">${label}</th>${list.map(s=>`<td>${fn(s)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    </div></td></tr>
+    ${renderRows(metrics)}</tbody></table></div>
   </div>`;
   cmpOv.querySelector("#cmp-close").onclick = closeCompare;
   cmpOv.querySelectorAll(".link-copy").forEach(b=>b.onclick = ()=>copyPublicLink(b));
@@ -4924,6 +4946,15 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
    ever compared across a role boundary, because none of them ever crossed one. */
 (function(){
   const A = { bracket:"raid", sortKey:"consensus", sortDir:-1, sortPicked:false, q:"", role:"All", filt:{}, encounters:{raid:"",mplus:""}, archive:false };
+  // A normal open starts from the current grid. An overlay link can override it.
+  function startComparison(fromGrid){
+    A.role = fromGrid ? state.role : "All";
+    A.lead = fromGrid ? state.source : null;
+    A.filt = {};
+    A.q = "";
+    A.sortPicked = false;
+    A.sortDir = -1;
+  }
   let opener = null;
   // tierEl() keeps its own copy function-scoped; this view needs the same glyphs for the
   // projection column's confidence dots.
@@ -5283,9 +5314,8 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
        table lost rows for no visible reason. */
     const shownKeys = new Set(["consensus", ...(proj ? ["projection"] : []), ...tcs.map(c=>c.id),
       ...mcs.map(c=>"m:"+c.key), ...ccs.map(c=>"c:"+c.key)]);
-    /* Until the reader picks a sort, the table is ordered by the view's own letters: the
-       forecast in the PTR view, the consensus elsewhere. */
-    const defaultSort = cycleOnlyView() && proj ? "projection" : "consensus";
+    const defaultSort = shownKeys.has(A.lead) ? A.lead
+      : cycleOnlyView() && proj ? "projection" : "consensus";
     if(!shownKeys.has(A.sortKey)){ A.sortPicked = false; A.sortDir = -1; }
     if(!A.sortPicked) A.sortKey = defaultSort;
     for(const k of Object.keys(A.filt)) if(!shownKeys.has(k)) delete A.filt[k];
@@ -5325,21 +5355,26 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
     const currentMcs=mcs.filter(c=>c.current),otherMcs=mcs.filter(c=>!c.current);
     const metricHead=c=>sortHead("m:"+c.key,c.label,c.tip,colChip(metricColSeason(c),c.label));
     const metricBody=(s,c)=>'<td class="all-rk'+(c.current?' all-current':'')+'">'+rankHtml(rankCell(s,c))+'</td>';
-    // The PTR view is about the cycle, so its forecast comes before the live consensus.
-    const pair = (cons, ours) => cycleView ? ours + cons : cons + ours;
+    // Keep the chosen rating beside Spec, even on a narrow phone. The same ordering
+    // applies to column headings, their filters and every row, independent of later sorts.
+    const leadIndex = ["consensus", "projection", ...tcs.map(c=>c.id)].indexOf(defaultSort);
+    const ratings = (cons, forecast, sources) => {
+      const cells = [cons, forecast, ...sources];
+      return cells.splice(leadIndex, 1)[0] + cells.join("");
+    };
 
     const head = '<tr>'
       + '<th class="nm">Spec</th>'
+      + ratings(sortHead("consensus",consLabel,"Mean of the live-era tier lists, on a shared 0–100 axis"),
+          proj ? sortHead("projection",FC_PATCH+" Forecast","Our own "+FC_PATCH+" forecast — a projection, never a source"+(FROZEN_FC?' — FROZEN pre-launch record, declared '+FROZEN_FC.date:''),FROZEN_FC?'<br><span class="mnote">frozen '+esc(FROZEN_FC.date)+'</span>':'',"all-ours") : '',
+        tcs.map(c=>sortHead(c.id,c.shortName||c.name,c.name+(isPtrSource(c.id)?" — a "+(PHASE.ptr?.label ?? "PTR")+" list, excluded from the live consensus":""),colChip(tierColSeason(c), c.name+"'s "+(A.bracket==="raid"?"raid":"M+")+" list"))))
       + currentMcs.map(metricHead).join("")
-      + tcs.map(c=>sortHead(c.id,c.shortName||c.name,c.name+(isPtrSource(c.id)?" — a "+(PHASE.ptr?.label ?? "PTR")+" list, excluded from the live consensus":""),colChip(tierColSeason(c), c.name+"'s "+(A.bracket==="raid"?"raid":"M+")+" list"))).join("")
-      + pair(sortHead("consensus",consLabel,"Mean of the live-era tier lists, on a shared 0–100 axis"),
-          proj ? sortHead("projection",FC_PATCH+" Forecast","Our own "+FC_PATCH+" forecast — a projection, never a source"+(FROZEN_FC?' — FROZEN pre-launch record, declared '+FROZEN_FC.date:''),FROZEN_FC?'<br><span class="mnote">frozen '+esc(FROZEN_FC.date)+'</span>':'',"all-ours") : '')
       + ccs.map(c=>sortHead("c:"+c.key,c.label,c.tip)).join("")
       + otherMcs.map(metricHead).join("")
       + '</tr><tr class="filt"><th class="nm"><input class="all-fs" id="all-q" type="search" placeholder="filter specs…" value="'+esc(A.q)+'" aria-label="Filter specs by name"></th>'
+      + ratings('<th>'+tierSel("consensus")+'</th>', proj ? '<th class="all-ours">'+tierSel("projection")+'</th>' : '',
+          tcs.map(c=>'<th>'+tierSel(c.id)+'</th>'))
       + currentMcs.map(c=>'<th>'+rankSel("m:"+c.key)+'</th>').join("")
-      + tcs.map(c=>'<th>'+tierSel(c.id)+'</th>').join("")
-      + pair('<th>'+tierSel("consensus")+'</th>', proj ? '<th class="all-ours">'+tierSel("projection")+'</th>' : '')
       + ccs.map(()=>'<th></th>').join("")
       + otherMcs.map(c=>'<th>'+rankSel("m:"+c.key)+'</th>').join("")
       + '</tr>';
@@ -5347,10 +5382,10 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
     const body = list.map(s => '<tr data-cls="'+esc(s.class)+'" data-spec="'+esc(s.spec)+'">'
       + '<td class="nm"><button type="button" class="all-spec" aria-label="Open '+esc(s.spec+' '+s.class)+' details" style="color:'+(CLASS_COLOR_TEXT[s.class]||"#888")+'">'+esc(s.spec)+'</button> '
         + '<span class="all-role">'+esc(s.class)+' · '+esc(s.role)+'</span></td>'
+      + ratings('<td style="text-align:center">'+tierHtml(consCell(s))+'</td>',
+          proj ? '<td class="all-ours" style="text-align:center">'+tierHtml(projCell(s))+'</td>' : '',
+          tcs.map(c=>'<td style="text-align:center">'+tierHtml(tierCell(s,c))+'</td>'))
       + currentMcs.map(c=>metricBody(s,c)).join("")
-      + tcs.map(c=>'<td style="text-align:center">'+tierHtml(tierCell(s,c))+'</td>').join("")
-      + pair('<td style="text-align:center">'+tierHtml(consCell(s))+'</td>',
-          proj ? '<td class="all-ours" style="text-align:center">'+tierHtml(projCell(s))+'</td>' : '')
       + ccs.map(c=>'<td class="all-cyc">'+cycleCell(s,c.key).html+'</td>').join("")
       + otherMcs.map(c=>metricBody(s,c)).join("")
       + '</tr>').join("");
@@ -5373,7 +5408,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
     const sortHelp = ' Click a column to sort, filter below it, or click a spec for its full card.';
     const intro = cycleView
       ? 'Our '+esc(FC_PATCH)+' forecast beside the live '+liveL+' consensus, with what the '+cycleL+' gives each spec so far.'+sortHelp
-      : (currentMcs.length ? 'Select an encounter to compare current WCL samples.' : 'Every spec against every rating and rank.')+sortHelp+' Ranks stay within each spec’s role.';
+      : esc(columnLabels[defaultSort])+' grades appear beside each spec.'+sortHelp+' Ranks stay within each spec’s role.';
     // Visible, not a tooltip: a touch reader has no hover, and this is the surface people screenshot.
     const noteParts = !cycleColsOn() ? [] : [
       cycleView ? '<b>'+cycleL+' view.</b> “'+esc(FC_PATCH)+' Forecast” is our forecast for that patch; “'+liveL+' consensus” is today’s live tier lists, kept beside it for comparison.' : '',
@@ -5392,6 +5427,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
       + '<details class="wcl-coverage wcl-legend"><summary>How to read comparisons</summary><p>Letters are each source’s tier ratings, their computed consensus, and our labeled forecast. Measured ranks never become grades. <b>·</b> means no such measurement exists for that role; <b>—</b> means none has landed; <b>n=…</b> without a rank means fewer than 10 logs; <b>†</b> marks fewer than 100 parses or leaderboard entries. WCL coverage states insufficient logs and collection failures explicitly. Season labels describe the measurements: historical aggregates retain their original season and dates.'+cycleLegend+'</p></details>'
       + '<div class="all-hd">'+eras+'<div class="seg" role="group" aria-label="Bracket" id="all-bkt">'+bkt+'</div>'
       + '<div class="seg" role="group" aria-label="Role" id="all-role">'+roles+'</div>'
+      + '<button class="finderbtn" id="all-reset" type="button">Reset comparison</button>'
       + '<span class="all-count"><span class="all-results" role="status" aria-atomic="true">'+resultCount+'</span>'
         + ((A.sortKey.startsWith("m:") && A.role === "All")
            ? ' · ranks are within-role, so each role has its own #1 — pick a role to read one ladder'
@@ -5412,6 +5448,11 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
     measureColumns.observe(table.tHead.rows[0].cells[0]);
     sizeTable(scroller, table);
     ov.querySelector("#all-close").onclick = close;
+    ov.querySelector("#all-reset").onclick = ()=>{
+      startComparison(false);
+      render();
+      ov.querySelector(".all-wrap").scrollTo(0,0);
+    };
     const enc = ov.querySelector("#all-encounter"), arch = ov.querySelector("#all-archive");
     if(enc) enc.onchange=e=>{A.encounters[A.bracket]=e.target.value; render(); ov.querySelector("#all-encounter").focus();};
     if(arch) arch.onchange=e=>{A.archive=e.target.checked; if(!A.archive && A.sortKey==="m:archivewcl") A.sortPicked=false; delete A.filt["m:archivewcl"]; render(); ov.querySelector("#all-archive").focus();};
@@ -5420,7 +5461,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
        filter the new view has no column for. */
     ov.querySelectorAll("#all-era button").forEach(b=>b.onclick=()=>{
       if(b.dataset.aera === state.era) return;
-      setEra(b.dataset.aera); syncControls(); window.render(); render();
+      setEra(b.dataset.aera); syncControls(); window.render(); A.lead = state.source; render();
     });
     ov.querySelectorAll("#all-bkt button").forEach(b=>b.onclick=()=>{ A.bracket=b.dataset.bkt; A.filt={}; render(); });
     ov.querySelectorAll("#all-role button").forEach(b=>b.onclick=()=>{ A.role=b.dataset.ar; render(); });
@@ -5464,19 +5505,25 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
       else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
     }
   });
-  document.getElementById("allbtn").addEventListener("click", open);
+  document.getElementById("allbtn").addEventListener("click", ()=>{
+    startComparison(true);
+    open();
+    ov.querySelector(".all-wrap").scrollTo(0,0);
+  });
   OV_REG.all = {
     isOpen: ()=>ov.classList.contains("open"),
     // Only non-defaults travel, so a plain open stays a short URL.
     params: ()=>({
       ab: A.bracket !== "raid" ? A.bracket : null,
-      ar: A.role !== "All" ? A.role : null,
+      ar: A.role !== "All" || state.role !== "All" ? A.role : null,
       ae: eraOk("live") ? (A.encounters[A.bracket] || null) : null,   // the WCL column's pick; absent in the PTR view
       ah: A.archive ? "1" : null,
-      ak: A.sortPicked && A.sortKey !== (cycleOnlyView() && showProjection() ? "projection" : "consensus") ? A.sortKey : null,
+      ak: A.sortPicked ? A.sortKey : null,
+      reset: A.lead === null ? "1" : null,
       ad: A.sortDir !== -1 ? "1" : null
     }),
     openFromHash: p => {
+      startComparison(p?.get("reset") !== "1");
       if(p){
         if(["raid","mplus"].includes(p.get("ab"))) A.bracket = p.get("ab");
         if(["All","DPS","Healer","Tank"].includes(p.get("ar"))) A.role = p.get("ar");

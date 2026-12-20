@@ -33,6 +33,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { specHashSlug, specPageName } from "../src/render-spec-page.mjs";
 import { fileFor } from "../src/serve.mjs";
+import { displayedLivePatch } from "../src/normalize.mjs";
 import { VISIT_COUNTER, VISIT_COUNTER_HOSTS, withoutVisitCounting } from "../src/analytics.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -265,6 +266,50 @@ ui("ratings summary and baseline labels follow the selected view on desktop and 
   assert.equal(await page.locator(".fc-base").count(), 0);
   assert.equal(await page.locator("#consensus-key").isVisible(), true);
   assert.match(await page.locator("#notestamp").textContent(), /consensus/);
+});
+
+// A fragment-only navigation reloads asynchronously. Open a new document for
+// each shared link so assertions always read the receiving page in all engines.
+let sharedVisit = 0;
+async function openSharedView(page, hash){
+  await page.goto("file://" + DIST + "?visit=" + (++sharedVisit) + hash);
+  await page.waitForFunction(pageStarted);
+}
+
+ui("Compare all inherits the selected role and leading rating and resets independently", async page => {
+  const data = payload(), role = "Tank";
+  const src = data.sources.find(s => s.kind === "tier-list" && s.era !== "ptr" && s.pages.some(p=>p.bracket==="raid"));
+  const header = page.locator(".alltab thead tr:first-child th").nth(1);
+  const matrix = page.locator(".alltab tbody tr");
+  for (const width of [1440,375]) {
+    await page.setViewportSize({width,height:812});
+    await openSharedView(page, "#src=" + src.id + "&role=" + role);
+    await page.locator("#allbtn").press("Enter");
+    await page.waitForFunction(()=>document.activeElement?.id==="all-close");
+    assert.equal(await matrix.count(),data.specs.filter(s=>s.role===role).length);
+    assert.equal(await header.getAttribute("data-k"),src.id);
+    assert.equal(await header.getAttribute("aria-sort"),"descending");
+    const box = await header.boundingBox();
+    assert.ok(box.x + box.width <= width);
+    assert.equal(await page.locator(".alltab tr.filt th").nth(1).locator("select").getAttribute("data-f"),src.id);
+    const reset = page.locator("#all-reset");
+    await reset.press("Enter");
+    assert.equal(await header.getAttribute("data-k"),"consensus");
+    assert.equal(await matrix.count(),data.specs.length);
+    assert.equal(await page.evaluate(()=>document.activeElement.id),"all-reset");
+    await page.reload();
+    await page.waitForFunction(pageStarted);
+    assert.equal(await header.getAttribute("data-k"),"consensus");
+    assert.equal(await matrix.count(),data.specs.length);
+    await page.keyboard.press("Escape");
+    assert.deepEqual(await page.evaluate(()=>[state.source,state.role]),[src.id,role]);
+  }
+  if (data.meta.phases.ptr || data.meta.frozenForecast) {
+    await openSharedView(page, "#src=projection&role=Healer");
+    await page.locator("#allbtn").click();
+    assert.equal(await header.getAttribute("data-k"),"projection");
+    assert.equal(await matrix.count(),data.specs.filter(s=>s.role==="Healer").length);
+  }
 });
 
 ui("every source view renders that source's OWN ratings", async page => {
@@ -911,7 +956,7 @@ test("no agent-writable field can inject markup or a handler into the rendered p
           if (tag === "A" && href === `../#spec=${hash}&fresh=1` &&
               document.querySelector("[data-list-impact] a")?.getAttribute("href") === href) return false;
           if (/^\.\.\/roles\/(?:tank|healer|dps)\.html$/.test(href)) return false;
-          if (/^#h-(history|opinions|live|bugs)$/.test(href) && document.getElementById(href.slice(1))) return false;
+          if (/^#h-(history|opinions|live|bugs|ratings)$/.test(href) && document.getElementById(href.slice(1))) return false;
           if (/^[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(href) && href !== `${slug}.html`) return false;
           return !/^https:\/\//.test(href);
         }),
@@ -1058,7 +1103,7 @@ ui("Sharing: links preserve pin order, restore current grades and omit filters, 
     const row = page.locator(`.row[data-idx="${i}"]`);
     await row.locator(".spec-txt").click();
     if(i === indices[0]){
-      await row.getByRole("button", {name:"Copy spec link"}).press("Enter");
+      await row.getByRole("button", {name:"Copy consensus page"}).press("Enter");
       assert.equal(await page.evaluate(()=>window.copied), site + specPageName(specs[i]));
       assert.equal(await row.locator(".share-actions [role=status]").textContent(), "Link copied.");
     }
@@ -1077,8 +1122,11 @@ ui("Sharing: links preserve pin order, restore current grades and omit filters, 
   assert.equal(url, site + "#" + new URLSearchParams({cmp:slugs.join(",")}));
   await panel.getByRole("button", {name:"Copy for Discord"}).click();
   const summary = await page.evaluate(()=>window.copied);
+  const scope = `Patch ${displayedLivePatch()} · Snapshot ${payload().meta.latestSnapshot}`;
+  assert.ok((await panel.locator(".cmp-scope").innerText()).includes(scope));
+  assert.equal(summary.split("\n")[0], "WoW Midnight · Consensus · " + scope);
   assert.deepEqual(summary.split("\n").slice(1), [...selected.map(s =>
-    `${s.spec} ${s.class} — Raid ${s.consensus?.raid?.tier ?? "—"} · M+ ${s.consensus?.mplus?.tier ?? "—"}`), url]);
+    `${s.spec} ${s.class} (${s.role}) — Raid ${s.consensus?.raid?.tier ?? "—"} · M+ ${s.consensus?.mplus?.tier ?? "—"}`), url]);
   await page.evaluate(()=>{window.denyCopy=true;});
   await panel.getByRole("button", {name:"Copy for Discord"}).click();
   assert.equal(await panel.getByRole("textbox").inputValue(), summary);
@@ -1094,19 +1142,65 @@ ui("Sharing: links preserve pin order, restore current grades and omit filters, 
     selected.map(s=>s.consensus?.raid?.tier ?? null));
 });
 
+ui("Sharing: this view restores the open spec, active ratings and public filters only", async page => {
+  const data = payload();
+  const publisher = data.sources.find(s => s.kind === "tier-list" && s.era !== "ptr");
+  const spec = data.specs.find(s => s.ratings?.raid?.[publisher.id]);
+  const slug = specHashSlug(spec);
+  await page.setViewportSize({width:375,height:812});
+  const drawer = page.locator(".row.open");
+  const expected = async () => drawer.locator(".tier").allTextContents();
+  const check = async source => {
+    const params = new URLSearchParams({src:source, spec:slug, group:"rank", sort:"raid", role:spec.role, q:spec.spec});
+    if (source === "consensus" && data.listScenario) params.set("fresh","1");
+    if (source === "projection" && data.meta.phases.ptr) params.set("era","ptr");
+    await openSharedView(page, "#" + params);
+    await waitForOpenDrawer(page);
+    const grades = await expected();
+    const current = drawer.getByRole("button",{name:"Copy this view"});
+    await current.press("Enter");
+    const url = new URL(await drawer.getByRole("textbox",{name:"Link to copy"}).inputValue());
+    assert.equal(url.origin, "https://wowspectracker.com");
+    const publicState = new URLSearchParams(url.hash.slice(1));
+    assert.equal(publicState.get("spec"), slug);
+    assert.equal(publicState.get("src") ?? "consensus", source);
+    for (const k of ["role","group","sort","fresh"]) assert.equal(publicState.get(k),params.get(k));
+    for (const k of ["star","cmp","q","view"]) assert.ok(!publicState.has(k));
+    assert.equal(await drawer.getByRole("button",{name:"Copy consensus page"}).getAttribute("data-link"),
+      url.origin + "/" + specPageName(spec));
+    if (source === publisher.id) {
+      assert.equal(await drawer.locator(".srcratings .setrow .pc").first().textContent(), publisher.name);
+      assert.ok((await drawer.locator(".srcratings").boundingBox()).y < (await drawer.locator(".d-summary").boundingBox()).y);
+    }
+    await openSharedView(page, url.hash);
+    await waitForOpenDrawer(page);
+    assert.deepEqual(await expected(), grades);
+    assert.equal(await drawer.locator(".spec-txt").textContent(), spec.spec);
+    assert.equal(await page.evaluate(()=>state.source), source);
+    if (params.has("era")) assert.equal(await page.evaluate(()=>state.era), "ptr");
+    if (params.has("fresh")) assert.equal(await page.locator("#exclude-outdated").isChecked(),true);
+  };
+  await check(publisher.id);
+  await check("consensus");
+  if (data.meta.phases.ptr || data.meta.frozenForecast) await check("projection");
+});
+
 ui("Sharing: local files offer selectable public links at 320px, including two pinned specs", async page => {
   await page.setViewportSize({width:320,height:640});
   const indices = await page.evaluate(()=>[...document.querySelectorAll(".row[data-idx]")].slice(0,2).map(row=>+row.dataset.idx));
   const pair = indices.map(i=>payload().specs[i]);
   const drawer = page.locator(`.row[data-idx="${indices[0]}"]`);
   await drawer.locator(".spec-txt").click();
-  await drawer.getByRole("button", {name:"Copy spec link"}).click();
+  await drawer.getByRole("button", {name:"Copy consensus page"}).click();
   const field = drawer.getByRole("textbox", {name:"Link to copy"});
   assert.equal(await field.inputValue(), "https://wowspectracker.com/" + specPageName(pair[0]));
   assert.ok(await field.evaluate(el=>el.getBoundingClientRect().right <= innerWidth));
   await page.evaluate(ids=>ids.forEach(i=>toggleCompare(SPECS[i].class+"|"+SPECS[i].spec)), indices);
   await page.locator("#cmp-go").click();
   const panel = page.locator("#cmp-ov");
+  const grade = panel.locator("tbody tr").nth(2);
+  assert.ok((await grade.boundingBox()).y < (await panel.locator("#cmp-raid").boundingBox()).y);
+  assert.ok((await grade.boundingBox()).y < 640);
   await panel.getByRole("button", {name:"Copy comparison link"}).click();
   const link = new URL(await panel.getByRole("textbox").inputValue());
   assert.equal(link.origin, "https://wowspectracker.com");
