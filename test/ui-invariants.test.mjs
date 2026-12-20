@@ -222,6 +222,48 @@ ui("consensus explanations stay inside the open drawer and follow the selected v
   assert.equal(await page.locator(".grade-context").count(), 0, "a single-source grade is not the consensus");
 });
 
+ui("ratings summary and baseline labels follow the selected view on desktop and phone", async page => {
+  const data = payload();
+  const publisher = data.sources.find(s => s.kind === "tier-list" && s.era !== "ptr");
+  const check = async label => {
+    for (const id of ["toolstatus", "notestamp"]) {
+      const text = await page.locator("#" + id).textContent();
+      assert.ok(text.includes(label) && text.includes(data.meta.latestSnapshot), text);
+      assert.doesNotMatch(text, /consensus/i);
+    }
+    assert.equal(await page.locator("#consensus-key").isVisible(), false);
+    assert.equal(await page.locator("#active-key").isVisible(), true);
+  };
+  await pickSource(page, publisher.id);
+  await check(publisher.name + " ratings");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await check(publisher.name + " ratings");
+  if (data.meta.phases.ptr || data.meta.frozenForecast) {
+    const label = fcPatchOf(data.meta) + " Forecast";
+    assert.equal(await page.locator("#srcseg .projbtn").textContent(), label);
+    await pickSource(page, "projection");
+    await check(label);
+    const grades = data.specs.flatMap(s => ["raid", "mplus"].map(b => s.projection?.[b])).filter(Boolean);
+    const low = grades.filter(p => p.confidence === "low").length;
+    if (grades.length) assert.ok((await page.locator("#active-key").innerText()).includes(`${low} of ${grades.length}`));
+    const expected = data.specs.flatMap(s => ["raid", "mplus"].filter(b => {
+      const p = s.projection?.[b], c = s.consensus?.[b];
+      return !data.meta.frozenForecast && p?.parts?.shift === 0 && c && p.tier === c.tier && p.score === c.score &&
+        ["testing","dummy","ptrList"].every(k => p.parts[k] == null);
+    }));
+    assert.equal(await page.locator(".row .fc-base:visible").count(), expected.length);
+    if (expected.length) {
+      assert.match(await page.locator("#active-key").innerText(), /no PTR adjustment/);
+      assert.match(await page.locator(".row:has(.fc-base) .spec-txt").first().getAttribute("aria-label"), /live baseline/);
+    }
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375);
+  }
+  await pickSource(page, "consensus");
+  assert.equal(await page.locator(".fc-base").count(), 0);
+  assert.equal(await page.locator("#consensus-key").isVisible(), true);
+  assert.match(await page.locator("#notestamp").textContent(), /consensus/);
+});
+
 ui("every source view renders that source's OWN ratings", async page => {
   const data = payload();
   // Post-flip (phases.ptr null) the era pin makes an era:"ptr" product unreachable by
@@ -397,7 +439,7 @@ ui("the What-changed strip agrees with the arrows the grid actually draws", asyn
   // strip went on printing consensus letters over it (audit 2026-07-24, C3).
   await page.evaluate(() => document.querySelector('#srcseg button[data-source="projection"]').click());
   await page.waitForTimeout(200);
-  const oursRe = new RegExp(`Ours: ${reEsc(fcPatchOf(payload().meta))}`);
+  const oursRe = new RegExp(`${reEsc(fcPatchOf(payload().meta))} Forecast`);
   agrees(await read(), "projection", oursRe);
 
   // The lane really does switch when there IS something to narrate — otherwise the whole
@@ -1851,7 +1893,7 @@ for (const [patch, liveSeason, date, projectionVersion] of [
       });
       assert.equal(pb.disabled, false, "the frozen forecast must be viewable in the live view");
       assert.ok(pb.title.includes(`FROZEN pre-launch ${patch} forecast, declared ${date}`));
-      assert.ok(pb.label.includes(`Ours: ${patch}`));
+      assert.ok(pb.label.includes(`${patch} Forecast`));
       assert.equal(await page.locator("#forecast-grade").isVisible(), false);
 
       // select it: the column qualifier (.hqual — the anti-misattribution surface) must
@@ -2726,6 +2768,12 @@ for (const fresh of [false, true]) test(`the phone opening screen includes a com
     assert.match(note, /sources disagree/);
     assert.equal(await page.locator('.score-note #count').isVisible(), true);
     assert.equal(await page.locator('.score-note #notestamp').isVisible(), true);
+    if (payload().listScenario) {
+      assert.equal(await page.locator('#source-details').evaluate(el => el.open), false);
+      assert.equal(await page.locator('#list-summary').isVisible(), true);
+      const changes = await page.locator('.grade-diffs li').count();
+      assert.ok((await page.locator('#list-summary').innerText()).includes(`changes ${changes} grade`));
+    }
     assert.ok(note.includes(payload().meta.latestSnapshot), 'the snapshot remains visible with phone controls closed');
     const row = page.locator('.row').first();
     const box = await row.boundingBox();
@@ -3297,7 +3345,7 @@ ui("cycle open: the PTR tab shows the forecast letters, and leaving it restores 
   await page.waitForTimeout(120);
   v = await lensOf(page);
   assert.deepEqual(await tiersOf(page, spec.class, spec.spec), consensus, "an explicit pick in the tab wins");
-  assert.ok(v.note.includes(`which you picked. This tab's own letters are Ours: ${fcPatchOf(data.meta)}`),
+  assert.ok(v.note.includes(`which you picked. Choose ${fcPatchOf(data.meta)} Forecast`),
     `the note says the reader chose these letters: "${v.note}"`);
   assert.doesNotMatch(v.note, /12\.0\.7/, "the note names the live patch, never a Season 1 one");
   assert.match(v.hash, /src=consensus/, "the URL keeps the explicit pick");

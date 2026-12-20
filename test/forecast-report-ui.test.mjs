@@ -34,14 +34,19 @@ const ui = (name, fn) => test(name, { skip: !playwright ? "playwright not instal
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = [], requests = [];
   page.on("pageerror", e => errors.push(e.message));
-  page.on("request", r => { if (/^https?:/.test(r.url())) requests.push(r.url()); });
+  const stylesheet = "https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap";
+  await page.route("https://fonts.googleapis.com/**", route => route.abort());
+  page.on("request", r => {
+    if (r.resourceType() === "stylesheet" && r.url() === stylesheet) return;
+    if (/^https?:/.test(r.url())) requests.push(r.url());
+  });
   try {
     await page.goto(pathToFileURL(artifact).href);
     await fn(page, requests);
     assert.deepEqual(errors, [], "report has no runtime errors");
     const pixel = VISIT_COUNTER.endpoint + "?p=%2Fforecast-report.html";
     assert.deepEqual(requests.filter(url => !url.startsWith(pixel)), [], "source citations do not request external content on load or disclosure");
-    assert.ok(requests.length >= 1, "the page's one outside request is its visit pixel (refused in a test run)");
+    assert.ok(requests.length >= 1, "the page includes its visit pixel (refused in a test run)");
     assert.equal(await page.locator("script").count(), 0);
   } finally { await page.close(); }
 });
@@ -138,7 +143,10 @@ ui("forecast report keyboard reaches checkpoints, opens disclosures and returns 
   // Explicit focus still verifies keyboard activation and its visible focus indicator.
   if (ENGINE === "webkit") await page.locator('header > a[href="./"]').focus();
   else await page.keyboard.press("Tab");
-  assert.equal(await page.evaluate(() => document.activeElement.textContent), "← Spec Tracker");
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), "Spec Tracker");
+  assert.equal(await page.locator("header .brandmark rect").count(), 4);
+  assert.equal(await page.locator("body").evaluate(e => getComputedStyle(e).fontSize), "16px");
+  assert.match(await page.locator("h1").evaluate(e => getComputedStyle(e).fontFamily), /Cinzel/);
   const outline = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
   assert.equal(outline, "solid");
   await page.locator('a[href="#checkpoint-28"]').focus();

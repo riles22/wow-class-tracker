@@ -14,6 +14,23 @@ const FROZEN_FC = META.frozenForecast ?? null;
 const FC_PATCH = FROZEN_FC?.declaredPhase ? String(FROZEN_FC.declaredPhase).split("-")[0]
   : PHASE.ptr ? String(PHASE.ptr.label ?? PHASE.ptr.marker ?? "").replace(/\s+PTR$/i, "")
   : seasonLabelOf(SEASON_ORDER[SEASON_ORDER.indexOf(PHASE.liveSeason) + 1]);
+/* A matching letter alone can hide a score adjustment. Compare both, and
+   never call an evidence blend or a frozen record an untouched live grade. */
+function liveBaseline(s, b){
+  const p = s.projection?.[b], c = s.consensus?.[b], parts = p?.parts;
+  return !FROZEN_FC && !!parts && !!c && parts.testing == null && parts.dummy == null
+    && parts.ptrList == null && parts.shift === 0 && p.score === c.score && p.tier === c.tier;
+}
+function forecastKey(rows){
+  const grades = rows.flatMap(s => ["raid","mplus"].map(b => s.projection?.[b])).filter(Boolean);
+  if(!grades.length) return "No forecast grades in this selection.";
+  const low = grades.filter(p => p.confidence === "low").length;
+  const prior = grades.filter(p => p.confidence === "prior-only").length;
+  const baseline = rows.some(s => ["raid","mplus"].some(b => liveBaseline(s, b)));
+  return `${low} of ${grades.length} forecast grades have low confidence.`
+    + (prior ? ` ${prior} have no PTR evidence.` : "")
+    + (baseline ? " Baseline = live grade and score with no PTR adjustment." : "");
+}
 /* What the LIVE forecast is actually built from today, read off the cells' own parts
    (2026-12-05, visitor audit). The disclosure and the button title used to list every input
    the model CAN take: "PTR raid/M+ testing, Dummy Dome data and the external tier list". On
