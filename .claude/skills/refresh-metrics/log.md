@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-20 (~17:10 UTC, local scheduled run) — Archon numbers
+
+- Archon through the browser lane: all seven number series written. Mythic DPS/HPS and raid Popularity asOf 12-20, Heroic DPS/HPS 12-19, M+ score and M+ Popularity 12-19 (healers 12-20). Medians +0.1% to +0.6%; largest moves Blood Death Knight Heroic +1.4%, Protection Paladin Mythic +1.1%, Discipline Priest Mythic HPS +1.1% and Heroic HPS +0.5%, Destruction Warlock M+ score +0.6%. Survivability: 40 tiers, 3 changed (Survival Hunter B → C, Protection Paladin B → A, Guardian Druid C → B). No value-move or family-median finding.
+- Warcraft Logs PTR testing (step 9) skipped: the zone-60 `snapshot` is 2 days old and rows are stored. Next read due 12-21.
+- Bloodmallet, Murlok, Mythicstats, SimC, WoWMeta and the WCL leaderboards were read by today's nightly and were not repeated.
+
 ## 2026-12-20T15:51:47.000Z — nightly agent notes
 
 - 2026-12-20 nightly: Murlok 40 rows (source date 2026-12-20) and Mythicstats period 1094 40 rows applied from metrics-fetch/updates.json; check-stable-metrics OK. SimC MID2_Raid new build HEAD 75d9aed5ce (12.1.7.71586, hotfix 2026-12-18): 24 specs merged, asOf 2026-12-20 (Last-Modified). Bloodmallet 24/24 charts still 2026-12-16, identical, nothing merged. WoWMeta snapshotDate 2026-09-15, 0/40 changed. WCL leaderboards: raid 360 / M+ 320 rows landed by the collector, retired 0. Archon blocked.

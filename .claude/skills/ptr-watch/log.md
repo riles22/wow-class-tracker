@@ -25,6 +25,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-20 (~17:05 UTC, local scheduled run) — 0 feed entries
+
+- Official ledger: live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) equal to the stored ledger except check times; installed; `check-official-notes --base=HEAD` passes. No new "Midnight Hotfixes" topic.
+- Eclipse thread 2437748 still ends at post 10 (12-15, version 1); posts 1 (v4), 6, 7, 8 (v3) and 9 keep their versions. Wowhead RSS (40 items), the news index (top id 384308), the blue tracker and the forum staff-post feed: no 12.2 PTR build, PTR hotfix round or live class tuning since post 10. New staff posts are all WoW: Forever or Classic; new 12.2 articles are decor, a nemesis boss and cosmetics.
+- No new set review or per-spec 12.2 writeup source. Outlaw Rogue is still the only spec without a set review; 34 specs have no writeup.
+- Bugs: `checkedThrough` stays 2026-12-15, the newest feed entry; nothing newer to compare the open bugs with. The Discord scan is not due: no entry is dated on or after its 2026-12-16 scanned-through date.
+- No new cycle or thread. WCL PTR testing is in the refresh-metrics log.
+
 ## 2026-12-20T15:51:47.000Z — nightly agent notes
 
 - 2026-12-20 nightly: 12.2 thread 2437748 unchanged (highest post #10, 2026-12-15, already logged; versions 4/1/1/3/1/1). Wowhead RSS, news index, news search ('12.2 PTR', 'hotfixes'), blue tracker and forum staff feed swept: no new 12.2 development-notes post, no PTR hotfix round, no live 12.1.7 hotfix after 12-15, no new Midnight hotfix compilation topic. Official-notes ledger: 2336376/2382684/2437078 unchanged sections, 0 unresolved, checkedAt moved to 2026-12-20T15:50:39Z. Feed entries added: 0. Known bugs: no feed entry newer than checkedThrough 2026-12-15 (25 open), nothing to compare. RSS 12.2 tier-set reviews (Prot Warrior, Elemental, Windwalker, Balance, Mistweaver, Vengeance) already recorded as ptrSetReview. Coverage: 34 of 40 specs still have no 12.2 writeup; no cited 12.2 writeup source found this run. No 12.2 tier list registered or reported. WCL 12.2: none written (probe-only).

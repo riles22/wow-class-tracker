@@ -1,14 +1,6 @@
 {
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
-  "videos": [
-    {
-      "id": "wN-_BFGPI7k",
-      "creator": "Kalamazi",
-      "title": "My Biggest Concerns With 12.2 Warlock | PTR Feedback",
-      "published": "2026-12-20",
-      "queuedAt": "2026-12-20"
-    }
-  ],
+  "videos": [],
   "skipped": [
     {
       "id": "02rLfzEKLq4",
@@ -3614,6 +3606,13 @@
       "title": "State of Disc Priest In 60 Seconds!",
       "reason": "Captions read in full 2026-12-19: a 58-second recap of the Season 3 Discipline design (execute focus, the new set, more pet uptime and mana, softer Atonement falloff). It describes the changes and asks viewers what they think; it gives no read of how strong the spec is.",
       "verifiedAt": "2026-12-19"
+    },
+    {
+      "id": "wN-_BFGPI7k",
+      "creator": "Kalamazi",
+      "title": "My Biggest Concerns With 12.2 Warlock | PTR Feedback",
+      "reason": "Captions read in full 2026-12-20: design feedback on the Season 3 sets, talent paths and buttons of all three Warlock specs. He rates them on enjoyment, not on strength against other specs. What he says about strength (Affliction feels very good but will lose damage when the Wither bug is fixed; Demonology's 4-set is weak in AoE) repeats his live 12.2 PTR takes of 2026-12-09 to 12-15 and the open Affliction bugs already on file.",
+      "verifiedAt": "2026-12-20"
     }
   ],
   "seen": [

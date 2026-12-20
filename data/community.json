@@ -384,7 +384,7 @@
           "credential": "Wowhead healer guide author — cross-class healer coverage; takes scoped to the specs he reviews",
           "url": "https://www.youtube.com/watch?v=-kDDZC6qy5U",
           "channelId": "UCzFK2Yn2gu20AWV1raNbiOQ",
-          "latest": "How Is Healing in Midnight Season 2? (v-h_ahehYaA, 2026-10-06) — distilled 2026-10-06 into 5 takes, his end-of-season healing summation after Mythic Ula’tek and +20s on both Priest specs: Holy Priest buff in M+ (both Priest specs can compete at +20, i.e. inside the 0.1% title range, and Holy’s freedom from mana is why it is in a fantastic position — which he says is not sustainable design), Discipline Priest mixed in M+ (pushes far from the start but falls off in some dungeons, and he counts it among the healers lagging behind; the dungeon Atonement change was a massive step up with room to go further), Restoration Druid buff in BOTH brackets on one claim (rising through the M+ ranks on accumulated buffs, and as a direct consequence now one of the top raid HPS healers — his worked example for wanting separate raid and M+ healing modifiers), and Mistweaver Monk nerf in raid (the late mastery rework of the previous PTR cycle left it, in his view, in a very poor raid position). His Holy Paladin and Restoration Shaman passages are mana-economy design criticism, and his single Preservation sentence illustrates the modifier tension rather than stating a standing read, so none of the three was distilled.",
+          "latest": "PTR M+ and Dummy DOME Testing (fCvpJcNBkoc, 2026-12-19) — distilled 2026-12-20: Restoration Druid looked weak in the group's raid healing test.",
           "specs": [
             "Restoration"
           ]
@@ -1135,7 +1135,7 @@
           "credential": "Wowhead healer guide author — cross-class healer coverage; takes scoped to the specs he reviews",
           "url": "https://www.youtube.com/watch?v=-kDDZC6qy5U",
           "channelId": "UCzFK2Yn2gu20AWV1raNbiOQ",
-          "latest": "How Is Healing in Midnight Season 2? (v-h_ahehYaA, 2026-10-06) — distilled 2026-10-06 into 5 takes, his end-of-season healing summation after Mythic Ula’tek and +20s on both Priest specs: Holy Priest buff in M+ (both Priest specs can compete at +20, i.e. inside the 0.1% title range, and Holy’s freedom from mana is why it is in a fantastic position — which he says is not sustainable design), Discipline Priest mixed in M+ (pushes far from the start but falls off in some dungeons, and he counts it among the healers lagging behind; the dungeon Atonement change was a massive step up with room to go further), Restoration Druid buff in BOTH brackets on one claim (rising through the M+ ranks on accumulated buffs, and as a direct consequence now one of the top raid HPS healers — his worked example for wanting separate raid and M+ healing modifiers), and Mistweaver Monk nerf in raid (the late mastery rework of the previous PTR cycle left it, in his view, in a very poor raid position). His Holy Paladin and Restoration Shaman passages are mana-economy design criticism, and his single Preservation sentence illustrates the modifier tension rather than stating a standing read, so none of the three was distilled.",
+          "latest": "PTR M+ and Dummy DOME Testing (fCvpJcNBkoc, 2026-12-19) — distilled 2026-12-20: Holy Priest's raid healing is inflated by a bug, and he expects the low B tier once it is fixed.",
           "verifiedDate": "2026-06-18",
           "specs": [
             "Discipline",
@@ -1166,7 +1166,7 @@
             "Discipline"
           ],
           "channelId": "UCxy6bJJ49XFSTxSPiU9wmpw",
-          "latest": "Icy Veins Discipline Priest guide last updated Jun 15, 2026 (Patch 12.0.7); byline 'Clandon, Healer in Vindicatum and Owner of Warcraft Priests Class Discord.'",
+          "latest": "Calibration Chamber Testing with Streamers/TCers! (36-yeC6PYOQ, 2026-12-20) — distilled 2026-12-20 into one 12.2 PTR raid take: Discipline is strong enough to need toning down, its multi-target damage above all.",
           "verifiedDate": "2026-06-15",
           "discordMark": {
             "server": "Warcraft Priests",

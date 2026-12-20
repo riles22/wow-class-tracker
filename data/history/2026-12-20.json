@@ -163,7 +163,7 @@
             "bracket": "raid",
             "role": "DPS",
             "url": "https://www.icy-veins.com/wow/dps-rankings-tier-list",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "published": "2026-11-30",
             "seasonVerified": "s2"
           },
@@ -171,7 +171,7 @@
             "bracket": "raid",
             "role": "Healer",
             "url": "https://www.icy-veins.com/wow/healer-rankings-tier-list",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "published": "2026-11-30",
             "seasonVerified": "s2"
           },
@@ -179,7 +179,7 @@
             "bracket": "raid",
             "role": "Tank",
             "url": "https://www.icy-veins.com/wow/tank-rankings-tier-list",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "published": "2026-11-30",
             "seasonVerified": "s2"
           },
@@ -187,7 +187,7 @@
             "bracket": "mplus",
             "role": "DPS",
             "url": "https://www.icy-veins.com/wow/mythic-dps-tier-list",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "published": "2026-11-30",
             "seasonVerified": "s2"
           },
@@ -195,7 +195,7 @@
             "bracket": "mplus",
             "role": "Healer",
             "url": "https://www.icy-veins.com/wow/mythic-healer-tier-list",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "published": "2026-11-30",
             "seasonVerified": "s2"
           },
@@ -203,7 +203,7 @@
             "bracket": "mplus",
             "role": "Tank",
             "url": "https://www.icy-veins.com/wow/mythic-tank-tier-list",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "published": "2026-11-30",
             "seasonVerified": "s2"
           }
@@ -249,7 +249,7 @@
             "bracket": "raid",
             "role": "DPS",
             "url": "https://www.wowhead.com/guide/classes/tier-lists/dps-rankings-raids",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "published": "2026-12-02",
             "seasonVerified": "s2"
           },
@@ -257,7 +257,7 @@
             "bracket": "raid",
             "role": "Healer",
             "url": "https://www.wowhead.com/guide/classes/tier-lists/healer-rankings-raids",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "published": "2026-11-03",
             "seasonVerified": "s2"
           },
@@ -265,7 +265,7 @@
             "bracket": "raid",
             "role": "Tank",
             "url": "https://www.wowhead.com/guide/classes/tier-lists/tank-rankings-raids",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "published": "2026-12-02",
             "seasonVerified": "s2"
           },
@@ -273,7 +273,7 @@
             "bracket": "mplus",
             "role": "DPS",
             "url": "https://www.wowhead.com/guide/classes/tier-lists/dps-rankings-mythic-plus",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "published": "2026-10-22",
             "seasonVerified": "s2"
           },
@@ -281,7 +281,7 @@
             "bracket": "mplus",
             "role": "Healer",
             "url": "https://www.wowhead.com/guide/classes/tier-lists/healer-rankings-mythic-plus",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "published": "2026-10-13",
             "seasonVerified": "s2"
           },
@@ -289,7 +289,7 @@
             "bracket": "mplus",
             "role": "Tank",
             "url": "https://www.wowhead.com/guide/classes/tier-lists/tank-rankings-mythic-plus",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "published": "2026-10-23",
             "seasonVerified": "s2"
           }
@@ -308,42 +308,42 @@
             "bracket": "raid",
             "role": "DPS",
             "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/mythic/all-bosses",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "seasonVerified": "s2"
           },
           {
             "bracket": "raid",
             "role": "Healer",
             "url": "https://www.archon.gg/wow/tier-list/healer-rankings/raid/mythic/all-bosses",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "seasonVerified": "s2"
           },
           {
             "bracket": "raid",
             "role": "Tank",
             "url": "https://www.archon.gg/wow/tier-list/tank-rankings/raid/mythic/all-bosses",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "seasonVerified": "s2"
           },
           {
             "bracket": "mplus",
             "role": "DPS",
             "url": "https://www.archon.gg/wow/tier-list/dps-rankings/mythic-plus/10/all-dungeons/this-week",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "seasonVerified": "s2"
           },
           {
             "bracket": "mplus",
             "role": "Healer",
             "url": "https://www.archon.gg/wow/tier-list/healer-rankings/mythic-plus/10/all-dungeons/this-week",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "seasonVerified": "s2"
           },
           {
             "bracket": "mplus",
             "role": "Tank",
             "url": "https://www.archon.gg/wow/tier-list/tank-rankings/mythic-plus/10/all-dungeons/this-week",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "seasonVerified": "s2"
           },
           {
@@ -351,7 +351,7 @@
             "role": "All",
             "label": "Survivability tiers (Mythic raid)",
             "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/mythic/all-bosses",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "seasonVerified": "s2",
             "ancillary": true
           },
@@ -360,7 +360,7 @@
             "role": "DPS",
             "label": "Heroic rankings — DPS (95th-pct numbers)",
             "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/heroic/all-bosses",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "seasonVerified": "s2",
             "ancillary": true
           },
@@ -369,7 +369,7 @@
             "role": "Healer",
             "label": "Heroic rankings — Healer (95th-pct numbers)",
             "url": "https://www.archon.gg/wow/tier-list/healer-rankings/raid/heroic/all-bosses",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "seasonVerified": "s2",
             "ancillary": true
           },
@@ -378,7 +378,7 @@
             "role": "Tank",
             "label": "Heroic rankings — Tank (95th-pct numbers)",
             "url": "https://www.archon.gg/wow/tier-list/tank-rankings/raid/heroic/all-bosses",
-            "snapshot": "2026-12-19",
+            "snapshot": "2026-12-20",
             "seasonVerified": "s2",
             "ancillary": true
           }
@@ -808,8 +808,8 @@
         "mplus": "A"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 5,
-        "archon|raid|Popularity": 9,
+        "archon|raid|95th pct DPS (Mythic)": 3,
+        "archon|raid|Popularity": 8,
         "archon|mplus|M+ score (95th pct)": 5,
         "archon|mplus|Popularity": 10,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 7,
@@ -876,7 +876,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A+",
-          "score": 85,
+          "score": 86,
           "confidence": "low"
         },
         "mplus": {
@@ -888,7 +888,7 @@
       "trialProjection": {
         "raid": {
           "tier": "S",
-          "score": 93,
+          "score": 94,
           "confidence": "low"
         },
         "mplus": {
@@ -920,7 +920,7 @@
       "ranks": {
         "archon|raid|95th pct DPS (Mythic)": 17,
         "archon|raid|Popularity": 17,
-        "archon|mplus|M+ score (95th pct)": 12,
+        "archon|mplus|M+ score (95th pct)": 13,
         "archon|mplus|Popularity": 17,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 11,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 1,
@@ -956,7 +956,7 @@
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 1
       },
       "scores": {
-        "raid": 66,
+        "raid": 73,
         "mplus": 64
       },
       "consensusSources": {
@@ -976,7 +976,7 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 59,
+          "score": 66,
           "confidence": "low"
         },
         "mplus": {
@@ -987,8 +987,8 @@
       },
       "shadowProjection": {
         "raid": {
-          "tier": "A+",
-          "score": 86,
+          "tier": "S",
+          "score": 90,
           "confidence": "low"
         },
         "mplus": {
@@ -1000,7 +1000,7 @@
       "trialProjection": {
         "raid": {
           "tier": "S",
-          "score": 98,
+          "score": 100,
           "confidence": "low"
         },
         "mplus": {
@@ -1014,7 +1014,7 @@
           "icyveins": "S",
           "method": "B",
           "wowhead": "B",
-          "archon": "A"
+          "archon": "S"
         },
         "mplus": {
           "icyveins": "A",
@@ -1026,7 +1026,7 @@
     },
     "Demon Hunter|Havoc": {
       "consensus": {
-        "raid": "B",
+        "raid": "A",
         "mplus": "A"
       },
       "ranks": {
@@ -1065,7 +1065,7 @@
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 17
       },
       "scores": {
-        "raid": 55,
+        "raid": 62,
         "mplus": 70
       },
       "consensusSources": {
@@ -1084,8 +1084,8 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 55,
+          "tier": "A",
+          "score": 62,
           "confidence": "low"
         },
         "mplus": {
@@ -1097,7 +1097,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 52,
+          "score": 56,
           "confidence": "low"
         },
         "mplus": {
@@ -1109,7 +1109,7 @@
       "trialProjection": {
         "raid": {
           "tier": "B",
-          "score": 51,
+          "score": 54,
           "confidence": "low"
         },
         "mplus": {
@@ -1123,7 +1123,7 @@
           "icyveins": "B",
           "method": "B",
           "wowhead": "B",
-          "archon": "A"
+          "archon": "S"
         },
         "mplus": {
           "icyveins": "A+",
@@ -1139,7 +1139,7 @@
         "mplus": "A+"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 6,
+        "archon|raid|95th pct DPS (Mythic)": 7,
         "archon|raid|Popularity": 16,
         "archon|mplus|M+ score (95th pct)": 4,
         "archon|mplus|Popularity": 8,
@@ -1210,7 +1210,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A+",
-          "score": 85,
+          "score": 86,
           "confidence": "low"
         },
         "mplus": {
@@ -1222,7 +1222,7 @@
       "trialProjection": {
         "raid": {
           "tier": "S",
-          "score": 90,
+          "score": 92,
           "confidence": "low"
         },
         "mplus": {
@@ -1282,7 +1282,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 6
       },
       "scores": {
-        "raid": 55,
+        "raid": 49,
         "mplus": 68
       },
       "consensusSources": {
@@ -1302,7 +1302,7 @@
       "projection": {
         "raid": {
           "tier": "B",
-          "score": 55,
+          "score": 49,
           "confidence": "low"
         },
         "mplus": {
@@ -1314,7 +1314,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 55,
+          "score": 49,
           "confidence": "low"
         },
         "mplus": {
@@ -1326,7 +1326,7 @@
       "trialProjection": {
         "raid": {
           "tier": "B",
-          "score": 55,
+          "score": 49,
           "confidence": "low"
         },
         "mplus": {
@@ -1339,7 +1339,7 @@
         "raid": {
           "icyveins": "B",
           "wowhead": "B",
-          "archon": "A",
+          "archon": "B",
           "method": "B"
         },
         "mplus": {
@@ -1356,7 +1356,7 @@
         "mplus": "B"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 7,
+        "archon|raid|95th pct DPS (Mythic)": 6,
         "archon|raid|Popularity": 4,
         "archon|mplus|M+ score (95th pct)": 22,
         "archon|mplus|Popularity": 13,
@@ -1426,7 +1426,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A+",
-          "score": 84,
+          "score": 86,
           "confidence": "low"
         },
         "mplus": {
@@ -1438,7 +1438,7 @@
       "trialProjection": {
         "raid": {
           "tier": "A+",
-          "score": 85,
+          "score": 86,
           "confidence": "low"
         },
         "mplus": {
@@ -1464,13 +1464,13 @@
     },
     "Druid|Feral": {
       "consensus": {
-        "raid": "C",
+        "raid": "B",
         "mplus": "A"
       },
       "ranks": {
         "archon|raid|95th pct DPS (Mythic)": 23,
         "archon|raid|Popularity": 24,
-        "archon|mplus|M+ score (95th pct)": 13,
+        "archon|mplus|M+ score (95th pct)": 12,
         "archon|mplus|Popularity": 18,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 14,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 4,
@@ -1504,7 +1504,7 @@
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 20
       },
       "scores": {
-        "raid": 39,
+        "raid": 45,
         "mplus": 65
       },
       "consensusSources": {
@@ -1523,8 +1523,8 @@
       },
       "projection": {
         "raid": {
-          "tier": "C",
-          "score": 35,
+          "tier": "B",
+          "score": 41,
           "confidence": "low"
         },
         "mplus": {
@@ -1536,7 +1536,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "C",
-          "score": 34,
+          "score": 38,
           "confidence": "medium"
         },
         "mplus": {
@@ -1548,7 +1548,7 @@
       "trialProjection": {
         "raid": {
           "tier": "C",
-          "score": 34,
+          "score": 37,
           "confidence": "low"
         },
         "mplus": {
@@ -1562,7 +1562,7 @@
           "icyveins": "B",
           "method": "C",
           "wowhead": "C",
-          "archon": "B"
+          "archon": "A"
         },
         "mplus": {
           "icyveins": "S",
@@ -1734,7 +1734,7 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 68,
+          "score": 64,
           "confidence": "low"
         },
         "mplus": {
@@ -1746,7 +1746,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A",
-          "score": 72,
+          "score": 68,
           "confidence": "low"
         },
         "mplus": {
@@ -1758,7 +1758,7 @@
       "trialProjection": {
         "raid": {
           "tier": "A",
-          "score": 68,
+          "score": 64,
           "confidence": "low"
         },
         "mplus": {
@@ -1822,7 +1822,7 @@
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 26
       },
       "scores": {
-        "raid": 49,
+        "raid": 56,
         "mplus": 34
       },
       "consensusSources": {
@@ -1842,7 +1842,7 @@
       "projection": {
         "raid": {
           "tier": "B",
-          "score": 49,
+          "score": 56,
           "confidence": "low"
         },
         "mplus": {
@@ -1854,7 +1854,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "C",
-          "score": 29,
+          "score": 33,
           "confidence": "low"
         },
         "mplus": {
@@ -1866,7 +1866,7 @@
       "trialProjection": {
         "raid": {
           "tier": "C",
-          "score": 20,
+          "score": 23,
           "confidence": "low"
         },
         "mplus": {
@@ -1880,7 +1880,7 @@
           "icyveins": "B",
           "method": "C",
           "wowhead": "B",
-          "archon": "A"
+          "archon": "S"
         },
         "mplus": {
           "icyveins": "C",
@@ -1898,7 +1898,7 @@
       "ranks": {
         "archon|raid|95th pct DPS (Mythic)": 4,
         "archon|raid|Popularity": 21,
-        "archon|mplus|M+ score (95th pct)": 24,
+        "archon|mplus|M+ score (95th pct)": 25,
         "archon|mplus|Popularity": 23,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 12,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 23,
@@ -1966,7 +1966,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A",
-          "score": 66,
+          "score": 67,
           "confidence": "medium"
         },
         "mplus": {
@@ -1978,7 +1978,7 @@
       "trialProjection": {
         "raid": {
           "tier": "A",
-          "score": 61,
+          "score": 63,
           "confidence": "medium"
         },
         "mplus": {
@@ -2110,7 +2110,7 @@
     },
     "Hunter|Beast Mastery": {
       "consensus": {
-        "raid": "C",
+        "raid": "B",
         "mplus": "B"
       },
       "ranks": {
@@ -2149,7 +2149,7 @@
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 21
       },
       "scores": {
-        "raid": 34,
+        "raid": 40,
         "mplus": 57
       },
       "consensusSources": {
@@ -2169,7 +2169,7 @@
       "projection": {
         "raid": {
           "tier": "C",
-          "score": 30,
+          "score": 36,
           "confidence": "low"
         },
         "mplus": {
@@ -2180,8 +2180,8 @@
       },
       "shadowProjection": {
         "raid": {
-          "tier": "C",
-          "score": 38,
+          "tier": "B",
+          "score": 42,
           "confidence": "low"
         },
         "mplus": {
@@ -2193,7 +2193,7 @@
       "trialProjection": {
         "raid": {
           "tier": "C",
-          "score": 30,
+          "score": 33,
           "confidence": "low"
         },
         "mplus": {
@@ -2207,7 +2207,7 @@
           "icyveins": "C",
           "method": "B",
           "wowhead": "C",
-          "archon": "C"
+          "archon": "B"
         },
         "mplus": {
           "icyveins": "A+",
@@ -2223,7 +2223,7 @@
         "mplus": "B"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 3,
+        "archon|raid|95th pct DPS (Mythic)": 5,
         "archon|raid|Popularity": 5,
         "archon|mplus|M+ score (95th pct)": 19,
         "archon|mplus|Popularity": 19,
@@ -2293,7 +2293,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 56,
+          "score": 57,
           "confidence": "low"
         },
         "mplus": {
@@ -2305,7 +2305,7 @@
       "trialProjection": {
         "raid": {
           "tier": "B",
-          "score": 43,
+          "score": 45,
           "confidence": "low"
         },
         "mplus": {
@@ -2331,11 +2331,11 @@
     },
     "Hunter|Survival": {
       "consensus": {
-        "raid": "C",
+        "raid": "B",
         "mplus": "B"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 22,
+        "archon|raid|95th pct DPS (Mythic)": 20,
         "archon|raid|Popularity": 25,
         "archon|mplus|M+ score (95th pct)": 16,
         "archon|mplus|Popularity": 25,
@@ -2372,7 +2372,7 @@
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 16
       },
       "scores": {
-        "raid": 39,
+        "raid": 45,
         "mplus": 54
       },
       "consensusSources": {
@@ -2391,8 +2391,8 @@
       },
       "projection": {
         "raid": {
-          "tier": "C",
-          "score": 39,
+          "tier": "B",
+          "score": 45,
           "confidence": "low"
         },
         "mplus": {
@@ -2404,7 +2404,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 47,
+          "score": 51,
           "confidence": "medium"
         },
         "mplus": {
@@ -2416,7 +2416,7 @@
       "trialProjection": {
         "raid": {
           "tier": "B",
-          "score": 51,
+          "score": 54,
           "confidence": "medium"
         },
         "mplus": {
@@ -2430,7 +2430,7 @@
           "icyveins": "B",
           "method": "C",
           "wowhead": "C",
-          "archon": "B"
+          "archon": "A"
         },
         "mplus": {
           "icyveins": "A",
@@ -2442,7 +2442,7 @@
     },
     "Mage|Arcane": {
       "consensus": {
-        "raid": "A+",
+        "raid": "S",
         "mplus": "A+"
       },
       "ranks": {
@@ -2484,7 +2484,7 @@
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 11
       },
       "scores": {
-        "raid": 81,
+        "raid": 88,
         "mplus": 82
       },
       "consensusSources": {
@@ -2503,8 +2503,8 @@
       },
       "projection": {
         "raid": {
-          "tier": "A+",
-          "score": 85,
+          "tier": "S",
+          "score": 92,
           "confidence": "low"
         },
         "mplus": {
@@ -2516,7 +2516,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A",
-          "score": 67,
+          "score": 71,
           "confidence": "low"
         },
         "mplus": {
@@ -2528,7 +2528,7 @@
       "trialProjection": {
         "raid": {
           "tier": "A+",
-          "score": 79,
+          "score": 82,
           "confidence": "low"
         },
         "mplus": {
@@ -2542,7 +2542,7 @@
           "icyveins": "A+",
           "method": "S",
           "wowhead": "A",
-          "archon": "A"
+          "archon": "S"
         },
         "mplus": {
           "icyveins": "S+",
@@ -2570,7 +2570,7 @@
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 5T)": 18,
         "warcraftlogs|mplus|Median raw DPS (12.1 PTR M+ keys, pooled)": 15,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 21,
-        "archon|raid|95th pct DPS (Heroic)": 26,
+        "archon|raid|95th pct DPS (Heroic)": 27,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 25,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 26,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 21,
@@ -2586,7 +2586,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 20,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 26,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 25,
-        "archon|raid|95th pct DPS (Mythic)": 20,
+        "archon|raid|95th pct DPS (Mythic)": 21,
         "archon|raid|Popularity": 25,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 25,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 26,
@@ -2626,7 +2626,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "C",
-          "score": 38,
+          "score": 39,
           "confidence": "low"
         },
         "mplus": {
@@ -2638,7 +2638,7 @@
       "trialProjection": {
         "raid": {
           "tier": "C",
-          "score": 31,
+          "score": 32,
           "confidence": "low"
         },
         "mplus": {
@@ -2670,7 +2670,7 @@
       "ranks": {
         "archon|raid|95th pct DPS (Mythic)": 19,
         "archon|raid|Popularity": 20,
-        "archon|mplus|M+ score (95th pct)": 25,
+        "archon|mplus|M+ score (95th pct)": 24,
         "archon|mplus|Popularity": 11,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 4,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 22,
@@ -2706,7 +2706,7 @@
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 19
       },
       "scores": {
-        "raid": 60,
+        "raid": 67,
         "mplus": 39
       },
       "consensusSources": {
@@ -2725,8 +2725,8 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 56,
+          "tier": "A",
+          "score": 63,
           "confidence": "low"
         },
         "mplus": {
@@ -2738,7 +2738,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 46,
+          "score": 50,
           "confidence": "low"
         },
         "mplus": {
@@ -2750,7 +2750,7 @@
       "trialProjection": {
         "raid": {
           "tier": "B",
-          "score": 41,
+          "score": 44,
           "confidence": "low"
         },
         "mplus": {
@@ -2764,7 +2764,7 @@
           "icyveins": "A",
           "method": "B",
           "wowhead": "B",
-          "archon": "A"
+          "archon": "S"
         },
         "mplus": {
           "icyveins": "B",
@@ -2990,8 +2990,8 @@
         "mplus": "A"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 9,
-        "archon|raid|Popularity": 14,
+        "archon|raid|95th pct DPS (Mythic)": 8,
+        "archon|raid|Popularity": 13,
         "archon|mplus|M+ score (95th pct)": 11,
         "archon|mplus|Popularity": 16,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 9,
@@ -3059,7 +3059,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 56,
+          "score": 57,
           "confidence": "medium"
         },
         "mplus": {
@@ -3071,7 +3071,7 @@
       "trialProjection": {
         "raid": {
           "tier": "B",
-          "score": 44,
+          "score": 46,
           "confidence": "medium"
         },
         "mplus": {
@@ -3101,7 +3101,7 @@
         "mplus": "S"
       },
       "ranks": {
-        "archon|raid|95th pct HPS (Mythic)": 5,
+        "archon|raid|95th pct HPS (Mythic)": 6,
         "archon|raid|Popularity": 3,
         "archon|mplus|M+ score (95th pct)": 1,
         "archon|mplus|Popularity": 1,
@@ -3380,7 +3380,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A+",
-          "score": 77,
+          "score": 78,
           "confidence": "low"
         },
         "mplus": {
@@ -3392,7 +3392,7 @@
       "trialProjection": {
         "raid": {
           "tier": "A+",
-          "score": 82,
+          "score": 84,
           "confidence": "low"
         },
         "mplus": {
@@ -3422,7 +3422,7 @@
         "mplus": "B"
       },
       "ranks": {
-        "archon|raid|95th pct HPS (Mythic)": 6,
+        "archon|raid|95th pct HPS (Mythic)": 5,
         "archon|raid|Popularity": 7,
         "archon|mplus|M+ score (95th pct)": 3,
         "archon|mplus|Popularity": 6,
@@ -3579,8 +3579,8 @@
       },
       "projection": {
         "raid": {
-          "tier": "A+",
-          "score": 81,
+          "tier": "A",
+          "score": 73,
           "confidence": "low"
         },
         "mplus": {
@@ -3591,8 +3591,8 @@
       },
       "shadowProjection": {
         "raid": {
-          "tier": "A+",
-          "score": 81,
+          "tier": "A",
+          "score": 73,
           "confidence": "low"
         },
         "mplus": {
@@ -3603,8 +3603,8 @@
       },
       "trialProjection": {
         "raid": {
-          "tier": "A+",
-          "score": 81,
+          "tier": "A",
+          "score": 73,
           "confidence": "low"
         },
         "mplus": {
@@ -3634,10 +3634,10 @@
         "mplus": "B"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 8,
+        "archon|raid|95th pct DPS (Mythic)": 9,
         "archon|raid|Popularity": 12,
-        "archon|mplus|M+ score (95th pct)": 21,
-        "archon|mplus|Popularity": 11,
+        "archon|mplus|M+ score (95th pct)": 20,
+        "archon|mplus|Popularity": 12,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 17,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 17,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 16,
@@ -3705,7 +3705,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A+",
-          "score": 81,
+          "score": 83,
           "confidence": "medium"
         },
         "mplus": {
@@ -3717,7 +3717,7 @@
       "trialProjection": {
         "raid": {
           "tier": "A+",
-          "score": 82,
+          "score": 83,
           "confidence": "low"
         },
         "mplus": {
@@ -3743,12 +3743,12 @@
     },
     "Rogue|Assassination": {
       "consensus": {
-        "raid": "A",
+        "raid": "A+",
         "mplus": "S"
       },
       "ranks": {
         "archon|raid|95th pct DPS (Mythic)": 15,
-        "archon|raid|Popularity": 18,
+        "archon|raid|Popularity": 17,
         "archon|mplus|M+ score (95th pct)": 7,
         "archon|mplus|Popularity": 19,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 25,
@@ -3782,7 +3782,7 @@
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 25
       },
       "scores": {
-        "raid": 68,
+        "raid": 75,
         "mplus": 89
       },
       "consensusSources": {
@@ -3802,7 +3802,7 @@
       "projection": {
         "raid": {
           "tier": "A+",
-          "score": 75,
+          "score": 82,
           "confidence": "low"
         },
         "mplus": {
@@ -3814,7 +3814,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 45,
+          "score": 49,
           "confidence": "low"
         },
         "mplus": {
@@ -3826,7 +3826,7 @@
       "trialProjection": {
         "raid": {
           "tier": "C",
-          "score": 34,
+          "score": 37,
           "confidence": "low"
         },
         "mplus": {
@@ -3840,7 +3840,7 @@
           "icyveins": "A+",
           "method": "B",
           "wowhead": "A",
-          "archon": "A"
+          "archon": "S"
         },
         "mplus": {
           "icyveins": "S+",
@@ -3852,13 +3852,13 @@
     },
     "Rogue|Outlaw": {
       "consensus": {
-        "raid": "C",
+        "raid": "B",
         "mplus": "A"
       },
       "ranks": {
         "archon|raid|95th pct DPS (Mythic)": 27,
         "archon|raid|Popularity": 27,
-        "archon|mplus|M+ score (95th pct)": 19,
+        "archon|mplus|M+ score (95th pct)": 20,
         "archon|mplus|Popularity": 27,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 23,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 11,
@@ -3872,7 +3872,7 @@
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 5T)": 14,
         "warcraftlogs|mplus|Median raw DPS (12.1 PTR M+ keys, pooled)": 16,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 27,
-        "archon|raid|95th pct DPS (Heroic)": 27,
+        "archon|raid|95th pct DPS (Heroic)": 26,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 26,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 27,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 26,
@@ -3892,7 +3892,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 24
       },
       "scores": {
-        "raid": 39,
+        "raid": 45,
         "mplus": 65
       },
       "consensusSources": {
@@ -3912,7 +3912,7 @@
       "projection": {
         "raid": {
           "tier": "B",
-          "score": 43,
+          "score": 49,
           "confidence": "low"
         },
         "mplus": {
@@ -3924,7 +3924,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 53,
+          "score": 57,
           "confidence": "low"
         },
         "mplus": {
@@ -3936,7 +3936,7 @@
       "trialProjection": {
         "raid": {
           "tier": "B",
-          "score": 43,
+          "score": 49,
           "confidence": "low"
         },
         "mplus": {
@@ -3950,7 +3950,7 @@
           "icyveins": "B",
           "method": "B",
           "wowhead": "C",
-          "archon": "C"
+          "archon": "B"
         },
         "mplus": {
           "icyveins": "S",
@@ -4036,7 +4036,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "S",
-          "score": 91,
+          "score": 92,
           "confidence": "low"
         },
         "mplus": {
@@ -4048,7 +4048,7 @@
       "trialProjection": {
         "raid": {
           "tier": "S",
-          "score": 89,
+          "score": 91,
           "confidence": "low"
         },
         "mplus": {
@@ -4117,7 +4117,7 @@
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 13
       },
       "scores": {
-        "raid": 49,
+        "raid": 55,
         "mplus": 96
       },
       "consensusSources": {
@@ -4137,7 +4137,7 @@
       "projection": {
         "raid": {
           "tier": "B",
-          "score": 49,
+          "score": 55,
           "confidence": "low"
         },
         "mplus": {
@@ -4149,7 +4149,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A",
-          "score": 58,
+          "score": 62,
           "confidence": "low"
         },
         "mplus": {
@@ -4161,7 +4161,7 @@
       "trialProjection": {
         "raid": {
           "tier": "A",
-          "score": 63,
+          "score": 65,
           "confidence": "low"
         },
         "mplus": {
@@ -4175,7 +4175,7 @@
           "icyveins": "B",
           "method": "B",
           "wowhead": "B",
-          "archon": "B"
+          "archon": "A"
         },
         "mplus": {
           "icyveins": "S+",
@@ -4229,7 +4229,7 @@
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 12
       },
       "scores": {
-        "raid": 49,
+        "raid": 56,
         "mplus": 54
       },
       "consensusSources": {
@@ -4249,7 +4249,7 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 59,
+          "score": 66,
           "confidence": "low"
         },
         "mplus": {
@@ -4260,8 +4260,8 @@
       },
       "shadowProjection": {
         "raid": {
-          "tier": "A",
-          "score": 71,
+          "tier": "A+",
+          "score": 75,
           "confidence": "low"
         },
         "mplus": {
@@ -4273,7 +4273,7 @@
       "trialProjection": {
         "raid": {
           "tier": "A+",
-          "score": 76,
+          "score": 79,
           "confidence": "low"
         },
         "mplus": {
@@ -4287,7 +4287,7 @@
           "icyveins": "B",
           "method": "C",
           "wowhead": "B",
-          "archon": "A"
+          "archon": "S"
         },
         "mplus": {
           "icyveins": "A",
@@ -4409,10 +4409,10 @@
         "mplus": "C"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 12,
+        "archon|raid|95th pct DPS (Mythic)": 10,
         "archon|raid|Popularity": 15,
         "archon|mplus|M+ score (95th pct)": 26,
-        "archon|mplus|Popularity": 22,
+        "archon|mplus|Popularity": 21,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 24,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 13,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 23,
@@ -4519,7 +4519,7 @@
         "mplus": "A"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 10,
+        "archon|raid|95th pct DPS (Mythic)": 11,
         "archon|raid|Popularity": 3,
         "archon|mplus|M+ score (95th pct)": 14,
         "archon|mplus|Popularity": 7,
@@ -4587,7 +4587,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A",
-          "score": 66,
+          "score": 67,
           "confidence": "low"
         },
         "mplus": {
@@ -4599,7 +4599,7 @@
       "trialProjection": {
         "raid": {
           "tier": "A",
-          "score": 68,
+          "score": 69,
           "confidence": "medium"
         },
         "mplus": {
@@ -4625,7 +4625,7 @@
     },
     "Warlock|Destruction": {
       "consensus": {
-        "raid": "B",
+        "raid": "A",
         "mplus": "B"
       },
       "ranks": {
@@ -4666,7 +4666,7 @@
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 18
       },
       "scores": {
-        "raid": 55,
+        "raid": 61,
         "mplus": 43
       },
       "consensusSources": {
@@ -4685,8 +4685,8 @@
       },
       "projection": {
         "raid": {
-          "tier": "B",
-          "score": 53,
+          "tier": "A",
+          "score": 59,
           "confidence": "low"
         },
         "mplus": {
@@ -4698,7 +4698,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 47,
+          "score": 51,
           "confidence": "low"
         },
         "mplus": {
@@ -4710,7 +4710,7 @@
       "trialProjection": {
         "raid": {
           "tier": "B",
-          "score": 47,
+          "score": 49,
           "confidence": "medium"
         },
         "mplus": {
@@ -4724,7 +4724,7 @@
           "icyveins": "B",
           "method": "A",
           "wowhead": "B",
-          "archon": "B"
+          "archon": "A"
         },
         "mplus": {
           "icyveins": "B",
@@ -4740,7 +4740,7 @@
         "mplus": "S"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 11,
+        "archon|raid|95th pct DPS (Mythic)": 12,
         "archon|raid|Popularity": 2,
         "archon|mplus|M+ score (95th pct)": 1,
         "archon|mplus|Popularity": 6,
@@ -4811,7 +4811,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "S",
-          "score": 89,
+          "score": 90,
           "confidence": "low"
         },
         "mplus": {
@@ -4823,7 +4823,7 @@
       "trialProjection": {
         "raid": {
           "tier": "S",
-          "score": 90,
+          "score": 91,
           "confidence": "low"
         },
         "mplus": {
@@ -4853,7 +4853,7 @@
         "mplus": "B"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 21,
+        "archon|raid|95th pct DPS (Mythic)": 22,
         "archon|raid|Popularity": 23,
         "archon|mplus|M+ score (95th pct)": 18,
         "archon|mplus|Popularity": 15,
@@ -4890,7 +4890,7 @@
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 3
       },
       "scores": {
-        "raid": 40,
+        "raid": 46,
         "mplus": 48
       },
       "consensusSources": {
@@ -4910,7 +4910,7 @@
       "projection": {
         "raid": {
           "tier": "B",
-          "score": 43,
+          "score": 49,
           "confidence": "low"
         },
         "mplus": {
@@ -4922,7 +4922,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A+",
-          "score": 81,
+          "score": 85,
           "confidence": "low"
         },
         "mplus": {
@@ -4934,7 +4934,7 @@
       "trialProjection": {
         "raid": {
           "tier": "S",
-          "score": 96,
+          "score": 99,
           "confidence": "medium"
         },
         "mplus": {
@@ -4948,7 +4948,7 @@
           "icyveins": "C",
           "method": "B",
           "wowhead": "C",
-          "archon": "B"
+          "archon": "A"
         },
         "mplus": {
           "icyveins": "A",
@@ -4994,7 +4994,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 5
       },
       "scores": {
-        "raid": 67,
+        "raid": 60,
         "mplus": 54
       },
       "consensusSources": {
@@ -5014,7 +5014,7 @@
       "projection": {
         "raid": {
           "tier": "A+",
-          "score": 81,
+          "score": 74,
           "confidence": "low"
         },
         "mplus": {
@@ -5026,7 +5026,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A+",
-          "score": 81,
+          "score": 74,
           "confidence": "low"
         },
         "mplus": {
@@ -5038,7 +5038,7 @@
       "trialProjection": {
         "raid": {
           "tier": "A+",
-          "score": 81,
+          "score": 74,
           "confidence": "low"
         },
         "mplus": {
@@ -5052,7 +5052,7 @@
           "icyveins": "A",
           "method": "B",
           "wowhead": "B",
-          "archon": "S"
+          "archon": "A"
         },
         "mplus": {
           "icyveins": "A",

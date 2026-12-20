@@ -24,6 +24,16 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-20 (~17:20 UTC, local scheduled run) · 3 videos read · 3 takes · 0 metaNotes · queue 1→0
+
+44 of 44 feeds read; 192 unseen in-cycle videos (since 2026-12-03). Anonymous yt-dlp lane: three captions landed (the queued video, then two from the backlog), the fourth answered HTTP 429 (7C1LXOhW4bQ) and the loop stopped there with no retry.
+
+- AutomaticJak fCvpJcNBkoc (12-19, 2h37m stream, a group test of raid healers on the PTR training dummies): two 12.2 PTR raid takes from his closing part alone. Holy Priest nerf (supersedes his 12-11 raid take: the numbers are inflated by the Echo of Light bug, and he would put a fixed Holy Priest low in B); Restoration Druid nerf (his first 12.2 read; it rests on the earlier test and a tester's notes, and the take says so). His Discipline, Preservation, Mistweaver, Shaman and Holy Paladin lines repeat reads already on file, three of them from the same date. He says a finished raid healer tier list is his next video: that one is the prediction panel to record, not this draft.
+- Clandon 36-yeC6PYOQ (12-20, his own recording of the same test): one take, Discipline raid buff, superseding his 12-16 raid take. The host asks him by name and he signs off alone.
+- To `skipped[]`: Kalamazi wN-_BFGPI7k (Warlock design feedback; his strength lines and bugs are already on file).
+- For a person: in the same test other healers gave reads when the host asked them by name. The Holy Paladin tester (called Clarius) puts the spec in B and expects it to be one of the weakest for throughput (7515 s of fCvpJcNBkoc); Harrek puts Restoration Shaman at the bottom of A or top of B (7834 s); the Preservation tester (called UT) wants the spec rated with and without Innervate (7285 s); the Mistweaver tester (called Swaggles) accepts top of A (7366 s). Captions carry no speaker names, so nothing was written; on 12-17 the owner confirmed two such voices by hand.
+- Left unseen: the rest of the backlog (PTR streams by Sha, Tactyks, Megasett, Whispyr and Critcake among it), AutomaticJak's other streams, key PoVs, gear and dungeon videos, WoW: Forever and PvP.
+
 ## 2026-12-20T15:51:47.000Z — nightly agent notes
 
 - 2026-12-20 nightly: 44/44 feeds HTTP 200; keyword self-test passed. Supadata summary verdict ok, 0 requested (queue empty), 55 counted requests/30d. Queued 1: Kalamazi wN-_BFGPI7k 'My Biggest Concerns With 12.2 Warlock | PTR Feedback' (2026-12-20). Left unseen (not queued): Nintern Qp55afmU-Os Season 3 trinket analysis (item guide shape), key-run PoVs with log links (Bansherz), PTR testing streams (Tactyks, Sha, AutomaticJak, Clandon), Zorthas/izen raid and dungeon design reads (no spec reads), and many WoW: Forever / PvP uploads. Takes added 0, metaNotes added 0.

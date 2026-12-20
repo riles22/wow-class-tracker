@@ -25,6 +25,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-20 (~17:10 UTC, local scheduled run) — Icy Veins and Wowhead unchanged; Archon 16 raid letters, all one step
+
+- Icy Veins (curl, home connection): six pages HTTP 200, one table each, 27/7/6 per bracket, 80 unique, 80 non-null, Devourer present, titles "(12.1.7)" and Season 2 bodies, `dateModified` 2026-11-30 on all six. 0 letter changes; `snapshot` 2026-12-20, `published` unchanged.
+- Wowhead (Brave, `navigator.brave` object, ordinary loads): one `[tier-list=rows]` block per page, 80 unique, titles Midnight Season 2. Page dates 12-02 / 11-03 / 12-02 (raid) and 10-22 / 10-13 / 10-23 (M+), equal to stored. 0 letter changes; `snapshot` 2026-12-20.
+- Archon (same Brave, nine pages, no challenge; `archon-capture.mjs` exit 0, every hash accepted): 80/80 letters, 16 changed, all raid and all one step. Up: Havoc, Augmentation, Assassination, Enhancement, Unholy, Arcane and Frost Mage A → S; Survival, Fury, Feral, Elemental and Destruction B → A; Beast Mastery and Outlaw C → B. Down: Protection Warrior S → A, Vengeance A → B. The Mythic numbers behind them moved at most 1.1% (median +0.4%), so this is the raid DPS list re-cutting its bands (19 of 27 specs now sit in S), not a change in strength. M+ 0 changed. Churn raid 16 of 25 allowed, no two-step, no movement finding. Eight raid consensus letters moved one step with it. Ten snapshots stamped as the checker listed. Raid pages carry no "Season N" cue; era from the Midnight titles and the full Season 2 roster. `lastUpdated` 12-20 on the Mythic raid and M+ healer pages, 12-19 on the M+ DPS and tank and Heroic pages.
+- Method was read by today's nightly (~16:05 UTC) and was not repeated; the recovery queue is empty.
+
 ## 2026-12-20T15:51:47.000Z — nightly agent notes
 
 - 2026-12-20 nightly: Method raid 40/40 + M+ 40/40 (curl, HTTP 200), Midnight Season 2, 0 moves, snapshot 2026-12-20, published unchanged (raid 2026-08-10, M+ 2026-10-14). Icy Veins 6/6 HTTP 403, Wowhead 6/6 HTTP 202 WAF challenge, Archon 403/human-verification: letters, snapshots, published and seasonVerified untouched. No seasonVerified change.

@@ -10023,7 +10023,7 @@
       "claim": "He says that even with the bugged Season 3 set Discipline felt pretty good, and that with the set working properly it will be very good in Mythic+; he expects it to look a little behind in the next day's Dummy Dome healer test but thinks it should be ahead once everything works."
     },
     {
-      "superseded": false,
+      "superseded": true,
       "class": "Priest",
       "spec": "Holy",
       "creator": "AutomaticJak",
@@ -10201,7 +10201,7 @@
       "patchContext": "12.2 PTR — raid outlook, Clandon as a guest in Harrek's \"Calibration Chamber: 12.2 PTR Dummy Dome Healer Testing\" (published 2026-12-16), his closing thoughts after a group test of every healer on the raid-damage training dummies, recorded on Saturday 2026-12-12. The tracker's owner confirmed the speaker.",
       "url": "https://youtu.be/iPNqfvcdvmk?t=8221",
       "claim": "He says Discipline looks better than in Season 2: its healing was surprisingly good even though the Season 3 set was not working, which he puts at about 30% of his output. He expects a much burstier spec again, with planned Atonement ramps worthwhile after the scaling fixes and several Shadow Word: Deaths chained in one window. How good that is will depend on the fights, and he does not trust it to ship unchanged.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Evoker",
@@ -10322,6 +10322,42 @@
       "patchContext": "12.2 PTR — M+ outlook, \"PATCH 12.2 PTR! New Dungeon And More Class Buffs/Nerfs This Week!\" (published 2026-12-17), a livestream VOD of 12.2 PTR Mythic+ keys played as Outlaw, including the new dungeon; only his own reads are recorded. Supersedes his 2026-12-08 12.2 PTR M+ take for this spec; nothing in his Season 2 live lens is superseded.",
       "url": "https://youtu.be/p5Yrlp6TqHw?t=3661",
       "claim": "After playing Outlaw in PTR dungeons he says it is fun and the dungeons felt fine, with his damage a little better than other Outlaw players he has seen, but that it needs more tuning: its single-target damage is not the worst, yet he does not expect it to be good this season and fears it will again lose out to Subtlety and Assassination, because it lacks the burst that damage-amp windows reward. He would like its cleave target cap raised or the spec reworked."
+    },
+    {
+      "superseded": false,
+      "class": "Priest",
+      "spec": "Discipline",
+      "creator": "Clandon",
+      "date": "2026-12-20",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"Calibration Chamber Testing with Streamers/TCers!\" (published 2026-12-20), a stream VOD on his own channel of a group test of raid healers on the PTR's raid-damage training dummies; the host asks him by name for his Discipline read, and he closes the stream alone. Supersedes his 2026-12-16 12.2 PTR raid take, given while the Season 3 set was not working; his 2026-12-08 12.2 PTR take for both brackets stays live.",
+      "url": "https://youtu.be/36-yeC6PYOQ?t=6611",
+      "claim": "With the Season 3 set working, he treats Discipline as strong enough to need toning down. Its damage on several targets is very high, about 900k to a million DPS on five targets in burst windows, which he calls a huge concern, and single-target damage is high too. He would cut Inescapable Torment's damage to secondary targets first. He finds the healing harder to bring down, because limiting how often the set can trigger would spoil a rotation he finds very fun; lowering Atonement healing is the fallback."
+    },
+    {
+      "superseded": false,
+      "class": "Priest",
+      "spec": "Holy",
+      "creator": "AutomaticJak",
+      "date": "2026-12-19",
+      "sentiment": "nerf",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"PTR M+ and Dummy DOME Testing | UI in description!\" (published 2026-12-19), a stream VOD of a group test of raid healers on the PTR's raid-damage training dummies; other testers speak on the stream, and only what he says after they have left is recorded. Supersedes his 2026-12-11 12.2 PTR raid take for this spec; nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/fCvpJcNBkoc?t=9138",
+      "claim": "Holy Priest's huge PTR healing comes from a bug that makes all its Echo of Light healing far stronger than intended. If the spec worked correctly he would expect it low in the B tier of his raid healer list, behind Restoration Druid: fine but not great. Earlier in the stream he says he is really disappointed with where it stands, with a fully passive set bonus, and names it the healer that most needs work."
+    },
+    {
+      "superseded": false,
+      "class": "Druid",
+      "spec": "Restoration",
+      "creator": "AutomaticJak",
+      "date": "2026-12-19",
+      "sentiment": "nerf",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"PTR M+ and Dummy DOME Testing | UI in description!\" (published 2026-12-19), a stream VOD of a group test of raid healers on the PTR's raid-damage training dummies; other testers speak on the stream, and only what he says after they have left is recorded. No Druid took part that day: the read rests on the group's previous dummy test and a tester's written notes, and he has not yet tested the spec himself. His first 12.2 PTR read for this spec; nothing in his Season 2 live lens is superseded.",
+      "url": "https://youtu.be/fCvpJcNBkoc?t=8746",
+      "claim": "He says Restoration Druid looked pretty weak in the group's last raid healing test and has it in the B tier of his raid healer list."
     }
   ],
   "metaNotes": [
