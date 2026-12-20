@@ -10189,7 +10189,7 @@
       "patchContext": "12.2 PTR — raid outlook, \"Calibration Chamber: 12.2 PTR Dummy Dome Healer Testing\" (published 2026-12-16), a group test of every healer on the raid-damage training dummies, recorded on Saturday 2026-12-12. That was before post 10 (2026-12-15) reverted the 50% buff to the Season 3 2-set, and he says the spec leans heavily on that set.",
       "url": "https://youtu.be/iPNqfvcdvmk?t=8760",
       "claim": "He thinks Restoration Shaman will be strong in 12.2 and puts its power at a competitive level, while declining to place it against the other healers yet. Much of that rests on the Season 3 set, which he calls very, very strong: the 2-set moves health from the healthiest player to the most injured one, and the 4-set pays off hugely when Nature's Swiftness is timed well, though it overheals by about 80% and works against pressing Swiftness on cooldown. Mana, his main complaint in Season 2, is much better. He prefers Farseer for that reason, warning it is harder to play than Totemic.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Priest",
@@ -10213,7 +10213,7 @@
       "patchContext": "12.2 PTR — raid outlook, YouTee as a guest in Harrek's \"Calibration Chamber: 12.2 PTR Dummy Dome Healer Testing\" (published 2026-12-16), his closing thoughts after a group test of every healer on the raid-damage training dummies, recorded on Saturday 2026-12-12. The tracker's owner confirmed the speaker.",
       "url": "https://youtu.be/iPNqfvcdvmk?t=8433",
       "claim": "He is very excited for Preservation in 12.2. It is back to a heavy ramp style that heals in big bursts, and playing Chronowarden again for stronger Echoes and wider ramps feels phenomenal to him. He says the Season 3 set has many good interactions and will be very good in Mythic+ too. The catch is that it is much more punishing: release the ramp at the wrong time and it does almost no healing. He expects a few interactions to be removed and a few added before launch.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Warrior",
@@ -10358,6 +10358,42 @@
       "patchContext": "12.2 PTR — raid outlook, \"PTR M+ and Dummy DOME Testing | UI in description!\" (published 2026-12-19), a stream VOD of a group test of raid healers on the PTR's raid-damage training dummies; other testers speak on the stream, and only what he says after they have left is recorded. No Druid took part that day: the read rests on the group's previous dummy test and a tester's written notes, and he has not yet tested the spec himself. His first 12.2 PTR read for this spec; nothing in his Season 2 live lens is superseded.",
       "url": "https://youtu.be/fCvpJcNBkoc?t=8746",
       "claim": "He says Restoration Druid looked pretty weak in the group's last raid healing test and has it in the B tier of his raid healer list."
+    },
+    {
+      "superseded": false,
+      "class": "Shaman",
+      "spec": "Restoration",
+      "creator": "Harrek",
+      "date": "2026-12-19",
+      "sentiment": "mixed",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, Harrek as a guest in AutomaticJak's \"PTR M+ and Dummy DOME Testing | UI in description!\" (published 2026-12-19), the closing round after a group test of raid healers on the PTR's raid-damage training dummies. The tracker's owner confirmed the speaker. Supersedes his 2026-12-16 12.2 PTR raid take, recorded before post 10 reverted the 2-set buff.",
+      "url": "https://youtu.be/fCvpJcNBkoc?t=7834",
+      "claim": "He places Restoration Shaman at the bottom of A or the top of B, a little above Holy Paladin because it is more versatile and has cooldowns, and does not expect it to top healing next to a Priest or a Preservation Evoker. Mana is better, helped by every other healer's getting worse, and Farseer feels far better than Totemic on it. He still sees problems: the Season 3 4-set heals only in a very small range, and its stored healing nearly always caps for Totemic."
+    },
+    {
+      "superseded": false,
+      "class": "Paladin",
+      "spec": "Holy",
+      "creator": "Clarius",
+      "date": "2026-12-19",
+      "sentiment": "nerf",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, Clarius as a guest in AutomaticJak's \"PTR M+ and Dummy DOME Testing | UI in description!\" (published 2026-12-19), the closing round after a group test of raid healers on the PTR's raid-damage training dummies. The tracker's owner confirmed the speaker. His first 12.2 PTR take for this spec; the 2026-12-04 writeup rests on his earlier first look at the Season 3 set, which gave no overall grade.",
+      "url": "https://youtu.be/fCvpJcNBkoc?t=7528",
+      "claim": "He says Holy Paladin is pretty much the same as in Season 2 and not very good, and puts it in B tier where the host had it in the middle of A. He expects it to be one of the weakest healers for throughput, which is the only thing it brings. It is probably the best spot healer, but he says every healer can cover that job."
+    },
+    {
+      "superseded": false,
+      "class": "Evoker",
+      "spec": "Preservation",
+      "creator": "YouTee",
+      "date": "2026-12-19",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, YouTee as a guest in AutomaticJak's \"PTR M+ and Dummy DOME Testing | UI in description!\" (published 2026-12-19), the closing round after a group test of raid healers on the PTR's raid-damage training dummies. The tracker's owner confirmed the speaker. Supersedes his 2026-12-16 12.2 PTR raid take.",
+      "url": "https://youtu.be/fCvpJcNBkoc?t=7285",
+      "claim": "He rates Preservation in the top tier when a Druid gives it Innervate, and around a low S without it, calling the difference night and day. The limit is mana: in fights past about five minutes it has to play Flameshaper, which he finds significantly weaker, or take Energy Loop, which costs healing. He would accept a nerf in return for better mana."
     }
   ],
   "metaNotes": [

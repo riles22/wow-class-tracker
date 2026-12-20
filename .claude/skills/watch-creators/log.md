@@ -24,6 +24,10 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-20 (owner follow-up) · 3 guest takes from AutomaticJak's healer test · queue unchanged (0)
+
+Riley confirmed the guest voices in fCvpJcNBkoc, so three closing reads landed under their own names, all 12.2 PTR raid, dated by publication (12-19): Harrek on Restoration Shaman (7834 s, mixed, supersedes his 12-16 raid take), Clarius on Holy Paladin (7528 s, nerf, his first take this cycle) and YouTee on Preservation (7285 s, buff, supersedes his 12-16 raid take). Clarius's first look is also the source of the 12-04 Holy Paladin writeup; that writeup says he gave no grade, and this later read does give one, so both stay. Not landed: the Mistweaver tester (called Swaggles; Harrek's chapter list spells it Sweggles). He has no registry entry, and two web searches and spiritbloom.pro gave no public page or credential to verify one.
+
 ## 2026-12-20 (~17:20 UTC, local scheduled run) · 3 videos read · 3 takes · 0 metaNotes · queue 1→0
 
 44 of 44 feeds read; 192 unseen in-cycle videos (since 2026-12-03). Anonymous yt-dlp lane: three captions landed (the queued video, then two from the backlog), the fourth answered HTTP 429 (7C1LXOhW4bQ) and the loop stopped there with no retry.

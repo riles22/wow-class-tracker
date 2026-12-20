@@ -3153,7 +3153,7 @@
       "projection": {
         "raid": {
           "tier": "B",
-          "score": 56,
+          "score": 53,
           "confidence": "low"
         },
         "mplus": {
@@ -3165,7 +3165,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 56,
+          "score": 53,
           "confidence": "low"
         },
         "mplus": {
@@ -3177,7 +3177,7 @@
       "trialProjection": {
         "raid": {
           "tier": "B",
-          "score": 56,
+          "score": 53,
           "confidence": "low"
         },
         "mplus": {
@@ -4355,7 +4355,7 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 64,
+          "score": 62,
           "confidence": "low"
         },
         "mplus": {
@@ -4367,7 +4367,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "B",
-          "score": 53,
+          "score": 50,
           "confidence": "low"
         },
         "mplus": {
@@ -4379,7 +4379,7 @@
       "trialProjection": {
         "raid": {
           "tier": "A",
-          "score": 64,
+          "score": 62,
           "confidence": "low"
         },
         "mplus": {
