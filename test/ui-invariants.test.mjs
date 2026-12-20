@@ -224,6 +224,9 @@ ui("consensus explanations stay inside the open drawer and follow the selected v
 
 ui("ratings summary and baseline labels follow the selected view on desktop and phone", async page => {
   const data = payload();
+  const eraHint = await page.locator("#eraseg").getAttribute("title");
+  assert.match(eraHint, /use Source to see one tier list/);
+  assert.doesNotMatch(eraHint, /View picker/);
   const publisher = data.sources.find(s => s.kind === "tier-list" && s.era !== "ptr");
   const check = async label => {
     for (const id of ["toolstatus", "notestamp"]) {
