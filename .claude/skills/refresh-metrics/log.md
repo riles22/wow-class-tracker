@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-20T15:51:47.000Z — nightly agent notes
+
+- 2026-12-20 nightly: Murlok 40 rows (source date 2026-12-20) and Mythicstats period 1094 40 rows applied from metrics-fetch/updates.json; check-stable-metrics OK. SimC MID2_Raid new build HEAD 75d9aed5ce (12.1.7.71586, hotfix 2026-12-18): 24 specs merged, asOf 2026-12-20 (Last-Modified). Bloodmallet 24/24 charts still 2026-12-16, identical, nothing merged. WoWMeta snapshotDate 2026-09-15, 0/40 changed. WCL leaderboards: raid 360 / M+ 320 rows landed by the collector, retired 0. Archon blocked.
+- Results: archon-survivability blocked, archon-metrics blocked, archon-hps blocked, archon-heroic-dps blocked, archon-heroic-hps blocked, archon-mplus-score blocked, archon-popularity blocked, wowmeta partial, wcl-live-raid unreachable, wcl-live-mplus unreachable, murlok success, bloodmallet partial, simulationcraft success, mythicstats success, wcl-leaderboard-raid success, wcl-leaderboard-mplus success.
+
 ## 2026-12-19T15:38:58.000Z — nightly agent notes
 
 - 2026-12-19 nightly: Murlok 40 rows (source date 12-19), Mythicstats period 1094 40 rows unchanged; check-stable-metrics passes. SimC new run HEAD 995ecb275d (hotfix 2026-12-18), 24 DPS rows merged at Last-Modified 2026-12-19, all moves under 0.5%. Bloodmallet 24/24 identical (12-16), partial. WoWMeta unchanged (09-15). WCL leaderboards success 360/320. Archon blocked.

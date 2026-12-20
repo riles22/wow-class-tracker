@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-20T15:51:47.000Z — nightly agent notes
+
+- 2026-12-20 nightly: 44/44 feeds HTTP 200; keyword self-test passed. Supadata summary verdict ok, 0 requested (queue empty), 55 counted requests/30d. Queued 1: Kalamazi wN-_BFGPI7k 'My Biggest Concerns With 12.2 Warlock | PTR Feedback' (2026-12-20). Left unseen (not queued): Nintern Qp55afmU-Os Season 3 trinket analysis (item guide shape), key-run PoVs with log links (Bansherz), PTR testing streams (Tactyks, Sha, AutomaticJak, Clandon), Zorthas/izen raid and dungeon design reads (no spec reads), and many WoW: Forever / PvP uploads. Takes added 0, metaNotes added 0.
+- Results: creators success.
+
 ## 2026-12-19T15:38:58.000Z — nightly agent notes
 
 - 2026-12-19 nightly: 44/44 feeds HTTP 200 (keyword filter self-test passed). Supadata verdict ok, 2 fetched, 55 counted requests in 30 days, no limit configured.
