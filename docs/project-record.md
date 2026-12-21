@@ -1017,6 +1017,13 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   were slower than the grid (7 Chromium and 2 WebKit failures in one local run, 0 in the
   run before it). Anything new that the script fills in above the grid is covered without further
   work; a new element outside those three containers that changes size at start is not.
+  **First readable rankings** (2026-12-21). Waiting for the whole offline payload
+  left the phone screen mostly empty. The linked consensus table now appears as
+  the file arrives and stays usable through the font wait. The interactive rows
+  are drawn underneath it. Once ready, they replace the table and the focused
+  spec keeps keyboard focus. The filters, notes and footer still wait. The streaming
+  test in `test/landing-ui.test.mjs` pauses a real response between the table and
+  the data script. Keep using `pageStarted` to test interactive controls.
   **A page per spec** (2026-12-08, three owner choices the same day). Deep links are
   hash-based, so the site was one URL and a search for one spec had no page to land on.
   The build now writes 40 static pages, `dist/specs/<spec>-<class>.html`

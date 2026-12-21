@@ -98,19 +98,35 @@ ui("forecast filters combine, reset and leave each checkpoint's grade intact", a
     const misses = original.filter(r => ["too-high", "too-low"].includes(r.status));
     const sample = misses[0];
     const cls = sample.key.split("|")[0];
+    const status = section.getByRole("status");
+    const assertCount = async () => {
+      const n = await rows.count();
+      assert.equal(await status.innerText(), n ? `${n} of ${original.length} shown` : "0 results. Change a filter or reset filters.");
+      assert.equal(await status.locator(".match:visible").count(), 1);
+    };
     assert.equal(await rows.count(), original.length);
+    await assertCount();
     assert.match(await section.locator(".miss-summary").innerText(), /Biggest misses/);
     await section.getByLabel("Misses only").check();
     assert.equal(await rows.count(), misses.length);
+    await assertCount();
     await section.getByLabel("Role").selectOption({ label: sample.role });
     assert.equal(await rows.count(), misses.filter(r => r.role === sample.role).length);
+    await assertCount();
     await section.getByLabel("Class").selectOption({ label: cls });
     assert.deepEqual(await rows.locator("td:first-child").allTextContents(),
       misses.filter(r => r.role === sample.role && r.key.split("|")[0] === cls).map(r => r.spec));
     assert.ok((await section.locator("summary").innerText()).includes(`${card.right} of ${card.total} right`));
+    await assertCount();
+    const absent = original.find(r => !original.some(p => p.role === sample.role && p.key.split("|")[0] === r.key.split("|")[0]));
+    assert.ok(absent, "a class with no predictions for this role");
+    await section.getByLabel("Class").selectOption({ label: absent.key.split("|")[0] });
+    assert.equal(await rows.count(), 0);
+    await assertCount();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     await section.getByRole("button", { name: "Reset filters" }).click();
     assert.equal(await rows.count(), original.length);
+    await assertCount();
   }
 });
 

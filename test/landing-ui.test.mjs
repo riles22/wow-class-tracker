@@ -3,6 +3,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { once } from "node:events";
 import { withoutVisitCounting } from "../src/analytics.mjs";
 
 const engine = process.env.PLAYWRIGHT_BROWSER || "chromium";
@@ -14,6 +16,59 @@ if (skip && process.env.CI && process.env.PLAYWRIGHT_BROWSER) throw new Error(sk
 const rows = '.row.clickable';
 const paths = ["/specs/beast-mastery-hunter.html", "/roles/dps.html"];
 const origin = "https://tracker.test";
+
+test("the linked consensus table works before the payload and preserves keyboard focus", { skip }, async t => {
+  const browser = withoutVisitCounting(await pw[engine].launch(engine === "chromium" && process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+    ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}));
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const html = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
+  const split = html.lastIndexOf("<script>");
+  assert.ok(split > html.indexOf('class="sgrid"'));
+  // Stream a real response. WebKit resets focus when document.write simulates a chunk.
+  let sendPayload;
+  const server = createServer((req, res) => {
+    if (req.url !== "/") return res.writeHead(404).end();
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    res.write(html.slice(0, split));
+    sendPayload = () => res.end(html.slice(split));
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => { server.close(); server.closeAllConnections(); });
+  await page.route("https://**", route => route.abort());
+  await page.addInitScript(() => {
+    window.earlyObservers = [];
+    const observe = ResizeObserver.prototype.observe;
+    ResizeObserver.prototype.observe = function (element, options) {
+      if (element.matches(".controls,.cmp-tray") && !document.documentElement.classList.contains("booted"))
+        window.earlyObservers.push(element.className);
+      return observe.call(this, element, options);
+    };
+  });
+  await page.goto("http://127.0.0.1:" + server.address().port + "/", { waitUntil: "commit" });
+  const link = page.locator(".sgrid a").first();
+  await link.waitFor({ state: "visible", timeout: 6000 });
+  assert.ok((await link.boundingBox()).y < 844, "a spec can be read before the data script arrives");
+  assert.equal(await page.locator(".controls").isVisible(), false);
+  await link.focus();
+  const name = await link.getAttribute("aria-label");
+  await page.evaluate(() => {
+    let release;
+    window.__fontCss = new Promise(resolve => { release = resolve; });
+    document.addEventListener("DOMContentLoaded", () => {
+      window.keptTable = !!document.querySelector(".row") &&
+        document.activeElement?.matches(".sgrid a") && getComputedStyle(document.activeElement).visibility === "visible";
+      release();
+    }, { once: true });
+  });
+  sendPayload();
+  await page.locator("html.booted .row .spec-txt:focus").waitFor({ timeout: 6000 });
+  assert.equal(await page.evaluate(() => window.keptTable), true, "the table stays usable while fonts are pending");
+  assert.deepEqual(await page.evaluate(() => window.earlyObservers), [], "do not measure a partially restored page");
+  assert.ok((await page.locator(".spec-txt:focus").getAttribute("aria-label")).startsWith(name + ","));
+  assert.equal(await page.locator(".sgrid").count(), 0);
+});
 
 async function checkWidth(page) {
   const width = await page.evaluate(() => document.documentElement.scrollWidth);

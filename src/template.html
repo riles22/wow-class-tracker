@@ -13,14 +13,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
-<title>WoW Tier List for Midnight Raid and Mythic+ — Spec Tracker</title>
+<title>__ERA_TITLE__</title>
 <!-- Link previews (audit 2026-12-07): without these a pasted link showed a bare title.
      Patch-agnostic on purpose, like the mark below: no label here can go stale. -->
-<meta name="description" content="Compare WoW Midnight raid and Mythic+ rankings for DPS, healers and tanks. See each spec’s consensus tier, source ratings, dates and patch notes.">
+<meta name="description" content="__ERA_DESCRIPTION__">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Spec Tracker">
-<meta property="og:title" content="WoW Tier List for Midnight Raid and Mythic+ — Spec Tracker">
-<meta property="og:description" content="Compare WoW Midnight raid and Mythic+ rankings for DPS, healers and tanks. See each spec’s consensus tier, source ratings, dates and patch notes.">
+<meta property="og:title" content="__ERA_TITLE__">
+<meta property="og:description" content="__ERA_DESCRIPTION__">
 <meta property="og:url" content="https://wowspectracker.com/">
 <link rel="canonical" href="https://wowspectracker.com/">
 <meta property="og:image" content="https://wowspectracker.com/og-card.png">
@@ -57,8 +57,8 @@ try {
    the notes above the grid, folds the phone controls and swaps the static table for the
    grid; the web fonts landed later still and re-wrapped lines. Measured as layout shift:
    0.45 on desktop and 0.25 on a phone, where 0.1 is the "good" line. So, with scripts on,
-   everything below the bar is laid out but not shown (html.js, see the .controls/.pitch/main
-   rule) until the page has drawn itself AND its fonts are in; the main script's last line
+   the linked consensus table is readable as the rest of the file arrives. The controls
+   and interactive grid wait until the page has drawn itself and its fonts are in. The main script's last line
    lifts it. Three ways out that need no success: any script error, 1.5s after the document
    is parsed, and the cap in the main script. With scripts off nothing is held back.
    The font stylesheet is requested here, not from the main script, so the fonts download
@@ -70,7 +70,12 @@ try {
 (function () {
   var root = document.documentElement, shown = false;
   root.classList.add("js");
-  window.__unveil = function () { if (!shown) { shown = true; root.classList.add("booted"); } };
+  window.__unveil = function () {
+    if (shown) return;
+    shown = true;
+    root.classList.add("booted");
+    window.dispatchEvent(new Event("rankings-ready"));
+  };
   window.addEventListener("error", window.__unveil);
   document.addEventListener("DOMContentLoaded", function () { setTimeout(window.__unveil, 1500); });
   var l = document.createElement("link"); l.rel = "stylesheet"; l.media = "print";
@@ -126,8 +131,8 @@ try {
     -webkit-font-smoothing:antialiased;
     font-variant-numeric:tabular-nums; font-feature-settings:'tnum' 1;
   }
-  a{color:var(--accent-2); text-decoration:none}
-  a:hover{text-decoration:underline}
+  a{color:var(--accent-2); text-underline-offset:3px}
+  a:hover{text-decoration-thickness:2px}
 
   /* READING ORDER (phone 2026-08-08, extended to every width 2026-08-22). Measured: the
      first spec row sat at y=1543 on a 390x844 phone — 1.83 screens of preamble — so the
@@ -138,12 +143,13 @@ try {
      Visual order only — DOM order is untouched, so the movers-after-caveat UI invariant
      still holds. What stays ABOVE the grid is exactly the honesty surfaces plus the
      one-line explanation of a column a tester already misread. */
-  .wrap{max-width:1120px; margin:0 auto; padding:0 20px 72px; display:flex; flex-direction:column}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 20px 72px}
+  main{display:flex; flex-direction:column}
   #viewnote{order:1} .note.standalone{order:2} #ptrcaveat{order:3} #matrix{order:4}
-  #movers{order:5} #changes{order:6} #legendwrap{order:7} footer{order:8}
+  #movers{order:5} #changes{order:6} #legendwrap{order:7}
   /* Flex items default to min-width:auto, so any child holding an unshrinkable run of text
      can push itself wider than .wrap. Block children never could; these now can. */
-  .wrap > *{min-width:0}
+  main > *{min-width:0}
 
   /* Skip the toolbar and explanatory links when heading to the rankings. Visually
      hidden until focused rather than display:none, which would take it out of the tab
@@ -330,6 +336,13 @@ try {
   .toggle input:checked + .switch{background:color-mix(in srgb,var(--accent) 55%, transparent)}
   .toggle input:checked + .switch::after{transform:translateX(16px); background:#fff}
   .toggle input:focus-visible + .switch{outline:2px solid var(--accent-2); outline-offset:2px}
+  @media(forced-colors:active){
+    .seg button[aria-pressed=true],.fopt[aria-pressed=true],.srcsel.on{
+      text-decoration:underline 2px; text-underline-offset:3px
+    }
+    .toggle input{position:static; opacity:1; width:18px; height:18px; margin:0}
+    .toggle .switch{display:none}
+  }
 
   .grow{flex:1 1 auto}
   .search{
@@ -554,7 +567,11 @@ try {
   .utilbar button:hover{color:var(--ink); border-color:var(--accent)}
   /* compare tray + overlay table */
   .cmp-tray{position:fixed; right:16px; bottom:16px; z-index:60; background:var(--bg-2); border:1px solid var(--edge-2); border-radius:12px; padding:10px 12px; display:none; flex-direction:column; gap:8px; box-shadow:0 8px 30px rgba(0,0,0,.45); max-width:260px}
-  .cmp-tray.show{display:flex}
+  .cmp-tray.show{display:flex; margin-bottom:env(safe-area-inset-bottom, 0px)}
+  html{scroll-padding-block-end:var(--tray-space, 0px)}
+  body:has(.cmp-tray.show){padding-bottom:var(--tray-space, 0px)}
+  .cmp-jump{position:fixed; top:8px; left:8px; z-index:61; padding:10px; background:var(--bg-2); color:var(--ink); border:2px solid var(--accent-2); border-radius:8px}
+  .cmp-jump:not(:focus){clip-path:inset(50%); pointer-events:none}
   .cmp-tray .cmp-item{display:flex; align-items:center; gap:8px; font-size:13px}
   .cmp-tray .cmp-item button{background:none; border:0; color:var(--ink-faint); cursor:pointer; font-size:13px}
   .cmp-tray .cmp-go{font-family:var(--body); font-weight:600; font-size:13px; background:var(--accent); color:#160a24; border:0; border-radius:8px; padding:7px 12px; cursor:pointer}
@@ -586,7 +603,6 @@ try {
     .cmp-tray .cmp-item button{margin-left:auto; min-width:32px; min-height:32px}
     .cmp-tray .cmp-go{min-height:40px}
     .utilbar{left:8px; bottom:8px}
-    body:has(.cmp-tray.show){padding-bottom:195px}
   }
   .cmp-scroll:focus-visible, .all-wrap:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px}
   .cmp-table th, .cmp-table td{padding:8px 10px; text-align:left; border-bottom:1px solid var(--edge); vertical-align:top}
@@ -643,17 +659,19 @@ try {
   /* overflow:clip (NOT hidden): hidden creates a scroll container, which silently kills
      position:sticky for the column header and group headers; clip just trims the radius. */
   .matrix{margin-top:6px; border:1px solid var(--edge); border-radius:12px; overflow:clip; background:var(--bg-2)}
-  /* With scripts on, everything below the top bar is laid out but not shown until the page
-     has drawn itself and its fonts are in (the head script explains why and lists the ways
-     out). visibility, not display: the layout is real, so nothing moves when it lifts. */
-  html.js:not(.booted) :is(.controls, .pitch, main){visibility:hidden}
+  /* Hide the wrapper too, so it cannot shift visibly as the controls take their space. */
+  html.js:not(.booted) :is(.controls, .pitch, .wrap){visibility:hidden}
   /* A static reader gets the complete linked table, without nonfunctional controls
      or headings for feeds that require the interactive page. */
   html:not(.js) :is(.controls, .topbar .search, .topbar .finderbtn, .tbsep, .pitch .sub, .note.score-note,
     #legendwrap, #ptrcaveat, .source-key, .foot-h:has(+ .source-key), .foot-h:has(+ #buildfeed), .credits-block){display:none}
-  /* The build-written table a reader gets with scripts off (with them on it is laid out
-     under the rule above and never shown). render() replaces it, so none of this styles
-     the interactive grid. */
+  /* Show actual, linked rankings while the offline payload streams in. Exclude
+     the unfinished controls from layout only while the static table exists.
+     Use system fonts for this temporary view to avoid a second reflow. */
+  html.js:not(.booted):has(.sgrid) :is(.controls, .pitch, main > :not(#matrix), footer){display:none}
+  html.js:not(.booted) .sgrid{visibility:visible}
+  html.js:not(.booted) .sgrid, html.js:not(.booted) .sgrid :is(caption, th a){font-family:system-ui,sans-serif}
+  html.js:not(.booted) .sgrid caption{font-size:16px; color:var(--ink); font-weight:600}
   .sgrid{width:100%; border-collapse:collapse; font-family:var(--mono); font-size:12px}
   .sgrid caption{caption-side:top; text-align:left; padding:9px 14px; font-family:var(--body); font-size:12px; line-height:1.45; color:var(--ink-dim); border-bottom:1px solid var(--edge)}
   .sgrid th, .sgrid td{padding:6px 14px; text-align:left; font-weight:400; color:var(--ink-dim); border-bottom:1px solid var(--edge)}
@@ -949,7 +967,8 @@ try {
   .credit .keep{display:block; margin-top:5px; font-size:11px; color:var(--ink-faint)}
   .credits-block{margin-top:22px; padding-top:20px; border-top:1px solid var(--edge)}
   .creditlist{display:flex; flex-wrap:wrap; gap:3px 0; margin-top:10px; font-family:var(--mono); font-size:12px; line-height:1.7}
-  .creditlist a{color:var(--accent-2)}
+  .creditlist a{display:inline-flex; align-items:center; justify-content:center; min-height:24px; min-width:24px; color:var(--accent-2)}
+  .creditlist > span{align-self:center}
   /* Patch feed: a dated INDEX. Each entry's stored label is a full paragraph, so the
      visible line is capped and the whole text lives in the title (audit 2026-08-22). */
   .srcitem .feedline{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
@@ -1279,6 +1298,7 @@ try {
     .all-wrap{max-height:72vh; max-height:72dvh}
     .pan-hint{display:block; font-size:12px; color:var(--accent-2); margin:8px 0}
     .all-sort, .all-spec, .all-fs{min-height:32px; font-size:12px}
+    .all-sort{max-width:calc(100vw - 172px); white-space:normal; overflow-wrap:anywhere}
     .all-fs{max-width:100%}
     #all-q{font:14px var(--body); min-height:36px}
     table.alltab .all-spec{font-size:13px; font-weight:600}
@@ -1396,7 +1416,7 @@ try {
   </div>
 </header>
 
-<div class="controls">
+<div class="controls" role="region" aria-label="Ranking filters and display options">
   <!-- Folded on phones only: the summary is display:none at >=760px and the details ships
        `open`, so desktop is untouched. .controls was 509px of an 844px viewport. The resize
        guard in the script is load-bearing — widening past 760px MUST force it open, or the
@@ -1464,7 +1484,7 @@ try {
      visitor reads it once and it is the whole argument. One line stays visible; the full
      paragraph and the "how to read it" walkthrough fold behind the summary, which is also
      where #tlcount lives (a pinned invariant reads it). -->
-<div class="pitch">
+<div class="pitch" role="region" aria-label="Rankings guide and shortcuts">
   <p class="pitchline"><a href="#matrix"><b>Raid &amp; Mythic+</b> ↓</a></p>
   <button id="trend-toggle" type="button" aria-controls="trends" aria-expanded="false" hidden>Live trends</button>
   <div class="sub"><details class="sub-more"><summary>How to read it</summary>
@@ -1476,7 +1496,8 @@ try {
     Compare <b>WoW Midnight</b> specs by role. Open a spec to see which lists changed and whether dropping one list at a time would change the consensus grade. This check measures how much a grade depends on a publisher. <span id="tlcount">Several</span> tier lists feed a computed <b>consensus</b>, with a <b>±</b> marker where they disagree sharply<span class="spreadnote"></span>. Use <b>Source</b> to see one list, or pick <b><span class="fcpatch"></span> Forecast</b> for this site's own forecast (a projection, never a source). Filter, sort, or search the roster, and click <b>any row</b> for the full read: patch changes, current numbers with ranks, sim fight profile, and community takes. Two tools up top: <b>📊 The Ladder</b> draws any measured ranking as a chart, and <b>⊞ Compare all</b> is the whole roster against every rating and rank on one screen.<p>A healer's S is best among healers, not across the whole game. Open any row for its per-source breakdown.</p></details></div>
 </div>
 
-<main class="wrap" id="main" data-comparison-patch="__COMPARISON_PATCH__">
+<div class="wrap">
+<main id="main" data-comparison-patch="__COMPARISON_PATCH__">
 
   <!-- What changed leads: this is a page people check daily, and the change
        narration used to sit 773px down on desktop / 1,658px on a phone, below the
@@ -1571,6 +1592,7 @@ try {
        it with the interactive grid on startup. No data is written in this file. -->
   <div class="matrix" id="matrix" tabindex="-1">__STATIC_GRID__</div>
   <p id="forecast-grade" class="note standalone" hidden></p>
+</main>
 
   <footer role="contentinfo">
     <div class="foot-grid">
@@ -1611,13 +1633,13 @@ try {
       <div class="creditlist" id="creatorcredits"></div>
       <p class="fine" style="margin-top:13px">Tier &amp; performance data from <a href="https://www.icy-veins.com/" target="_blank" rel="noopener">Icy&nbsp;Veins</a> · <a href="https://www.method.gg/" target="_blank" rel="noopener">Method</a> · <a href="https://www.wowhead.com/" target="_blank" rel="noopener">Wowhead</a> · <a href="https://www.archon.gg/wow" target="_blank" rel="noopener">Archon</a> · <a href="https://www.warcraftlogs.com/" target="_blank" rel="noopener">Warcraft&nbsp;Logs</a> · <a href="https://murlok.io/" target="_blank" rel="noopener">Murlok.io</a> · <a href="https://bloodmallet.com/" target="_blank" rel="noopener">Bloodmallet</a>. This project aggregates and links back to them — it doesn't replace them.</p>
     </div>
-    <p class="credit">Made by <a href="https://github.com/riles22" target="_blank" rel="noopener" style="text-decoration:none"><b>riles22</b></a> &nbsp;·&nbsp; Spec Tracker &nbsp;·&nbsp; © 2026
+    <p class="credit">Made by <a href="https://github.com/riles22" target="_blank" rel="noopener"><b>riles22</b></a> &nbsp;·&nbsp; Spec Tracker &nbsp;·&nbsp; © 2026
       <span class="keep">An original project — if you share or fork it, please keep the credit.</span>
       <span class="keep">Page visits are counted with <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>, which sets no cookies.</span>
       __SITE_NOTICE__
     </p>
   </footer>
-</main>
+</div>
 
 <script>
 /* Injected at build time by src/build.mjs — do not edit by hand. */
@@ -2829,17 +2851,19 @@ function feedPostReach(b){
 function newInfoFor(s){
   const now = Date.now();
   let best = null;
+  const recent = date => {
+    const age = (now - Date.parse(date)) / 86400000;
+    return age >= -1 && age <= NEW_WINDOW_DAYS;
+  };
   const consider = (dateStr, label, kind, targetId, identity) => {
-    const ms = Date.parse(dateStr); if(!Number.isFinite(ms)) return;
-    const age = (now - ms) / 86400000;
-    if(age < -1 || age > NEW_WINDOW_DAYS) return; // future-slack 1d; expires after the window
+    const ms = Date.parse(dateStr);
     const key = kind + JSON.stringify(identity);
     if(!best || ms > best.ms || (ms === best.ms && key < best.key)) best = { ms, key, kind, label, date: dateStr, targetId };
   };
-  for(const t of visibleTakesFor(s))
+  for(const t of visibleTakesFor(s)) if(recent(t.date))
     consider(t.date, `${t.creator} take`, "take", freshTargetId(s,"take",CREATOR_TAKES.indexOf(t)), [t.url,t.creator,t.claim,t.patchContext]);
   for(const [index,b] of (s.buildChanges||[]).entries()){
-    if(!b.lines?.length || !feedEntryShown(b)) continue;
+    if(!b.lines?.length || !recent(b.date) || !feedEntryShown(b)) continue;
     if(feedPostReach(b) > NEW_MAX_SPECS) continue; // roster-wide post: in the drawer, not a badge
     // Labelled by REALM (2026-09-26) — the client copy of render.mjs feedEntryLabel. By kind
     // alone a live "Class Tuning Incoming" pass announced itself as "PTR development notes".
@@ -3255,7 +3279,19 @@ function render(){
     });
   }
 
-  matrix.innerHTML = html;
+  // Keep the linked table readable through the font wait. Swap once the
+  // interactive rows are visible, carrying any keyboard focus to the same spec.
+  const table = matrix.firstElementChild;
+  if(table?.matches(".sgrid:only-child") && !document.documentElement.classList.contains("booted")){
+    matrix.insertAdjacentHTML("beforeend", html);
+    window.addEventListener("rankings-ready", () => {
+      const focusedPath = document.activeElement?.closest(".sgrid a")?.getAttribute("href");
+      table.remove();
+      if(!focusedPath) return;
+      const idx = SPECS.findIndex(s=>s.sharePath === focusedPath);
+      (matrix.querySelector(`.row[data-idx="${idx}"] .spec-txt`) || matrix).focus();
+    }, { once:true });
+  } else matrix.innerHTML = html;
   // The speculation caveat belongs to EVERY view that shows PTR content, including the
   // default "Both" — hiding it from first-time visitors buried the honesty disclaimer.
   document.getElementById('ptrcaveat').style.display = state.era === "live" ? "none" : "block";
@@ -3385,8 +3421,18 @@ function setStickyOffsets(){
   document.documentElement.style.setProperty('--group-h', (group?.offsetHeight ?? 0) + 'px');
   document.documentElement.style.setProperty('--head-h', (head && head.offsetParent !== null ? head.offsetHeight : 0) + 'px');
 }
-// A web font can change how many control rows fit without a window resize.
-new ResizeObserver(setStickyOffsets).observe(controlsEl);
+// Restoring a shared comparison can resize both the controls and tray as
+// document.fonts.ready resolves, during WebKit's resize delivery. Observe
+// only the settled layout and keep writes outside the notification loop.
+function watchRankingSize(element, measure){
+  const start = () => requestAnimationFrame(()=>{
+    measure();
+    new ResizeObserver(()=>requestAnimationFrame(measure)).observe(element);
+  });
+  if(document.documentElement.classList.contains("booted")) start();
+  else window.addEventListener("rankings-ready", start, { once:true });
+}
+watchRankingSize(controlsEl, setStickyOffsets);
 let stickyTimer = null;
 window.addEventListener('resize', ()=>{ clearTimeout(stickyTimer); stickyTimer = setTimeout(setStickyOffsets, 150); });
 
@@ -3830,7 +3876,7 @@ function updateListCount(){
 }
 
 /* ---------- footer: source registry (tier lists + metrics + notes feeds) ---------- */
-function sourceRegistryHTML(){
+function sourceRegistryHTML(pending){
 /* A source is dated by the NEWEST data we hold from it (2026-11-02). Metric feeds refresh
    their numbers every run without re-stamping their registry pages, so the page snapshots
    alone had Murlok at 09-17 and Mythicstats at 10-02 while both held numbers from the night
@@ -3900,14 +3946,26 @@ return SOURCES.filter(s=>Array.isArray(s.pages)).map(src=>{
   const numbersNote = !(freshest && freshest !== captured) ? ""
     : src.kind === "community" ? "Latest data = the newest date a creator or server entry was checked. "
     : "Latest data = date of the newest numbers we hold; they refresh on their own, so they can be newer than a page’s snapshot. ";
+  if(!flagged) pending.set(src.id, pages);
   return `<details class="srcfold" data-source="${esc(src.id)}"${flagged ? " open" : ""}>
     <summary><span class="srcname">${esc(src.name)}<span class="srcmeta"><span>${esc(kind)}</span><span class="srccount">${counts}</span></span></span><span class="when${stale?" stale":""}">${stamp}</span></summary>
     <div class="srcdetail">${src.author ? `<p class="srccredit">${esc(src.author)}</p>` : ""}
     ${src.kind!=="reference" || dates.length ? `<p class="srcdate-note">${numbersNote}Snapshot = date captured.${(src.pages||[]).some(p=>p.published) ? " Page updated = publisher’s date." : ""}</p>` : ""}
-    <ul class="srcpages">${pages}</ul></div></details>`;
+    <ul class="srcpages">${flagged ? pages : ""}</ul></div></details>`;
 }).join("");
 }
-document.getElementById('srclist').innerHTML = sourceRegistryHTML();
+// Season warnings stay open on arrival. Build the other panels' link and
+// date nodes once, when a reader asks to see that publisher.
+{
+  const registry = document.getElementById("srclist"), pending = new Map();
+  registry.innerHTML = sourceRegistryHTML(pending);
+  registry.addEventListener("toggle", ({target}) => {
+    const id = target.dataset.source;
+    if(!target.open || !pending.has(id)) return;
+    target.querySelector(".srcpages").innerHTML = pending.get(id);
+    pending.delete(id);
+  }, true);
+}
 
 /* ---------- footer: 12.1 PTR build feed ---------- */
 /* How many entries stay open. The rest fold — the feed is reference material people
@@ -4154,6 +4212,34 @@ function timelineHTML(s){
 const COMPARE = new Set();
 const cmpTray = document.createElement("div"); cmpTray.className = "cmp-tray"; document.body.appendChild(cmpTray);
 const cmpOv = document.createElement("div"); cmpOv.className = "finder-ov"; cmpOv.id = "cmp-ov"; document.body.appendChild(cmpOv);
+// Keyboard users can compare immediately after a pick, then return to that exact control.
+const cmpJump = document.createElement("button");
+cmpJump.className = "cmp-jump";
+cmpJump.type = "button";
+cmpJump.textContent = "Compare selected specs";
+cmpJump.onclick = e=>{
+  e.stopPropagation();
+  cmpJump.previousElementSibling.focus({preventScroll:true});
+  openCompare();
+};
+function placeCmpJump(button){
+  if(COMPARE.size >= 2 && button.matches('button[data-cmp][aria-pressed=true]')) button.after(cmpJump);
+}
+matrix.addEventListener("focusin", e=>placeCmpJump(e.target));
+
+// The tray grows with the selection, wrapping names and the system text size.
+function clearTray(target){
+  if(!COMPARE.size || !target.matches(":focus-visible") || target.closest(".cmp-tray,.finder-ov,.cmp-jump,.utilbar")) return;
+  const item = target.getBoundingClientRect(), tray = cmpTray.getBoundingClientRect();
+  if(item.right > tray.left && item.bottom > tray.top - 8 && item.top < innerHeight)
+    window.scrollBy(0, item.bottom - tray.top + 8);
+}
+watchRankingSize(cmpTray, ()=>{
+  const space = COMPARE.size ? innerHeight - cmpTray.getBoundingClientRect().top + 8 : 0;
+  document.documentElement.style.setProperty("--tray-space", space + "px");
+  clearTray(document.activeElement);
+});
+document.addEventListener("focusin", e=>clearTray(e.target));
 // Construct links from the public canonical address, even when opened from a local file.
 function shareControls(path, {before = "", summary = "", spec = null}){
   const site = document.querySelector('link[rel="canonical"]').href;
@@ -4204,14 +4290,22 @@ function syncCmpButtons(){
     b.textContent = b.matches('.quickcmp') ? (on?'✓':'＋') : (on?'✓ In compare':'⚖ Compare');
     b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
   });
+  placeCmpJump(document.activeElement);
 }
 function updateTray(){
+  cmpJump.remove();
   if(!COMPARE.size){ cmpTray.classList.remove("show"); cmpTray.innerHTML = ""; return; }
   cmpTray.classList.add("show");
   cmpTray.innerHTML = [...COMPARE].map(k=>{ const [c,sp] = k.split("|");
     return `<span class="cmp-item"><span style="color:${CLASS_COLOR[c]||'#888'}" aria-hidden="true">●</span> ${esc(sp)} <span class="mnote">${esc(c)}</span> <button data-uncmp="${esc(k)}" aria-label="Remove ${esc(sp)} ${esc(c)} from compare">✕</button></span>`; }).join("")
     + `<button class="cmp-go" id="cmp-go"${COMPARE.size<2?' disabled':''}>Compare ${COMPARE.size} side by side</button>`;
-  cmpTray.querySelectorAll("[data-uncmp]").forEach(b=> b.onclick = ()=>{ COMPARE.delete(b.dataset.uncmp); updateTray(); syncCmpButtons(); writeHash(); });
+  cmpTray.querySelectorAll("[data-uncmp]").forEach((b,i)=> b.onclick = ()=>{
+    const key = b.dataset.uncmp;
+    COMPARE.delete(key); updateTray(); syncCmpButtons(); writeHash();
+    const remaining = cmpTray.querySelectorAll("[data-uncmp]");
+    const pick = [...matrix.querySelectorAll("[data-cmp]")].find(el=>el.dataset.cmp===key && el.offsetWidth && !el.closest("[inert]"));
+    (remaining[i] || remaining[i-1] || pick || matrix).focus();
+  });
   const go = cmpTray.querySelector("#cmp-go"); if(go) go.onclick = openCompare;
 }
 function toggleCompare(key){
@@ -4822,7 +4916,8 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
     const stacked = availW < 560;            // phone: rank+name above, bar+value below
     const narrow = window.innerWidth < 560;  // unchanged — governs the median line only
     const W = tight ? availW : 1000;
-    const rowH = stacked ? 40 : 24, top = 18, bot = 10, H = top + N*rowH + bot;
+    // The 1000-unit chart can shrink to 780px. Keep at least 24 CSS px per target.
+    const rowH = stacked ? 40 : tight ? 26 : 32, top = 18, bot = 10, H = top + N*rowH + bot;
     const valW = stacked ? 0 : (tight ? 84 : 92); // stacked puts the value on the name line
     const barX = stacked ? 48 : Math.min(200, Math.round(W * 0.30));
     const barW = Math.max(40, W - barX - valW - 8);
@@ -4859,7 +4954,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
           + `<rect class="ladderbar" style="--enter-i:${Math.min(i,8)}" x="${barX}" y="${mid-5}" width="${w.toFixed(1)}" height="10" rx="3" fill="${col}"/>`
           + `<text x="${valX}" y="${mid}" class="ladderval" text-anchor="end" dominant-baseline="central">${esc(disp)}${mv}${thinMark}</text>`;
       return `<g class="ladderrow${e.era==='ptr'?' ladder-ptr':''}" data-spec="${esc(r.spec)}" data-cls="${esc(r.cls)}" data-n="${esc(r.spec.toLowerCase())}" role="button" tabindex="0" aria-label="${esc(aria)}"><title>${esc(tip)}</title>`
-        + head + body + `</g>`;
+        + `<rect y="${y}" width="${W}" height="${rowH}" fill="transparent"/>` + head + body + `</g>`;
     }).join("");
     const medX = (barX + (median/max)*barW).toFixed(1);
     const med = (!narrow && N>5) ? `<line x1="${medX}" y1="${top-2}" x2="${medX}" y2="${H-bot}" stroke="var(--ink-faint)" stroke-dasharray="3 3" opacity="0.45" aria-hidden="true"/><text x="${medX}" y="10" fill="var(--ink-faint)" font-size="9" text-anchor="middle" font-family="var(--mono)" aria-hidden="true">med</text>` : "";
@@ -5316,6 +5411,17 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
     scroller.style.scrollPaddingTop = (table.tHead.offsetHeight + 8) + "px";
     scroller.style.scrollPaddingLeft = (heading.cells[0].offsetWidth + 4) + "px";
   }
+  // Tabbing backwards can land on the sliver of a sort button that is not
+  // behind the pinned Spec column. Browsers consider it already in view.
+  ov.addEventListener("focusin", e=>{
+    if(!e.target.matches(".all-sort,.all-fs") || e.target.closest(".nm")) return;
+    const wrap = e.target.closest(".all-wrap");
+    const left = wrap.querySelector("thead .nm").getBoundingClientRect().right + 4;
+    const right = wrap.getBoundingClientRect().left + wrap.clientWidth - 4;
+    const rect = e.target.getBoundingClientRect();
+    if(rect.left < left || rect.width > right - left) wrap.scrollLeft += rect.left - left;
+    else if(rect.right > right) wrap.scrollLeft += rect.right - right;
+  });
   const measureColumns = new ResizeObserver(()=>{
     const table = ov.querySelector("table.alltab");
     if(table && ov.classList.contains("open")) sizeTable(table.parentElement, table);
@@ -5511,7 +5617,9 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
   }
 
   function open(){ opener=document.activeElement; ov.classList.add("open"); render(); replayEntrance(ov);
-    document.body.style.overflow="hidden"; writeHash(); const c=ov.querySelector("#all-close"); if(c) setTimeout(()=>c.focus(),0); }
+    document.body.style.overflow="hidden"; writeHash();
+    // Set the initial focus now. A timer can steal focus back from the first sort control.
+    ov.querySelector("#all-close")?.focus({preventScroll:true}); }
   function close(){ ov.classList.remove("open"); document.body.style.overflow=""; writeHash(); if(opener && opener.focus) opener.focus(); }
   ov.addEventListener("click", e=>{
     if(e.target===ov){ close(); return; }
@@ -5570,8 +5678,8 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
    was not there. */
 /* The ambient starfield was removed with the tall masthead (2026-08-22). */
 
-/* LAST LINE ON PURPOSE: the page has drawn itself, so show it (the head script holds
-   everything below the top bar back until now). It waits for the web fonts first, because
+/* LAST LINE ON PURPOSE: the page has drawn itself, so replace the linked table with the
+   interactive grid. It waits for the web fonts first, because
    their arrival re-wraps lines, but never longer than FONT_WAIT_MS: on a connection where
    the fonts are slow or blocked the page shows in its fallback fonts and swaps later, as it
    always did. */

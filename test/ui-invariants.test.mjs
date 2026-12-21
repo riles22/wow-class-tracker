@@ -793,6 +793,10 @@ ui("the Ladder shows every name AND every number without panning, at any width",
       return {
         n: vals.length, valsOut: vals.filter(e => !inView(e)).length, namesOut: names.filter(e => !inView(e)).length,
         pans: host.scrollWidth > host.clientWidth, overlaps,
+        targets: [...host.querySelectorAll(".ladderrow")].every(row=>{
+          const box = row.getBoundingClientRect();
+          return box.height >= 24 && box.width >= h.width - 1;
+        }),
         dated: /\d{4}-\d{2}-\d{2}/.test(document.querySelector(".ladder-cap")?.textContent ?? ""),
       };
     });
@@ -800,6 +804,7 @@ ui("the Ladder shows every name AND every number without panning, at any width",
     assert.equal(r.valsOut, 0, `${width}px: ${r.valsOut} value labels outside the visible area`);
     assert.equal(r.namesOut, 0, `${width}px: ${r.namesOut} spec names outside the visible area`);
     assert.equal(r.pans, false, `${width}px: the chart must not require horizontal panning`);
+    assert.ok(r.targets, `${width}px: every Ladder row is a full-width target at least 24px high`);
     assert.equal(r.overlaps, 0, `${width}px: ${r.overlaps} value labels collide with their own bar`);
     assert.ok(r.dated, `${width}px: every ladder caption must state its own date`);
     await page.keyboard.press("Escape");
@@ -2232,6 +2237,50 @@ ui("phone rankings jump and comparison picks work without opening drawers", asyn
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth), 320);
 });
 
+ui("comparison keyboard shortcut returns to the pick and the tray leaves room for footer links", async page => {
+  await page.setViewportSize({width:375,height:812});
+  const picks = page.locator(".quickcmp");
+  await picks.nth(0).press("Space");
+  await picks.nth(1).press("Space");
+  await page.keyboard.press("Tab");
+  assert.ok(await page.locator(".cmp-jump:focus").isVisible());
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(()=>document.activeElement.id==="cmp-close");
+  await page.keyboard.press("Escape");
+  assert.ok(await picks.nth(1).evaluate(b=>document.activeElement===b));
+  const last = page.locator("footer a").last();
+  await last.focus();
+  await page.waitForFunction(()=>document.activeElement.getBoundingClientRect().bottom <= document.querySelector(".cmp-tray").getBoundingClientRect().top);
+  for (const count of [2,1]) {
+    await page.locator("[data-uncmp]").first().press("Enter");
+    assert.equal(await page.evaluate(()=>document.activeElement.matches("[data-uncmp]")), count===2);
+  }
+  assert.ok(await picks.nth(1).evaluate(b=>document.activeElement===b));
+});
+
+ui("Compare all keeps keyboard focus clear of the pinned Spec column", async page => {
+  await page.setViewportSize({width:360,height:800});
+  const openedOn = await page.evaluate(() => {
+    document.querySelector("#allbtn").click();
+    return document.activeElement.id;
+  });
+  assert.equal(openedOn, "all-close", "opening sets focus before the reader can move on to a sort button");
+  await page.waitForFunction(()=>!document.querySelector("#all-ov.motion-enter"));
+  await page.locator("#all-q").focus();
+  const n = await page.locator(".all-sort").count();
+  assert.ok(n>1);
+  for(let i=0;i<n;i++){
+    await page.keyboard.press("Shift+Tab");
+    const {name,visible} = await page.evaluate(()=>{
+      const b = document.activeElement, r = b.getBoundingClientRect();
+      const left = document.querySelector("thead .nm").getBoundingClientRect().right;
+      const right = document.querySelector(".all-wrap").getBoundingClientRect().right;
+      return {name:b.getAttribute("aria-label"), visible:b.matches(".all-sort") && r.left>=left-1 && r.right<=right+1};
+    });
+    assert.ok(visible, name);
+  }
+});
+
 ui("Historical trends separate saved methods and open the matching source breakdown on phones", async page => {
   const { history } = payload();
   if (!history?.trends?.[30]?.length) {
@@ -2940,6 +2989,13 @@ for (const fresh of [false, true]) test(`the phone opening screen includes a com
 });
 
 ui("source registry keeps credits and page dates distinct in a contained layout", async page => {
+  assert.equal(await page.locator("main footer").count(), 0);
+  assert.equal(await page.getByRole("region",{name:"Ranking filters and display options"}).count(), 1);
+  const links = page.locator(".creditlist a");
+  assert.ok(await links.evaluateAll(nodes=>nodes.length && nodes.every(a=>{
+    const r = a.getBoundingClientRect();
+    return r.width >= 24 && r.height >= 24 && getComputedStyle(a).textDecorationLine.includes("underline");
+  })), "desktop credit links are identifiable and large enough");
   const sources = payload().sources.filter(s=>Array.isArray(s.pages));
   assert.equal(await page.locator('#srclist .srcfold').count(), sources.length);
   const dh = payload().dataHealth;
@@ -2970,6 +3026,13 @@ ui("source registry keeps credits and page dates distinct in a contained layout"
     if (new Set(snapshots).size > 1) assert.match(await summary.innerText(), /mixed dates/);
     if (source.author) assert.equal(await fold.locator('.srccredit').textContent(), source.author);
     const rows = fold.locator('.srcpages > .srcitem');
+    if(!await fold.evaluate(el => el.open)) {
+      assert.equal(await rows.count(), 0, "a closed publisher defers its page list");
+      await fold.evaluate(el => new Promise(resolve => {
+        el.addEventListener("toggle", () => resolve(), { once:true });
+        el.open = true;
+      }));
+    }
     assert.equal(await rows.count(), source.pages.length);
     for (const [index, sourcePage] of source.pages.entries()) {
       const row = rows.nth(index);
@@ -3950,8 +4013,8 @@ test("the page has headings to navigate by, and a row names itself", skipOpts, a
   try {
     await page.goto("file://" + DIST);
     await page.waitForFunction(pageStarted);
-    const heads = await page.$$eval("main h2", hs => hs.map(h => h.textContent.trim()));
-    assert.ok(heads.includes("Spec grid"), "the grid has a heading");
+    assert.equal(await page.locator("main h2.vh").first().textContent(), "Spec grid", "the grid has a heading");
+    const heads = await page.$$eval("main + footer h2", hs => hs.map(h => h.textContent.trim()));
     assert.ok(heads.some(h => /^Sources/.test(h)) && heads.some(h => /^Creators/.test(h)), `footer sections are headings: ${heads}`);
     const row = page.locator(".row").first();
     const facts = await row.evaluate(el => { const s = SPECS[Number(el.dataset.idx)];
@@ -4254,6 +4317,8 @@ test("page start: the region below the top bar is held until the page has drawn 
     assert.deepEqual(await visibility(page), ["visible", "visible", "visible", "visible"], "once started, everything shows");
     await page.evaluate(() => document.documentElement.classList.remove("booted"));
     assert.deepEqual(await visibility(page), ["hidden", "hidden", "hidden", "visible"], "held: below the bar hidden, the bar itself shown");
+    assert.equal(await page.locator(".wrap").evaluate(el => getComputedStyle(el).visibility), "hidden",
+      "the wrapper stays hidden as the controls take their space");
     const box = await page.locator("#matrix").boundingBox();
     assert.ok(box && box.height > 0, "held content keeps its layout, so nothing moves when it shows");
     await page.evaluate(() => window.__unveil());

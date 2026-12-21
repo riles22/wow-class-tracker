@@ -147,6 +147,9 @@ test("every spec has exactly one page, its letters are the payload's, and the si
       assert.equal(page.match(/<h1>/g)?.length, 1);
       assertGameSwitch(page, file, "Forever");
       assert.ok(page.includes(`../#era=live&amp;role=${role}`));
+      const grade = published.meta.forecastReport;
+      assert.equal(page.includes('href="../forecast-report.html"'), Boolean(grade?.comparable && grade.forecastPatch));
+      if (grade?.forecastPatch && grade.comparable) assert.ok(page.includes(`How accurate was our ${grade.forecastPatch} forecast?`));
       const title = unesc(page.match(/<title>(.*?)<\/title>/)[1]);
       assert.ok(title.includes(role) && title.length <= 60);
       assert.ok(page.includes(visitPixelHTML("/" + file, title)));
