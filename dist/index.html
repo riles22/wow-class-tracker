@@ -11,7 +11,7 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6yQKcwN3BS3O5/T36uj4qrTMhWGyJd/JnTb5DeU2MIs=' 'sha256-B8gmWq52FjAqtzz/8TeQ5wL0lVQMzzK1lqWxkO2Zqn8=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6yQKcwN3BS3O5/T36uj4qrTMhWGyJd/JnTb5DeU2MIs=' 'sha256-h6idPfVpXpoY3JHmPaAbD/zwVG1hu9O9tII07fA9hM4=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
 <title>WoW Tier List · Live S2 + 12.2 PTR Forecast — Spec Tracker</title>
@@ -3610,7 +3610,16 @@ function setStickyOffsets(){
 }
 
 
-new ResizeObserver(()=>requestAnimationFrame(setStickyOffsets)).observe(controlsEl);
+
+function watchRankingSize(element, measure){
+  const start = () => requestAnimationFrame(()=>{
+    measure();
+    new ResizeObserver(()=>requestAnimationFrame(measure)).observe(element);
+  });
+  if(document.documentElement.classList.contains("booted")) start();
+  else window.addEventListener("rankings-ready", start, { once:true });
+}
+watchRankingSize(controlsEl, setStickyOffsets);
 let stickyTimer = null;
 window.addEventListener('resize', ()=>{ clearTimeout(stickyTimer); stickyTimer = setTimeout(setStickyOffsets, 150); });
 
@@ -4412,11 +4421,11 @@ function clearTray(target){
   if(item.right > tray.left && item.bottom > tray.top - 8 && item.top < innerHeight)
     window.scrollBy(0, item.bottom - tray.top + 8);
 }
-new ResizeObserver(()=>requestAnimationFrame(()=>{
+watchRankingSize(cmpTray, ()=>{
   const space = COMPARE.size ? innerHeight - cmpTray.getBoundingClientRect().top + 8 : 0;
   document.documentElement.style.setProperty("--tray-space", space + "px");
   clearTray(document.activeElement);
-})).observe(cmpTray);
+});
 document.addEventListener("focusin", e=>clearTray(e.target));
 
 function shareControls(path, {before = "", summary = "", spec = null}){

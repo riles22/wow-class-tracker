@@ -3421,9 +3421,18 @@ function setStickyOffsets(){
   document.documentElement.style.setProperty('--group-h', (group?.offsetHeight ?? 0) + 'px');
   document.documentElement.style.setProperty('--head-h', (head && head.offsetParent !== null ? head.offsetHeight : 0) + 'px');
 }
-// A web font can change how many control rows fit without a window resize.
-// Keep layout writes out of the resize notification loop (especially in WebKit).
-new ResizeObserver(()=>requestAnimationFrame(setStickyOffsets)).observe(controlsEl);
+// Restoring a shared comparison can resize both the controls and tray as
+// document.fonts.ready resolves, during WebKit's resize delivery. Observe
+// only the settled layout and keep writes outside the notification loop.
+function watchRankingSize(element, measure){
+  const start = () => requestAnimationFrame(()=>{
+    measure();
+    new ResizeObserver(()=>requestAnimationFrame(measure)).observe(element);
+  });
+  if(document.documentElement.classList.contains("booted")) start();
+  else window.addEventListener("rankings-ready", start, { once:true });
+}
+watchRankingSize(controlsEl, setStickyOffsets);
 let stickyTimer = null;
 window.addEventListener('resize', ()=>{ clearTimeout(stickyTimer); stickyTimer = setTimeout(setStickyOffsets, 150); });
 
@@ -4225,11 +4234,11 @@ function clearTray(target){
   if(item.right > tray.left && item.bottom > tray.top - 8 && item.top < innerHeight)
     window.scrollBy(0, item.bottom - tray.top + 8);
 }
-new ResizeObserver(()=>requestAnimationFrame(()=>{
+watchRankingSize(cmpTray, ()=>{
   const space = COMPARE.size ? innerHeight - cmpTray.getBoundingClientRect().top + 8 : 0;
   document.documentElement.style.setProperty("--tray-space", space + "px");
   clearTray(document.activeElement);
-})).observe(cmpTray);
+});
 document.addEventListener("focusin", e=>clearTray(e.target));
 // Construct links from the public canonical address, even when opened from a local file.
 function shareControls(path, {before = "", summary = "", spec = null}){

@@ -37,6 +37,15 @@ test("the linked consensus table works before the payload and preserves keyboard
   await once(server, "listening");
   t.after(() => { server.close(); server.closeAllConnections(); });
   await page.route("https://**", route => route.abort());
+  await page.addInitScript(() => {
+    window.earlyObservers = [];
+    const observe = ResizeObserver.prototype.observe;
+    ResizeObserver.prototype.observe = function (element, options) {
+      if (element.matches(".controls,.cmp-tray") && !document.documentElement.classList.contains("booted"))
+        window.earlyObservers.push(element.className);
+      return observe.call(this, element, options);
+    };
+  });
   await page.goto("http://127.0.0.1:" + server.address().port + "/", { waitUntil: "commit" });
   const link = page.locator(".sgrid a").first();
   await link.waitFor({ state: "visible", timeout: 6000 });
@@ -56,6 +65,7 @@ test("the linked consensus table works before the payload and preserves keyboard
   sendPayload();
   await page.locator("html.booted .row .spec-txt:focus").waitFor({ timeout: 6000 });
   assert.equal(await page.evaluate(() => window.keptTable), true, "the table stays usable while fonts are pending");
+  assert.deepEqual(await page.evaluate(() => window.earlyObservers), [], "do not measure a partially restored page");
   assert.ok((await page.locator(".spec-txt:focus").getAttribute("aria-label")).startsWith(name + ","));
   assert.equal(await page.locator(".sgrid").count(), 0);
 });
