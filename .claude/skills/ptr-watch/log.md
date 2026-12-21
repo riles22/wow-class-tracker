@@ -25,6 +25,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-21T19:59:14.000Z — nightly agent notes
+
+- 2026-12-21 nightly: 12.2 thread 2437748 unchanged (highest post #10, 2026-12-15, already logged; versions 4/1/1/3/1/1). Wowhead RSS (40 items), news index (top 384317), news search ('12.2', 'Outlaw 12.2', 'Patch 12.2 PTR'), blue tracker and forum staff feed swept: no new 12.2 development-notes post, no PTR hotfix round, no live 12.1.7 hotfix after 12-15, no new Midnight hotfix compilation topic. Kaivax "Mage Tuning Incoming - December 22" (topic 2457893, posted 2026-12-21 18:54Z, forum category 347) is WoW: Forever (Wowhead news=384317 "Mage Buffs Coming Tomorrow with Weekly Reset in WoW: Forever"; Pyroblast/Fireball/Arcane Missiles lines): not logged. Official-notes ledger: 2336376/2382684/2437078 0 changed sections, checkedAt moved to 19:58:15Z; check-official-notes OK. Bugs: no feed entry newer than checkedThrough 2026-12-15, 25 open bugs, nothing to compare. Writeups: none written; no new 12.2 spec review article after 12-18 (all four 12-17/12-18 Wowhead tier-set reviews already stored as ptrSetReview). Coverage: 34 of 40 specs without a writeup; Outlaw Rogue the only spec without a set review. 12.2 WCL: no recipe in the nightly (local-run lane).
+- Results: blizzard-ptr success.
+
 ## 2026-12-21 (~16:35 UTC, local scheduled run) — 0 feed entries
 
 - Official ledger: live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) equal to the stored ledger except check times; installed; `check-official-notes --base=HEAD` passes. No new "Midnight Hotfixes" topic in the forum staff-post feed.

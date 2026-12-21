@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-21T19:59:14.000Z — nightly agent notes
+
+- 2026-12-21 nightly: 44/44 feeds HTTP 200; keyword self-test passed. Supadata summary verdict ok, 0 requested (queue empty), 55 counted requests/30d. Nothing queued. Left unseen (not queued): streams and key-run PoVs (Critcake, Bansherz, Kalamazi, AutomaticJak PTR M+ stream, Sha "More PTR Stuff"), WoW: Forever (Supatease, MadSkillzzTV, Shindigg, Psybear, Dalaran Gaming OuIU1ogpKLM), PvP duels (Dalaran Gaming), izen transmog toy and Nemesis/Delve rewards videos and Dalaran Gaming reward roundup (no spec read). Dalaran Gaming 8kQG912OCnI (Priest 12.2 changes) stays out of scope: Priest is not among their registered classes. No takes or metaNotes added.
+- Results: creators success.
+
 ## 2026-12-21 (~16:40 UTC, local scheduled run) · 1 video read · 0 takes · 0 metaNotes · queue 0→0
 
 44 of 44 feeds read; 193 unseen in-cycle videos (since 2026-12-03). The new ones since 12-19 are almost all WoW: Forever, PvP duels, M+ key PoVs and chill streams. One plausible retail 12.2 video read with the anonymous yt-dlp lane (no 429):
