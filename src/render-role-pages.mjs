@@ -94,12 +94,15 @@ export function renderRolePage(role, published, { siteUrl, template, phases = PH
   const bosses = raidComparisons(role, plan, published.wclCoverage, phases);
   const description = `Compare ${plan.length} ${role} specs in WoW Midnight ${season}. See raid and Mythic+ tier lists, consensus scores${bosses ? ", Mythic boss results" : ""} and recent changes.`;
   const period = published.history?.trends?.[7]?.[0];
+  const report = published.meta?.forecastReport;
+  const pastAccuracy = report?.comparable && report.forecastPatch
+    ? `<p class="note"><a href="../forecast-report.html">How accurate was our ${esc(report.forecastPatch)} forecast?</a> Compare past predictions with settled raid and Mythic+ tiers.</p>` : "";
   const comparison = period && period.start !== period.end
     ? `${period.reason ? esc(period.reason) + " " : ""}A dash indicates missing data.`
     : "Changes will appear after two comparable snapshots.";
   const body = `<nav class="rolelinks" aria-label="Jump to rankings"><a href="#raid">Raid</a><a href="#mplus">Mythic+</a>${bosses ? '<a href="#bosses">Results by boss</a>' : ""}</nav>` +
     `<p class="note">Ranked by the average tier-list score out of 100. Open a spec for sources and history. Choose Compare to see the closest score in the same rankings. ${comparison}</p>` +
-    BRACKETS.map(([b, label]) => rankings(plan, b, label, period)).join("") + bosses + roleLinks(role);
+    BRACKETS.map(([b, label]) => rankings(plan, b, label, period)).join("") + bosses + pastAccuracy + roleLinks(role);
   return staticPageHTML(template, {
     __TITLE__: esc(title), __PREVIEW_TITLE__: esc(title),
     __DESCRIPTION__: esc(description), __PREVIEW_DESCRIPTION__: esc(description),

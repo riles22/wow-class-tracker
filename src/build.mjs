@@ -118,7 +118,15 @@ export function eraTokensFor(phases) {
      liveLabel or the season's name, never the patch (the payload never carries livePatch).
      An open PTR cycle still wins. */
   const eraDisplay = phases.ptr ? phases.ptr.label : (phases.livePatch?.label ?? phases.liveLabel);
+  const live = seasonName(phases.liveSeason);
+  // The PTR marker survives launch, but the public label changes on launch day.
+  const preview = !phases.ptrSunset && /\bPTR\b/i.test(phases.ptr?.label) && phases.ptr.label;
   return {
+    __ERA_TITLE__: esc(preview
+      ? `WoW Tier List · Live S${phases.seasonOrder.indexOf(phases.liveSeason) + 1} + ${preview} Forecast — Spec Tracker`
+      : "WoW Tier List for Midnight Raid and Mythic+ — Spec Tracker"),
+    __ERA_DESCRIPTION__: esc(`Compare live WoW Midnight ${live} raid and Mythic+ rankings for DPS, healers and tanks. ` +
+      (preview ? `See how the ${preview} forecast differs from live tiers.` : "See consensus tiers, source ratings, dates and patch notes.")),
     // masthead chip: "12.1 PTR — CURSE OF ULA'TEK" while a cycle's PTR was open, "12.1 — …"
     // off liveLabel once the ptr lane sunset, and the in-season patch once livePatch is set.
     __ERA_CHIP__: `${eraDisplay} — ${phases.patchName.toUpperCase()}`,
@@ -182,8 +190,10 @@ export function stripTemplateNotes(template) {
 const utcDay = value => typeof value === "string" && value.endsWith("Z") ? value.slice(0, 10) : value;
 function compactMetric(metric) {
   if (!metric.sample) return metric;
-  const { observedAt, oldestRun, newestRun } = metric.sample;
-  return { ...metric, sample: { ...metric.sample,
+  // Metric, difficulty and group size describe the collector query. The
+  // interactive page uses the bracket and unit on the parent metric instead.
+  const { observedAt, oldestRun, newestRun, metric: queryMetric, difficulty, size, ...sample } = metric.sample;
+  return { ...metric, sample: { ...sample,
     observedAt: utcDay(observedAt), oldestRun: utcDay(oldestRun), newestRun: utcDay(newestRun) } };
 }
 function compactProjection(cell) {

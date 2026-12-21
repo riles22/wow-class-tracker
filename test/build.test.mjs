@@ -43,7 +43,7 @@ test("interactive compression preserves the display inputs and the original repo
   const inputs = { testing: 0, dummy: null, ptrList: 63, shift: -2 };
   const source = {
     specs: [{ projection: { raid: { score: 64, parts: { ...inputs, publisherShares: [] } }, mplus: null },
-      metrics: [{ sample: { observedAt: time, oldestRun: null, newestRun: time, cap: 100 } }, { value: 1 }] }],
+      metrics: [{ sample: { observedAt: time, oldestRun: null, newestRun: time, cap: 100, metric: "dps", difficulty: 5, size: 20 } }, { value: 1 }] }],
     wclCoverage: { checkedAt: time, cuts: [
       { status: "success", checkedAt: time, reason: "Usable leaderboard sample" },
       { status: "failed", checkedAt: null, reason: "Not collected" }
@@ -218,6 +218,13 @@ test("a mid-season livePatch moves the comparison date label and live display to
     "only the three patch-naming tokens may read livePatch");
   // An open PTR cycle still outranks it, exactly as before livePatch existed.
   const ptr = { marker: "12.2 PTR", label: "12.2 PTR" };
+  const preview = eraTokensFor({ ...between, ptr, ptrSunset: false });
+  assert.match(preview.__ERA_TITLE__, /Live S\d+ \+ 12\.2 PTR Forecast/);
+  assert.match(preview.__ERA_DESCRIPTION__, /live WoW Midnight Season \d+.*12\.2 PTR forecast/);
+  for (const closed of [dormant, eraTokensFor({ ...between, ptr: { ...ptr, label: "12.2" } }),
+    eraTokensFor({ ...between, ptr, ptrSunset: true })]) {
+    assert.doesNotMatch(closed.__ERA_TITLE__ + closed.__ERA_DESCRIPTION__, /PTR/);
+  }
   assert.deepEqual(eraTokensFor({ ...between, ptr, livePatch }), eraTokensFor({ ...between, ptr }));
 
   /* The whole page. Build into a temp root, never the shared dist/, twice: with the REAL

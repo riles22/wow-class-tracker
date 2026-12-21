@@ -156,18 +156,35 @@ function forecastFilters(report) {
     ["role", "Role", "All roles", r => r.role],
     ["class", "Class", "All classes", r => r.key.split("|")[0]]
   ];
-  const rules = [], labels = [], keys = [];
+  const rules = [], labels = [], keys = [], groups = [];
   for (const [name, label, all, read] of fields) {
     const values = [...new Set(rows.map(read))].sort();
-    const key = i => `filter-${name}-${i}`;
+    const key = i => `filter-${name}-${i < 0 ? "all" : i}`;
     keys.push(r => key(values.indexOf(read(r))));
+    groups.push([null, ...values].map((value, index) => ({
+      key: key(index - 1), matches: r => !index || read(r) === value
+    })));
+    for (let i = -1; i < values.length; i++) {
+      rules.push(`.filters:has(.${key(i)}:checked) .match:not(.${key(i)}){display:none}`);
+    }
     const options = values.map((value, i) => {
       rules.push(`.filters:has(.${key(i)}:checked) + .cellcards tbody tr:not(.${key(i)}){display:none}`);
       return `<option class="${key(i)}">${esc(value)}</option>`;
     });
-    labels.push(`<label>${label}<select name="${name}"><option value="">${all}</option>${options.join("")}</select></label>`);
+    labels.push(`<label>${label}<select name="${name}"><option value="" class="${key(-1)}">${all}</option>${options.join("")}</select></label>`);
   }
-  return { css: rules.join("\n"), labels: labels.join(""), classes: r => keys.map(key => key(r)).join(" ") };
+  // Keep real text in a status region. A form reset can flatten an output's
+  // children into a single string. This report must work without scripts.
+  const status = card => {
+    const predictions = card.rows.filter(r => r.predicted != null);
+    const count = n => n ? `${n} of ${predictions.length} shown` : "0 results. Change a filter or reset filters.";
+    const [roles, classes] = groups;
+    return `<div role="status" aria-live="polite" aria-atomic="true">${roles.flatMap(role => classes.map(cls => {
+      const matches = predictions.filter(r => role.matches(r) && cls.matches(r));
+      return `<span class="match ${role.key} ${cls.key}"><span>${count(matches.length)}</span><span>${count(matches.filter(isMiss).length)}</span></span>`;
+    })).join("")}</div>`;
+  };
+  return { css: rules.join("\n"), labels: labels.join(""), classes: r => keys.map(key => key(r)).join(" "), status };
 }
 
 function predictionBreakdown(checkpoint, filters) {
@@ -186,6 +203,7 @@ function predictionBreakdown(checkpoint, filters) {
     <div class="predictions">
     <form class="filters" aria-label="Filter our +${esc(settleDays)} day predictions">
       ${filters.labels}<label><input type="checkbox">Misses only</label><button type="reset">Reset filters</button>
+      ${filters.status(card)}
     </form>
     ${scorecardTableHTML(card, caption, filters)}
     <p class="shown"><a href="#checkpoint-${esc(settleDays)}-ours">Back to filters</a></p></div>`;
@@ -458,8 +476,9 @@ export function renderForecastReport(report) {
 .filters select,.filters button{min-width:0;max-width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid #826ca7;border-radius:7px;padding:6px 10px;min-height:44px}
 .filters button{color:#7FD8FF;cursor:pointer}.filters label:has(input){display:flex;align-items:center;min-height:44px;cursor:pointer}
 .filters input{width:18px;height:18px;accent-color:#B57BEE}.filters :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.predictions{counter-reset:shown}.predictions tbody tr{counter-increment:shown}
-.shown{display:block;color:var(--muted)}.shown::before{content:counter(shown) " shown · "}
+.filters [role="status"]{flex-basis:100%;color:var(--ink)}
+.filters:has(input:checked) .match span:first-child,.filters:not(:has(input:checked)) .match span:last-child{display:none}
+.shown{display:block;color:var(--muted)}
 .filters:has(input:checked) + .cellcards tbody tr:not(.miss){display:none}
 ${filters.css}
 }
