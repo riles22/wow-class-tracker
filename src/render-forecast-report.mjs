@@ -140,7 +140,7 @@ const table = (caption, heads, rows, { cards = false } = {}) => {
   const labeled = cards ? rows.map(r => { let i = 0; return r.replaceAll("<td>", () => `<td data-label="${esc(heads[i++])}">`); }) : rows;
   return `<div class="tablewrap${cards ? " cellcards" : ""}" tabindex="0" role="region" aria-label="${esc(caption)}"><table><caption>${esc(caption)}</caption><thead><tr>${heads.map(h => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${labeled.join("\n")}</tbody></table></div>`;
 };
-const row = cells => `<tr>${cells.map(c => `<td>${c}</td>`).join("")}</tr>`;
+const row = (cells, classes = "") => `<tr${classes ? ` class="${esc(classes)}"` : ""}>${cells.map(c => `<td>${c}</td>`).join("")}</tr>`;
 const fraction = value => value == null ? "—" : esc(Number.isFinite(value) ? Math.round(value * 1000) / 1000 : value);
 const topOverlap = metric => !metric?.topK ? "—" : metric.topK.informative === false
   ? "— (whole group)" : `${fraction(metric.topK.overlap)}/${esc(metric.topK.of)}`;
@@ -148,7 +148,52 @@ const topOverlap = metric => !metric?.topK ? "—" : metric.topK.informative ===
 const scorecardCount = card => !card || card.mode === "unavailable" || !card.total
   ? "Not scored" : `${esc(card.right)} of ${esc(card.total)} ${card.mode === "rank" ? "places right" : "right"}`;
 
-function scorecardTableHTML(card, caption) {
+// Only the tracker's predictions use these filters. Native controls keep the
+// report usable offline with its script-free policy. Never put roster text in CSS.
+function forecastFilters(report) {
+  const rows = report.checkpoints.flatMap(c => c.scorecard?.rows ?? []).filter(r => r.predicted != null);
+  const fields = [
+    ["role", "Role", "All roles", r => r.role],
+    ["class", "Class", "All classes", r => r.key.split("|")[0]]
+  ];
+  const rules = [], labels = [], keys = [];
+  for (const [name, label, all, read] of fields) {
+    const values = [...new Set(rows.map(read))].sort();
+    const key = i => `filter-${name}-${i}`;
+    keys.push(r => key(values.indexOf(read(r))));
+    const options = values.map((value, i) => {
+      rules.push(`.filters:has(.${key(i)}:checked) + .cellcards tbody tr:not(.${key(i)}){display:none}`);
+      return `<option class="${key(i)}">${esc(value)}</option>`;
+    });
+    labels.push(`<label>${label}<select name="${name}"><option value="">${all}</option>${options.join("")}</select></label>`);
+  }
+  return { css: rules.join("\n"), labels: labels.join(""), classes: r => keys.map(key => key(r)).join(" ") };
+}
+
+function predictionBreakdown(checkpoint, filters) {
+  const { scorecard: card, grade, settleDays } = checkpoint;
+  const caption = `Our predicted and actual results at +${settleDays} days`;
+  if (!card?.total || !grade.consensusVersion.comparable) return scorecardTableHTML(card, caption);
+  // Grade by main letter as before. Use the saved detailed bands to show
+  // how far apart the predicted and settled tiers were on those misses.
+  const misses = new Map(card.rows.filter(isMiss).map(r => [r.spec + "|" + r.bracket, r.key.split("|").reverse().join(" ")]));
+  const errors = grade.rows.filter(r => misses.has(r.spec + "|" + r.bracket));
+  const gap = Math.max(0, ...errors.map(r => Math.abs(r.bandsOff)));
+  const largest = errors.filter(r => Math.abs(r.bandsOff) === gap);
+  const examples = largest.slice(0, 2).map(r =>
+    `${esc(misses.get(r.spec + "|" + r.bracket))} (${bracketName(r.bracket)}) ${esc(r.forecastTier)} → ${esc(r.actualTier)}`);
+  return `${gap ? `<p class="miss-summary"><b>Biggest misses</b> · ${largest.length} ${largest.length === 1 ? "prediction was" : "predictions were"} ${gap} tier ${gap === 1 ? "step" : "steps"} off, counting plus and minus grades. ${examples.join(" · ")}${largest.length > examples.length ? ` · and ${largest.length - examples.length} more` : ""}</p>` : ""}
+    <div class="predictions">
+    <form class="filters" aria-label="Filter our +${esc(settleDays)} day predictions">
+      ${filters.labels}<label><input type="checkbox">Misses only</label><button type="reset">Reset filters</button>
+    </form>
+    ${scorecardTableHTML(card, caption, filters)}
+    <p class="shown"><a href="#checkpoint-${esc(settleDays)}-ours">Back to filters</a></p></div>`;
+}
+
+const isMiss = r => r.status === "too-high" || r.status === "too-low";
+
+function scorecardTableHTML(card, caption, filters) {
   if (!card?.rows?.length) return `<p>No saved prediction and outcome pairs are available to check.</p>`;
   const statuses = { right: "Right", "too-high": "Too high", "too-low": "Too low", "not-scored": "Not scored" };
   const value = (v, tied) => v == null ? "—" : card.mode === "rank"
@@ -157,7 +202,7 @@ function scorecardTableHTML(card, caption) {
     esc(r.spec ?? r.key?.replace("|", " ")), esc(bracketName(r.bracket)),
     value(r.predicted, false), value(r.actual, r.actualTied),
     `<span class="answer answer-${esc(r.status)}">${esc(statuses[r.status] ?? "Not scored")}</span>${r.status === "not-scored" && r.reason ? `<small class="row-note">${esc(r.reason)}</small>` : ""}`
-  ])), { cards: true });
+  ], filters ? filters.classes(r) + (isMiss(r) ? " miss" : "") : "")), { cards: true });
 }
 
 function scorecardContextHTML(card) {
@@ -210,7 +255,7 @@ function listComparisonHTML({ listComparison: comparison, settleDays }) {
         tier(r.lists), tier(r.forecast), tier(r.actual)])), { cards: true })}</details>`;
 }
 
-function checkpointDetailsHTML(checkpoint, forecast) {
+function checkpointDetailsHTML(checkpoint, forecast, filters) {
   if (!checkpoint.grade) return "";
   const { grade: g, baseline: b, actual } = checkpoint;
   const comparable = g.consensusVersion?.comparable === true;
@@ -247,7 +292,7 @@ function checkpointDetailsHTML(checkpoint, forecast) {
     <h3>Our forecast</h3>
     <details class="cells-detail"><summary id="checkpoint-${esc(checkpoint.settleDays)}-ours">Our predictions · ${comparable ? scorecardCount(checkpoint.scorecard) : "Not scored"}</summary>
     ${scorecardContextHTML(checkpoint.scorecard)}
-    ${scorecardTableHTML(checkpoint.scorecard, `Our predicted and actual results at +${checkpoint.settleDays} days`)}</details>${listComparisonHTML(checkpoint)}
+    ${predictionBreakdown(checkpoint, filters)}</details>${listComparisonHTML(checkpoint)}
     <details class="methods"><summary>How this checkpoint was checked · technical detail</summary>
     <p>Launch ${esc(checkpoint.launchDate)}; first eligible date ${esc(checkpoint.settleBy)}.
     Outcome record: <code>data/history/${esc(g.actualDate)}.json</code> (phase ${esc(g.actualPhase)}, consensus v${esc(g.consensusVersion.actual)}).</p>
@@ -369,6 +414,7 @@ export const forecastReportHeading = report => `${forecastSubject(report)} tier 
 
 export function renderForecastReport(report) {
   if (!report) return null;
+  const filters = forecastFilters(report);
   const heading = forecastReportHeading(report);
   const title = esc(`${heading} | Spec Tracker`);
   const { scorecard, settleDays, comparable } = report.summary ?? {};
@@ -405,13 +451,25 @@ export function renderForecastReport(report) {
 @media(max-width:800px){.checkpoint-summaries{grid-template-columns:1fr;gap:0}}@media(pointer:coarse){td>a{display:inline-block;padding:4px 0}}
 @media(max-width:600px){.source-cohort>summary{padding-right:0}.source-count{position:static;display:block;margin-left:18px;font-size:19px}.source-scope{margin-top:1px}.source-date{display:block;margin-left:18px}.source-title{font-size:16px}.source-group>summary{font-size:18px}}
 @media(max-width:600px){.cellcards{overflow-x:visible}.cellcards table,.cellcards tbody,.cellcards tr,.cellcards td{display:block;width:100%;white-space:normal}.cellcards caption{display:block}.cellcards thead{display:none}.cellcards tr{padding:12px;border-top:1px solid var(--line)}.cellcards td{display:grid;grid-template-columns:minmax(115px,1fr) minmax(0,1fr);gap:12px;border:0;padding:4px 0;overflow-wrap:anywhere}.cellcards td::before{content:attr(data-label);color:var(--muted)}.cellcards td:first-child{display:block;font-weight:700;font-size:15px;color:var(--gold);padding-bottom:8px}.cellcards td:first-child::before{display:none}.cellcards td:nth-child(2){padding-bottom:8px}.source-cohort{padding:8px 12px}}
+.filters,.shown{display:none}.miss-summary b{color:var(--gold)}
+@supports selector(form:has(option:checked)){
+.filters{display:flex;flex-wrap:wrap;align-items:end;gap:10px 16px;scroll-margin-top:16px}
+.filters label{display:grid;gap:4px;color:var(--ink)}
+.filters select,.filters button{min-width:0;max-width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid #826ca7;border-radius:7px;padding:6px 10px;min-height:44px}
+.filters button{color:#7FD8FF;cursor:pointer}.filters label:has(input){display:flex;align-items:center;min-height:44px;cursor:pointer}
+.filters input{width:18px;height:18px;accent-color:#B57BEE}.filters :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.predictions{counter-reset:shown}.predictions tbody tr{counter-increment:shown}
+.shown{display:block;color:var(--muted)}.shown::before{content:counter(shown) " shown · "}
+.filters:has(input:checked) + .cellcards tbody tr:not(.miss){display:none}
+${filters.css}
+}
 </style></head><body><main>
 <header><a class="brand" href="./"><svg class="brandmark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#130B22" stroke="#B57BEE" stroke-opacity=".45" stroke-width="2.5"/><rect x="12" y="13" width="40" height="9" rx="4.5" fill="#F0C24B"/><rect x="12" y="27.5" width="29" height="9" rx="4.5" fill="#C77DFF"/><rect x="12" y="42" width="19" height="9" rx="4.5" fill="#6AA8F0"/></svg>Spec Tracker</a><p class="eyebrow">FORECAST ACCOUNTABILITY</p><h1>${esc(heading)}</h1>
 <p class="lede">How many predictions were right, and what actually happened?</p>
 <p class="scoring-rule"><b>We count the main letter:</b> A−, A and A+ all count as A. The tables keep the original tier labels so you can see the exact prediction and outcome. Numbered picks are checked by their place instead.</p>
 <nav aria-label="Report checkpoints">${report.checkpoints.map(c => `<a href="#checkpoint-${c.settleDays}">+${c.settleDays} days${c.grade ? ` · ${esc(c.grade.actualDate)}` : " · pending"}</a>`).join(" &nbsp;·&nbsp; ")}</nav></header>
 <div class="checkpoint-summaries">${report.checkpoints.map(checkpointSummaryHTML).join("\n")}</div>
-${report.checkpoints.map(c => checkpointDetailsHTML(c, report.forecast)).join("\n")}
+${report.checkpoints.map(c => checkpointDetailsHTML(c, report.forecast, filters)).join("\n")}
 ${provenanceHTML(report.artifact)}
 <footer>Each completed checkpoint keeps its first eligible historical outcome. Later refreshes do not replace it. <a href="./">Return to the tracker</a>. Page visits are counted with <a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a>, which sets no cookies. ${siteNoticeInlineHTML()}</footer>
 </main>${FORECAST_REPORT_PIXEL}</body></html>\n`.replace(/[ \t]+\n/g, "\n");

@@ -88,6 +88,32 @@ ui("forecast report mobile rows retain spec, forecast, outcome and difference to
   }
 });
 
+ui("forecast filters combine, reset and leave each checkpoint's grade intact", async page => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const { settleDays, scorecard: card } of report.checkpoints.filter(c => c.grade)) {
+    const section = page.locator(".cells-detail").filter({ has: page.locator(`#checkpoint-${settleDays}-ours`) });
+    await section.locator("summary").click();
+    const rows = section.locator(".predictions tbody tr:visible");
+    const original = card.rows.filter(r => r.predicted != null);
+    const misses = original.filter(r => ["too-high", "too-low"].includes(r.status));
+    const sample = misses[0];
+    const cls = sample.key.split("|")[0];
+    assert.equal(await rows.count(), original.length);
+    assert.match(await section.locator(".miss-summary").innerText(), /Biggest misses/);
+    await section.getByLabel("Misses only").check();
+    assert.equal(await rows.count(), misses.length);
+    await section.getByLabel("Role").selectOption({ label: sample.role });
+    assert.equal(await rows.count(), misses.filter(r => r.role === sample.role).length);
+    await section.getByLabel("Class").selectOption({ label: cls });
+    assert.deepEqual(await rows.locator("td:first-child").allTextContents(),
+      misses.filter(r => r.role === sample.role && r.key.split("|")[0] === cls).map(r => r.spec));
+    assert.ok((await section.locator("summary").innerText()).includes(`${card.right} of ${card.total} right`));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await section.getByRole("button", { name: "Reset filters" }).click();
+    assert.equal(await rows.count(), original.length);
+  }
+});
+
 ui("creator counts are visible and one keyboard action opens predicted versus actual rows", async page => {
   const creators = page.locator('.source-group[data-group="creator"]').first();
   assert.equal(await creators.evaluate(e => e.open), true);

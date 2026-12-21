@@ -48,7 +48,8 @@ test("comparison links follow the closest ranked peer per bracket and group a sh
   fire.consensus.raid = grade(60);
   assert.deepEqual(pairsIn(render(own)), [link("fire"), link("arcane")], "exact score tie beats a near match");
   const rows = renderRolePage("DPS", published, { template, siteUrl: SITE_URL });
-  assert.match(rows, /aria-label="Compare Frost Mage with Fire Mage · Raid"/);
+  assert.match(rows, /id="raid-mage-frost" aria-label="Compare with Fire Mage · Raid · Frost Mage"/);
+  assert.match(rows, /title="Compare Frost Mage with Arcane Mage · Mythic\+">Compare with Arcane Mage<\/a>/);
   assert.doesNotMatch(rows, /#cmp=[^"]*(?:priest-holy|mage-missing)/);
 });
 
@@ -156,7 +157,7 @@ test("every spec has exactly one page, its letters are the payload's, and the si
         assert.deepEqual([...markup.matchAll(/href="\.\.\/(specs\/[^"]+)"/g)].map(m => m[1]), ranked.map(p => p.name));
         assert.deepEqual(pairsIn(markup), ranked.flatMap(({ spec, hash }) => {
           const peer = closestPeer(spec, peers, b);
-          return peer ? [`../#cmp=${hash},${peer.hash}`] : [];
+            return peer ? [`../#cmp=${hash},${peer.hash}&amp;sort=${b}&amp;from=role`] : [];
         }));
         for (const { slug, spec } of peers) {
           assert.ok(markup.includes(`data-letter="${slug}-${b}">${spec.consensus?.[b]?.tier ?? "—"}</span>`));
@@ -572,4 +573,27 @@ test("spec pages refuse what would break them: a shared address, an unusable nam
   // The template itself holds no data and no script.
   assert.ok(!/<script/i.test(template));
   assert.ok(!/\b(?:Mage|Paladin|Icy Veins|Wowhead|Archon|Season \d|12\.\d)\b/.test(template.slice(template.indexOf("<body"))), "no spec, source or patch is written into the template's body");
+});
+
+test("spec and role summaries use same-role ties and only the latest comparable scores", async () => {
+  const template = await readFile(path.join(ROOT, "src", "spec-page-template.html"), "utf8");
+  const opts = { template, siteUrl: SITE_URL };
+  const grade = score => ({ tier: "B", score, perSource: [] });
+  const mage = (spec, raid) => ({ class: "Mage", spec, role: "DPS", consensus: { raid: grade(raid) } });
+  const own = mage("Fire", 60);
+  own.consensus.mplus = grade(55);
+  const row = { raid: { from: 50, to: 60, delta: 10 }, mplus: { from: 55, to: 55, delta: 0 } };
+  const period = { start: "2026-08-20", end: "2026-08-24", rows: { "Mage|Fire": row,
+    "Mage|Frost": { raid: { from: 70, to: 60, delta: -10 } } } };
+  const published = { specs: [own, mage("Frost", 60), mage("Arcane", 61), { ...mage("Other", 66), role: "Healer" }],
+    history: { trends: { 7: [period] } }, sources: [] };
+  const render = () => renderSpecPage(own, published, opts);
+  assert.match(render(), /in raid \(tied for #2 of 3\)/);
+  assert.match(render(), /Raid rose from 50 to 60 and Mythic\+ scored 55 on both dates/);
+  const roles = renderRolePage("DPS", published, opts);
+  assert.match(roles, /Largest net change · Fire Mage .*\+10 pts.*Frost Mage .*-10 pts/);
+  assert.match(roles, /Mythic\+ rankings<\/h2>.*2026-08-20.*2026-08-24.*No net change/);
+  published.history.trends[7].unshift({ start: period.end, end: period.end, rows: {} });
+  assert.doesNotMatch(render(), /class="recent"/);
+  assert.doesNotMatch(renderRolePage("DPS", published, opts), /Largest net change/);
 });

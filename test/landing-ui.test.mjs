@@ -68,22 +68,36 @@ test("320px landing links, keyboard comparison and first role filter", { skip },
     const peer = nav.getByRole("link", { name: isSpec ? /Forever.*Beast Mastery Hunter/i : /Forever.*DPS/i });
     assert.equal(await peer.getAttribute("href"), "https://forever.wowspectracker.com" + path);
     await checkTarget(page, peer);
-    const pair = page.locator("a.pair-link").first();
+    const mplus = page.locator('table[aria-labelledby="mplus"] a.pair-link');
+    const hasMplus = await mplus.count();
+    if (hasMplus) await page.locator('a[href="#mplus"]').click();
+    const pair = (hasMplus ? mplus : page.locator("a.pair-link")).first();
     if (await pair.count()) {
       assert.ok(await pair.and(page.getByRole("link", { name: /compare .+/i })).isVisible());
       await checkTarget(page, pair);
-      const hash = new URL(await pair.getAttribute("href"), page.url()).hash;
+      const params = new URLSearchParams(new URL(await pair.getAttribute("href"), page.url()).hash.slice(1));
+      const target = await pair.getAttribute("id");
       if (isSpec) await page.keyboard.press("Enter");
       else await pair.tap();
       const dialog = page.getByRole("dialog", { name: /compar/i });
       await dialog.locator(".cmp-table").waitFor();
       assert.equal(await dialog.locator(".cmp-table thead th").count(), 3);
       const shared = await dialog.getByRole("button", { name: "Copy comparison link" }).getAttribute("data-link");
-      assert.equal(decodeURIComponent(new URL(shared, origin).hash), decodeURIComponent(hash), "same pair, same order");
+      const copied = new URLSearchParams(new URL(shared, origin).hash.slice(1));
+      assert.equal(copied.get("cmp"), params.get("cmp"), "same pair, same order");
+      assert.equal(copied.has("from"),false,"only the original link returns to the role page");
+      const activity = params.get("sort")==="mplus" ? "M+" : "Raid";
+      assert.equal(await dialog.locator("tbody tr:nth-child(2) th").innerText(), "Consensus · "+activity);
+      assert.equal(copied.get("sort") ?? "raid", params.get("sort") ?? "raid");
       await page.locator("#cmp-close:focus").waitFor();
       await checkWidth(page);
       await page.keyboard.press("Escape");
       await dialog.waitFor({ state: "hidden" });
+      if(!isSpec){
+        await page.waitForURL(origin+path+"#"+target);
+        assert.ok(await page.locator("#"+target).evaluate(el=>el.matches(":target")), "the same comparison is in view");
+        await page.goto(origin+"/");
+      }
     } else {
       // Early in a season there may be too few ratings. Still exercise the tracker.
       await page.goto(origin + "/");
