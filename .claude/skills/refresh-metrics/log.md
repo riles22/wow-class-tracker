@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-21T19:59:14.000Z — nightly agent notes
+
+- 2026-12-21 nightly: Murlok 40 rows (source date 2026-12-21) and Mythicstats period 1094 40 rows applied from metrics-fetch/updates.json; check-stable-metrics OK. SimC MID2_Raid re-run of unchanged HEAD 75d9aed5ce (12.1.7.71586, hotfix 2026-12-18): 24 specs merged, max move 0.11%, asOf 2026-12-21 (Last-Modified). Bloodmallet 24/24 charts still 2026-12-16, identical, nothing merged. WoWMeta snapshotDate 2026-09-15, 0/40 changed. WCL collector success: raid 360 rows, M+ 320 rows, 0 retired; check-wcl-metrics OK. Archon numbers walled (403).
+- Results: archon-survivability blocked, archon-metrics blocked, archon-hps blocked, archon-heroic-dps blocked, archon-heroic-hps blocked, archon-mplus-score blocked, archon-popularity blocked, wowmeta partial, wcl-live-raid unreachable, wcl-live-mplus unreachable, murlok success, bloodmallet partial, simulationcraft success, mythicstats success, wcl-leaderboard-raid success, wcl-leaderboard-mplus success.
+
 ## 2026-12-21 (~16:30 UTC, local scheduled run) — Archon numbers; WCL PTR testing held
 
 - Archon through the browser lane: all seven number series written. Mythic DPS/HPS and raid Popularity asOf 12-21, Heroic DPS/HPS 12-20, M+ score and M+ Popularity 12-20 (tanks 12-21). Medians -0.0% to +0.5%; largest moves Brewmaster Mythic +1.7%, Discipline Mythic HPS -1.5%, Protection Warrior Heroic +1.2%, Mistweaver Heroic HPS +0.7%, Survival M+ score +0.6%. Survivability: 40 tiers, 0 changed. No value-move or family-median finding.
