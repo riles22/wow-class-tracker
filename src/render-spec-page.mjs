@@ -105,14 +105,17 @@ export function closestPeer(spec, plan, bracket) {
     .sort((a, b) => gap(a) - gap(b) || score(b.spec) - score(a.spec) || a.slug.localeCompare(b.slug, "en"))[0] ?? null;
 }
 
-export function pairLink(spec, peer, bracketLabel, compact = false) {
+export function pairLink(spec, peer, bracketLabel, roleBracket = null) {
   if (!peer) return "";
   const own = `${spec.spec} ${spec.class}`;
   const other = `${peer.spec.spec} ${peer.spec.class}`;
   const title = `Compare ${own} with ${other} · ${bracketLabel}`;
-  const text = compact ? "Compare" : `Compare with ${other}`;
-  const label = compact ? title : `${text} · ${bracketLabel} · ${own}`;
-  return `<a class="pair-link" href="../#cmp=${specHashSlug(spec)},${esc(peer.hash)}" aria-label="${esc(label)}" title="${esc(title)}">${esc(text)}</a>`;
+  const text = `Compare with ${other}`;
+  const label = `${text} · ${bracketLabel} · ${own}`;
+  const hash = specHashSlug(spec);
+  const context = roleBracket ? `&amp;sort=${esc(roleBracket)}&amp;from=role` : "";
+  const anchor = roleBracket ? ` id="${esc(roleBracket)}-${hash}"` : "";
+  return `<a class="pair-link" href="../#cmp=${hash},${esc(peer.hash)}${context}"${anchor} aria-label="${esc(label)}" title="${esc(title)}">${esc(text)}</a>`;
 }
 
 function pairLinks(spec, plan) {
@@ -469,17 +472,37 @@ export function specPageMeta(spec, published, { phases = PHASES, siteUrl } = {})
   };
 }
 
+// Compare only the newest continuous stretch of saved scores, just like the role page.
+function recentScores(spec, published) {
+  const period = published.history?.trends?.[7]?.[0];
+  const scores = period?.rows[`${spec.class}|${spec.spec}`];
+  if (!scores || period.start === period.end) return "";
+  const changes = BRACKETS.flatMap(([b, label]) => {
+    const change = scores[b];
+    if (!change) return [];
+    return [change.delta
+      ? `${label} ${change.delta > 0 ? "rose" : "fell"} from ${esc(change.from)} to ${esc(change.to)}`
+      : `${label} scored ${esc(change.to)} on both dates`];
+  });
+  return changes.length ? `<span class="recent">${time(period.start)} – ${time(period.end)} · ${joinWords(changes)}.</span>` : "";
+}
+
 export function renderSpecPage(spec, published, { template, phases = PHASES, siteUrl, plan = specPagePlan(published) }) {
   if (!siteUrl) throw new Error("render-spec-page: siteUrl is required");
   const meta = specPageMeta(spec, published, { phases, siteUrl });
   const snapshot = day(published.meta?.latestSnapshot);
   const summary = BRACKETS.map(([bracket, , word]) => {
-    const tier = spec.consensus?.[bracket]?.tier;
-    return tier ? `${letterChip(tier, `lede-${bracket}`)} in ${word}` : `not rated in ${word}`;
+    const { tier, score } = spec.consensus?.[bracket] ?? {};
+    if (!tier) return `not rated in ${word}`;
+    const peers = plan.filter(p => p.spec.role === spec.role).map(p => p.spec.consensus?.[bracket]?.score).filter(Number.isFinite);
+    const rank = 1 + peers.filter(n => n > score).length;
+    const tied = peers.filter(n => n === score).length > 1;
+    const place = Number.isFinite(score) && peers.length > 1 ? ` (${tied ? "tied for " : ""}#${rank} of ${peers.length})` : "";
+    return `${letterChip(tier, `lede-${bracket}`)} in ${word}${place}`;
   }).join(" and ");
   const cycle = !phases.ptrSunset && (spec.projection?.raid || spec.projection?.mplus) && phases.ptr?.label;
   const lede = `<p class="lede">On the ${esc(meta.season)} consensus, ${esc(meta.name)} is ${summary}, among ${esc(roleGroup(spec.role))}.` +
-    `${snapshot ? ` Latest snapshot ${time(snapshot)}.` : ""}</p>
+    `${snapshot ? ` Latest snapshot ${time(snapshot)}.` : ""}${recentScores(spec, published)}</p>
 ${listImpact(spec, published)}
 <p class="cta"><a class="open" href="${esc(meta.trackerHref)}">Open ${esc(meta.name)} in the tracker</a>` +
     `<span>${cycle ? `See the ${esc(cycle)} forecast and check` : "Check"} for patch notes, expert takes and bug reports.</span></p>`;

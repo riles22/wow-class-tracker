@@ -256,6 +256,13 @@ ui("ratings summary and baseline labels follow the selected view on desktop and 
         ["testing","dummy","ptrList"].every(k => p.parts[k] == null);
     }));
     assert.equal(await page.locator(".row .fc-base:visible").count(), expected.length);
+    const live = await page.locator(".row").evaluateAll(rows=>rows.map(row=>[Number(row.dataset.idx),
+      ...[...row.querySelectorAll(".tiercell")].map(c=>c.querySelector(".fc-live")?.firstChild.textContent ?? null)]));
+    for(const [idx,...labels] of live){
+      const spec = data.specs[idx];
+      assert.deepEqual(labels,["raid","mplus"].map(b=>!data.meta.frozenForecast && spec.projection?.[b] && spec.consensus?.[b]
+        ? "Live " + spec.consensus[b].tier : null));
+    }
     if (expected.length) {
       assert.match(await page.locator("#active-key").innerText(), /no PTR adjustment/);
       assert.match(await page.locator(".row:has(.fc-base) .spec-txt").first().getAttribute("aria-label"), /live baseline/);
@@ -264,6 +271,7 @@ ui("ratings summary and baseline labels follow the selected view on desktop and 
   }
   await pickSource(page, "consensus");
   assert.equal(await page.locator(".fc-base").count(), 0);
+  assert.equal(await page.locator(".fc-live").count(), 0);
   assert.equal(await page.locator("#consensus-key").isVisible(), true);
   assert.match(await page.locator("#notestamp").textContent(), /consensus/);
 });
@@ -309,6 +317,34 @@ ui("Compare all inherits the selected role and leading rating and resets indepen
     await page.locator("#allbtn").click();
     assert.equal(await header.getAttribute("data-k"),"projection");
     assert.equal(await matrix.count(),data.specs.filter(s=>s.role==="Healer").length);
+  }
+});
+
+ui("Compare all keeps the activity, source and matching filters through drilldown and reload", async page => {
+  const { specs, sources } = payload();
+  const source = sources.find(s=>s.kind==="tier-list" && s.era!=="ptr" && s.pages.some(p=>p.bracket==="mplus")).id;
+  const pick = specs.find(s=>s.role==="Tank");
+  const selected = page.locator('#all-bkt [aria-pressed="true"]');
+  const row = page.locator(".row.open");
+  for (const width of [1440,375]) {
+    await page.setViewportSize({width,height:812});
+    await openSharedView(page, "#" + new URLSearchParams({role:pick.role,src:source,sort:"mplus",q:pick.class}));
+    await page.locator("#allbtn").press("Enter");
+    assert.equal(await selected.getAttribute("data-bkt"),"mplus");
+    assert.equal(await page.locator(".alltab thead th").nth(1).getAttribute("data-k"),source);
+    await page.locator('#all-bkt [data-bkt="raid"]').click();
+    await page.reload();
+    await page.waitForFunction(pageStarted);
+    assert.equal(await selected.getAttribute("data-bkt"),"raid","an explicit overlay setting wins on reload");
+    await page.locator('#all-bkt [data-bkt="mplus"]').click();
+    await page.locator(`.alltab tr[data-cls="${pick.class}"][data-spec="${pick.spec}"] .all-spec`).press("Enter");
+    assert.equal(await row.locator(".spec-txt").textContent(),pick.spec);
+    assert.equal(await row.locator(".share-actions a").getAttribute("href"),specPageName(pick));
+    await page.reload();
+    await page.waitForFunction(pageStarted);
+    await row.locator(".spec-txt").press("Enter");
+    assert.deepEqual(await page.evaluate(()=>[state.role,state.source,state.sort,state.q]), [pick.role,source,"mplus",pick.class]);
+    assert.equal(await page.locator(".row.clickable").count(),specs.filter(s=>s.role===pick.role && s.class===pick.class).length);
   }
 });
 
@@ -900,13 +936,11 @@ test("no agent-writable field can inject markup or a handler into the rendered p
           // carried a fragment, so none may now. Anchored both ends; any other relative
           // href, or a path prefix wrapped around one of these, is still a finding.
           .filter(e => !/^(?:index|s1|forecast-report)\.html$/.test(e.getAttribute("href") ?? ""))
-          // 2026-12-08 (owner decision): the per-spec pages, linked from the footer's
-          // "Spec pages" list. One folder, one name shape (lowercase words joined by single
-          // hyphens), no fragment or query; the links are counted below, so a 41st is a finding.
+          // Spec pages in the footer and open drawer. Both use the same path shape.
           .filter(e => !/^specs\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(e.getAttribute("href") ?? ""))
           .filter(e => !/^roles\/(?:tank|healer|dps)\.html$/.test(e.getAttribute("href") ?? ""))
           .filter(e => !/^(https:|#|$)/.test(e.getAttribute("href") ?? "")).length,
-        specPageLinks: [...document.querySelectorAll("[href^='specs/']")].map(e => [e.tagName, e.closest(".specpages") ? "footer" : "elsewhere"].join(":")),
+        specPageLinks: [...document.querySelectorAll("[href^='specs/']")].map(e => [e.tagName, e.closest(".specpages") ? "footer" : e.closest(".drawer") ? e.getAttribute("href") : "elsewhere"].join(":")),
         markVisible: document.body.innerText.includes(mark),
         // Count the sinks the probe actually reached. A poisoned field whose section never
         // renders proves nothing, and this fixture has already shipped one of those.
@@ -921,7 +955,7 @@ test("no agent-writable field can inject markup or a handler into the rendered p
       assert.equal(found.markVisible, true, "sanity: the probe must render as inert TEXT");
       assert.ok(found.markedSinks >= 4,
         `sanity: the probe must reach several drawer sinks, saw ${found.markedSinks} — a fixture that renders nothing cannot detect anything`);
-      assert.deepEqual(found.specPageLinks, Array(specs.length).fill("A:footer"), "the tracker's spec-page links are the footer list's, one a spec");
+      assert.deepEqual(found.specPageLinks, ["A:"+specPageName(s), ...Array(specs.length).fill("A:footer")], "one matching drawer link and one footer link per spec");
     } finally {
       await page.close();
     }
@@ -1140,6 +1174,11 @@ ui("Sharing: links preserve pin order, restore current grades and omit filters, 
   assert.deepEqual(await panel.locator("thead th:not(:first-child)").allTextContents(), selected.map(s=>s.spec+s.class));
   assert.deepEqual(await panel.locator("tbody tr:nth-child(2) td").evaluateAll(cells=>cells.map(c=>c.querySelector(".tier")?.textContent ?? null)),
     selected.map(s=>s.consensus?.raid?.tier ?? null));
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await page.waitForFunction(pageStarted);
+  assert.equal(await panel.isVisible(),false,"closed comparisons stay closed on reload");
+  assert.equal(await page.locator(".cmp-item").count(),indices.length,"the pinned choices remain");
 });
 
 ui("Sharing: this view restores the open spec, active ratings and public filters only", async page => {
@@ -2251,7 +2290,8 @@ ui("Historical trends separate saved methods and open the matching source breakd
 
 ui("grouping defaults to role, preserves sorting and numbers only visible rows", async page => {
   const modes = page.getByRole("group", { name: "Group rankings" });
-  const headings = page.locator("#matrix .grouphdr");
+  const headings = page.locator('#matrix .grouphdr [role="heading"]');
+  const links = page.locator("#matrix .grouphdr a");
   const rows = page.locator("#matrix > .row");
   const roster = payload().specs;
   const readRows = () => rows.evaluateAll(els => els.map(el => [
@@ -2260,6 +2300,7 @@ ui("grouping defaults to role, preserves sorting and numbers only visible rows",
   const pressed = () => modes.locator('[aria-pressed="true"]').allTextContents();
   assert.deepEqual(await pressed(), ["By role"]);
   assert.deepEqual(await headings.allTextContents(), ["DPS", "Healer", "Tank"]);
+  assert.deepEqual(await links.evaluateAll(els=>els.map(el=>el.getAttribute("href"))), ["roles/dps.html","roles/healer.html","roles/tank.html"]);
   // A jump into the last role must open the clicked row even before scrolling it by hand.
   const last = rows.last().locator(".spec-txt");
   await last.click();
@@ -2274,6 +2315,7 @@ ui("grouping defaults to role, preserves sorting and numbers only visible rows",
   await page.selectOption("#sortsel", "spec");
   await modes.getByText("By class").press("Space");
   assert.deepEqual(await pressed(), ["By class"]);
+  assert.equal(await links.count(),0);
   assert.deepEqual(await headings.allTextContents(), [...new Set(roster.map(s => s.class))].sort());
   const byName = (a,b) => a.spec.localeCompare(b.spec) || a.class.localeCompare(b.class);
   const expected = [...roster].sort(byName);
@@ -4091,7 +4133,8 @@ test("role rankings fit a small phone and link only their own specs with scripts
         const pairs = await table.locator("a.pair-link").evaluateAll(els => els.map(el => el.getAttribute("href")));
         assert.equal(pairs.length, rated.length > 1 ? rated.length : 0);
         for (const href of pairs) {
-          const [, own, peer] = href.match(/^\.\.\/#cmp=([^,]+),([^,]+)$/) ?? [];
+          const [, own, peer, sort] = href.match(/^\.\.\/#cmp=([^,]+),([^,&]+)&sort=(raid|mplus)&from=role$/) ?? [];
+          assert.equal(sort,bracket);
           assert.ok(own !== peer && rated.includes(own) && rated.includes(peer), href);
         }
       }

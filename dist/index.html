@@ -11,7 +11,7 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUMYAxMusohoTeLv9rrntrJacyt67G0YEuCQkrD4UBk=' 'sha256-m3fJ3baOqw5KHjgczLy9Vxiy0+1mI176LryFnu1Q0DY=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wUMYAxMusohoTeLv9rrntrJacyt67G0YEuCQkrD4UBk=' 'sha256-vVBcP8coAl4flDcNkTjpNxBr3jPZPkq7siq60QZb4eg=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
 <title>WoW Tier List for Midnight Raid and Mythic+ — Spec Tracker</title>
@@ -560,7 +560,8 @@ try {
   .cmp-tray .cmp-item button{background:none; border:0; color:var(--ink-faint); cursor:pointer; font-size:13px}
   .cmp-tray .cmp-go{font-family:var(--body); font-weight:600; font-size:13px; background:var(--accent); color:#160a24; border:0; border-radius:8px; padding:7px 12px; cursor:pointer}
   .share-actions{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:4px 0 10px; color:var(--ink-dim); font-size:13px}
-  .share-actions button{min-height:32px}
+  .share-actions button,.share-actions a{min-height:32px}
+  .share-actions a{display:inline-flex; align-items:center; padding-inline:6px; color:var(--accent-2)}
   .share-actions button:hover{border-color:var(--accent-2)}
   .share-actions :focus-visible{outline:2px solid var(--accent-2); outline-offset:2px}
   .share-actions textarea{flex:1 1 100%; width:100%; min-width:0; padding:7px; font-size:16px; color:var(--ink); background:var(--bg-3); border:1px solid var(--edge-2); border-radius:6px}
@@ -718,8 +719,9 @@ try {
   .row .tcol{flex-direction:row; align-items:center; gap:0}
   .row .tcol .tier{width:auto}
   .row .tind{gap:2px; flex:none}
-  .row .tiercell:has(.fc-base){display:inline-grid; grid-template-columns:auto auto; row-gap:0}
-  .fc-base{grid-column:1/-1; font-size:11px; line-height:1.3; color:var(--ink-dim)}
+  .row .tiercell:has(.fc-live){display:inline-grid; grid-template-columns:auto auto; row-gap:0}
+  .fc-live{grid-column:1/-1; font-size:11px; line-height:1.3; color:var(--ink-dim)}
+  .fc-base{display:block}
   .sparkcell{display:flex; align-items:center; min-width:0}
   .sparkcell svg{display:block}
   .profcell{font-family:var(--mono); font-size:10px; color:var(--ink-mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -756,6 +758,8 @@ try {
     background-image:linear-gradient(90deg,color-mix(in srgb,var(--accent) 9%,transparent),transparent);
     position:sticky; top:calc(var(--controls-h, 0px) + var(--head-h, 0px)); z-index:5
   }
+  .grouphdr a{float:right; padding:8px 0; margin:-8px 0; color:var(--accent-2); font:600 12px/16px var(--body); text-transform:none; letter-spacing:normal}
+  .grouphdr a:focus-visible{outline:2px solid var(--accent-2)}
 
 
 
@@ -1202,7 +1206,7 @@ try {
     .seg button, .fopt, .finderbtn, .search, .sortsel, .laddersearch{min-height:44px}
     .toggle{min-height:44px}
     .finder-x{width:44px; height:44px}
-    .share-actions button{min-height:44px}
+    .share-actions button,.share-actions a{min-height:44px}
     .wcl-controls select{min-height:44px}
 
 
@@ -1801,7 +1805,8 @@ function writeHash(){
 
   if(typeof COMPARE !== "undefined" && COMPARE.size){
     const slugs = [...COMPARE].map(k=>{ const s = SPECS.find(x=>`${x.class}|${x.spec}`===k); return s?slugOf(s):null; }).filter(Boolean);
-    if(slugs.length) p.set("cmp", slugs.join(","));
+    if(slugs.length) p.set(cmpOv.classList.contains("open") ? "cmp" : "pins", slugs.join(","));
+    if(cmpReturn) p.set("from","role");
   }
   const h = p.toString();
   lastHash = h;
@@ -1833,7 +1838,7 @@ function applyHash(){
 
   if(!PHASE.ptr || PHASE.ptrSunset) state.ptrOnly = false;
 
-  const cmp = p.get("cmp");
+  const cmp = p.get("cmp") || p.get("pins");
   if(cmp && typeof COMPARE !== "undefined"){
     cmp.split(",").forEach(slug=>{ const s = SPECS.find(x=>slugOf(x)===slug);
       if(s && COMPARE.size < 3) COMPARE.add(`${s.class}|${s.spec}`); });
@@ -2297,6 +2302,7 @@ function ratingFor(s, bracket){
     const p = s.projection ? s.projection[bracket] : null;
     if(!p) return { tier:"—", score:-1, div:false, tip:"No projection — no live baseline or PTR data to project from" };
     return { tier:p.tier, score:p.score, div:false, conf:p.confidence, baseline:liveBaseline(s, bracket),
+             live:!FROZEN_FC && (s.published ?? s.consensus)?.[bracket]?.tier,
              tip:`Our ${FC_PATCH} ${bracket==="raid"?"raid":"M+"} projection: ${p.tier} (${p.score}/100, confidence ${p.confidence}) — ${p.basis}` };
   }
   const src = TIER_SOURCES.find(x => x.id === state.source);
@@ -2339,7 +2345,8 @@ function tierEl(r, mv){
   };
   const conf = (state.source === "projection" && r.conf && CONF_GLYPH[r.conf])
     ? `<span class="conf" data-c="${esc(r.conf)}" title="${esc(CONF_TIP[r.conf])}" aria-label="${esc(r.conf)} confidence">${CONF_GLYPH[r.conf]}</span>` : '';
-  return `<span class="tiercell"><span class="tcol"><span class="tier" data-t="${esc(r.tier)}" title="${esc(r.tip)}">${esc(r.tier)}</span>${meter}</span><span class="tind">${arrow}${dot}${conf}</span>${r.baseline ? '<span class="fc-base">Baseline</span>' : ''}</span>`;
+  const live = r.live ? `<span class="fc-live">Live ${esc(r.live)}${r.baseline ? '<span class="fc-base">Baseline</span>' : ''}</span>` : "";
+  return `<span class="tiercell"><span class="tcol"><span class="tier" data-t="${esc(r.tier)}" title="${esc(r.tip)}">${esc(r.tier)}</span>${meter}</span><span class="tind">${arrow}${dot}${conf}</span>${live}</span>`;
 }
 
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -3209,7 +3216,8 @@ function rowHTML(s, idx, simBar, rank, quals){
   const tierWord = b => {
     const r = ratingFor(s, b);
     return `${quals?.[b] ? quals[b] + " " : ""}${r.tier === "—" ? "unrated" : r.tier}`
-      + (r.conf ? `, ${r.conf} confidence` : "") + (r.baseline ? ", live baseline with no PTR adjustment" : "");
+      + (r.conf ? `, ${r.conf} confidence` : "") + (r.live ? `, live consensus ${r.live}` : "")
+      + (r.baseline ? ", live baseline with no PTR adjustment" : "");
   };
   const rowLabel = `${s.spec} ${s.class}, ${s.role}. Overall ${ov != null ? Math.round(ov) : "unrated"}. Raid ${tierWord("raid")}, Mythic+ ${tierWord("mplus")}.`;
 
@@ -3427,7 +3435,8 @@ function render(){
       if(group !== cur){
         cur = group;
         n = 0;
-        html += `<div class="grouphdr" role="heading" aria-level="2">${esc(group)}</div>`;
+        const link = state.group === "role" ? `<a href="roles/${esc(group.toLowerCase())}.html">Live ${esc(group)} tier list →</a>` : "";
+        html += `<div class="grouphdr"><span role="heading" aria-level="2">${esc(group)}</span>${link}</div>`;
       }
       html += rowHTML(s, idxOf.get(s), simBar, ++n, quals);
     });
@@ -4339,6 +4348,7 @@ function shareControls(path, {before = "", summary = "", spec = null}){
   const params = spec && ratingParams(true);
   if(spec) params.set("spec", slugOf(spec));
   return `<div class="share-actions">${before}
+    ${spec ? `<a href="${esc(path)}">Live tiers and history →</a>` : ""}
     <button class="link-copy" type="button" data-link="${esc(link)}">${spec ? "Copy consensus page" : "Copy comparison link"}</button>
     ${spec ? `<button class="link-copy" type="button" data-link="${esc(site+"#"+params)}">Copy this view</button>` : ""}
     ${summary ? `<button class="link-copy" type="button" data-link="${esc(link)}" data-summary="${esc(summary)}">Copy for Discord</button>` : ""}
@@ -4398,9 +4408,11 @@ function toggleCompare(key){
 }
 
 
-let cmpOpener = null;
+let cmpOpener = null, cmpReturn = null;
 function closeCompare(){
+  if(cmpReturn){ location.replace(cmpReturn); return; }
   cmpOv.classList.remove("open"); document.body.style.overflow = "";
+  writeHash();
   if(cmpOpener && cmpOpener.focus) cmpOpener.focus();
   cmpOpener = null;
 }
@@ -4440,20 +4452,20 @@ function openCompare(focusId){
   const projCell = (s,b)=>{ const p = s.projection?.[b]; return p ? `<span class="tier" data-t="${esc(p.tier)}">${esc(p.tier)}</span> <span class="mnote">${p.score}/100 · confidence ${esc(p.confidence)}</span>` : "—"; };
   const roles = [...new Set(list.map(s=>s.role))];
   const crossRole = roles.length > 1;
+  const brackets = state.sort === "mplus" ? ["mplus","raid"] : ["raid","mplus"];
+  const activity = b => b === "mplus" ? "M+" : "Raid";
   const scope = `Patch ${document.getElementById("main").dataset.comparisonPatch} · Snapshot ${META.latestSnapshot ?? "—"}`;
   const grades = [
     ["Role", s=>esc(s.role)],
-    ["Consensus · Raid", s=>tierCell(s,"raid")],
-    ["Consensus · M+", s=>tierCell(s,"mplus")],
+    ...brackets.map(b=>[`Consensus · ${activity(b)}`, s=>tierCell(s,b)]),
 
 
 
 
 
-    ...(projAvailable() ? [
-      [`${esc(FC_PATCH)} Forecast · Raid${FROZEN_FC?` <span class="mnote">frozen ${esc(FROZEN_FC.date)}</span>`:""}`, s=>projCell(s,"raid")],
-      [`${esc(FC_PATCH)} Forecast · M+${FROZEN_FC?` <span class="mnote">frozen ${esc(FROZEN_FC.date)}</span>`:""}`, s=>projCell(s,"mplus")]
-    ] : []),
+    ...(projAvailable() ? brackets.map(b=>[
+      `${esc(FC_PATCH)} Forecast · ${activity(b)}${FROZEN_FC?` <span class="mnote">frozen ${esc(FROZEN_FC.date)}</span>`:""}`, s=>projCell(s,b)
+    ]) : []),
   ];
   const metrics = [
     ["WCL Mythic boss · top sample", s=>cmpLeaderboard(s,"raid")],
@@ -4479,12 +4491,12 @@ function openCompare(focusId){
   ];
   const renderRows = rows => rows.map(([label,fn])=>`<tr><th scope="row">${label}</th>${list.map(s=>`<td>${fn(s)}</td>`).join("")}</tr>`).join("");
   const summary = [`WoW Midnight · Consensus${filteringLists() ? " excluding outdated lists" : ""} · ${scope}`, ...list.map(s =>
-    `${s.spec} ${s.class} (${s.role}) — Raid ${s.consensus?.raid?.tier ?? "—"} · M+ ${s.consensus?.mplus?.tier ?? "—"}`
+    `${s.spec} ${s.class} (${s.role}) — ` + brackets.map(b=>`${activity(b)} ${s.consensus?.[b]?.tier ?? "—"}`).join(" · ")
   )].join("\n");
   cmpOv.innerHTML = `<div class="finder-panel" role="dialog" aria-modal="true" aria-label="Compare specs">
     <div class="finder-head"><div><h2>⚖ Compare</h2><p class="cmp-scope">${esc(roles.join(" / "))} · ${esc(scope)}</p><p>${filteringLists() ? "Consensus excludes outdated lists. Forecasts use published rankings." : "The link opens these specs in this order with the latest ratings."}</p></div>
-    <button class="finder-x" id="cmp-close" aria-label="Close">✕</button></div>
-    ${shareControls("#" + new URLSearchParams({cmp:list.map(slugOf).join(","), ...(filteringLists()?{fresh:"1"}:{})}), {summary})}
+    <button class="finder-x" id="cmp-close" aria-label="${cmpReturn ? "Close and return to rankings" : "Close"}">✕</button></div>
+    ${shareControls("#" + new URLSearchParams({cmp:list.map(slugOf).join(","), ...(state.sort==="mplus"?{sort:"mplus"}:{}), ...(filteringLists()?{fresh:"1"}:{})}), {summary})}
     ${crossRole?`<p class="mnote cmp-crossrole"><b>Cross-role compare</b> — every number and rank below is <b>within each spec's own role</b> (a healer's HPS against healers, a tank's DPS against tanks). The columns are not comparable to each other; read each one down, not across.</p>`:""}
     <div class="cmp-scroll" tabindex="0" role="region" aria-label="Selected specs by metric"><table class="cmp-table"><thead><tr><th scope="col">Metric</th>${list.map(s=>`<th style="color:${CLASS_COLOR_TEXT[s.class]||'#888'}">${esc(s.spec)}<br><span class="mnote">${esc(s.class)}</span></th>`).join("")}</tr></thead>
     <tbody>${renderRows(grades)}
@@ -4500,6 +4512,7 @@ function openCompare(focusId){
   cmpOv.querySelector("#cmp-archive").onchange=e=>{CMP_WCL.archive=e.target.checked; openCompare("cmp-archive");};
   if(!cmpOv.classList.contains("open")) cmpOpener = document.activeElement;
   cmpOv.classList.add("open"); replayEntrance(cmpOv); document.body.style.overflow = "hidden";
+  writeHash();
   setTimeout(()=>cmpOv.querySelector(typeof focusId==="string"?"#"+focusId:"#cmp-close").focus(), 0);
 }
 
@@ -4795,6 +4808,7 @@ document.getElementById("brandhome")?.addEventListener("click", e => {
 });
 {
   applyingHash = true;
+  const incoming = new URLSearchParams(location.hash.slice(1));
   const pendingSpec = applyHash();
   applyingHash = false;
   syncControls();
@@ -4808,23 +4822,30 @@ document.getElementById("brandhome")?.addEventListener("click", e => {
 
   if(typeof COMPARE !== "undefined" && COMPARE.size){
     updateTray(); syncCmpButtons();
-    if(new URLSearchParams(location.hash.slice(1)).has("cmp") && COMPARE.size >= 2) openCompare();
+    if(incoming.has("cmp") && !PENDING_VIEW && COMPARE.size >= 2){
+
+      if(incoming.get("from")==="role" && ["raid","mplus"].includes(state.sort)){
+        const first = SPECS.find(s=>slugOf(s)===incoming.get("cmp").split(",")[0]);
+        if(first) cmpReturn = `roles/${first.role.toLowerCase()}.html#${state.sort}-${slugOf(first)}`;
+      }
+      openCompare();
+    }
   }
 }
 
 
-
-
-
-
-function openSpecFromOverlay(cls, spec, keepEra=false){
+function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
   document.querySelectorAll(".finder-ov.open").forEach(o=>o.classList.remove("open"));
   document.body.style.overflow="";
-  state.role="All"; state.ptrOnly=false; state.starOnly=false; if(!keepEra) setEra((PHASE.ptr && !PHASE.ptrSunset)?"both":"live"); state.q="";
-  document.getElementById('staronly').checked=false;
-  document.querySelectorAll('#roleseg button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.role==="All"?'true':'false'));
-  document.querySelectorAll('#eraseg button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.era===(keepEra?state.era:"both")?'true':'false'));
-  document.getElementById('ptronly').checked=false; document.getElementById('search').value="";
+  const target = SPECS.find(s=>s.class===cls && s.spec===spec);
+  if(!keepEra) setEra((PHASE.ptr && !PHASE.ptrSunset)?"both":"live");
+  if(comparison?.role === target.role) state.role = target.role;
+  if(comparison && (comparison.bracket==="mplus" || ["raid","mplus"].includes(state.sort))) state.sort = comparison.bracket;
+  if(state.role!==target.role) state.role="All";
+  if(!target.ptr) state.ptrOnly=false;
+  if(!STARS.has(`${cls}|${spec}`)) state.starOnly=false;
+  if(state.q && !matchesSpec(target,state.q)) state.q="";
+  syncControls();
   render();
   openRowFor(cls, spec, true);
 }
@@ -5135,6 +5156,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
   const A = { bracket:"raid", sortKey:"consensus", sortDir:-1, sortPicked:false, q:"", role:"All", filt:{}, encounters:{raid:"",mplus:""}, archive:false };
 
   function startComparison(fromGrid){
+    if(fromGrid) A.bracket = state.sort === "mplus" ? "mplus" : "raid";
     A.role = fromGrid ? state.role : "All";
     A.lead = fromGrid ? state.source : null;
     A.filt = {};
@@ -5681,7 +5703,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
   ov.addEventListener("click", e=>{
     if(e.target===ov){ close(); return; }
     const tr = e.target.closest("tbody tr");
-    if(tr) openSpecFromOverlay(tr.dataset.cls, tr.dataset.spec, true);
+    if(tr) openSpecFromOverlay(tr.dataset.cls, tr.dataset.spec, true, A);
   });
   document.addEventListener("keydown", e=>{ if(e.key==="Escape" && ov.classList.contains("open")) close(); });
   ov.addEventListener("keydown", e=>{
@@ -5701,7 +5723,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false){
     isOpen: ()=>ov.classList.contains("open"),
 
     params: ()=>({
-      ab: A.bracket !== "raid" ? A.bracket : null,
+      ab: A.bracket !== "raid" || state.sort === "mplus" ? A.bracket : null,
       ar: A.role !== "All" || state.role !== "All" ? A.role : null,
       ae: eraOk("live") ? (A.encounters[A.bracket] || null) : null,   // the WCL column's pick; absent in the PTR view
       ah: A.archive ? "1" : null,

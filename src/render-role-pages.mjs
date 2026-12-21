@@ -23,15 +23,24 @@ function rankings(plan, bracket, label, period) {
   const name = s => `${esc(s.spec)} ${esc(s.class)}`;
   const lead = leaders.length && leaders.length < sorted.length
     ? `<p class="note">Highest score · ${leaders.map(item => name(item.spec)).join(", ")} (${value(leaders[0])}/100)</p>` : "";
+  const trendFor = spec => period?.rows[`${spec.class}|${spec.spec}`]?.[bracket];
+  const size = spec => Math.abs(trendFor(spec)?.delta ?? 0);
+  const largest = Math.max(...sorted.map(({ spec }) => size(spec)));
+  const movers = sorted.filter(({ spec }) => size(spec) === largest);
+  const examples = movers.slice(0, 2).map(({ spec }) => `${name(spec)} ${scoreChange(trendFor(spec))}`);
+  const change = period && period.start !== period.end
+    ? `<p class="note">${time(period.start)} – ${time(period.end)} · ${largest
+      ? `Largest net change · ${examples.join(", ")}${movers.length > 2 ? ` and ${movers.length - 2} more` : ""}`
+      : sorted.some(({ spec }) => trendFor(spec)) ? "No net change in comparable scores." : "No comparable scores."}</p>` : "";
   const rows = sorted.map(({ spec, slug, name: file }) => {
     const c = spec.consensus?.[bracket];
-    const trend = period?.rows[`${spec.class}|${spec.spec}`]?.[bracket];
-    const compare = pairLink(spec, closestPeer(spec, plan, bracket), label, true);
+    const trend = trendFor(spec);
+    const compare = pairLink(spec, closestPeer(spec, plan, bracket), label, bracket);
     return `<tr><th scope="row"><div class="rank-spec"><a href="../${file}">${name(spec)}</a>${compare}</div></th>` +
       `<td>${letterChip(c?.tier, slug + "-" + bracket)}<span class="score">${esc(c?.score ?? "")}</span></td>` +
       `<td>${scoreChange(trend)}</td></tr>`;
   }).join("");
-  return `<section aria-labelledby="${bracket}"><h2 id="${bracket}">${label} rankings</h2>${lead}` +
+  return `<section aria-labelledby="${bracket}"><h2 id="${bracket}">${label} rankings</h2>${lead}${change}` +
     `<table class="rankings" aria-labelledby="${bracket}"><thead><tr><th scope="col">Spec</th><th scope="col">Tier / score</th><th scope="col">Change</th></tr></thead>` +
     `<tbody>${rows}</tbody></table></section>`;
 }
@@ -86,7 +95,7 @@ export function renderRolePage(role, published, { siteUrl, template, phases = PH
   const description = `Compare ${plan.length} ${role} specs in WoW Midnight ${season}. See raid and Mythic+ tier lists, consensus scores${bosses ? ", Mythic boss results" : ""} and recent changes.`;
   const period = published.history?.trends?.[7]?.[0];
   const comparison = period && period.start !== period.end
-    ? `Changes compare ${time(period.start)} with ${time(period.end)}. ${period.reason ? esc(period.reason) + " " : ""}A dash indicates missing data.`
+    ? `${period.reason ? esc(period.reason) + " " : ""}A dash indicates missing data.`
     : "Changes will appear after two comparable snapshots.";
   const body = `<nav class="rolelinks" aria-label="Jump to rankings"><a href="#raid">Raid</a><a href="#mplus">Mythic+</a>${bosses ? '<a href="#bosses">Results by boss</a>' : ""}</nav>` +
     `<p class="note">Ranked by the average tier-list score out of 100. Open a spec for sources and history. Choose Compare to see the closest score in the same rankings. ${comparison}</p>` +
