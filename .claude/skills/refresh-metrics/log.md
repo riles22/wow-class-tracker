@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-21 (~16:30 UTC, local scheduled run) — Archon numbers; WCL PTR testing held
+
+- Archon through the browser lane: all seven number series written. Mythic DPS/HPS and raid Popularity asOf 12-21, Heroic DPS/HPS 12-20, M+ score and M+ Popularity 12-20 (tanks 12-21). Medians -0.0% to +0.5%; largest moves Brewmaster Mythic +1.7%, Discipline Mythic HPS -1.5%, Protection Warrior Heroic +1.2%, Mistweaver Heroic HPS +0.7%, Survival M+ score +0.6%. Survivability: 40 tiers, 0 changed. No value-move or family-median finding.
+- Warcraft Logs PTR testing (step 9, due: the zone-60 `snapshot` was 3 days old). Four ordinary loads in Brave, read with `get_page_text` (Heroic's empty table read with `find`), no challenge; the read pages said 50th Percentile and 1 Week. Normal, Heroic and Mythic all "No data available in table" this week. M+: 27 specs, 7 to 95 runs. `wcl-ptr-capture.mjs` exit 1, nothing written: raid held (0 of 27 specs with 10+ parses), M+ held (median spec 24 runs of 85; 22 on 12-18). Stored rows stand. Zone-60 and zone-64 `snapshot` 2026-12-21; next read due 12-24. No forecast letter moved from it.
+- Bloodmallet, Murlok, Mythicstats, SimC, WoWMeta and the WCL leaderboards were read by the 12-20 nightly and were not repeated.
+
 ## 2026-12-20 (~17:10 UTC, local scheduled run) — Archon numbers
 
 - Archon through the browser lane: all seven number series written. Mythic DPS/HPS and raid Popularity asOf 12-20, Heroic DPS/HPS 12-19, M+ score and M+ Popularity 12-19 (healers 12-20). Medians +0.1% to +0.6%; largest moves Blood Death Knight Heroic +1.4%, Protection Paladin Mythic +1.1%, Discipline Priest Mythic HPS +1.1% and Heroic HPS +0.5%, Destruction Warlock M+ score +0.6%. Survivability: 40 tiers, 3 changed (Survival Hunter B → C, Protection Paladin B → A, Guardian Druid C → B). No value-move or family-median finding.

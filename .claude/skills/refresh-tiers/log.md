@@ -25,6 +25,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-21 (~16:20 UTC, local scheduled run) — Icy Veins and Wowhead unchanged; Archon 16 raid letters, all one step
+
+- Icy Veins (curl, home connection): six pages HTTP 200, one table each, 27/7/6 per bracket, 80 unique, 80 non-null, Devourer present, titles "(12.1.7)" and Season 2 bodies, `dateModified` 2026-11-30 on all six. 0 letter changes; `snapshot` 2026-12-21, `published` unchanged.
+- Wowhead (Brave, `navigator.brave` object, ordinary loads): one `[tier-list=rows]` block per page, 80 unique, titles Midnight Season 2. Page dates 12-02 / 11-03 / 12-02 (raid) and 10-22 / 10-13 / 10-23 (M+), equal to stored. 0 letter changes; `snapshot` 2026-12-21.
+- Archon (Brave, nine pages, every hash accepted; raid `lastUpdated` 12-21, M+ DPS and healer 12-20, M+ tank 12-21): 16 raid letters moved one step, 0 two-step. DPS down: Assassination, Frost Mage, Enhancement, Unholy, Arcane S → A; Survival, Fury, Elemental, Feral, Destruction A → B; Beast Mastery, Outlaw B → C. Tanks up: Protection Warrior A → S; Vengeance, Guardian, Blood B → A. Raid healers and all M+ letters unchanged. Churn line `archon:raid 16 (0 two-step)`, no anomaly finding. Eight raid consensus letters follow (Blood A+ → S; Arcane S → A+; Assassination A+ → A; Destruction A → B; Feral, Beast Mastery, Survival, Outlaw B → C). No `seasonVerified` change; freeze-season had nothing to freeze.
+
 ## 2026-12-20 (~17:10 UTC, local scheduled run) — Icy Veins and Wowhead unchanged; Archon 16 raid letters, all one step
 
 - Icy Veins (curl, home connection): six pages HTTP 200, one table each, 27/7/6 per bracket, 80 unique, 80 non-null, Devourer present, titles "(12.1.7)" and Season 2 bodies, `dateModified` 2026-11-30 on all six. 0 letter changes; `snapshot` 2026-12-20, `published` unchanged.

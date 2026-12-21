@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-21 (~16:40 UTC, local scheduled run) · 1 video read · 0 takes · 0 metaNotes · queue 0→0
+
+44 of 44 feeds read; 193 unseen in-cycle videos (since 2026-12-03). The new ones since 12-19 are almost all WoW: Forever, PvP duels, M+ key PoVs and chill streams. One plausible retail 12.2 video read with the anonymous yt-dlp lane (no 429):
+
+- To `skipped[]`: Zorthas TcEtnyawFH0 (12-19, "Season 3's Worldcore Raid.... Actually Looks Good?"), a boss-by-boss preview of the Worldcore from PTR testing. Its one class remark (single-target and add-burst classes should do best) names no spec, so there is no metaNote.
+- Left unseen for a later run: izen's 12-20 Nemesis boss and delve video and the rest of the backlog.
+
 ## 2026-12-20 (owner follow-up) · 3 guest takes from AutomaticJak's healer test · queue unchanged (0)
 
 Riley confirmed the guest voices in fCvpJcNBkoc, so three closing reads landed under their own names, all 12.2 PTR raid, dated by publication (12-19): Harrek on Restoration Shaman (7834 s, mixed, supersedes his 12-16 raid take), Clarius on Holy Paladin (7528 s, nerf, his first take this cycle) and YouTee on Preservation (7285 s, buff, supersedes his 12-16 raid take). Clarius's first look is also the source of the 12-04 Holy Paladin writeup; that writeup says he gave no grade, and this later read does give one, so both stay. Not landed: the Mistweaver tester (called Swaggles; Harrek's chapter list spells it Sweggles). He has no registry entry, and two web searches and spiritbloom.pro gave no public page or credential to verify one.

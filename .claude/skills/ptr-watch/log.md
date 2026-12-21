@@ -25,6 +25,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-21 (~16:35 UTC, local scheduled run) — 0 feed entries
+
+- Official ledger: live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) equal to the stored ledger except check times; installed; `check-official-notes --base=HEAD` passes. No new "Midnight Hotfixes" topic in the forum staff-post feed.
+- Eclipse thread 2437748 still ends at post 10 (12-15, version 1); posts 1 (v4), 6, 7, 8 (v3) and 9 keep their versions. Wowhead RSS (40 items) since 12-19: Forever tokens, 12.2 potions and Vantus recipes, the weekly reset show, 12.2 decor endeavors and the Astalor nemesis preview; no 12.2 PTR build, PTR hotfix round or live class tuning. Newest staff posts are WoW: Forever, a campfire-buff reply and the 12-16 raid lockout reply.
+- Bugs: `checkedThrough` stays 2026-12-15, the newest feed entry. The Discord scan is not due: no entry is dated on or after its 2026-12-16 scanned-through date.
+- No new cycle or thread. WCL PTR testing is in the refresh-metrics log.
+
 ## 2026-12-20 (~17:05 UTC, local scheduled run) — 0 feed entries
 
 - Official ledger: live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) equal to the stored ledger except check times; installed; `check-official-notes --base=HEAD` passes. No new "Midnight Hotfixes" topic.
