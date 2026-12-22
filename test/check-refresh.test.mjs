@@ -1352,6 +1352,10 @@ test("heartbeat: the Monday reminder reads acceptance from check-refresh, not fr
   const step = yml.slice(yml.indexOf("- name: Decide the run colour"));
   assert.match(step, /unaccepted="\$\(printf '%s\\n' "\$keys" \| match -v '\^\$' \| match -v '\[\.\]accepted\$'/,
     "the Monday rule must count every key that is not an accepted token");
+  // GitHub starts this run hours late, so the clock's weekday skipped 6 of 13 Mondays (2026-12-21).
+  const [, minute, hour] = /cron: "(\d+) (\d+) \* \* \*"/.exec(yml);
+  assert.ok(step.includes(`dow="$(date -u -d '${+hour} hours ${+minute} minutes ago' +%u)"`),
+    "the Monday rule must use the weekday of the cron slot, with the cron's own time");
   /* The new-key rule: the previous fingerprint covers its own keys plus the accepted form of
      each plain key, so a key moving INTO acceptance is not news; nothing derives a plain key
      from an accepted token, so a lapse is. */
