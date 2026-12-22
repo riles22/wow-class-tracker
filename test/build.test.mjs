@@ -1,6 +1,5 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { gzipSync } from "node:zlib";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -13,6 +12,7 @@ import { specPageLinksHTML, specPageName, specPagePlan, SPEC_PAGE_DIR } from "..
 import { loadData } from "../src/validate.mjs";
 import { leaderboardPartitions } from "../src/wcl-live.mjs";
 import { VISIT_COUNTER } from "../src/analytics.mjs";
+import { HOME_GZIP_LIMIT_KIB, gzipKiB } from "../src/page-weight.mjs";
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "../src/indexnow.mjs";
 import { ISSUES_URL, SITE_NOTICE_TOKEN, TRADEMARK_NOTICE, contactNoticeHTML, siteNoticeLinesHTML } from "../src/site-notice.mjs";
 
@@ -31,9 +31,9 @@ test("only standalone maintainer notes in authored style and script blocks are t
 // Leave room for scheduled data growth. Measure the real build on every platform
 // without depending on network or device timing.
 function checkSize(name, html) {
-  const [rawLimit, gzipLimit] = name === "index.html" ? [2240, 416] : [160, 24];
+  const [rawLimit, gzipLimit] = name === "index.html" ? [2240, HOME_GZIP_LIMIT_KIB] : [160, 24];
   const raw = Math.ceil(Buffer.byteLength(html) / 1024);
-  const gzip = Math.ceil(gzipSync(html).length / 1024);
+  const gzip = gzipKiB(html);
   assert.ok(raw <= rawLimit, `${name} is ${raw} KiB, above ${rawLimit} KiB`);
   assert.ok(gzip <= gzipLimit, `${name} is ${gzip} KiB compressed, above ${gzipLimit} KiB`);
 }
@@ -203,14 +203,15 @@ test("a mid-season livePatch moves the comparison date label and live display to
      launch (the launch commit's deliberate edits are listed beside livePatch in docs/project-record.md).
      Its copy of the feed did: see the filter before the dormant build below. */
   const { PHASES, displayedLivePatch } = await import("../src/normalize.mjs");
-  const livePatch = { label: "12.1.5", since: "2026-12-01" };
+  // A patch inside whichever season is live: 12.1.5 in Season 2 (derived 2026-12-21).
+  const livePatch = { label: `${PHASES.liveLabel}.5`, since: "2026-12-01" };
   const between = { ...PHASES, ptr: null, livePatch: null };
   const dormant = eraTokensFor(between);
   const launched = eraTokensFor({ ...between, livePatch });
 
-  assert.equal(launched.__ERA_CHIP__, `12.1.5 — ${PHASES.patchName.toUpperCase()}`);
-  assert.equal(launched.__ERA_SHORT__, "12.1.5");
-  assert.equal(launched.__ERA_TRACKED_STAMP__, `<b>Live:</b> 12.1.5 “${PHASES.patchName}”`);
+  assert.equal(launched.__ERA_CHIP__, `${livePatch.label} — ${PHASES.patchName.toUpperCase()}`);
+  assert.equal(launched.__ERA_SHORT__, livePatch.label);
+  assert.equal(launched.__ERA_TRACKED_STAMP__, `<b>Live:</b> ${livePatch.label} “${PHASES.patchName}”`);
   // The baseline names the consensus SEASON, which a mid-season patch does not restart.
   assert.equal(launched.__ERA_BASELINE__, `${PHASES.liveLabel} / Season ${PHASES.seasonOrder.indexOf(PHASES.liveSeason) + 1}`);
   assert.ok(!launched.__ERA_BASELINE__.includes(livePatch.label), "the baseline must stay on liveLabel");

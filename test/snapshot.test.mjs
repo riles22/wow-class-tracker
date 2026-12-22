@@ -12,13 +12,21 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-import { snapshot, freezeListBenchmark, predictionSeason } from "../src/snapshot.mjs";
+import { snapshot as writeSnapshot, freezeListBenchmark, predictionSeason } from "../src/snapshot.mjs";
 import { PHASES } from "../src/normalize.mjs";
 import { loadData, validateData } from "../src/validate.mjs";
 import { createForecastReport, renderForecastReport } from "../src/render-forecast-report.mjs";
 import { PROJECTION_VERSION } from "../src/render.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+/* A freeze is only allowed in a PTR phase (2026-12-21), and these tests are about what a
+   freeze writes, not about today's phase. So a frozen write runs in a PTR phase of its own
+   patch. Not the committed patch's: after the season switch that record would be the forecast
+   column itself (frozenForecastActive), and the retry would freeze the frozen copy. */
+const PTR_PHASE = "77.1-ptr";
+const snapshot = (dir, date, options = {}) =>
+  writeSnapshot(dir, date, options.frozen ? { phase: PTR_PHASE, ...options } : options);
 
 /* A throwaway repo root holding only what loadData needs, so the real data/history is
    never written by a test run. */
@@ -334,6 +342,43 @@ test("re-freezing a date whose artifact would DIFFER is refused", async () => {
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
+test("a freeze is refused once the phase is live, before anything is written (audit B5)", async () => {
+  const dir = await sandbox();
+  try {
+    await assert.rejects(() => snapshot(dir, "2026-08-11", { frozen: true, phase: "12.2-live" }), /"12\.2-live", not a PTR phase/);
+    await assert.rejects(() => snapshot(dir, "2026-08-11", { frozen: true, refreeze: true, phase: "12.2-live" }), /not a PTR phase/);
+    await assert.rejects(() => readSnap(dir, "2026-08-11"), { code: "ENOENT" });
+    await snapshot(dir, "2026-08-11", { phase: "12.2-live" });
+    assert.equal((await readSnap(dir, "2026-08-11")).phase, "12.2-live", "an ordinary snapshot is untouched by the rule");
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test("a second freeze in one cycle needs --refreeze, and never rewrites the first (audit B5)", async () => {
+  const dir = await sandbox(), at = date => path.join(dir, "data", "forecasts", `frozen-${date}.json`);
+  try {
+    // An earlier cycle's record (the real 12.1 one) does not count as this cycle's.
+    await cp(path.join(ROOT, "data", "forecasts"), path.join(dir, "data", "forecasts"), { recursive: true });
+    const old = await readFile(at("2026-08-11"), "utf8"), phase = "77.1-ptr";
+    await snapshot(dir, "2026-12-10", { frozen: true, phase });
+    const first = await readFile(at("2026-12-10"), "utf8");
+    await snapshot(dir, "2026-12-10", { frozen: true, phase });
+    assert.equal(await readFile(at("2026-12-10"), "utf8"), first, "the same freeze can still be retried");
+
+    await assert.rejects(() => snapshot(dir, "2026-12-12", { frozen: true, phase }), /already frozen on 2026-12-10.*--refreeze/);
+    await assert.rejects(() => readSnap(dir, "2026-12-12"), { code: "ENOENT" }, "a refusal writes nothing");
+    await assert.rejects(() => snapshot(dir, "2026-12-09", { frozen: true, refreeze: true, phase }), /before the existing freeze of 2026-12-10/);
+    await assert.rejects(() => snapshot(dir, "2026-12-12", { refreeze: true, phase }), /only means something together with --frozen/);
+
+    await snapshot(dir, "2026-12-12", { frozen: true, refreeze: true, phase });
+    assert.equal(JSON.parse(await readFile(at("2026-12-12"), "utf8")).phase, phase);
+    assert.equal(await readFile(at("2026-12-10"), "utf8"), first, "the replaced freeze stays as it was");
+    assert.equal(await readFile(at("2026-08-11"), "utf8"), old);
+    // The flag never loosens the same-date rule: a saved record is not redefined.
+    await moveForecast(dir);
+    await assert.rejects(() => snapshot(dir, "2026-12-12", { frozen: true, refreeze: true, phase }), /DIFFERENT forecast/);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
 test("an ordinary re-snapshot SKIPS (exit clean) when a freeze declaration's state has moved", async () => {
   /* The counterpart to the carry-forward. All three write options are wrong on a frozen
      date: overwrite destroys the declaration, re-stamp mis-declares, and a hard error was
@@ -399,7 +444,8 @@ test('new freezes reject changed raw page receipts even when letters are unchang
 test('first completed checkpoint remains byte-identical through same-day refreshes', async () => {
   const dir = await sandbox();
   try {
-    await cp(path.join(ROOT, 'data/forecasts'), path.join(dir, 'data/forecasts'), { recursive: true });
+    // Only the 12.1 record: a later cycle's freeze would be the newest one, with no checkpoint here.
+    await cp(path.join(ROOT, 'data/forecasts/frozen-2026-08-11.json'), path.join(dir, 'data/forecasts/frozen-2026-08-11.json'));
     for (const date of ['2026-08-11', '2026-08-18', '2026-09-01']) await cp(
       path.join(ROOT, `data/history/${date}.json`), path.join(dir, `data/history/${date}.json`));
     const first = await snapshot(dir, '2026-09-15');

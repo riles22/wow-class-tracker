@@ -6,6 +6,7 @@ import { LABEL_FLIP_DUE, LABEL_FLIP_EXPECTED } from "../src/normalize.mjs";
 import { PIPELINE_KEYS, ACCEPTED_SUFFIX, acceptanceProblem, misplacedAcceptances } from "../src/check-refresh.mjs";
 import { phaseFlipViolation } from "../src/check-refresh.mjs";
 import { checkDegradedHold, heldData, STRICTLY_DEGRADED } from "../src/check-refresh.mjs";
+import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
 
 /* Small synthetic world: one tier-list source (two pages), one metrics source, one
    probe-less feed requirement — enough to exercise every gate rule without the repo's
@@ -296,6 +297,28 @@ test("leaderboard collection coverage cannot be vouched for by one fresh cut or 
   data.specs[0].metrics[2].sample.observedAt = "2026-09-05T18:00:00.000Z";
   assert.equal(probeDate(req, data), "2026-09-05");
   assert.equal(data.specs[0].metrics[1].asOf, "2026-08-20", "collection does not relabel the included log date");
+});
+
+test("the row floor follows the season's first-weeks minimum, then the normal one with no edit", () => {
+  const raid = LIVE_LEADERBOARDS.brackets.find(c => c.bracket === "raid"), saved = LIVE_LEADERBOARDS.firstWeeks;
+  const cfg = { requirements: [{ key: raid.key, label: "Boards", maxAgeDays: 2, evidence: "wcl",
+    date: { type: "leaderboardChecks", source: "warcraftlogs", leaderboard: "raid" },
+    rows: { type: "metrics", source: "warcraftlogs", leaderboard: "raid" } }] };
+  const at = days => new Date(Date.parse(LIVE_LEADERBOARDS.liveSince) + days * 86_400_000).toISOString().slice(0, 10);
+  const night = (day, result) => checkManifest(cfg, { run: day, startedAt: `${day}T10:41:00Z`, summary: "test", sources: [
+    { source: raid.key, result, previousAsOf: null, newAsOf: null, ...(result === "success" ? {} : { detail: "no board has 10 entries yet" }) }] },
+    { specs: [{ class: "X", spec: "One", metrics: [] }], sources: [] }, day);
+  try {
+    LIVE_LEADERBOARDS.firstWeeks = null;
+    assert.ok(night(at(3), "partial").errors.some(e => e.includes(`below the ${raid.minRows} floor`) && e.includes("src/wcl-live.mjs")),
+      "without the allowance an empty first night cannot publish");
+    LIVE_LEADERBOARDS.firstWeeks = { until: at(21), reason: "test", minRows: { raid: 0, mplus: 0 } };
+    const early = night(at(21), "partial");
+    assert.deepEqual(early.errors, []);
+    assert.ok(early.notes.some(n => n.includes("0 rows") && n.includes(at(21)) && n.includes(String(raid.minRows))), "the allowance is said out loud every night");
+    assert.ok(night(at(3), "success").errors.some(e => /claims success but stored data is dated never/.test(e)), "no rows is still no success");
+    assert.ok(night(at(22), "partial").errors.some(e => e.includes(`below the ${raid.minRows} floor`)), "it ends by itself");
+  } finally { LIVE_LEADERBOARDS.firstWeeks = saved; }
 });
 
 test("evidence-gated success needs the deterministic fetch to have landed rows", () => {
@@ -1230,7 +1253,7 @@ test("age gate: a below-full floor is nagged past its restore date, and only the
 /* ---- the in-season label flip (12.1.5 owner decision 6) ----
    Same one-shot shape as the two gates above: a dated owner action (set PHASES.livePatch
    when 12.1.5 ships) that nothing else notices being missed. Dormant until the owner
-   records the release date in LABEL_FLIP_DUE. Every fixture names its own liveLabel and
+   records the release date in LABEL_FLIP_DUE. Every fixture names its own cycle, liveLabel and
    expected patch, so a later season flip or the next in-season patch (LABEL_FLIP_EXPECTED
    moved to 12.1.7 on 2026-11-29) in the real constants cannot change what these tests
    exercise. */
@@ -1239,14 +1262,14 @@ const LABEL_KEY = "live-patch-label";
 const SEASON_OPENING = "12.1"; // fixture: the season's opening label, which a mid-season patch leaves in place
 const EXPECTED_PATCH = "12.1.5"; // fixture: the in-season patch the gate waits for
 const labelFlipAt = (now, labelFlip) => checkFreshness(config, goodManifest(), freshData(), now,
-  { labelFlip: { liveLabel: SEASON_OPENING, expected: EXPECTED_PATCH, ...labelFlip } });
+  { labelFlip: { ptr: null, liveLabel: SEASON_OPENING, expected: EXPECTED_PATCH, ...labelFlip } });
 
 test("label-flip gate: inert while no due date is recorded, at any date", () => {
   for (const now of ["2026-09-25", "2027-06-01"]) {
     const r = labelFlipAt(now, { due: null, livePatch: null });
     assert.ok(!r.fingerprint.includes(LABEL_KEY), r.violations.join("\n"));
   }
-  assert.equal(labelFlipViolation("2027-06-01", { due: null, livePatch: null, liveLabel: SEASON_OPENING }), null);
+  assert.equal(labelFlipViolation("2027-06-01", { due: null, ptr: null, livePatch: null, liveLabel: SEASON_OPENING }), null);
 });
 
 test("label-flip gate: due and unflipped is a violation from the due date itself", () => {
@@ -1261,9 +1284,10 @@ test("label-flip gate: due and unflipped is a violation from the due date itself
     assert.match(v, /is unset on or after 2026-10-20 \(LABEL_FLIP_DUE, the recorded 12\.1\.5 release date\)/);
     assert.match(v, /still names 12\.1 as the live patch/);
     assert.match(v, /src\/normalize\.mjs/);
+    assert.match(v, /set PHASES\.livePatch = \{ label: "12\.1\.5"/);
   }
   // A livePatch naming an OLDER patch is not the flip the gate is waiting for.
-  assert.match(labelFlipViolation("2026-10-21", { due, expected: "12.1.5", livePatch: { label: "12.1", since: "2026-08-18" }, liveLabel: SEASON_OPENING }),
+  assert.match(labelFlipViolation("2026-10-21", { due, expected: "12.1.5", ptr: null, livePatch: { label: "12.1", since: "2026-08-18" }, liveLabel: SEASON_OPENING }),
     /is "12\.1" on or after/);
 });
 
@@ -1282,7 +1306,7 @@ test("label-flip gate: one-shot, so later patches and the next season never re-a
      field's own contract requires at the next season flip. The labels below are FIXTURES,
      not claims about future patches. */
   const due = "2026-10-20", expected = "12.1.5";
-  const quiet = (now, livePatch, liveLabel) => labelFlipViolation(now, { due, expected, livePatch, liveLabel });
+  const quiet = (now, livePatch, liveLabel) => labelFlipViolation(now, { due, expected, ptr: null, livePatch, liveLabel });
   assert.equal(quiet("2027-01-15", { label: "12.1.7", since: "2027-01-12" }, SEASON_OPENING), null,
     "a later in-season patch has passed the expected one");
   assert.equal(quiet("2027-06-01", null, "12.2"), null,
@@ -1292,6 +1316,20 @@ test("label-flip gate: one-shot, so later patches and the next season never re-a
   assert.match(quiet("2027-06-01", null, SEASON_OPENING), /is unset on or after/);
   // A label that is not purely dotted numbers cannot be ordered: exact equality decides.
   assert.match(quiet("2026-10-21", { label: "12.1.5 hotfix", since: "2026-10-20" }, SEASON_OPENING), /is "12\.1\.5 hotfix"/);
+});
+
+test("label-flip gate: a cycle's launch label satisfies it, and until then the message asks for that label (audit B6)", () => {
+  // The 12.2 launch as planned: the cycle's own patch is expected, and livePatch still
+  // names the patch before it until the season switch clears it. The dates are fixtures.
+  const at = ptr => labelFlipViolation("2027-02-16", { due: "2027-02-16", expected: "12.2", ptr,
+    livePatch: { label: "12.1.7", since: "2026-12-01" }, liveLabel: SEASON_OPENING });
+  const cycle = { marker: "12.2 PTR", since: "2026-12-03" };
+  assert.equal(at({ ...cycle, label: "12.2" }), null, "the page reads Live: 12.2");
+  for (const ptr of [{ ...cycle, label: "12.2 PTR" }, cycle]) {
+    assert.match(at(ptr), /PHASES\.ptr\.label is "12\.2 PTR" on or after 2027-02-16.*still names 12\.1\.7.*set PHASES\.ptr\.label = "12\.2"/);
+  }
+  // Another patch's cycle being open changes nothing: an in-season patch is still livePatch.
+  assert.match(at({ marker: "12.3 PTR", label: "12.3 PTR" }), /PHASES\.livePatch\.label is "12\.1\.7".*set PHASES\.livePatch/);
 });
 
 test("label-flip gate: a malformed due date is reported, never string-compared", () => {

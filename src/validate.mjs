@@ -4,11 +4,11 @@
 import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { aheadSeasonFor, consensusTier, displayedLivePatch, isLiveEra, openCycle, PHASES, scoreFor } from "./normalize.mjs";
-import { specBuildChanges, BUILD_REALMS, buildRealmOf, PATCH_VERSION, comparePatchVersions } from "./render.mjs";
+import { aheadSeasonFor, consensusFor, consensusTier, displayedLivePatch, frozenLettersFor, isLiveEra, openCycle, PHASES, scoreFor, sourceSeasonOk } from "./normalize.mjs";
+import { specBuildChanges, BUILD_REALMS, buildRealmOf, PATCH_VERSION, comparePatchVersions, SNAPSHOT_PHASE } from "./render.mjs";
 import { validateOfficialNotes } from "./official-notes.mjs";
 import { validateWclCoverage } from "./wcl-coverage.mjs";
-import { LIVE_LEADERBOARDS } from "./wcl-live.mjs";
+import { LIVE_LEADERBOARDS, firstWeeksProblem, leaderboardNameRegex } from "./wcl-live.mjs";
 import { validateSourcePredictions } from "./source-predictions.mjs";
 import { validateCreatorPredictions } from "./creator-predictions.mjs";
 
@@ -196,6 +196,11 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
     }
   }
 
+  // The live Warcraft Logs recipe is code, but its dated low minimums are typed by hand at a
+  // season switch, so a malformed entry is refused here, where every build and gate looks.
+  const earlyProblem = firstWeeksProblem();
+  if (earlyProblem) errors.push(`wcl-live.mjs: ${earlyProblem}. Until it is fixed the normal minimums apply`);
+
   // --- sources ---
   const tierSources = new Map();
   const liveTierSources = new Set();
@@ -371,7 +376,7 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
       }
     }
 
-    const metricKeys = new Set();
+    const metricKeys = new Set(), leaderboardName = leaderboardNameRegex();
     for (const metric of spec.metrics ?? []) {
       if (metric.source === "warcraftlogs" && (Object.hasOwn(metric, "class") || Object.hasOwn(metric, "spec"))) errors.push(`specs.json: ${key} WCL metric cannot override its enclosing class/spec identity`);
       if (!allSources.has(metric.source)) errors.push(`specs.json: ${key} metric from unknown source "${metric.source}"`);
@@ -410,7 +415,7 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
            wholesale hold. Mixing partitions inside one rank pool is refused further down. */
         const recipe = LIVE_LEADERBOARDS.brackets.find(cfg => cfg.bracket === metric.bracket);
         const validInstant = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(v) && Number.isFinite(Date.parse(v));
-        if (metric.source !== "warcraftlogs" || !/^Leaderboard median (DPS|HPS) \(S2 (Mythic|M\+10): .+, top 100\)$/.test(metric.name ?? "")
+        if (metric.source !== "warcraftlogs" || !leaderboardName.test(metric.name ?? "")
           || sample?.kind !== "leaderboard-entries" || sample.cap !== 100 || !["dps", "hps"].includes(sample.metric)
           || metric.unit !== sample.metric.toUpperCase() || (sample.metric === "hps") !== (spec.role === "Healer")
           || !Number.isInteger(metric.n) || metric.n < 10 || metric.n > 100 || metric.era !== "live"
@@ -1040,30 +1045,12 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
   // revision and the gate stayed green. Blizzard uses "class set" and "tier set"
   // interchangeably in blue posts, so match both rather than relying on the feed
   // normalising the wording.
-  const SET_KEYWORD = /\b(?:tier|class)[ -]sets?\b|\b[24][ -](?:set|piece)\b|\b[24]\s?pc\b|\bset bonus/i;
+  // The matching itself is newestSetLineDate, below: src/season-sets.mjs asks the same
+  // question of next season's sets before a switch, and the two must not differ.
   const upkeepBuilds = tierSetUpkeepBuilds(ptrBuilds?.builds);
   for (const spec of specs) {
-    // Both highlight conventions in the wild: the feed's "Spec Class — …" prefix and
-    // the skill-documented "(Class — Spec)" suffix (em-dash or hyphen).
     const name = `${spec.spec} ${spec.class}`;
-    const names = [name, `(${spec.class} — ${spec.spec})`, `(${spec.class} - ${spec.spec})`];
-    const dated = upkeepBuilds;
-    const newestNamed = dated
-      .filter(b => (b.highlights ?? []).some(h => typeof h === "string" && names.some(n => h.includes(n)) && SET_KEYWORD.test(h)))
-      .reduce((m, b) => (b.date > m ? b.date : m), "");
-    /* CLASS-WIDE set lines count too (audit 2026-08-14). The matcher above only sees a
-       spec's own NAME, but `specBuildChanges` also routes "Warrior (class-wide) — …" lines
-       to every spec of the class, so a set bonus revised class-wide reached all three
-       drawers while owing no `tierSet.asOf` upkeep from any of them. Rather than restate
-       the routing rule here — it is subtle (a "Class (…)" line is only whole-class when it
-       carries the class-wide sentinel; otherwise it is a HERO-TREE scope that attaches only
-       where specsAffected names the spec) and a second copy would drift — ask
-       specBuildChanges directly, so the gate sees exactly the lines the drawer shows.
-       Latent when written: the feed carried 0 such lines, so this fires on nothing today. */
-    const newestRouted = specBuildChanges(spec, { builds: dated })
-      .filter(b => (b.lines ?? []).some(l => l.classWide && SET_KEYWORD.test(l.text)))
-      .reduce((m, b) => (b.date > m ? b.date : m), "");
-    const newest = newestRouted > newestNamed ? newestRouted : newestNamed;
+    const newest = newestSetLineDate(spec, upkeepBuilds);
     if (newest && !(spec.tierSet?.asOf >= newest)) {
       errors.push(`specs.json: ${name} tierSet.asOf ${spec.tierSet?.asOf ?? "(absent)"} predates the ${newest} build whose notes touched this tier set — update tierSet (set2/set4/asOf/source) alongside the build entry`);
     }
@@ -1261,6 +1248,48 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
   }
 
   errors.push(...validateKnownBugs(knownBugs, { specs, isoOk, urlOk, hostOk, ptrBuilds }));
+  if (opts.fullRoster) {
+    errors.push(...emptyConsensusErrors({ specs, sources, scales, seasonFinal }));
+    const unfrozen = missingFreezeProblem(frozenForecast);
+    if (unfrozen) errors.push(unfrozen);
+  }
+  return errors;
+}
+
+/* THE FORECAST OF THE CYCLE THAT JUST SHIPPED MUST BE ON FILE (2026-12-21, audit B5). The
+   season switch moves SNAPSHOT_PHASE from "12.2-ptr" to "12.2-live". Without a freeze from
+   the PTR phase the report card has nothing to grade and the page falls back to the forecast
+   of the cycle before, and until this check nothing said so. An error, not a warning: only a
+   reviewed edit can cause it, and it is caught while the switch commit is still a draft. */
+export function missingFreezeProblem(frozenForecast, phase = SNAPSHOT_PHASE) {
+  const [, patch] = /^(.+)-live$/.exec(phase) ?? [];
+  if (!patch || frozenForecast?.phase === `${patch}-ptr`) return null;
+  return `forecast: SNAPSHOT_PHASE is "${phase}" but no forecast of the ${patch} cycle was frozen (newest in data/forecasts/: ${frozenForecast ? `"${frozenForecast.phase}" of ${frozenForecast.date}` : "none"}). ` +
+    `Run "node src/snapshot.mjs --frozen" on the last commit before the season switch and add its two files to the switch (docs/s3-flip-runbook.md)`;
+}
+
+/* A BRACKET WITH NO LETTER AT ALL (2026-12-21, audit B4). A list counts only when its pages
+   describe the live season, and the frozen lane holds letters of the live season alone. So a
+   season switch made before any outlet has published the new season empties the consensus, and
+   until this check 80 dashes passed validation, the build and the nightly's gates. */
+export function emptyConsensusErrors({ specs, sources, scales, seasonFinal }, liveSeason = PHASES.liveSeason) {
+  const errors = [], lists = (sources ?? []).filter(s => s.kind === "tier-list" && isLiveEra(s));
+  for (const bracket of ["raid", "mplus"]) {
+    let lettered;
+    try {
+      lettered = (specs ?? []).some(s => consensusFor(s.ratings?.[bracket], lists, scales, bracket, liveSeason,
+        frozenLettersFor(seasonFinal, `${s.class}|${s.spec}`, bracket, liveSeason)));
+    } catch (error) {
+      if (!/^(Unknown scale|Tier )/.test(error.message)) throw error;
+      continue; // a tier outside its scale has its own error above
+    }
+    if (lettered) continue;
+    const counts = lists.filter(s => sourceSeasonOk(s, bracket, liveSeason)).map(s => s.id);
+    const shows = s => [...new Set((s.pages ?? []).filter(pg => !pg.ancillary && pg.bracket === bracket).map(pg => pg.seasonVerified ?? "unlabelled"))].join("/") || "no page";
+    errors.push(`consensus: no spec has a ${bracket === "raid" ? "raid" : "Mythic+"} letter, so the whole column would publish as dashes. PHASES.liveSeason is "${liveSeason}", and ` +
+      (counts.length ? `the list(s) that describe it (${counts.join(", ")}) have rated nobody` : "no tier list describes that season yet") +
+      `. Seasons their pages show: ${lists.map(s => `${s.id} ${shows(s)}`).join(", ") || "none"}. If this is a season switch, wait until at least two lists publish the new season (docs/s3-flip-runbook.md)`);
+  }
   return errors;
 }
 
@@ -1319,6 +1348,30 @@ export function validateKnownBugs(knownBugs, { specs, isoOk, urlOk, hostOk, ptrB
     } else errors.push(`${w} status "${bug.status}" invalid (open|fixed)`);
   }
   return errors;
+}
+
+export const SET_KEYWORD = /\b(?:tier|class)[ -]sets?\b|\b[24][ -](?:set|piece)\b|\b[24]\s?pc\b|\bset bonus/i;
+/* The date of the newest of these entries that touches this spec's set, "" when none does. */
+export function newestSetLineDate(spec, builds) {
+  // Both highlight conventions in the wild: the feed's "Spec Class — …" prefix and
+  // the skill-documented "(Class — Spec)" suffix (em-dash or hyphen).
+  const names = [`${spec.spec} ${spec.class}`, `(${spec.class} — ${spec.spec})`, `(${spec.class} - ${spec.spec})`];
+  const newestNamed = builds
+    .filter(b => (b.highlights ?? []).some(h => typeof h === "string" && names.some(n => h.includes(n)) && SET_KEYWORD.test(h)))
+    .reduce((m, b) => (b.date > m ? b.date : m), "");
+  /* CLASS-WIDE set lines count too (audit 2026-08-14). The matcher above only sees a
+     spec's own NAME, but `specBuildChanges` also routes "Warrior (class-wide) — …" lines
+     to every spec of the class, so a set bonus revised class-wide reached all three
+     drawers while owing no `tierSet.asOf` upkeep from any of them. Rather than restate
+     the routing rule here — it is subtle (a "Class (…)" line is only whole-class when it
+     carries the class-wide sentinel; otherwise it is a HERO-TREE scope that attaches only
+     where specsAffected names the spec) and a second copy would drift — ask
+     specBuildChanges directly, so the gate sees exactly the lines the drawer shows.
+     Latent when written: the feed carried 0 such lines, so this fires on nothing today. */
+  const newestRouted = specBuildChanges(spec, { builds })
+    .filter(b => (b.lines ?? []).some(l => l.classWide && SET_KEYWORD.test(l.text)))
+    .reduce((m, b) => (b.date > m ? b.date : m), "");
+  return newestRouted > newestNamed ? newestRouted : newestNamed;
 }
 
 /* The feed entries the tier-set upkeep gate reads (cycle-aware since the 12.2 open commit,

@@ -134,8 +134,8 @@ export const PHASES = {
    missed. If 12.1.5 ships and PHASES.livePatch is never set, the chip keeps announcing
    "12.1" under a patch that has moved on, and no gate, test or data check objects.
    `check-refresh --age` reports `live-patch-label` from LABEL_FLIP_DUE onwards (that date
-   INCLUSIVE) while the live patch the chip names (PHASES.livePatch?.label, else liveLabel)
-   is still OLDER than LABEL_FLIP_EXPECTED.
+   INCLUSIVE) while the live patch the page names (displayedLivePatch below) is still OLDER
+   than LABEL_FLIP_EXPECTED.
    INERT while LABEL_FLIP_DUE is null. OWNER ACTION: when Blizzard announces the release
    date, set LABEL_FLIP_DUE to that date. It is then the recorded release date: the
    violation text calls it that, and the Bloodmallet hold keys on it until livePatch.since

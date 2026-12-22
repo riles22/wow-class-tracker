@@ -76,6 +76,16 @@ access question. The [prepared support request](archon-access-request-2026-09-05
 asks for a sanctioned feed/export and terms; Riley chose to send it personally. A paid
 subscription, indexed page, or schema type alone does not establish aggregate access.
 
+## A new season
+
+`LIVE_LEADERBOARDS` in `src/wcl-live.mjs` is the whole recipe since 2026-12-21: season, label,
+start date, both zones and the row minimums. The metric names, validation's name check, the
+collector's status and the two `wcl-leaderboard` requirements all read it, so a season switch
+edits that one object. A new season's boards start empty, so the switch also sets `firstWeeks`:
+lower minimums with an end date at most 42 days after the season starts. The day after that
+date the normal minimums (200 raid rows, 280 Mythic+ rows) apply again without an edit. It is
+null in Season 2. The steps are in `docs/s3-flip-runbook.md`.
+
 ## Partition supersession and the switch
 
 Added September 25, 2026, ahead of 12.1.5. WCL has added a partition per patch to its raid
