@@ -47,7 +47,10 @@ Fetch the current Midnight tier lists live and merge them into `data/specs.json`
    (JSON-LD `dateModified`, or the in-body "Last UPDATED" line) as well as `snapshot`.
 3. Write rows `[{class, spec, bracket: "raid"|"mplus", source, tier}]` using the EXACT
    class/spec names from `data/specs.json` to a scratch file.
-4. `node src/apply-ratings.mjs <file>` — refuses to write on unmatched rows.
+4. `node src/apply-ratings.mjs <file>` — refuses to write on unmatched rows. **Apply every Archon
+   row each day, the unchanged ones included**: a new Archon letter counts only when the reads of two
+   different days agree (`consensus.twoReadSources`), and the second read is what confirms it. The
+   command lists the letters it is holding. Never edit `pendingRatings` or force one through.
 5. Update `snapshot` dates (and moved URLs) in `data/sources.json`.
 5b. **If this run changed ANY `seasonVerified` value, run `node src/freeze-season.mjs`
    BEFORE the verify below** (audit 2026-08-14 — this step was missing entirely, which is

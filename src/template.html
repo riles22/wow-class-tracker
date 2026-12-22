@@ -922,9 +922,9 @@ try {
   .datahealth .dh-series > summary:focus-visible,
   .datahealth .dh-why > summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
   /* Stale metric row in drawers (audit suggestion #1): a row whose asOf trails its box's
-     freshest by the frozen threshold reads muted + amber-dated, so a 07-09 median next to
-     07-22 siblings is visibly, not silently, old. */
-  .setrow.stale{opacity:.72}
+     freshest by the frozen threshold is amber-dated, so a 07-09 median next to 07-22
+     siblings is visibly, not silently, old. It is not faded: at 72% its small text fell to
+     3.28:1, under the 4.5:1 that text this size needs (audit 2026-12-21, A10). */
   .setrow.stale .pct .asof{color:#e8a13a}
 
   /* ---------- footer ---------- */
@@ -2236,8 +2236,11 @@ function sourceBreakdownHTML(s){
     if(raid === "—" && mplus === "—") return "";
     const excluded = b => s.published?.[b]?.perSource.some(v=>v.source===src.id) &&
       !s.consensus[b]?.perSource.some(v=>v.source===src.id) ? " · excluded" : "";
-    const rd = raid !== "—" ? srcDate(src,"raid",s.role) + excluded("raid") : "";
-    const md = mplus !== "—" ? srcDate(src,"mplus",s.role) + excluded("mplus") : "";
+    // A letter one read old is shown but not counted yet (apply-ratings.mjs, the two-read rule).
+    const waits = b => { const w = s.pendingRatings?.[b]?.[src.id];
+      return w ? ` · showed ${w.tier} on ${fmtDate(w.seen)}, counts if the next day agrees` : ""; };
+    const rd = raid !== "—" ? srcDate(src,"raid",s.role) + excluded("raid") + waits("raid") : "";
+    const md = mplus !== "—" ? srcDate(src,"mplus",s.role) + excluded("mplus") + waits("mplus") : "";
     // The consensus row above averages LIVE lists only, so a PTR list sitting in the same
     // box must say why its letters are not in that mean — otherwise the box reads as
     // "here are the N sources behind the consensus" and quietly miscounts itself.
@@ -3726,7 +3729,8 @@ if(META.latestSnapshot){
     const ref = todayISO > dh.latest ? todayISO : dh.latest;
     // Tier lists publish on an editorial cadence and carry a looser threshold; using the
     // metric one here would flag a healthy weekly source every time it had a quiet week.
-    const limit = s => (s.kind === "tier-list" ? (dh.tierStaleDays ?? 14) : (dh.staleDays ?? 7));
+    // Each list's own limit, the one "Exclude outdated lists" uses, when the build knows it.
+    const limit = s => s.limitDays ?? (s.kind === "tier-list" ? (dh.tierStaleDays ?? 14) : (dh.staleDays ?? 7));
     /* A RETIRED cycle's PTR series is finished, not lagging (2026-08-20). Between cycles
        (PHASE.ptr null) those series are era-gated off every other surface, so announcing
        them as "data feeds gone stale" describes feeds the reader cannot find, about a test
@@ -3767,7 +3771,14 @@ if(META.latestSnapshot){
   const ptrEmpiricalAll = (Array.isArray(dh.all) ? dh.all : (dh.series || []))
     .filter(x => PTR_EMPIRICAL_LABELS.has(x.label)
       && (!PHASE.ptr || (!!PHASE.ptr.since && String(x.asOf ?? "") >= PHASE.ptr.since)));
-  const oldest = ptrEmpiricalAll[0]?.asOf ?? null;
+  /* The sentence is about the forecast, so a row on file is not enough: some cell must have
+     READ a test result (audit 2026-12-21, A2). Raid testing rows are stored and shown but the
+     forecast stopped reading them on 2026-12-17, and the page went on naming their date. */
+  const forecastReadsTests = SPECS.some(s => ["raid","mplus"].some(b => {
+    const p = s.projection?.[b]?.parts;
+    return p && (p.testing != null || p.dummy != null);
+  }));
+  const oldest = forecastReadsTests ? ptrEmpiricalAll[0]?.asOf ?? null : null;
   const n = stale.length;
   const names = stale.map(s=>s.label).join(" · ");
   // One clause per stalled SOURCE, each with its own date. A single "N Warcraft Logs

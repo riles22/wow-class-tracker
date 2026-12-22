@@ -178,6 +178,9 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
     }
     if (bands.at(-1).min !== 0) errors.push("scales.json: last consensus band must have min 0");
   }
+  for (const id of scales?.consensus?.twoReadSources ?? []) {
+    if (!sources.some(s => s.id === id && s.kind === "tier-list")) errors.push(`scales.json: consensus.twoReadSources names "${id}", which is not a tier-list source`);
+  }
   if (typeof scales?.consensus?.spreadThreshold !== "number") {
     errors.push("scales.json: consensus.spreadThreshold must be a number");
   }
@@ -355,6 +358,21 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
         if (tier !== null && scales.scales[source.scale]?.values?.[tier] === undefined) {
           errors.push(`specs.json: ${key} ${bracket}.${sourceId} tier "${tier}" not in scale "${source.scale}"`);
         }
+      }
+    }
+
+    /* A letter waiting for its second read (apply-ratings.mjs, the two-read rule). It must name
+       a source under the rule, sit on its scale and differ from the letter in force: a waiting
+       letter equal to the stored one would tell readers a change is coming when none is. */
+    for (const [bracket, waiting] of Object.entries(spec.pendingRatings ?? {})) {
+      for (const [sourceId, w] of Object.entries(waiting ?? {})) {
+        const at = `specs.json: ${key} pendingRatings ${bracket}.${sourceId}`;
+        const scale = scales.scales[tierSources.get(sourceId)?.scale];
+        if (!BRACKETS.has(bracket)) errors.push(`${at} has an unknown bracket`);
+        if (!(scales.consensus?.twoReadSources ?? []).includes(sourceId)) errors.push(`${at} is not a two-read source`);
+        if (scale?.values?.[w?.tier] === undefined) errors.push(`${at} tier "${w?.tier}" is not on its scale`);
+        if (w?.tier === spec.ratings?.[bracket]?.[sourceId]) errors.push(`${at} repeats the letter in force`);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(w?.seen ?? "")) errors.push(`${at} needs the date it was first seen`);
       }
     }
 
