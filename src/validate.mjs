@@ -1027,30 +1027,12 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
   // revision and the gate stayed green. Blizzard uses "class set" and "tier set"
   // interchangeably in blue posts, so match both rather than relying on the feed
   // normalising the wording.
-  const SET_KEYWORD = /\b(?:tier|class)[ -]sets?\b|\b[24][ -](?:set|piece)\b|\b[24]\s?pc\b|\bset bonus/i;
+  // The matching itself is newestSetLineDate, below: src/season-sets.mjs asks the same
+  // question of next season's sets before a switch, and the two must not differ.
   const upkeepBuilds = tierSetUpkeepBuilds(ptrBuilds?.builds);
   for (const spec of specs) {
-    // Both highlight conventions in the wild: the feed's "Spec Class — …" prefix and
-    // the skill-documented "(Class — Spec)" suffix (em-dash or hyphen).
     const name = `${spec.spec} ${spec.class}`;
-    const names = [name, `(${spec.class} — ${spec.spec})`, `(${spec.class} - ${spec.spec})`];
-    const dated = upkeepBuilds;
-    const newestNamed = dated
-      .filter(b => (b.highlights ?? []).some(h => typeof h === "string" && names.some(n => h.includes(n)) && SET_KEYWORD.test(h)))
-      .reduce((m, b) => (b.date > m ? b.date : m), "");
-    /* CLASS-WIDE set lines count too (audit 2026-08-14). The matcher above only sees a
-       spec's own NAME, but `specBuildChanges` also routes "Warrior (class-wide) — …" lines
-       to every spec of the class, so a set bonus revised class-wide reached all three
-       drawers while owing no `tierSet.asOf` upkeep from any of them. Rather than restate
-       the routing rule here — it is subtle (a "Class (…)" line is only whole-class when it
-       carries the class-wide sentinel; otherwise it is a HERO-TREE scope that attaches only
-       where specsAffected names the spec) and a second copy would drift — ask
-       specBuildChanges directly, so the gate sees exactly the lines the drawer shows.
-       Latent when written: the feed carried 0 such lines, so this fires on nothing today. */
-    const newestRouted = specBuildChanges(spec, { builds: dated })
-      .filter(b => (b.lines ?? []).some(l => l.classWide && SET_KEYWORD.test(l.text)))
-      .reduce((m, b) => (b.date > m ? b.date : m), "");
-    const newest = newestRouted > newestNamed ? newestRouted : newestNamed;
+    const newest = newestSetLineDate(spec, upkeepBuilds);
     if (newest && !(spec.tierSet?.asOf >= newest)) {
       errors.push(`specs.json: ${name} tierSet.asOf ${spec.tierSet?.asOf ?? "(absent)"} predates the ${newest} build whose notes touched this tier set — update tierSet (set2/set4/asOf/source) alongside the build entry`);
     }
@@ -1345,6 +1327,30 @@ export function validateKnownBugs(knownBugs, { specs, isoOk, urlOk, hostOk, ptrB
     } else errors.push(`${w} status "${bug.status}" invalid (open|fixed)`);
   }
   return errors;
+}
+
+export const SET_KEYWORD = /\b(?:tier|class)[ -]sets?\b|\b[24][ -](?:set|piece)\b|\b[24]\s?pc\b|\bset bonus/i;
+/* The date of the newest of these entries that touches this spec's set, "" when none does. */
+export function newestSetLineDate(spec, builds) {
+  // Both highlight conventions in the wild: the feed's "Spec Class — …" prefix and
+  // the skill-documented "(Class — Spec)" suffix (em-dash or hyphen).
+  const names = [`${spec.spec} ${spec.class}`, `(${spec.class} — ${spec.spec})`, `(${spec.class} - ${spec.spec})`];
+  const newestNamed = builds
+    .filter(b => (b.highlights ?? []).some(h => typeof h === "string" && names.some(n => h.includes(n)) && SET_KEYWORD.test(h)))
+    .reduce((m, b) => (b.date > m ? b.date : m), "");
+  /* CLASS-WIDE set lines count too (audit 2026-08-14). The matcher above only sees a
+     spec's own NAME, but `specBuildChanges` also routes "Warrior (class-wide) — …" lines
+     to every spec of the class, so a set bonus revised class-wide reached all three
+     drawers while owing no `tierSet.asOf` upkeep from any of them. Rather than restate
+     the routing rule here — it is subtle (a "Class (…)" line is only whole-class when it
+     carries the class-wide sentinel; otherwise it is a HERO-TREE scope that attaches only
+     where specsAffected names the spec) and a second copy would drift — ask
+     specBuildChanges directly, so the gate sees exactly the lines the drawer shows.
+     Latent when written: the feed carried 0 such lines, so this fires on nothing today. */
+  const newestRouted = specBuildChanges(spec, { builds })
+    .filter(b => (b.lines ?? []).some(l => l.classWide && SET_KEYWORD.test(l.text)))
+    .reduce((m, b) => (b.date > m ? b.date : m), "");
+  return newestRouted > newestNamed ? newestRouted : newestNamed;
 }
 
 /* The feed entries the tier-set upkeep gate reads (cycle-aware since the 12.2 open commit,
