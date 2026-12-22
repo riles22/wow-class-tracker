@@ -1455,11 +1455,41 @@ export function seasonLetterWarnings({ specs, sources, seasonFinal }, liveSeason
   return warnings;
 }
 
+/* A key written twice in one object (audit 2026-12-21, A9). JSON.parse keeps the last value
+   and says nothing, so a second "method" in a spec's ratings published a letter a reviewer
+   reading the first one never saw. Only the raw text shows it. Expects text that already
+   parses; compares decoded keys, so "\u006dethod" repeats "method". */
+export function repeatedKeys(text) {
+  const found = [], stack = [];
+  for (const m of text.matchAll(/"[^"\\]*(?:\\.[^"\\]*)*"(\s*:)?|[{}[\],]/g)) {
+    const top = stack.at(-1);
+    if (m[0] === "{") stack.push({ keys: new Set(), at: null });
+    else if (m[0] === "[") stack.push({ keys: null, at: 0 });
+    else if (m[0] === "}" || m[0] === "]") stack.pop();
+    else if (m[0] === ",") { if (!top.keys) top.at++; }
+    else if (m[1] !== undefined) {
+      const key = JSON.parse(m[0].slice(0, -m[1].length));
+      top.at = key;
+      if (top.keys.has(key)) found.push({ path: stack.map(f => f.at).join("."), line: text.slice(0, m.index).split("\n").length });
+      top.keys.add(key);
+    }
+  }
+  return found;
+}
+
+/** Repeated keys in every JSON file under data/, including the ones loadData never reads. */
+export async function repeatedKeyErrors(root) {
+  const files = (await readdir(path.join(root, "data"), { recursive: true })).filter(f => f.endsWith(".json")).sort();
+  const errors = await Promise.all(files.map(async f => repeatedKeys(await readFile(path.join(root, "data", f), "utf8"))
+    .map(k => `data/${f.replaceAll("\\", "/")} line ${k.line}: ${k.path} is written twice in one object; JSON keeps only the last value`)));
+  return errors.flat();
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const data = await loadData(root);
-  const errors = validateData(data, { fullRoster: true });
+  const errors = [...await repeatedKeyErrors(root), ...validateData(data, { fullRoster: true })];
   if (errors.length) {
     console.error(`✗ ${errors.length} validation error(s):`);
     for (const error of errors) console.error("  - " + error);
