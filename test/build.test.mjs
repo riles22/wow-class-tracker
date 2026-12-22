@@ -751,6 +751,29 @@ test("the page markup names every spec and its consensus letters, ahead of the s
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
+test("a placeholder's name inside the data is only text (audit 2026-12-21, C4)", async () => {
+  const { mkdtemp, cp, rm, writeFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { Script } = await import("node:vm");
+  const template = await readFile(path.join(ROOT, "src", "template.html"), "utf8");
+  const words = [...new Set(template.match(/__[A-Z_]+__/g))];
+  assert.ok(words.includes("__ARCHIVE_LINKS__") && words.includes("__ERA_CHIP__") && words.includes("__DATA_JSON__"), words.join(" "));
+  const root = await mkdtemp(path.join(tmpdir(), "tracker-placeholder-"));
+  try {
+    await cp(path.join(ROOT, "data"), path.join(root, "data"), { recursive: true });
+    await cp(path.join(ROOT, "src"), path.join(root, "src"), { recursive: true });
+    const feedPath = path.join(root, "data", "ptr-builds.json");
+    const feed = JSON.parse(await readFile(feedPath, "utf8"));
+    const line = feed.builds[0].label += ` ${words.join(" ")} $& $1`;
+    await writeFile(feedPath, JSON.stringify(feed, null, 2) + "\n");
+    const html = await readFile((await build(root)).outPath, "utf8");
+    const data = html.split("\n").find(l => l.includes("const DATA =")).match(/const DATA = (.*);$/)[1];
+    assert.equal(JSON.parse(data).ptrBuilds.builds[0].label, line, "the line reaches the page as it was written");
+    for (const [, script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) assert.doesNotThrow(() => new Script(script));
+    assert.doesNotMatch(html.replace(data, () => ""), /__[A-Z_]+__/, "every real placeholder is filled");
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
 test("the static grid follows the page's default order, dashes an unrated bracket and escapes its text", () => {
   const spec = (cls, name, role, raid, mplus) => ({ class: cls, spec: name, role,
     consensus: { raid: raid && { tier: raid[0], score: raid[1] }, mplus: mplus && { tier: mplus[0], score: mplus[1] } } });
