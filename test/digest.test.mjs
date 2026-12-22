@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tierMoves, forecastPatchOf, newEntries, verdictChanges, videoActivity, digestMarkdown, officialNoteChanges as realNoteChanges, forumTopicOf, coverageLine, bugCheckLine } from "../src/digest.mjs";
 import { OFFICIAL_NOTE_SOURCES } from "../src/official-notes.mjs";
+import { HOME_GZIP_LIMIT_KIB, homePageKiBAt } from "../src/page-weight.mjs";
 /* The 12.1.5 notes-only preview was retired at the 12.1.5 launch. The digest's era "ptr"
    lane stays for the next patch's preview, so its tests inject a fixture source with the
    retired row's shape; the real-config behavior is pinned in its own test below. */
@@ -268,6 +269,21 @@ test("digestMarkdown names skill logs past the size line and is silent without t
     { file: ".claude/skills/odd_name @x/log.md", bytes: 200_001 }] });
   assert.ok(md.includes("_Skill logs past the 200 KB warning line: ptr-watch 230 KB, odd\\_name @​x 200 KB. A Read returns nothing over 262 KB, so in a local run (a nightly cannot commit SKILL.md) prune each to its newest ~20 entries after moving any lesson that lives only in old entries into its SKILL.md._"), md);
   assert.ok(md.includes("Quiet run"), "the size line does not displace the quiet-run line");
+});
+
+test("the digest warns when the home page passes 90% of its compressed limit, and only then", () => {
+  // The limit is pinned here because raising it is a decision, not a side effect.
+  assert.equal(HOME_GZIP_LIMIT_KIB, 416);
+  const p = payload([]);
+  const manifest = { summary: "ok", sources: [] };
+  const at = homePageKiB => digestMarkdown({ oldPayload: p, newPayload: p, manifest, homePageKiB });
+  const quiet = digestMarkdown({ oldPayload: p, newPayload: p, manifest });
+  assert.doesNotMatch(quiet, /Home page size/);
+  for (const room of [null, undefined, 361, 374]) assert.equal(at(room), quiet, String(room));
+  assert.match(at(375), /Quiet run[\s\S]*_Home page size: 375 KiB compressed, 90% of the 416 KiB limit\. Above the limit the build test fails/);
+  assert.match(at(415), /99% of the 416 KiB limit/);
+  // The committed page can be measured, whatever its size is today.
+  assert.ok(homePageKiBAt("HEAD") > 0);
 });
 
 const officialLedger = (summary = "Damage increased.") => ({ schemaVersion: 1, sources: {

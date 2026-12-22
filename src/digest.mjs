@@ -5,7 +5,8 @@
  * queued, from the pending-transcripts queue diff), new creator takes/meta
  * notes, official-note revisions, new patch-feed entries (each labelled live or PTR by its
  * realm), writeup-verdict changes, the open cycle's writeup and take coverage, the
- * run's health line from the manifest, and any skill log nearing the Read tool's size gate.
+ * run's health line from the manifest, any skill log nearing the Read tool's size gate, and
+ * the home page once it nears its size limit.
  *
  * The publish job posts this as a comment on the pinned "Nightly digest" issue;
  * GitHub's own notification mail delivers it to the subscribed owner. Deterministic,
@@ -21,6 +22,7 @@ import { fileURLToPath } from "node:url";
 import { buildPayload, buildRealmOf, feedEntryLabel } from "./render.mjs";
 import { OFFICIAL_NOTE_SOURCES, noteUrl } from "./official-notes.mjs";
 import { LOG_WARN_BYTES, READ_GATE_BYTES, oversizedLogsAt, skillOf } from "./check-skill-logs.mjs";
+import { homePageKiBAt, pageWeightWarning } from "./page-weight.mjs";
 import { cycleCoverage, coverageDelta } from "./coverage.mjs";
 import { digestMarker, digestWindow } from "./refresh-history.mjs";
 
@@ -246,7 +248,7 @@ export function bugCheckLine(payload) {
   return through ? `_Known bugs: ${n}, compared with the patch feed through ${md(through)}; none is listed there as fixed._` : null;
 }
 
-export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPending = null, newPending = null, noteSources = OFFICIAL_NOTE_SOURCES, skillLogs = [], daily = null }) {
+export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPending = null, newPending = null, noteSources = OFFICIAL_NOTE_SOURCES, skillLogs = [], homePageKiB = null, daily = null }) {
   // A Discord take (via "discord", 2026-12-06) has no url: its label, date and claim identify it.
   const takeId = t => `${t.creator}|${t.spec}|${t.url ?? `${t.sourceLabel}|${t.date}|${t.claim}`}`;
   const noteId = n => `${n.creator}|${n.spec}|${n.patchContext}|${n.url}`;
@@ -354,6 +356,8 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
   // every night until it is pruned (audit 2026-10-04, F11).
   const kb = bytes => `${Math.round(bytes / 1000)} KB`;
   if (skillLogs?.length) lines.push(`_Skill logs past the ${kb(LOG_WARN_BYTES)} warning line: ${skillLogs.map(l => `${md(skillOf(l.file))} ${kb(l.bytes)}`).join(", ")}. A Read returns nothing over ${kb(READ_GATE_BYTES)}, so in a local run (a nightly cannot commit SKILL.md) prune each to its newest ~20 entries after moving any lesson that lives only in old entries into its SKILL.md._`);
+  const weight = pageWeightWarning(homePageKiB);
+  if (weight) lines.push("", weight);
   return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
@@ -418,6 +422,8 @@ if (isMain) {
   const runUrl = process.env.DIGEST_RUN_URL || null;
   let skillLogs = [];
   try { skillLogs = oversizedLogsAt(newRev); } catch { /* a size check never blocks the digest */ }
+  let homePageKiB = null;
+  try { homePageKiB = homePageKiBAt(newRev); } catch { /* nor does this one */ }
   console.log(digestMarkdown({ oldPayload: payloadAt(oldRev), newPayload: payloadAt(newRev), manifest, runUrl,
-    oldPending: pendingAt(oldRev), newPending: pendingAt(newRev), skillLogs, daily }));
+    oldPending: pendingAt(oldRev), newPending: pendingAt(newRev), skillLogs, homePageKiB, daily }));
 }

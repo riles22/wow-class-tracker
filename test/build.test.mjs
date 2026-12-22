@@ -1,6 +1,5 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { gzipSync } from "node:zlib";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -12,6 +11,7 @@ import { specPageLinksHTML, specPageName, specPagePlan, SPEC_PAGE_DIR } from "..
 import { loadData } from "../src/validate.mjs";
 import { leaderboardPartitions } from "../src/wcl-live.mjs";
 import { VISIT_COUNTER } from "../src/analytics.mjs";
+import { HOME_GZIP_LIMIT_KIB, gzipKiB } from "../src/page-weight.mjs";
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "../src/indexnow.mjs";
 import { ISSUES_URL, SITE_NOTICE_TOKEN, TRADEMARK_NOTICE, contactNoticeHTML, siteNoticeLinesHTML } from "../src/site-notice.mjs";
 
@@ -30,9 +30,9 @@ test("only standalone maintainer notes in authored style and script blocks are t
 // Leave room for scheduled data growth. Measure the real build on every platform
 // without depending on network or device timing.
 function checkSize(name, html) {
-  const [rawLimit, gzipLimit] = name === "index.html" ? [2240, 416] : [160, 24];
+  const [rawLimit, gzipLimit] = name === "index.html" ? [2240, HOME_GZIP_LIMIT_KIB] : [160, 24];
   const raw = Math.ceil(Buffer.byteLength(html) / 1024);
-  const gzip = Math.ceil(gzipSync(html).length / 1024);
+  const gzip = gzipKiB(html);
   assert.ok(raw <= rawLimit, `${name} is ${raw} KiB, above ${rawLimit} KiB`);
   assert.ok(gzip <= gzipLimit, `${name} is ${gzip} KiB compressed, above ${gzipLimit} KiB`);
 }
