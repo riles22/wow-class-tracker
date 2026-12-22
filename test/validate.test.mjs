@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { validateData, loadData, BUILD_REALM_REQUIRED_FROM, tierSetUpkeepBuilds, emptyConsensusErrors } from "../src/validate.mjs";
+import { validateData, loadData, BUILD_REALM_REQUIRED_FROM, tierSetUpkeepBuilds, emptyConsensusErrors, missingFreezeProblem } from "../src/validate.mjs";
 import { PHASES } from "../src/normalize.mjs";
 import { comparePatchVersions } from "../src/render.mjs";
 import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
@@ -221,6 +221,16 @@ test("a bracket with no consensus letter for anyone is refused, with the reason 
     assert.equal(after.length, 1);
     assert.match(after[0], /Mythic\+ letter/);
   }
+});
+
+test("a live phase whose cycle has no frozen forecast is refused (audit B5)", async () => {
+  const frozen = { phase: "12.1-ptr", date: "2026-08-11" };
+  assert.equal(missingFreezeProblem(frozen, "12.2-ptr"), null, "an open cycle has nothing to grade yet");
+  assert.equal(missingFreezeProblem(null, "12.2-ptr"), null);
+  assert.equal(missingFreezeProblem(frozen, "12.1-live"), null, "the 12.1 record covers the 12.1 phase");
+  assert.match(missingFreezeProblem(frozen, "12.2-live"), /no forecast of the 12\.2 cycle was frozen \(newest in data\/forecasts\/: "12\.1-ptr" of 2026-08-11\).*--frozen/);
+  assert.match(missingFreezeProblem(null, "12.2-live"), /newest in data\/forecasts\/: none/);
+  assert.equal(missingFreezeProblem((await loadData(ROOT)).frozenForecast), null, "the committed phase and records agree");
 });
 
 test("set-only reviews require dated attribution on an approved site and cannot assign a verdict", async () => {

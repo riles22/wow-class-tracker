@@ -5,7 +5,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { aheadSeasonFor, consensusFor, consensusTier, displayedLivePatch, frozenLettersFor, isLiveEra, openCycle, PHASES, scoreFor, sourceSeasonOk } from "./normalize.mjs";
-import { specBuildChanges, BUILD_REALMS, buildRealmOf, PATCH_VERSION, comparePatchVersions } from "./render.mjs";
+import { specBuildChanges, BUILD_REALMS, buildRealmOf, PATCH_VERSION, comparePatchVersions, SNAPSHOT_PHASE } from "./render.mjs";
 import { validateOfficialNotes } from "./official-notes.mjs";
 import { validateWclCoverage } from "./wcl-coverage.mjs";
 import { LIVE_LEADERBOARDS, firstWeeksProblem, leaderboardNameRegex } from "./wcl-live.mjs";
@@ -1245,8 +1245,24 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
   }
 
   errors.push(...validateKnownBugs(knownBugs, { specs, isoOk, urlOk, hostOk, ptrBuilds }));
-  if (opts.fullRoster) errors.push(...emptyConsensusErrors({ specs, sources, scales, seasonFinal }));
+  if (opts.fullRoster) {
+    errors.push(...emptyConsensusErrors({ specs, sources, scales, seasonFinal }));
+    const unfrozen = missingFreezeProblem(frozenForecast);
+    if (unfrozen) errors.push(unfrozen);
+  }
   return errors;
+}
+
+/* THE FORECAST OF THE CYCLE THAT JUST SHIPPED MUST BE ON FILE (2026-12-21, audit B5). The
+   season switch moves SNAPSHOT_PHASE from "12.2-ptr" to "12.2-live". Without a freeze from
+   the PTR phase the report card has nothing to grade and the page falls back to the forecast
+   of the cycle before, and until this check nothing said so. An error, not a warning: only a
+   reviewed edit can cause it, and it is caught while the switch commit is still a draft. */
+export function missingFreezeProblem(frozenForecast, phase = SNAPSHOT_PHASE) {
+  const [, patch] = /^(.+)-live$/.exec(phase) ?? [];
+  if (!patch || frozenForecast?.phase === `${patch}-ptr`) return null;
+  return `forecast: SNAPSHOT_PHASE is "${phase}" but no forecast of the ${patch} cycle was frozen (newest in data/forecasts/: ${frozenForecast ? `"${frozenForecast.phase}" of ${frozenForecast.date}` : "none"}). ` +
+    `Run "node src/snapshot.mjs --frozen" on the last commit before the season switch and add its two files to the switch (docs/s3-flip-runbook.md)`;
 }
 
 /* A BRACKET WITH NO LETTER AT ALL (2026-12-21, audit B4). A list counts only when its pages
