@@ -27,7 +27,8 @@ commands) and `npm run instructions:sync` regenerates them after a skill's metad
   2437748. `SNAPSHOT_PHASE` is "12.2-ptr". The steps are in `docs/122-ptr-cycle-runbook.md`.
 - **Next:** 12.2 is planned for mid-February 2027 and may move; Season 3 has no date. `PHASE_FLIP_DUE`
   is "2027-02-16" (owner decision 2026-12-15), so from February 17 the heartbeat asks for the
-  flip or a new date.
+  flip or a new date. Every step of the freeze, the launch label and the switch is in
+  `docs/s3-flip-runbook.md`.
 - **Owner steps, never agent work:** the forecast freeze, the launch label, the Season 3 flip,
   WCL PTR collection, an era-gated 12.2 tier list, and any `PHASES` or due-date edit.
 - **Logging:** PTR builds and hotfix rounds take `realm: "ptr", patch: "12.2"`; live tuning takes
@@ -72,6 +73,9 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 - `npm run gates:local -- --read=KEY,KEY` runs the publish gates on a local data run. It must exit 0
   before every push. `--approve=<id>` records a person's decision about one finding; an agent never
   adds it.
+- `node src/rehearse-season-flip.mjs --tests` makes the whole Season 3 switch in a throwaway clone and
+  names what would fail. `node src/season-sets.mjs --draft|--check FILE` prepares its 40 tier sets,
+  outside `data/`.
 - `npm run sources:check` lists tier pages waiting for a desktop retry; `-- --live` compares saved
   WoWMeta and Bloodmallet data with their publishers. Both are read-only.
 - UI tests: run the changed ones in all three engines before pushing, for example
@@ -155,6 +159,7 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 ### `data/scales.json`
 - Each scale maps tiers onto one 0–100 axis. Consensus is the plain mean of the lists that count,
   mapped through `consensus.bands`; ± shows when the spread is at least `spreadThreshold` (40).
+  A bracket with no letters at all fails validation.
 - **Two-read rule** (`consensus.twoReadSources`, Archon only): a new letter is stored once two
   days' reads agree. Until then `apply-ratings.mjs` keeps the letter in force and writes the new one
   to `pendingRatings`, which the pages show. A season change is exempt. Never edit it by hand.
@@ -221,7 +226,8 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 - Confidence is the weight of the evidence present: low below .45, medium from .45, high from .90.
   "prior-only" means none.
 - The forecast reads the consensus and never feeds it.
-- At launch the owner runs `node src/snapshot.mjs --frozen` on the last pre-launch refresh. That
+- At launch the owner runs `node src/snapshot.mjs --frozen` on the last pre-launch refresh. It refuses
+  after the switch, and refuses a second freeze in a cycle without `--refreeze`. That
   writes `data/forecasts/frozen-<date>.json`, which is never regenerated, and the column shows that
   record until the next cycle opens. Grades come 14 and 28 days after the flip.
 - Never rewrite old forecasts, histories or prediction ledgers. Rules for source and creator
@@ -292,7 +298,8 @@ The UI invariants pin most of this. Read the record before you restyle anything 
 - Spec pages name the season and show the live season's numbers only. A spec's address is
   `specs/<spec>-<class>.html`.
 - `FOREVER_SPEC_SLUGS` in `src/sister-site.mjs` must match the Forever tracker's pages.
-- Size limits: home page 2240 KiB raw and 416 KiB gzipped; spec and role pages 160 and 24 KiB.
+- Size limits: home page 2240 KiB raw and 416 KiB gzipped; spec and role pages 160 and 24 KiB. The
+  digest warns when the home page passes 90% of its gzipped limit (`src/page-weight.mjs`).
 
 **Security, counting and notices**
 - The page's policy allows only the template's own inline scripts, hashed by the build, and the
@@ -367,7 +374,8 @@ workflow input counts: `anomaly_ack`, `value_move_ack` or `source_churn_ack`.
 - **Warcraft Logs:** only `src/fetch-wcl.mjs` holds credentials and writes those rows. They are
   leaderboard medians, one boss or dungeon at a time, up to 100 entries: not unique players, not a
   whole-population percentile, and not rDPS (that field is FFXIV only). `wcl-live-raid` and
-  `wcl-live-mplus` stay honestly unreachable. A partition or zone change is a reviewed commit. The
+  `wcl-live-mplus` stay honestly unreachable. The whole live recipe (season, zones, bosses, row minimums) is
+  `LIVE_LEADERBOARDS` in `src/wcl-live.mjs`, and changing it is a reviewed commit. The
   one exception is PTR testing for DPS specs: a local run reads four statistics pages, and
   `src/wcl-ptr-capture.mjs` combines the raid difficulties. The forecast reads M+ only, held until the median spec has 85 runs. See
   `docs/wcl-supported-collection.md`.

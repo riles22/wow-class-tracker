@@ -153,6 +153,10 @@ Nothing has to be edited. Each day, look at which season the lists describe:
 node -e "const d=JSON.parse(require('fs').readFileSync('data/sources.json'));for(const s of d.sources??d)if(s.kind==='tier-list')console.log(s.id,JSON.stringify(s.pages.filter(p=>p.seasonVerified&&!p.ancillary).map(p=>[p.bracket,p.role,p.seasonVerified].join(' '))))"
 ```
 
+When Archon's Mythic+ pages first say Season 3, its capture is refused until a person has looked at the pages and
+the check is run again with `--season=s3` (`local-run` skill). That guard stops Season 3 letters being filed as
+Season 2, so do not work around it.
+
 Warcraft Logs may add a "12.2" partition to the Season 2 raid zone (53). The raid row then reads `partial` and names
 it, while rows keep coming from the old partition. Leave it alone: the switch replaces the whole zone. It does mean
 one success fewer each night, so if nights stop with "only … sources succeeded", do step 18 early.
@@ -276,7 +280,8 @@ page, `/s2.html`, a spec page, `sitemap.xml`; then that night's publish, deploy 
 - Few or no Warcraft Logs rows is normal and publishes honestly. The two rows are `unreachable` or `partial`.
 - Every further list that moves to Season 3 changes many letters at once. In the rehearsal Method moved 27
   and Archon 32, and the limit is 25. Read the page, then run that night by hand with
-  `anomaly_ack: "Season 3: <list> moved to its Season 3 pages"`.
+  `anomaly_ack: "Season 3: <list> moved to its Season 3 pages"`. A local run stops at `npm run gates:local` for the
+  same reason, and a person approves that finding by its id.
 - Before `until` passes, count the rows. If they are below the normal minimum, nights stop the next day with
   `"wcl-leaderboard-raid" has … rows, below the 200 floor`. The owner may set a later `until`, up to the
   42 days, or a lower `minRows` for good with a reason.
@@ -297,7 +302,7 @@ npm run report-card
 npm run report-card -- --settled <date of the second checkpoint>
 ```
 
-Output marked DRIFT is a preview. All three saved models are graded. Do not change a forecast weight before both
+Output marked DRIFT is a preview. All four saved models (v17, v15, v13 and v16) are graded. Do not change a forecast weight before both
 checkpoints are done.
 
 **27. Update `CLAUDE.md`** ("Where things stand"), `README.md` and the project board.
@@ -350,16 +355,16 @@ Read each hit. History and dated examples stay. Instructions about what is live 
 
 | File | Lines | At the launch | At the switch |
 |---|---|---|---|
-| `.github/workflows/nightly.yml`, both prompts | 453-457, 687-692 | "12.1.7 is LIVE inside Season 2" becomes 12.2; add the tier set rule of step 10 | "12.2 is LIVE and opened Season 3" |
-| the same | 485-491, 667-672 | the cycle is open and its forecast frozen; shipped notes are `realm: "live"` | the cycle is closed: no writeups, no PTR entries |
-| the same | 497-505, 660-666 | live takes open with "Season 2 live (12.2) — …" | "Season 3 live (12.2) — …"; no "12.2 PTR — …" takes |
-| the same | 518-519, 676 | no change | "the live season is S3"; which Archon letters are kept |
-| `ptr-watch` | 3, 23-31, 93-206, 226-246, 387-417, 436, 477, 731, 816-824 | the live patch; step 10's tier set rule | the open-cycle block becomes the between-cycles one |
-| `watch-creators` | 3, 51-64, 86-89, 156, 217-267, 290-310 | live takes, as above | live takes, as above |
-| `refresh-metrics` | 300-430, 481, 533-544, 592 | the Bloodmallet hold (reads the dates by itself) | the zones; the sim tier in step 24 |
-| `refresh-tiers` | 23-35, 143, 235-252, 310 | no change | season id and the titles the lists show |
-| `local-run` | 300-303, 340-351, 415, 485 | the live patch | season, zones, no PTR statistics pages |
-| `discord-scan`, `paste-discord` | 15, 28, 94-100, 135; 91-107, 130-147, 156, 167-172, 215-216 | the live patch | cycle closed; the live wording |
+| `.github/workflows/nightly.yml`, both prompts | 457-461, 703-708 | "12.1.7 is LIVE inside Season 2" becomes 12.2; add the tier set rule of step 10 | "12.2 is LIVE and opened Season 3" |
+| the same | 495-501, 683-688 | the cycle is open and its forecast frozen; shipped notes are `realm: "live"` | the cycle is closed: no writeups, no PTR entries |
+| the same | 507-515, 676-682 | live takes open with "Season 2 live (12.2) — …" | "Season 3 live (12.2) — …"; no "12.2 PTR — …" takes |
+| the same | 528-529, 692 | no change | "the live season is S3"; which Archon letters are kept |
+| `ptr-watch` | 3, 27-35, 97-222, 242-262, 403-433, 452, 493, 747, 832-840 | the live patch; step 10's tier set rule | the open-cycle block becomes the between-cycles one |
+| `watch-creators` | 3, 55-68, 90-93, 160, 221-271, 294-314 | live takes, as above | live takes, as above |
+| `refresh-metrics` | 302-432, 483, 536-547, 595 | the Bloodmallet hold (reads the dates by itself) | the zones; the sim tier in step 24 |
+| `refresh-tiers` | 23-35, 147, 239-256, 314 | no change | season id and the titles the lists show |
+| `local-run` | 317-320, 357-368, 432, 505 | the live patch | season, zones, no PTR statistics pages |
+| `discord-scan`, `paste-discord` | 15, 32, 98-104, 139; 91-107, 130-147, 156, 167-172, 215-216 | the live patch | cycle closed; the live wording |
 | `CLAUDE.md`, `README.md`, `SOURCES.md`, `docs/wcl-supported-collection.md` | titles, "Where things stand", source tables, zones | the live patch | season, patch, zones |
 
 After a change to a skill's name or description: `npm run instructions:sync`, then `npm run instructions:check`.
