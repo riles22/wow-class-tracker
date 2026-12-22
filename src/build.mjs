@@ -1,6 +1,7 @@
 /* Build: data/*.json + src/template.html + src/tracker-disclosures.js → dist/index.html
    The application remains self-contained; companion icons give shortcut launchers a
-   fetchable image while the inline SVG keeps a standalone file's tab icon working. */
+   fetchable image while the inline SVG keeps a standalone file's tab icon working. The
+   typefaces are companion files too, and a copy without them shows in system fonts. */
 
 import { readFile, writeFile, mkdir, readdir, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -22,6 +23,8 @@ import { leaderboardPartitions } from "./wcl-live.mjs";
 import { VISIT_COUNTER, VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
 import { SITE_NOTICE_TOKEN, siteNoticeLinesHTML } from "./site-notice.mjs";
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "./indexnow.mjs";
+import { FONT_ASSETS, FONT_DIR, trackerFontsHTML } from "./fonts.mjs";
+import { packPayload, unpackPayload } from "./payload-pack.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ICON_ASSETS = ["favicon-192.png", "apple-touch-icon.png"];
@@ -30,7 +33,7 @@ const ICON_ASSETS = ["favicon-192.png", "apple-touch-icon.png"];
 /* favicon.ico (2026-12-08) is the same brand mark at 16, 32 and 48px. No page links it:
    the pages name the SVG and the PNG above. It is for the crawlers and link-preview tools
    that ask a site's root for /favicon.ico without reading the page, which got a 404. */
-const STATIC_ASSETS = [...ICON_ASSETS, "favicon.ico", "og-card.png"];
+const STATIC_ASSETS = [...ICON_ASSETS, "favicon.ico", "og-card.png", ...FONT_ASSETS.map(name => `${FONT_DIR}/${name}`)];
 export const SITE_URL = "https://wowspectracker.com/";
 
 /* What a crawler is told (2026-12-08). Both files 404'd until then, so a search engine
@@ -260,7 +263,7 @@ export async function build(root = ROOT) {
   const interactive = interactivePayload(pagePayload);
   const baseline = data.historySnapshots.find(s => s.date === pagePayload.meta.movementSince);
   for (const spec of interactive.specs) spec.gradeContext = gradeContext(spec, pagePayload, baseline);
-  const json = JSON.stringify(interactive).replace(/</g, "\\u003c");
+  const json = JSON.stringify(packPayload(interactive)).replace(/</g, "\\u003c");
   // Each static block fills its placeholder exactly once. The report stays reachable
   // without JavaScript even when no comparable grade is ready.
   const staticBlocks = {
@@ -271,6 +274,8 @@ export async function build(root = ROOT) {
     __FORECAST_REPORT_LINK__: forecastReportHTML
       ? `<p class="fine"><a href="forecast-report.html">${esc(forecastReportHeading(forecastReport))}</a></p>` : "",
     [SITE_NOTICE_TOKEN]: siteNoticeLinesHTML({ newTab: true }),
+    __FONTS__: trackerFontsHTML(),
+    __UNPACK_PAYLOAD__: unpackPayload.toString(),
     // The visit counter's three values (src/analytics.mjs), in the head script.
     __GC_ENDPOINT__: VISIT_COUNTER.endpoint, __GC_SCRIPT__: VISIT_COUNTER.script, __GC_INTEGRITY__: VISIT_COUNTER.integrity,
     __DATA_JSON__: json
@@ -328,7 +333,7 @@ export async function build(root = ROOT) {
 
   // Content-Security-Policy, hashed at build time so only the exact inline script(s) this
   // build produced can execute. Style stays 'unsafe-inline' (the page uses inline style
-  // attributes throughout); fonts are the only external origin. Only the script blocks the
+  // attributes throughout); fonts are this site's own files. Only the script blocks the
   // template authored are hashed: hashing every <script> in the output would also bless one
   // smuggled in by poisoned data that slipped past validation + esc(), so the build refuses
   // an output with more script start tags, in any case or attribute form, than the template
@@ -346,11 +351,11 @@ export async function build(root = ROOT) {
   // file, the endpoint that script reports to, and the same endpoint as an image, which is
   // the script's own fallback when the report is refused.
   const csp = `default-src 'none'; script-src ${scriptHashes.join(" ")} ${VISIT_COUNTER.script}; ` +
-    "style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; " +
+    "style-src 'unsafe-inline'; font-src 'self'; " +
     `img-src 'self' data: ${VISIT_PIXEL_IMG_SRC}; connect-src ${VISIT_COUNTER.endpoint}; base-uri 'none'; form-action 'none'`;
   html = html.replace('<meta charset="UTF-8">', `<meta charset="UTF-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">`);
 
-  await mkdir(path.join(root, "dist"), { recursive: true });
+  await mkdir(path.join(root, "dist", FONT_DIR), { recursive: true });
   const outPath = path.join(root, "dist", "index.html");
   await writeFile(outPath, html);
   if (forecastReportHTML) await writeFile(path.join(root, "dist", "forecast-report.html"), forecastReportHTML);

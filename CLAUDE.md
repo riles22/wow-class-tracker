@@ -286,10 +286,11 @@ The UI invariants pin most of this. Read the record before you restyle anything 
 **Page start**
 - Content under the bar is hidden until the script has drawn the grid and the fonts are in (at most
   800ms). A UI test must wait for `pageStarted`, never for rows alone.
-- The font stylesheet loads as `media="print"` and switches on load; that must stay, or Safari can
-  stall on it.
+- The font rules are inline (`src/fonts.mjs`), never a stylesheet link: Safari can stall on a linked
+  one. The files are ours, copied from `src/assets/fonts/` to `dist/fonts/`; ask no font host.
 
 **Static pages** (spec, role, forecast report, archive) carry no script.
+- Their fonts load as `optional`, so text never moves. A slow first visit may show system fonts.
 - Their letters come from the payload the same build wrote, so they cannot differ from the grid.
 - `dist/404.html` (`src/not-found-page.mjs`) answers any missing address, so its links start at `/`.
 - Links home use the site root (`../`, `./`), never `index.html`, so search engines see one address.
@@ -298,8 +299,11 @@ The UI invariants pin most of this. Read the record before you restyle anything 
 - Spec pages name the season and show the live season's numbers only. A spec's address is
   `specs/<spec>-<class>.html`.
 - `FOREVER_SPEC_SLUGS` in `src/sister-site.mjs` must match the Forever tracker's pages.
-- Size limits: home page 2240 KiB raw and 416 KiB gzipped; spec and role pages 160 and 24 KiB. The
+- Size limits: home page 1800 KiB raw and 416 KiB gzipped; spec and role pages 160 and 24 KiB. The
   digest warns when the home page passes 90% of its gzipped limit (`src/page-weight.mjs`).
+  Google reads only a page's first 2 MB, uncompressed, so never raise the 1800 past 1900.
+- The home page's data is packed (`src/payload-pack.mjs`), and the build checks that it unpacks to
+  the original. Read it out of a built page with `readPageData(html)`.
 
 **Security, counting and notices**
 - The page's policy allows only the template's own inline scripts, hashed by the build, and the

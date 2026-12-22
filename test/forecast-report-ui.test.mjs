@@ -34,12 +34,7 @@ const ui = (name, fn) => test(name, { skip: !playwright ? "playwright not instal
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = [], requests = [];
   page.on("pageerror", e => errors.push(e.message));
-  const stylesheet = "https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap";
-  await page.route("https://fonts.googleapis.com/**", route => route.abort());
-  page.on("request", r => {
-    if (r.resourceType() === "stylesheet" && r.url() === stylesheet) return;
-    if (/^https?:/.test(r.url())) requests.push(r.url());
-  });
+  page.on("request", r => { if (/^https?:/.test(r.url())) requests.push(r.url()); });
   try {
     await page.goto(pathToFileURL(artifact).href);
     await fn(page, requests);

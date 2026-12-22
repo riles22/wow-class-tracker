@@ -21,6 +21,11 @@ dist/*.html text eol=lf
 # unpinned they would show as modified after every Windows rebuild.
 dist/specs/*.html text eol=lf
 dist/roles/*.html text eol=lf
+# The typefaces (2026-12-21) are copied byte for byte from src/assets/fonts/ to dist/fonts/,
+# so both copies of each license keep one line ending and no font is ever treated as text.
+src/assets/fonts/*.txt text eol=lf
+dist/fonts/*.txt       text eol=lf
+*.woff2                binary
 # robots.txt and sitemap.xml are written LF by the same build (2026-12-08); pinned so a
 # Windows rebuild never shows them as modified.
 dist/robots.txt  text eol=lf
