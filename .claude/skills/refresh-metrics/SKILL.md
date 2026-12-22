@@ -501,7 +501,8 @@ in run-log prose until the log outgrew the Read tool and had to be pruned.
   leave stored data byte-identical, and record that requirement `partial` with the fix
   instructions in the detail. The value-move gate has **no agent-writable proposal channel** —
   unlike `anomalyAckProposal`, only a human `value_move_ack` re-run or a reviewed local run can
-  land it (see the local-run skill: the commit message is the ack record).
+  land it (see the local-run skill: a person approves the finding by its id, and the commit
+  message is the ack record).
 - **A leftover `wcl-fetch/` from an earlier local run will red the manifest gate — move it aside,
   do not delete it.** `check-refresh --manifest` fails with *"wcl evidence: attemptedAt … is not
   from this run — a stale or malformed wcl-fetch/evidence.json must not vouch for anything"*

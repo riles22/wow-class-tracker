@@ -6,6 +6,8 @@
    `node src/check-refresh.mjs --manifest` on it. The run must print exactly that one
    failure, so unplugging the gate, or emptying its result, turns the case green and fails it.
 
+   The second half does the same for `npm run gates:local` (src/check-local-push.mjs, E7).
+
    The data is made up: the real roster's names with invented letters and numbers, so
    nothing the nightly publishes can move these results. */
 import test, { before, after } from "node:test";
@@ -34,7 +36,7 @@ const LISTS = ["alpha", "beta", "gamma"], TIERS = ["S", "A", "B", "C", "D"];
 const page = (id, bracket) => ({ bracket, role: "All", url: `https://example.com/${id}/${bracket}`,
   snapshot: daysAgo(1), published: daysAgo(9), seasonVerified: PHASES.liveSeason });
 const requirement = (key, bracket) => ({ key: `${key}-${bracket}`, label: `${key} ${bracket}`, maxAgeDays: 9,
-  date: { type: "pages", sourceId: key, bracket }, published: { maxAgeDays: 90 } });
+  date: { type: "pages", sourceId: key, bracket }, rows: { type: "ratings", sourceId: key, min: 40 }, published: { maxAgeDays: 90 } });
 
 function writeFixture(root) {
   mkdirSync(path.join(root, "data/history"), { recursive: true });
@@ -75,8 +77,10 @@ before(async () => {
   const git = (...args) => execFileSync("git", args, { cwd: BASE, stdio: "pipe" });
   git("init", "-q");
   git("add", "data");
-  git("-c", "user.email=test@example.invalid", "-c", "user.name=Fixture", "-c", "core.autocrlf=false", "commit", "-qm", "fixture", "--no-gpg-sign");
+  commit(BASE);
+  git("update-ref", "refs/remotes/origin/master", "HEAD");
 });
+const commit = root => execFileSync("git", ["-c", "user.email=test@example.invalid", "-c", "user.name=Fixture", "commit", "-qam", "fixture", "--no-gpg-sign"], { cwd: root, stdio: "pipe" });
 
 /* A copy of the committed fixture with one change planted in its working tree. */
 function planted(t, change) {
@@ -135,5 +139,80 @@ test("the publish command fails on each gate's own finding (audit 2026-12-21, E3
       assert.equal(r.failures.length, 1, r.stderr);
       assert.match(r.failures[0], message);
     })),
+  ]);
+});
+
+const LOCAL = "src/check-local-push.mjs";
+const ids = r => r.failures.map(line => /\[([a-z-]+-[0-9a-f]{8})\]/.exec(line)?.[1]);
+
+test("npm run gates:local stops a local push on each gate's own finding (audit 2026-12-21, E7)", { concurrency: true }, async t => {
+  assert.equal(JSON.parse(readFileSync(path.join(REPO, "package.json"), "utf8")).scripts["gates:local"], `node ${LOCAL}`);
+  const all = LISTS.flatMap(id => [`${id}-raid`, `${id}-mplus`]).concat("numbers");
+  await Promise.all([
+    t.test("unchanged data passes, and the output says what a partial run cannot check", async t => {
+      const r = await run(planted(t, () => {}), LOCAL);
+      assert.equal(r.status, 0, r.stderr);
+      assert.match(r.stdout, /partial run: read here: nothing/);
+      assert.match(r.stdout, /NOT checked: success claims .*sealed collector receipts/);
+    }),
+    // The same planted inputs, each under a run that says it read everything. The movement
+    // case differs: a snapshot edited here is ignored, because the published one is the baseline.
+    ...Object.entries({ ...CASES, "consensus movement": [/tier movement anomaly vs last snapshot: 0 moves .* 18 total/, root =>
+      edit(root, "specs", specs => LISTS.forEach((id, i) => ["raid", "mplus"].forEach(bracket => {
+        for (const spec of specs.slice(i * 3, i * 3 + 3)) spec.ratings[bracket][id] = { A: "C", B: "D", C: "A" }[spec.ratings[bracket][id]];
+      })))] }).filter(([name]) => !["run manifest", "blocked source"].includes(name)).map(([name, [message, change]]) => t.test(name, async t => {
+      const r = await run(planted(t, change), LOCAL, `--read=${all}`);
+      assert.equal(r.status, 1, r.stdout + r.stderr);
+      assert.equal(r.failures.length, 1, r.stderr);
+      assert.match(r.failures[0].replace(/\[.*?\] (\(cannot be approved\) )?/, "").replace("specs.json", "validate: specs.json"), message);
+    })),
+    t.test("one altered letter stops the push before and after the commit, unless the run says it read that list", async t => {
+      const root = planted(t, root => edit(root, "specs", specs => { specs[0].ratings.raid.alpha = step(specs[0].ratings.raid.alpha); }));
+      const held = /\[unread-source-[0-9a-f]{8}\] \(cannot be approved\) degraded source changed: .*"alpha-raid" not read by this run, .*name it in --read$/m;
+      const before = await run(root, LOCAL, "--read=beta-raid");
+      assert.equal(before.status, 1);
+      assert.match(before.failures.join("\n"), held);
+      assert.equal((await run(root, LOCAL, `--approve=${ids(before)}`)).status, 1, "an unread source has no approval");
+      assert.equal((await run(root, LOCAL, "--read=alpha-raid,alpha-mplus")).status, 0);
+      commit(root);
+      const after = await run(root, LOCAL);
+      assert.equal(after.status, 1, "HEAD now holds the letter; the published master does not");
+      assert.match(after.failures.join("\n"), held);
+    }),
+    t.test("an approval fits one finding with its exact numbers, and only the kinds the nightly lets a person waive", async t => {
+      const root = planted(t, root => { CASES["value move"][1](root); CASES["one list's churn"][1](root); });
+      const both = await run(root, LOCAL, `--read=${all}`);
+      const [value, churn] = ids(both);
+      assert.match(value, /^value-move-/); assert.match(churn, /^churn-/);
+      const one = await run(root, LOCAL, `--read=${all}`, `--approve=${value}`);
+      assert.equal(one.status, 1);
+      assert.deepEqual(ids(one), [churn]);
+      const approved = await run(root, LOCAL, `--read=${all}`, `--approve=${value},${churn}`);
+      assert.equal(approved.status, 0, approved.stderr);
+      assert.match(approved.stdout, /approved by name: \[value-move-.*3000 → 9000/);
+      edit(root, "specs", specs => { specs[0].metrics[0].value = 9100; });
+      assert.equal((await run(root, LOCAL, `--read=${all}`, `--approve=${value},${churn}`)).status, 1, "other numbers are another finding");
+      const label = planted(t, CASES["season label"][1]);
+      const refused = await run(label, LOCAL, `--read=${all}`);
+      assert.equal((await run(label, LOCAL, `--read=${all}`, `--approve=${ids(refused)}`)).status, 1);
+    }),
+    t.test("a full refresh is held to its own manifest rows; a half-edited manifest is refused", async t => {
+      const full = change => planted(t, root => edit(root, "run-manifest", m => { m.startedAt = new Date().toISOString(); change(m); }));
+      assert.equal((await run(full(() => {}), LOCAL)).status, 0);
+      const claim = await run(full(m => { m.sources[0].result = "success"; }), LOCAL);
+      assert.equal(claim.status, 1);
+      assert.match(claim.failures.join(), /"alpha-raid" claims success but a page of it was last read/);
+      assert.equal((await run(full(() => {}), LOCAL, "--read=numbers")).status, 2);
+      const half = await run(planted(t, root => edit(root, "run-manifest", m => { m.sources[0].result = "success"; })), LOCAL);
+      assert.equal(half.status, 1);
+      assert.match(half.failures.join(), /edited without a new startedAt/);
+    }),
+    t.test("it never passes without the published copy, or on an argument it cannot read", async t => {
+      const root = planted(t, root => execFileSync("git", ["update-ref", "-d", "refs/remotes/origin/master"], { cwd: root }));
+      const r = await run(root, LOCAL);
+      assert.equal(r.status, 1);
+      assert.match(r.stderr, /cannot read the published copy/);
+      for (const arg of ["--read=nothing-like-it", "--approve", "--value-ack=fine"]) assert.equal((await run(BASE, LOCAL, arg)).status, 2, arg);
+    }),
   ]);
 });

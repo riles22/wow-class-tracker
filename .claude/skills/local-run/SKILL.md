@@ -1,16 +1,17 @@
 ---
 name: local-run
-description: Run a tracker refresh (full or spot-fix) from a local/interactive session and push it to master safely — the local counterpart of the nightly, with the same honesty guarantees minus the CI gates. Use when Riley says "local run", "evening restore", "run the refresh here", or is pushing a data fix from a residential IP.
+description: Run a tracker refresh (full or spot-fix) from a local/interactive session and push it to master safely — the local counterpart of the nightly, with the publish gates run by `npm run gates:local`. Use when Riley says "local run", "evening restore", "run the refresh here", or is pushing a data fix from a residential IP.
 ---
 
 # Local run — the manual counterpart of the nightly
 
-The nightly runs on a CI runner behind five deterministic gates. A local run has NONE of
-them: no Gate 0 boundary guard, no manifest cross-check, no value-move guard, no anomaly
-gate, no per-source churn gate, no publish-side rebuild. It pushes straight to master and deploys immediately. That
-is by design — the human at the keyboard *is* the review — but it means the honesty
-guarantees only hold if the run actually does the things the gates would have checked.
-This skill is that checklist. It was written after auditing the 07-28 and 07-30 local
+The nightly's data passes deterministic gates before it is published. A local run pushes
+straight to master and deploys immediately, and nothing on GitHub checks its data on the way.
+So **`npm run gates:local` must exit 0 before every push** (audit 2026-12-21, E7; step 5): it
+runs the nightly's value-move, churn, movement, row-drop, season-label and page-date gates
+here. It does not replace all of CI. There is still no Gate 0 boundary guard, no sealed
+collector receipts and no publish-side rebuild, so those guarantees hold only if the run
+does the things they would have checked. This skill is that checklist. It was written after auditing the 07-28 and 07-30 local
 runs (2026-07-31), which were sound but left drift the next nightly had to absorb.
 
 ## Why local runs exist
@@ -26,13 +27,18 @@ runs (2026-07-31), which were sound but left drift the next nightly had to absor
 - **Human-acked fixes**: a change the nightly's gates would rightly block — like the
   07-30 Archon Popularity repair, a 40-row ~100% value move — is exactly what a local
   run is for. The human review replaces the `value_move_ack` input (or `anomaly_ack`, or
-  `source_churn_ack` for one outlet's rebuilt list). **Say so in the
-  commit message**: name what was corrupt, what the fix is, and how it was verified.
+  `source_churn_ack` for one outlet's rebuilt list). **A person approves each finding, never
+  the agent.** Show Riley the line `npm run gates:local` printed, with its id. Only when they
+  have approved that finding in the conversation, add `--approve=<id>` for it. The id is made
+  from the finding's text, so changed numbers need a new approval. A go-ahead for the run, or
+  for the push, approves no finding. **Say so in the
+  commit message**: name the approved findings, what was corrupt, what the fix is, and how
+  it was verified.
   That commit message is the ack record; without it the history shows a mass value move
   with no explanation, indistinguishable from the corruption it fixed.
   An unattended run (the scheduled task under Scope) has no human review to stand in for
-  any of these inputs: if `check-refresh --manifest` prints a finding one of them would
-  waive, do not push. Report it with the evidence the nightly agents would put in
+  any of these inputs: it never uses `--approve`. If `gates:local` prints a finding,
+  do not push that data. Report it with the evidence the nightly agents would put in
   `anomalyAckProposal` (for a churn breach: each `source:bracket` pair, the outlet's page
   and the page's own date) and stop.
 
@@ -79,22 +85,23 @@ runs (2026-07-31), which were sound but left drift the next nightly had to absor
 5. **Verify like the publish job would**:
    ```
    npm run test:quiet && npm run build
-   node src/check-refresh.mjs --manifest   # informational — see below
+   npm run gates:local -- --read=icyveins,wowhead   # the keys THIS run read; must exit 0
    ```
-   On a partial run, `--manifest` fails on two kinds of line, both expected and correct.
-   One is `startedAt … is Nh old — not a fresh write from this run` (you did not do a full
-   refresh). The others start `degraded source changed:`, one for each source this run
-   refreshed whose row in the kept manifest still says `unreachable`, `blocked`,
-   `parse_error` or `skipped`, because the nightly could not read it and you did (Icy
-   Veins and the browser lane, usually). Check each against your own work: it must name
-   only requirements you refreshed, and the values it lists must be the ones you wrote.
-   Replayed, the 2026-12-05 local run (Icy Veins, Wowhead and the whole Archon lane) gets
-   11: `icyveins`, `wowhead`, `archon-tiers`, `archon-survivability`, the six Archon number
-   families one line each, and one line naming those six together for the "Mythic
-   rankings" pages they share. A
-   line naming a source you did not touch is real: something changed a source the
-   nightly marked unreadable. **Anything else it prints is real too** and must be either
-   fixed or explainable before pushing; it is the same output the nightly gate reads.
+   It compares this checkout with the newest `origin/master` commit it holds, so it gives the
+   same answer before and after your commit.
+   - `--read` names the requirement keys (`data/required-sources.json`) this run read itself,
+     plus `wcl-ptr-testing` for browser-lane step 9. Everything else must equal the published
+     copy: a changed letter in a list you did not read fails. Name only what you read. It is
+     the claim a manifest row makes, and naming a source to silence a line is a false one.
+     The 2026-12-20 catch-up (Icy Veins, Wowhead, the whole Archon lane) names `icyveins`,
+     `wowhead` and the eight `archon-*` keys.
+   - After a full refresh leave `--read` out: the manifest you rewrote says what was read, and
+     its rows are checked as the nightly's are.
+   - A finding marked `(cannot be approved)` is fixed or restored. The others need a person
+     (see "Human-acked fixes").
+   - Its `NOT checked` line lists what only CI can check. It also cannot tell a wrong letter
+     from a right one inside a list you did read: compare those with the page.
+
    For a metric collection, also run `node src/check-stable-metrics.mjs` against the
    fresh isolated receipts before committing. For an official-note pass, run
    `node src/check-official-notes.mjs`; a receipt is not complete while changed or
@@ -106,7 +113,8 @@ runs (2026-07-31), which were sound but left drift the next nightly had to absor
 7. **Rebuild after the snapshot** (`npm run build`) so the drawer Timeline includes
    the point you just wrote — the same ordering the nightly publish learned on 07-31.
 8. **Commit with the subject `Local run YYYY-MM-DD: <summary>`** and include the day's
-   actual results. Push master directly only once the push rule below passes. Deploy
+   actual results. Run `npm run gates:local` once more on that commit, with the same
+   arguments, then push master directly only once the push rule below passes. Deploy
    fires on the push. The desktop heartbeat looks for these commits changing
    `data/sources.json`. Leave the source dates alone if all reads failed.
 9. **Daily digest.** The next nightly reports local data commits and net changes
@@ -163,14 +171,13 @@ heartbeat key goes red once the stored `snapshot` is more than 4 days old (`maxA
    curl as the transport (its "Icy Veins transport" note), and stamp `snapshot` and
    `published` the way it says. A page that still answers 403, or parses short, changes
    nothing: its stored letters and dates stay, and the report says so.
-3. Run `node src/check-refresh.mjs --manifest` straight after the merge. Its
-   `source churn vs HEAD:` line counts the letters each list changed; ignore the failures
-   step 5 below expects of a partial run. A failure that starts
+3. Run `npm run gates:local -- --read=icyveins` straight after the merge. Its
+   `letters changed:` line counts the letters each list changed. A finding that starts
    `mass-movement anomaly (one source's own list): icyveins:` or
    `tier movement anomaly vs last snapshot` means the change is bigger than the nightly
    would publish without a human ack. With Riley at the keyboard, show them the counts, the
-   page dates and the parse checks; their go-ahead, recorded in the commit message, is the
-   ack (see "Human-acked fixes"). A scheduled run is unattended and cannot ack: restore
+   page dates and the parse checks; their approval of that finding, by its id and recorded in
+   the commit message, is the ack (see "Human-acked fixes"). A scheduled run is unattended and cannot ack: restore
    with `git checkout -- data/specs.json data/sources.json`, carry on with the rest of the
    run, and put the pairs, the counts and the page dates at the top of the report.
 
@@ -264,19 +271,18 @@ not moved since 2026-08-25 when the lane took them on.
 5. **Wowhead:** read the page's `WH.markup` block in-page and parse it with refresh-tiers'
    Wowhead recipe, then `apply-ratings.mjs` and stamp `snapshot` and `published`.
 6. Before each site's merge, copy `data/specs.json` and `data/sources.json` to the
-   scratchpad; the Icy Veins step 3 gate then applies per site. With the owner at the
-   keyboard their go-ahead is the ack. An unattended run copies the two files back (a
+   scratchpad; the Icy Veins step 3 gate then applies per site, with every key read so far in
+   `--read`. With the owner at the keyboard their approval of the finding is the ack. An unattended run copies the two files back (a
    `git checkout` would also undo Icy Veins), carries on, and reports the counts.
    Archon's numbers add the value-move guard to that gate. After `apply-metrics`,
-   `node src/check-refresh.mjs --manifest` compares them with HEAD and prints
+   `npm run gates:local` compares them with the published copy and prints
    `value move:` for a row past `maxValueMovePct` and `family median move:` for a family
    past `maxFamilyMedianMovePct` (limits in `data/required-sources.json`); the checker's
    `check-refresh --manifest will flag:` lines show the same findings before the merge.
    They are what the nightly would need `value_move_ack` for. With the owner at the
    keyboard, show them each finding with the checker's series line (median and largest
-   move, parse counts, Archon's `lastUpdated`); their go-ahead, recorded in the commit
-   message, is the ack (see "Human-acked fixes"). `--value-ack="REASON"` only re-prints
-   the findings as `waived by value ack:` and records nothing. An unattended run cannot
+   move, parse counts, Archon's `lastUpdated`); their approval of each by its id, recorded in
+   the commit message, is the ack (see "Human-acked fixes"). An unattended run cannot
    ack: it copies the two files back, which also undoes that run's Archon letters, and
    reports the findings at the top. The first refresh after 2026-08-25 spans two months
    of gear growth and may trip the family-median limit, so run that one attended.
@@ -423,8 +429,8 @@ found (12.2 PTR builds and hotfix rounds included); videos processed and queue c
 takes **and** metaNotes added; the Discord scan (run or skipped and why, servers read,
 takes, writeups and bugs landed, bugs ptr-watch marked fixed); sources refreshed vs
 verified-unchanged; whether the
-manifest was rewritten or deliberately left alone and why; what `check-refresh
---manifest` printed; what was rebuilt; whether you pushed, or held the push and for which
+manifest was rewritten or deliberately left alone and why; what `npm run gates:local`
+printed, with each approved finding and who approved it; what was rebuilt; whether you pushed, or held the push and for which
 run (id and status), and what you did once it finished.
 
 ## Push rule: hold while a nightly is queued, pending or in progress
@@ -448,7 +454,10 @@ day is safe, so check run state before **every** push:
 2. The previous master commit's runs must be finished, in this order: nightly publish, the
    deploy it dispatches, then the Tests run it dispatches:
    `gh run list --limit 8 --json databaseId,workflowName,status,headSha`
-3. Push only the commit you tested, with a plain `git push origin master`, never `--force`.
+3. `npm run gates:local` must exit 0 on the commit you are about to push (step 5 of the
+   procedure). A finding is not a formality to get past: fix it, restore the source, or have
+   a person approve it by its id.
+4. Push only the commit you tested, with a plain `git push origin master`, never `--force`.
    A plain push is rejected if master moved, which makes it this skill's form of the
    runbook's `--match-head-commit`.
 
@@ -498,6 +507,8 @@ three lists are empty. Nothing is lost or corrupted; the cost is a wasted agent 
   under-reported it. The frozen lanes are the dangerous omission: `season-final.json` is
   append-only and written ONLY by `freeze-season.mjs`, and `forecasts/` holds the immutable
   artifact the report card grades — hand-editing either is unrecoverable and silent.
-- Push with `npm test` red or the build broken. The deploy is immediate; there is no
+- Approve a finding itself. `--approve` carries a person's decision about one finding, and an
+  agent that adds it on its own has skipped the gate.
+- Push with `npm test` red, `npm run gates:local` failing or the build broken. The deploy is immediate; there is no
   publish job to save you.
 - Fill anything from model memory. Hard rule 1 applies at home too.

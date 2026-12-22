@@ -18,6 +18,7 @@
     "validate": "node src/validate.mjs",
     "audit:creators": "node src/audit-creators.mjs",
     "sources:check": "node src/source-reliability.mjs",
+    "gates:local": "node src/check-local-push.mjs",
     "coverage": "node src/coverage.mjs",
     "report-card": "node src/report-card.mjs",
     "serve": "node src/serve.mjs"
