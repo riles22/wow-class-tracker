@@ -169,7 +169,7 @@ test("every spec has exactly one page, its letters are the payload's, and the si
     }
     const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
     const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]);
-    const top = (await readdir(dist)).filter(f => f.endsWith(".html"));
+    const top = (await readdir(dist)).filter(f => f.endsWith(".html") && f !== "404.html"); // the error page has no address
     assert.deepEqual([...locs].sort(),
       [...top.map(name => SITE_URL + (name === "index.html" ? "" : name)), ...plan.map(p => SITE_URL + p.name), ...roles.map(r => SITE_URL + r)].sort(),
       "one <loc> per page written, no page missing and no address without a page");
@@ -429,6 +429,14 @@ test("the opening comparison names omitted lists, unchanged grades and missing v
   assert.ok(render().includes(`Without ${alpha} and Beta, Mythic+ would be <b>unrated</b>.`));
   delete scenario.raid;
   assert.ok(!render().includes("raid would"));
+});
+
+test("a letter waiting for its second read is named beside the letter in force", async () => {
+  const template = await readFile(path.join(ROOT, "src", "spec-page-template.html"), "utf8");
+  const { plain, published } = fixture();
+  plain.consensus = { raid: { tier: "S", score: 90, perSource: [{ source: "alpha", tier: "S", score: 90 }] }, mplus: null };
+  plain.pendingRatings = { raid: { alpha: { tier: "Z", seen: "2030-01-02" } } };
+  assert.match(renderSpecPage(plain, published, { template, phases, siteUrl: SITE_URL }), /showed Z on <time[^>]*>[^<]*<\/time>, counts if the next day agrees/);
 });
 
 test("static history keeps reversals, coverage and method boundaries separate from dated live opinions and game updates", async () => {

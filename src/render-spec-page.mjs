@@ -210,6 +210,7 @@ function ratingsSection(spec, published, phases) {
     const p = entry(bracket, source.id);
     if (!p) return `<td>${letterChip(null, `${source.id}-${bracket}`)}</td>`;
     const page = listPage(source, bracket, spec.role);
+    const waits = spec.pendingRatings?.[bracket]?.[source.id]; // one read old, not counted yet
     const dates = p.lane === "frozen"
       ? `final ${esc(season)} letter, frozen ${time(p.frozenAsOf)}`
       : [page?.published ? `published ${time(page.published)}` : "", page?.snapshot ? `checked ${time(page.snapshot)}` : ""]
@@ -217,6 +218,7 @@ function ratingsSection(spec, published, phases) {
     return `<td>${letterChip(p.tier, `${source.id}-${bracket}`)}` +
       (typeof p.score === "number" ? `<span class="score">${esc(p.score)}</span>` : "") +
       (dates ? `<span class="when">${dates}</span>` : "") +
+      (waits && p.lane !== "frozen" ? `<span class="when">showed ${esc(waits.tier)} on ${time(waits.seen)}, counts if the next day agrees</span>` : "") +
       (safeHref(page?.url) ? `<span class="when">${link(page.url, "the list")}</span>` : "") + `</td>`;
   };
   const rows = counted.map(source =>

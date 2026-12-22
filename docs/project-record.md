@@ -24,6 +24,15 @@
   on `5f28753`: 36 of 636 stored lines read differently and 4 specs' forecasts move, by 3 to 11
   points (Feral, Beast Mastery, Assassination, Affliction). `PROJECTION_VERSION` stays 15: this
   changes what counts as evidence for every model alike, the 2026-12-05 precedent.
+- **2026-12-21: Archon's letters count after two agreeing days** (audit A5, owner go-ahead the same
+  day). From December 5 to 21 the consensus changed letter 40 times. Archon caused all 40, and 18
+  went straight back, while its numbers moved about 1%. Replayed with the shipped code, the rule
+  gives 21 changes and 6 reversals. Three days gave 17 and 3 for a longer delay, and was not chosen.
+  The waiting letter is stored apart (`pendingRatings`), so `ratings` stays the letter that counts
+  and the grading, history and churn checks read it unchanged. `CONSENSUS_VERSION` stays 7: the audit
+  expected a bump, but nothing is re-scored when the rule lands, so there is no boundary to mark.
+- **2026-12-21: one meaning of "behind"** (audit A6). The count above the grid used 14 days for every
+  tier list while "Exclude outdated lists" used each list's own limit. Both now use the list's own.
 - **2026-12-21: the source warning names test cuts only when a forecast cell reads them** (audit A2).
   It said the forecast's test term "still comes from the frozen … cuts" while no cell read any.
 

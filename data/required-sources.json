@@ -227,7 +227,7 @@
       "note": "maxAgeDays raised 4 -> 8 on 2026-07-31. The 4 was never exercised: until the retype the stored date was agent-written and therefore always today, so the gate could not fire. asOf is now the source-published snapshotDate, which legitimately lags (07-28 on a 07-31 run), and 8 absorbs a weekly cadence while still catching a genuine freeze. Retighten once WoWMeta’s real cadence has been observed over a few cycles.",
       "acceptedStale": {
         "since": "2026-12-15",
-        "reason": "WoWMeta has published nothing newer than 2026-09-15. Its number is display only and feeds no letter. Accepted until the planned 12.2 launch (owner decision 2026-12-15).",
+        "reason": "WoWMeta still dates its data 2026-09-15. Its numbers changed on 2026-12-08 without a new date, so they are newer than the date shown (corrected 2026-12-21). The number is display only and feeds no letter. Accepted until the planned 12.2 launch (owner decision 2026-12-15).",
         "reviewBy": "2027-02-16"
       }
     },

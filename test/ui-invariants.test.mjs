@@ -1980,6 +1980,43 @@ ui("a source's column qualifier names the season that source's letters describe"
   }
 });
 
+/* A letter waiting for its second read is on the source's page but not in our average, so the
+   drawer has to say so in visible text (audit 2026-12-21, A5). */
+test("the drawer names a letter that waits for its second read", skipOpts, async () => {
+  await ensureBrowser();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  try {
+    await page.goto("file://" + DIST);
+    await page.waitForFunction(pageStarted, null, { timeout: 15000 });
+    const text = await page.evaluate(() => {
+      const s = SPECS.find(x => x.ratings?.raid?.archon);
+      s.pendingRatings = { raid: { archon: { tier: "Z", seen: "2030-01-02" } } };
+      return new DOMParser().parseFromString(sourceBreakdownHTML(s), "text/html").body.textContent;
+    });
+    assert.match(text, /showed Z on Jan 2, counts if the next day agrees/);
+  } finally { await page.close(); }
+});
+
+/* One meaning of "old" (audit 2026-12-21, A6): the count above the grid called a 21-day-old list
+   behind while the switch beside it, which knows each list's own limit, kept that list. */
+test("a tier list counts as behind only past its own age limit", skipOpts, async () => {
+  const shown = payload();
+  const limits = shown.dataHealth.all.filter(s => s.kind === "tier-list" && s.attested === "published");
+  assert.ok(limits.length > 0 && limits.every(s => s.limitDays > 0), "each dated list carries its own limit");
+  const day = 86400000, oldEnough = s => (Date.now() - Date.parse(s.asOf)) / day;
+  await ensureBrowser();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  try {
+    await page.goto("file://" + DIST);
+    await page.waitForFunction(pageStarted, null, { timeout: 15000 });
+    const text = await page.evaluate(() => document.getElementById("datahealth").hidden ? "" : document.getElementById("datahealth").textContent);
+    for (const s of limits) {
+      if (Math.abs(oldEnough(s) - s.limitDays) < 2) continue; // too near the edge to call from here
+      assert.equal(text.includes(`the ${s.label} was published`), oldEnough(s) > s.limitDays, `${s.label}, ${s.asOf}, limit ${s.limitDays}`);
+    }
+  } finally { await page.close(); }
+});
+
 /* Audit 2026-12-21, A2: "4 sources behind" said the forecast's test term "still comes from the
    frozen 2026-12-18 cuts" while no cell read any test result. A stored row is not a used one. */
 for (const used of [false, true]) test(`the source warning ${used ? "names" : "never names"} test cuts when ${used ? "a" : "no"} forecast cell reads them`, skipOpts, async () => {
