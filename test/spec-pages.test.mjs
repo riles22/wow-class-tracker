@@ -558,6 +558,9 @@ test("a spec page escapes everything it prints, dashes an unrated bracket and ke
   healer.projection = { raid: { tier: "A" } };
   const during = renderSpecPage(healer, published, { template, phases, siteUrl: "https://example.test/" });
   assert.ok(during.includes("See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports."));
+  healer.projection = { raid: { tier: "A", confidence: "prior-only", parts: { evidenceWeight: 0 } } };
+  assert.ok(!renderSpecPage(healer, published, { template, phases, siteUrl: "https://example.test/" }).includes("PTR forecast"),
+    "no letter on the main page, so none is promised here");
   const between = renderSpecPage(healer, published, { template, phases: { ...phases, ptr: null }, siteUrl: "https://example.test/" });
   assert.ok(between.includes("Check for patch notes, expert takes and bug reports.") && between.includes("among healers"));
   assert.ok(!between.includes("PTR forecast"));

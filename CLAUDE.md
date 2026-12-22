@@ -197,19 +197,24 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 ## The forecast
 
 - `projectionFor` in `src/render.mjs` computes it. Never write `spec.projection` by hand, and change
-  weights in code only. PROJECTION_VERSION 15
-  uses the D3 weights: live consensus .10, PTR test numbers .45, next-patch lists .60,
-  renormalized when one is absent. Raid testing is shown but not read (2026-12-17). v13 and v16
-  (v15 plus raid testing) run beside it unpublished, and the 12.2 report card grades all three. **Do not retune before both 12.2 checkpoints are graded.**
-- It also shifts by the tuning outlook (±10), the expert panel (±6) and the newest general-creator
-  read (±3, inside the tier). `EXPERT_QUORUM` = 3 distinct current voices per bracket are needed
-  before opinion changes a DPS letter; tanks and healers need one. `MIN_RANK_N` is 10.
+  weights in code only. PROJECTION_VERSION 17 is one weighted average: next-patch lists .60, PTR
+  test numbers .45, creators who rank every spec (.30 for one, .40 for two, .45 for three), a class
+  specialist panel .30, the live consensus .10. The role's average fills what is missing up to .80, so
+  last season's letter never inherits it. Why: `docs/forecast-research-2026-12-21.md`.
+- A specialist panel is `EXPERT_QUORUM` = 3 distinct current voices in the bracket, or one for a
+  healer. Writeup verdicts and buff and nerf line counts are shown and never scored. M+ testing is
+  read for DPS only, raid testing not at all (2026-12-17). `MIN_RANK_N` is 10.
+- **A cell with no evidence from the coming patch prints "No read" and the live grade, never a
+  letter** (`hasForecast`; `forecastOf` on the page). It is still saved and graded.
+- Three others run unpublished: v15 (the model before v17, the `rival`), v13 and v16 (v15 plus raid
+  testing). The 12.2 report card grades all four. **Do not retune before both 12.2 checkpoints are
+  graded.**
 - **A cycle reads only its own evidence.** Writeups, Dummy Dome rows, meta reads and feed lines must
   be dated on or after `PHASES.ptr.since`, and meta reads must name the cycle's marker. Takes are
   matched by their marker. Opinions older than a spec's latest tuning do not count.
-- With no PTR evidence a cell shows the live consensus at "prior-only" confidence. Confidence is
-  signals present out of signals obtainable.
-- The forecast derives from the consensus and never feeds it.
+- Confidence is the weight of the evidence present: low below .45, medium from .45, high from .90.
+  "prior-only" means none.
+- The forecast reads the consensus and never feeds it.
 - At launch the owner runs `node src/snapshot.mjs --frozen` on the last pre-launch refresh. That
   writes `data/forecasts/frozen-<date>.json`, which is never regenerated, and the column shows that
   record until the next cycle opens. Grades come 14 and 28 days after the flip.

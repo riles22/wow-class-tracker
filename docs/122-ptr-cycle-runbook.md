@@ -129,6 +129,10 @@ Riley took the recommended option on all six.
    evidence is read in, and v13 keeps computing unpublished so the next report card grades
    both out of sample. The audit's own caution stands: one cycle of about 80 correlated
    cells, every candidate chosen after the answer was known.
+   *Update 2026-12-21:* the published model is v17, which keeps these weights and changes what
+   happens when evidence is missing (`docs/forecast-research-2026-12-21.md`). v13, v15 and v16
+   compute beside it unpublished and are frozen with it. A cell with no 12.2 evidence shows
+   "No read", so a cycle now opens with no forecast letters at all.
 5. **The live-only view gates on realm** (audit F76, row 19). With a cycle open it keeps
    live-realm feed entries and their NEW badges and hides only PTR-realm entries.
 6. **The masthead keeps the built behaviour.** While the cycle is open the chip reads
