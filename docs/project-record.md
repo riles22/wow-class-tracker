@@ -13,6 +13,24 @@
   moved here. The same day the owner decided that code, test, workflow and docs changes go through a
   pull request, whichever agent wrote them: on 2026-12-12 and 12-13, 16 code changes were pushed
   straight to `master`, so their tests ran only after the site had been updated.
+- **2026-12-21: publish safeguards** (audit 2026-12-21, owner-approved). Wrong entries
+  planted one at a time passed every gate and moved forecast letters. What each new rule stops:
+  - *PTR feed numbers (A3).* Subtlety's "-13%" typed as "+13%" passed every gate. Every new or
+    changed PTR line's numbers must now be in the cited official post, read by the same collector
+    as the live hotfix posts (`src/ptr-note-numbers.mjs`). All 92 lines of the cycle pass. It
+    cannot see a wrong ability name, two right numbers swapped inside one spec, or a line with no
+    number. An unreachable topic stops only a night that adds or changes a PTR line.
+  - *Page dates (A4).* A `success` row for a page source needs a `snapshot` on or after the UTC day
+    of the run's `startedAt`; the old one-day margin let yesterday's read vouch for tonight.
+  - *Archon's season (D7).* Only its M+ pages print "Season N", so a raid page is refused when
+    another page of the same capture shows a different season, and `--season=sN` is the way to
+    file a real move.
+  - *Mythicstats dates (B1).* An unchanged share keeps its date only when that date is on or after
+    `PHASES.liveSince`. Otherwise a new season's equal share would carry last season's date.
+  - *Local pushes (E7).* They ran no publish gate. `npm run gates:local` compares with the
+    published commit, not `HEAD`, so committing first cannot hide a change. Approvals are by
+    finding, never blanket, and row drops, season labels and unread sources have none, as in the
+    nightly. Replayed over the 23 local runs since 2026-12-06, it had no false finding.
 
 ---
 
