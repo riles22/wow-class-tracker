@@ -8,6 +8,7 @@ import { build, eraTokensFor, interactivePayload, stripTemplateNotes, robotsTxt,
   STATIC_GRID_TOKEN, SPEC_PAGE_LINKS_TOKEN } from "../src/build.mjs";
 import { buildPayload, buildRealmOf, comparePatchVersions, phasePatch, projectionFor, SNAPSHOT_PHASE } from "../src/render.mjs";
 import { consensusFromVotes } from "../src/normalize.mjs";
+import { inlineScripts } from "../src/html-safety.mjs";
 import { specPageLinksHTML, specPageName, specPagePlan, SPEC_PAGE_DIR } from "../src/render-spec-page.mjs";
 import { loadData } from "../src/validate.mjs";
 import { leaderboardPartitions } from "../src/wcl-live.mjs";
@@ -769,7 +770,7 @@ test("a placeholder's name inside the data is only text (audit 2026-12-21, C4)",
     const html = await readFile((await build(root)).outPath, "utf8");
     const data = html.split("\n").find(l => l.includes("const DATA =")).match(/const DATA = (.*);$/)[1];
     assert.equal(JSON.parse(data).ptrBuilds.builds[0].label, line, "the line reaches the page as it was written");
-    for (const [, script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) assert.doesNotThrow(() => new Script(script));
+    for (const script of inlineScripts(html)) assert.doesNotThrow(() => new Script(script));
     assert.doesNotMatch(html.replace(data, () => ""), /__[A-Z_]+__/, "every real placeholder is filled");
   } finally { await rm(root, { recursive: true, force: true }); }
 });
