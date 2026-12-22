@@ -271,9 +271,29 @@ test("digestMarkdown breaks mentions, issue references and raw HTML in outside t
   assert.doesNotMatch(md, /#\d/, "no # survives directly before a digit");
   assert.doesNotMatch(md, /(^|[^\\])</m, "every < is backslash-escaped");
   // the reader still sees the same text
-  assert.ok(md.includes(`“Roundtable /w @${zw}someone & @${zw}org/team \\| Tuning \\#${zw}7 \\<img src=x\\> \\<\\!-- hide”`));
+  assert.ok(md.includes(`“Roundtable /w @${zw}someone \\& @${zw}org/team \\| Tuning \\#${zw}7 \\<img src=x\\> \\<\\!-- hide”`));
   assert.ok(md.includes(`**Host @${zw}someone** on Outlaw Rogue`));
   assert.ok(md.includes(`(row @${zw}someone \\<b\\>x\\</b\\>)`), "agent-written manifest row names are escaped too");
+});
+
+test("digestMarkdown: an address cannot close its own link, and an entity cannot spell a mention (audit 2026-12-21, C1)", () => {
+  const tail = ") @someone ![i](https://example.com/i.png) (";
+  const build = { date: "2026-12-01", kind: "build", realm: "ptr", patch: "9.9", label: "Build &commat;someone", specsAffected: [], highlights: [],
+    forumUrl: "https://us.forums.blizzard.com/en/wow/t/notes/1" + tail };
+  const take = url => ({ creator: "Host", class: "Rogue", spec: "Outlaw", sentiment: "buff", claim: `claim for ${url.slice(0, 12)}`, url, superseded: false });
+  const real = "https://www.youtube.com/watch?v=a_b-C1&t=60s";
+  const md = digestMarkdown({ oldPayload: payload([]), runUrl: "https://github.com/o/r/actions/runs/1" + tail,
+    newPayload: payload([], { ptrBuilds: { builds: [build] }, creatorTakes: { metaNotes: [],
+      takes: [take("https://youtu.be/abc?t=`60" + tail), take(real), take("javascript:alert(1)"), take("not an address")] } }),
+    manifest: { summary: "ok", sources: [] }, oldPending: { videos: [] },
+    newPending: { videos: [{ id: "abc" + tail, creator: "Host", title: "Title" }] } });
+  const links = [...md.matchAll(/\]\(([^)]*)\)/g)].map(m => m[1]);
+  assert.equal(links.length, 5, md);
+  for (const address of links) assert.match(address, /^https:\/\/[\w:/?#&=%.~+,;@-]+$/);
+  assert.doesNotMatch(md, /!\[|(^|[\s(])@(?!\u200B)|(^|[^\\])&commat;/m, "no image, no mention, no entity");
+  assert.ok(md.includes(`[watch](${real})`), "an ordinary address is printed as it was saved");
+  assert.match(md, /claim for javascript:a — watch$/m);
+  assert.match(md, /claim for not an addre — watch$/m);
 });
 
 test("digestMarkdown names skill logs past the size line and is silent without them (audit 2026-10-04, F11)", () => {
