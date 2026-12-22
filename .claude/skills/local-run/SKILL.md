@@ -232,6 +232,11 @@ not moved since 2026-08-25 when the lane took them on.
      `lastUpdated`. Heroic popularity is read but never merged.
    - **Survivability**: the Mythic pages' `survivability` tier lists, never the numeric
      survivability column and never a per-boss page (refresh-metrics).
+   - **Season**: a page showing another "Season N" than its registry `seasonVerified` is
+     refused. Only the M+ pages print one, so the raid pages of that capture are refused
+     with them. When Archon really has moved, check it on the pages (raid bosses, dungeon
+     pool), run the checker again with `--season=s3`, and record `seasonVerified` on the
+     entries it lists. If only M+ or only raid moved, check the two in separate captures.
    - Its hash covers every line it reads, so it refuses lines mistyped in the copy.
 
    It reports per page and per series, and writes each series whole or not at all: six
@@ -243,8 +248,9 @@ not moved since 2026-08-25 when the lane took them on.
    and writes nothing (Archon published it empty 2026-08-16..21); the stored tiers stand.
    Exit 0: everything passed, unchanged or empty. Exit 2: something was refused (✗) and
    the two files hold only the ✓ series. Exit 1: nothing written.
-   Era-verify from each page's title and season cue (refresh-tiers step 2; the checker
-   already requires the full roster, Devourer included), then merge both files:
+   Era-verify the raid pages from their titles and bosses (refresh-tiers step 2; the checker
+   compares the M+ season and requires the full roster, Devourer included), then merge both
+   files:
    ```
    node src/apply-ratings.mjs <ratings.json>
    node src/apply-metrics.mjs <metrics.json>
