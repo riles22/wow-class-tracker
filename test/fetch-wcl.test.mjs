@@ -3,8 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { verdictFor, spacedName, medianOf, buildDummyRawRows, buildPooledRawRows, RAW_RECIPES,
-  oauthToken, gql, partitionRetirements } from "../src/fetch-wcl.mjs";
+import { verdictFor, oauthToken, gql, partitionRetirements } from "../src/fetch-wcl.mjs";
 import { checkManifest } from "../src/check-refresh.mjs";
 import { LIVE_LEADERBOARDS, expectedMetricName } from "../src/wcl-live.mjs";
 
@@ -47,7 +46,6 @@ test("supported WoW collection verdicts distinguish complete and partial collect
   assert.equal(verdictFor({ ...common, brackets: { raid: { status: "success", rows: 200 } } }).verdict, "success");
   assert.equal(verdictFor({ ...common, brackets: { raid: { status: "partial", rows: 20 } } }).verdict, "partial");
   assert.equal(verdictFor(common).verdict, "network-failed");
-  assert.deepEqual(RAW_RECIPES, [], "closed PTR recipes stay retired");
 });
 
 /* Partition-switch cleanup (owner decision 2026-10-27): only an old-partition row in a
@@ -135,65 +133,6 @@ test("WCL transport: the request deadline actually aborts a stalled response and
   assert.match(r.textHead, /timeout/i);
 });
 
-/* --- zone-52 raw-DPS median recipe (frozen 2026-07-17) ------------------------------ */
-
-test("spacedName splits API camel-case into roster names without mangling single words", () => {
-  assert.equal(spacedName("DemonHunter"), "Demon Hunter");
-  assert.equal(spacedName("BeastMastery"), "Beast Mastery");
-  assert.equal(spacedName("Devourer"), "Devourer");
-  assert.equal(spacedName("Rogue"), "Rogue");
-});
-
-test("medianOf: odd takes the middle, even averages the two middles, empty is null", () => {
-  assert.equal(medianOf([3, 1, 2]), 2);
-  assert.equal(medianOf([4, 1, 3, 2]), 2.5);
-  assert.equal(medianOf([]), null);
-});
-
-test("buildDummyRawRows: true per-spec medians, roster-filtered, honestly labeled ptr rows", () => {
-  const roster = new Set(["Rogue|Outlaw", "Demon Hunter|Devourer"]);
-  const byEncounter = [{
-    targets: "1",
-    rankings: [
-      { class: "Rogue", spec: "Outlaw", amount: 100 },
-      { class: "Rogue", spec: "Outlaw", amount: 300 },
-      { class: "Rogue", spec: "Outlaw", amount: 200 },
-      { class: "DemonHunter", spec: "Devourer", amount: 512.4 }, // camel-cased API name
-      { class: "Priest", spec: "Holy", amount: 999 },            // healer — not this series' population
-      { class: "Rogue", spec: "Outlaw", amount: "garbage" }      // non-finite amount dropped
-    ]
-  }, {
-    targets: "5",
-    rankings: [{ class: "Rogue", spec: "Outlaw", amount: 800 }]
-  }];
-  const rows = buildDummyRawRows(byEncounter, roster, "2026-07-17");
-  assert.equal(rows.length, 3);
-  const outlaw1 = rows.find(r => r.spec === "Outlaw" && r.name.includes("1T"));
-  assert.equal(outlaw1.value, 200); // median of 100/200/300 — garbage excluded
-  assert.equal(outlaw1.n, 3);
-  assert.equal(outlaw1.bracket, "raid");
-  assert.equal(outlaw1.era, "ptr");
-  assert.match(outlaw1.name, /Median raw DPS \(12\.1 PTR Dummy Dome, 1T\)/);
-  const dev = rows.find(r => r.spec === "Devourer");
-  assert.equal(dev.class, "Demon Hunter"); // normalized to the roster name
-  assert.equal(dev.value, 512);            // rounded
-  assert.ok(!rows.some(r => r.spec === "Holy"));
-  assert.equal(rows.find(r => r.name.includes("5T")).value, 800);
-});
-
-test("buildPooledRawRows: one row per spec, median over the pool of ALL encounters' entries", () => {
-  const roster = new Set(["Rogue|Outlaw"]);
-  const rows = buildPooledRawRows([
-    { rankings: [{ class: "Rogue", spec: "Outlaw", amount: 100 }, { class: "Rogue", spec: "Outlaw", amount: 200 }] },
-    { rankings: [{ class: "Rogue", spec: "Outlaw", amount: 900 }, { class: "Priest", spec: "Holy", amount: 5 }] }
-  ], roster, "2026-07-17", "Median raw DPS (12.1 PTR Venomous Abyss, pooled)", "raid");
-  assert.equal(rows.length, 1);
-  assert.equal(rows[0].value, 200); // pooled 100/200/900 — cross-encounter, not per-encounter
-  assert.equal(rows[0].n, 3);
-  assert.equal(rows[0].bracket, "raid");
-  assert.equal(rows[0].era, "ptr");
-});
-
 test("raw series names never match the FROZEN rDPS/normalized requirements' probe patterns", async () => {
   // Regression teeth: if a raw series name matched e.g. "12\\.1 PTR raid testing", its
   // fresh rows would refresh the frozen requirement's coverage date and let a manifest
@@ -212,9 +151,10 @@ test("raw series names never match the FROZEN rDPS/normalized requirements' prob
     const req = config.requirements.find(r => r.key === key);
     return [req?.date?.namePattern, req?.rows?.namePattern].filter(Boolean).map(p => new RegExp(p));
   };
-  const rawNames = [
+  const rawNames = [ // the closed 12.1 cycle's three series, still stored in data/specs.json
     "Median raw DPS (12.1 PTR Dummy Dome, 1T)",
-    ...RAW_RECIPES.filter(r => r.name).map(r => r.name)
+    "Median raw DPS (12.1 PTR Venomous Abyss, pooled)",
+    "Median raw DPS (12.1 PTR M+ keys, pooled)"
   ];
   for (const frozen of ["wcl-ptr-raid", "wcl-ptr-mplus", "wcl-live-raid", "wcl-live-mplus"]) {
     for (const rx of patternsOf(frozen)) {

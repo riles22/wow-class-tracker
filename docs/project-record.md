@@ -1748,7 +1748,8 @@ and the page's own `published` date rides alongside `snapshot`.
    Zones 46/47 are S1 history; zones 52/54/56 are the closed PTR cycle. Their stored
    names and values are retained as historical receipts, not refreshed or reinterpreted.
    The old PTR 'raw DPS/player' labels are historical terminology, not a verified
-   description of current WoW rankings. `RAW_RECIPES` stays empty. `wcl-probe.mjs` is a
+   description of current WoW rankings. Their recipe code was removed on 2026-12-21 (it had
+   been retired since 2026-08-18 and nothing called it). `wcl-probe.mjs` is a
    read-only supported-API diagnostic, not a data refresh. New cycle/zone configuration
    needs a reviewed recipe change; never infer identity from shared names or ID patterns.
    **Partition supersession (guard since 2026-09-25):** WCL has added a partition per

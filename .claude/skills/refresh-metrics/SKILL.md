@@ -467,7 +467,7 @@ Never commit config.json or echo the secret (env or file) into logs, commits, or
   Ordinary statistics pages return verification challenges. Never use proxies, replay
   challenge cookies, scrape restricted fragments, or relabel another source to fill gaps.
   Archived PTR raw-DPS recipe names are preserved as historical identifiers only.
-  `RAW_RECIPES=[]`; never rerun or reinterpret closed-zone data in a live refresh.
+  Their recipe code is gone (2026-12-21); never rerun or reinterpret closed-zone data in a live refresh.
 - **Zone 54 is the 12.1 PTR raid** (Venomous Abyss), zone 56 M+ S2 PTR — PTR-quality
   data. **Zone 52 is "Dummy Dome"** — a target-dummy sim harness (Sinister Single 1T /
   Diabolical Duo 2T / Terrible Trio 3T / Fearsome Five 5T / Hazardous Healer), NOT a raid;

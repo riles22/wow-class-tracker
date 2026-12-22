@@ -56,7 +56,8 @@ Not stated anywhere yet, so recorded as unknown and not guessed:
 - The closed cycle's inputs are still in the data: 39 of 40 specs carry a 12.1 `ptr`
   writeup, 27 carry `ptrDummy` dated 2026-08-10, and the feed holds 55 entries from
   2026-06-18 to 2026-11-06, 36 of them with no recorded `realm` and 53 with no `patch`.
-- `RAW_RECIPES` (WCL PTR) is empty, the PTR rows are out of `data/required-sources.json`,
+- No Warcraft Logs PTR recipe runs (the code of the 12.1 ones, `RAW_RECIPES`, was removed on
+  2026-12-21 because nothing called it), the PTR rows are out of `data/required-sources.json`,
   and no `era: "ptr"` tier list is registered. `icyveins-ptr`'s scale is still in
   `data/scales.json` as the template.
 - `npm run test:quiet`: 688 tests, 684 pass, 0 fail, 4 skipped (UI invariants ran).
@@ -379,8 +380,10 @@ Notes on the lanes that need hands:
   partition label and encounter count, never by name or id pattern (live and PTR zones
   shared names last cycle). Which series to collect follows the model decision: a series
   the model does not read is display-only and needs its own reason to exist. Contract rows
-  in `data/required-sources.json` and `RAW_RECIPES` are owner-reviewed edits; the agents
-  never add them. The zone-52/54/56 rows stay as 12.1 receipts. Since 2026-12-05 the
+  in `data/required-sources.json` and the recipe in `src/wcl-ptr-capture.mjs` are
+  owner-reviewed edits; the agents never add them. (Corrected 2026-12-21: this line named
+  `RAW_RECIPES` in `src/fetch-wcl.mjs`, which nothing read. PTR testing numbers come through
+  `src/wcl-ptr-capture.mjs` in a local run.) The zone-52/54/56 rows stay as 12.1 receipts. Since 2026-12-05 the
   probe prints that read itself: per-spec entry counts on each chosen zone's encounters
   and difficulties against `MIN_RANK_N`, the zones it chose and why, and whether Dummy
   Dome lists a 12.2 partition (`docs/wcl-supported-collection.md`, "PTR coverage").
