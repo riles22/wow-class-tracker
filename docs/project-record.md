@@ -13,6 +13,33 @@
   moved here. The same day the owner decided that code, test, workflow and docs changes go through a
   pull request, whichever agent wrote them: on 2026-12-12 and 12-13, 16 code changes were pushed
   straight to `master`, so their tests ran only after the site had been updated.
+- **2026-12-21: preparing the 12.2 launch and the Season 3 switch** (owner approved, findings B2 to B8
+  and E4 of that day's audit). The steps are in `docs/s3-flip-runbook.md`. A simulated switch had
+  failed for reasons nobody would have seen until the day:
+  - *Warcraft Logs recipe in one place.* It was spread over `src/wcl-live.mjs`, `src/validate.mjs` and
+    two patterns in `data/required-sources.json`. New boards start empty (Season 2's first rows landed
+    on day 18), so the normal minimums of 200 and 280 rows would have stopped every night. `firstWeeks`
+    lowers them until a date, at most 42 days after the season starts, and expires by itself: the
+    source minimum lowered for Season 2 had its restore date moved twice.
+  - *A bracket with no letters is refused*, not published as dashes. Validation judges raid and Mythic+
+    separately, because one empty column is as wrong as two.
+  - *The freeze has guards.* `--frozen` refuses once the phase is live, and refuses a second freeze in
+    the cycle without `--refreeze`, since the newest freeze is the graded one. A live phase whose cycle
+    was never frozen is a validation error and not a heartbeat alert: only a reviewed edit can cause it,
+    so it should stop that edit. An equivalent retry on the same date still keeps the first record.
+  - *`live-patch-label` reads the patch the page shows* (`displayedLivePatch`). It read `livePatch`,
+    so the correct launch label "12.2" could never have cleared it.
+  - *Tier sets.* `src/season-sets.mjs` drafts all 40 from the feed, word for word with citations, into a
+    file outside `data/`, because the nightly's agent may write `data/`. A person dates each one before
+    `--apply` accepts it, and `--apply` works only once the season has changed.
+  - *The rehearsal* (`src/rehearse-season-flip.mjs`) makes the whole switch in a throwaway clone. It is in
+    `src/` because `node --test` runs every file under `test/`. It found that the switch commit must
+    contain a snapshot, dated after the freeze: without one, each later night compared Season 3 letters
+    with Season 2 ones, 34 moves against a limit of 25. Tests that failed only because the season or
+    the phase had changed now plant their own data. Four pinned tests stay, so that the season
+    cannot change unnoticed.
+  - *Page size.* The digest warns from 90% of the home page's 416 KiB gzip limit, which now lives in
+    `src/page-weight.mjs`.
 
 ---
 

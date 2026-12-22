@@ -395,13 +395,12 @@ Notes on the lanes that need hands:
 
 ### Phase 4: later, each with its own runbook
 
-Written when Blizzard dates the release, not now: the forecast freeze
-(`node src/snapshot.mjs --frozen` on the last pre-launch refresh), the launch label
-(`ptr.label` drops " PTR"), the Season 3 flip (`liveSeason` "s3", `liveLabel` "12.2",
-`ptr` null, `livePatch` null, `SNAPSHOT_PHASE` "12.2-live", a `CONSENSUS_VERSION` bump,
-the Season 2 archive page via `freeze-season-archive.mjs` before the flip, the WCL
-contract swap, the sim tier), and the +14 and +28 report card. `docs/s2-flip-runbook.md`
-is the template and its lessons carry over.
+**The steps are in [`docs/s3-flip-runbook.md`](s3-flip-runbook.md)** (written 2026-12-21):
+what to prepare before the launch, the forecast freeze, the launch label, the Season 3
+switch, the +14 and +28 report card, how to back out, and which alerts to expect. Values
+Blizzard has not announced say "to be filled in" there. Rehearse the switch with
+`node src/rehearse-season-flip.mjs --tests`. `docs/s2-flip-runbook.md` is the record of the
+August switch.
 
 At that freeze, the writer also saves `listBenchmark` in both the artifact and the
 declared history file. Each publisher gets one vote from its verified Season 3
