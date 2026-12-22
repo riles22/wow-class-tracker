@@ -1292,11 +1292,14 @@ jobs:
       # missed nights in a row are always caught. The margin is thin, and CLAUDE.md's
       # heartbeat paragraph has the replay. Run-level coverage would need a separate
       # `workflow_run`-triggered workflow.
+      # Issue 15 by number, like the other alerts: a lookup by title could find an issue
+      # somebody else opened under that title (audit 2026-12-21, C3).
       - name: Report a failed publish to the pinned issue
         if: failure()
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
+          ALERT_ISSUE: "15"
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -uo pipefail
@@ -1346,8 +1349,8 @@ jobs:
             [ -z "$(tail -c1 "$gates")" ] || echo
             echo "$fence"
           } > "$RUNNER_TEMP/failure.md"
-          num="$(gh issue list --state open --search "in:title \"Nightly digest\"" --json number --jq '.[0].number // empty')" || num=""
-          [ -n "$num" ] && gh issue comment "$num" --body-file "$RUNNER_TEMP/failure.md" || true
+          gh issue comment "$ALERT_ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/failure.md" ||
+            echo "::warning::Could not comment on issue $ALERT_ISSUE; the reason is in this step's log."
 
   # dispatch-nightly.yml starts this workflow as github-actions[bot] after a workflow edit,
   # and GitHub emails nobody when such a run fails. A failed publish job already reports
