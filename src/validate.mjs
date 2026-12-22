@@ -4,7 +4,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { aheadSeasonFor, consensusTier, displayedLivePatch, isLiveEra, openCycle, PHASES, scoreFor } from "./normalize.mjs";
+import { aheadSeasonFor, consensusFor, consensusTier, displayedLivePatch, frozenLettersFor, isLiveEra, openCycle, PHASES, scoreFor, sourceSeasonOk } from "./normalize.mjs";
 import { specBuildChanges, BUILD_REALMS, buildRealmOf, PATCH_VERSION, comparePatchVersions } from "./render.mjs";
 import { validateOfficialNotes } from "./official-notes.mjs";
 import { validateWclCoverage } from "./wcl-coverage.mjs";
@@ -1245,6 +1245,32 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
   }
 
   errors.push(...validateKnownBugs(knownBugs, { specs, isoOk, urlOk, hostOk, ptrBuilds }));
+  if (opts.fullRoster) errors.push(...emptyConsensusErrors({ specs, sources, scales, seasonFinal }));
+  return errors;
+}
+
+/* A BRACKET WITH NO LETTER AT ALL (2026-12-21, audit B4). A list counts only when its pages
+   describe the live season, and the frozen lane holds letters of the live season alone. So a
+   season switch made before any outlet has published the new season empties the consensus, and
+   until this check 80 dashes passed validation, the build and the nightly's gates. */
+export function emptyConsensusErrors({ specs, sources, scales, seasonFinal }, liveSeason = PHASES.liveSeason) {
+  const errors = [], lists = (sources ?? []).filter(s => s.kind === "tier-list" && isLiveEra(s));
+  for (const bracket of ["raid", "mplus"]) {
+    let lettered;
+    try {
+      lettered = (specs ?? []).some(s => consensusFor(s.ratings?.[bracket], lists, scales, bracket, liveSeason,
+        frozenLettersFor(seasonFinal, `${s.class}|${s.spec}`, bracket, liveSeason)));
+    } catch (error) {
+      if (!/^(Unknown scale|Tier )/.test(error.message)) throw error;
+      continue; // a tier outside its scale has its own error above
+    }
+    if (lettered) continue;
+    const counts = lists.filter(s => sourceSeasonOk(s, bracket, liveSeason)).map(s => s.id);
+    const shows = s => [...new Set((s.pages ?? []).filter(pg => !pg.ancillary && pg.bracket === bracket).map(pg => pg.seasonVerified ?? "unlabelled"))].join("/") || "no page";
+    errors.push(`consensus: no spec has a ${bracket === "raid" ? "raid" : "Mythic+"} letter, so the whole column would publish as dashes. PHASES.liveSeason is "${liveSeason}", and ` +
+      (counts.length ? `the list(s) that describe it (${counts.join(", ")}) have rated nobody` : "no tier list describes that season yet") +
+      `. Seasons their pages show: ${lists.map(s => `${s.id} ${shows(s)}`).join(", ") || "none"}. If this is a season switch, wait until at least two lists publish the new season (docs/s3-flip-runbook.md)`);
+  }
   return errors;
 }
 

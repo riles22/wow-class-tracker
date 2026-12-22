@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { validateData, loadData, BUILD_REALM_REQUIRED_FROM, tierSetUpkeepBuilds } from "../src/validate.mjs";
+import { validateData, loadData, BUILD_REALM_REQUIRED_FROM, tierSetUpkeepBuilds, emptyConsensusErrors } from "../src/validate.mjs";
 import { PHASES } from "../src/normalize.mjs";
 import { comparePatchVersions } from "../src/render.mjs";
 import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
@@ -192,6 +192,35 @@ test("validateData checks specsAffected, draft provenance, and full roster", asy
   short.specs = short.specs.slice(0, 39);
   assert.ok(!validateData(short).some(e => e.includes("exactly 40")));
   assert.ok(validateData(short, { fullRoster: true }).some(e => e.includes("exactly 40")));
+});
+
+test("a bracket with no consensus letter for anyone is refused, with the reason (audit B4)", async () => {
+  const data = await loadData(ROOT);
+  assert.deepEqual(emptyConsensusErrors(data), [], "the committed data has letters in both brackets");
+
+  // The accident itself: the live season moves on and no list's pages have.
+  const none = emptyConsensusErrors(data, "s9");
+  assert.equal(none.length, 2);
+  assert.match(none[0], /no spec has a raid letter.*liveSeason is "s9".*no tier list describes that season yet.*icyveins s\d.*at least two lists/);
+  assert.match(none[1], /Mythic\+ letter/);
+
+  // The same state reaches the build and the CLI through fullRoster, and only through it.
+  const blank = structuredClone(data);
+  for (const s of blank.specs) for (const b of ["raid", "mplus"]) for (const id of Object.keys(s.ratings?.[b] ?? {})) s.ratings[b][id] = null;
+  blank.seasonFinal = null;
+  const errors = validateData(blank, { fullRoster: true }).filter(e => e.startsWith("consensus:"));
+  assert.equal(errors.length, 2);
+  assert.match(errors[0], /have rated nobody|no tier list describes/);
+  assert.ok(!validateData(blank).some(e => e.startsWith("consensus:")), "small synthetic fixtures are not held to it");
+
+  // One letter from one list that counts is enough, and it clears its own bracket only.
+  const list = blank.sources.find(s => s.kind === "tier-list" && s.pages.some(p => p.bracket === "raid" && p.seasonVerified === PHASES.liveSeason));
+  if (list) {
+    blank.specs[0].ratings.raid[list.id] = blank.scales.scales[list.scale].tiers[0];
+    const after = emptyConsensusErrors(blank);
+    assert.equal(after.length, 1);
+    assert.match(after[0], /Mythic\+ letter/);
+  }
 });
 
 test("set-only reviews require dated attribution on an approved site and cannot assign a verdict", async () => {
