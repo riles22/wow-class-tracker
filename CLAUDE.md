@@ -149,6 +149,9 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 ### `data/scales.json`
 - Each scale maps tiers onto one 0–100 axis. Consensus is the plain mean of the lists that count,
   mapped through `consensus.bands`; ± shows when the spread is at least `spreadThreshold` (40).
+- **Two-read rule** (`consensus.twoReadSources`, Archon only): a new letter is stored once two
+  days' reads agree. Until then `apply-ratings.mjs` keeps the letter in force and writes the new one
+  to `pendingRatings`, which the pages show. A season change is exempt. Never edit it by hand.
 - The letter comes from the exact mean. The printed score is that mean rounded, held inside its
   letter's band (`shownScore`); `savedScore` corrects older snapshots as they are read.
 - The bands are also written in two places in `template.html`: "S from 88 up" above the grid, and
@@ -271,6 +274,7 @@ The UI invariants pin most of this. Read the record before you restyle anything 
 
 **Static pages** (spec, role, forecast report, archive) carry no script.
 - Their letters come from the payload the same build wrote, so they cannot differ from the grid.
+- `dist/404.html` (`src/not-found-page.mjs`) answers any missing address, so its links start at `/`.
 - Links home use the site root (`../`, `./`), never `index.html`, so search engines see one address.
   Every page has one canonical link, and the build writes the sitemap.
 - `staticGridRows` must follow the page's default sort and view.

@@ -9,7 +9,8 @@ import path from "node:path";
 import { validateData, loadData } from "./validate.mjs";
 import { buildPayload, publicationPayload, PHASES } from "./render.mjs";
 import { displayedLivePatch } from "./normalize.mjs";
-import { listScenario } from "./source-reliability.mjs";
+import { listScenario, tierListLimits } from "./source-reliability.mjs";
+import { NOT_FOUND_PAGE, notFoundHTML } from "./not-found-page.mjs";
 import { gradeContext } from "./grade-context.mjs";
 import { renderSeasonArchive } from "./render-season-archive.mjs";
 import { renderSpecPages, specPageLinksHTML, specPageName, SPEC_PAGE_DIR } from "./render-spec-page.mjs";
@@ -247,6 +248,13 @@ export async function build(root = ROOT) {
   const pagePayload = publicationPayload(payload);
   const freshness = JSON.parse(await readFile(path.join(root, "data", "required-sources.json"), "utf8"));
   pagePayload.listScenario = listScenario(freshness, pagePayload);
+  // "N sources behind" judges a list by the same limit as the switch beside it (audit
+  // 2026-12-21, A6): one 14-day rule for all called a list published 21 days ago behind.
+  const limits = tierListLimits(freshness);
+  for (const s of pagePayload.dataHealth?.all ?? []) {
+    const limit = s.kind === "tier-list" ? limits.get(s.source)?.[s.attested === "published" ? "published" : "checked"] : null;
+    if (limit != null) s.limitDays = limit;
+  }
   // The public drawer shares exactly the static address written by this build.
   for (const spec of pagePayload.specs) spec.sharePath = specPageName(spec);
   const interactive = interactivePayload(pagePayload);
@@ -370,6 +378,7 @@ export async function build(root = ROOT) {
   const published = ["index.html", ...(forecastReportHTML ? ["forecast-report.html"] : []), ...archivePages.map(p => p.name),
     ...rankings.map(p => p.name)];
   await writeFile(path.join(root, "dist", "robots.txt"), robotsTxt());
+  await writeFile(path.join(root, "dist", NOT_FOUND_PAGE), notFoundHTML());
   // The IndexNow key file (src/indexnow.mjs): public on purpose, it is how a submission is tied to this host.
   await writeFile(path.join(root, "dist", INDEXNOW_KEY_FILE), INDEXNOW_KEY);
   await writeFile(path.join(root, "dist", "sitemap.xml"), sitemapXml(published, payload.meta.latestSnapshot, rankings));

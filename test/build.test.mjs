@@ -594,7 +594,7 @@ test("every published page carries a link preview naming itself", async () => {
     const dist = path.dirname(result.outPath);
     // Every page the build writes: the top-level ones and, since 2026-12-08, one per spec
     // in dist/specs/. A spec page is named with its folder, the way its address reads.
-    const top = (await readdir(dist)).filter(f => f.endsWith(".html"));
+    const top = (await readdir(dist)).filter(f => f.endsWith(".html") && f !== "404.html"); // the error page has no address
     assert.ok(top.includes("index.html") && top.includes("forecast-report.html") && top.length >= 3, `pages built: ${top}`);
     const specPages = (await readdir(path.join(dist, SPEC_PAGE_DIR))).map(f => `${SPEC_PAGE_DIR}/${f}`);
     assert.equal(specPages.length, 40, "one page per spec");
@@ -644,6 +644,13 @@ test("every published page carries a link preview naming itself", async () => {
     // The title leads with what people search for; the brand follows.
     assert.match(index.match(/<title>([^<]*)<\/title>/)[1], /^WoW Tier List\b.* — Spec Tracker$/);
 
+    // The page Pages answers a missing address with, at any depth (audit 2026-12-21, A11): links
+    // from the site root only, each to a page this build wrote, and no script or sitemap entry.
+    const missing = await readFile(path.join(dist, "404.html"), "utf8");
+    const homeLinks = [...missing.matchAll(/<a href="([^"]*)"/g)].map(m => m[1]);
+    assert.deepEqual(homeLinks, ["/", "/roles/dps.html", "/roles/tank.html", "/roles/healer.html"]);
+    for (const href of homeLinks.slice(1)) assert.ok(pages.includes(href.slice(1)), `${href} is a page`);
+    assert.ok(missing.includes('<meta name="robots" content="noindex">') && !/<script/i.test(missing));
     // robots.txt and sitemap.xml (2026-12-08): both 404'd, so a crawler had no list of
     // pages. The sitemap names every page the build wrote and nothing else.
     const robots = await readFile(path.join(dist, "robots.txt"), "utf8");

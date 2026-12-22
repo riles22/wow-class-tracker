@@ -8,6 +8,13 @@ import { PHASES, LABEL_FLIP_DUE, consensusFromVotes } from "./normalize.mjs";
 import { decorateSpecs } from "./render.mjs";
 import { loadData } from "./validate.mjs";
 
+/* Each outlet's own age limits in days, from the contract's row for its letter pages:
+   `published` is the list's own date, `checked` the day we last read it. */
+export function tierListLimits(config) {
+  return new Map(config.requirements.filter(r => r.date?.type === "pages" && !r.date.labelIncludes)
+    .map(r => [r.date.sourceId, { published: r.published?.maxAgeDays ?? null, checked: r.maxAgeDays ?? null }]));
+}
+
 // The interactive comparison removes all overdue pages together. Work only from
 // actual votes, so era gates, missing letters and separate frozen votes survive.
 // Use the build's data frontier, never a visitor's clock or the CI run time.
