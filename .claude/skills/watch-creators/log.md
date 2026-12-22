@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-22T17:43:15.000Z — nightly agent notes
+
+- 2026-12-22 nightly (2nd): 44/44 feeds HTTP 200; keyword self-test passed. Supadata summary verdict ok, 0 requested (queue empty), 55 counted requests/30d. 198 in-cycle videos remain unseen by design (local runs fetch broadly). New since the morning nightly and left unseen, not queued: Shadarek Dire Maul stream (Forever), AutomaticJak 'Blizzard Never Found Another Mythic+' (uc1e8CtMPDI, general M+ opinion, no class/spec title signal; today's local run drew a 429 on it), Bansherz and Hopeful streams, Sha 'More PTR Stuff' stream, NeekapHere weekly news roundup. 0 takes, 0 metaNotes, queue 0->0.
+- Results: creators success.
+
 ## 2026-12-22 (~15:20 UTC, local scheduled run) · 1 video read · 2 takes · 0 metaNotes · queue 0→0
 
 44 of 44 feeds read; 199 unseen in-cycle videos (since 2026-12-03). Anonymous yt-dlp lane: the first caption landed, the second (AutomaticJak uc1e8CtMPDI) answered HTTP 429 and the loop stopped there with no retry. The queue is empty, so the in-browser lane had nothing to do.

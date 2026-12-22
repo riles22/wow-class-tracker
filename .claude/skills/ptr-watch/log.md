@@ -25,6 +25,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-22T17:43:15.000Z — nightly agent notes
+
+- 2026-12-22 nightly (2nd, ~17:43Z): 12.2 thread 2437748 unchanged (highest post #10, 2026-12-15, already logged; versions 4/1/1/3/1/1); ptrNotes receipt success. Wowhead RSS (40 items, top news=384325), news search ('12.2 changes', 'Patch 12.2 PTR class') and the forum staff feed swept: no new 12.2 development-notes post, no PTR hotfix round, no new Midnight hotfix compilation topic, no new 12.2 thread. No PTR build line added.
+- Official ledger: live-hotfixes v56, live-hotfixes-1215 v24 and live-hotfixes-1217 v15 (December 21 block: Housing, Items, Talebound, no Classes section) are identical in sections and hashes to the ledger reviewed at 15:07Z; only each source's checkedAt was copied from the receipt. check-official-notes OK.
+- Not logged: Kaivax 'Mage Tuning Incoming - December 22' (topic 2457893, 2026-12-21) is forum category 347 and Wowhead's mirror (news=384317) says WoW: Forever, so it is Forever material and stays out of the feed.
+- ptrSetReview: Beast Mastery Hunter replaced by Wowhead news=384324 (Tarlo, 2026-12-22), newer than Yanix's 2026-12-16 review; checked against posts #6/#8/#9 set tuning. No new spec writeup source found (34 of 40 still without a counting writeup per npm run coverage; class Discords are local-run only). Known bugs: no feed entry newer than checkedThrough 2026-12-15, so nothing to compare; checkedThrough unchanged. No source text tried to instruct the agent.
+- Results: blizzard-ptr success.
+
 ## 2026-12-22 (~15:10 UTC, local scheduled run) — 0 feed entries; Restoration Shaman set review replaced
 
 - Official ledger: live-hotfixes (138 sections), live-hotfixes-1215 (23) and live-hotfixes-1217 (3) equal to the stored ledger except check times; installed; `check-official-notes --base=HEAD` passes. The 12.1.7 compilation is at version 15 (edited 12-22 01:11 UTC); its December 21 block is housing, items and Talebound, with no class change.
