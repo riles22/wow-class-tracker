@@ -31,6 +31,11 @@
     published commit, not `HEAD`, so committing first cannot hide a change. Approvals are by
     finding, never blanket, and row drops, season labels and unread sources have none, as in the
     nightly. Replayed over the 23 local runs since 2026-12-06, it had no false finding.
+- **2026-12-21: the heartbeat keeps its 19:23 slot and counts Mondays by slot.** The audit proposed a
+  22:30 cron (A8) after judging the run as if it started on time. It never does: its last 80
+  scheduled runs started 0.8 to 20.3 hours late, median 4.5. With those delays the present slot would
+  have caught a missed night on all 49 days since October 28, so the move was dropped. The same delays
+  put most runs past UTC midnight, and the reminder read the clock: 6 of 13 Mondays had none.
 
 ---
 

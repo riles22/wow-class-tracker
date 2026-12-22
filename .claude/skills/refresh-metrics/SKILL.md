@@ -36,12 +36,13 @@ Local credentials come from these sources, checked in this order:
    absent. It has the same `wclClientId` / `wclClientSecret` keys. Preserve this local
    credential file when regenerating skill adapters; never copy it into tracked skills.
 
-If credentials are present, use the sanctioned v2 GraphQL API instead of HTML scraping: POST
+If credentials are present, use the sanctioned v2 GraphQL API: POST
 client-credentials to `https://www.warcraftlogs.com/oauth/token`, then query
 `https://www.warcraftlogs.com/api/v2/client` (zone rankings/statistics by encounter,
-difficulty, metric). If none are present, use the HTML fallback below and remind the
-user ONCE per session that registering a free client at warcraftlogs.com/api/clients/
-makes this sanctioned and more reliable.
+difficulty, metric). If none are present, leave every Warcraft Logs row as it is, record the
+requirement honestly, and remind the user ONCE per session that a free client can be registered
+at warcraftlogs.com/api/clients/. There is no HTML fallback: those pages answer with a
+verification challenge.
 Never commit config.json or echo the secret (env or file) into logs, commits, or reports.
 
 ## Sources & recipes
@@ -473,8 +474,8 @@ Never commit config.json or echo the secret (env or file) into logs, commits, or
   data. **Zone 52 is "Dummy Dome"** — a target-dummy sim harness (Sinister Single 1T /
   Diabolical Duo 2T / Terrible Trio 3T / Fearsome Five 5T / Hazardous Healer), NOT a raid;
   it's real-player fixed-target-count DPS/HPS (a logged analogue of Bloodmallet's target
-  scaling). Don't confuse 52 with 54. (52 now feeds `spec.ptrDummy` — refreshed by
-  ptr-watch step 6; boss ids 3591=1T / 3590=2T / 3592=3T / 3593=5T, `aggregate=amount`
+  scaling). Don't confuse 52 with 54. (52 fed `spec.ptrDummy` in the 12.1 cycle, through
+  ptr-watch step 6, which is dormant in 12.2; boss ids 3591=1T / 3590=2T / 3592=3T / 3593=5T, `aggregate=amount`
   → median rDPS. Merge via `apply-metrics.mjs` `ptrdummy` key.)
 - **PTR data stays labeled**: metric names carry "(12.1 PTR …)" AND rows carry
   `era: "ptr"` (apply-metrics preserves it; validation enforces name↔era agreement).
