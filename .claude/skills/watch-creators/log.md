@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-22T06:32:42.000Z — nightly agent notes
+
+- 2026-12-22 nightly: 44/44 feeds HTTP 200 (26 drew transient 503s on the first pass, cleared by paced retries; Pkpawner last); keyword self-test passed. Supadata summary verdict ok, 0 requested (queue empty), 55 counted requests/30d. Nothing queued. Left unseen (not queued): streams and key-run PoVs (Sha 'More PTR Stuff' x2, Bansherz, Critcake, Hopeful, AutomaticJak PTR M+ stream, LBNinja7), WoW: Forever (Psybear, Shindigg, Supatease x3, Bansherz Hyjal PoV), Dalaran Gaming PvP duels and S2 reward roundup, izen 12.2 transmog toy video, NeekapHere 'This Week In WoW December 22nd' (news roundup, no title signal). Lead only, unverified: Neekap's description says the patch was 'pushed back' to reduce bugs; no official post found this run, so the 12.2 date and PHASE_FLIP_DUE stay owner matters. No takes or metaNotes added.
+- Results: creators success.
+
 ## 2026-12-21T19:59:14.000Z — nightly agent notes
 
 - 2026-12-21 nightly: 44/44 feeds HTTP 200; keyword self-test passed. Supadata summary verdict ok, 0 requested (queue empty), 55 counted requests/30d. Nothing queued. Left unseen (not queued): streams and key-run PoVs (Critcake, Bansherz, Kalamazi, AutomaticJak PTR M+ stream, Sha "More PTR Stuff"), WoW: Forever (Supatease, MadSkillzzTV, Shindigg, Psybear, Dalaran Gaming OuIU1ogpKLM), PvP duels (Dalaran Gaming), izen transmog toy and Nemesis/Delve rewards videos and Dalaran Gaming reward roundup (no spec read). Dalaran Gaming 8kQG912OCnI (Priest 12.2 changes) stays out of scope: Priest is not among their registered classes. No takes or metaNotes added.
