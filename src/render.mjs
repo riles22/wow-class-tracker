@@ -338,9 +338,23 @@ export function dummyDomeScores(specs, scope = DEFAULT_SCOPE) {
 /* Resource/tempo terms invert direction ("cooldown reduced" is a buff, "cost increased"
    a nerf). The `s?` is load-bearing: the real 2026-07-14 line "…mana costs reduced by
    10%" classified as a NERF for want of it (audit 2026-07-24, C1). */
-const RESOURCE_TERM = /\b(cooldown|recharge|cost|cast time)s?\b/i;
+const RESOURCE_TERM = /\b(cooldown|recharge|cost|cast time|penalt(?:y|ie)|falloff)s?\b/i;
+/* Words that make the number right after them a PRICE, so a smaller one is a buff: "requires
+   spending 200 Energy (was 225)", "every 4 casts (was 5)" (audit 2026-12-21, A1; F40 before
+   it). Anchored to the number: "consumes stacks to cast Putrefy at 50% effectiveness (was
+   100%)" has a consuming verb, but its number is an effect and a smaller one is a nerf. */
+const PRICE_LEAD = /\b(?:requir\w*|consum\w*|spend\w*|every)\s+(?:spending\s+)?$/i;
+/* Blizzard's own commentary, quoted in brackets. It explains a change, often by naming an
+   earlier one ("last week Void Nova's damage was reduced"), so it is not itself a change. */
+const DEVELOPERS_NOTE = /\((?:developers?['’]s?|dev) notes?:(?:[^()]|\([^()]*\))*\)/gi;
+const ON_ENEMY = /\b(?:targets?|enem(?:y|ies))\b/i;
+/* "X redesigned – for 16 seconds increases Y by 20%" describes the new version. With no old
+   value beside it there is nothing to compare, the same reason a new class set does not vote
+   (tallyText below). A redesign that states "(was N)" still does. It is still tuning, though:
+   tuningRead dates the spec by it, so opinions older than the redesign stay out. */
+const REDESIGN = /\b(?:redesigned|reworked)\s*[–—:-]/i;
 const TUNING_VERB = /\b(reduc|decreas|nerf|lower|increas|improv|buff)\w*\b/i;
-const BUGFIX_MARK = /\(bug fix(?:es)?\)|\bbug fix(?:es)?\b|\bfixed\b|\bno longer incorrectly\b/i;
+const BUGFIX_MARK = /\(bug fix(?:es)?\)|\bbug fix(?:es)?\b|\bfixed\b|\b(?:corrected|resolved) an issue\b|\bno longer incorrectly\b/i;
 /* Patch-note units, normalized so "90 sec (was 60 seconds)" compares but
    "1 minute (was 20 seconds)" does not. */
 const UNIT_ALIAS = {
@@ -410,13 +424,17 @@ export function tallyText(h) {
   const at = h.search(NEW_SET_DESCRIPTION);
   return at < 0 ? h : h.slice(0, at);
 }
-function tuningDirections(h) {
+function tuningDirections(h, { redesigns = false } = {}) {
   const verdicts = new Set();
   // Sentences first, so a whole bug-fix sentence can be dropped before any clause inside
   // it is scored. The lookarounds keep decimals intact: "12.1" and "1.5 sec" never split.
-  for (const sentence of String(h).split(/(?<!\d)[.;](?!\d)/)) {
+  for (const sentence of String(h).replace(DEVELOPERS_NOTE, " ").split(/(?<!\d)[.;](?!\d)/)) {
     if (isBugFixSentence(sentence)) continue;
-    for (const clause of sentence.split(/,|\band\b/i)) {
+    if (!redesigns && REDESIGN.test(sentence) && !/\(\s*was\b/i.test(sentence)) continue;
+    for (const part of sentence.split(/,|\b(?:and|but)\b/i)) {
+      // "now instant rather than increasing its charges": the tail describes the old design.
+      const clause = part.replace(/\b(?:rather than|instead of)\b.*$/i, "")
+        .replace(/\bImproved (?=[A-Z])/g, ""); // "Improved Voidform" is a talent name
       const res = RESOURCE_TERM.test(clause);
       // "… 60% chance … (was 100%)": compare the LAST number before the paren to the old
       // value. Both sides may carry a unit and a trailing phrase, but neither trailing
@@ -425,10 +443,25 @@ function tuningDirections(h) {
       const was = /([\d.]+)\s*(%|[a-z]+)?[^()\d]*\(\s*was\s+([\d.]+)\s*(%|[a-z]+)?[^()\d]*\)/i.exec(clause);
       const down = /\b(reduc\w*|decreas\w*|nerf\w*|lower\w*)\b/i.test(clause);
       const up = /\b(increas\w*|improv\w*|buff\w*)\b/i.test(clause);
-      const verbDir = (down && !up) ? (res ? "buff" : "nerf")
-        : (up && !down) ? (res ? "nerf" : "buff")
+      // A cut to the healing an ENEMY receives is a debuff the spec applies, not a cut to the spec.
+      if (down && !up && /\bhealing (?:received|taken)\b/i.test(clause) && ON_ENEMY.test(clause)) continue;
+      // "increased by damage taken modifiers" says what an effect scales with, not which way it moved.
+      if (/\bmodifiers?\b/i.test(clause) && !/\d/.test(clause)) continue;
+      // Damage the PLAYER takes runs the other way: less is a buff. More of it with nobody named
+      // could be the player or the target, so it does not vote.
+      const taken = /\bdamage (?:you )?take(?:n)?\b/i.test(clause) && !ON_ENEMY.test(clause);
+      if (taken && up && !down && !/\byour?\b/i.test(clause)) continue;
+      const inverts = res || taken;
+      const stated = (down && !up) ? (inverts ? "buff" : "nerf")
+        : (up && !down) ? (inverts ? "nerf" : "buff")
           : null;
+      // "no longer increases X" takes the increase away.
+      const gone = clause.search(/\bno longer\b/i);
+      const removed = gone >= 0 && gone < clause.search(TUNING_VERB);
+      const verbDir = stated && removed ? (stated === "buff" ? "nerf" : "buff") : stated;
       if (was) {
+        // "-10% damage taken (was 6%)" states no verb, so the sign of the number is a guess.
+        if (taken && !verbDir) continue;
         const now = parseFloat(was[1]), before = parseFloat(was[3]);
         const unitNow = normUnit(was[2]), unitBefore = normUnit(was[4]);
         // Disagreeing units make the numbers incomparable: "now lasts 1 minute (was 20
@@ -444,12 +477,15 @@ function tuningDirections(h) {
         // inversion below can misfire, and a broader rule would mis-read lines like
         // "reduces physical damage taken by 8% (was 5%)", where the plain higher-is-better
         // reading is already correct.
-        const isDelta = /\bby\s+[\d.]/i.test(clause) || /\b(reduction|increase)\b/i.test(clause);
-        if (isDelta && res && verbDir) {
+        const isDelta = /\bby\s+[\d.]/i.test(clause) || /\b(reduction|increase)\b/i.test(clause)
+          || (taken && !/\bto\s+[\d.]/i.test(clause));
+        if (isDelta && inverts && verbDir) {
           const flipped = verbDir === "buff" ? "nerf" : "buff";
           verdicts.add(now > before ? verbDir : flipped);
         } else {
-          verdicts.add(((now > before) !== res) ? "buff" : "nerf"); // higher level = buff, unless it's a cost/cooldown
+          // A higher level is a buff, unless the number is a cooldown, a cost or a price.
+          const lessIsBetter = inverts || PRICE_LEAD.test(clause.slice(0, was.index));
+          verdicts.add(((now > before) !== lessIsBetter) ? "buff" : "nerf");
         }
         continue; // the numeric idiom already decided this clause; the bare verb must not re-vote it
       }
@@ -719,8 +755,8 @@ function tuningRead(spec, ptrBuilds, scope) {
       // build membership); they are excluded from SCORING only, which is what this is.
       if (!h.startsWith(`${full} `)) continue;
       // each line counts once, resource-aware; a new set's description is cut (tallyText)
-      const directions = tuningDirections(tallyText(h));
-      if (!directions.size) continue;
+      const text = tallyText(h), directions = tuningDirections(text);
+      if (!tuningDirections(text, { redesigns: true }).size) continue;
       if (scope.cycle && b.date && (!latestTuning || b.date > latestTuning)) latestTuning = b.date;
       if (directions.size !== 1) continue;
       if (directions.has("buff")) buffs++;
@@ -1090,6 +1126,16 @@ export { PHASES };
    direction as well as before its adjustment can cross a tier. Exclude opinions
    older than the spec's latest PTR tuning. Dates are day-grained, so keep ties.
    v13 remains the unmodified shadow. Neither it nor v14 uses these rules. */
+/* v15, amended 2026-12-21: how the tally READS a patch line was corrected (audit 2026-12-21, A1;
+   the older F40). NOT a version bump, on the 2026-12-05 precedent above: it is an evidence rule
+   and every model takes the tally from outlookFor, so the 12.2 card still compares weight
+   tables on identical evidence. The rules sit beside tuningDirections: a price ("requires
+   spending 200 Energy (was 225)") and damage taken run the other way; a developers' note, a
+   debuff on enemies' healing, an interaction with modifiers and a redesign with no old value do
+   not vote. Measured on `5f28753`: 36 of 636 stored lines read differently, and 4 specs move.
+   Letters: Feral raid C 35 → B 46 (arrow down → up) and Assassination raid A+ 75 → A 72.
+   Scores only: Feral M+ 61 → 72, Beast Mastery +4 in both, Affliction −4 in both,
+   Assassination M+ 96 → 93. */
 /* v15, amended 2026-12-17: the published model does not read RAID testing (owner decision,
    the day before the first 12.2 raid row could land). NOT a version bump: no 12.2 raid row
    had ever been stored, so no published score or letter moves. Why it is refused:

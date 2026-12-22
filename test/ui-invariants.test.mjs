@@ -1980,6 +1980,45 @@ ui("a source's column qualifier names the season that source's letters describe"
   }
 });
 
+/* Audit 2026-12-21, A2: "4 sources behind" said the forecast's test term "still comes from the
+   frozen 2026-12-18 cuts" while no cell read any test result. A stored row is not a used one. */
+for (const used of [false, true]) test(`the source warning ${used ? "names" : "never names"} test cuts when ${used ? "a" : "no"} forecast cell reads them`, skipOpts, async () => {
+  const { mkdtemp, rm, writeFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const dir = await mkdtemp(path.join(tmpdir(), "tracker-cuts-"));
+  try {
+    const html = readFileSync(DIST, "utf8");
+    const i = html.indexOf("const DATA = ");
+    const j = html.indexOf("\n", i);
+    const data = JSON.parse(html.slice(i + 13, j).replace(/;\s*$/, ""));
+    // an open cycle, no frozen record, one test row on file and one source long overdue
+    const asOf = "2026-12-18", label = "Dummy Dome rDPS (real-player medians)";
+    delete data.meta.frozenForecast;
+    data.meta.phases = { ...data.meta.phases, ptr: { marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" } };
+    const row = { source: "dummydome", kind: "metrics", era: "ptr", label, asOf };
+    data.dataHealth = { ...data.dataHealth, latest: "2026-12-21", series: [],
+      all: [{ source: "method", kind: "tier-list", label: "Method raid", asOf: "2026-09-01" }, row] };
+    const cells = data.specs.flatMap(s => ["raid", "mplus"].map(b => s.projection?.[b]?.parts)).filter(Boolean);
+    assert.ok(cells.length > 0, "the fixture needs forecast cells");
+    for (const p of cells) { p.testing = null; p.dummy = null; }
+    if (used) cells[0].dummy = 60;
+
+    const json = JSON.stringify(data).replace(/</g, "\\u003c");
+    const fixture = path.join(dir, "cuts.html");
+    await writeFile(fixture, (html.slice(0, i) + "const DATA = " + json + ";" + html.slice(j))
+      .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n?/, ""));
+    await ensureBrowser();
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    try {
+      await page.goto("file://" + fixture);
+      await page.waitForFunction(pageStarted, null, { timeout: 15000 });
+      const text = await page.evaluate(() => document.getElementById("datahealth").textContent);
+      assert.match(text, /Method/, "the warning itself must be showing");
+      assert.equal(text.includes(`${asOf} cuts`), used, text);
+    } finally { await page.close(); }
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
 /* ---- the frozen-forecast mode (DECISION 2, 2026-08-12) -------------------------------
    Post-flip the era toggle is gone (ptr null pins era "live"), and before this lane the
    live view hid every projection surface — so the flip would have silently removed the

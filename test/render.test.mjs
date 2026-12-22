@@ -363,6 +363,63 @@ test("classifyHighlight: bug-fix notes are not tuning direction (audit 2026-07-2
     "buff");
 });
 
+/* Audit 2026-12-21, A1 (older F40). The four real lines published wrong 12.2 arrows. */
+test("classifyHighlight: a price is not an effect, and less of it is a buff", () => {
+  assert.equal(classifyHighlight("Feral Druid — Midnight Season 3 2-Set Bonus: gaining a charge of Void Slash now requires spending 200 Energy (was 225)."), "buff");
+  assert.equal(classifyHighlight("Colossus Smash now consumes 20 Rage (was 30)."), "buff");
+  assert.equal(classifyHighlight("Swift Death now triggers every 4 casts (was 5)."), "buff");
+  assert.equal(classifyHighlight("Tempest now requires 45 Maelstrom Weapon stacks (was 40)."), "nerf");
+  // the number after a consuming verb's object is still an effect
+  assert.equal(classifyHighlight("Unholy Death Knight — Midnight Season 3 2-Set Bonus: Soul Reaper now consumes Lesser Ghoul stacks to cast Putrefy at 50% effectiveness (was 100%)."), "nerf");
+});
+
+test("classifyHighlight: a developers' note explains a change and is not one", () => {
+  const bm = "Beast Mastery Hunter — Midnight Season 3 2-Set Bonus: Void Nova damage increased by 50% (developers’ note: last week Void Nova’s damage was reduced and a bug (now fixed) made it trigger too often).";
+  assert.equal(classifyHighlight(bm), "buff");
+  assert.equal(classifyHighlight("Slam damage reduced by 5% (dev note: its damage was increased last week)."), "nerf");
+  assert.equal(classifyHighlight("Slam's icon changed (developers' note: its damage was increased last week)."), null);
+});
+
+test("classifyHighlight: damage taken, penalties and removals run the other way", () => {
+  assert.equal(classifyHighlight("Damage taken from Meteor reduced by 10%."), "buff");
+  assert.equal(classifyHighlight("Shield Block now reduces damage taken by 25% (was 20%)."), "buff");
+  assert.equal(classifyHighlight("Shield Block now reduces damage taken by 15% (was 20%)."), "nerf");
+  assert.equal(classifyHighlight("Recklessness now increases your damage taken by 10%."), "nerf");
+  assert.equal(classifyHighlight("Hunter's Mark increases damage taken by the target by 5%."), "buff");
+  assert.equal(classifyHighlight("Mystic Vulnerability increases damage taken by 5%."), null, "whose damage is not stated");
+  assert.equal(classifyHighlight("Calming Presence -10% damage taken (was 6%)."), null, "no verb: the sign would be a guess");
+  assert.equal(classifyHighlight("The damage penalty on Cleave is reduced to 10% (was 20%)."), "buff");
+  assert.equal(classifyHighlight("Chain Lightning’s damage falloff reduced to 5% (was 15%)."), "buff");
+  assert.equal(classifyHighlight("Void Slash no longer increases damage dealt by Rake."), "nerf");
+  assert.equal(classifyHighlight("Disorienting Strikes no longer reduces the cooldown of Killing Spree."), "nerf");
+  assert.equal(classifyHighlight("Slam damage reduced by 5% but it no longer costs Rage."), "nerf", "the verb came before 'no longer'");
+});
+
+test("classifyHighlight: words that state no change of strength do not vote", () => {
+  // a debuff on enemies, beside four real buffs in Feral's 2026-12-03 line
+  assert.equal(classifyHighlight("Infected Wounds now causes Rake to also reduce all healing received by targets by 30% for 12 seconds."), null);
+  assert.equal(classifyHighlight("Rake damage increased by 5%; Infected Wounds now causes Rake to also reduce all healing received by targets by 30%."), "buff");
+  assert.equal(classifyHighlight("Ironbark increases healing received by the target by 20% (was 15%)."), "buff", "a friendly target's healing still counts");
+  // Blizzard's own note under this one calls it a consistency change
+  assert.equal(classifyHighlight("Assassination Rogue — Caustic Spatter damage is now increased by damage taken increase modifiers on the initial target (such as Chaos Brand), but not by those on additional targets."), null);
+  assert.equal(classifyHighlight("Improved Voidform now makes Voidform instant cast rather than increasing Void Volley charges."), null);
+  assert.equal(classifyHighlight("Corrected an issue where Maelstrom Supremacy did not increase the healing of Healing Surge."), null);
+  // a redesign has nothing to compare with, unless it gives the old number
+  assert.equal(classifyHighlight("Celestial Infusion redesigned – reduces your damage taken by 30% for 16 seconds."), null);
+  assert.equal(classifyHighlight("Barrage redesigned – its damage is increased by 20% (was 10%)."), "buff");
+});
+
+test("a redesign casts no vote but still dates the spec's latest tuning", () => {
+  const builds = { builds: [
+    { date: "2026-12-15", kind: "build", realm: "ptr", patch: "12.2", specsAffected: ["Arms Warrior"],
+      highlights: ["Arms Warrior — Overpower has been redesigned: it now increases Slam damage by 30%."] },
+    { date: "2026-12-04", kind: "build", realm: "ptr", patch: "12.2", specsAffected: ["Arms Warrior"],
+      highlights: ["Arms Warrior — Slam damage reduced by 25%."] }
+  ] };
+  const arms = outlookForScoped(ARMS(), builds, [], OPEN_122);
+  assert.deepEqual([arms.buffs, arms.nerfs, arms.direction, arms.latestTuning], [0, 1, "down", "2026-12-15"]);
+});
+
 test("fightLabels: a spec with no comparable sims gets tag null, not 'Flexible'", () => {
   const specs = [
     mk("Full1", { "1": 100000, "3": 150000, "8": 300000 }),

@@ -14,6 +14,19 @@
   pull request, whichever agent wrote them: on 2026-12-12 and 12-13, 16 code changes were pushed
   straight to `master`, so their tests ran only after the site had been updated.
 
+- **2026-12-21: how a patch line's direction is read** (audit A1). The reader took a price for an
+  effect and a drawback for a gain: "Shield Block now reduces damage taken by 15% (was 20%)" read as
+  a buff, and 10 of 19 constructed phrasings came out backwards. Now 0 of 19 do. The changes: damage
+  taken runs the other way, a removed effect ("no longer increases …") flips, a cost stays a cost in
+  a "(was N)" comparison, a developers' note and a "rather than …" tail are not read, and a
+  redesign with no before-and-after numbers casts no vote. A redesign still dates the spec's latest
+  tuning; the first version dropped that too, and an old Affliction writeup counted again. Measured
+  on `5f28753`: 36 of 636 stored lines read differently and 4 specs' forecasts move, by 3 to 11
+  points (Feral, Beast Mastery, Assassination, Affliction). `PROJECTION_VERSION` stays 15: this
+  changes what counts as evidence for every model alike, the 2026-12-05 precedent.
+- **2026-12-21: the source warning names test cuts only when a forecast cell reads them** (audit A2).
+  It said the forecast's test term "still comes from the frozen … cuts" while no cell read any.
+
 ---
 
 # Midnight Spec Tracker — Season 2 live, Season 3 on the PTR
