@@ -67,7 +67,7 @@ import path from "node:path";
 import { loadData, validateData } from "./validate.mjs";
 import { evidenceTargets } from "./fetch-published.mjs";
 import { buildPayload, snapshotStateOf, SNAPSHOT_PHASE, PHASE_FLIP_DUE } from "./render.mjs";
-import { PHASES, LABEL_FLIP_DUE, LABEL_FLIP_EXPECTED, seasonRank } from "./normalize.mjs";
+import { PHASES, LABEL_FLIP_DUE, LABEL_FLIP_EXPECTED, displayedLivePatch, seasonRank } from "./normalize.mjs";
 import { refreshClocks } from "./refresh-history.mjs";
 import { LIVE_LEADERBOARDS, leaderboardMinRows, leaderboardNamePattern } from "./wcl-live.mjs";
 
@@ -539,8 +539,10 @@ export function misplacedAcceptances(config) {
 
 /* The in-season label flip (12.1.5 owner decision 6; constants beside PHASES in
    normalize.mjs). Returns the violation text, or null. One question: from LABEL_FLIP_DUE
-   on, is the live patch the chip names (PHASES.livePatch?.label, else liveLabel) still
-   OLDER than LABEL_FLIP_EXPECTED?
+   on, is the live patch the chip names (displayedLivePatch) still OLDER than
+   LABEL_FLIP_EXPECTED? Until 2026-12-21 it read livePatch and liveLabel alone, so with
+   12.2 expected the launch label (PHASES.ptr.label "12.2", the week or two before the
+   season switch) showed the right patch and still raised this every day (audit B6).
    · due null                                   → inert (no release date recorded yet)
    · today >= due, live patch older than expected → violation, fingerprint key `live-patch-label`
    · live patch is the expected one or LATER      → silent.
@@ -565,17 +567,19 @@ function patchReached(label, expected) {
 }
 
 export function labelFlipViolation(now, { due = LABEL_FLIP_DUE, expected = LABEL_FLIP_EXPECTED,
-  livePatch = PHASES.livePatch, liveLabel = PHASES.liveLabel } = {}) {
+  livePatch = PHASES.livePatch, liveLabel = PHASES.liveLabel, ptr = PHASES.ptr } = {}) {
   if (due == null) return null;
   if (!ISO_DATE.test(String(due))) {
     return `LABEL_FLIP_DUE is ${JSON.stringify(due)}, not an ISO date — fix it in src/normalize.mjs (null keeps the gate inert)`;
   }
-  const shown = livePatch?.label ?? liveLabel;
+  const shown = displayedLivePatch({ ptr, livePatch, liveLabel });
   if (dateOf(now) < due || patchReached(shown, expected)) return null;
+  // The patch of the open cycle launches by dropping " PTR" from its label; any other is livePatch.
+  const cycle = ptr != null && String(ptr.label ?? ptr.marker ?? "").replace(/ PTR$/, "") === expected;
   const current = livePatch?.label ? `"${livePatch.label}"` : "unset";
-  return `PHASES.livePatch.label is ${current} on or after ${due} (LABEL_FLIP_DUE, the recorded ${expected} release date), ` +
-    `so the chip still names ${shown} as the live patch — ` +
-    `set PHASES.livePatch = { label: "${expected}", since: "<launch date>" } in src/normalize.mjs (the owner launch commit). ` +
+  return `${cycle ? `PHASES.ptr.label is "${ptr.label ?? ptr.marker}"` : `PHASES.livePatch.label is ${current}`} on or after ${due} (LABEL_FLIP_DUE, the recorded ${expected} release date), ` +
+    `so the page still names ${shown} as the live patch — ` +
+    `set ${cycle ? `PHASES.ptr.label = "${expected}"` : `PHASES.livePatch = { label: "${expected}", since: "<launch date>" }`} in src/normalize.mjs (the owner launch commit). ` +
     `If the release slipped, move LABEL_FLIP_DUE instead.`;
 }
 
