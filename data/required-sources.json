@@ -10,6 +10,10 @@
       "live-hotfixes-1217"
     ]
   },
+  "ptrTesting": {
+    "comment": "Age limit for the local run's read of the open cycle's PTR testing on Warcraft Logs (browser-lane step 9 of the local-run skill; ptrTestingFreshness in src/check-refresh.mjs). It is not in requirements[] because the nightly never reads it and would owe it a manifest row. The clock is the pages' own snapshot, which moves on every read, landed or held, so a held week never alerts. Why 6: the daily local run reads at most every third day, so 3 days is the oldest a healthy read gets, and a failed read is tried again the next day. Six days means the tries on days 3, 4, 5 and 6 all failed, the same four misses that maxAgeDays 4 allows the lists the same run reads daily (icyveins, wowhead, archon-tiers). The alert then comes on day 7, the last day a new read still covers every log since the old one, because the pages show one week. It stops by itself when the launch label is set or the cycle closes.",
+    "maxAgeDays": 6
+  },
   "minSuccessfulSources": 5,
   "maxRowDropPct": 0.25,
   "maxValueMovePct": 0.6,

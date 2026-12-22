@@ -54,8 +54,9 @@
          maxAgeDays — regardless of whether the staleness was explained (an alert,
          not blame) — or a page's own published date exceeds its published.maxAgeDays
          (lag-class half of the published gate; the dishonesty-class half lives in
-         --manifest). Prints a stable `fingerprint=` line (sorted violation keys) so
-         the heartbeat workflow can comment only on state transitions. A stale key
+         --manifest), or, while a PTR is open, if the local run has not read PTR testing
+         for more than ptrTesting.maxAgeDays. Prints a stable `fingerprint=` line (sorted
+         violation keys) so the heartbeat workflow can comment only on state transitions. A stale key
          whose requirement carries an in-force acceptedStale entry is still a
          violation but is fingerprinted as `<key>.accepted`, which the workflow
          leaves out of its Monday reminder (see PIPELINE_KEYS below). */
@@ -66,10 +67,11 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { loadData, validateData } from "./validate.mjs";
 import { evidenceTargets } from "./fetch-published.mjs";
-import { buildPayload, snapshotStateOf, SNAPSHOT_PHASE, PHASE_FLIP_DUE } from "./render.mjs";
+import { buildPayload, ptrMetricNamesFor, snapshotStateOf, SNAPSHOT_PHASE, PHASE_FLIP_DUE } from "./render.mjs";
 import { PHASES, LABEL_FLIP_DUE, LABEL_FLIP_EXPECTED, displayedLivePatch, seasonRank } from "./normalize.mjs";
 import { refreshClocks } from "./refresh-history.mjs";
 import { LIVE_LEADERBOARDS, leaderboardMinRows, leaderboardNamePattern } from "./wcl-live.mjs";
+import { RECIPE } from "./wcl-ptr-capture.mjs";
 
 export const RESULTS = new Set(["success", "partial", "unreachable", "blocked", "parse_error", "skipped"]);
 // Results that mean "didn't fully land" — allowed with a reason, never silently.
@@ -617,7 +619,50 @@ export function phaseFlipViolation(now, { phase = SNAPSHOT_PHASE, due = PHASE_FL
     `If the season slipped, move PHASE_FLIP_DUE instead.`;
 }
 
-export function checkFreshness(config, manifest, data, now, { labelFlip = {}, phaseFlip = {}, desktopAt } = {}) {
+/* PTR testing on Warcraft Logs (2026-12-22). Only the local run reads it, so it is not in
+   requirements[], where the nightly would owe it a manifest row every night. Its age limit is
+   ptrTesting.maxAgeDays in the same contract file.
+   Two dates tell a missed read from a held one:
+   · each page's `snapshot` in data/sources.json is its last READ. The local run moves it
+     whether the numbers landed or were held for too few logs, so only this date can go stale.
+   · the newest stored row's `asOf` is the last read that LANDED. Older than the read means the
+     read was held. That is a normal week, so the report line says it and nothing is raised.
+   Every page is read or none, so the older of the two pages decides.
+   Returns null when there is no testing to read: the cycle closed (`ptr` null), another cycle
+   opened (the recipe is one cycle's), or the patch is live, which is when the launch label
+   drops "PTR" (the test displayedLivePatch makes). */
+export const PTR_TESTING_KEY = "wcl-ptr-testing"; // also a local run's --read key (check-local-push.mjs)
+const PTR_TESTING_PAGES = [
+  { label: "raid", zone: RECIPE.zone, family: "raidTestingScore" },
+  { label: "M+", zone: RECIPE.mplusZone, family: "mplusTesting" },
+];
+export function ptrTestingFreshness(config, data, now, phases = PHASES) {
+  const max = config.ptrTesting?.maxAgeDays, { ptr } = phases;
+  if (max == null || ptr?.marker !== RECIPE.marker || !String(ptr.label ?? ptr.marker).includes("PTR")) return null;
+  const pages = data.sources.find(s => s.id === "warcraftlogs")?.pages ?? [];
+  const names = ptrMetricNamesFor(RECIPE.marker);
+  const reads = PTR_TESTING_PAGES.map(({ label, zone, family }) => ({
+    label,
+    read: pages.find(p => p.url === `https://www.warcraftlogs.com/zone/statistics/${zone}`)?.snapshot ?? null,
+    landed: data.specs.flatMap(s => s.metrics ?? [])
+      .filter(m => m.source === "warcraftlogs" && m.name === names[family].DPS)
+      .map(m => m.asOf).filter(Boolean).sort().at(-1) ?? null,
+  }));
+  const undated = reads.filter(r => r.read == null).map(r => r.label).join(" and ");
+  if (undated) return { report: `${PTR_TESTING_KEY}: no dated read (${undated})`,
+    violation: `${PTR_TESTING_KEY}: the ${RECIPE.marker} ${undated} testing page has no dated read in data/sources.json` };
+  const last = reads.map(r => r.read).sort()[0], age = ageDays(now, last);
+  const outcome = r => r.landed == null ? "held, no rows yet" : r.landed < r.read ? `held, rows from ${r.landed} stand` : "landed";
+  return {
+    report: `${PTR_TESTING_KEY}: read ${last} (${age}d, max ${max}d); ${reads.map(r => `${r.label} ${outcome(r)}`).join("; ")}`,
+    violation: age <= max ? null
+      : `${PTR_TESTING_KEY}: the local run has not read ${RECIPE.marker} testing on Warcraft Logs for ${age} days (max ${max}d; last read: ${reads.map(r => `${r.label} ${r.read}`).join(", ")}). ` +
+        `This is a missed read, not a held one: a read held for too few logs moves these dates too. ` +
+        `Run browser-lane step 9 of the local-run skill, or see in the last local runs' reports what stopped it.`,
+  };
+}
+
+export function checkFreshness(config, manifest, data, now, { labelFlip = {}, phaseFlip = {}, desktopAt, phases = PHASES } = {}) {
   const violations = [], report = [], keys = [];
   const nowDate = dateOf(now);
   const nowMs = ISO_INSTANT.test(String(now)) ? Date.parse(now) : utc(nowDate);
@@ -791,6 +836,9 @@ export function checkFreshness(config, manifest, data, now, { labelFlip = {}, ph
       violations.push(`${key}: ${pending} official-note class section(s) still need review`); keys.push(`${key}-unresolved`);
     }
   }
+  const testing = ptrTestingFreshness(config, data, nowDate, phases);
+  if (testing) report.push(testing.report);
+  if (testing?.violation) { violations.push(testing.violation); keys.push(PTR_TESTING_KEY); }
   // A configured key that itself ends in the suffix would read as accepted downstream.
   for (const key of new Set(keys)) {
     if (key.endsWith(ACCEPTED_SUFFIX) && !acceptedTokens.has(key)) {

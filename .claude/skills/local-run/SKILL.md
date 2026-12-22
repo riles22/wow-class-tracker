@@ -338,7 +338,11 @@ not moved since 2026-08-25 when the lane took them on.
      stored numbers stand. Expect M+ to be held for weeks: it is not a fault. Report the median.
      Any other refusal is reported with its message; never edit a
      capture to make it pass except to correct a copying mistake against the page.
-   - Stamp `snapshot` on the zone-60 and zone-64 entries in `data/sources.json`. Report the difficulties
+   - Stamp `snapshot` on the zone-60 and zone-64 entries in `data/sources.json` after a read that
+     landed or was held, including one where every series was held (the checker then exits 1, and its
+     only error is "nothing written"). **Never stamp a read that was blocked or refused for any other
+     reason:** that date is how the heartbeat tells a missed read from a held one, and it alerts
+     (`wcl-ptr-testing`) when the date is older than `ptrTesting.maxAgeDays`. Report the difficulties
      used. The published forecast reads the M+ numbers and not the raid ones: list the
      M+ forecast letters that moved, and report any raid letter that did as a fault.
      The nightly never runs this step, and it has no
