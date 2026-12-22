@@ -29,11 +29,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { once } from "node:events";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { specHashSlug, specPageName } from "../src/render-spec-page.mjs";
 import { fileFor } from "../src/serve.mjs";
 import { displayedLivePatch } from "../src/normalize.mjs";
+import { readPageData } from "../src/payload-pack.mjs";
 import { VISIT_COUNTER, VISIT_COUNTER_HOSTS, withoutVisitCounting } from "../src/analytics.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -90,13 +93,25 @@ const newPage = async (hash = "") => {
 };
 
 /* The payload the page itself is driving from — the source of truth every assertion
-   compares against. Parsed out of the built artifact the same way the page gets it. */
-const payload = () => {
-  const html = readFileSync(DIST, "utf8");
-  const i = html.indexOf("const DATA = ");
-  const j = html.indexOf("\n", i);
-  return JSON.parse(html.slice(i + 13, j).replace(/;\s*$/, ""));
-};
+   compares against. Read out of the built artifact the same way the page gets it. */
+const payload = () => readPageData(readFileSync(DIST, "utf8"));
+
+/* dist/ over http, for what a page opened from disk cannot show. `answerFont` stands in for
+   the host of the typefaces; without it they are served like everything else. */
+async function serveDist(answerFont) {
+  const asked = [];
+  const server = createServer(async (req, res) => {
+    const { pathname } = new URL(req.url, "http://localhost");
+    asked.push(pathname);
+    if (answerFont && pathname.startsWith("/fonts/")) return answerFont(res);
+    const file = await fileFor(pathname);
+    if (!file) return res.writeHead(404).end();
+    res.writeHead(200, { "Content-Type": file.type }).end(readFileSync(path.join(ROOT, "dist", ...file.name.split("/"))));
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  return { origin: `http://127.0.0.1:${server.address().port}/`, asked, close: () => { server.close(); server.closeAllConnections(); } };
+}
 
 /* The patch the forecast column names, derived from the payload the way the template's
    FC_PATCH is (2026-12-04, the 12.2 open): the frozen record's own patch while it is the
@@ -987,8 +1002,8 @@ test("no agent-writable field can inject markup or a handler into the rendered p
         handlers: [...document.querySelectorAll("*")].filter(e => [...e.attributes].some(a => /^on/i.test(a.name))).length,
         badHrefs: [...document.querySelectorAll("[href]")].map(e => [e.tagName, e.getAttribute("href") ?? "", e.rel ?? "", e.matches(".pairs a.pair-link")]).filter(([tag, href, rel, pair]) => {
           // The head's hand-authored links: the same three icon shapes the tracker carries,
-          // and https for the canonical address and the font stylesheet.
-          if (tag === "LINK") return !(/^https:\/\//.test(href) || (rel === "icon" && /^data:image\/svg\+xml,/.test(href)) ||
+          // the preloaded typefaces, and https for the canonical address.
+          if (tag === "LINK") return !(/^https:\/\//.test(href) || (rel === "preload" && /^\.\.\/fonts\/[a-z-]+\.woff2$/.test(href)) || (rel === "icon" && /^data:image\/svg\+xml,/.test(href)) ||
             (rel === "icon" && href === "/favicon-192.png") || (rel === "apple-touch-icon" && href === "/apple-touch-icon.png"));
           if (href === "../" || href === `../#spec=${hash}` || href === "#main") return false;
           if (pair && pairs.includes(href)) return false;
@@ -1999,7 +2014,7 @@ for (const [patch, liveSeason, date, projectionVersion] of [
     const html = readFileSync(DIST, "utf8");
     const i = html.indexOf("const DATA = ");
     const j = html.indexOf("\n", i);
-    const data = JSON.parse(html.slice(i + 13, j).replace(/;\s*$/, ""));
+    const data = readPageData(html);
 
     data.meta.frozenForecast = { date, declaredPhase: `${patch}-ptr`, projectionVersion, gitSha: null };
     data.meta.phases = { ...data.meta.phases, liveSeason, liveLabel: patch, ptr: null };
@@ -4132,8 +4147,8 @@ test("spec pages: all 40 show the grid's letters, fit a phone and run no script"
       const who = `${row.spec} ${row.cls}`;
       assert.ok(existsSync(specPageFile(row.spec, row.cls)), `${who} has a page`);
       /* The default wait (load), never "domcontentloaded": WebKit applies no stylesheet at
-         all, the page's own inline one included, while the font stylesheet ahead of it is
-         still loading, so an earlier read measures an unstyled page (the button read 17px
+         all, the page's own inline one included, while a linked stylesheet ahead of it is
+         still loading (the fonts used one until 2026-12-21), so an earlier read measures an unstyled page (the button read 17px
          tall there, 2026-12-08). `styled` makes that failure name itself if it comes back. */
       await page.goto("file://" + specPageFile(row.spec, row.cls));
       const seen = await page.evaluate(() => {
@@ -4328,15 +4343,44 @@ test("page start: the region below the top bar is held until the page has drawn 
   } finally { await page.close(); }
 
   // Fonts that never answer, and fonts that fail: the page still shows, in its fallback fonts.
-  for (const [what, handle] of [["never answer", () => {}], ["fail", route => route.abort()]]) {
+  for (const [what, answer] of [["never answer", () => {}], ["fail", res => res.writeHead(404).end()]]) {
+    const site = await serveDist(answer);
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     try {
-      await ctx.route(/fonts\.(googleapis|gstatic)\.com/, handle);
       const p = await ctx.newPage();
-      await p.goto("file://" + DIST, { waitUntil: "commit" });
+      await p.goto(site.origin, { waitUntil: "commit" });
       await p.waitForFunction(pageStarted, null, { timeout: 15000 });
       await p.waitForFunction(() => document.documentElement.classList.contains("booted"), { timeout: 5000 });
       assert.deepEqual(await visibility(p), ["visible", "visible", "visible", "visible"], `fonts that ${what}: everything still shows`);
-    } finally { await ctx.close(); }
+      assert.ok(site.asked.some(name => name.startsWith("/fonts/")), "sanity: the page asked for its fonts");
+    } finally { await ctx.close(); site.close(); }
   }
+});
+
+/* 2026-12-21: the typefaces moved from Google Fonts to this site. Each kind of page must
+   be able to load all three from here, under its own policy, and ask no other host for anything
+   but the visit counter. */
+test("typefaces: all three load from this site on every kind of page, which asks no outside host", skipOpts, async () => {
+  await ensureBrowser();
+  const site = await serveDist();
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  try {
+    const kinds = ["", specPageName(payload().specs[0]), "roles/dps.html", "s1.html", "forecast-report.html"].filter(name => existsSync(path.join(ROOT, "dist", name || "index.html")));
+    for (const name of kinds) {
+      const page = await ctx.newPage(), outside = [];
+      page.on("request", r => { const { origin, hostname } = new URL(r.url()); if (/^http/.test(origin) && origin + "/" !== site.origin && !VISIT_COUNTER_HOSTS.includes(hostname)) outside.push(r.url()); });
+      await page.goto(site.origin + name);
+      // `optional` lets a browser skip a late font for one view, so load each file the page names.
+      const families = await page.evaluate(() => Promise.all([...document.styleSheets].flatMap(sheet => [...sheet.cssRules])
+        .filter(rule => rule instanceof CSSFontFaceRule)
+        .map(async rule => {
+          const family = rule.style.getPropertyValue("font-family").replace(/["']/g, "");
+          await new FontFace(family, rule.style.getPropertyValue("src")).load();
+          return family;
+        })));
+      assert.deepEqual(families.sort(), ["Cinzel", "Inter", "JetBrains Mono"], name || "the tracker");
+      assert.deepEqual(outside, [], `${name || "the tracker"} asked another host`);
+      await page.close();
+    }
+  } finally { await ctx.close(); site.close(); }
 });

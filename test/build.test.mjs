@@ -13,6 +13,8 @@ import { loadData } from "../src/validate.mjs";
 import { leaderboardPartitions } from "../src/wcl-live.mjs";
 import { VISIT_COUNTER } from "../src/analytics.mjs";
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "../src/indexnow.mjs";
+import { FONT_ASSETS, FONT_FILES } from "../src/fonts.mjs";
+import { readPageData } from "../src/payload-pack.mjs";
 import { ISSUES_URL, SITE_NOTICE_TOKEN, TRADEMARK_NOTICE, contactNoticeHTML, siteNoticeLinesHTML } from "../src/site-notice.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -28,9 +30,11 @@ test("only standalone maintainer notes in authored style and script blocks are t
 });
 
 // Leave room for scheduled data growth. Measure the real build on every platform
-// without depending on network or device timing.
+// without depending on network or device timing. Googlebot reads only the first 2 MB of a
+// page, uncompressed, so the home page's raw limit (1,843,200 bytes) must stay below that:
+// at the old 2240 KiB a page Google cut short still passed (2026-12-21).
 function checkSize(name, html) {
-  const [rawLimit, gzipLimit] = name === "index.html" ? [2240, 416] : [160, 24];
+  const [rawLimit, gzipLimit] = name === "index.html" ? [1800, 416] : [160, 24];
   const raw = Math.ceil(Buffer.byteLength(html) / 1024);
   const gzip = Math.ceil(gzipSync(html).length / 1024);
   assert.ok(raw <= rawLimit, `${name} is ${raw} KiB, above ${rawLimit} KiB`);
@@ -84,7 +88,7 @@ test("build produces the tracker and fetchable launcher icons", async () => {
     const payloadLine = html.split("\n").find(l => l.includes("const DATA ="));
     assert.ok(payloadLine, "DATA constant missing");
     assert.ok(!payloadLine.slice(payloadLine.indexOf("=")).includes("</"), "payload must escape < characters");
-    const published = JSON.parse(payloadLine.match(/const DATA = (.*);$/)[1]);
+    const published = readPageData(html);
     assert.ok(Array.isArray(published.creatorCredits), "publication must carry credits from the complete archive");
     const full = buildPayload(await loadData(root));
     assert.deepEqual(published.ptrBuilds.builds, full.ptrBuilds.builds.map(({ highlights, ...entry }) => entry),
@@ -293,7 +297,7 @@ test("a mid-season livePatch moves the comparison date label and live display to
       assert.fail(`with livePatch set, only the live display tokens and comparison patch may change; first difference at ` +
         `${i}: ${JSON.stringify(before.slice(Math.max(0, i - 80), i + 80))} vs ${JSON.stringify(restored.slice(Math.max(0, i - 80), i + 80))}`);
     }
-    const payloadOf = h => JSON.parse(h.split("\n").find(l => l.includes("const DATA =")).match(/const DATA = (.*);$/)[1]);
+    const payloadOf = readPageData;
     const published = payloadOf(after);
     assert.ok(!("livePatch" in published.meta.phases), "livePatch is display-only and never ships to the page");
     assert.equal(published.meta.phases.liveLabel, PHASES.liveLabel);
@@ -607,6 +611,11 @@ test("every published page carries a link preview naming itself", async () => {
     for (const name of pages) {
       const html = await readFile(path.join(dist, ...name.split("/")), "utf8");
       if (name === "index.html" || name.startsWith("specs/") || name.startsWith("roles/")) checkSize(name, html);
+      // The typefaces are this site's own files (src/fonts.mjs), named from where the page sits.
+      assert.match(html, /<meta http-equiv="Content-Security-Policy" content="[^"]*; style-src 'unsafe-inline'; font-src 'self'; /, `${name}: styles inline and fonts from this site only`);
+      assert.doesNotMatch(html, /fonts\.(?:googleapis|gstatic)\.com|<link[^>]* rel="?stylesheet/, `${name}: no outside font and no stylesheet to wait for`);
+      const fonts = [...html.matchAll(/(?:url\(|href=")([^")]+\.woff2)/g)].map(m => path.posix.join(path.posix.dirname(name), m[1]));
+      assert.deepEqual([...new Set(fonts)].sort(), FONT_FILES.map(file => `fonts/${file}`).sort(), `${name}: names exactly the shipped font files`);
       const dates = [...html.matchAll(/<time datetime="(\d{4}-\d{2}-\d{2})">/g)].map(m => m[1]);
       if (dates.length) newestDate.set(name, dates.sort().at(-1));
       const tag = (attr, key) => html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)">`))?.[1];
@@ -635,6 +644,12 @@ test("every published page carries a link preview naming itself", async () => {
     }
     assert.equal(titles.size, pages.length, "each published page has a distinct title");
     assert.equal(descriptions.size, pages.length, "each published page has a distinct description");
+    for (const file of FONT_ASSETS) {
+      const shipped = await readFile(path.join(dist, "fonts", file));
+      assert.deepEqual(shipped, await readFile(path.join(ROOT, "src", "assets", "fonts", file)), `${file} must be copied byte-for-byte`);
+      if (file.endsWith(".woff2")) assert.equal(shipped.toString("latin1", 0, 4), "wOF2", `${file} is a font`);
+      else assert.match(shipped.toString("utf8"), /SIL Open Font License, Version 1\.1/, `${file} is the license`);
+    }
     // The card the pages name is published, at the size they declare.
     const card = await readFile(path.join(dist, "og-card.png"));
     assert.deepEqual(card, await readFile(path.join(ROOT, "src", "assets", "og-card.png")), "og-card.png must be copied byte-for-byte");
@@ -657,7 +672,7 @@ test("every published page carries a link preview naming itself", async () => {
     assert.deepEqual(locs.sort(), pages.map(name => site + (name === "index.html" ? "" : name)).sort());
     assert.equal(SITE_URL, site);
     const lastmods = [...sitemap.matchAll(/<url><loc>([^<]*)<\/loc><lastmod>([^<]*)<\/lastmod>/g)].map(m => [m[1], m[2]]);
-    const { latestSnapshot: latest, forecastReport } = JSON.parse(index.split("\n").find(l => l.includes("const DATA =")).match(/const DATA = (.*);$/)[1]).meta;
+    const { latestSnapshot: latest, forecastReport } = readPageData(index).meta;
     const inScript = at => index.lastIndexOf("<script", at) > index.lastIndexOf("</script", at);
     const links = [...index.matchAll(/<a href="forecast-report\.html">([^<]+)<\/a>/g)].filter(m => !inScript(m.index));
     assert.equal(links.length, 1, "the report has a real incoming link without running JavaScript");
@@ -684,7 +699,7 @@ test("the page markup names every spec and its consensus letters, ahead of the s
     await cp(path.join(ROOT, "src"), path.join(root, "src"), { recursive: true });
     const html = await readFile((await build(root)).outPath, "utf8");
     assert.ok(!html.includes(STATIC_GRID_TOKEN), "placeholder must be replaced");
-    const published = JSON.parse(html.split("\n").find(l => l.includes("const DATA =")).match(/const DATA = (.*);$/)[1]);
+    const published = readPageData(html);
 
     // One table, inside the grid's mount point, as markup: in the body, ahead of the script
     // that holds the payload and draws the grid (the head's motion script draws nothing).

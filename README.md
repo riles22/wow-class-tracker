@@ -114,4 +114,6 @@ does not republish full transcripts.
 
 The build scripts, template and workflows are [MIT-licensed](LICENSE). Tier ratings,
 log medians, simulations and creator opinions remain under the terms of the publishers
-and authors credited above and in [the source inventory](SOURCES.md).
+and authors credited above and in [the source inventory](SOURCES.md). The typefaces (Cinzel,
+Inter and JetBrains Mono) are under the SIL Open Font License, with each license beside its
+font in `src/assets/fonts/`.

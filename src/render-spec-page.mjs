@@ -27,6 +27,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { esc, scriptTagCount } from "./html-safety.mjs";
+import { staticFontsHTML } from "./fonts.mjs";
 import { PHASES, displayedLivePatch } from "./normalize.mjs";
 import { VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
 import { siteNoticeLinesHTML } from "./site-notice.mjs";
@@ -534,7 +535,9 @@ ${listImpact(spec, published)}
   return staticPageHTML(template, tokens);
 }
 
-export function staticPageHTML(template, tokens) {
+export function staticPageHTML(template, pageTokens) {
+  // Both kinds of page sit one folder below the site root.
+  const tokens = { __FONTS__: staticFontsHTML("../"), ...pageTokens };
   for (const token of Object.keys(tokens)) {
     if (!template.includes(token)) throw new Error(`spec-page-template.html is missing the ${token} placeholder`);
   }
@@ -547,8 +550,8 @@ export function staticPageHTML(template, tokens) {
   html = html.replace(/\r\n?/g, "\n");
   // Script-free, so there is no hash to compute: default-src 'none' refuses script outright.
   // The one image host is the visit counter's pixel.
-  const csp = "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; " +
-    `font-src https://fonts.gstatic.com; img-src 'self' data: ${VISIT_PIXEL_IMG_SRC}; base-uri 'none'; form-action 'none'`;
+  const csp = "default-src 'none'; style-src 'unsafe-inline'; " +
+    `font-src 'self'; img-src 'self' data: ${VISIT_PIXEL_IMG_SRC}; base-uri 'none'; form-action 'none'`;
   html = html.replace('<meta charset="UTF-8">', `<meta charset="UTF-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">`);
   if (scriptTagCount(html) !== 0) {
     throw new Error(`render-spec-page: a script tag reached ${tokens.__SPEC__}'s page; these pages are script-free by contract`);

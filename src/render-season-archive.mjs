@@ -14,6 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
 import { siteNoticeLinesHTML } from "./site-notice.mjs";
+import { staticFontsHTML } from "./fonts.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -107,6 +108,7 @@ export async function renderSeasonArchive(archive, { root = ROOT } = {}) {
     // The footer's fan-site notice (src/site-notice.mjs). First, so it is filled before any
     // text from the record is in the page.
     __SITE_NOTICE__: siteNoticeLinesHTML({ newTab: true }),
+    __FONTS__: staticFontsHTML(""),
     __SEASON_ID__: esc(archive.season),
     __SEASON_NAME__: esc(archive.seasonName),
     __SEASON_NAME_UPPER__: esc(archive.seasonName.toUpperCase()),
@@ -126,8 +128,8 @@ export async function renderSeasonArchive(archive, { root = ROOT } = {}) {
   html = html.replace(/\r\n?/g, "\n");
   // Script-free page → no hashes to compute; default-src 'none' refuses script outright.
   // The one image host is the visit counter's pixel.
-  const csp = "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; " +
-    `font-src https://fonts.gstatic.com; img-src 'self' data: ${VISIT_PIXEL_IMG_SRC}; base-uri 'none'; form-action 'none'`;
+  const csp = "default-src 'none'; style-src 'unsafe-inline'; " +
+    `font-src 'self'; img-src 'self' data: ${VISIT_PIXEL_IMG_SRC}; base-uri 'none'; form-action 'none'`;
   html = html.replace('<meta charset="UTF-8">', `<meta charset="UTF-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">`);
   if (/<script[\s>]/i.test(html)) {
     throw new Error("render-season-archive: a <script> reached the archive page — this page is script-free by contract");

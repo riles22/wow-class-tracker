@@ -484,7 +484,9 @@ pruned.
 - **Measure the run's effect against `git show HEAD:dist/index.html`, never the working
   `dist/` (2026-08-08).** `npm run build` rewrites the working `dist/` (and until 2026-10-06 so
   did `npm test`, whose build smoke test now builds in a temp root), so by the time you think to
-  copy it the comparison is post-change and reports zero movement whatever happened. Same
+  copy it the comparison is post-change and reports zero movement whatever happened. The page's
+  data is packed since 2026-12-21: read either copy with `readPageData` from
+  `src/payload-pack.mjs`, never by parsing the `const DATA` line. Same
   discipline before claiming a metaNote moved anything: the general-creator nudge is gated on
   ≥2 creators agreeing, unanimous (render.mjs), so a one-voice lane is display-only.
 - **Rejected creators and blocked hosts — do not re-research (2026-08-07 / 2026-08-08).** The

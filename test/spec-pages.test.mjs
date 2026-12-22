@@ -10,6 +10,7 @@ import { PHASES, displayedLivePatch } from "../src/normalize.mjs";
 import { renderRolePage } from "../src/render-role-pages.mjs";
 import { VISIT_COUNTER, visitPixelHTML } from "../src/analytics.mjs";
 import { siteNoticeLinesHTML } from "../src/site-notice.mjs";
+import { readPageData } from "../src/payload-pack.mjs";
 import { FOREVER_SPEC_SLUGS, FOREVER_URL, foreverSpecHref } from "../src/sister-site.mjs";
 import { closestPeer, currentNumbers, renderSpecPage, specHashSlug, specPageLinksHTML, specPageMeta, specPageName, specPagePlan, specPageSlug,
   SPEC_HASH_SLUG_SOURCE, SPEC_PAGE_DIR, SPEC_PAGE_SLUG } from "../src/render-spec-page.mjs";
@@ -116,7 +117,7 @@ test("every spec has exactly one page, its letters are the payload's, and the si
     const result = await build(root);
     const dist = path.dirname(result.outPath);
     const index = await readFile(result.outPath, "utf8");
-    const published = JSON.parse(index.split("\n").find(l => l.includes("const DATA =")).match(/const DATA = (.*);$/)[1]);
+    const published = readPageData(index);
     assert.equal(published.specs.length, 40);
 
     // Exactly one page per spec, and no file that is not a spec's page.
@@ -321,7 +322,7 @@ test("every spec has exactly one page, its letters are the payload's, and the si
         assert.ok(href === "../" || href === `../#spec=${hash}` || href === "#main" || /^https:\/\/[a-z0-9.-]+(?:\/|$)/.test(href) ||
           (alternative && href === `../#spec=${hash}&fresh=1`) || pairs.has(href) ||
           href === `../roles/${spec.role.toLowerCase()}.html` || (/^#h-(ratings|history|opinions|live|bugs)$/.test(href) && html.includes(`id="${href.slice(1)}"`)) ||
-          href === "/favicon-192.png" || href === "/apple-touch-icon.png" || (siblings.has(href) && href !== `${slug}.html`),
+          href === "/favicon-192.png" || href === "/apple-touch-icon.png" || /^\.\.\/fonts\/[a-z-]+\.woff2$/.test(href) || (siblings.has(href) && href !== `${slug}.html`),
           `${name}: unexpected link ${href}`);
       }
     }

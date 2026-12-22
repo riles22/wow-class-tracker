@@ -13,6 +13,27 @@
   moved here. The same day the owner decided that code, test, workflow and docs changes go through a
   pull request, whichever agent wrote them: on 2026-12-12 and 12-13, 16 code changes were pushed
   straight to `master`, so their tests ran only after the site had been updated.
+- **2026-12-21: the typefaces are served from this site** (owner decision, "Download them"). The
+  2026-07 audits had deferred this because embedding fonts would bloat the page; these are separate
+  files, 106 KB in all, so the page does not grow. Google's stylesheet held up the first paint of
+  the script-free pages and its fonts then re-wrapped their text. Measured with Chromium on a
+  throttled phone: layout shift 0.049 to 0.239 on spec, role and archive pages and 0.019 on the
+  forecast report before, 0.000 on all after, with the first paint slightly earlier on most. The
+  files are Google's own latin subsets, unchanged, one variable file per family, each with its Open
+  Font License. Static pages preload them and use `font-display: optional`: a font that is not ready
+  at once is skipped for that view. With files answering in 80 ms, Safari's engine used all three on
+  2 of 6 first pages and 15 of 18 later ones, Firefox on 4 of 6 and 13 of 18, Chromium on all; at
+  20 ms nearly every page had them. `fallback` was tried instead: every engine then showed the
+  fonts, but a throttled phone got blank text first and the old jump back. The home page keeps
+  `swap` behind its page-start hold and has no preload: that made its first paint later in the same
+  test, and Safari refuses preloaded fonts in a page opened from disk. The `media="print"` stylesheet and `window.__fontCss` are gone
+  with the stylesheet. GitHub Pages caches the files for ten minutes, then checks them again.
+- **2026-12-21: the home page's data is packed, and its limit is 1800 KiB** (same owner go-ahead).
+  Googlebot reads the first 2 MB of a page, counted uncompressed; the page was 2,000,616 bytes on
+  12-19 and the limit of 2240 KiB would have let it grow further. `src/payload-pack.mjs` writes each
+  field list and each repeated string once: 1,988,065 bytes became about 1,344,000, and 365 KB
+  compressed became 343 KB, with nothing dropped. Unpacking takes about 4 ms on a desktop. Dropping
+  or joining fields was measured too and saved at most 125 KB, so it was left alone.
 
 ---
 

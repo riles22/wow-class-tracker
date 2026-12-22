@@ -55,7 +55,7 @@ test("the linked consensus table works before the payload and preserves keyboard
   const name = await link.getAttribute("aria-label");
   await page.evaluate(() => {
     let release;
-    window.__fontCss = new Promise(resolve => { release = resolve; });
+    Object.defineProperty(document.fonts, "ready", { value: new Promise(resolve => { release = resolve; }) });
     document.addEventListener("DOMContentLoaded", () => {
       window.keptTable = !!document.querySelector(".row") &&
         document.activeElement?.matches(".sgrid a") && getComputedStyle(document.activeElement).visibility === "visible";

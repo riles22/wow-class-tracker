@@ -5,6 +5,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { INDEXNOW_KEY_FILE } from "./indexnow.mjs";
+import { FONT_ASSETS, FONT_DIR, fontAssetType } from "./fonts.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = Number(process.env.PORT || 8317);
@@ -24,6 +25,7 @@ const FILES = new Map([
   ["/favicon-192.png", { name: "favicon-192.png", type: "image/png" }],
   ["/apple-touch-icon.png", { name: "apple-touch-icon.png", type: "image/png" }],
   ["/og-card.png", { name: "og-card.png", type: "image/png" }],
+  ...FONT_ASSETS.map(name => [`/${FONT_DIR}/${name}`, { name: `${FONT_DIR}/${name}`, type: fontAssetType(name) }]),
   ["/robots.txt", { name: "robots.txt", type: "text/plain; charset=utf-8" }],
   ["/sitemap.xml", { name: "sitemap.xml", type: "application/xml; charset=utf-8" }],
   [`/${INDEXNOW_KEY_FILE}`, { name: INDEXNOW_KEY_FILE, type: "text/plain; charset=utf-8" }],
@@ -41,11 +43,11 @@ async function specPage(pathname, root) {
   return listed ? { name: `specs/${listed}`, type: "text/html; charset=utf-8" } : null;
 }
 
-/** The file a request path is answered with, or null for a 404. Unknown paths under /specs/
-    or /roles/ get no index.html fallback: the tracker served from a subfolder
+/** The file a request path is answered with, or null for a 404. Unknown paths under /specs/,
+    /roles/ or /fonts/ get no index.html fallback: the tracker served from a subfolder
     would resolve its own relative links against that folder. */
 export async function fileFor(pathname, root = ROOT) {
-  return FILES.get(pathname) ?? await specPage(pathname, root) ?? (/^\/(specs|roles)\//.test(pathname) ? null : FILES.get("/"));
+  return FILES.get(pathname) ?? await specPage(pathname, root) ?? (/^\/(specs|roles|fonts)\//.test(pathname) ? null : FILES.get("/"));
 }
 
 // Listens only when run directly (`npm run serve`), so a test can import fileFor.
