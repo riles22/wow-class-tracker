@@ -173,6 +173,10 @@ baseline, not a claim of exhaustive backfill. When a preview source is configure
 its summaries are attributed notes in their own display lane; they never become tier
 letters or PTR verdicts.
 `src/check-official-notes.mjs` checks the ledger against a separate pre-agent artifact.
+While a PTR cycle is open the same collector also saves the staff posts of its
+development-notes topic ([12.2](https://us.forums.blizzard.com/en/wow/t/2437748), set in
+`PTR_NOTE_SOURCES`), and the same check compares the numbers in new PTR feed lines with
+the post each entry cites. Those posts need no ledger row.
 The heartbeat alerts when intake verification is more than 48 hours old.
 
 ## 6 · Community and expert opinions

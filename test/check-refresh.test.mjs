@@ -80,6 +80,29 @@ test("metric probes take a COVERAGE date — one fresh row cannot vouch for a mo
   assert.equal(probeDate(req, data), "2026-07-14");
 });
 
+test("a page read on an earlier day cannot vouch for a success row, across the UTC boundary too (audit 2026-12-21, A4)", () => {
+  const claims = (pageDates, startedAt, run = "2026-07-14", over = {}) => {
+    const m = { ...goodManifest(), run, startedAt };
+    Object.assign(m.sources[0], over);
+    return checkManifest(config, m, freshData(pageDates), run).errors.filter(e => e.includes('"alpha"'));
+  };
+  const yesterday = "2026-07-13", today = "2026-07-14";
+  assert.deepEqual(claims([today, today], "2026-07-14T10:41:00Z"), []);
+  // One page left at yesterday is enough, and it passed until this rule.
+  const [error, ...rest] = claims([today, yesterday], "2026-07-14T10:41:00Z");
+  assert.match(error, /last read 2026-07-13, before this run started \(2026-07-14T10:41:00Z\)/);
+  assert.deepEqual(rest, []);
+  // An honest row may hold an old page.
+  assert.deepEqual(claims([today, yesterday], "2026-07-14T10:41:00Z", today, { result: "partial", detail: "one page refused" }), []);
+  // A run that started before midnight UTC has pages from both days.
+  assert.deepEqual(claims([yesterday, today], "2026-07-13T23:55:00Z"), []);
+  assert.deepEqual(claims([yesterday, today], "2026-07-14T01:55:00+02:00"), [], "the instant's own UTC day counts, not its written date");
+  // Publisher dates keep the day's margin: the metric row is dated by its source.
+  const data = freshData([today, today]);
+  data.specs[0].metrics[0].asOf = yesterday;
+  assert.deepEqual(checkManifest(config, goodManifest(), data, today).errors, []);
+});
+
 test("probes: fightProfiles reads spec.fightProfile coverage, not the page snapshot (audit 2026-07-24, D3)", () => {
   // Sims live outside spec.metrics, so bloodmallet's date probe used to read the page
   // snapshot an agent writes by hand — 106 rows aged 53 days passed both gates green.
@@ -1329,6 +1352,10 @@ test("heartbeat: the Monday reminder reads acceptance from check-refresh, not fr
   const step = yml.slice(yml.indexOf("- name: Decide the run colour"));
   assert.match(step, /unaccepted="\$\(printf '%s\\n' "\$keys" \| match -v '\^\$' \| match -v '\[\.\]accepted\$'/,
     "the Monday rule must count every key that is not an accepted token");
+  // GitHub starts this run hours late, so the clock's weekday skipped 6 of 13 Mondays (2026-12-21).
+  const [, minute, hour] = /cron: "(\d+) (\d+) \* \* \*"/.exec(yml);
+  assert.ok(step.includes(`dow="$(date -u -d '${+hour} hours ${+minute} minutes ago' +%u)"`),
+    "the Monday rule must use the weekday of the cron slot, with the cron's own time");
   /* The new-key rule: the previous fingerprint covers its own keys plus the accepted form of
      each plain key, so a key moving INTO acceptance is not news; nothing derives a plain key
      from an accepted token, so a lapse is. */

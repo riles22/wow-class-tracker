@@ -124,9 +124,10 @@ Fetch the current Midnight tier lists live and merge them into `data/specs.json`
   Icy Veins, Method, Wowhead, Archon.**
 - **A 200 is not freshness — check the page's OWN published date.** The wowmeta freeze
   went unnoticed for a week because every run fetched successfully, parsed 40/40 rows,
-  logged "0 moves", and wrote today's date. Nothing in the tracker surfaces a stale
-  *tier-list* source: `check-refresh`'s staleness gate reads the agent-written
-  `snapshot`, and `dataHealth()` only inspects metrics / ptrDummy / fightProfile. So for
+  logged "0 moves", and wrote today's date. The age check reads our own
+  `snapshot`, so it cannot see this. Since August 2026 the heartbeat also checks the date a
+  page prints about itself, where its requirement carries a `published` block
+  (`method-published`, `icyveins-published`), but only from what was recorded. So for
   every tier source, read the date the page publishes about itself — JSON-LD
   `dateModified`, a "Last updated" string, Archon's `lastUpdated`, WoWMeta's
   "Last updated:" — and log it. If it disagrees with the transport you used, say so and

@@ -1,6 +1,7 @@
 /* Official-note receipts and revision ledger. This is a notes-only lane: neither
    preview summaries nor dispositions are inputs to consensus or projections. */
 import { createHash } from "node:crypto";
+import { PHASES } from "./normalize.mjs";
 
 /* Every consumer below (and the collector, gate and digest) iterates a source list that
    defaults to this config. The optional `sources` argument exists for tests only: it lets
@@ -28,6 +29,19 @@ export const OFFICIAL_NOTE_SOURCES = Object.freeze([
   { id: "live-hotfixes-1215", topicId: 2382684, slug: "world-of-warcraft-midnight-hotfixes", patch: "12.1.5", era: "live", mode: "compilation", since: "2026-10-13" },
   { id: "live-hotfixes-1217", topicId: 2437078, slug: "world-of-warcraft-midnight-hotfixes", patch: "12.1.7", era: "live", mode: "compilation", since: "2026-12-01" },
 ]);
+/* The open cycle's development-notes topic. The collector saves its staff posts beside the
+   receipts above, in the same evidence file, and check-official-notes compares each new or
+   changed PTR feed line with the post it cites (src/ptr-note-numbers.mjs, 2026-12-21).
+   It is a list of its own because these posts have no review ledger: a source above needs a
+   block in data/official-notes.json, and an era "ptr" one would print previews on the page.
+   It lives here, not in the feed's `thread` key, because the agent can write the feed.
+   Opening a cycle adds a row; test/ptr-note-numbers.test.mjs fails while one is missing. */
+export const PTR_NOTE_SOURCES = Object.freeze([
+  { id: "ptr-notes-122", topicId: 2437748, slug: "midnight-eclipse-ptr-development-notes", patch: "12.2", era: "ptr", mode: "staff-posts", title: "Eclipse PTR Development Notes" },
+]);
+/** The rows for the open cycle (its patch is PHASES.ptr's label without " PTR"); none between cycles. */
+export const openPtrNoteSources = (ptr = PHASES.ptr, sources = PTR_NOTE_SOURCES) =>
+  ptr ? sources.filter(s => s.patch === ptr.label.replace(/ PTR$/, "")) : [];
 export const noteHash = value => createHash("sha256").update(typeof value === "string" ? value : JSON.stringify(value)).digest("hex");
 export const noteUrl = (source, postNumber = 1) => `https://us.forums.blizzard.com/en/wow/t/${source.slug}/${source.topicId}/${postNumber}`;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -88,6 +102,19 @@ function outline(node, depth = 0) {
   if (node.tag === "li") return `${"  ".repeat(depth)}- ${directText(node, lineText)}\n` + node.children.filter(n => typeof n !== "string" && ["ul", "ol"].includes(n.tag)).map(n => outline(n, depth + 1)).join("");
   return node.children.map(n => outline(n, depth)).join("");
 }
+/** A whole post as text: headings as "## …", paragraphs as lines, lists indented as above. */
+export function noteOutline(html) {
+  const walk = node => {
+    if (typeof node === "string") return "";
+    if (["ul", "ol"].includes(node.tag)) return outline(node);
+    if (/^(h[1-6]|p|summary|td|th|figcaption)$/.test(node.tag)) {
+      const text = lineText(node);
+      return text ? `${node.tag[0] === "h" ? "## " : ""}${text}\n` : "";
+    }
+    return node.children.map(walk).join("");
+  };
+  return walk(noteTree(html)).trim();
+}
 
 export function sectionsForPost(post, source, roster) {
   if (!post.staff || !Number.isSafeInteger(post.post_number) || !Number.isSafeInteger(post.version) || !Number.isFinite(Date.parse(post.updated_at))) throw new Error("Official post identity/revision is missing");
@@ -127,6 +154,9 @@ export function postReceipt(post, source, roster) {
   return { id: post.id, postNumber: post.post_number, version: post.version, updatedAt: post.updated_at,
     bodySha256: noteHash(post.cooked), sections: sectionsForPost(post, source, roster) };
 }
+/** A PTR post as saved for the number check: its identity and its text, no class sections. */
+export const ptrPostReceipt = post => ({ id: post.id, postNumber: post.post_number, version: post.version, updatedAt: post.updated_at,
+  bodySha256: noteHash(post.cooked), text: noteOutline(post.cooked) });
 export const sectionIdentity = section => Object.fromEntries(["id", "date", "category", "class", "specKeys", "sha256"].map(k => [k, section[k]]));
 export const postIdentity = post => ({ id: post.id, postNumber: post.postNumber, version: post.version, updatedAt: post.updatedAt, bodySha256: post.bodySha256, sections: post.sections.map(sectionIdentity) });
 

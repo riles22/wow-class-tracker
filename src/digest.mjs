@@ -4,7 +4,7 @@
  * and each tier-list source), creator-video activity (distilled / skipped /
  * queued, from the pending-transcripts queue diff), new creator takes/meta
  * notes, official-note revisions, new patch-feed entries (each labelled live or PTR by its
- * realm), writeup-verdict changes, the open cycle's writeup and take coverage, the
+ * realm), writeup-verdict changes, saved takes whose sentiment changed, the open cycle's writeup and take coverage, the
  * run's health line from the manifest, and any skill log nearing the Read tool's size gate.
  *
  * The publish job posts this as a comment on the pinned "Nightly digest" issue;
@@ -98,6 +98,31 @@ export function verdictChanges(oldPayload, newPayload) {
   return out;
 }
 
+/* A saved take or meta read whose sentiment changed (2026-12-21). The forecast reads the
+   sentiment, but a take's identity is its author, spec and video, so an edit from buff to
+   nerf was not a new entry and no night's digest said so. One video can carry two claims
+   about a spec: those pair by their text first, then in file order. */
+export function sentimentChanges(oldPayload, newPayload) {
+  const out = [];
+  for (const [lane, text] of [["takes", "claim"], ["metaNotes", "note"]]) {
+    const id = t => [t.creator, t.class, t.spec, t.url ?? `${t.sourceLabel}|${t.date}`].join("|");
+    const was = new Map();
+    for (const t of oldPayload.creatorTakes?.[lane] ?? []) was.set(id(t), [...(was.get(id(t)) ?? []), t]);
+    const now = (newPayload.creatorTakes?.[lane] ?? []).filter(t => was.has(id(t)));
+    const pair = (t, match) => {
+      const group = was.get(id(t)), at = group.findIndex(match);
+      return at < 0 ? null : group.splice(at, 1)[0];
+    };
+    const same = new Map(now.map(t => [t, pair(t, o => o[text] === t[text])]));
+    for (const t of now) {
+      const before = same.get(t) ?? pair(t, () => true);
+      if (before && !t.superseded && before.sentiment !== t.sentiment)
+        out.push({ ...t, text: t[text], before: before.sentiment });
+    }
+  }
+  return out;
+}
+
 /* Compare published summaries by their receipt identity, not post version or
    checkedAt: editing an unrelated section must not announce every note again.
    Keep the full ledger outside the browser payload so removed summaries still
@@ -174,20 +199,33 @@ export function videoActivity(oldPending, newPending, newTakes, newNotes) {
    this repo and land in a GitHub comment that renders Markdown. A title containing
    `[x](javascript:…)` becomes a link, and an embedded newline breaks out of its bullet and
    can forge new sections (audit 2026-07-24, S1). Collapse whitespace, then escape the
-   Markdown control set. Deliberately NOT applied to URL targets — those are already
-   https-validated and host-allowlisted, and escaping them would break the links.
+   Markdown control set. Link targets go through link() below instead.
    A backslash cannot stop what GitHub does to the RENDERED text: `\@name` still mentions
    and notifies that account, and `\#7` still links issue 7 (both measured through the
    Markdown API, 2026-10-04). The public digest notified real accounts named in a video
    title that way (audit 2026-10-04, F23), so `@`, and `#` before a digit, take a
    zero-width space, which no mention or reference pattern matches across. `<` joins the
    escape set because a title could otherwise open raw HTML (an `<img>` loads an outside
-   image into the issue). */
+   image into the issue). `&` joined it because `&commat;name` renders as a mention
+   (audit 2026-12-21, C1). */
 const md = s => String(s ?? "")
   .replace(/\s*\n\s*/g, " ")
-  .replace(/([\\`*_[\]()#<>|!~])/g, "\\$1")
+  .replace(/([\\`*_[\]()#<>|!~&])/g, "\\$1")
   .replace(/@|#(?=\d)/g, "$&\u200B")
   .trim();
+
+/* A Markdown link to a saved address. Validation checks that the address is https on an
+   approved host, not what follows: one ending `) @name ![i](https://…) (` passed, closed the
+   link here and put a live mention and an outside image in the public issue (audit
+   2026-12-21, C1). The parsed address has no spaces, and anything else outside the plain URL
+   characters is percent-encoded, which every link we store comes through unchanged. An
+   address that does not parse as https leaves the words with no link. */
+const link = (text, address) => {
+  let url;
+  try { url = new URL(address); } catch { return text; }
+  if (url.protocol !== "https:") return text;
+  return `[${text}](${url.href.replace(/[^\w:/?#&=%.~+,;@-]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0"))})`;
+};
 
 /* Current writeups, bracket-scoped takes and set reviews for the open cycle.
    The digest reports which specs gained or lost coverage in the selected interval.
@@ -267,6 +305,7 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
   const notes = notesAll.filter(n => !n.superseded);
   const builds = newEntries(oldPayload.ptrBuilds?.builds, newPayload.ptrBuilds?.builds, buildId);
   const verdicts = verdictChanges(oldPayload, newPayload);
+  const flips = sentimentChanges(oldPayload, newPayload);
   const officialChanges = officialNoteChanges(oldPayload.officialNotesLedger, newPayload.officialNotesLedger, noteSources);
 
   const lines = [];
@@ -279,7 +318,7 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
         : ["No desktop data commits in this interval."]), "", "**Latest nightly refresh**");
   }
   if (manifest?.summary) lines.push(`> ${md(manifest.summary)}`);
-  if (runUrl) lines.push(`> [workflow run](${runUrl})`);
+  if (runUrl) lines.push(`> ${link("workflow run", runUrl)}`);
   lines.push("");
 
   if (moves.length) {
@@ -290,7 +329,7 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
     // Each entry names its own realm and kind (feedEntryLabel): between cycles nearly every
     // entry is a LIVE hotfix round or tuning pass, which this heading announced as a PTR build.
     lines.push(`**New patch-feed ${builds.length === 1 ? "entry" : "entries"}:**`);
-    lines.push(...builds.map(b => `- ${b.date} — ${feedEntryLabel(b)} — ${md(b.label)}${b.forumUrl ? ` ([notes](${b.forumUrl}))` : ""}`), "");
+    lines.push(...builds.map(b => `- ${b.date} — ${feedEntryLabel(b)} — ${md(b.label)}${b.forumUrl ? ` (${link("notes", b.forumUrl)})` : ""}`), "");
   }
   if (officialChanges.length) {
     lines.push(`**Official-note changes (${officialChanges.length}):**`);
@@ -307,23 +346,27 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
       // identity field, not a label, and would misname every later patch's hotfixes.
       const where = change.mode === "compilation" ? "Midnight live hotfixes"
         : `${md(change.patch)} ${change.era === "ptr" ? "PTR preview" : "live"}`;
-      return `- ${label} — **${md(change.class)}** (${where}, ${md(change.date)}, ${md(change.category)}) — ${text} — [Blizzard notes](${change.url})`;
+      return `- ${label} — **${md(change.class)}** (${where}, ${md(change.date)}, ${md(change.category)}) — ${text} — ${link("Blizzard notes", change.url)}`;
     }), "");
   }
   if (verdicts.length) lines.push(`**Writeup verdicts:**`, ...verdicts.map(v => `- ${v}`), "");
+  if (flips.length) {
+    lines.push(`**Saved takes with a changed sentiment (${flips.length}):**`);
+    lines.push(...cap(flips, 12, t => `- **${md(t.creator)}** on ${md(t.spec)} ${md(t.class)}: ${md(t.before)} → ${md(t.sentiment)} — ${md(t.text).slice(0, 140)}`), "");
+  }
   const vids = videoActivity(oldPending, newPending, takesAll, notesAll);
-  const watch = v => `[watch](https://youtu.be/${v.id})`;
+  const watch = v => link("watch", `https://youtu.be/${v.id}`);
   if (vids.distilled.length || vids.skipped.length || vids.queued.length || vids.waiting.length) {
     lines.push(`**Creator videos:**`);
     lines.push(...vids.distilled.map(v => `- Distilled — takes below: **${md(v.creator)}** — “${md(v.title)}” (${watch(v)})`));
     lines.push(...vids.skipped.map(v => `- Checked & skipped — transcript verified out of scope, no PvE tier/meta content: **${md(v.creator)}** — “${md(v.title)}” (${watch(v)})`));
-    lines.push(...vids.queued.map(v => `- Queued for the next transcript run: **${md(v.creator)}** — “${md(v.title)}” (${v.published ? `published ${v.published}, ` : ""}${watch(v)})`));
+    lines.push(...vids.queued.map(v => `- Queued for the next transcript run: **${md(v.creator)}** — “${md(v.title)}” (${v.published ? `published ${md(v.published)}, ` : ""}${watch(v)})`));
     if (vids.waiting.length) lines.push(`- Still waiting in the queue: ${vids.waiting.map(v => `**${md(v.creator)}** “${md(v.title)}”`).join(" · ")}`);
     lines.push("");
   }
   if (takes.length) {
     lines.push(`**New creator takes (${takes.length}):**`);
-    lines.push(...cap(takes, 12, t => `- **${md(t.creator)}** on ${md(t.spec)} ${md(t.class)} (${md(t.sentiment)}): ${md(t.claim).slice(0, 140)}${t.url ? ` — [watch](${t.url})` : t.sourceLabel ? ` — ${md(t.sourceLabel)}` : ""}`), "");
+    lines.push(...cap(takes, 12, t => `- **${md(t.creator)}** on ${md(t.spec)} ${md(t.class)} (${md(t.sentiment)}): ${md(t.claim).slice(0, 140)}${t.url ? ` — ${link("watch", t.url)}` : t.sourceLabel ? ` — ${md(t.sourceLabel)}` : ""}`), "");
   }
   if (bugs.length) {
     lines.push(`**Known bugs, new or fixed (${bugs.length}):**`);
@@ -337,7 +380,7 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
   // Row names are written by the refresh agent, and a row matching no requirement is only a
   // note in check-refresh, so they are escaped like any other outside text (F23).
   const degraded = (manifest?.sources ?? []).filter(r => r.result && r.result !== "success");
-  if (!moves.length && !takes.length && !notes.length && !bugs.length && !builds.length && !verdicts.length && !officialChanges.length && !videoChange) {
+  if (!moves.length && !takes.length && !notes.length && !bugs.length && !builds.length && !verdicts.length && !flips.length && !officialChanges.length && !videoChange) {
     // "Every source re-verified fresh" was emitted on ANY no-change run, including one
     // where nothing arrived at all — the most comforting possible wording for the least
     // healthy possible night (audit 2026-07-24, A4). Say which it actually was.
