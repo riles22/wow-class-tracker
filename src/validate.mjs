@@ -799,8 +799,8 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
      creator); nothing stopped a general creator from also holding specialist takes[].
      Found 2026-08-08 by a creator audit, after Dratnos was added to generalCreators while
      his Warrior takes stayed live — and `npm run validate` passed. That state double-counts
-     one voice: once in the expert lane (up to ±12 on a prior-only cell) and again as the
-     ±3 meta nudge. CLAUDE.md states the separation is "by construction"; this is the
+     one voice: once in the specialist panel and again among the creators who rank every
+     spec. CLAUDE.md states the separation is "by construction"; this is the
      construction. Dual membership is now red in both directions. */
   for (const take of creatorTakes?.takes ?? []) {
     if (take.creator && generalCreatorNames.has(take.creator)) {

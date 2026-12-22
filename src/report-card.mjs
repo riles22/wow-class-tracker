@@ -581,13 +581,14 @@ if (isMain) {
     console.log(`  shadow v${shadow.projectionVersion}`, fmt(shadow.overall),
       `· coverage ${shadow.coverage.graded}/${shadow.coverage.obtainable} (unpublished; frozen beside v${r.projectionVersion})`);
   }
-  const trialSnap = trialOf(forecast);
+  const trialSnap = trialOf(forecast), rivalSnap = rivalOf(forecast);
   if (trialSnap) {
     const trial = gradeSnapshot(trialSnap, actual, gradingScales, { mode, specs });
+    // The trial is v15 plus raid testing, so v15's own raid grade is the one beside it.
+    const base = rivalSnap?.projectionVersion === 15 ? gradeSnapshot(rivalSnap, actual, gradingScales, { mode, specs }) : r;
     console.log(`  trial v${trial.projectionVersion}`, fmt(trial.overall),
-      `· raid ${fmt(trial.byBracket.raid)} (published raid ${fmt(r.byBracket.raid)}; v${r.projectionVersion} plus raid testing, unpublished)`);
+      `· raid ${fmt(trial.byBracket.raid)} (v${base.projectionVersion} raid ${fmt(base.byBracket.raid)}; the same model plus raid testing, unpublished)`);
   }
-  const rivalSnap = rivalOf(forecast);
   if (rivalSnap) {
     const rival = gradeSnapshot(rivalSnap, actual, gradingScales, { mode, specs });
     console.log(`  rival v${rival.projectionVersion}`, fmt(rival.overall),

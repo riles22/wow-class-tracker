@@ -199,8 +199,8 @@ function compactMetric(metric) {
 }
 function compactProjection(cell) {
   if (!cell?.parts) return cell;
-  const { testing, dummy, ptrList, shift } = cell.parts;
-  return { ...cell, parts: { testing, dummy, ptrList, shift } };
+  const { testing, dummy, ptrList, general, panel, evidenceWeight } = cell.parts;
+  return { ...cell, parts: { testing, dummy, ptrList, general, panel, evidenceWeight } };
 }
 export function interactivePayload(payload) {
   const { specs, ptrBuilds, wclCoverage } = payload;

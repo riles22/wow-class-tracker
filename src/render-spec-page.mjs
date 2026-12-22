@@ -28,6 +28,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { esc, scriptTagCount } from "./html-safety.mjs";
 import { PHASES, displayedLivePatch } from "./normalize.mjs";
+import { hasForecast } from "./render.mjs";
 import { VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
 import { siteNoticeLinesHTML } from "./site-notice.mjs";
 import { gameSwitchHTML } from "./sister-site.mjs";
@@ -502,7 +503,7 @@ export function renderSpecPage(spec, published, { template, phases = PHASES, sit
     const place = Number.isFinite(score) && peers.length > 1 ? ` (${tied ? "tied for " : ""}#${rank} of ${peers.length})` : "";
     return `${letterChip(tier, `lede-${bracket}`)} in ${word}${place}`;
   }).join(" and ");
-  const cycle = !phases.ptrSunset && (spec.projection?.raid || spec.projection?.mplus) && phases.ptr?.label;
+  const cycle = !phases.ptrSunset && ["raid", "mplus"].some(b => hasForecast(spec.projection?.[b])) && phases.ptr?.label;
   const lede = `<p class="lede">On the ${esc(meta.season)} consensus, ${esc(meta.name)} is ${summary}, among ${esc(roleGroup(spec.role))}.` +
     `${snapshot ? ` Latest snapshot ${time(snapshot)}.` : ""}${recentScores(spec, published)}</p>
 ${listImpact(spec, published)}

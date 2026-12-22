@@ -43,8 +43,19 @@
   as an input (.53), counts class specialists only as a panel of three (.49 against .00 for one), and
   stops scoring writeup verdicts and line counts. On 12.1 it tied v15 once next-season lists existed
   (50 and 51 of 80) and beat it before they did (39 against 33). It was designed with that answer
-  known, so it publishes nothing here: it is stored as `rivalProjection`, frozen at launch and graded
-  by the 12.2 report card.
+  known, so it was first recorded unpublished, as `rivalProjection`.
+- **2026-12-21: v17 becomes the published forecast and v15 the unpublished rival.** This reopens "do not
+  retune before both 12.2 checkpoints are graded" (2026-12-12), which only the owner can do, by
+  merging the change. The reason is the gap, not the weights: with no next-season list yet, v15 repeated
+  the live letter in 64 of 80 cells under the name of a forecast. The weights stay, and both models
+  are frozen at launch, so the report card still settles it out of sample.
+  - **A cell with no 12.2 evidence prints "No read" and the live grade.** v17 would otherwise print the
+    role's average as a letter, the same one for every such spec. That is 62 of 80 cells on the day.
+    The Timeline, the arrows, the digest and the spec pages follow the same test, `hasForecast`. The
+    hidden scores are still saved and graded.
+  - **Lists alone were tried and not chosen.** They matched 55 main letters against v17's 50, but only
+    41 against 43 when graded on the two outlets that had supplied no list.
+  - `forecastOf` treats a record with no `evidenceWeight` as whole, so the 12.1 record is unchanged.
 
 ---
 

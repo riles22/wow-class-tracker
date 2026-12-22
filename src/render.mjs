@@ -1151,8 +1151,8 @@ export { PHASES };
    v16 with the published model, not v13, to judge this one input.
    A raid cell's confidence loses that signal from its denominator, by the v3 rule that a
    signal the model never reads is not obtainable. */
-/* v17 (2026-12-21, owner request: "come up with the best way to forecast"). UNPUBLISHED: a rival
-   recorded and frozen beside the published model, so the 12.2 report card grades both.
+/* v17 (2026-12-21, owner request: "come up with the best way to forecast"). The published model.
+   v15 keeps running unpublished as its RIVAL, so the 12.2 report card grades both.
    The research is docs/forecast-research-2026-12-21.md. What it changes, and why:
      · The missing weight goes to the ROLE'S AVERAGE, not to last season. Until now the parts
        that existed were renormalized, so with no test numbers and no next-season list the
@@ -1164,6 +1164,8 @@ export { PHASES };
      · Class specialists count only as a panel of three or more (.49), one for healers (.60 on 14
        cells). One or two specialists said nothing (.00 and .06).
      · The writeup verdict (.17) and the count of tuning lines (.05) are shown, not scored.
+     · With no evidence from the coming patch the number is the role's average, which says
+       nothing about the spec, so the page shows no letter there (hasForecast below).
    Run on the data saved at the 12.1 freeze and graded at +28 days, it got 50 of 80 main letters
    against v15's 51, so it is no better once next-season lists exist. Without them it had 39
    against 33, and on opinions alone 43 against 28, with the average error down from 17.5 points
@@ -1195,17 +1197,24 @@ export const PROJECTION_MODELS = Object.freeze({
     confidence: Object.freeze({ high: 0.90, medium: 0.45 }) // evidence weight, last season excluded
   }) })
 });
-export const PROJECTION_VERSION = 15;
+export const PROJECTION_VERSION = 17;
 /* The unpublished shadow model (v14 note above). Computed beside the published model,
    stored as `shadowProjection` per spec and `shadowProjectionVersion` per snapshot and
    artifact, stripped from the page by publicationPayload. Graded by report-card.mjs. */
 export const SHADOW_PROJECTION_VERSION = 13;
-/* The unpublished trial: the published model plus raid testing (the v15 amendment above).
+/* The unpublished trial: v15 plus raid testing (the v15 amendment above).
    Stored as `trialProjection` and `trialProjectionVersion`, under the shadow's rules. */
 export const TRIAL_PROJECTION_VERSION = 16;
-/* The unpublished rival (the v17 note above), stored as `rivalProjection` and
-   `rivalProjectionVersion` under the same rules. */
-export const RIVAL_PROJECTION_VERSION = 17;
+/* The unpublished rival: v15, the published model until v17 (the v17 note above), stored as
+   `rivalProjection` and `rivalProjectionVersion` under the same rules. */
+export const RIVAL_PROJECTION_VERSION = 15;
+/* Whether a cell forecasts anything. A pooled model with no evidence from the coming patch
+   returns the role's average: a number to grade, never a letter to print. Saved snapshots keep
+   only the confidence tag, so there the model's version decides; every earlier model printed
+   its evidence-free cells, and its frozen records still do. */
+export const hasForecast = (cell, version = PROJECTION_VERSION) => cell?.tier != null && (cell.parts
+  ? cell.parts.evidenceWeight !== 0
+  : !(PROJECTION_MODELS[version]?.pooled && cell.confidence === "prior-only"));
 
 /* Rank-map version, stamped beside it. `snapshotStateOf().ranks` feeds movement
    comparison, and its meaning changed in the same commit as PROJECTION_VERSION v2:
@@ -1960,7 +1969,7 @@ export function empiricalAnchors(specs) {
    (v13, unpublished — see the v14 note) into `spec.shadowProjection`, which only
    snapshotStateOf and snapshot.mjs read and publicationPayload strips from the page. The
    trial (v16, the published model plus raid testing) goes into `spec.trialProjection` and the
-   rival (v17) into `spec.rivalProjection` alike. */
+   rival (v15) into `spec.rivalProjection` alike. */
 export function projections(specs, scales, creatorTakes, sources = [], scope = DEFAULT_SCOPE) {
   const metaNotes = creatorTakes?.metaNotes ?? [];
   const takes = creatorTakes?.takes ?? [];
@@ -2084,8 +2093,9 @@ export function historySeries(specs, scales, snapshots, projectionVersion = PROJ
       const e = snap.specs[key];
       row.raid.push(e?.scores?.raid ?? (e?.consensus?.raid != null ? midOf(e.consensus.raid) : null));
       row.mplus.push(e?.scores?.mplus ?? (e?.consensus?.mplus != null ? midOf(e.consensus.mplus) : null));
-      row.projRaid.push(projOk[i] ? (e?.projection?.raid?.score ?? null) : null);
-      row.projMplus.push(projOk[i] ? (e?.projection?.mplus?.score ?? null) : null);
+      const drawn = b => projOk[i] && hasForecast(e?.projection?.[b], projectionVersion) ? e.projection[b].score : null;
+      row.projRaid.push(drawn("raid"));
+      row.projMplus.push(drawn("mplus"));
     });
     out.specs[key] = row;
   }
@@ -2198,7 +2208,7 @@ export function projectionMovementFor(specs, scales, snapshot) {
     for (const bracket of ["raid", "mplus"]) {
       const now = s.projection?.[bracket];
       const was = prev.projection?.[bracket];
-      if (now?.tier && was?.tier && now.tier !== was.tier && bandIdx.has(now.tier) && bandIdx.has(was.tier)) {
+      if (hasForecast(now) && hasForecast(was) && now.tier !== was.tier && bandIdx.has(now.tier) && bandIdx.has(was.tier)) {
         projMovement[bracket] = {
           delta: bandIdx.get(was.tier) - bandIdx.get(now.tier),
           was: was.tier, since: snapshot.date,

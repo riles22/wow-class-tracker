@@ -17,8 +17,8 @@ the tracker has graded, 12.1 (Season 1 to Season 2).
    handed its weight to last season's letters. On the day this was written that was true of all 80
    forecast cells, and 64 of them showed the live letter again.
 
-Model v17 is the design that follows from this. It is computed and saved beside the published
-model, so the 12.2 report card will grade both.
+Model v17 is the design that follows from this. It is the published forecast, and v15, which it
+replaced, is still computed and saved beside it, so the 12.2 report card will grade both.
 
 ## How each input did
 
@@ -40,7 +40,7 @@ fell when whole classes were resampled.
 | Count of buff and nerf lines | 0.05 | | 0.11 | 0.00 |
 
 - M+ testing was 0.69 for damage specs, 0.22 for healers and 0.20 for tanks. The published model
-  already reads it for damage specs only.
+  (v15) already read it for damage specs only, and v17 does too.
 - Class specialists by panel size: one voice 0.00, two 0.06, three or more 0.49. Healers were the
   exception at 0.60, on 14 cells. Damage specs were 0.08 and tanks 0.09.
 - Creators who rank every spec improved as launch came closer: 0.11 on July 10, 0.33 on July 20,
@@ -91,7 +91,7 @@ average.
 Both models were run from the shipped code on the files saved at the freeze, and graded on main
 letters at +28 days. "Error" is the average distance from the settled score.
 
-| Evidence available | v15 (published) | v17 |
+| Evidence available | v15 | v17 (published) |
 |---|---|---|
 | Everything, as at the freeze | **51 of 80**, error 8.0 | 50 of 80, error 7.6 |
 | No next-season lists yet | 33 of 80, error 16.1 | **39 of 80**, error 10.7 |
@@ -108,6 +108,34 @@ not being confidently wrong, and in putting specs in a better order (0.53 agains
 The result barely moved across wide settings: the role average filling up to anywhere from .40 to
 1.20, creators at .30 to .90, a unanimous read worth 14 to 26 points. So none of them is finely
 tuned.
+
+## Should the lists simply decide?
+
+An [earlier review](forecast-review-2026-12-12.md) found that next-season lists alone matched more
+main letters than any blend, so this was tested too. Same method, +28 days, main letters of 80 and
+average error:
+
+| Forecast | Against all four outlets | Against Method and Archon only |
+|---|---|---|
+| Lists alone | 55, error 7.6 | 41, error 10.3 |
+| v17 (lists .60, tests .45) | 50, error 7.6 | 43, error 10.3 |
+| v17 with lists at 1.20 | 52, error 7.3 | 43, error 9.9 |
+| v17 with lists at 1.80 | 55, error 7.2 | 45, error 9.7 |
+| v17 with tests at .20 | 51, error 7.6 | 46, error 10.1 |
+
+- **Most of the lead is circular.** Wowhead and Icy Veins supplied the lists and are also half of the
+  answer. Against the two outlets that supplied none, lists alone come out behind the blend.
+- **A heavier list weight points the right way, but the gain is small.** Doubling it takes 0.3 off an
+  average error of 7.6. Its letter gain of 2 has a range of −3 to +7.
+- **So the weights stay.** They would be the first thing to change if 12.2 says the same. The launch
+  freeze already stores a lists-only benchmark, so that comparison is set up in advance.
+
+## What readers see
+
+A cell with no 12.2 evidence is only its role's average, which says nothing about the spec. The page
+prints "No read" there with the live grade, and no letter. On the day of this change that was 62 of 80
+cells. They fill in as test results, next-season lists and rankings arrive. The hidden numbers are still
+saved and graded, so leaving them off the page cannot flatter the score.
 
 ## What this does not prove
 

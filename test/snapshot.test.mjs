@@ -210,7 +210,7 @@ test("--frozen records the published forecast AND the v13 shadow", async () => {
     assert.equal(art.shadowProjectionVersion, 13);
     assert.equal(art.trialProjectionVersion, 16);
     assert.equal(snap.trialProjectionVersion, 16);
-    assert.deepEqual([art.rivalProjectionVersion, snap.rivalProjectionVersion], [17, 17]);
+    assert.deepEqual([art.rivalProjectionVersion, snap.rivalProjectionVersion], [15, 15]);
     assert.equal(snap.projectionVersion, PROJECTION_VERSION);
     assert.equal(snap.shadowProjectionVersion, 13);
     for (const [key, cell] of Object.entries(art.cells)) {

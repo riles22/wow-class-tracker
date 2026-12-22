@@ -18,7 +18,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildPayload, buildRealmOf, feedEntryLabel } from "./render.mjs";
+import { buildPayload, buildRealmOf, feedEntryLabel, hasForecast } from "./render.mjs";
 import { OFFICIAL_NOTE_SOURCES, noteUrl } from "./official-notes.mjs";
 import { LOG_WARN_BYTES, READ_GATE_BYTES, oversizedLogsAt, skillOf } from "./check-skill-logs.mjs";
 import { cycleCoverage, coverageDelta } from "./coverage.mjs";
@@ -67,8 +67,10 @@ export function tierMoves(oldPayload, newPayload) {
       const ct = t => t?.tier ?? null;
       if (ct(o.consensus?.[b]) !== ct(s.consensus?.[b]) && (ct(o.consensus?.[b]) || ct(s.consensus?.[b])))
         parts.push(`consensus ${TIER_LABEL[b]} ${ct(o.consensus?.[b]) ?? "—"} → ${ct(s.consensus?.[b]) ?? "—"}`);
-      if (ct(o.projection?.[b]) !== ct(s.projection?.[b]) && (ct(o.projection?.[b]) || ct(s.projection?.[b])))
-        parts.push(`${ours} ${TIER_LABEL[b]} ${ct(o.projection?.[b]) ?? "—"} → ${ct(s.projection?.[b]) ?? "—"}`);
+      // The page prints no letter where the forecast has nothing to go on, so neither does this.
+      const fc = p => hasForecast(p) ? p.tier : null;
+      if (fc(o.projection?.[b]) !== fc(s.projection?.[b]))
+        parts.push(`${ours} ${TIER_LABEL[b]} ${fc(o.projection?.[b]) ?? "no read"} → ${fc(s.projection?.[b]) ?? "no read"}`);
       for (const [id, name] of srcNames) {
         const ov = o.ratings?.[b]?.[id] ?? null, nv = s.ratings?.[b]?.[id] ?? null;
         if (ov !== nv && (ov || nv)) parts.push(`${name} ${TIER_LABEL[b]} ${ov ?? "—"} → ${nv ?? "—"}`);
