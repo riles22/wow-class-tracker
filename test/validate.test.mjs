@@ -283,7 +283,8 @@ test("meta-outlook notes may only be authored by a generalCreators entry", async
 test("a spec with an omitted ptr key is valid (same as ptr: null)", async () => {
   const data = await loadData(ROOT);
   const clone = structuredClone(data);
-  delete clone.specs.find(s => s.ptr === null).ptr;
+  // Any spec will do. Looking for one whose ptr is null fails once all 40 have a writeup.
+  delete clone.specs[0].ptr;
   assert.deepEqual(validateData(clone), []);
 });
 
@@ -385,9 +386,19 @@ test("pending transcript lanes: an examined video carries exactly ONE record", a
   assert.deepEqual(validateData(data).filter(e => e.includes("exactly ONE record")), []);
 });
 
+/* The upkeep-gate tests plant an entry about Outlaw Rogue's set, so they own both sides of the
+   comparison: the stored set date and the feed. Until 2026-12-21 they borrowed the committed
+   ones, and a real live hotfix to Outlaw's set bonus would have moved that date past the
+   planted entries and failed the nightly that logged it. */
+async function outlawSetFixture() {
+  const data = structuredClone(await loadData(ROOT));
+  data.ptrBuilds.builds = [];
+  data.specs.find(s => s.class === "Rogue" && s.spec === "Outlaw").tierSet.asOf = "2026-07-01";
+  return data;
+}
+
 test("tier-set upkeep gate: a build highlight naming a spec + set keyword forces tierSet.asOf forward", async () => {
-  const data = await loadData(ROOT);
-  const broken = structuredClone(data);
+  const broken = await outlawSetFixture();
   // Plant a new build whose highlight touches Outlaw Rogue's tier set. Live realm: since the
   // 12.2 open a PTR-realm set line owes the live tierSet nothing while a cycle is open.
   broken.ptrBuilds.builds.unshift({
@@ -407,8 +418,7 @@ test("tier-set upkeep gate: a build highlight naming a spec + set keyword forces
 });
 
 test("tier-set upkeep gate: ignores highlights without a set keyword or naming no spec", async () => {
-  const data = await loadData(ROOT);
-  const broken = structuredClone(data);
+  const broken = await outlawSetFixture();
   broken.ptrBuilds.builds.unshift({
     date: "2026-07-19", label: "test build", forumPostNumber: 99, realm: "live",
     forumUrl: "https://us.forums.blizzard.com/en/wow/t/x/1/99",
@@ -422,8 +432,7 @@ test("tier-set upkeep gate: ignores highlights without a set keyword or naming n
 });
 
 test("tier-set upkeep gate: matches the '(Class — Spec)' suffix form and the piece idiom", async () => {
-  const data = await loadData(ROOT);
-  const broken = structuredClone(data);
+  const broken = await outlawSetFixture();
   broken.ptrBuilds.builds.unshift({
     date: "2026-07-19", label: "test build", forumPostNumber: 99, realm: "live",
     forumUrl: "https://us.forums.blizzard.com/en/wow/t/x/1/99",
@@ -438,7 +447,7 @@ test("tier-set upkeep gate: matches the '(Class — Spec)' suffix form and the p
    bonuses, or 12.2 edits to the Season 2 ones) owes it nothing; a live-realm one still
    does; and between cycles every entry counts, as it did before this change. */
 test("tier-set upkeep gate: while a cycle is open a PTR-realm set line owes the live tierSet nothing", async () => {
-  const data = await loadData(ROOT);
+  const data = await outlawSetFixture();
   assert.ok(PHASES.ptr, "this test describes the open-cycle state the committed PHASES is in");
   const ptrLine = {
     date: "2026-12-31", forumPostNumber: 997, kind: "build", realm: "ptr", patch: "12.2",
@@ -448,7 +457,7 @@ test("tier-set upkeep gate: while a cycle is open a PTR-realm set line owes the 
   };
   const ptr = structuredClone(data);
   ptr.ptrBuilds.builds.unshift(structuredClone(ptrLine));
-  assert.deepEqual(validateData(ptr).filter(e => e.includes("tierSet.asOf")), [],
+  assert.deepEqual(validateData(ptr).filter(e => e.includes("tierSet.asOf") && e.includes("whose notes touched")), [],
     "a 12.2 PTR set line must not demand Season 3 bonuses in the live Season 2 field");
 
   const live = structuredClone(data);
@@ -487,10 +496,10 @@ test("a new writeup must carry ptr.asOf; the grandfather list is empty since the
   assert.deepEqual(validateData(data).filter(e => /asOf/.test(e)), [],
     "the committed data must pass as-is");
 
-  // A spec that has no writeup today gets one, undated: rejected.
+  // A spec gets an undated writeup: rejected. It overwrites whatever that spec holds, because
+  // waiting for a spec without one would fail as soon as all 40 have a writeup.
   const added = structuredClone(data);
-  const fresh = added.specs.find(s => !s.ptr);
-  assert.ok(fresh, "expected at least one untracked spec to use as the fixture");
+  const fresh = added.specs[0];
   fresh.ptr = { verdict: "Mixed", summary: "s", changes: ["c"], sourceLabel: "Someone (Server) — Discord" };
   assert.ok(validateData(added).some(e => e.includes(`${fresh.class} / ${fresh.spec} writeup needs ptr.asOf`)),
     "a NEW undated writeup is exactly what this gate exists to stop");
@@ -505,7 +514,9 @@ test("a new writeup must carry ptr.asOf; the grandfather list is empty since the
   const dated = bad.specs.find(s => s.class === fresh.class && s.spec === fresh.spec);
   dated.ptr.asOf = "July 2026";
   assert.ok(validateData(bad).some(e => e.includes("ptr.asOf must be YYYY-MM-DD")));
-  dated.ptr.asOf = "2027-01-01";
+  // Far enough ahead that the calendar never reaches it. This was 2027-01-01, which stops being
+  // a future date on 2026-12-31 UTC and would have failed every publish from that hour.
+  dated.ptr.asOf = "2099-01-01";
   assert.ok(validateData(bad).some(e => /ptr\.asOf is future-dated/.test(e)),
     "a writeup cannot be dated after the data it describes");
 

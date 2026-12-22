@@ -139,6 +139,9 @@ test("freezeSeason refuses to freeze an outlet that is merely BEHIND", { skip: !
   try {
     await cp(path.join(ROOT, "data"), path.join(dir, "data"), { recursive: true });
     await cp(path.join(ROOT, ".git"), path.join(dir, ".git"), { recursive: true });
+    /* Start from an empty archive. The publish job freezes the first outlet to leave the live
+       season BEFORE it runs this suite, so the copied archive can already hold a real record. */
+    await writeFile(path.join(dir, ARCHIVE), "{}\n");
 
     const srcPath = path.join(dir, "data", "sources.json");
     const reg = JSON.parse(await readFile(srcPath, "utf8"));

@@ -95,6 +95,11 @@ test("CLI freeze records the same lists-only receipt in both files and scores bo
     const page = method.pages.find(p => p.bracket === "raid" && !p.ancillary);
     Object.assign(page, { seasonVerified: predictionSeason(), snapshot: "2027-01-01", published: "2027-01-01" });
     await writeFile(registry, JSON.stringify(sources));
+    // The 40 pairs below are this test's own: a spec Method leaves unplaced must not change them.
+    const specsFile = path.join(dir, "data", "specs.json");
+    const specs = JSON.parse(await readFile(specsFile, "utf8"));
+    for (const s of specs) s.ratings.raid.method ??= "B";
+    await writeFile(specsFile, JSON.stringify(specs, null, 2) + "\n");
     run(process.execPath, "src/snapshot.mjs", "--frozen", "2027-01-01");
     const data = await loadData(dir);
     const art = data.frozenForecast;
