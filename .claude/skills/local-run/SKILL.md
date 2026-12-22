@@ -280,8 +280,9 @@ not moved since 2026-08-25 when the lane took them on.
    `archon-survivability`. `previousAsOf` and `newAsOf` are the key's stored date before
    and after the lane, read the way `check-refresh` reads it: the rows' `asOf` for the six
    number keys, the registry `snapshot` for the other two.
-   - `success` only when the key's series were all written and its stored date is within a
-     day of the run, which `--manifest` enforces: `archon-popularity` needs both Popularity
+   - `success` only when the key's series were all written and its stored date is fresh,
+     which `--manifest` enforces: a number key's `asOf` within a day of the run, a page key's
+     `snapshot` on or after the UTC day the run started. `archon-popularity` needs both Popularity
      series, `archon-survivability` the stamped Survivability entry, and `archon-tiers` all
      six letter pages.
    - `partial`, with a detail, when the key's series were unchanged (`=`), survivability
