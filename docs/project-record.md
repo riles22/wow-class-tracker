@@ -13,6 +13,98 @@
   moved here. The same day the owner decided that code, test, workflow and docs changes go through a
   pull request, whichever agent wrote them: on 2026-12-12 and 12-13, 16 code changes were pushed
   straight to `master`, so their tests ran only after the site had been updated.
+- **2026-12-21: preparing the 12.2 launch and the Season 3 switch** (owner approved, findings B2 to B8
+  and E4 of that day's audit). The steps are in `docs/s3-flip-runbook.md`. A simulated switch had
+  failed for reasons nobody would have seen until the day:
+  - *Warcraft Logs recipe in one place.* It was spread over `src/wcl-live.mjs`, `src/validate.mjs` and
+    two patterns in `data/required-sources.json`. New boards start empty (Season 2's first rows landed
+    on day 18), so the normal minimums of 200 and 280 rows would have stopped every night. `firstWeeks`
+    lowers them until a date, at most 42 days after the season starts, and expires by itself: the
+    source minimum lowered for Season 2 had its restore date moved twice.
+  - *A bracket with no letters is refused*, not published as dashes. Validation judges raid and Mythic+
+    separately, because one empty column is as wrong as two.
+  - *The freeze has guards.* `--frozen` refuses once the phase is live, and refuses a second freeze in
+    the cycle without `--refreeze`, since the newest freeze is the graded one. A live phase whose cycle
+    was never frozen is a validation error and not a heartbeat alert: only a reviewed edit can cause it,
+    so it should stop that edit. An equivalent retry on the same date still keeps the first record.
+  - *`live-patch-label` reads the patch the page shows* (`displayedLivePatch`). It read `livePatch`,
+    so the correct launch label "12.2" could never have cleared it.
+  - *Tier sets.* `src/season-sets.mjs` drafts all 40 from the feed, word for word with citations, into a
+    file outside `data/`, because the nightly's agent may write `data/`. A person dates each one before
+    `--apply` accepts it, and `--apply` works only once the season has changed.
+  - *The rehearsal* (`src/rehearse-season-flip.mjs`) makes the whole switch in a throwaway clone. It is in
+    `src/` because `node --test` runs every file under `test/`. It found that the switch commit must
+    contain a snapshot, dated after the freeze: without one, each later night compared Season 3 letters
+    with Season 2 ones, 34 moves against a limit of 25. Tests that failed only because the season or
+    the phase had changed now plant their own data. Four pinned tests stay, so that the season
+    cannot change unnoticed.
+  - *Page size.* The digest warns from 90% of the home page's 416 KiB gzip limit, which now lives in
+    `src/page-weight.mjs`.
+- **2026-12-21: how a patch line's direction is read** (audit A1). The reader took a price for an
+  effect and a drawback for a gain: "Shield Block now reduces damage taken by 15% (was 20%)" read as
+  a buff, and 10 of 19 constructed phrasings came out backwards. Now 0 of 19 do. The changes: damage
+  taken runs the other way, a removed effect ("no longer increases …") flips, a cost stays a cost in
+  a "(was N)" comparison, a developers' note and a "rather than …" tail are not read, and a
+  redesign with no before-and-after numbers casts no vote. A redesign still dates the spec's latest
+  tuning; the first version dropped that too, and an old Affliction writeup counted again. Measured
+  on `5f28753`: 36 of 636 stored lines read differently and 4 specs' forecasts move, by 3 to 11
+  points (Feral, Beast Mastery, Assassination, Affliction). `PROJECTION_VERSION` stays 15: this
+  changes what counts as evidence for every model alike, the 2026-12-05 precedent.
+- **2026-12-21: Archon's letters count after two agreeing days** (audit A5, owner go-ahead the same
+  day). From December 5 to 21 the consensus changed letter 40 times. Archon caused all 40, and 18
+  went straight back, while its numbers moved about 1%. Replayed with the shipped code, the rule
+  gives 21 changes and 6 reversals. Three days gave 17 and 3 for a longer delay, and was not chosen.
+  The waiting letter is stored apart (`pendingRatings`), so `ratings` stays the letter that counts
+  and the grading, history and churn checks read it unchanged. `CONSENSUS_VERSION` stays 7: the audit
+  expected a bump, but nothing is re-scored when the rule lands, so there is no boundary to mark.
+- **2026-12-21: one meaning of "behind"** (audit A6). The count above the grid used 14 days for every
+  tier list while "Exclude outdated lists" used each list's own limit. Both now use the list's own.
+- **2026-12-21: the source warning names test cuts only when a forecast cell reads them** (audit A2).
+  It said the forecast's test term "still comes from the frozen … cuts" while no cell read any.
+- **2026-12-21: a rival forecast, v17, is recorded beside the published one** (owner request: find the
+  best way to forecast). The study is [forecast-research-2026-12-21.md](forecast-research-2026-12-21.md).
+  Last season's letters had a .06 correlation with the settled Season 2 lists, yet renormalizing gave
+  them the whole forecast wherever evidence was missing, which was all 80 cells that day. v17 keeps
+  the D3 weights, lets the role's average fill the gap instead, counts creators who rank every spec
+  as an input (.53), counts class specialists only as a panel of three (.49 against .00 for one), and
+  stops scoring writeup verdicts and line counts. On 12.1 it tied v15 once next-season lists existed
+  (50 and 51 of 80) and beat it before they did (39 against 33). It was designed with that answer
+  known, so it was first recorded unpublished, as `rivalProjection`.
+- **2026-12-21: v17 becomes the published forecast and v15 the unpublished rival.** This reopens "do not
+  retune before both 12.2 checkpoints are graded" (2026-12-12), which only the owner can do, by
+  merging the change. The reason is the gap, not the weights: with no next-season list yet, v15 repeated
+  the live letter in 64 of 80 cells under the name of a forecast. The weights stay, and both models
+  are frozen at launch, so the report card still settles it out of sample.
+  - **A cell with no 12.2 evidence prints "No read" and the live grade.** v17 would otherwise print the
+    role's average as a letter, the same one for every such spec. That is 62 of 80 cells on the day.
+    The Timeline, the arrows, the digest and the spec pages follow the same test, `hasForecast`. The
+    hidden scores are still saved and graded.
+  - **Lists alone were tried and not chosen.** They matched 55 main letters against v17's 50, but only
+    41 against 43 when graded on the two outlets that had supplied no list.
+  - `forecastOf` treats a record with no `evidenceWeight` as whole, so the 12.1 record is unchanged.
+- **2026-12-21: publish safeguards** (audit 2026-12-21, owner-approved). Wrong entries
+  planted one at a time passed every gate and moved forecast letters. What each new rule stops:
+  - *PTR feed numbers (A3).* Subtlety's "-13%" typed as "+13%" passed every gate. Every new or
+    changed PTR line's numbers must now be in the cited official post, read by the same collector
+    as the live hotfix posts (`src/ptr-note-numbers.mjs`). All 92 lines of the cycle pass. It
+    cannot see a wrong ability name, two right numbers swapped inside one spec, or a line with no
+    number. An unreachable topic stops only a night that adds or changes a PTR line.
+  - *Page dates (A4).* A `success` row for a page source needs a `snapshot` on or after the UTC day
+    of the run's `startedAt`; the old one-day margin let yesterday's read vouch for tonight.
+  - *Archon's season (D7).* Only its M+ pages print "Season N", so a raid page is refused when
+    another page of the same capture shows a different season, and `--season=sN` is the way to
+    file a real move.
+  - *Mythicstats dates (B1).* An unchanged share keeps its date only when that date is on or after
+    `PHASES.liveSince`. Otherwise a new season's equal share would carry last season's date.
+  - *Local pushes (E7).* They ran no publish gate. `npm run gates:local` compares with the
+    published commit, not `HEAD`, so committing first cannot hide a change. Approvals are by
+    finding, never blanket, and row drops, season labels and unread sources have none, as in the
+    nightly. Replayed over the 23 local runs since 2026-12-06, it had no false finding.
+- **2026-12-21: the heartbeat keeps its 19:23 slot and counts Mondays by slot.** The audit proposed a
+  22:30 cron (A8) after judging the run as if it started on time. It never does: its last 80
+  scheduled runs started 0.8 to 20.3 hours late, median 4.5. With those delays the present slot would
+  have caught a missed night on all 49 days since October 28, so the move was dropped. The same delays
+  put most runs past UTC midnight, and the reminder read the clock: 6 of 13 Mondays had none.
 - **2026-12-21: the typefaces are served from this site** (owner decision, "Download them"). The
   2026-07 audits had deferred this because embedding fonts would bloat the page; these are separate
   files, 106 KB in all, so the page does not grow. Google's stylesheet held up the first paint of
@@ -1769,7 +1861,8 @@ and the page's own `published` date rides alongside `snapshot`.
    Zones 46/47 are S1 history; zones 52/54/56 are the closed PTR cycle. Their stored
    names and values are retained as historical receipts, not refreshed or reinterpreted.
    The old PTR 'raw DPS/player' labels are historical terminology, not a verified
-   description of current WoW rankings. `RAW_RECIPES` stays empty. `wcl-probe.mjs` is a
+   description of current WoW rankings. Their recipe code was removed on 2026-12-21 (it had
+   been retired since 2026-08-18 and nothing called it). `wcl-probe.mjs` is a
    read-only supported-API diagnostic, not a data refresh. New cycle/zone configuration
    needs a reviewed recipe change; never infer identity from shared names or ID patterns.
    **Partition supersession (guard since 2026-09-25):** WCL has added a partition per

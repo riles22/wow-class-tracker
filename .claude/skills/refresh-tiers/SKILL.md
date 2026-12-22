@@ -47,7 +47,10 @@ Fetch the current Midnight tier lists live and merge them into `data/specs.json`
    (JSON-LD `dateModified`, or the in-body "Last UPDATED" line) as well as `snapshot`.
 3. Write rows `[{class, spec, bracket: "raid"|"mplus", source, tier}]` using the EXACT
    class/spec names from `data/specs.json` to a scratch file.
-4. `node src/apply-ratings.mjs <file>` — refuses to write on unmatched rows.
+4. `node src/apply-ratings.mjs <file>` — refuses to write on unmatched rows. **Apply every Archon
+   row each day, the unchanged ones included**: a new Archon letter counts only when the reads of two
+   different days agree (`consensus.twoReadSources`), and the second read is what confirms it. The
+   command lists the letters it is holding. Never edit `pendingRatings` or force one through.
 5. Update `snapshot` dates (and moved URLs) in `data/sources.json`.
 5b. **If this run changed ANY `seasonVerified` value, run `node src/freeze-season.mjs`
    BEFORE the verify below** (audit 2026-08-14 — this step was missing entirely, which is
@@ -121,9 +124,10 @@ Fetch the current Midnight tier lists live and merge them into `data/specs.json`
   Icy Veins, Method, Wowhead, Archon.**
 - **A 200 is not freshness — check the page's OWN published date.** The wowmeta freeze
   went unnoticed for a week because every run fetched successfully, parsed 40/40 rows,
-  logged "0 moves", and wrote today's date. Nothing in the tracker surfaces a stale
-  *tier-list* source: `check-refresh`'s staleness gate reads the agent-written
-  `snapshot`, and `dataHealth()` only inspects metrics / ptrDummy / fightProfile. So for
+  logged "0 moves", and wrote today's date. The age check reads our own
+  `snapshot`, so it cannot see this. Since August 2026 the heartbeat also checks the date a
+  page prints about itself, where its requirement carries a `published` block
+  (`method-published`, `icyveins-published`), but only from what was recorded. So for
   every tier source, read the date the page publishes about itself — JSON-LD
   `dateModified`, a "Last updated" string, Archon's `lastUpdated`, WoWMeta's
   "Last updated:" — and log it. If it disagrees with the transport you used, say so and

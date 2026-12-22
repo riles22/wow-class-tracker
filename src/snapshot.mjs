@@ -1,6 +1,8 @@
 /* Write a comparable-state snapshot to data/history/<date>.json.
    Run AFTER a refresh + build — the next build shows movement (tier ▲▼, rank deltas)
-   against the latest snapshot on disk. Usage: node src/snapshot.mjs [YYYY-MM-DD] */
+   against the latest snapshot on disk. Usage: node src/snapshot.mjs [YYYY-MM-DD]
+   Owner only, once per cycle: --frozen declares the forecast the report card grades, and
+   --frozen --refreeze replaces an earlier declaration in the same cycle. */
 
 import { writeFile, mkdir, readFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -8,7 +10,7 @@ import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { loadData } from "./validate.mjs";
-import { buildPayload, ptrTierRead, snapshotStateOf, PROJECTION_VERSION, SHADOW_PROJECTION_VERSION, TRIAL_PROJECTION_VERSION, RANK_VERSION, CONSENSUS_VERSION, SNAPSHOT_PHASE } from "./render.mjs";
+import { buildPayload, ptrTierRead, snapshotStateOf, PROJECTION_VERSION, SHADOW_PROJECTION_VERSION, TRIAL_PROJECTION_VERSION, RIVAL_PROJECTION_VERSION, RANK_VERSION, CONSENSUS_VERSION, SNAPSHOT_PHASE } from "./render.mjs";
 import { consensusTier, PHASES } from "./normalize.mjs";
 import { captureSourceReceipts } from "./source-predictions.mjs";
 import { captureCreatorPredictions, validateCreatorPredictions } from "./creator-predictions.mjs";
@@ -47,8 +49,32 @@ export function freezeListBenchmark(specs, { sources, scales }, targetSeason, da
   return { version: 1, targetSeason, cells };
 }
 
-export async function snapshot(root = ROOT, date = new Date().toISOString().slice(0, 10), { frozen = false } = {}) {
+/* When a freeze may be declared (2026-12-21, audit B5). Both rules guard mistakes that
+   nothing later could show: a forecast frozen after the season switch has already read the
+   answer, and a second freeze silently becomes the graded one, because the report card and
+   the page both take the newest. A retry on the same date is not judged here: snapshot()
+   compares it with the saved record and keeps the original (docs/source-predictions.md). */
+async function assertFreezeAllowed(root, date, phase, refreeze) {
+  if (!/-ptr$/.test(phase)) {
+    throw new Error(`snapshot --frozen: SNAPSHOT_PHASE is "${phase}", not a PTR phase, so this data is no longer from before the launch. ` +
+      `Freeze before the season switch. If the switch is already made, freeze from the last commit before it (docs/s3-flip-runbook.md)`);
+  }
+  const dir = path.join(root, "data", "forecasts");
+  const files = await readdir(dir).catch(error => { if (error.code === "ENOENT") return []; throw error; });
+  for (const file of files.filter(f => /^frozen-\d{4}-\d{2}-\d{2}\.json$/.test(f) && f !== `frozen-${date}.json`).sort()) {
+    const other = JSON.parse(await readFile(path.join(dir, file), "utf8"));
+    if (other.phase !== phase) continue;
+    if (!refreeze) throw new Error(`snapshot --frozen: this cycle ("${phase}") was already frozen on ${other.date} (data/forecasts/${file}). ` +
+      `A second freeze would become the graded forecast. To replace it on purpose, add --refreeze; the earlier file stays as a record`);
+    if (other.date > date) throw new Error(`snapshot --frozen --refreeze: ${date} is before the existing freeze of ${other.date}, which would stay the graded one. Use a later date`);
+  }
+}
+
+// `phase` is a parameter for the tests alone: every real caller takes the committed one.
+export async function snapshot(root = ROOT, date = new Date().toISOString().slice(0, 10), { frozen = false, refreeze = false, phase = SNAPSHOT_PHASE } = {}) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`snapshot date must be YYYY-MM-DD, got "${date}"`);
+  if (refreeze && !frozen) throw new Error("snapshot: --refreeze only means something together with --frozen");
+  if (frozen) await assertFreezeAllowed(root, date, phase, refreeze);
   const data = await loadData(root);
   const payload = buildPayload(data);
   const creatorErrors = validateCreatorPredictions(data.creatorPredictions, { specs: data.specs, community: data.community });
@@ -150,9 +176,14 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
   const trialVersion = payload.meta?.frozenForecast
     ? (data.frozenForecast?.trialProjectionVersion ?? null) : TRIAL_PROJECTION_VERSION;
   const hasTrial = trialVersion != null && payload.specs.some(sp => sp.trialProjection);
-  const snap = { date, phase: SNAPSHOT_PHASE, projectionVersion: projVersion,
+  // And the rival (render.mjs, the v17 note).
+  const rivalVersion = payload.meta?.frozenForecast
+    ? (data.frozenForecast?.rivalProjectionVersion ?? null) : RIVAL_PROJECTION_VERSION;
+  const hasRival = rivalVersion != null && payload.specs.some(sp => sp.rivalProjection);
+  const snap = { date, phase, projectionVersion: projVersion,
     ...(hasShadow ? { shadowProjectionVersion: shadowVersion } : {}),
     ...(hasTrial ? { trialProjectionVersion: trialVersion } : {}),
+    ...(hasRival ? { rivalProjectionVersion: rivalVersion } : {}),
     rankVersion: RANK_VERSION, consensusVersion: CONSENSUS_VERSION,
     ...(frozen || carriedFrozen ? { frozen: true } : {}),
     sourceReceipts,
@@ -192,6 +223,8 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
           ? { shadow: { raid: sp.shadowProjection.raid ?? null, mplus: sp.shadowProjection.mplus ?? null } } : {}),
         ...(hasTrial && sp.trialProjection
           ? { trial: { raid: sp.trialProjection.raid ?? null, mplus: sp.trialProjection.mplus ?? null } } : {}),
+        ...(hasRival && sp.rivalProjection
+          ? { rival: { raid: sp.rivalProjection.raid ?? null, mplus: sp.rivalProjection.mplus ?? null } } : {}),
         /* The consensus this forecast was built on, cell by cell, INCLUDING which
            contributors were frozen (2026-08-09). `sourceDates` below records each source's
            NEWEST page snapshot, which for an outlet that has moved to the next season is
@@ -213,10 +246,11 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
       };
     }
     const artifact = {
-      kind: "frozen-forecast", date, phase: SNAPSHOT_PHASE,
+      kind: "frozen-forecast", date, phase,
       projectionVersion: PROJECTION_VERSION,
       ...(hasShadow ? { shadowProjectionVersion: shadowVersion } : {}),
       ...(hasTrial ? { trialProjectionVersion: trialVersion } : {}),
+      ...(hasRival ? { rivalProjectionVersion: rivalVersion } : {}),
       rankVersion: RANK_VERSION,
       consensusVersion: CONSENSUS_VERSION,
       gitSha: sha, dataSha256: hash.digest("hex"),
@@ -265,7 +299,7 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
     const substanceOf = (a, withReceipts) => JSON.stringify({
       kind: a.kind, date: a.date, phase: a.phase,
       projectionVersion: a.projectionVersion, shadowProjectionVersion: a.shadowProjectionVersion,
-      trialProjectionVersion: a.trialProjectionVersion,
+      trialProjectionVersion: a.trialProjectionVersion, rivalProjectionVersion: a.rivalProjectionVersion,
       rankVersion: a.rankVersion,
       consensusVersion: a.consensusVersion,
       ...(withReceipts ? { targetSeason: a.targetSeason, sourceReceipts: a.sourceReceipts,
@@ -307,9 +341,9 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   try {
-    const frozen = process.argv.includes("--frozen");
+    const frozen = process.argv.includes("--frozen"), refreeze = process.argv.includes("--refreeze");
     const dateArg = process.argv.slice(2).find(a => !a.startsWith("--"));
-    const result = await snapshot(ROOT, dateArg || undefined, { frozen });
+    const result = await snapshot(ROOT, dateArg || undefined, { frozen, refreeze });
     if (result.skippedFrozenDate) {
       console.log("· no snapshot written (frozen-date collision — see the notice above); exit 0, the run is not at fault");
     } else {

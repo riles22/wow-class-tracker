@@ -170,7 +170,7 @@ test("every spec has exactly one page, its letters are the payload's, and the si
     }
     const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
     const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]);
-    const top = (await readdir(dist)).filter(f => f.endsWith(".html"));
+    const top = (await readdir(dist)).filter(f => f.endsWith(".html") && f !== "404.html"); // the error page has no address
     assert.deepEqual([...locs].sort(),
       [...top.map(name => SITE_URL + (name === "index.html" ? "" : name)), ...plan.map(p => SITE_URL + p.name), ...roles.map(r => SITE_URL + r)].sort(),
       "one <loc> per page written, no page missing and no address without a page");
@@ -432,6 +432,14 @@ test("the opening comparison names omitted lists, unchanged grades and missing v
   assert.ok(!render().includes("raid would"));
 });
 
+test("a letter waiting for its second read is named beside the letter in force", async () => {
+  const template = await readFile(path.join(ROOT, "src", "spec-page-template.html"), "utf8");
+  const { plain, published } = fixture();
+  plain.consensus = { raid: { tier: "S", score: 90, perSource: [{ source: "alpha", tier: "S", score: 90 }] }, mplus: null };
+  plain.pendingRatings = { raid: { alpha: { tier: "Z", seen: "2030-01-02" } } };
+  assert.match(renderSpecPage(plain, published, { template, phases, siteUrl: SITE_URL }), /showed Z on <time[^>]*>[^<]*<\/time>, counts if the next day agrees/);
+});
+
 test("static history keeps reversals, coverage and method boundaries separate from dated live opinions and game updates", async () => {
   const template = await readFile(path.join(ROOT, "src", "spec-page-template.html"), "utf8");
   const { plain, published } = fixture();
@@ -551,6 +559,9 @@ test("a spec page escapes everything it prints, dashes an unrated bracket and ke
   healer.projection = { raid: { tier: "A" } };
   const during = renderSpecPage(healer, published, { template, phases, siteUrl: "https://example.test/" });
   assert.ok(during.includes("See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports."));
+  healer.projection = { raid: { tier: "A", confidence: "prior-only", parts: { evidenceWeight: 0 } } };
+  assert.ok(!renderSpecPage(healer, published, { template, phases, siteUrl: "https://example.test/" }).includes("PTR forecast"),
+    "no letter on the main page, so none is promised here");
   const between = renderSpecPage(healer, published, { template, phases: { ...phases, ptr: null }, siteUrl: "https://example.test/" });
   assert.ok(between.includes("Check for patch notes, expert takes and bug reports.") && between.includes("among healers"));
   assert.ok(!between.includes("PTR forecast"));

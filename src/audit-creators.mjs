@@ -55,8 +55,8 @@ for (const c of creators)
       add("HIGH", "scope", `${c.class}/${c.name}: scoped to "${sp}", which is not a ${c.class} spec`);
 
 /* HIGH — the firewall, both directions. A creator holding specialist takes[] AND sitting
-   in generalCreators[] is counted twice by projectionFor: once in the expert lane (up to
-   ±12 where the cell is prior-only) and again as the ±3 meta nudge. validate.mjs blocks
+   in generalCreators[] is counted twice by projectionFor: once in the specialist panel and
+   again among the creators who rank every spec. validate.mjs blocks
    this since 2026-08-08; kept here so the audit reports the whole picture in one place. */
 for (const t of liveTakes)
   if (generalNames.has(t.creator))

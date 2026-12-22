@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { OFFICIAL_NOTE_SOURCES, sectionsForPost, postReceipt, pendingLedger, validateOfficialNotes, officialNotesView, noteHash } from "../src/official-notes.mjs";
+import { OFFICIAL_NOTE_SOURCES, openPtrNoteSources, sectionsForPost, postReceipt, pendingLedger, validateOfficialNotes, officialNotesView, noteHash } from "../src/official-notes.mjs";
 import { fetchOfficialNotes, fetchNoteJSON } from "../src/fetch-official-notes.mjs";
 import { checkOfficialNotes } from "../src/check-official-notes.mjs";
 import { buildPayload, PHASES } from "../src/render.mjs";
@@ -46,7 +46,7 @@ function resolved(e = evidence(), sources = SOURCES) {
   }
   return ledger;
 }
-const check = (ledger, e = evidence(), baseLedger = ledger) => checkOfficialNotes({ ledger, evidence: e, baseLedger, specs: roster, ptrBuilds, now: NOW, sources: SOURCES });
+const check = (ledger, e = evidence(), baseLedger = ledger) => checkOfficialNotes({ ledger, evidence: e, baseLedger, specs: roster, ptrBuilds, now: NOW, sources: SOURCES, ptrSources: [] });
 const validate = (ledger, options = {}) => validateOfficialNotes(ledger, { specs: roster, ptrBuilds, now: NOW, ...options, sources: SOURCES });
 const pending = (e, previous) => pendingLedger(e, previous, SOURCES);
 
@@ -232,7 +232,7 @@ test("collector checks all staff PTR pages while ignoring public replies and dup
     return { id: source.topicId, title: source.era === "ptr" ? "Midnight: 12.1.5 PTR Development Notes" : "World of Warcraft: Midnight Hotfixes - September 4",
       post_stream: { posts: [post(source)], stream: [source.topicId + 1, source.topicId + 2, source.topicId + 3] } };
   };
-  const result = await fetchOfficialNotes({ specs: roster, fetchJSON, now: NOW, sources: SOURCES });
+  const result = await fetchOfficialNotes({ specs: roster, fetchJSON, now: NOW, sources: SOURCES, ptrSources: [] });
   assert.equal(result.evidence.sources["live-hotfixes"].posts.length, 1);
   assert.equal(result.evidence.sources["ptr-preview"].posts.length, 2);
   assert.equal(seen.length, 3);
@@ -240,7 +240,7 @@ test("collector checks all staff PTR pages while ignoring public replies and dup
 
 test("a changed patch title or failed source does not rewrite its existing ledger", async () => {
   const previous = resolved();
-  const result = await fetchOfficialNotes({ specs: roster, previous, now: NOW, sources: SOURCES, fetchJSON: async url => {
+  const result = await fetchOfficialNotes({ specs: roster, previous, now: NOW, sources: SOURCES, ptrSources: [], fetchJSON: async url => {
     if (url.includes("2336376")) throw Error("HTTP 403");
     return { id: 2344395, title: "Midnight: 12.2 PTR Development Notes", post_stream: { posts: [post(PREVIEW)], stream: [] } };
   } });
@@ -251,7 +251,7 @@ test("a changed patch title or failed source does not rewrite its existing ledge
 });
 
 test("HTTP failure halfway through a staff-post inventory is an outage, not a parser error", async () => {
-  const result = await fetchOfficialNotes({ specs: roster, previous: resolved(), now: NOW, sources: SOURCES, fetchJSON: async url => {
+  const result = await fetchOfficialNotes({ specs: roster, previous: resolved(), now: NOW, sources: SOURCES, ptrSources: [], fetchJSON: async url => {
     if (url.includes("/posts.json?")) throw Error("HTTP 503");
     const source = SOURCES.find(s => url.includes(String(s.topicId)));
     return { id: source.topicId, title: source.era === "ptr" ? "Midnight: 12.1.5 PTR Development Notes" : "World of Warcraft: Midnight Hotfixes",
@@ -285,12 +285,12 @@ test("12.1.5 launch: a current ledger may not keep the retired block, while a ba
   const stale = structuredClone(current); stale.sources["ptr-preview"] = resolved().sources["ptr-preview"];
   assert.ok(validateOfficialNotes(stale, { specs: roster, ptrBuilds, now: NOW }).includes("official-notes.json: unknown source ptr-preview"));
   // The launch-morning gate: HEAD's ledger still carries the block, the edited one does not.
-  const gate = checkOfficialNotes({ ledger: current, evidence: live, baseLedger: stale, specs: roster, ptrBuilds, now: NOW });
+  const gate = checkOfficialNotes({ ledger: current, evidence: live, baseLedger: stale, specs: roster, ptrBuilds, now: NOW, ptrSources: [] });
   assert.deepEqual(gate, { errors: [], warnings: [] });
   // Evidence from an older collector is refused rather than half-read: the pre-launch one
   // (live + preview) has no receipt for the 12.1.5 compilation, and the launch-day one
   // (live only) has the wrong source inventory.
-  const older = e => checkOfficialNotes({ ledger: current, evidence: e, baseLedger: stale, specs: roster, ptrBuilds, now: NOW }).errors;
+  const older = e => checkOfficialNotes({ ledger: current, evidence: e, baseLedger: stale, specs: roster, ptrBuilds, now: NOW, ptrSources: [] }).errors;
   assert.ok(older(evidence()).includes("live-hotfixes-1215: evidence identity/status invalid"));
   assert.ok(older(evidence([LIVE])).includes("Official-note evidence source inventory differs"));
   // The collector from before the 12.1.7 row (12.1 and 12.1.5 only) is refused the same way.
@@ -301,7 +301,7 @@ for (const id of ["live-hotfixes-1215", "live-hotfixes-1217"]) test(`${id}: its 
   const live = evidence(OFFICIAL_NOTE_SOURCES), current = resolved(live, OFFICIAL_NOTE_SOURCES);
   const base = structuredClone(current); delete base.sources[id];
   assert.ok(validateOfficialNotes(base, { specs: roster, ptrBuilds, now: NOW }).includes(`official-notes.json: missing ${id}`));
-  const gate = ledger => checkOfficialNotes({ ledger, evidence: live, baseLedger: base, specs: roster, ptrBuilds, now: NOW });
+  const gate = ledger => checkOfficialNotes({ ledger, evidence: live, baseLedger: base, specs: roster, ptrBuilds, now: NOW, ptrSources: [] });
   assert.deepEqual(gate(current), { errors: [], warnings: [] });
   // The collector's block for a source the base ledger lacks marks every section unresolved,
   // so configuring the row without reviewing its sections cannot publish.
@@ -331,14 +331,14 @@ test("live-hotfixes-1217: a headingless Classes line has no spec scope and resol
   assert.deepEqual(errors(), []);
 });
 
-test("live config: the collector requests every compilation topic and nothing else", async () => {
-  const seen = [];
+test("live config: the collector requests every compilation topic, the open cycle's PTR notes, and nothing else", async () => {
+  const seen = [], ptr = openPtrNoteSources();
   const result = await fetchOfficialNotes({ specs: roster, now: NOW, fetchJSON: async url => {
     seen.push(url);
-    const source = OFFICIAL_NOTE_SOURCES.find(s => url === `https://us.forums.blizzard.com/en/wow/t/${s.topicId}.json`);
+    const source = [...OFFICIAL_NOTE_SOURCES, ...ptr].find(s => url === `https://us.forums.blizzard.com/en/wow/t/${s.topicId}.json`);
     return { id: source.topicId, title: "World of Warcraft: Midnight Hotfixes - October 23", post_stream: { posts: [post(source)], stream: [source.topicId + 1] } };
   } });
-  assert.deepEqual(seen, [2336376, 2382684, 2437078].map(id => `https://us.forums.blizzard.com/en/wow/t/${id}.json`));
+  assert.deepEqual(seen, [2336376, 2382684, 2437078, ...ptr.map(s => s.topicId)].map(id => `https://us.forums.blizzard.com/en/wow/t/${id}.json`));
   assert.deepEqual(Object.values(result.evidence.sources).map(s => s.status), ["success", "success", "success"]);
   assert.deepEqual(Object.keys(result.pending.sources), ["live-hotfixes", "live-hotfixes-1215", "live-hotfixes-1217"]);
 });

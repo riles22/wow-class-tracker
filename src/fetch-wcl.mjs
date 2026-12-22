@@ -119,164 +119,17 @@ export function verdictFor({ hasCreds, oauth, transportOk, brackets }) {
     detail: entries.map(([key, b]) => `${key}: ${b.status}, ${b.rows ?? 0} rows`).join("; ") };
 }
 
-/* --- Frozen median recipe #1 (owner-approved 2026-07-17): zone-52 Dummy Dome
-   RAW-DPS medians.
-
-   HISTORICAL RECIPE, RETIRED. The original raw-DPS/player labels are preserved as
-   archive identifiers, not re-endorsed: current WoW dps attribution and repeated
-   character entries do not establish raw damage or unique-player semantics.
-   At the time, zone 52's population was small
-   enough to paginate to exhaustion, so a true median is computable without inventing
-   an aggregate. Two honesty rules are load-bearing:
-   - RAW DPS IS NEVER DRESSED UP AS rDPS. These land as their own metric series
-     ("Median raw DPS (12.1 PTR Dummy Dome, NT)"); spec.ptrDummy (median rDPS) stays
-     retained at its last historical cut; no current aggregate equivalence is claimed.
-   - COMPLETE PAGINATION OR NOTHING. Rankings are best-parse-per-player sorted
-     best-first, so a partially-paginated median is biased high — an encounter that
-     fails mid-pagination (or exceeds the page budget) contributes zero rows.
-   The statistic is therefore "median best-parse raw DPS per ranked player", with n =
-   ranked players — a different (and honestly labeled) statistic than the statistics
-   table's per-parse medians. */
+/* The four damage dummies of Warcraft Logs' Dummy Dome zone (52). Only the read-only probe
+   asks about them. The three 12.1 PTR raw-DPS recipes that once collected them retired on
+   2026-08-18, and their code went on 2026-12-21: nothing called it, and PTR testing numbers
+   come through src/wcl-ptr-capture.mjs. The rows those recipes wrote stay in data/specs.json
+   as the closed cycle's receipts. */
 export const DUMMY_ENCOUNTERS = [
   { id: 3591, targets: "1" }, // Sinister Single
   { id: 3590, targets: "2" }, // Diabolical Duo
   { id: 3592, targets: "3" }, // Terrible Trio
   { id: 3593, targets: "5" }  // Fearsome Five
 ];
-const MAX_DUMMY_PAGES = 25; // ~2500 players/encounter — far above zone 52's observed ~800
-
-// API class/spec strings come camel-cased ("DemonHunter", "BeastMastery") — split to
-// roster names only when the raw string doesn't already match the roster.
-export const spacedName = s => String(s ?? "").replace(/([a-z])([A-Z])/g, "$1 $2");
-
-export const medianOf = values => {
-  if (!values.length) return null;
-  const v = [...values].sort((a, b) => a - b);
-  const mid = v.length >> 1;
-  return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
-};
-
-/* Pure row builder — unit-tested. byEncounter: [{ targets, rankings: [{class, spec,
-   amount}] }] (complete populations only); roster: Set of "Class|Spec" for DPS specs. */
-export function buildDummyRawRows(byEncounter, roster, asOf) {
-  const rows = [];
-  for (const enc of byEncounter) {
-    const groups = new Map();
-    for (const r of enc.rankings) {
-      let cls = String(r.class ?? ""), sp = String(r.spec ?? "");
-      if (!roster.has(`${cls}|${sp}`)) { cls = spacedName(cls); sp = spacedName(sp); }
-      if (!roster.has(`${cls}|${sp}`)) continue; // non-DPS role or unknown spec — not this series' population
-      const key = `${cls}|${sp}`;
-      const amount = Number(r.amount);
-      if (!Number.isFinite(amount) || amount < 0) continue;
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(amount);
-    }
-    for (const [key, amounts] of groups) {
-      const [cls, sp] = key.split("|");
-      rows.push({
-        class: cls, spec: sp, bracket: "raid", source: "warcraftlogs",
-        name: `Median raw DPS (12.1 PTR Dummy Dome, ${enc.targets}T)`,
-        value: Math.round(medianOf(amounts)), unit: "DPS", n: amounts.length,
-        asOf, era: "ptr"
-      });
-    }
-  }
-  return rows;
-}
-
-/* Pooled variant (recipes #2/#3, owner-approved 2026-07-17): one row per spec whose
-   population is every ranked (player, encounter) best-parse across the zone, pooled.
-   Used for the small PTR zones 54/56 where the stored rDPS/normalized series are
-   retained unchanged as historical receipts. ALL discovered encounters must paginate to
-   completion or the recipe contributes nothing that night — a missing boss/dungeon
-   would bias per-spec pooled medians, not just shrink n. */
-export function buildPooledRawRows(encounterRankings, roster, asOf, name, bracket) {
-  const groups = new Map();
-  for (const enc of encounterRankings) {
-    for (const r of enc.rankings) {
-      let cls = String(r.class ?? ""), sp = String(r.spec ?? "");
-      if (!roster.has(`${cls}|${sp}`)) { cls = spacedName(cls); sp = spacedName(sp); }
-      if (!roster.has(`${cls}|${sp}`)) continue;
-      const amount = Number(r.amount);
-      if (!Number.isFinite(amount) || amount < 0) continue;
-      const key = `${cls}|${sp}`;
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(amount);
-    }
-  }
-  const rows = [];
-  for (const [key, amounts] of groups) {
-    const [cls, sp] = key.split("|");
-    rows.push({ class: cls, spec: sp, bracket, source: "warcraftlogs", name,
-      value: Math.round(medianOf(amounts)), unit: "DPS", n: amounts.length, asOf, era: "ptr" });
-  }
-  return rows;
-}
-
-async function discoverEncounters(token, zoneId) {
-  const r = await gql(token, `{ worldData { zone(id: ${zoneId}) { encounters { id name } } } }`);
-  const encounters = r.json?.data?.worldData?.zone?.encounters;
-  if (!Array.isArray(encounters) || !encounters.length) {
-    return { error: r.json?.errors?.map(e => e.message).join("; ") ?? `HTTP ${r.status}, no encounters for zone ${zoneId}` };
-  }
-  return { encounters };
-}
-
-async function paginateEncounter(token, encounterId, { difficulty } = {}) {
-  const rankings = [];
-  const args = difficulty != null ? `, difficulty: ${difficulty}` : "";
-  for (let page = 1; page <= MAX_DUMMY_PAGES; page++) {
-    await sleep(600); // polite guest
-    const q = `{ worldData { encounter(id: ${encounterId}) { characterRankings(metric: dps, page: ${page}${args}) } } }`;
-    const r = await gql(token, q);
-    const blob = r.json?.data?.worldData?.encounter?.characterRankings;
-    if (!blob || r.json?.errors?.length) {
-      return { ok: false, reason: r.json?.errors?.map(e => e.message).join("; ") ?? `HTTP ${r.status}, no characterRankings` };
-    }
-    rankings.push(...(blob.rankings ?? []));
-    if (!blob.hasMorePages) return { ok: true, rankings };
-  }
-  return { ok: false, reason: `population exceeds the ${MAX_DUMMY_PAGES}-page budget — owner decision needed before trusting a median` };
-}
-
-/* The three frozen raw-DPS recipes. Names are chosen to NEVER match the frozen
-   rDPS/normalized requirements' namePatterns (wcl-ptr-raid: "12.1 PTR raid testing";
-   wcl-ptr-mplus: "12.1 PTR M+ testing") — fresh raw rows must not let a manifest row
-   vouch for the stale series (a regression test pins this). */
-/* RETIRED 2026-08-18 (post-launch routines pass, owner-approved): the 12.1 PTR cycle
-   closed at launch, so the three PTR recipes (zone-52 Dummy Dome targets, zone-54 raid
-   pooled, zone-56 M+ pooled) no longer fetch. Their last-landed rows (asOf 2026-08-18)
-   stay in data/specs.json as the cycle's final receipts — they are era:"ptr" history
-   feeding the frozen forecast's audit trail, not live series. The recipe FUNCTIONS
-   (buildDummyRawRows / buildPooledRawRows) are kept frozen for the 12.2 cycle, which
-   re-arms this list as an owner-reviewed edit with the new zone ids.
-   Pre-retirement entries, for that day:
-     { key: "wcl-dummy-raw", mode: "targets", encounters: DUMMY_ENCOUNTERS, bracket: "raid" },
-     { key: "wcl-ptr-raid-raw", mode: "pooled", zoneId: 54, difficulty: 4, bracket: "raid",
-       name: "Median raw DPS (12.1 PTR Venomous Abyss, pooled)" }, // Heroic — where testing happened
-     { key: "wcl-ptr-mplus-raw", mode: "pooled", zoneId: 56, bracket: "mplus",
-       name: "Median raw DPS (12.1 PTR M+ keys, pooled)" } */
-export const RAW_RECIPES = [];
-
-async function fetchRawRecipe(token, recipe) {
-  const perEncounter = {};
-  let encounters;
-  if (recipe.mode === "targets") {
-    encounters = recipe.encounters.map(e => ({ id: e.id, label: `${e.targets}T`, targets: e.targets }));
-  } else {
-    const found = await discoverEncounters(token, recipe.zoneId);
-    if (found.error) return { rows: [], perEncounter, discoverError: found.error };
-    encounters = found.encounters.map(e => ({ id: e.id, label: e.name }));
-  }
-  const complete = [];
-  for (const enc of encounters) {
-    const r = await paginateEncounter(token, enc.id, { difficulty: recipe.difficulty });
-    perEncounter[enc.label] = r.ok ? { ok: true, players: r.rankings.length } : { ok: false, reason: r.reason };
-    if (r.ok) complete.push({ ...enc, rankings: r.rankings });
-  }
-  return { encounters, complete, perEncounter };
-}
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 

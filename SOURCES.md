@@ -60,18 +60,29 @@ remains as a template. A missed publisher update also prompted the
 
 ### Forecast
 
-The tracker computes the **12.2 forecast** separately from live rankings. With
-no eligible PTR testing or next-season lists, live consensus supplies the base.
-Current writeups, official tuning and cited opinions can adjust it.
+The tracker computes the **12.2 forecast** separately from live rankings. Each
+spec starts at the average for its role, and evidence about 12.2 moves it. A
+cell with no such evidence shows "No read" and the live grade.
 
-- Specialist opinions need three distinct directional voters for DPS in the
-  same bracket. One can qualify for tanks or healers. Repeated takes by the
-  same creator count once. General outlook notes have a separate rule below.
+| Input | Weight |
+|---|---|
+| Next-season tier lists | .60 |
+| PTR test numbers | .45 |
+| Creators who rank every spec | .30 for one, .40 for two, .45 for three |
+| A panel of class specialists | .30 |
+| Today's live grade | .10 |
+| The role's average | whatever is missing, up to .80 |
+
+- A specialist panel is three distinct directional voters in the same bracket,
+  or one for a healer. Repeated takes by the same creator count once.
+- Writeups and official tuning lines are shown and are not scored.
 - A spec's latest PTR tuning disqualifies earlier writeups and opinions from
   the forecast. Same-day evidence remains eligible. Set reviews alone carry
   no vote. Confidence describes the available evidence.
-- The [December review](docs/forecast-review-2026-12-12.md) explains the
-  published v15 model and historical results. The next freeze will preserve
+- The [forecast study](docs/forecast-research-2026-12-21.md) explains the
+  published v17 model and what each input was worth on 12.1. The
+  [December review](docs/forecast-review-2026-12-12.md) covers v15, which keeps
+  running unpublished for comparison. The next freeze will preserve
   the v13 comparison and a benchmark using only available next-season lists
   for grading at days 14 and 28.
 
@@ -162,6 +173,10 @@ baseline, not a claim of exhaustive backfill. When a preview source is configure
 its summaries are attributed notes in their own display lane; they never become tier
 letters or PTR verdicts.
 `src/check-official-notes.mjs` checks the ledger against a separate pre-agent artifact.
+While a PTR cycle is open the same collector also saves the staff posts of its
+development-notes topic ([12.2](https://us.forums.blizzard.com/en/wow/t/2437748), set in
+`PTR_NOTE_SOURCES`), and the same check compares the numbers in new PTR feed lines with
+the post each entry cites. Those posts need no ledger row.
 The heartbeat alerts when intake verification is more than 48 hours old.
 
 ## 6 · Community and expert opinions

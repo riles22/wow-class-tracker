@@ -56,7 +56,8 @@ Not stated anywhere yet, so recorded as unknown and not guessed:
 - The closed cycle's inputs are still in the data: 39 of 40 specs carry a 12.1 `ptr`
   writeup, 27 carry `ptrDummy` dated 2026-08-10, and the feed holds 55 entries from
   2026-06-18 to 2026-11-06, 36 of them with no recorded `realm` and 53 with no `patch`.
-- `RAW_RECIPES` (WCL PTR) is empty, the PTR rows are out of `data/required-sources.json`,
+- No Warcraft Logs PTR recipe runs (the code of the 12.1 ones, `RAW_RECIPES`, was removed on
+  2026-12-21 because nothing called it), the PTR rows are out of `data/required-sources.json`,
   and no `era: "ptr"` tier list is registered. `icyveins-ptr`'s scale is still in
   `data/scales.json` as the template.
 - `npm run test:quiet`: 688 tests, 684 pass, 0 fail, 4 skipped (UI invariants ran).
@@ -129,6 +130,10 @@ Riley took the recommended option on all six.
    evidence is read in, and v13 keeps computing unpublished so the next report card grades
    both out of sample. The audit's own caution stands: one cycle of about 80 correlated
    cells, every candidate chosen after the answer was known.
+   *Update 2026-12-21:* the published model is v17, which keeps these weights and changes what
+   happens when evidence is missing (`docs/forecast-research-2026-12-21.md`). v13, v15 and v16
+   compute beside it unpublished and are frozen with it. A cell with no 12.2 evidence shows
+   "No read", so a cycle now opens with no forecast letters at all.
 5. **The live-only view gates on realm** (audit F76, row 19). With a cycle open it keeps
    live-realm feed entries and their NEW badges and hides only PTR-realm entries.
 6. **The masthead keeps the built behaviour.** While the cycle is open the chip reads
@@ -379,8 +384,10 @@ Notes on the lanes that need hands:
   partition label and encounter count, never by name or id pattern (live and PTR zones
   shared names last cycle). Which series to collect follows the model decision: a series
   the model does not read is display-only and needs its own reason to exist. Contract rows
-  in `data/required-sources.json` and `RAW_RECIPES` are owner-reviewed edits; the agents
-  never add them. The zone-52/54/56 rows stay as 12.1 receipts. Since 2026-12-05 the
+  in `data/required-sources.json` and the recipe in `src/wcl-ptr-capture.mjs` are
+  owner-reviewed edits; the agents never add them. (Corrected 2026-12-21: this line named
+  `RAW_RECIPES` in `src/fetch-wcl.mjs`, which nothing read. PTR testing numbers come through
+  `src/wcl-ptr-capture.mjs` in a local run.) The zone-52/54/56 rows stay as 12.1 receipts. Since 2026-12-05 the
   probe prints that read itself: per-spec entry counts on each chosen zone's encounters
   and difficulties against `MIN_RANK_N`, the zones it chose and why, and whether Dummy
   Dome lists a 12.2 partition (`docs/wcl-supported-collection.md`, "PTR coverage").
@@ -392,13 +399,12 @@ Notes on the lanes that need hands:
 
 ### Phase 4: later, each with its own runbook
 
-Written when Blizzard dates the release, not now: the forecast freeze
-(`node src/snapshot.mjs --frozen` on the last pre-launch refresh), the launch label
-(`ptr.label` drops " PTR"), the Season 3 flip (`liveSeason` "s3", `liveLabel` "12.2",
-`ptr` null, `livePatch` null, `SNAPSHOT_PHASE` "12.2-live", a `CONSENSUS_VERSION` bump,
-the Season 2 archive page via `freeze-season-archive.mjs` before the flip, the WCL
-contract swap, the sim tier), and the +14 and +28 report card. `docs/s2-flip-runbook.md`
-is the template and its lessons carry over.
+**The steps are in [`docs/s3-flip-runbook.md`](s3-flip-runbook.md)** (written 2026-12-21):
+what to prepare before the launch, the forecast freeze, the launch label, the Season 3
+switch, the +14 and +28 report card, how to back out, and which alerts to expect. Values
+Blizzard has not announced say "to be filled in" there. Rehearse the switch with
+`node src/rehearse-season-flip.mjs --tests`. `docs/s2-flip-runbook.md` is the record of the
+August switch.
 
 At that freeze, the writer also saves `listBenchmark` in both the artifact and the
 declared history file. Each publisher gets one vote from its verified Season 3

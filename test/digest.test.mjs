@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { tierMoves, forecastPatchOf, newEntries, verdictChanges, videoActivity, digestMarkdown, officialNoteChanges as realNoteChanges, forumTopicOf, coverageLine, bugCheckLine } from "../src/digest.mjs";
+import { tierMoves, forecastPatchOf, newEntries, verdictChanges, sentimentChanges, videoActivity, digestMarkdown, officialNoteChanges as realNoteChanges, forumTopicOf, coverageLine, bugCheckLine } from "../src/digest.mjs";
 import { OFFICIAL_NOTE_SOURCES } from "../src/official-notes.mjs";
+import { HOME_GZIP_LIMIT_KIB, homePageKiBAt } from "../src/page-weight.mjs";
 /* The 12.1.5 notes-only preview was retired at the 12.1.5 launch. The digest's era "ptr"
    lane stays for the next patch's preview, so its tests inject a fixture source with the
    retired row's shape; the real-config behavior is pinned in its own test below. */
@@ -56,6 +57,14 @@ test("forecastPatchOf names the forecast the page renders: frozen record, open c
   const oldP = payload([spec("Mage", "Fire", { projection: { raid: { tier: "C" } } })]);
   const newP = payload([spec("Mage", "Fire", { projection: { raid: { tier: "B" } } })]);
   assert.deepEqual(tierMoves(oldP, newP)[0].parts, ["our Raid C → B"]);
+});
+
+test("tierMoves names a forecast that starts or stops as no read, never as the letter the page hides", () => {
+  const cell = (tier, evidenceWeight) => ({ tier, confidence: evidenceWeight ? "low" : "prior-only", parts: { evidenceWeight } });
+  const of = p => payload([spec("Mage", "Fire", { projection: { raid: p } })]);
+  assert.deepEqual(tierMoves(of(cell("A", 0)), of(cell("A+", 0.3)))[0].parts, ["our Raid no read → A+"]);
+  assert.deepEqual(tierMoves(of(cell("A+", 0.3)), of(cell("A", 0)))[0].parts, ["our Raid A+ → no read"]);
+  assert.deepEqual(tierMoves(of(cell("A", 0)), of(cell("B", 0))), [], "two letters nobody saw are not a move");
 });
 
 test("tierMoves is silent when nothing changed and for specs absent from the old state", () => {
@@ -194,6 +203,25 @@ test("digestMarkdown omits the Creator videos section when no queue data is pass
   assert.ok(md.includes("Quiet run"));
 });
 
+test("a changed writeup verdict or saved take sentiment is printed for a person to see (audit 2026-12-21, A3)", () => {
+  const take = (sentiment, over = {}) => ({ creator: "Obli", class: "Death Knight", spec: "Unholy", sentiment, claim: "one claim", url: "https://youtu.be/abc", superseded: false, ...over });
+  const note = sentiment => ({ creator: "News", class: "Mage", spec: "Fire", sentiment, patchContext: "9.9", note: "a read", url: "https://youtu.be/def", superseded: false });
+  const state = (takes, metaNotes, verdict) => payload([spec("Monk", "Mistweaver", { ptr: { verdict } })], { creatorTakes: { takes, metaNotes } });
+  const second = take("mixed", { claim: "second claim" });
+  const before = state([take("nerf"), second, take("buff", { creator: "Old", superseded: true })], [note("positive")], "Negative");
+  // The order moves and one claim is reworded; only a changed sentiment that still counts is reported.
+  const after = state([second, take("buff", { claim: "one claim, reworded" }), take("nerf", { creator: "Old", superseded: true })], [note("negative")], "Positive");
+  assert.deepEqual(sentimentChanges(before, after).map(t => [t.creator, t.before, t.sentiment]), [["Obli", "nerf", "buff"], ["News", "positive", "negative"]]);
+  assert.deepEqual(sentimentChanges(before, before), []);
+  const text = digestMarkdown({ oldPayload: before, newPayload: after, manifest: null, runUrl: null });
+  assert.ok(text.includes("**Writeup verdicts:**\n- Mistweaver Monk: Negative → Positive"));
+  assert.ok(text.includes("changed sentiment (2):**\n- **Obli** on Unholy Death Knight: nerf → buff — one claim, reworded\n- **News** on Fire Mage: positive → negative — a read"));
+  // A flip alone is news: the run may not call itself quiet.
+  const only = digestMarkdown({ oldPayload: before, newPayload: state([take("buff"), second], [note("positive")], "Negative"), manifest: null, runUrl: null });
+  assert.match(only, /nerf → buff/);
+  assert.doesNotMatch(only, /Quiet run/);
+});
+
 test("digestMarkdown lists new takes with sentiment, truncation, and link", () => {
   const oldP = payload([]);
   const newP = payload([], { creatorTakes: { takes: [
@@ -252,9 +280,29 @@ test("digestMarkdown breaks mentions, issue references and raw HTML in outside t
   assert.doesNotMatch(md, /#\d/, "no # survives directly before a digit");
   assert.doesNotMatch(md, /(^|[^\\])</m, "every < is backslash-escaped");
   // the reader still sees the same text
-  assert.ok(md.includes(`“Roundtable /w @${zw}someone & @${zw}org/team \\| Tuning \\#${zw}7 \\<img src=x\\> \\<\\!-- hide”`));
+  assert.ok(md.includes(`“Roundtable /w @${zw}someone \\& @${zw}org/team \\| Tuning \\#${zw}7 \\<img src=x\\> \\<\\!-- hide”`));
   assert.ok(md.includes(`**Host @${zw}someone** on Outlaw Rogue`));
   assert.ok(md.includes(`(row @${zw}someone \\<b\\>x\\</b\\>)`), "agent-written manifest row names are escaped too");
+});
+
+test("digestMarkdown: an address cannot close its own link, and an entity cannot spell a mention (audit 2026-12-21, C1)", () => {
+  const tail = ") @someone ![i](https://example.com/i.png) (";
+  const build = { date: "2026-12-01", kind: "build", realm: "ptr", patch: "9.9", label: "Build &commat;someone", specsAffected: [], highlights: [],
+    forumUrl: "https://us.forums.blizzard.com/en/wow/t/notes/1" + tail };
+  const take = url => ({ creator: "Host", class: "Rogue", spec: "Outlaw", sentiment: "buff", claim: `claim for ${url.slice(0, 12)}`, url, superseded: false });
+  const real = "https://www.youtube.com/watch?v=a_b-C1&t=60s";
+  const md = digestMarkdown({ oldPayload: payload([]), runUrl: "https://github.com/o/r/actions/runs/1" + tail,
+    newPayload: payload([], { ptrBuilds: { builds: [build] }, creatorTakes: { metaNotes: [],
+      takes: [take("https://youtu.be/abc?t=`60" + tail), take(real), take("javascript:alert(1)"), take("not an address")] } }),
+    manifest: { summary: "ok", sources: [] }, oldPending: { videos: [] },
+    newPending: { videos: [{ id: "abc" + tail, creator: "Host", title: "Title" }] } });
+  const links = [...md.matchAll(/\]\(([^)]*)\)/g)].map(m => m[1]);
+  assert.equal(links.length, 5, md);
+  for (const address of links) assert.match(address, /^https:\/\/[\w:/?#&=%.~+,;@-]+$/);
+  assert.doesNotMatch(md, /!\[|(^|[\s(])@(?!\u200B)|(^|[^\\])&commat;/m, "no image, no mention, no entity");
+  assert.ok(md.includes(`[watch](${real})`), "an ordinary address is printed as it was saved");
+  assert.match(md, /claim for javascript:a — watch$/m);
+  assert.match(md, /claim for not an addre — watch$/m);
 });
 
 test("digestMarkdown names skill logs past the size line and is silent without them (audit 2026-10-04, F11)", () => {
@@ -268,6 +316,21 @@ test("digestMarkdown names skill logs past the size line and is silent without t
     { file: ".claude/skills/odd_name @x/log.md", bytes: 200_001 }] });
   assert.ok(md.includes("_Skill logs past the 200 KB warning line: ptr-watch 230 KB, odd\\_name @​x 200 KB. A Read returns nothing over 262 KB, so in a local run (a nightly cannot commit SKILL.md) prune each to its newest ~20 entries after moving any lesson that lives only in old entries into its SKILL.md._"), md);
   assert.ok(md.includes("Quiet run"), "the size line does not displace the quiet-run line");
+});
+
+test("the digest warns when the home page passes 90% of its compressed limit, and only then", () => {
+  // The limit is pinned here because raising it is a decision, not a side effect.
+  assert.equal(HOME_GZIP_LIMIT_KIB, 416);
+  const p = payload([]);
+  const manifest = { summary: "ok", sources: [] };
+  const at = homePageKiB => digestMarkdown({ oldPayload: p, newPayload: p, manifest, homePageKiB });
+  const quiet = digestMarkdown({ oldPayload: p, newPayload: p, manifest });
+  assert.doesNotMatch(quiet, /Home page size/);
+  for (const room of [null, undefined, 361, 374]) assert.equal(at(room), quiet, String(room));
+  assert.match(at(375), /Quiet run[\s\S]*_Home page size: 375 KiB compressed, 90% of the 416 KiB limit\. Above the limit the build test fails/);
+  assert.match(at(415), /99% of the 416 KiB limit/);
+  // The committed page can be measured, whatever its size is today.
+  assert.ok(homePageKiBAt("HEAD") > 0);
 });
 
 const officialLedger = (summary = "Damage increased.") => ({ schemaVersion: 1, sources: {

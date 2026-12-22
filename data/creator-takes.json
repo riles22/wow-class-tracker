@@ -9864,7 +9864,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"The Stonecore's revamp is SICK / 2h Frost DK POV\" (published 2026-12-09), a commentated walk-through of the reworked Stonecore on the 12.2 PTR, played as two-handed Frost; he ran the same key as Unholy off camera. Only his aside on where Unholy stands is recorded: the dungeon guide is not a strength read, and his remark that Frost suits this dungeon poorly is about its knockbacks. Supersedes his 2026-12-08 12.2 PTR M+ read and nothing in his Season 2 live lens.",
       "url": "https://youtu.be/iCfydmS84FM?t=375",
       "claim": "Asked whether the Death Knight specs are S tier on the PTR, Obli says he had been answering no, A+, and that he now puts Unholy at probably S. His reason is a fix to the Season 3 Soul Reaper set: it had been missing modifiers such as mastery, and with them added he says the set went from about 5% of his overall damage to about 10%. He says he is far ahead of the other damage dealers in his groups, mostly on Soul Reaper's single-target damage, and that the previous night's update reduced the set's area damage while leaving the single-target part alone. He calls it too good and expects a nerf.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Druid",
@@ -10394,6 +10394,30 @@
       "patchContext": "12.2 PTR — raid outlook, YouTee as a guest in AutomaticJak's \"PTR M+ and Dummy DOME Testing | UI in description!\" (published 2026-12-19), the closing round after a group test of raid healers on the PTR's raid-damage training dummies. The tracker's owner confirmed the speaker. Supersedes his 2026-12-16 12.2 PTR raid take.",
       "url": "https://youtu.be/fCvpJcNBkoc?t=7285",
       "claim": "He rates Preservation in the top tier when a Druid gives it Innervate, and around a low S without it, calling the difference night and day. The limit is mana: in fights past about five minutes it has to play Flameshaper, which he finds significantly weaker, or take Energy Loop, which costs healing. He would accept a nerf in return for better mana."
+    },
+    {
+      "class": "Death Knight",
+      "spec": "Frost",
+      "creator": "Obli",
+      "date": "2026-12-22",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"New Season 3 dungeon - Thraegar's Stand / Patch 12.2 First Look / Frost DK POV\" (published 2026-12-22), a commentated Thraegar's Stand key on the 12.2 PTR played as Frost. Only his opening and closing words on where the two damage specs stand are recorded; his remarks on how Frost suits this dungeon's bosses are not. His first 12.2 PTR read of Frost; supersedes nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/YMkX968e_XQ?t=1373",
+      "claim": "He says Frost is doing well in keys on the PTR, about level with Unholy, and tells anyone who can play both to pick Frost. His reason is effort: Frost gets its damage out easily, while Unholy asks for far more planning and upkeep for a similar result.",
+      "superseded": false
+    },
+    {
+      "class": "Death Knight",
+      "spec": "Unholy",
+      "creator": "Obli",
+      "date": "2026-12-22",
+      "sentiment": "mixed",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"New Season 3 dungeon - Thraegar's Stand / Patch 12.2 First Look / Frost DK POV\" (published 2026-12-22), a commentated Thraegar's Stand key on the 12.2 PTR played as Frost; he had also played Unholy. His first Unholy read since the December 10 cut to the Season 3 2-set. Supersedes his 2026-12-09 12.2 PTR M+ read and nothing in his Season 2 live lens.",
+      "url": "https://youtu.be/YMkX968e_XQ?t=1377",
+      "claim": "He says Unholy is doing quite well on the PTR, about level with Frost, and that logs he checked had it slightly ahead on overall damage. He suspects much of that lead is padding rather than useful damage, and says playing it did not feel worth the effort next to Frost. He also cannot imagine Unholy going forward the way it is now.",
+      "superseded": false
     }
   ],
   "metaNotes": [

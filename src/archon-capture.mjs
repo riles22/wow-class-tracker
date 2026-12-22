@@ -3,9 +3,11 @@
    Usage: node src/archon-capture.mjs --snippet
             prints the expression to run in each lane page (Claude in Chrome's
             javascript_tool), one page load at a time
-          node src/archon-capture.mjs <capture.json> <ratings-out.json> <metrics-out.json>
+          node src/archon-capture.mjs <capture.json> <ratings-out.json> <metrics-out.json> [--season=s3]
             checks a capture and writes the series that pass: letter rows for
-            apply-ratings, and { metrics, survivability } for apply-metrics
+            apply-ratings, and { metrics, survivability } for apply-metrics.
+            --season names the season Archon now ranks, once a person or agent has read it
+            on the pages; without it each page must still rank its registry season
 
    The capture file is { capturedAt, transport, pages: [<the snippet's output>, ...] }.
    Exit 0: every series in the capture was written, or is unchanged or empty upstream.
@@ -37,9 +39,16 @@
    the page's lastUpdated (the stored convention since the Heroic lane, 2026-08-25).
 
    The browser tool's output is copied into the capture by hand, so the snippet returns an
-   FNV-1a hash of everything this file reads from it (url, lastUpdated, letter lines,
-   number lines, survivability lines); a page that does not hash was mistyped and is
-   refused. The title, season cue and list agreement are diagnostics outside the hash.
+   FNV-1a hash of everything this file reads from it (url, lastUpdated, season, letter
+   lines, number lines, survivability lines); a page that does not hash was mistyped and is
+   refused. The title and list agreement are diagnostics outside the hash.
+
+   The season is compared, not only printed (audit 2026-12-21, D7). A page showing another
+   season than the one it is filed under (its registry `seasonVerified`) is refused, so
+   Archon's first Season 3 letters cannot land as Season 2 ones. Only the M+ pages print
+   "Season N" (seen on every read since 2026-12-02); a raid page prints none, so it takes
+   the capture's word: it is refused too while another page of the capture shows a season it
+   is not filed under, and a capture where no page shows one says so for a person to check.
 
    Each series is written whole or not at all, and refusing one never blocks another.
    apply-metrics has no archon retire path, so a spec missing upstream refuses its series
@@ -50,6 +59,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { loadData } from "./validate.mjs";
 import { checkValueMove } from "./check-refresh.mjs";
+import { PHASES } from "./normalize.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -91,7 +101,7 @@ export function fnv1a(text) {
 export function captureText(page) {
   const list = v => (Array.isArray(v) ? v : []);
   const survivability = Array.isArray(page?.survivability) ? page.survivability : null;
-  return [page?.url, page?.lastUpdated || "", "letters " + (page?.metric || "none"), ...list(page?.tiers),
+  return [page?.url, page?.lastUpdated || "", page?.season || "no season", "letters " + (page?.metric || "none"), ...list(page?.tiers),
     "numbers " + page?.column, ...list(page?.numbers),
     survivability ? "survivability" : "survivability none", ...list(survivability)].join("\n");
 }
@@ -122,8 +132,9 @@ export const SNIPPET = `(() => {
   }));
   const text = (document.body && document.body.innerText) || "";
   const lastUpdated = page.lastUpdated || null, metric = chosen ? chosen.metric : null;
-  const hash = fnv([url, lastUpdated || "", "letters " + (metric || "none")].concat(tiers, ["numbers " + column], numbers, [survivability ? "survivability" : "survivability none"], survivability || []).join("\\n"));
-  return { url, title: document.title || null, season: (text.match(/Season \\d+/) || [null])[0], lastUpdated, metric, metrics: lists.map(tl => tl.metric), tiers, column, numbers, survivability, hash, agreement };
+  const season = (text.match(/Season \\d+/) || [null])[0];
+  const hash = fnv([url, lastUpdated || "", season || "no season", "letters " + (metric || "none")].concat(tiers, ["numbers " + column], numbers, [survivability ? "survivability" : "survivability none"], survivability || []).join("\\n"));
+  return { url, title: document.title || null, season, lastUpdated, metric, metrics: lists.map(tl => tl.metric), tiers, column, numbers, survivability, hash, agreement };
 })()`;
 
 /* Icons are "Class-Spec" in CamelCase (DeathKnight-Frost, DemonHunter-Devourer,
@@ -139,9 +150,12 @@ const asOfFrom = v => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/
 const pct = x => `${x >= 0 ? "+" : ""}${(x * 100).toFixed(1)}%`;
 const HEROIC_NUMBERS = /^Heroic rankings\b/, SURVIVABILITY = /^Survivability tiers\b/;
 
-export function checkArchonCapture(capture, { specs, sources, scales }, { config = null } = {}) {
+const seasonOf = cue => { const n = /^Season (\d+)$/.exec(cue ?? "")?.[1]; return n ? `s${n}` : null; };
+
+export function checkArchonCapture(capture, { specs, sources, scales }, { config = null, season = null } = {}) {
   const archon = (sources ?? []).find(s => s.id === "archon");
   if (!archon) throw new Error("data/sources.json has no archon source");
+  if (season != null && !PHASES.seasonOrder.includes(season)) throw new Error(`--season=${season} is not a season this project knows (${PHASES.seasonOrder.join(", ")})`);
   const order = scales?.scales?.[archon.scale]?.tiers ?? [];
   const scale = new Set(order);
   const byIcon = new Map(specs.map(s => [iconOf(s), s]));
@@ -156,6 +170,7 @@ export function checkArchonCapture(capture, { specs, sources, scales }, { config
   if (!captured.length) throw new Error("the capture has no pages");
   const times = new Map();
   for (const page of captured) times.set(page?.url, (times.get(page?.url) ?? 0) + 1);
+  const shownSeasons = [...new Set(captured.map(page => seasonOf(page?.season)).filter(Boolean))];
 
   function readTiers(lines, role) {
     const tiers = new Map(), problems = [];
@@ -238,6 +253,14 @@ export function checkArchonCapture(capture, { specs, sources, scales }, { config
       return refuse("not the current snippet's output (no number lines); run `node src/archon-capture.mjs --snippet` in the page again");
     }
     if (fnv1a(captureText(page)) !== page.hash) return refuse(`the captured lines do not hash to the snippet's ${page.hash}; the capture was mistyped`);
+
+    r.filed = season ?? entries.find(e => e.seasonVerified)?.seasonVerified ?? PHASES.liveSeason;
+    const shown = seasonOf(r.season), other = shown ? shown !== r.filed && shown : shownSeasons.find(s => s !== r.filed);
+    if (other) {
+      return refuse(`${shown ? `the page shows ${r.season}` : `the page names no season and another page of this capture shows ${other.replace("s", "Season ")}`}, but it is filed under ${r.filed}. `
+        + `If Archon really ranks another season here, read it on the page, then run again with --season=<id> and record that \`seasonVerified\` on the entries that land; `
+        + "if only some pages moved, capture those apart from the rest");
+    }
 
     if (r.letters) {
       const want = EXPECTED_METRIC[bracket];
@@ -443,6 +466,9 @@ export function checkArchonCapture(capture, { specs, sources, scales }, { config
       survivability: written.filter(s => s.kind === "survivability").flatMap(s => s.rows)
     },
     stamps: stamps.map(e => ({ url: e.url, label: e.label ?? null, bracket: e.bracket, role: e.role })),
+    // Set when the caller filed the capture under a season the registry does not record yet.
+    season: season != null && stamps.some(e => e.seasonVerified !== season) ? season : null,
+    seasonUnseen: !shownSeasons.length,
     refused: pages.some(r => r.problems.length) || series.some(s => s.status === "refused"),
     written: written.length > 0
   };
@@ -457,7 +483,7 @@ export function reportLines(result) {
     if (r.problems.length) { out.push(`✗ ${what}: ${r.problems.join("; ")}${r.role ? ` (${r.url})` : ""}`); continue; }
     const feeds = [r.letters ? "letters" : null, ...r.labels.filter(Boolean).map(l => `"${l}"`)].filter(Boolean).join(", ");
     const same = Object.entries(r.agreement ?? {}).map(([m, a]) => `${m} ${a}`).join(", ");
-    out.push(`✓ ${what} (${feeds}): lastUpdated ${r.lastUpdated}, season cue ${r.season}${r.letters && same ? `; same letter as ${same}` : ""}`);
+    out.push(`✓ ${what} (${feeds}): lastUpdated ${r.lastUpdated}, ${r.season ?? "no season on the page"} (filed under ${r.filed})${r.letters && same ? `; same letter as ${same}` : ""}`);
     out.push(`    title: ${r.title}`);
   }
   out.push("series:");
@@ -471,21 +497,24 @@ export function reportLines(result) {
   if (result.stamps.length) {
     out.push("stamp `snapshot` with the run date on these data/sources.json archon entries:");
     for (const e of result.stamps) out.push(`    ${e.bracket} ${e.role} ${e.label ? `"${e.label}"` : "(no label)"} ${e.url}`);
+    if (result.season) out.push(`and set \`seasonVerified\` to "${result.season}" on the same entries, then run node src/freeze-season.mjs (refresh-tiers steps 2 and 5b)`);
   }
+  if (result.seasonUnseen) out.push("note: no page of this capture names its season; check on the pages that they still rank the season they are filed under");
   return out;
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  const args = process.argv.slice(2);
+  const flags = process.argv.slice(2).filter(a => a.startsWith("--season=")), season = flags[0]?.slice("--season=".length) ?? null;
+  const args = process.argv.slice(2).filter(a => !flags.includes(a));
   if (args.length === 1 && args[0] === "--snippet") {
     console.log(SNIPPET);
-  } else if (args.length === 3 && !args.some(a => a.startsWith("-"))) {
+  } else if (args.length === 3 && flags.length < 2 && !args.some(a => a.startsWith("-"))) {
     const [capturePath, ratingsOut, metricsOut] = args;
     try {
       const capture = JSON.parse(await readFile(path.resolve(capturePath), "utf8"));
       const config = JSON.parse(await readFile(path.join(ROOT, "data", "required-sources.json"), "utf8"));
-      const result = checkArchonCapture(capture, await loadData(ROOT), { config });
+      const result = checkArchonCapture(capture, await loadData(ROOT), { config, season });
       for (const line of reportLines(result)) console.log(line);
       if (result.refused && !result.written) {
         console.error("✗ nothing passed; nothing written");
@@ -506,7 +535,7 @@ if (isMain) {
       process.exitCode = 1;
     }
   } else {
-    console.error("Usage: node src/archon-capture.mjs --snippet\n       node src/archon-capture.mjs <capture.json> <ratings-out.json> <metrics-out.json>");
+    console.error("Usage: node src/archon-capture.mjs --snippet\n       node src/archon-capture.mjs <capture.json> <ratings-out.json> <metrics-out.json> [--season=<id>]");
     process.exitCode = 1;
   }
 }

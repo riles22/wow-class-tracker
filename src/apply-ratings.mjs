@@ -5,18 +5,49 @@
      { "class": "Rogue", "spec": "Outlaw", "bracket": "raid"|"mplus",
        "source": "<source id>", "tier": "S"|"A"|... }
    Matching is exact on class + spec; anything unmatched is reported and
-   nothing is written unless every row matched a known spec. */
+   nothing is written unless every row matched a known spec.
 
-import { readFile, writeFile } from "node:fs/promises";
+   THE TWO-READ RULE (owner decision 2026-12-21). A source named in scales.json
+   consensus.twoReadSources redraws its bands every day, so its new letter is stored only
+   when the reads of two different days agree. Until then the letter in force stays in
+   `ratings` and the new one waits in `pendingRatings.<bracket>.<source>` as { tier, seen },
+   which the drawer and the spec page show. From December 5 to 21 Archon alone caused all 40
+   consensus letter changes, and 18 of them went straight back. A page that has moved to
+   another season is exempt: holding last season's letters under the new label would be false. */
+
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { validateData, loadData } from "./validate.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-export async function applyRatings(ratingsPath, root = ROOT) {
+/* One letter under the two-read rule: what to store, and what still waits. The date is the
+   day of the read, so reading the same page twice in a day never confirms itself. */
+export function twoReadLetter(current, pending, tier, date) {
+  if (current == null || tier == null || tier === current) return { tier, pending: null };
+  if (pending?.tier !== tier) return { tier: current, pending: { tier, seen: date } };
+  return date > pending.seen ? { tier, pending: null } : { tier: current, pending };
+}
+
+const labelOf = (sources, id, bracket, role) => (sources ?? []).find(s => s.id === id)?.pages
+  ?.find(p => p.bracket === bracket && p.role === role && p.ancillary !== true)?.seasonVerified ?? null;
+
+/* The registry as the newest saved day recorded it. The season label may be stamped before
+   the letters land, so the registry on disk cannot say whether the label just moved. */
+async function lastSavedSources(root) {
+  const dir = path.join(root, "data", "history");
+  const files = (await readdir(dir).catch(() => [])).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();
+  if (!files.length) return null;
+  return JSON.parse(await readFile(path.join(dir, files.at(-1)), "utf8")).sourceReceipts?.sources ?? null;
+}
+
+export async function applyRatings(ratingsPath, root = ROOT, date = new Date().toISOString().slice(0, 10)) {
   const rows = JSON.parse(await readFile(ratingsPath, "utf8"));
   const data = await loadData(root);
+  const twoRead = new Set(data.scales?.consensus?.twoReadSources ?? []);
+  const saved = rows.some(r => twoRead.has(r.source)) ? await lastSavedSources(root) : null;
+  const held = [];
 
   const byKey = new Map(data.specs.map(spec => [`${spec.class}|${spec.spec}`, spec]));
   const unmatched = [];
@@ -30,7 +61,20 @@ export async function applyRatings(ratingsPath, root = ROOT) {
     }
     spec.ratings ??= {};
     spec.ratings[row.bracket] ??= {};
-    spec.ratings[row.bracket][row.source] = row.tier;
+    const was = spec.ratings[row.bracket][row.source] ?? null;
+    const pending = spec.pendingRatings?.[row.bracket]?.[row.source] ?? null;
+    const label = labelOf(data.sources, row.source, row.bracket, spec.role);
+    const next = twoRead.has(row.source) && label !== null && label === labelOf(saved, row.source, row.bracket, spec.role)
+      ? twoReadLetter(was, pending, row.tier, date) : { tier: row.tier, pending: null };
+    spec.ratings[row.bracket][row.source] = next.tier;
+    if (next.pending) {
+      ((spec.pendingRatings ??= {})[row.bracket] ??= {})[row.source] = next.pending;
+      held.push(`${row.bracket} ${spec.spec} ${spec.class}: ${was} stays, ${row.source} now shows ${row.tier}`);
+    } else if (pending) {
+      delete spec.pendingRatings[row.bracket][row.source];
+      if (!Object.keys(spec.pendingRatings[row.bracket]).length) delete spec.pendingRatings[row.bracket];
+      if (!Object.keys(spec.pendingRatings).length) delete spec.pendingRatings;
+    }
     applied++;
   }
 
@@ -47,7 +91,7 @@ export async function applyRatings(ratingsPath, root = ROOT) {
   }
 
   await writeFile(path.join(root, "data", "specs.json"), JSON.stringify(data.specs, null, 2) + "\n");
-  return { applied, specs: data.specs.length };
+  return { applied, specs: data.specs.length, held };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -60,6 +104,10 @@ if (isMain) {
   try {
     const result = await applyRatings(path.resolve(ratingsPath));
     console.log(`✓ applied ${result.applied} rating(s) across ${result.specs} specs → data/specs.json`);
+    if (result.held.length) {
+      console.log(`  ${result.held.length} new letter(s) wait for a second day's read (scales.json consensus.twoReadSources):`);
+      for (const line of result.held) console.log("  - " + line);
+    }
   } catch (error) {
     console.error("✗ " + error.message);
     process.exit(1);

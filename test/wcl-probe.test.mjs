@@ -6,27 +6,34 @@ import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
 import { DUMMY_ENCOUNTERS } from "../src/fetch-wcl.mjs";
 import { MIN_RANK_N } from "../src/render.mjs";
 import { PHASES } from "../src/normalize.mjs";
+import { plantLeaderboards } from "./fixtures/leaderboard-rows.mjs";
 
 /* The probe is dispatch-only and credentialed; these tests drive it with a mocked query.
-   zonesToday() mirrors the partitions and difficulties the 2026-10-26 probe recorded for
-   zones 53 and 55. */
-const roster = JSON.parse(await readFile(new URL("../data/specs.json", import.meta.url), "utf8"));
+   zonesToday() lists the recipe's reviewed zones and partitions; for zones 53 and 55 those
+   are what the 2026-10-26 probe recorded. The recipe is the real one, whichever season it
+   holds (2026-12-21). Kith'ix is a Season 2 boss, so once the recipe drops him he is added
+   back for this file, and one test below takes him out. The stored rows are synthetic, with
+   one spec holding none on the first boss. */
+const [RAID, MPLUS] = LIVE_LEADERBOARDS.brackets;
+if (!RAID.encounters.some(e => e.id === KITHIX.id)) RAID.encounters.push({ ...KITHIX });
+const BOSS = RAID.encounters[0].id, PINS = RAID.reviewedPartitions.map(p => p.id), NEXT = Math.max(...PINS) + 1;
+const roster = plantLeaderboards(JSON.parse(await readFile(new URL("../data/specs.json", import.meta.url), "utf8")));
+roster.at(-1).metrics = roster.at(-1).metrics.filter(m => m.sample?.encounterId !== BOSS);
 const ok = data => ({ status: 200, json: { data } });
 const storedRaid = roster.flatMap(s => (s.metrics ?? []).filter(m => m.bracket === "raid" && m.sample?.kind === "leaderboard-entries")
   .map(m => ({ key: `${s.class}|${s.spec}`, encounterId: m.sample.encounterId })));
 const storedSpecs = new Set(storedRaid.map(r => r.key)), storedCuts = new Set(storedRaid.map(r => `${r.key}|${r.encounterId}`));
 const stored = encounterId => storedRaid.filter(r => r.encounterId === encounterId).length;
 function zonesToday() {
-  const [raid, mplus] = LIVE_LEADERBOARDS.brackets;
+  const [raid, mplus] = [RAID, MPLUS];
+  const reviewed = cfg => cfg.reviewedPartitions.map(p => ({ ...p, compactName: p.name, default: p.id === cfg.partition }));
   return [
-    { id: raid.zoneId, name: raid.zoneName, frozen: false,
-      partitions: [{ id: 1, name: "12.1", compactName: "12.1", default: false },
-        { id: 2, name: "12.1.5", compactName: "12.1.5", default: true }],
+    { id: raid.zoneId, name: raid.zoneName, frozen: false, partitions: reviewed(raid),
       difficulties: [{ id: 5, name: "Mythic", sizes: [20] }, { id: 4, name: "Heroic", sizes: [] },
         { id: 3, name: "Normal", sizes: [] }, { id: 1, name: "LFR", sizes: [] }],
       encounters: [...raid.encounters, ...raid.excludedEncounters] },
     { id: mplus.zoneId, name: mplus.zoneName, frozen: false,
-      partitions: [{ id: 1, name: "Season 2", compactName: "S2", default: true }],
+      partitions: reviewed(mplus),
       difficulties: [{ id: 10, name: "Dungeon", sizes: [5] }], encounters: mplus.encounters },
   ];
 }
@@ -78,23 +85,21 @@ async function probe(options = {}) {
 test("today's zone shape: no supersession, the smoke checks send the same queries as before, and Kith'ix is mapped", async () => {
   const { failures, lines, record, json } = await probe();
   assert.equal(failures, 0);
-  assert.deepEqual(json.find(l => l.zone === 53 && l.recipe).supersededBy, null);
-  assert.deepEqual(json.find(l => l.zone === 55 && l.recipe).supersededBy, null);
-  // The pre-2026-09-25 smoke query shape, derived from LIVE_LEADERBOARDS: the raid's on its
-  // 12.1.5 pin since the 2026-10-26 switch, M+ is still on partition 1.
-  const smoke = record.filter(q => /encounter\(id:(3470|12993)\)/.test(q));
-  assert.deepEqual(smoke, ["dps", "hps"].map(m => `{worldData{encounter(id:3470){id zone{id}\n      characterRankings(metric:${m},page:1,partition:2,difficulty:5,size:20)}}}`)
-    .concat(["dps", "hps"].map(m => `{worldData{encounter(id:12993){id zone{id}\n      characterRankings(metric:${m},page:1,partition:1,difficulty:10,size:5,bracket:9)}}}`)));
+  for (const cfg of [RAID, MPLUS]) assert.deepEqual(json.find(l => l.zone === cfg.zoneId && l.recipe).supersededBy, null);
+  // The pre-2026-09-25 smoke query shape, each bracket on its own pinned partition.
+  const smoke = record.filter(q => [RAID, MPLUS].some(c => q.includes(`encounter(id:${c.encounters[0].id})`)));
+  assert.deepEqual(smoke, ["dps", "hps"].map(m => `{worldData{encounter(id:${BOSS}){id zone{id}\n      characterRankings(metric:${m},page:1,partition:${RAID.partition},difficulty:5,size:20)}}}`)
+    .concat(["dps", "hps"].map(m => `{worldData{encounter(id:${MPLUS.encounters[0].id}){id zone{id}\n      characterRankings(metric:${m},page:1,partition:${MPLUS.partition},difficulty:10,size:5,bracket:9)}}}`)));
   const matrix = json.filter(l => l.encounter === KITHIX.id && l.trigger === undefined);
-  assert.deepEqual(matrix.map(l => [l.partition, l.difficulty, l.size]), [1, 2].flatMap(p => [[p, 5, 20], [p, 5, null], [p, 4, null], [p, 3, null], [p, 1, null]]));
-  assert.ok(matrix.every(l => l.entries === 0 && l.zone === 53 && l.graphqlErrors === 0));
+  assert.deepEqual(matrix.map(l => [l.partition, l.difficulty, l.size]), PINS.flatMap(p => [[p, 5, 20], [p, 5, null], [p, 4, null], [p, 3, null], [p, 1, null]]));
+  assert.ok(matrix.every(l => l.entries === 0 && l.zone === RAID.zoneId && l.graphqlErrors === 0));
   const triggers = json.filter(l => l.trigger === "mythic-entries");
-  assert.deepEqual(triggers.map(t => [t.partition, t.difficulty, t.size, t.specs, t.withEntries, t.atMinimum]), [[1, 5, 20, 40, 0, 0], [2, 5, 20, 40, 0, 0]]);
+  assert.deepEqual(triggers.map(t => [t.partition, t.difficulty, t.size, t.specs, t.withEntries, t.atMinimum]), PINS.map(p => [p, 5, 20, 40, 0, 0]));
   assert.ok(triggers.every(t => t.shortOfTrigger === storedSpecs.size));
   const kithix = record.filter(q => q.includes("encounter(id: 3513)"));
   assert.ok(kithix.every(q => q.includes("difficulty: 5, size: 20")));
-  assert.deepEqual([1, 2].map(p => kithix.filter(q => q.includes(`partition: ${p},`)).length), [8, 8]);
-  // Parity is only measured on a partition the guard reports: not the pin, not the retired 12.1.
+  assert.deepEqual(PINS.map(p => kithix.filter(q => q.includes(`partition: ${p},`)).length), PINS.map(() => 8));
+  // Parity is only measured on a partition the guard reports: not the pin, not a retired one.
   assert.equal(json.some(l => l.trigger === "parity"), false);
   assert.equal(record.filter(q => /encounter\(id: (?!3513)/.test(q)).length, 0);
   assert.ok(!lines.join("\n").includes("PRIVATE-"));
@@ -102,56 +107,71 @@ test("today's zone shape: no supersession, the smoke checks send the same querie
 
 test("a new raid partition is reported by the collector's own guard, with Kith'ix and parity counts for the trigger", async () => {
   const zones = zonesToday();
-  zones[0].partitions.push({ id: 3, name: "fixture partition", compactName: "fixture", default: false });
-  const [first] = roster.filter(s => storedCuts.has(`${s.class}|${s.spec}|3470`));
+  zones[0].partitions.push({ id: NEXT, name: "fixture partition", compactName: "fixture", default: false });
+  const [first] = roster.filter(s => storedCuts.has(`${s.class}|${s.spec}|${BOSS}`));
   const compact = s => s.replace(/ /g, "");
   const { failures, json, record } = await probe({ zones,
-    kithix: (partition, difficulty, size) => page(partition === 3 && difficulty === 5 && size === 20 ? 40 : 0),
-    // Partition 3 has 12 entries everywhere except one stored (spec, boss) cut, where 7 of
+    kithix: (partition, difficulty, size) => page(partition === NEXT && difficulty === 5 && size === 20 ? 40 : 0),
+    // The new partition has 12 entries everywhere except one stored (spec, boss) cut, where 7 of
     // its 12 recorded nothing: 5 count, as the collector would count them.
     aliases: ({ partition, encounterId, className, specName }) => {
-      const cut = page(partition !== 3 ? 0 : 12);
-      if (partition === 3 && encounterId === 3470 && className === compact(first.class) && specName === compact(first.spec))
+      const cut = page(partition !== NEXT ? 0 : 12);
+      if (partition === NEXT && encounterId === BOSS && className === compact(first.class) && specName === compact(first.spec))
         cut.rankings.slice(5).forEach(r => { r.amount = 0; });
       return cut;
     } });
   assert.equal(failures, 0);
-  assert.deepEqual(json.find(l => l.zone === 53 && l.recipe).supersededBy, [{ id: 3, name: "fixture partition" }]);
+  assert.deepEqual(json.find(l => l.zone === RAID.zoneId && l.recipe).supersededBy, [{ id: NEXT, name: "fixture partition" }]);
   const matrix = json.filter(l => l.encounter === KITHIX.id && l.trigger === undefined);
-  assert.equal(matrix.length, 15);
-  assert.equal(matrix.find(l => l.partition === 3 && l.difficulty === 5 && l.size === 20).entries, 40);
-  const [retired, pinned, fresh] = json.filter(l => l.trigger === "mythic-entries");
-  assert.deepEqual([retired.partition, pinned.partition], [1, 2]);
-  assert.ok([retired, pinned].every(l => l.shortOfTrigger === storedSpecs.size));
-  assert.deepEqual([fresh.partition, fresh.atMinimum, fresh.shortOfTrigger, fresh.short.length, fresh.minimum], [3, 40, 0, 0, LIVE_LEADERBOARDS.minSamples]);
+  assert.equal(matrix.length, 5 * (PINS.length + 1));
+  assert.equal(matrix.find(l => l.partition === NEXT && l.difficulty === 5 && l.size === 20).entries, 40);
+  const counts = json.filter(l => l.trigger === "mythic-entries"), fresh = counts.pop();
+  assert.deepEqual(counts.map(l => l.partition), PINS);
+  assert.ok(counts.every(l => l.shortOfTrigger === storedSpecs.size));
+  assert.deepEqual([fresh.partition, fresh.atMinimum, fresh.shortOfTrigger, fresh.short.length, fresh.minimum], [NEXT, 40, 0, 0, LIVE_LEADERBOARDS.minSamples]);
   // One parity line, for the reported partition only.
   const [parity, ...more] = json.filter(l => l.trigger === "parity");
   assert.equal(more.length, 0);
-  assert.equal(parity.partition, 3); assert.equal(parity.encounters.length, 8); assert.equal(parity.missing, 1);
-  const boss = parity.encounters.find(e => e.encounter === 3470);
-  assert.deepEqual([boss.storedToday, boss.atMinimum, boss.missing, boss.missingSpecs], [stored(3470), 39, 1, [`${first.class} ${first.spec}`]]);
-  assert.ok(record.filter(q => q.includes("characterRankings(metric: ") && q.includes("partition: 3,")).length === 8 + 8 * 8);
+  const others = RAID.encounters.length - 1;
+  assert.equal(parity.partition, NEXT); assert.equal(parity.encounters.length, others); assert.equal(parity.missing, 1);
+  const boss = parity.encounters.find(e => e.encounter === BOSS);
+  assert.equal(stored(BOSS), roster.length - 1, "one spec has no stored row on this boss");
+  assert.deepEqual([boss.storedToday, boss.atMinimum, boss.missing, boss.missingSpecs], [stored(BOSS), 39, 1, [`${first.class} ${first.spec}`]]);
+  assert.ok(record.filter(q => q.includes("characterRankings(metric: ") && q.includes(`partition: ${NEXT},`)).length === 8 + others * 8);
 });
 
 test("with Kith'ix in the recipe since the switch, parity does not query it a second time", async () => {
-  const raid = LIVE_LEADERBOARDS.brackets.find(c => c.bracket === "raid");
+  const raid = RAID;
   assert.ok(raid.encounters.some(e => e.id === KITHIX.id));
   const zones = zonesToday();
-  zones[0].partitions.push({ id: 3, name: "fixture partition", compactName: "fixture", default: false });
+  zones[0].partitions.push({ id: NEXT, name: "fixture partition", compactName: "fixture", default: false });
   const { failures, json, record } = await probe({ zones });
   assert.equal(failures, 0);
   const parity = json.find(l => l.trigger === "parity");
   assert.equal(parity.encounters.some(e => e.encounter === KITHIX.id), false);
   assert.equal(parity.encounters.length, raid.encounters.length - 1);
-  const kithixBatches = record.filter(q => q.includes("encounter(id: 3513)") && q.includes("partition: 3,"));
+  const kithixBatches = record.filter(q => q.includes("encounter(id: 3513)") && q.includes(`partition: ${NEXT},`));
   assert.equal(kithixBatches.length, Math.ceil(roster.length / LIVE_LEADERBOARDS.batchSize));
+});
+
+test("once the reviewed raid no longer holds Kith'ix, the probe stops asking about him and keeps the parity counts", async () => {
+  const at = RAID.encounters.findIndex(e => e.id === KITHIX.id), [removed] = RAID.encounters.splice(at, 1);
+  try {
+    const zones = zonesToday();
+    zones[0].partitions.push({ id: NEXT, name: "fixture partition", compactName: "fixture", default: false });
+    const { failures, json, record } = await probe({ zones });
+    assert.equal(failures, 0);
+    assert.ok(!json.some(l => l.encounter === KITHIX.id) && !record.some(q => /encounter\(id: ?3513\)/.test(q)));
+    const [parity, ...more] = json.filter(l => l.trigger === "parity");
+    assert.deepEqual([parity.partition, parity.encounters.length, more.length], [NEXT, RAID.encounters.length, 0]);
+  } finally { RAID.encounters.splice(at, 0, removed); }
 });
 
 test("a refused combination is reported, not counted; a transport failure is counted", async () => {
   const refused = await probe({ kithix: (_p, difficulty) => difficulty === 1 ? { error: "Invalid partition\nspecified" } : page(0) });
   assert.equal(refused.failures, 0);
   assert.equal(refused.json.find(l => l.encounter === KITHIX.id && l.difficulty === 1).error, "Invalid partition specified");
-  const down = await probe({ kithix: (partition, difficulty) => partition === 2 && difficulty === 4 ? { status: 503 } : page(0) });
+  const down = await probe({ kithix: (partition, difficulty) => partition === RAID.partition && difficulty === 4 ? { status: 503 } : page(0) });
   assert.equal(down.failures, 1);
 });
 

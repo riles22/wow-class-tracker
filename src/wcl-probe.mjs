@@ -6,7 +6,8 @@
    Kith'ix (3513) ranked-entry counts per partition, difficulty and size; per raid
    partition, Kith'ix's per-spec counts at the reviewed Mythic cut; and, on each raid
    partition that verdict reports, per-spec parity counts for the other reviewed bosses.
-   Its 2026-10-26 run met the owner's trigger for the 12.1.5 raid switch.
+   Its 2026-10-26 run met the owner's trigger for the 12.1.5 raid switch. The Kith'ix lines
+   end with Season 2: they need the boss in the reviewed raid (2026-12-21).
    While a PTR cycle is open it also counts, per spec, what that cycle's PTR zones hold
    (probePtrCoverage below), and says whether Dummy Dome has a partition for the cycle. */
 import { readFile } from "node:fs/promises";
@@ -74,8 +75,10 @@ export async function runProbe({ query, roster, log = console.log, pause = () =>
     .map(m => ({ key: `${s.class}|${s.spec}`, encounterId: m.sample.encounterId })));
   const storedSpecs = new Set(storedRows.map(r => r.key)), storedCuts = new Set(storedRows.map(r => `${r.key}|${r.encounterId}`));
   const flagged = new Set((partitionSupersession(home, raid) ?? []).map(p => p.id));
+  // Next season's raid does not hold him, and asking his board about its partitions says nothing.
+  const watched = [...raid.encounters, ...raid.excludedEncounters].some(e => e.id === KITHIX.id);
   for (const partition of Array.isArray(home.partitions) ? home.partitions : []) {
-    for (const difficulty of Array.isArray(home.difficulties) ? home.difficulties : []) {
+    for (const difficulty of watched && Array.isArray(home.difficulties) ? home.difficulties : []) {
       for (const size of [...(Array.isArray(difficulty.sizes) ? difficulty.sizes : []), null]) {
         const r = await ask(`{worldData{encounter(id:${KITHIX.id}){id zone{id}
       characterRankings(metric:dps,page:1,partition:${partition.id},difficulty:${difficulty.id}${size != null ? `,size:${size}` : ""})}}}`);
@@ -95,8 +98,8 @@ export async function runProbe({ query, roster, log = console.log, pause = () =>
     // informational. Counts come from the collector's own query; the probe prints them
     // and leaves the call to the reviewer (docs/wcl-supported-collection.md).
     const cfg = { ...raid, partition: partition.id };
-    const kithix = await perSpec(cfg, KITHIX);
-    log(JSON.stringify({ encounter: KITHIX.id, trigger: "mythic-entries", partition: partition.id, partitionName: partition.name,
+    const kithix = watched ? await perSpec(cfg, KITHIX) : [];
+    if (watched) log(JSON.stringify({ encounter: KITHIX.id, trigger: "mythic-entries", partition: partition.id, partitionName: partition.name,
       difficulty: raid.difficulty, size: raid.size, minimum, specs: kithix.length,
       withEntries: kithix.filter(c => c.entries > 0).length, atMinimum: kithix.filter(c => c.entries >= minimum).length,
       shortOfTrigger: kithix.filter(c => storedSpecs.has(c.key) && !(c.entries >= minimum)).length,

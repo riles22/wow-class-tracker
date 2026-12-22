@@ -14,52 +14,50 @@ const FROZEN_FC = META.frozenForecast ?? null;
 const FC_PATCH = FROZEN_FC?.declaredPhase ? String(FROZEN_FC.declaredPhase).split("-")[0]
   : PHASE.ptr ? String(PHASE.ptr.label ?? PHASE.ptr.marker ?? "").replace(/\s+PTR$/i, "")
   : seasonLabelOf(SEASON_ORDER[SEASON_ORDER.indexOf(PHASE.liveSeason) + 1]);
-/* A matching letter alone can hide a score adjustment. Compare both, and
-   never call an evidence blend or a frozen record an untouched live grade. */
-function liveBaseline(s, b){
-  const p = s.projection?.[b], c = s.consensus?.[b], parts = p?.parts;
-  return !FROZEN_FC && !!parts && !!c && parts.testing == null && parts.dummy == null
-    && parts.ptrList == null && parts.shift === 0 && p.score === c.score && p.tier === c.tier;
-}
+/* The forecast cell, or null when nothing from the coming patch is in it (2026-12-21). Such a
+   cell is only its role's average, which says nothing about the spec, so no surface prints its
+   letter. Records frozen under an earlier model carry no evidenceWeight and are shown whole. */
+const forecastOf = (s, b) => { const p = s.projection?.[b]; return p && p.parts?.evidenceWeight !== 0 ? p : null; };
+const NO_READ = `No ${FC_PATCH} read yet: no test results, outside tier list or ranking of every spec covers this one, and too few class specialists have weighed in since its last tuning.`;
 function forecastKey(rows){
-  const grades = rows.flatMap(s => ["raid","mplus"].map(b => s.projection?.[b])).filter(Boolean);
-  if(!grades.length) return "No forecast grades in this selection.";
+  const cells = rows.flatMap(s => ["raid","mplus"].map(b => ({ made: !!s.projection?.[b], p: forecastOf(s, b) }))).filter(c => c.made);
+  const grades = cells.map(c => c.p).filter(Boolean), unread = cells.length - grades.length;
+  if(!cells.length) return "No forecast grades in this selection.";
   const low = grades.filter(p => p.confidence === "low").length;
   const prior = grades.filter(p => p.confidence === "prior-only").length;
-  const baseline = rows.some(s => ["raid","mplus"].some(b => liveBaseline(s, b)));
-  return `${low} of ${grades.length} forecast grades have low confidence.`
+  return (grades.length ? `${low} of ${grades.length} forecast grades have low confidence.` : `No ${FC_PATCH} forecast grades here yet.`)
     + (prior ? ` ${prior} have no PTR evidence.` : "")
-    + (baseline ? " Baseline = live grade and score with no PTR adjustment." : "");
+    + (unread ? ` No read = nothing from ${FC_PATCH} to go on yet (${unread}); the live grade is shown instead.` : "");
 }
 /* What the LIVE forecast is actually built from today, read off the cells' own parts
-   (2026-12-05, visitor audit). The disclosure and the button title used to list every input
-   the model CAN take: "PTR raid/M+ testing, Dummy Dome data and the external tier list". On
-   the 12.2 cycle's first days none of the three existed, every cell was the live baseline
-   plus the outlook, and the page described a blend it was not doing. Inputs not yet present
-   are named as such, so the sentence stays true as they arrive. */
+   (2026-12-05, visitor audit), heaviest input first. The disclosure and the button title used
+   to list every input the model CAN take, on days when none of them existed. Inputs not yet
+   present are named as such, so the sentence stays true as they arrive. */
 function forecastInputs(){
   const parts = SPECS.flatMap(s => ["raid", "mplus"].map(b => s.projection?.[b]?.parts)).filter(Boolean);
   const any = k => parts.some(p => p[k] != null);
   const optional = [
-    ["testing", "PTR raid/M+ testing logs"],
-    ["dummy", "Dummy Dome data"],
-    ["ptrList", `outside ${FC_PATCH} tier lists`]
+    ["ptrList", `outside ${FC_PATCH} tier lists`],
+    ["testing", "PTR M+ test logs"],
+    ["dummy", "Dummy Dome results"],
+    ["general", "creators who rank every spec"],
+    ["panel", "class specialists"]
   ];
   return {
     present: optional.filter(([k]) => any(k)).map(([, name]) => name),
-    missing: optional.filter(([k]) => !any(k)).map(([, name]) => name),
-    shifted: parts.some(p => p.shift)
+    missing: optional.filter(([k]) => !any(k)).map(([, name]) => name)
   };
 }
 const listedAnd = xs => xs.length > 2 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs.join(" and ");
 function forecastBasisSentence(){
   const f = forecastInputs();
-  return `the live consensus${f.present.length ? `, blended with ${listedAnd(f.present)}` : ""}${f.shifted ? `, shifted by the ${FC_PATCH} tuning outlook` : ""}.`
+  return `each spec starts at the average for its role, and ${FC_PATCH} evidence moves it. `
+    + (f.present.length ? `In it now: ${listedAnd(f.present)}, plus a small weight for today's live grade.` : "None has arrived.")
     + (f.missing.length ? ` Not in it yet: ${listedAnd(f.missing)}.` : "");
 }
 function forecastButtonTitle(){
   const f = forecastInputs();
-  return `Our computed ${FC_PATCH} forecast: live baseline${f.present.map(x => ` + ${x}`).join("")}${f.shifted ? " + outlook" : ""}. A projection, not a source.`;
+  return `Our computed ${FC_PATCH} forecast: role average${f.present.map(x => ` + ${x}`).join("")}. A projection, not a source.`;
 }
 // The static lede and legend carry an empty .fcpatch span for the same label.
 document.querySelectorAll(".fcpatch").forEach(el => { el.textContent = FC_PATCH; });
@@ -128,14 +126,11 @@ const FORECAST_REPORT = META.forecastReport ?? null;
   }
 }
 const projAvailable = () => state.era !== "live" || !!FROZEN_FC;
-/* Which baseline the forecast's confidence prose names. The LIVE computation leans on
-   the current live consensus (liveLabel). The FROZEN record's prior is the PRE-LAUNCH
-   consensus — the season before the flip — and interpolating the flipped liveLabel into
-   its description turned a true sentence false ("leans on the 12.1 baseline" about a
-   forecast whose baseline is 12.0.7; 2026-08-19 audit, B4). */
+/* The consensus an evidence-free cell repeats in a record frozen before v17: the PRE-LAUNCH one,
+   the season before the flip. Interpolating the flipped liveLabel turned a true sentence false
+   ("the 12.1 baseline" about a forecast whose baseline is 12.0.7; 2026-08-19 audit, B4). */
 const FC_BASE_LABEL = (() => {
   if(!FROZEN_FC) return PHASE.liveLabel;
   const order = PHASE.seasonOrder ?? [], i = order.indexOf(PHASE.liveSeason);
   return (i > 0 && PHASE.seasonLabels?.[order[i-1]]) || PHASE.liveLabel;
 })();
-{ const el = document.getElementById('fcbase'); if(el) el.textContent = FC_BASE_LABEL; }

@@ -1,17 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { gzipSync } from "node:zlib";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { build, eraTokensFor, interactivePayload, stripTemplateNotes, robotsTxt, SITE_URL, staticGridHTML, staticGridRows,
   STATIC_GRID_TOKEN, SPEC_PAGE_LINKS_TOKEN } from "../src/build.mjs";
-import { buildPayload, buildRealmOf, comparePatchVersions, phasePatch, projectionFor, SNAPSHOT_PHASE } from "../src/render.mjs";
+import { buildPayload, buildRealmOf, comparePatchVersions, hasForecast, phasePatch, projectionFor, SNAPSHOT_PHASE } from "../src/render.mjs";
 import { consensusFromVotes } from "../src/normalize.mjs";
+import { inlineScripts } from "../src/html-safety.mjs";
 import { specPageLinksHTML, specPageName, specPagePlan, SPEC_PAGE_DIR } from "../src/render-spec-page.mjs";
 import { loadData } from "../src/validate.mjs";
 import { leaderboardPartitions } from "../src/wcl-live.mjs";
 import { VISIT_COUNTER } from "../src/analytics.mjs";
+import { HOME_GZIP_LIMIT_KIB, gzipKiB } from "../src/page-weight.mjs";
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "../src/indexnow.mjs";
 import { FONT_ASSETS, FONT_FILES } from "../src/fonts.mjs";
 import { readPageData } from "../src/payload-pack.mjs";
@@ -34,9 +35,9 @@ test("only standalone maintainer notes in authored style and script blocks are t
 // page, uncompressed, so the home page's raw limit (1,843,200 bytes) must stay below that:
 // at the old 2240 KiB a page Google cut short still passed (2026-12-21).
 function checkSize(name, html) {
-  const [rawLimit, gzipLimit] = name === "index.html" ? [1800, 416] : [160, 24];
+  const [rawLimit, gzipLimit] = name === "index.html" ? [1800, HOME_GZIP_LIMIT_KIB] : [160, 24];
   const raw = Math.ceil(Buffer.byteLength(html) / 1024);
-  const gzip = Math.ceil(gzipSync(html).length / 1024);
+  const gzip = gzipKiB(html);
   assert.ok(raw <= rawLimit, `${name} is ${raw} KiB, above ${rawLimit} KiB`);
   assert.ok(gzip <= gzipLimit, `${name} is ${gzip} KiB compressed, above ${gzipLimit} KiB`);
 }
@@ -44,7 +45,7 @@ function checkSize(name, html) {
 test("interactive compression preserves the display inputs and the original report data", () => {
   const time = "2026-12-11T23:59:59.123Z";
   const day = "2026-12-11";
-  const inputs = { testing: 0, dummy: null, ptrList: 63, shift: -2 };
+  const inputs = { testing: 0, dummy: null, ptrList: 63, general: 82, panel: null, evidenceWeight: 1.05 };
   const source = {
     specs: [{ projection: { raid: { score: 64, parts: { ...inputs, publisherShares: [] } }, mplus: null },
       metrics: [{ sample: { observedAt: time, oldestRun: null, newestRun: time, cap: 100, metric: "dps", difficulty: 5, size: 20 } }, { value: 1 }] }],
@@ -206,14 +207,15 @@ test("a mid-season livePatch moves the comparison date label and live display to
      launch (the launch commit's deliberate edits are listed beside livePatch in docs/project-record.md).
      Its copy of the feed did: see the filter before the dormant build below. */
   const { PHASES, displayedLivePatch } = await import("../src/normalize.mjs");
-  const livePatch = { label: "12.1.5", since: "2026-12-01" };
+  // A patch inside whichever season is live: 12.1.5 in Season 2 (derived 2026-12-21).
+  const livePatch = { label: `${PHASES.liveLabel}.5`, since: "2026-12-01" };
   const between = { ...PHASES, ptr: null, livePatch: null };
   const dormant = eraTokensFor(between);
   const launched = eraTokensFor({ ...between, livePatch });
 
-  assert.equal(launched.__ERA_CHIP__, `12.1.5 — ${PHASES.patchName.toUpperCase()}`);
-  assert.equal(launched.__ERA_SHORT__, "12.1.5");
-  assert.equal(launched.__ERA_TRACKED_STAMP__, `<b>Live:</b> 12.1.5 “${PHASES.patchName}”`);
+  assert.equal(launched.__ERA_CHIP__, `${livePatch.label} — ${PHASES.patchName.toUpperCase()}`);
+  assert.equal(launched.__ERA_SHORT__, livePatch.label);
+  assert.equal(launched.__ERA_TRACKED_STAMP__, `<b>Live:</b> ${livePatch.label} “${PHASES.patchName}”`);
   // The baseline names the consensus SEASON, which a mid-season patch does not restart.
   assert.equal(launched.__ERA_BASELINE__, `${PHASES.liveLabel} / Season ${PHASES.seasonOrder.indexOf(PHASES.liveSeason) + 1}`);
   assert.ok(!launched.__ERA_BASELINE__.includes(livePatch.label), "the baseline must stay on liveLabel");
@@ -462,7 +464,7 @@ test("a half-point below the cutoff reads B 57, and a prior-only forecast keeps 
   assert.deepEqual([mplus.tier, forecast.score, forecast.tier], ["B", 57, "B"]);
 });
 
-test("a cycle that opens with no evidence of its own forecasts the live consensus: every cell, prior-only (audit F8)", async () => {
+test("a cycle that opens with no evidence of its own forecasts nothing: no letter anywhere, and v15 beside it keeps the live consensus (audit F8)", async () => {
   /* THE ACCEPTANCE TEST for opening a PTR cycle (2026-12-01, audit 2026-10-04 F8;
      docs/122-ptr-cycle-runbook.md Phase 1). Opening a cycle is one edit to PHASES.ptr, and
      it used to re-arm the forecast on whatever the LAST cycle left on file. Simulated for
@@ -472,7 +474,8 @@ test("a cycle that opens with no evidence of its own forecasts the live consensu
      live season.
      So: open a cycle that nothing on file can belong to, a marker no take or series
      carries and a start date after every stored date, and build the real data through it.
-     The forecast then has to be the live consensus and say so. This runs against whatever
+     The published forecast then has to print no letter at all (v17), and the unpublished v15
+     beside it has to be the live consensus and say so. This runs against whatever
      data is committed, so it holds on every night between cycles, and it is the check to
      run before an open commit. */
   const { PHASES } = await import("../src/normalize.mjs");
@@ -492,7 +495,7 @@ test("a cycle that opens with no evidence of its own forecasts the live consensu
       `${who}: the PTR list holds another cycle's builds`);
     for (const bracket of ["raid", "mplus"]) {
       const consensus = spec.consensus?.[bracket];
-      const p = spec.projection?.[bracket] ?? null;
+      const p = spec.projection?.[bracket] ?? null, rival = spec.rivalProjection?.[bracket] ?? null;
       const cell = `${who} ${bracket}`;
       if (consensus?.score == null) {
         // no live letter to carry forward; only a next-patch list could make a forecast
@@ -501,12 +504,15 @@ test("a cycle that opens with no evidence of its own forecasts the live consensu
       }
       cells++;
       assert.ok(p, `${cell}: no forecast although a live consensus exists`);
-      assert.equal(p.parts.testing, null, `${cell}: a testing percentile`);
-      assert.equal(p.parts.dummy, null, `${cell}: a Dummy Dome term`);
-      assert.equal(p.parts.shift, 0, `${cell}: an outlook shift`);
-      assert.equal(p.parts.expertShrunk, null, `${cell}: an expert panel`);
-      assert.equal(p.parts.expertAdjRequested, 0, `${cell}: an expert adjustment`);
-      assert.equal(p.parts.nudgeRequested, 0, `${cell}: a meta nudge`);
+      for (const { parts } of [p, rival]) {
+        assert.equal(parts.testing, null, `${cell}: a testing percentile`);
+        assert.equal(parts.dummy, null, `${cell}: a Dummy Dome term`);
+      }
+      assert.deepEqual([p.parts.generalCreators, p.parts.panelCreators], [0, 0], `${cell}: an opinion`);
+      assert.equal(rival.parts.shift, 0, `${cell}: an outlook shift`);
+      assert.equal(rival.parts.expertShrunk, null, `${cell}: an expert panel`);
+      assert.equal(rival.parts.expertAdjRequested, 0, `${cell}: an expert adjustment`);
+      assert.equal(rival.parts.nudgeRequested, 0, `${cell}: a meta nudge`);
       /* A next-patch tier list (an era:"ptr" source, or an outlet already publishing next
          season's letters) is evidence of the coming patch whenever it was fetched, and is
          the one input left. None exists as this is written; a cell one reaches is checked
@@ -514,7 +520,9 @@ test("a cycle that opens with no evidence of its own forecasts the live consensu
       if (p.parts.ptrList != null) continue;
       priorOnly++;
       assert.equal(p.confidence, "prior-only", `${cell}: nothing moved it, and it must say so`);
-      assertPriorOnlyBands(consensus, p, data.scales.consensus.bands, cell);
+      assert.equal(hasForecast(p), false, `${cell}: a letter printed with nothing behind it`);
+      assert.equal(rival.confidence, "prior-only", cell);
+      assertPriorOnlyBands(consensus, rival, data.scales.consensus.bands, cell);
     }
   }
   assert.ok(cells > 0, "no consensus cell at all: this test proved nothing");
@@ -598,7 +606,7 @@ test("every published page carries a link preview naming itself", async () => {
     const dist = path.dirname(result.outPath);
     // Every page the build writes: the top-level ones and, since 2026-12-08, one per spec
     // in dist/specs/. A spec page is named with its folder, the way its address reads.
-    const top = (await readdir(dist)).filter(f => f.endsWith(".html"));
+    const top = (await readdir(dist)).filter(f => f.endsWith(".html") && f !== "404.html"); // the error page has no address
     assert.ok(top.includes("index.html") && top.includes("forecast-report.html") && top.length >= 3, `pages built: ${top}`);
     const specPages = (await readdir(path.join(dist, SPEC_PAGE_DIR))).map(f => `${SPEC_PAGE_DIR}/${f}`);
     assert.equal(specPages.length, 40, "one page per spec");
@@ -659,6 +667,13 @@ test("every published page carries a link preview naming itself", async () => {
     // The title leads with what people search for; the brand follows.
     assert.match(index.match(/<title>([^<]*)<\/title>/)[1], /^WoW Tier List\b.* — Spec Tracker$/);
 
+    // The page Pages answers a missing address with, at any depth (audit 2026-12-21, A11): links
+    // from the site root only, each to a page this build wrote, and no script or sitemap entry.
+    const missing = await readFile(path.join(dist, "404.html"), "utf8");
+    const homeLinks = [...missing.matchAll(/<a href="([^"]*)"/g)].map(m => m[1]);
+    assert.deepEqual(homeLinks, ["/", "/roles/dps.html", "/roles/tank.html", "/roles/healer.html"]);
+    for (const href of homeLinks.slice(1)) assert.ok(pages.includes(href.slice(1)), `${href} is a page`);
+    assert.ok(missing.includes('<meta name="robots" content="noindex">') && !/<script/i.test(missing));
     // robots.txt and sitemap.xml (2026-12-08): both 404'd, so a crawler had no list of
     // pages. The sitemap names every page the build wrote and nothing else.
     const robots = await readFile(path.join(dist, "robots.txt"), "utf8");
@@ -763,6 +778,29 @@ test("the page markup names every spec and its consensus letters, ahead of the s
     assert.deepEqual([...fold.matchAll(/<a href="([^"]*)">([^<]*)<\/a>/g)].map(m => [m[1], unesc(m[2])]),
       specPagePlan(published).map(p => [p.name, `${p.spec.spec} ${p.spec.class}`]), "every spec, class then spec, by its full name");
     assert.ok(!/<details class="specpages"[^>]*\bopen\b/.test(fold), "folded by default");
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test("a placeholder's name inside the data is only text (audit 2026-12-21, C4)", async () => {
+  const { mkdtemp, cp, rm, writeFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { Script } = await import("node:vm");
+  const template = await readFile(path.join(ROOT, "src", "template.html"), "utf8");
+  const words = [...new Set(template.match(/__[A-Z_]+__/g))];
+  assert.ok(words.includes("__ARCHIVE_LINKS__") && words.includes("__ERA_CHIP__") && words.includes("__DATA_JSON__"), words.join(" "));
+  const root = await mkdtemp(path.join(tmpdir(), "tracker-placeholder-"));
+  try {
+    await cp(path.join(ROOT, "data"), path.join(root, "data"), { recursive: true });
+    await cp(path.join(ROOT, "src"), path.join(root, "src"), { recursive: true });
+    const feedPath = path.join(root, "data", "ptr-builds.json");
+    const feed = JSON.parse(await readFile(feedPath, "utf8"));
+    const line = feed.builds[0].label += ` ${words.join(" ")} $& $1`;
+    await writeFile(feedPath, JSON.stringify(feed, null, 2) + "\n");
+    const html = await readFile((await build(root)).outPath, "utf8");
+    const data = html.split("\n").find(l => l.includes("const DATA =")).match(/const DATA = (.*);$/)[1];
+    assert.equal(readPageData(html).ptrBuilds.builds[0].label, line, "the line reaches the page as it was written");
+    for (const script of inlineScripts(html)) assert.doesNotThrow(() => new Script(script));
+    assert.doesNotMatch(html.replace(data, () => ""), /__[A-Z_]+__/, "every real placeholder is filled");
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 

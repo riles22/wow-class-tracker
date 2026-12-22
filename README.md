@@ -21,9 +21,9 @@ Made by **[riles22](https://github.com/riles22)**. A personal project — if you
   Bloodmallet fight profiles. These numbers stay separate from consensus grades.
 - **Patch history** separates live hotfixes and tuning from launch notes and PTR
   development history. Each spec also shows its live tier-set bonuses.
-- **12.2 forecast** starts from live consensus. It can incorporate eligible PTR
-  tests and next-season tier lists as they become available, with adjustments
-  for tuning and current expert opinions. Confidence describes evidence coverage.
+- **12.2 forecast** starts each spec at the average for its role and moves it with
+  12.2 evidence: next-season tier lists, PTR tests, creators who rank every spec
+  and panels of class specialists. A spec with none of these shows "No read".
   [Forecast rules](SOURCES.md#forecast) explain which inputs can move a grade.
 - **[Forecast report card](https://wowspectracker.com/forecast-report.html)** compares
   the frozen 12.1 forecast with other predictions against settled Season 2 grades.
@@ -36,8 +36,7 @@ Made by **[riles22](https://github.com/riles22)**. A personal project — if you
   side and share a comparison link. Your stars stay private.
 - **Movement** — arrows show changes across snapshots. Biggest movers highlights
   the largest gaps between live consensus and the forecast.
-- **Fight view** shows Archon's boss and dungeon tiers only when encounter data
-  matches the live season. The [Season 1 archive](https://wowspectracker.com/s1.html)
+- **Past seasons** — the [Season 1 archive](https://wowspectracker.com/s1.html)
   preserves that season's final standings.
 - **The Ladder** ranks specs within a role by one metric at a time.
   **Compare all** shows source grades, consensus, forecast and metric ranks
