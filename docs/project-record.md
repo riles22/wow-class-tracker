@@ -126,6 +126,18 @@
   field list and each repeated string once: 1,988,065 bytes became about 1,344,000, and 365 KB
   compressed became 343 KB, with nothing dropped. Unpacking takes about 4 ms on a desktop. Dropping
   or joining fields was measured too and saved at most 125 KB, so it was left alone.
+- **2026-12-22: the heartbeat watches the local run's PTR testing read** (`wcl-ptr-testing`). The first
+  12.2 raid rows landed on 2026-12-18 (27 DPS specs, `f1122b9`), and nothing would have noticed the
+  reads stopping: `desktop-age` sees only whether the local run published at all.
+  - *A held read is not a missed one.* The 12-21 read found no raid logs that week and a median of 24
+    M+ runs where 85 are needed, so nothing landed. An age check on the rows would have called that
+    stale. The check reads the pages' `snapshot`, which moves on every read, and the report line says
+    which series were held. The skill now says never to stamp a blocked or refused read.
+  - *Six days.* The run reads at most every third day and tries again daily after a failure, so day 7
+    means four failed tries, what `maxAgeDays` 4 already allows the lists the same run reads daily. Day
+    7 is also the last day on which a one-week page still covers every log since the last read.
+  - *It has its own block, `ptrTesting`,* because a requirement needs a manifest row from the nightly,
+    which never reads these pages. It ends when the launch label drops "PTR" or the cycle closes.
 
 ---
 

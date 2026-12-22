@@ -433,6 +433,8 @@ since October 28, so **do not move its cron later**: that only pushes more runs 
   requirement, or inside its `published` block for `<key>-published`. The day after `reviewBy` it
   comes back as new. Two are in force through 2027-02-16 (owner decision 2026-12-15):
   `method-published` and `wowmeta`. Method's raid page stays in the consensus.
+- **PTR testing has its own limit** (`ptrTesting` in the contract, key `wcl-ptr-testing`), because only
+  the local run reads it. A read held for too little data counts as a read. It ends at the launch label.
 - `LABEL_FLIP_DUE` and `LABEL_FLIP_EXPECTED` (`src/normalize.mjs`) do the same job for an in-season
   patch label. The owner sets both when the next patch's date is announced.
 
