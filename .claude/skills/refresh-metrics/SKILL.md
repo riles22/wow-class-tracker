@@ -200,7 +200,8 @@ Never commit config.json or echo the secret (env or file) into logs, commits, or
   · **Dates and genuine absences:** current pages publish no update timestamp. The
     receipt records `sourceAsOf: null` and `dateBasis: observed-undated-source` rather
     than inventing a publication date. Changed/new observations use the fetch date;
-    identical values keep their existing `asOf`. If a source-owned update timestamp
+    identical values keep their existing `asOf` when it is on or after `PHASES.liveSince`,
+    and take the fetch date when it is older (audit 2026-12-21, B1). If a source-owned update timestamp
     or Last-Modified date becomes available, it is preserved. Missing chart specs get no fabricated zero,
     and no stored share is carried into a period that did not print it. **Owner decision
     (Riley, 2026-09-25): "Show those specs as blank."** An omitted spec whose stored share
