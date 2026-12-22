@@ -21,9 +21,9 @@ Made by **[riles22](https://github.com/riles22)**. A personal project — if you
   Bloodmallet fight profiles. These numbers stay separate from consensus grades.
 - **Patch history** separates live hotfixes and tuning from launch notes and PTR
   development history. Each spec also shows its live tier-set bonuses.
-- **12.2 forecast** starts from live consensus. It can incorporate eligible PTR
-  tests and next-season tier lists as they become available, with adjustments
-  for tuning and current expert opinions. Confidence describes evidence coverage.
+- **12.2 forecast** starts each spec at the average for its role and moves it with
+  12.2 evidence: next-season tier lists, PTR tests, creators who rank every spec
+  and panels of class specialists. A spec with none of these shows "No read".
   [Forecast rules](SOURCES.md#forecast) explain which inputs can move a grade.
 - **[Forecast report card](https://wowspectracker.com/forecast-report.html)** compares
   the frozen 12.1 forecast with other predictions against settled Season 2 grades.

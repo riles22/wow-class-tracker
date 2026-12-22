@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { build, eraTokensFor, interactivePayload, stripTemplateNotes, robotsTxt, SITE_URL, staticGridHTML, staticGridRows,
   STATIC_GRID_TOKEN, SPEC_PAGE_LINKS_TOKEN } from "../src/build.mjs";
-import { buildPayload, buildRealmOf, comparePatchVersions, phasePatch, projectionFor, SNAPSHOT_PHASE } from "../src/render.mjs";
+import { buildPayload, buildRealmOf, comparePatchVersions, hasForecast, phasePatch, projectionFor, SNAPSHOT_PHASE } from "../src/render.mjs";
 import { consensusFromVotes } from "../src/normalize.mjs";
 import { specPageLinksHTML, specPageName, specPagePlan, SPEC_PAGE_DIR } from "../src/render-spec-page.mjs";
 import { loadData } from "../src/validate.mjs";
@@ -40,7 +40,7 @@ function checkSize(name, html) {
 test("interactive compression preserves the display inputs and the original report data", () => {
   const time = "2026-12-11T23:59:59.123Z";
   const day = "2026-12-11";
-  const inputs = { testing: 0, dummy: null, ptrList: 63, shift: -2 };
+  const inputs = { testing: 0, dummy: null, ptrList: 63, general: 82, panel: null, evidenceWeight: 1.05 };
   const source = {
     specs: [{ projection: { raid: { score: 64, parts: { ...inputs, publisherShares: [] } }, mplus: null },
       metrics: [{ sample: { observedAt: time, oldestRun: null, newestRun: time, cap: 100, metric: "dps", difficulty: 5, size: 20 } }, { value: 1 }] }],
@@ -459,7 +459,7 @@ test("a half-point below the cutoff reads B 57, and a prior-only forecast keeps 
   assert.deepEqual([mplus.tier, forecast.score, forecast.tier], ["B", 57, "B"]);
 });
 
-test("a cycle that opens with no evidence of its own forecasts the live consensus: every cell, prior-only (audit F8)", async () => {
+test("a cycle that opens with no evidence of its own forecasts nothing: no letter anywhere, and v15 beside it keeps the live consensus (audit F8)", async () => {
   /* THE ACCEPTANCE TEST for opening a PTR cycle (2026-12-01, audit 2026-10-04 F8;
      docs/122-ptr-cycle-runbook.md Phase 1). Opening a cycle is one edit to PHASES.ptr, and
      it used to re-arm the forecast on whatever the LAST cycle left on file. Simulated for
@@ -469,7 +469,8 @@ test("a cycle that opens with no evidence of its own forecasts the live consensu
      live season.
      So: open a cycle that nothing on file can belong to, a marker no take or series
      carries and a start date after every stored date, and build the real data through it.
-     The forecast then has to be the live consensus and say so. This runs against whatever
+     The published forecast then has to print no letter at all (v17), and the unpublished v15
+     beside it has to be the live consensus and say so. This runs against whatever
      data is committed, so it holds on every night between cycles, and it is the check to
      run before an open commit. */
   const { PHASES } = await import("../src/normalize.mjs");
@@ -489,7 +490,7 @@ test("a cycle that opens with no evidence of its own forecasts the live consensu
       `${who}: the PTR list holds another cycle's builds`);
     for (const bracket of ["raid", "mplus"]) {
       const consensus = spec.consensus?.[bracket];
-      const p = spec.projection?.[bracket] ?? null;
+      const p = spec.projection?.[bracket] ?? null, rival = spec.rivalProjection?.[bracket] ?? null;
       const cell = `${who} ${bracket}`;
       if (consensus?.score == null) {
         // no live letter to carry forward; only a next-patch list could make a forecast
@@ -498,12 +499,15 @@ test("a cycle that opens with no evidence of its own forecasts the live consensu
       }
       cells++;
       assert.ok(p, `${cell}: no forecast although a live consensus exists`);
-      assert.equal(p.parts.testing, null, `${cell}: a testing percentile`);
-      assert.equal(p.parts.dummy, null, `${cell}: a Dummy Dome term`);
-      assert.equal(p.parts.shift, 0, `${cell}: an outlook shift`);
-      assert.equal(p.parts.expertShrunk, null, `${cell}: an expert panel`);
-      assert.equal(p.parts.expertAdjRequested, 0, `${cell}: an expert adjustment`);
-      assert.equal(p.parts.nudgeRequested, 0, `${cell}: a meta nudge`);
+      for (const { parts } of [p, rival]) {
+        assert.equal(parts.testing, null, `${cell}: a testing percentile`);
+        assert.equal(parts.dummy, null, `${cell}: a Dummy Dome term`);
+      }
+      assert.deepEqual([p.parts.generalCreators, p.parts.panelCreators], [0, 0], `${cell}: an opinion`);
+      assert.equal(rival.parts.shift, 0, `${cell}: an outlook shift`);
+      assert.equal(rival.parts.expertShrunk, null, `${cell}: an expert panel`);
+      assert.equal(rival.parts.expertAdjRequested, 0, `${cell}: an expert adjustment`);
+      assert.equal(rival.parts.nudgeRequested, 0, `${cell}: a meta nudge`);
       /* A next-patch tier list (an era:"ptr" source, or an outlet already publishing next
          season's letters) is evidence of the coming patch whenever it was fetched, and is
          the one input left. None exists as this is written; a cell one reaches is checked
@@ -511,7 +515,9 @@ test("a cycle that opens with no evidence of its own forecasts the live consensu
       if (p.parts.ptrList != null) continue;
       priorOnly++;
       assert.equal(p.confidence, "prior-only", `${cell}: nothing moved it, and it must say so`);
-      assertPriorOnlyBands(consensus, p, data.scales.consensus.bands, cell);
+      assert.equal(hasForecast(p), false, `${cell}: a letter printed with nothing behind it`);
+      assert.equal(rival.confidence, "prior-only", cell);
+      assertPriorOnlyBands(consensus, rival, data.scales.consensus.bands, cell);
     }
   }
   assert.ok(cells > 0, "no consensus cell at all: this test proved nothing");

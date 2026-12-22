@@ -59,6 +59,14 @@ test("forecastPatchOf names the forecast the page renders: frozen record, open c
   assert.deepEqual(tierMoves(oldP, newP)[0].parts, ["our Raid C → B"]);
 });
 
+test("tierMoves names a forecast that starts or stops as no read, never as the letter the page hides", () => {
+  const cell = (tier, evidenceWeight) => ({ tier, confidence: evidenceWeight ? "low" : "prior-only", parts: { evidenceWeight } });
+  const of = p => payload([spec("Mage", "Fire", { projection: { raid: p } })]);
+  assert.deepEqual(tierMoves(of(cell("A", 0)), of(cell("A+", 0.3)))[0].parts, ["our Raid no read → A+"]);
+  assert.deepEqual(tierMoves(of(cell("A+", 0.3)), of(cell("A", 0)))[0].parts, ["our Raid A+ → no read"]);
+  assert.deepEqual(tierMoves(of(cell("A", 0)), of(cell("B", 0))), [], "two letters nobody saw are not a move");
+});
+
 test("tierMoves is silent when nothing changed and for specs absent from the old state", () => {
   const a = payload([spec("Mage", "Frost", { consensus: { raid: { tier: "S" }, mplus: { tier: "S" } } })]);
   assert.deepEqual(tierMoves(a, a), []);

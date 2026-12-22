@@ -110,6 +110,10 @@ const fcPatchOf = meta => {
   if (ph.ptr) return String(ph.ptr.label ?? ph.ptr.marker ?? "").replace(/\s+PTR$/i, "");
   return ph.seasonLabels?.[ph.seasonOrder?.[ph.seasonOrder.indexOf(ph.liveSeason) + 1]] ?? ph.liveLabel;
 };
+/* A forecast cell with no evidence from the coming patch prints no letter (v17, 2026-12-21).
+   How many cells that is moves nightly, so tests ask these two instead of counting on one. */
+const hasRead = p => !!p && p.parts?.evidenceWeight !== 0;
+const forecastLetter = p => hasRead(p) ? p.tier : "—";
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /* NB: node:test treats the PRESENCE of a `skip` key as a skip, whatever its value —
@@ -283,30 +287,29 @@ ui("ratings summary and baseline labels follow the selected view on desktop and 
     assert.equal(await page.locator("#srcseg .projbtn").textContent(), label);
     await pickSource(page, "projection");
     await check(label);
-    const grades = data.specs.flatMap(s => ["raid", "mplus"].map(b => s.projection?.[b])).filter(Boolean);
-    const low = grades.filter(p => p.confidence === "low").length;
+    const cells = data.specs.flatMap(s => ["raid", "mplus"].map(b => ({ p: s.projection?.[b], c: s.consensus?.[b] }))).filter(x => x.p);
+    const grades = cells.filter(x => hasRead(x.p)), unread = cells.length - grades.length;
+    const low = grades.filter(x => x.p.confidence === "low").length;
     if (grades.length) assert.ok((await page.locator("#active-key").innerText()).includes(`${low} of ${grades.length}`));
-    const expected = data.specs.flatMap(s => ["raid", "mplus"].filter(b => {
-      const p = s.projection?.[b], c = s.consensus?.[b];
-      return !data.meta.frozenForecast && p?.parts?.shift === 0 && c && p.tier === c.tier && p.score === c.score &&
-        ["testing","dummy","ptrList"].every(k => p.parts[k] == null);
-    }));
-    assert.equal(await page.locator(".row .fc-base:visible").count(), expected.length);
+    if (!data.meta.frozenForecast)
+      assert.equal(await page.locator(".row .fc-none:visible").count(), cells.filter(x => !hasRead(x.p) && x.c).length);
     const live = await page.locator(".row").evaluateAll(rows=>rows.map(row=>[Number(row.dataset.idx),
-      ...[...row.querySelectorAll(".tiercell")].map(c=>c.querySelector(".fc-live")?.firstChild.textContent ?? null)]));
+      ...[...row.querySelectorAll(".tiercell")].map(c=>c.querySelector(".fc-live")?.lastChild.textContent ?? null)]));
     for(const [idx,...labels] of live){
       const spec = data.specs[idx];
       assert.deepEqual(labels,["raid","mplus"].map(b=>!data.meta.frozenForecast && spec.projection?.[b] && spec.consensus?.[b]
         ? "Live " + spec.consensus[b].tier : null));
     }
-    if (expected.length) {
-      assert.match(await page.locator("#active-key").innerText(), /no PTR adjustment/);
-      assert.match(await page.locator(".row:has(.fc-base) .spec-txt").first().getAttribute("aria-label"), /live baseline/);
+    if (unread && !data.meta.frozenForecast) {
+      assert.ok((await page.locator("#active-key").innerText()).includes(`to go on yet (${unread})`));
+      const row = page.locator(".row:has(.fc-none)").first();
+      assert.match(await row.locator(".spec-txt").getAttribute("aria-label"), /no read yet, live consensus/);
+      assert.equal(await row.locator(".tiercell:has(.fc-none) .tier").first().isVisible(), false, "the label stands in for the letter");
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375);
   }
   await pickSource(page, "consensus");
-  assert.equal(await page.locator(".fc-base").count(), 0);
+  assert.equal(await page.locator(".fc-none").count(), 0);
   assert.equal(await page.locator(".fc-live").count(), 0);
   assert.equal(await page.locator("#consensus-key").isVisible(), true);
   assert.match(await page.locator("#notestamp").textContent(), /consensus/);
@@ -417,7 +420,8 @@ ui("every source view renders that source's OWN ratings", async page => {
 
 ui("consensus and projection views render their own computed tiers", async page => {
   const data = payload();
-  const spec = data.specs.find(s => s.consensus?.raid?.tier && s.projection?.raid?.tier);
+  const both = data.specs.filter(s => s.consensus?.raid?.tier && s.projection?.raid?.tier);
+  const spec = both.find(s => hasRead(s.projection.raid)) ?? both[0], bare = both.find(s => !hasRead(s.projection.raid));
   assert.ok(spec, "expected a spec with both a consensus and a projection");
 
   await page.evaluate(() => document.querySelector('#srcseg button[data-source="consensus"]').click());
@@ -428,8 +432,23 @@ ui("consensus and projection views render their own computed tiers", async page 
   await page.evaluate(() => document.querySelector('#srcseg button[data-source="projection"]').click());
   await page.waitForTimeout(120);
   assert.deepEqual(await tiersOf(page, spec.class, spec.spec),
-    [spec.projection.raid.tier, spec.projection.mplus.tier],
-    "the projection view must show the projection, not the consensus it derives from");
+    [forecastLetter(spec.projection.raid), forecastLetter(spec.projection.mplus)],
+    "the projection view must show the projection, not the consensus beside it");
+  if (bare) assert.equal((await tiersOf(page, bare.class, bare.spec))[0], "—", "a cell with nothing from the coming patch prints no letter");
+
+  // Unread specs follow the read ones, in the order of the live grades their cells show.
+  if (!data.meta.frozenForecast) {
+    const order = await page.evaluate(() => {
+      const mean = (s, of) => { const xs = ["raid", "mplus"].map(b => of(s, b)?.score).filter(Number.isFinite); return xs.length ? xs.reduce((a, c) => a + c) / xs.length : null; };
+      return ["DPS", "Healer", "Tank"].map(role => [...document.querySelectorAll(".row.clickable")].map(r => SPECS[r.dataset.idx]).filter(s => s.role === role)
+        .map(s => ({ read: mean(s, forecastOf), live: mean(s, (x, b) => (x.published ?? x.consensus)?.[b]) })));
+    });
+    for (const role of order) {
+      const read = role.filter(r => r.read != null), rest = role.filter(r => r.read == null);
+      assert.deepEqual(role.map(r => r.read != null), [...read.map(() => true), ...rest.map(() => false)], "a spec with a read comes before one without");
+      assert.deepEqual(rest.map(r => r.live), rest.map(r => r.live).sort((a, b) => b - a), "the rest by live grade, best first");
+    }
+  }
 });
 
 
@@ -695,7 +714,7 @@ ui("the movers strip uses the displayed forecast and its actual inputs", async (
   const expected = [];
   for (const s of data.specs) for (const b of ["raid", "mplus"]) {
     const p = s.projection?.[b], c = s.consensus?.[b];
-    if (p?.score != null && c?.score != null && p.tier && c.tier && p.tier !== c.tier) {
+    if (hasRead(p) && p.score != null && c?.score != null && p.tier && c.tier && p.tier !== c.tier) {
       expected.push({ cls: s.class, spec: s.spec, delta: p.score - c.score });
     }
   }
@@ -1133,17 +1152,17 @@ ui("the 12.1 forecast column shows its evidence strength, and only there", async
     const spec = data.specs.find(s => s.spec === row.spec && s.class === row.cls);
     if (!spec?.projection) continue;
     const expected = ["raid", "mplus"]
-      .map(b => spec.projection[b]?.confidence)
-      .filter(Boolean);
+      .filter(b => hasRead(spec.projection[b])).map(b => spec.projection[b].confidence);
     assert.deepEqual(row.conf, expected, `${row.cls} ${row.spec}: grid confidence must equal payload confidence`);
     checked += expected.length;
   }
-  assert.ok(checked >= 40, `expected to verify many cells, saw ${checked}`);
+  const reads = data.specs.flatMap(s => ["raid", "mplus"].map(b => s.projection?.[b])).filter(hasRead);
+  assert.equal(checked, reads.length, "every forecast letter carries its marker, and a cell with no read has none");
 
   // The audit's P4a case must be visible, not merely encoded: low/prior-only cells exist
   // and are distinguishable from high ones.
   const weak = shown.flatMap(r => r.conf).filter(c => c === "low" || c === "prior-only").length;
-  assert.ok(weak > 0, "expected some thinly-evidenced forecasts to be marked");
+  assert.equal(weak, reads.filter(p => p.confidence === "low" || p.confidence === "prior-only").length, "thin forecasts are marked as thin");
 
   // A fetched source's letters are NOT ours to caveat — no marker outside the forecast.
   await pickSource(page, "icyveins");
@@ -1320,7 +1339,7 @@ wclUi("Compare all shows each source's OWN letters and each role's OWN ranks", a
     const spec = data.specs.find(s => s.spec === row.spec && s.class === row.cls);
     for (const [key, shownTier] of Object.entries(row.tiers)) {
       const expected = key === "consensus" ? spec.consensus?.raid?.tier
-        : key === "projection" ? spec.projection?.raid?.tier
+        : key === "projection" ? forecastLetter(spec.projection?.raid)
         : spec.ratings?.raid?.[key];
       assert.equal(shownTier, expected, `${row.cls} ${row.spec} ${key}: matrix letter must equal the payload's`);
       checked++;
@@ -3641,7 +3660,7 @@ ui("cycle open: the PTR tab shows the forecast letters, and leaving it restores 
   const spec = data.specs.find(s => s.consensus?.raid?.tier && s.projection?.raid?.tier);
   assert.ok(spec, "expected a spec with both a consensus and a forecast");
   const consensus = [spec.consensus.raid.tier, spec.consensus.mplus.tier];
-  const forecast = [spec.projection.raid.tier, spec.projection.mplus.tier];
+  const forecast = [forecastLetter(spec.projection.raid), forecastLetter(spec.projection.mplus)];
 
   await clickEra(page, "ptr");
   await page.waitForTimeout(120);
@@ -3687,7 +3706,7 @@ ui("cycle open: an era=ptr deep link with no src opens on the forecast letters",
   const spec = data.specs.find(s => s.consensus?.raid?.tier && s.projection?.raid?.tier);
   const v = await lensOf(page);
   assert.equal(v.source, "projection", "era=ptr alone reads as the tab's own letters");
-  assert.deepEqual(await tiersOf(page, spec.class, spec.spec), [spec.projection.raid.tier, spec.projection.mplus.tier]);
+  assert.deepEqual(await tiersOf(page, spec.class, spec.spec), [forecastLetter(spec.projection.raid), forecastLetter(spec.projection.mplus)]);
   await clickEra(page, "both");
   await page.waitForTimeout(120);
   assert.equal((await lensOf(page)).source, "consensus", "leaving the tab returns to the default lens");
@@ -3938,16 +3957,17 @@ ui("Compare all: the cycle's columns restate the spec's forecast gap, outlook, t
   for (const row of seen) {
     const s = data.specs.find(x => x.class === row.cls && x.spec === row.spec);
     const p = s.projection?.raid, c = s.consensus?.raid;
-    if (!p || !c) { assert.equal(row.txt, "—", `${row.cls} ${row.spec}: nothing to compare`); continue; }
+    if (!hasRead(p) || !c) { assert.equal(row.txt, "—", `${row.cls} ${row.spec}: nothing to compare`); continue; }
     const d = Math.round(p.score - c.score);
     const want = (d === 0 ? "=" : d > 0 ? `+${d}` : `−${Math.abs(d)}`) + (p.tier !== c.tier ? ` ${c.tier}→${p.tier}` : "");
     assert.equal(row.txt, want, `${row.cls} ${row.spec}: forecast ${p.score} against consensus ${c.score}`);
     checked++;
   }
-  assert.ok(checked > 30, `expected most rows to carry a gap, saw ${checked}`);
+  assert.equal(seen.length, data.specs.length);
+  assert.equal(checked, data.specs.filter(s => hasRead(s.projection?.raid) && s.consensus?.raid).length, "a gap for every spec with a read");
 });
 
-/* The forecast is built on the published consensus. With "Exclude outdated lists" on, the table
+/* The forecast reads the published consensus. With "Exclude outdated lists" on, the table
    shows the filtered one, and "vs 12.1" used to subtract that: 36 of 40 raid gaps were wrong on
    2026-12-15. The fixture pins the cell whatever tonight's data holds; the real filter is
    compared as well while a list is outdated. */
@@ -3957,7 +3977,7 @@ ui("Compare all: the forecast gap keeps the published baseline while outdated li
   const fx = await page.evaluate(cycle => {
     PHASE.ptr = cycle; PHASE.ptrSunset = false; state.era = "both";
     const s = SPECS.find(x => x.projection?.raid && x.consensus?.raid);
-    s.projection = { ...s.projection, raid: { ...s.projection.raid, tier: "A", score: 80 } };
+    s.projection = { ...s.projection, raid: { ...s.projection.raid, tier: "A", score: 80, parts: { ...s.projection.raid.parts, evidenceWeight: 0.3 } } };
     s.published = { ...s.consensus, raid: { ...s.consensus.raid, tier: "A", score: 77 } };
     s.consensus = { ...s.consensus, raid: { ...s.consensus.raid, tier: "B", score: 50 } };
     render();
@@ -4071,7 +4091,7 @@ test("the phone opening screen fits a complete card in the PTR view, with the fo
     assert.ok(box.y + box.height <= 812, `a whole card is visible without scrolling (bottom ${Math.round(box.y + box.height)})`);
     await summary.click();
     const body = await chip.locator(".cv-fcbody").innerText();
-    assert.match(body, /Our own forecast — the live consensus/i, "the chip opens to what the forecast is made of");
+    assert.match(body, /Our own forecast — each spec starts at the average for its role/i, "the chip opens to what the forecast is made of");
     assert.match(body, /A projection, not a source: it never feeds the consensus\./);
     await page.evaluate(() => render());
     assert.equal(await chip.evaluate(el => el.open), true, "a re-render keeps it open");
@@ -4091,7 +4111,7 @@ test("the forecast note is the full sentence at desktop width", skipOpts, async 
   try {
     await page.goto("file://" + DIST + "#src=projection");
     await page.waitForFunction(pageStarted);
-    assert.match(await page.locator("#viewnote").innerText(), /Our own forecast — the live consensus.*A projection, not a source: it never feeds the consensus\./);
+    assert.match(await page.locator("#viewnote").innerText(), /Our own forecast — each spec starts at the average for its role.*A projection, not a source: it never feeds the consensus\./);
   } finally { await page.close(); }
 });
 

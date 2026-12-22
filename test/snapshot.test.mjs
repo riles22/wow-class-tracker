@@ -223,6 +223,7 @@ test("--frozen records the published forecast AND the v13 shadow", async () => {
     assert.equal(art.shadowProjectionVersion, 13);
     assert.equal(art.trialProjectionVersion, 16);
     assert.equal(snap.trialProjectionVersion, 16);
+    assert.deepEqual([art.rivalProjectionVersion, snap.rivalProjectionVersion], [15, 15]);
     assert.equal(snap.projectionVersion, PROJECTION_VERSION);
     assert.equal(snap.shadowProjectionVersion, 13);
     for (const [key, cell] of Object.entries(art.cells)) {
@@ -231,6 +232,8 @@ test("--frozen records the published forecast AND the v13 shadow", async () => {
         assert.ok(cell.shadow[bracket].parts, `${key} ${bracket}: artifact shadow keeps its components`);
         assert.equal(snap.specs[key].shadowProjection?.[bracket]?.tier, cell.shadow[bracket].tier,
           `${key} ${bracket}: snapshot and artifact agree on the shadow`);
+        assert.ok(cell.rival?.[bracket]?.parts, `${key} ${bracket}: artifact rival keeps its components`);
+        assert.equal(snap.specs[key].rivalProjection?.[bracket]?.score, cell.rival[bracket].score, `${key} ${bracket}: snapshot and artifact agree on the rival`);
         assert.ok(cell.trial?.[bracket]?.parts, `${key} ${bracket}: artifact trial keeps its components`);
         assert.equal(snap.specs[key].trialProjection?.[bracket]?.score, cell.trial[bracket].score, `${key} ${bracket}: and on the trial`);
       }
