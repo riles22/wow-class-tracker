@@ -35,6 +35,16 @@
   tier list while "Exclude outdated lists" used each list's own limit. Both now use the list's own.
 - **2026-12-21: the source warning names test cuts only when a forecast cell reads them** (audit A2).
   It said the forecast's test term "still comes from the frozen … cuts" while no cell read any.
+- **2026-12-21: a rival forecast, v17, is recorded beside the published one** (owner request: find the
+  best way to forecast). The study is [forecast-research-2026-12-21.md](forecast-research-2026-12-21.md).
+  Last season's letters had a .06 correlation with the settled Season 2 lists, yet renormalizing gave
+  them the whole forecast wherever evidence was missing, which was all 80 cells that day. v17 keeps
+  the D3 weights, lets the role's average fill the gap instead, counts creators who rank every spec
+  as an input (.53), counts class specialists only as a panel of three (.49 against .00 for one), and
+  stops scoring writeup verdicts and line counts. On 12.1 it tied v15 once next-season lists existed
+  (50 and 51 of 80) and beat it before they did (39 against 33). It was designed with that answer
+  known, so it publishes nothing here: it is stored as `rivalProjection`, frozen at launch and graded
+  by the 12.2 report card.
 
 ---
 

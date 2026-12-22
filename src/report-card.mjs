@@ -363,6 +363,16 @@ export function trialOf(snapshot) {
   return { ...snapshot, specs, projectionVersion: snapshot.trialProjectionVersion, trial: true };
 }
 
+/* The rival design (render.mjs, the v17 note), read the same way. */
+export function rivalOf(snapshot) {
+  if (snapshot?.rivalProjectionVersion == null) return null;
+  const specs = {};
+  for (const [k, v] of Object.entries(snapshot.specs ?? {})) {
+    specs[k] = { ...v, projection: v.rivalProjection ?? null };
+  }
+  return { ...snapshot, specs, projectionVersion: snapshot.rivalProjectionVersion, rival: true };
+}
+
 // Use the model's gradeable pairs as the starting point. Comparing a partial
 // list with the model's full count would give them different denominators.
 export function compareListBenchmark(forecast, grade, scales) {
@@ -576,6 +586,12 @@ if (isMain) {
     const trial = gradeSnapshot(trialSnap, actual, gradingScales, { mode, specs });
     console.log(`  trial v${trial.projectionVersion}`, fmt(trial.overall),
       `· raid ${fmt(trial.byBracket.raid)} (published raid ${fmt(r.byBracket.raid)}; v${r.projectionVersion} plus raid testing, unpublished)`);
+  }
+  const rivalSnap = rivalOf(forecast);
+  if (rivalSnap) {
+    const rival = gradeSnapshot(rivalSnap, actual, gradingScales, { mode, specs });
+    console.log(`  rival v${rival.projectionVersion}`, fmt(rival.overall),
+      `· coverage ${rival.coverage.graded}/${rival.coverage.obtainable} (the other design, frozen beside v${r.projectionVersion})`);
   }
   const comparison = compareListBenchmark(forecast, r, gradingScales);
   if (comparison) {

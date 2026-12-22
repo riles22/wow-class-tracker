@@ -523,13 +523,13 @@ test("CLI prints the shadow beside the published grade when the frozen snapshot 
     const live = { "Druid|Balance": { consensus: { raid: "B" }, scores: { raid: 45 } },
       "Mage|Fire": { consensus: { raid: "A" }, scores: { raid: 60 } },
       "Rogue|Outlaw": { consensus: { raid: "S" }, scores: { raid: 90 } } };
-    const cell = (key, p, s) => ({ ...live[key], projection: { raid: p }, shadowProjection: { raid: s }, trialProjection: { raid: s } });
+    const cell = (key, p, s) => ({ ...live[key], projection: { raid: p }, shadowProjection: { raid: s }, trialProjection: { raid: s }, rivalProjection: { raid: s } });
     const write = s => writeFile(path.join(dir, "data", "history", `${s.date}.json`), JSON.stringify(s));
     await write(snap("2027-01-01", {
       "Druid|Balance": cell("Druid|Balance", { tier: "S", score: 90 }, { tier: "B", score: 45 }),
       "Mage|Fire": cell("Mage|Fire", { tier: "A", score: 60 }, { tier: "A", score: 62 }),
       "Rogue|Outlaw": cell("Rogue|Outlaw", { tier: "B", score: 45 }, { tier: "S", score: 89 })
-    }, { phase: "12.2-ptr", frozen: true, consensusVersion: 2, projectionVersion: 14, shadowProjectionVersion: 13, trialProjectionVersion: 16 }));
+    }, { phase: "12.2-ptr", frozen: true, consensusVersion: 2, projectionVersion: 14, shadowProjectionVersion: 13, trialProjectionVersion: 16, rivalProjectionVersion: 17 }));
     await write(snap("2027-01-02", live, { phase: "12.2-live", consensusVersion: 2 }));
     await write(snap("2027-01-16", live, { phase: "12.2-live", consensusVersion: 2 }));
     const out = execFileSync(process.execPath, [path.join(dir, "src", "report-card.mjs")], { cwd: dir, encoding: "utf8" });
@@ -538,6 +538,7 @@ test("CLI prints the shadow beside the published grade when the frozen snapshot 
     assert.match(out, /shadow v13 .*unpublished; frozen beside v14/);
     assert.match(out, /vs shadow v13:/);
     assert.match(out, /trial v16 .*published raid .*plus raid testing, unpublished/);
+    assert.match(out, /rival v17 .*the other design, frozen beside v14/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

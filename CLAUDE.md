@@ -199,8 +199,10 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 - `projectionFor` in `src/render.mjs` computes it. Never write `spec.projection` by hand, and change
   weights in code only. PROJECTION_VERSION 15
   uses the D3 weights: live consensus .10, PTR test numbers .45, next-patch lists .60,
-  renormalized when one is absent. Raid testing is shown but not read (2026-12-17). v13 and v16
-  (v15 plus raid testing) run beside it unpublished, and the 12.2 report card grades all three. **Do not retune before both 12.2 checkpoints are graded.**
+  renormalized when one is absent. Raid testing is shown but not read (2026-12-17). Three others run beside
+  it unpublished: v13, v16 (v15 plus raid testing) and v17 (missing evidence falls to the role's
+  average, not to last season; `docs/forecast-research-2026-12-21.md`). The 12.2 report card grades
+  all four. **Do not retune before both 12.2 checkpoints are graded.**
 - It also shifts by the tuning outlook (±10), the expert panel (±6) and the newest general-creator
   read (±3, inside the tier). `EXPERT_QUORUM` = 3 distinct current voices per bracket are needed
   before opinion changes a DPS letter; tanks and healers need one. `MIN_RANK_N` is 10.

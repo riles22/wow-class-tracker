@@ -1220,7 +1220,7 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
         if (!specKeySet.has(key)) errors.push(`${where}: cell "${key}" is not a roster spec`);
         // The unpublished shadow model's cells (2026-12-04) are held to the same shape: the
         // report card grades them, so a malformed one would be a silent hole in that grade.
-        for (const [label, host] of [["", cell], [" shadow", cell?.shadow], [" trial", cell?.trial]]) {
+        for (const [label, host] of [["", cell], [" shadow", cell?.shadow], [" trial", cell?.trial], [" rival", cell?.rival]]) {
           for (const bracket of ["raid", "mplus"]) {
             const c = host?.[bracket];
             if (c == null) continue;   // a declined bracket is an honest null
@@ -1235,6 +1235,9 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
       }
       if (Object.values(ff.cells).some(cell => cell?.trial != null) && !Number.isInteger(ff.trialProjectionVersion)) {
         errors.push(`${where}: trial cells need an integer trialProjectionVersion — the report card grades them under it`);
+      }
+      if (Object.values(ff.cells).some(cell => cell?.rival != null) && !Number.isInteger(ff.rivalProjectionVersion)) {
+        errors.push(`${where}: rival cells need an integer rivalProjectionVersion — the report card grades them under it`);
       }
       if (ff.listBenchmark != null) {
         const { version, targetSeason, cells } = ff.listBenchmark;

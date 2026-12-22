@@ -28,8 +28,8 @@ for (const [lane, phases] of [["PHASES as committed", PHASES],
       const expected = analytical.meta.frozenForecast ? !!data.frozenForecast.cells[key]?.shadow : true;
       assert.equal(!!spec.shadowProjection, expected, `shadow must follow the rendered model for ${key}`);
     }
-    assert.ok(published.specs.every(s => !("shadowProjection" in s) && !("trialProjection" in s)), "the unpublished models never reach the page");
-    assert.deepEqual(published.specs, analytical.specs.map(({ shadowProjection: _s, trialProjection: _t, ...spec }) => spec),
+    assert.ok(published.specs.every(s => !("shadowProjection" in s) && !("trialProjection" in s) && !("rivalProjection" in s)), "the unpublished models never reach the page");
+    assert.deepEqual(published.specs, analytical.specs.map(({ shadowProjection: _s, trialProjection: _t, rivalProjection: _r, ...spec }) => spec),
       "specs must retain every other value, including computed forecasts");
     for (const key of Object.keys(analytical).filter(k => k !== "creatorTakes" && k !== "specs")) {
       assert.deepEqual(published[key], analytical[key], `${key} must retain every value, including computed forecasts and history`);
