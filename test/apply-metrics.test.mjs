@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { applyMetrics } from "../src/apply-metrics.mjs";
 import { COLLECTED_NAMES } from "../src/wcl-ptr-capture.mjs";
+import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
+import { plantLeaderboards } from "./fixtures/leaderboard-rows.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let root; // temp fixture root with a full copy of data/
@@ -97,11 +99,13 @@ test("retire removes one stored Mythicstats share at or below the bound (blank, 
    2026-10-27): a pool moving to the pin may drop the old row of a cut the pin cannot
    refresh. Without that retirement the same merge mixes partitions and is refused. */
 test("retire drops an old-partition WCL leaderboard row so a moving pool lands whole, and refuses every other WCL shape", async () => {
-  const specs = await readSpecs(), pin = 2;
+  const raid = LIVE_LEADERBOARDS.brackets.find(c => c.bracket === "raid"), pin = raid.partition;
+  // A new season's raid starts on one partition, so an older reviewed one is added for this test.
+  if (raid.reviewedPartitions.every(p => p.id === pin)) raid.reviewedPartitions.push({ id: 99, name: "fixture older partition" });
+  const older = raid.reviewedPartitions.find(p => p.id !== pin).id, specs = plantLeaderboards(await readSpecs());
   const pool = specs.filter(s => s.role === "DPS").map(s => [s, s.metrics.find(m => m.bracket === "raid" && m.sample?.kind === "leaderboard-entries"
-    && m.sample.encounterId === 3470)]).filter(([, m]) => m);
-  assert.ok(pool.length >= 3, "fixture needs a real multi-spec raid pool");
-  for (const [, m] of pool) m.sample.partition = 1; // the whole pool still on the older reviewed partition
+    && m.sample.encounterId === raid.encounters[0].id)]);
+  for (const [, m] of pool) m.sample.partition = older; // the whole pool still on the older reviewed partition
   await writeFile(specsPath(), JSON.stringify(specs, null, 2) + "\n");
   const [[left, leftRow], ...rest] = pool;
   const moved = rest.map(([s, m]) => ({ class: s.class, spec: s.spec, ...structuredClone(m), sample: { ...m.sample, partition: pin } }));

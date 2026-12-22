@@ -3,8 +3,24 @@
    This module never writes data and never retains player/report identifiers. */
 import { PHASES } from "./normalize.mjs";
 
+/* THE LIVE SEASON'S WARCRAFT LOGS RECIPE, whole (2026-12-21, audit B3). Everything a season
+   switch changes is in this one object: the season, its label and start, both zones with
+   their partitions and encounters, and the row minimums. The metric names ("S2 Mythic: ..."),
+   validation's name check, the collector's own status and the two wcl-leaderboard rows of
+   data/required-sources.json all read it, so none of them is edited at a switch. */
 export const LIVE_LEADERBOARDS = {
   version: 1, season: "s2", label: "12.1", liveSince: "2026-08-18",
+  /* LOWER MINIMUMS FOR A NEW SEASON'S FIRST WEEKS (2026-12-21, audit B3). A new season's
+     boards start empty: Season 2's first rows landed 18 days in. With only the normal
+     minRows below, every night until then would fail its row floor and publish nothing.
+       null                              the normal minRows apply (Season 2 today)
+       { until, reason, minRows }        through `until` (a UTC date, that day included) the
+                                         minimums are minRows.raid and minRows.mplus instead;
+                                         0 lets a night with no board at all publish
+     The day after `until` the normal minimums are back with no edit. It is set only in the
+     reviewed switch commit; firstWeeksProblem below refuses a malformed or overlong one, and
+     validation then fails, so a typo can neither lower a minimum for good nor go unseen. */
+  firstWeeks: null,
   minSamples: 10, maxSamples: 100, batchSize: 5, pauseMs: 600,
   maxRunMs: 12 * 60_000, maxConsecutiveFailures: 3, budgetEveryBatches: 16,
   budgetReserve: 50, estimatedPointsPerCut: 1,
@@ -45,8 +61,54 @@ export const LIVE_LEADERBOARDS = {
   ],
 };
 
+// "S2 Mythic" / "S2 M+10": the season and cut every stored row name carries.
+const seriesTag = (cfg, recipe = LIVE_LEADERBOARDS) =>
+  `${recipe.season.toUpperCase()} ${cfg.bracket === "raid" ? "Mythic" : `M+${cfg.keystoneLevel}`}`;
+const escapeRe = text => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const bracketRecipe = (bracket, recipe) => {
+  const cfg = recipe.brackets.find(c => c.bracket === bracket);
+  if (!cfg) throw new Error(`no reviewed Warcraft Logs leaderboard for "${bracket}"`);
+  return cfg;
+};
 export const expectedMetricName = (cfg, encounter, metric) =>
-  `Leaderboard median ${metric.toUpperCase()} (S2 ${cfg.bracket === "raid" ? "Mythic" : `M+${cfg.keystoneLevel}`}: ${encounter.name}, top 100)`;
+  `Leaderboard median ${metric.toUpperCase()} (${seriesTag(cfg)}: ${encounter.name}, top 100)`;
+// One bracket's stored rows, as the contract's probes select them (check-refresh.mjs).
+export const leaderboardNamePattern = (bracket, recipe = LIVE_LEADERBOARDS) =>
+  `^Leaderboard median .*\\(${escapeRe(seriesTag(bracketRecipe(bracket, recipe), recipe))}:`;
+// Any well-formed stored row name of the live season, either bracket (validate.mjs).
+export const leaderboardNameRegex = (recipe = LIVE_LEADERBOARDS) =>
+  new RegExp(`^Leaderboard median (DPS|HPS) \\((${recipe.brackets.map(cfg => escapeRe(seriesTag(cfg, recipe))).join("|")}): .+, top 100\\)$`);
+
+/* Why `firstWeeks` cannot be honoured, or null. The longest allowance is 42 days from the
+   season's start: long enough for boards that began on day 18 and needed weeks to fill,
+   short enough that a wrong year cannot switch the minimums off for good. */
+export const FIRST_WEEKS_MAX_DAYS = 42;
+const realDay = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)
+  && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
+export function firstWeeksProblem(recipe = LIVE_LEADERBOARDS) {
+  const early = recipe.firstWeeks;
+  if (early == null) return null;
+  const extra = Object.keys(early).filter(k => !["until", "reason", "minRows"].includes(k));
+  if (extra.length) return `firstWeeks has unknown field(s) ${extra.join(", ")}`;
+  if (!realDay(early.until)) return `firstWeeks.until must be a real YYYY-MM-DD date, got ${JSON.stringify(early.until ?? null)}`;
+  const days = (Date.parse(early.until) - Date.parse(recipe.liveSince)) / 86_400_000;
+  if (!(days >= 0 && days <= FIRST_WEEKS_MAX_DAYS)) return `firstWeeks.until ${early.until} must fall 0 to ${FIRST_WEEKS_MAX_DAYS} days after the season start ${recipe.liveSince}`;
+  if (typeof early.reason !== "string" || !early.reason.trim()) return "firstWeeks.reason must say why the minimums are low";
+  const brackets = recipe.brackets.map(cfg => cfg.bracket).sort();
+  if (JSON.stringify(Object.keys(early.minRows ?? {}).sort()) !== JSON.stringify(brackets)) return `firstWeeks.minRows must name exactly ${brackets.join(" and ")}`;
+  for (const cfg of recipe.brackets) {
+    const n = early.minRows[cfg.bracket];
+    if (!Number.isInteger(n) || n < 0 || n > cfg.minRows) return `firstWeeks.minRows.${cfg.bracket} must be a whole number from 0 to the normal ${cfg.minRows}, got ${JSON.stringify(n)}`;
+  }
+  return null;
+}
+/* The row minimum in force for a bracket on a date (an ISO date or instant). With no date,
+   or with a firstWeeks entry that is absent, malformed or past, it is the normal minRows. */
+export function leaderboardMinRows(bracket, now = null, recipe = LIVE_LEADERBOARDS) {
+  const cfg = bracketRecipe(bracket, recipe), early = recipe.firstWeeks;
+  if (now == null || early == null || firstWeeksProblem(recipe) || String(now).slice(0, 10) > early.until) return cfg.minRows;
+  return early.minRows[bracket];
+}
 // The collector refuses to run unless the live phase is exactly the reviewed one, so a
 // PHASES edit that forgets this config (e.g. a patch label written into liveLabel)
 // silently turns every cut invalid. test/wcl-live.test.mjs pins the two in lockstep.
@@ -215,12 +277,13 @@ export async function collectLeaderboards({ roster, query, pause = sleep, now = 
   };
   const phaseOk = leaderboardPhaseOk(phases);
   if (phaseOk) await checkBudget();
+  const minimum = Object.fromEntries(LIVE_LEADERBOARDS.brackets.map(cfg => [cfg.bracket, leaderboardMinRows(cfg.bracket, attemptedAt)]));
   for (const cfg of LIVE_LEADERBOARDS.brackets) {
     const receipt = brackets[cfg.key] = { status: "partial", rows: 0, zoneId: cfg.zoneId, bracket: cfg.bracket,
-      partition: cfg.partition, difficulty: cfg.difficulty, size: cfg.size, minRows: cfg.minRows,
+      partition: cfg.partition, difficulty: cfg.difficulty, size: cfg.size, minRows: minimum[cfg.bracket],
       ...(cfg.keystoneLevel ? { keystoneLevel: cfg.keystoneLevel, rankingBracket: cfg.rankingBracket } : {}),
       attemptedAt, cuts: [], omissions: [], failures: [] };
-    let zoneError = phaseOk ? null : "Live phase differs from the reviewed S2 leaderboard configuration";
+    let zoneError = phaseOk ? null : `Live phase differs from the reviewed ${LIVE_LEADERBOARDS.season.toUpperCase()} leaderboard configuration`;
     let superseded = null;
     if (!zoneError && !abortReason) {
       const discovery = await request(zoneQuery(cfg));
@@ -264,9 +327,10 @@ export async function collectLeaderboards({ roster, query, pause = sleep, now = 
       }
     }
     receipt.verifiedCuts = receipt.cuts.filter(c => ["success", "sparse"].includes(c.status)).length;
-    receipt.status = receipt.rows >= cfg.minRows && !receipt.failures.length && !superseded ? "success"
+    // A board read in full and found empty is never a success, however low the minimum is.
+    receipt.status = receipt.rows >= Math.max(1, minimum[cfg.bracket]) && !receipt.failures.length && !superseded ? "success"
       : receipt.rows || receipt.verifiedCuts ? "partial" : receipt.failures.some(f => f.status === "unreachable") ? "unreachable" : "invalid";
-    receipt.detail = `${receipt.rows} median rows; ${receipt.omissions.length} empty/sparse cuts; ${receipt.failures.length} failed/unattempted cuts; minimum ${cfg.minRows} rows${abortReason ? `; ${abortReason}` : ""}${superseded ? `; ${supersessionDetail(superseded, cfg)}` : ""}`;
+    receipt.detail = `${receipt.rows} median rows; ${receipt.omissions.length} empty/sparse cuts; ${receipt.failures.length} failed/unattempted cuts; minimum ${minimum[cfg.bracket]} rows${abortReason ? `; ${abortReason}` : ""}${superseded ? `; ${supersessionDetail(superseded, cfg)}` : ""}`;
   }
   return { brackets, updates, querySummary: { queries, rankedBatches, budgetChecks, elapsedMs: Math.round(clock() - began), abortReason } };
 }

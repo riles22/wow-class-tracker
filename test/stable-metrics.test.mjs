@@ -13,7 +13,8 @@ const roster = JSON.parse(await readFile(new URL("../data/specs.json", import.me
   .map(({ class: className, spec, role, playstyle }) => ({ class: className, spec, role, playstyle, metrics: [] }));
 const checkedAt = "2026-09-05T23:00:00.000Z", now = new Date("2026-09-05T23:10:00.000Z");
 const fixtures = Object.fromEntries(await Promise.all(["murlok-dps", "murlok-healer", "murlok-tank", "mythicstats-1079"].map(async id => [id, await readFile(new URL(`./fixtures/stable-metrics/${id}.html`, import.meta.url), "utf8")])));
-const options = { roster, liveSeason: "s2", checkedAt };
+// The season start is fixed with the season, so the Season 3 flip cannot move these fixtures.
+const options = { roster, liveSeason: "s2", liveSince: "2026-08-18", checkedAt };
 const mythicOptions = { ...options, finalUrl: "https://mythicstats.com/period/1079" };
 const baselineRows = [
   ...["DPS", "Healer", "Tank"].flatMap(role => parseMurlok(fixtures[`murlok-${role.toLowerCase()}`], { ...options, role }).rows),
@@ -45,7 +46,7 @@ function mergeRows(baseline, updates) {
   }
   return result;
 }
-const verify = (result, extras = {}) => checkStableMetrics({ baseline: roster, current: mergeRows(roster, result.updates), ...result, now, liveSeason: "s2", ...extras });
+const verify = (result, extras = {}) => checkStableMetrics({ baseline: roster, current: mergeRows(roster, result.updates), ...result, now, liveSeason: "s2", liveSince: "2026-08-18", ...extras });
 function rebind(result) {
   result.evidence.updatesSha256 = digest(result.updates);
   for (const id of Object.keys(STABLE_SERIES)) if (result.evidence.sources[id].status === "success") result.evidence.sources[id].metricsSha256 = digest(result.updates.metrics.filter(r => r.source === id));
@@ -137,6 +138,29 @@ test("collector keeps source time and unchanged undated observations; genuine ab
     assert.equal(row.asOf, previous.value === row.value ? "2026-08-30" : "2026-09-05");
   }
   assert.deepEqual(verify(aged, { baseline: old, current: mergeRows(old, aged.updates) }), []);
+});
+
+test("an unchanged Mythicstats share takes the new season's date, so one ranking never mixes seasons (audit 2026-12-21, B1)", async () => {
+  // The first Season 3 read: the same page relabelled MID3, over shares stored in Season 2.
+  const page = fixtures["mythicstats-1079"].replace(/MID2/g, "MID3");
+  const s3 = { liveSeason: "s3", liveSince: "2026-09-04" };
+  const old = structuredClone(roster);
+  for (const spec of old) for (const row of spec.metrics) if (row.source === "mythicstats") row.asOf = "2026-09-02";
+  const fetchImpl = async url => (url.includes("mythicstats") && !url.endsWith("/latest") ? new Response(page) : fakeFetch(url));
+  const result = await collect({ ...s3, roster: old, fetchImpl });
+  const rows = result.updates.metrics.filter(r => r.source === "mythicstats");
+  assert.equal(result.evidence.sources.mythicstats.status, "success");
+  assert.ok(rows.some(row => old.find(s => metricKey(s) === metricKey(row)).metrics.find(m => m.source === "mythicstats").value === row.value), "the case needs an unchanged share");
+  assert.deepEqual([...new Set(rows.map(row => row.asOf))], ["2026-09-05"]);
+  const check = (r, extras = {}) => verify(r, { ...s3, baseline: old, current: mergeRows(old, r.updates), ...extras });
+  assert.deepEqual(check(result), []);
+  // The checker works it out for itself: rows that kept the old season's date are refused.
+  const kept = await collect({ ...s3, liveSince: "2026-08-18", roster: old, fetchImpl });
+  assert.match(check(kept).join(), /redated or source date was lost/);
+  // A share first read on the season's opening day is inside it, and keeps its date.
+  const opening = await collect({ ...s3, liveSince: "2026-09-02", roster: old, fetchImpl });
+  assert.ok(opening.updates.metrics.some(r => r.source === "mythicstats" && r.asOf === "2026-09-02"));
+  assert.deepEqual(check(opening, { liveSince: "2026-09-02" }), []);
 });
 
 const FIRE = { class: "Mage", spec: "Fire", source: "mythicstats", bracket: "mplus", name: STABLE_SERIES.mythicstats.name };

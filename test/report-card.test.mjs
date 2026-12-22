@@ -98,7 +98,10 @@ test("the report-card CLI labels accepted warnings as disclosures", async () => 
   const report = gradeSnapshot(pair.forecast, pair.actual, scales, { mode: "grade" });
   assert.equal(report.consensusVersion.comparable, true);
   assert.ok(report.warnings.length > 0, "fixture should retain the consensus-version disclosure");
-  const output = execFileSync(process.execPath, [path.join(ROOT, "src", "report-card.mjs")],
+  // Once a later cycle has a freeze, the bare command is about that one, so name the 12.1 pair.
+  const later = snapshots.some(s => s.frozen === true && s.date > pair.forecast.date);
+  const output = execFileSync(process.execPath, [path.join(ROOT, "src", "report-card.mjs"),
+    ...(later ? ["--forecast", pair.forecast.date, "--settled", pair.actual.date] : [])],
     { cwd: ROOT, encoding: "utf8" });
   for (const warning of reportWarnings(report)) assert.ok(output.includes(warning));
   assert.doesNotMatch(output, /NOT COMPARABLE:/);
@@ -396,7 +399,10 @@ test("CLI options reject unknown, duplicate, missing, invalid, and unavailable d
 });
 
 test("CLI defaults omitted sides to the declared checkpoint and labels other dates exploratory", async () => {
-  const snapshots = await loadSnapshots(ROOT);
+  // The history up to the day before the next cycle's freeze: the defaults follow the newest one.
+  const all = await loadSnapshots(ROOT);
+  const next = all.find(s => s.frozen === true && s.date > "2026-08-11")?.date ?? "9999";
+  const snapshots = all.filter(s => s.date < next);
   for (const options of [{}, { settledDate: "2026-09-01" }, { forecastDate: "2026-08-11" }]) {
     const pair = selectReportPair(snapshots, options);
     assert.equal(pair.forecast.date, "2026-08-11");
@@ -523,21 +529,22 @@ test("CLI prints the shadow beside the published grade when the frozen snapshot 
     const live = { "Druid|Balance": { consensus: { raid: "B" }, scores: { raid: 45 } },
       "Mage|Fire": { consensus: { raid: "A" }, scores: { raid: 60 } },
       "Rogue|Outlaw": { consensus: { raid: "S" }, scores: { raid: 90 } } };
-    const cell = (key, p, s) => ({ ...live[key], projection: { raid: p }, shadowProjection: { raid: s }, trialProjection: { raid: s } });
+    const cell = (key, p, s) => ({ ...live[key], projection: { raid: p }, shadowProjection: { raid: s }, trialProjection: { raid: s }, rivalProjection: { raid: s } });
     const write = s => writeFile(path.join(dir, "data", "history", `${s.date}.json`), JSON.stringify(s));
     await write(snap("2027-01-01", {
       "Druid|Balance": cell("Druid|Balance", { tier: "S", score: 90 }, { tier: "B", score: 45 }),
       "Mage|Fire": cell("Mage|Fire", { tier: "A", score: 60 }, { tier: "A", score: 62 }),
       "Rogue|Outlaw": cell("Rogue|Outlaw", { tier: "B", score: 45 }, { tier: "S", score: 89 })
-    }, { phase: "12.2-ptr", frozen: true, consensusVersion: 2, projectionVersion: 14, shadowProjectionVersion: 13, trialProjectionVersion: 16 }));
+    }, { phase: "12.2-ptr", frozen: true, consensusVersion: 2, projectionVersion: 17, shadowProjectionVersion: 13, trialProjectionVersion: 16, rivalProjectionVersion: 15 }));
     await write(snap("2027-01-02", live, { phase: "12.2-live", consensusVersion: 2 }));
     await write(snap("2027-01-16", live, { phase: "12.2-live", consensusVersion: 2 }));
     const out = execFileSync(process.execPath, [path.join(dir, "src", "report-card.mjs")], { cwd: dir, encoding: "utf8" });
     assert.match(out, /mode: GRADE/);
-    assert.match(out, /projection v14/);
-    assert.match(out, /shadow v13 .*unpublished; frozen beside v14/);
+    assert.match(out, /projection v17/);
+    assert.match(out, /shadow v13 .*unpublished; frozen beside v17/);
     assert.match(out, /vs shadow v13:/);
-    assert.match(out, /trial v16 .*published raid .*plus raid testing, unpublished/);
+    assert.match(out, /trial v16 .*v15 raid .*the same model plus raid testing, unpublished/, "set beside the model it extends, not the published one");
+    assert.match(out, /rival v15 .*the other design, frozen beside v17/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

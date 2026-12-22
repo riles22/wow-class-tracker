@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { validateData, loadData, BUILD_REALM_REQUIRED_FROM, tierSetUpkeepBuilds } from "../src/validate.mjs";
+import { validateData, loadData, BUILD_REALM_REQUIRED_FROM, tierSetUpkeepBuilds, emptyConsensusErrors, missingFreezeProblem } from "../src/validate.mjs";
 import { PHASES } from "../src/normalize.mjs";
 import { comparePatchVersions } from "../src/render.mjs";
 import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
+import { plantLeaderboards } from "./fixtures/leaderboard-rows.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -194,6 +195,45 @@ test("validateData checks specsAffected, draft provenance, and full roster", asy
   assert.ok(validateData(short, { fullRoster: true }).some(e => e.includes("exactly 40")));
 });
 
+test("a bracket with no consensus letter for anyone is refused, with the reason (audit B4)", async () => {
+  const data = await loadData(ROOT);
+  assert.deepEqual(emptyConsensusErrors(data), [], "the committed data has letters in both brackets");
+
+  // The accident itself: the live season moves on and no list's pages have.
+  const none = emptyConsensusErrors(data, "s9");
+  assert.equal(none.length, 2);
+  assert.match(none[0], /no spec has a raid letter.*liveSeason is "s9".*no tier list describes that season yet.*icyveins s\d.*at least two lists/);
+  assert.match(none[1], /Mythic\+ letter/);
+
+  // The same state reaches the build and the CLI through fullRoster, and only through it.
+  const blank = structuredClone(data);
+  for (const s of blank.specs) for (const b of ["raid", "mplus"]) for (const id of Object.keys(s.ratings?.[b] ?? {})) s.ratings[b][id] = null;
+  blank.seasonFinal = null;
+  const errors = validateData(blank, { fullRoster: true }).filter(e => e.startsWith("consensus:"));
+  assert.equal(errors.length, 2);
+  assert.match(errors[0], /have rated nobody|no tier list describes/);
+  assert.ok(!validateData(blank).some(e => e.startsWith("consensus:")), "small synthetic fixtures are not held to it");
+
+  // One letter from one list that counts is enough, and it clears its own bracket only.
+  const list = blank.sources.find(s => s.kind === "tier-list" && s.pages.some(p => p.bracket === "raid" && p.seasonVerified === PHASES.liveSeason));
+  if (list) {
+    blank.specs[0].ratings.raid[list.id] = blank.scales.scales[list.scale].tiers[0];
+    const after = emptyConsensusErrors(blank);
+    assert.equal(after.length, 1);
+    assert.match(after[0], /Mythic\+ letter/);
+  }
+});
+
+test("a live phase whose cycle has no frozen forecast is refused (audit B5)", async () => {
+  const frozen = { phase: "12.1-ptr", date: "2026-08-11" };
+  assert.equal(missingFreezeProblem(frozen, "12.2-ptr"), null, "an open cycle has nothing to grade yet");
+  assert.equal(missingFreezeProblem(null, "12.2-ptr"), null);
+  assert.equal(missingFreezeProblem(frozen, "12.1-live"), null, "the 12.1 record covers the 12.1 phase");
+  assert.match(missingFreezeProblem(frozen, "12.2-live"), /no forecast of the 12\.2 cycle was frozen \(newest in data\/forecasts\/: "12\.1-ptr" of 2026-08-11\).*--frozen/);
+  assert.match(missingFreezeProblem(null, "12.2-live"), /newest in data\/forecasts\/: none/);
+  assert.equal(missingFreezeProblem((await loadData(ROOT)).frozenForecast), null, "the committed phase and records agree");
+});
+
 test("set-only reviews require dated attribution on an approved site and cannot assign a verdict", async () => {
   const data = await loadData(ROOT);
   data.specs[0].ptrSetReview = { marker: "12.2 PTR", author: " ", source: "https://example.com/",
@@ -283,7 +323,8 @@ test("meta-outlook notes may only be authored by a generalCreators entry", async
 test("a spec with an omitted ptr key is valid (same as ptr: null)", async () => {
   const data = await loadData(ROOT);
   const clone = structuredClone(data);
-  delete clone.specs.find(s => s.ptr === null).ptr;
+  // Any spec will do. Looking for one whose ptr is null fails once all 40 have a writeup.
+  delete clone.specs[0].ptr;
   assert.deepEqual(validateData(clone), []);
 });
 
@@ -385,9 +426,19 @@ test("pending transcript lanes: an examined video carries exactly ONE record", a
   assert.deepEqual(validateData(data).filter(e => e.includes("exactly ONE record")), []);
 });
 
+/* The upkeep-gate tests plant an entry about Outlaw Rogue's set, so they own both sides of the
+   comparison: the stored set date and the feed. Until 2026-12-21 they borrowed the committed
+   ones, and a real live hotfix to Outlaw's set bonus would have moved that date past the
+   planted entries and failed the nightly that logged it. */
+async function outlawSetFixture() {
+  const data = structuredClone(await loadData(ROOT));
+  data.ptrBuilds.builds = [];
+  data.specs.find(s => s.class === "Rogue" && s.spec === "Outlaw").tierSet.asOf = "2026-07-01";
+  return data;
+}
+
 test("tier-set upkeep gate: a build highlight naming a spec + set keyword forces tierSet.asOf forward", async () => {
-  const data = await loadData(ROOT);
-  const broken = structuredClone(data);
+  const broken = await outlawSetFixture();
   // Plant a new build whose highlight touches Outlaw Rogue's tier set. Live realm: since the
   // 12.2 open a PTR-realm set line owes the live tierSet nothing while a cycle is open.
   broken.ptrBuilds.builds.unshift({
@@ -407,8 +458,7 @@ test("tier-set upkeep gate: a build highlight naming a spec + set keyword forces
 });
 
 test("tier-set upkeep gate: ignores highlights without a set keyword or naming no spec", async () => {
-  const data = await loadData(ROOT);
-  const broken = structuredClone(data);
+  const broken = await outlawSetFixture();
   broken.ptrBuilds.builds.unshift({
     date: "2026-07-19", label: "test build", forumPostNumber: 99, realm: "live",
     forumUrl: "https://us.forums.blizzard.com/en/wow/t/x/1/99",
@@ -422,8 +472,7 @@ test("tier-set upkeep gate: ignores highlights without a set keyword or naming n
 });
 
 test("tier-set upkeep gate: matches the '(Class — Spec)' suffix form and the piece idiom", async () => {
-  const data = await loadData(ROOT);
-  const broken = structuredClone(data);
+  const broken = await outlawSetFixture();
   broken.ptrBuilds.builds.unshift({
     date: "2026-07-19", label: "test build", forumPostNumber: 99, realm: "live",
     forumUrl: "https://us.forums.blizzard.com/en/wow/t/x/1/99",
@@ -437,9 +486,11 @@ test("tier-set upkeep gate: matches the '(Class — Spec)' suffix form and the p
    the LIVE Season 2 set as fact. While a cycle is open a PTR-realm set line (Season 3
    bonuses, or 12.2 edits to the Season 2 ones) owes it nothing; a live-realm one still
    does; and between cycles every entry counts, as it did before this change. */
-test("tier-set upkeep gate: while a cycle is open a PTR-realm set line owes the live tierSet nothing", async () => {
-  const data = await loadData(ROOT);
-  assert.ok(PHASES.ptr, "this test describes the open-cycle state the committed PHASES is in");
+test("tier-set upkeep gate: while a cycle is open a PTR-realm set line owes the live tierSet nothing", async t => {
+  const data = await outlawSetFixture(), committed = PHASES.ptr;
+  t.after(() => { PHASES.ptr = committed; });
+  // Between cycles (after the season switch, 2026-12-21) the same rule is checked on a synthetic one.
+  PHASES.ptr ??= { marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" };
   const ptrLine = {
     date: "2026-12-31", forumPostNumber: 997, kind: "build", realm: "ptr", patch: "12.2",
     forumUrl: "https://us.forums.blizzard.com/en/wow/t/x/2437748/997",
@@ -448,7 +499,7 @@ test("tier-set upkeep gate: while a cycle is open a PTR-realm set line owes the 
   };
   const ptr = structuredClone(data);
   ptr.ptrBuilds.builds.unshift(structuredClone(ptrLine));
-  assert.deepEqual(validateData(ptr).filter(e => e.includes("tierSet.asOf")), [],
+  assert.deepEqual(validateData(ptr).filter(e => e.includes("tierSet.asOf") && e.includes("whose notes touched")), [],
     "a 12.2 PTR set line must not demand Season 3 bonuses in the live Season 2 field");
 
   const live = structuredClone(data);
@@ -487,10 +538,10 @@ test("a new writeup must carry ptr.asOf; the grandfather list is empty since the
   assert.deepEqual(validateData(data).filter(e => /asOf/.test(e)), [],
     "the committed data must pass as-is");
 
-  // A spec that has no writeup today gets one, undated: rejected.
+  // A spec gets an undated writeup: rejected. It overwrites whatever that spec holds, because
+  // waiting for a spec without one would fail as soon as all 40 have a writeup.
   const added = structuredClone(data);
-  const fresh = added.specs.find(s => !s.ptr);
-  assert.ok(fresh, "expected at least one untracked spec to use as the fixture");
+  const fresh = added.specs[0];
   fresh.ptr = { verdict: "Mixed", summary: "s", changes: ["c"], sourceLabel: "Someone (Server) — Discord" };
   assert.ok(validateData(added).some(e => e.includes(`${fresh.class} / ${fresh.spec} writeup needs ptr.asOf`)),
     "a NEW undated writeup is exactly what this gate exists to stop");
@@ -505,7 +556,9 @@ test("a new writeup must carry ptr.asOf; the grandfather list is empty since the
   const dated = bad.specs.find(s => s.class === fresh.class && s.spec === fresh.spec);
   dated.ptr.asOf = "July 2026";
   assert.ok(validateData(bad).some(e => e.includes("ptr.asOf must be YYYY-MM-DD")));
-  dated.ptr.asOf = "2027-01-01";
+  // Far enough ahead that the calendar never reaches it. This was 2027-01-01, which stops being
+  // a future date on 2026-12-31 UTC and would have failed every publish from that hour.
+  dated.ptr.asOf = "2099-01-01";
   assert.ok(validateData(bad).some(e => /ptr\.asOf is future-dated/.test(e)),
     "a writeup cannot be dated after the data it describes");
 
@@ -1015,6 +1068,7 @@ test("sim-tier guard: apply-metrics carries the chart's own tier through to figh
    boundary would rank old-season values against new-season values in one published list.
    Landed 2026-08-25, when Archon's S2 raid tables came back 26-of-27 (no Fire Mage) and only
    run discipline kept the one S1 leftover out of the S2 pool. */
+const beforeSeason = () => new Date(Date.parse(PHASES.liveSince) - 2 * 86400000).toISOString().slice(0, 10);
 test("season guard: a rank pool mixing rows across PHASES.liveSince fails validation", async () => {
   const data = await loadData(ROOT);
   const broken = structuredClone(data);
@@ -1023,8 +1077,10 @@ test("season guard: a rank pool mixing rows across PHASES.liveSince fails valida
   const dps = broken.specs.filter(s => s.role === "DPS" &&
     (s.metrics ?? []).some(m => m.source === "archon" && m.bracket === "raid" && m.name === "95th pct DPS (Mythic)"));
   assert.ok(dps.length >= 2, "fixture needs a real multi-spec rank pool");
-  dps[0].metrics.find(m => m.source === "archon" && m.bracket === "raid" && m.name === "95th pct DPS (Mythic)")
-    .asOf = "2026-08-16"; // pre-liveSince (2026-08-18)
+  // Dates on both sides are set from liveSince: right after a season switch every stored row is
+  // still on the old side, and the pool would not be mixed.
+  dps.forEach((s, i) => { s.metrics.find(m => m.source === "archon" && m.bracket === "raid" && m.name === "95th pct DPS (Mythic)")
+    .asOf = i ? PHASES.liveSince : beforeSeason(); });
   const errors = validateData(broken);
   assert.ok(
     errors.some(e => e.includes("mixes seasons") && e.includes("95th pct DPS (Mythic)")),
@@ -1037,7 +1093,7 @@ test("season guard: a WHOLESALE hold passes — the whole pool on the old side i
   const held = structuredClone(data);
   for (const s of held.specs) {
     for (const m of s.metrics ?? []) {
-      if (m.source === "archon" && m.bracket === "raid" && m.name === "95th pct DPS (Mythic)") m.asOf = "2026-08-16";
+      if (m.source === "archon" && m.bracket === "raid" && m.name === "95th pct DPS (Mythic)") m.asOf = beforeSeason();
     }
   }
   // Staleness is check-refresh's beat (--age flags it); validation only refuses the mix.
@@ -1046,6 +1102,11 @@ test("season guard: a WHOLESALE hold passes — the whole pool on the old side i
 
 /* The partition sibling (2026-09-25): after a reviewed WCL partition switch, a sparse or
    failed cut would otherwise keep its old-partition row inside a new-partition pool. */
+async function loadWithLeaderboards() {
+  const data = await loadData(ROOT);
+  plantLeaderboards(data.specs);
+  return data;
+}
 function leaderboardFamily(specs) {
   const first = specs.flatMap(s => (s.metrics ?? []).filter(m => m.bracket === "raid" && m.sample?.kind === "leaderboard-entries"
     && s.role === "DPS").map(m => m.name))[0];
@@ -1055,9 +1116,8 @@ test("partition guard: a rank pool mixing two reviewed WCL partitions fails; a w
   const raid = LIVE_LEADERBOARDS.brackets.find(c => c.bracket === "raid");
   raid.reviewedPartitions.push({ id: raid.partition + 1, name: "fixture partition" });
   try {
-    const data = await loadData(ROOT);
+    const data = await loadWithLeaderboards();
     const mixed = structuredClone(data), rows = leaderboardFamily(mixed.specs);
-    assert.ok(rows.length >= 2, "fixture needs a real multi-spec leaderboard pool");
     rows[0].sample.partition = raid.partition + 1;
     const errors = validateData(mixed);
     assert.ok(errors.some(e => e.includes("mixes WCL partitions") && e.includes(rows[0].name)
@@ -1069,8 +1129,17 @@ test("partition guard: a rank pool mixing two reviewed WCL partitions fails; a w
   } finally { raid.reviewedPartitions.pop(); }
 });
 
+test("a malformed first-weeks minimum in the Warcraft Logs recipe fails validation", async () => {
+  const data = await loadData(ROOT), saved = LIVE_LEADERBOARDS.firstWeeks;
+  try {
+    LIVE_LEADERBOARDS.firstWeeks = { until: "2099-01-01", reason: "typo", minRows: { raid: 0, mplus: 0 } };
+    assert.ok(validateData(structuredClone(data)).some(e => /^wcl-live\.mjs: firstWeeks\.until 2099-01-01/.test(e)));
+  } finally { LIVE_LEADERBOARDS.firstWeeks = saved; }
+  assert.ok(!validateData(data).some(e => e.startsWith("wcl-live.mjs:")));
+});
+
 test("partition guard: leaderboard provenance comes from the reviewed recipe, and an unreviewed partition fails", async () => {
-  const data = await loadData(ROOT);
+  const data = await loadWithLeaderboards();
   const cases = [s => { s.partition = 99; }, s => { s.zoneId = 54; }, s => { s.difficulty = 4; }, s => { s.size = 25; }, s => { s.keystoneLevel = 10; }];
   for (const mutate of cases) {
     const broken = structuredClone(data), [row] = leaderboardFamily(broken.specs);
@@ -1098,7 +1167,7 @@ test("partition guard: leaderboard provenance comes from the reviewed recipe, an
 });
 
 test("leaderboard provenance: a counted zero-amount skip is a positive integer that fits the page beside n", async () => {
-  const data = await loadData(ROOT);
+  const data = await loadWithLeaderboards();
   const provenance = errors => errors.filter(e => e.includes("invalid WCL leaderboard sample provenance"));
   const counted = structuredClone(data), [row] = leaderboardFamily(counted.specs);
   row.n = 95; row.sample.zeroAmountEntries = 5;
@@ -1293,7 +1362,18 @@ test("ptr-builds: a PTR entry from the cutoff names its patch, so early notes ca
   }
 });
 
-test("ptr-builds: patch-notes must record a patch no newer than the displayed live patch", async () => {
+/* The two tests below move the live patch themselves. From a patch's launch to the season
+   switch the cycle's own label ("12.2") is the displayed patch and would speak over that, so
+   the cycle reads as still on the PTR while they run (2026-12-21). */
+const cycleOnPtr = t => {
+  const had = PHASES.ptr;
+  if (!had) return;
+  PHASES.ptr = { ...had, label: had.marker };
+  t.after(() => { PHASES.ptr = had; });
+};
+
+test("ptr-builds: patch-notes must record a patch no newer than the displayed live patch", async t => {
+  cycleOnPtr(t);
   const data = await loadData(ROOT);
   const errs = entry => {
     const c = structuredClone(data); c.ptrBuilds.builds.unshift(entry);
@@ -1331,7 +1411,8 @@ test("ptr-builds: patch-notes must record a patch no newer than the displayed li
   assert.ok(data.ptrBuilds.builds.filter(b => b.kind === "patch-notes").every(b => typeof b.patch === "string"));
 });
 
-test("ptr-builds: patch notes are live, one spelling per patch, and the patch ceiling binds every kind", async () => {
+test("ptr-builds: patch notes are live, one spelling per patch, and the patch ceiling binds every kind", async t => {
+  cycleOnPtr(t);
   const data = await loadData(ROOT);
   const errs = entry => plantInFeed(data, entry);
   const base = { date: BUILD_REALM_REQUIRED_FROM, label: "x", specsAffected: ["Shaman (class-wide)"], highlights: ["Shaman (class-wide) something happened."] };

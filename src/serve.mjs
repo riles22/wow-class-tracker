@@ -54,8 +54,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const pathname = new URL(req.url, "http://localhost").pathname;
     const file = await fileFor(pathname);
     if (!file) {
-      res.writeHead(404, { "Content-Type": "text/plain" });
-      res.end(`${pathname} is not a page of this site`);
+      // The page GitHub Pages answers a missing address with, when it has been built.
+      const page = await readFile(path.join(ROOT, "dist", "404.html")).catch(() => null);
+      res.writeHead(404, { "Content-Type": page ? "text/html; charset=utf-8" : "text/plain" });
+      res.end(page ?? `${pathname} is not a page of this site`);
       return;
     }
     try {

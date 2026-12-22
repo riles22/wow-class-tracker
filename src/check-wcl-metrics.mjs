@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { LIVE_LEADERBOARDS, expectedMetricName, leaderboardCeiling } from "./wcl-live.mjs";
+import { LIVE_LEADERBOARDS, expectedMetricName, leaderboardCeiling, leaderboardMinRows } from "./wcl-live.mjs";
 import { PHASES } from "./normalize.mjs";
 import { createWclCoverage } from "./wcl-coverage.mjs";
 
@@ -89,7 +89,7 @@ export function checkWclMetrics({ baseline, current, evidence, updates, manifest
           cuts.set(key, cut);
         }
         if (receipt.cuts.filter(c => c.status === "success").length !== rows.length
-          || (receipt.status === "success" && (rows.length < cfg.minRows || receipt.cuts.some(c => !["success", "sparse"].includes(c.status)))))
+          || (receipt.status === "success" && (rows.length < Math.max(1, leaderboardMinRows(cfg.bracket, evidence.attemptedAt)) || receipt.cuts.some(c => !["success", "sparse"].includes(c.status)))))
           throw new Error(`${cfg.key}: successful coverage was overstated`);
         for (const row of rows) {
           const c = cuts.get(`${row.class}|${row.spec}|${row.sample.encounterId}`);

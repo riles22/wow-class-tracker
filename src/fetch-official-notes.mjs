@@ -3,7 +3,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { OFFICIAL_NOTE_SOURCES, postReceipt, pendingLedger } from "./official-notes.mjs";
+import { OFFICIAL_NOTE_SOURCES, openPtrNoteSources, postReceipt, ptrPostReceipt, pendingLedger } from "./official-notes.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fetchError = (message, noteStatus) => Object.assign(new Error(message), { noteStatus });
@@ -24,17 +24,21 @@ export async function fetchNoteJSON(url, fetchImpl = fetch) {
   catch { throw fetchError("Invalid JSON in official response", "invalid"); }
 }
 
-export async function fetchOfficialNotes({ specs, previous, fetchJSON = fetchNoteJSON, now = new Date(), sources = OFFICIAL_NOTE_SOURCES }) {
-  const evidence = { schemaVersion: 1, checkedAt: now.toISOString(), sources: {} };
+/** `ptrSources` are the open cycle's development notes. They land under `ptrNotes`, never
+    `sources`: no ledger entry follows from them, only the number check on new feed lines. */
+export async function fetchOfficialNotes({ specs, previous, fetchJSON = fetchNoteJSON, now = new Date(), sources = OFFICIAL_NOTE_SOURCES, ptrSources = openPtrNoteSources() }) {
+  const evidence = { schemaVersion: 1, checkedAt: now.toISOString(), sources: {}, ptrNotes: {} };
   // Sources are independent. A failed source retains its prior ledger byte-for-byte.
-  for (const source of sources) {
+  const lanes = [...sources.map(source => [source, evidence.sources, p => postReceipt(p, source, specs)]),
+    ...ptrSources.map(source => [source, evidence.ptrNotes, ptrPostReceipt])];
+  for (const [source, lane, toReceipt] of lanes) {
     const identity = { topicId: source.topicId, patch: source.patch, era: source.era };
     let received = false;
     try {
       const topic = await fetchJSON(`https://us.forums.blizzard.com/en/wow/t/${source.topicId}.json`);
       received = true;
       if (topic.id !== source.topicId || !Array.isArray(topic.post_stream?.posts)) throw new Error("Topic identity or post stream changed");
-      if (source.era === "ptr" ? !topic.title?.includes(`${source.patch} PTR Development Notes`) : !/Midnight Hotfixes/i.test(topic.title ?? "")) throw new Error("Official topic title no longer matches the configured patch/source");
+      if (source.era === "ptr" ? !topic.title?.includes(source.title ?? `${source.patch} PTR Development Notes`) : !/Midnight Hotfixes/i.test(topic.title ?? "")) throw new Error("Official topic title no longer matches the configured patch/source");
       let posts = topic.post_stream.posts;
       if (source.mode === "staff-posts") {
         const stream = topic.post_stream.stream;
@@ -49,11 +53,11 @@ export async function fetchOfficialNotes({ specs, previous, fetchJSON = fetchNot
       } else posts = posts.filter(p => p.post_number === 1);
       posts = posts.filter(p => p.staff === true && p.cooked?.trim());
       if (!posts.some(p => p.post_number === 1) || posts.some(p => p.topic_id !== source.topicId)) throw new Error("Official starter post missing or foreign post returned");
-      const receipts = posts.sort((a, b) => a.post_number - b.post_number).map(p => postReceipt(p, source, specs));
-      evidence.sources[source.id] = { ...identity, status: "success", posts: receipts };
+      const receipts = posts.sort((a, b) => a.post_number - b.post_number).map(toReceipt);
+      lane[source.id] = { ...identity, status: "success", posts: receipts };
     } catch (error) {
       const status = error.noteStatus ?? (/^HTTP \d{3}\b/.test(error.message) || !received ? "unreachable" : "invalid");
-      evidence.sources[source.id] = { ...identity, status, details: String(error.message).slice(0, 300), posts: [] };
+      lane[source.id] = { ...identity, status, details: String(error.message).slice(0, 300), posts: [] };
     }
   }
   return { evidence, pending: pendingLedger(evidence, previous, sources) };
@@ -67,6 +71,7 @@ export async function main(root = ROOT) {
   const dir = path.join(root, "official-notes"); await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, "evidence.json"), JSON.stringify(result.evidence, null, 2) + "\n");
   await writeFile(path.join(dir, "pending.json"), JSON.stringify(result.pending, null, 2) + "\n");
+  for (const [id, source] of Object.entries(result.evidence.ptrNotes)) console.log(`${id}: ${source.status}; ${source.posts.length} PTR posts saved${source.details ? `; ${source.details}` : ""}`);
   for (const [id, source] of Object.entries(result.evidence.sources)) console.log(`${id}: ${source.status}; ${source.posts.reduce((n, p) => n + p.sections.length, 0)} class sections${source.details ? `; ${source.details}` : ""}`);
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch(error => { console.error(error.message); process.exitCode = 1; });

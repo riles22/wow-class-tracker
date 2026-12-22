@@ -363,6 +363,16 @@ export function trialOf(snapshot) {
   return { ...snapshot, specs, projectionVersion: snapshot.trialProjectionVersion, trial: true };
 }
 
+/* The rival design (render.mjs, the v17 note), read the same way. */
+export function rivalOf(snapshot) {
+  if (snapshot?.rivalProjectionVersion == null) return null;
+  const specs = {};
+  for (const [k, v] of Object.entries(snapshot.specs ?? {})) {
+    specs[k] = { ...v, projection: v.rivalProjection ?? null };
+  }
+  return { ...snapshot, specs, projectionVersion: snapshot.rivalProjectionVersion, rival: true };
+}
+
 // Use the model's gradeable pairs as the starting point. Comparing a partial
 // list with the model's full count would give them different denominators.
 export function compareListBenchmark(forecast, grade, scales) {
@@ -571,11 +581,18 @@ if (isMain) {
     console.log(`  shadow v${shadow.projectionVersion}`, fmt(shadow.overall),
       `· coverage ${shadow.coverage.graded}/${shadow.coverage.obtainable} (unpublished; frozen beside v${r.projectionVersion})`);
   }
-  const trialSnap = trialOf(forecast);
+  const trialSnap = trialOf(forecast), rivalSnap = rivalOf(forecast);
   if (trialSnap) {
     const trial = gradeSnapshot(trialSnap, actual, gradingScales, { mode, specs });
+    // The trial is v15 plus raid testing, so v15's own raid grade is the one beside it.
+    const base = rivalSnap?.projectionVersion === 15 ? gradeSnapshot(rivalSnap, actual, gradingScales, { mode, specs }) : r;
     console.log(`  trial v${trial.projectionVersion}`, fmt(trial.overall),
-      `· raid ${fmt(trial.byBracket.raid)} (published raid ${fmt(r.byBracket.raid)}; v${r.projectionVersion} plus raid testing, unpublished)`);
+      `· raid ${fmt(trial.byBracket.raid)} (v${base.projectionVersion} raid ${fmt(base.byBracket.raid)}; the same model plus raid testing, unpublished)`);
+  }
+  if (rivalSnap) {
+    const rival = gradeSnapshot(rivalSnap, actual, gradingScales, { mode, specs });
+    console.log(`  rival v${rival.projectionVersion}`, fmt(rival.overall),
+      `· coverage ${rival.coverage.graded}/${rival.coverage.obtainable} (the other design, frozen beside v${r.projectionVersion})`);
   }
   const comparison = compareListBenchmark(forecast, r, gradingScales);
   if (comparison) {

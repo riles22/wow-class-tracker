@@ -29,12 +29,12 @@ name: Data freshness heartbeat
 #                accepted token. check-refresh writes a stale key as `<key>.accepted` only
 #                while its acceptedStale entry in data/required-sources.json is in force
 #                (since <= today <= reviewBy; owner decision 2026-10-06, which replaced the
-#                ACCEPTED_KEYS pattern this file used to hold). The weekday is read when
-#                the run EXECUTES, not for its cron slot: 2 of this heartbeat's 74
-#                scheduled runs since 2026-07-14 (the 08-27 and 08-28 slots) started
-#                8h09m and 7h37m late, which from 19:23 crosses UTC midnight, and Monday
-#                08-31 started 4h33m late. A Monday run delayed past midnight skips that
-#                week's reminder.
+#                ACCEPTED_KEYS pattern this file used to hold). The weekday is the CRON
+#                SLOT's, not the clock's when the run starts (2026-12-21). GitHub starts
+#                this run 0.8 to 20 hours late, median 4.5, so most runs land after UTC
+#                midnight, and by the clock 6 of the 13 Mondays from 09-28 to 12-21 had no
+#                reminder. Counted by slot each had exactly one. A run dispatched by hand
+#                before 19:23 counts as the day before.
 # Otherwise a stale run SUCCEEDS with a ::warning:: and the full report in its log.
 
 on:
@@ -57,8 +57,7 @@ env:
   # acceptance is a dated acceptedStale { since, reason, reviewBy } entry on the requirement
   # in data/required-sources.json, so every acceptance comes back up for review on its own
   # date. check-refresh marks the key `<key>.accepted` while the entry is in force and the
-  # colour step reads that suffix. Deliberately never accepted: wowmeta (owner note
-  # 2026-08-21 on its row: do not ack it away, do not raise maxAgeDays).
+  # colour step reads that suffix.
   # Keys that mean the pipeline itself is down or an owner deadline has passed (pushed by
   # checkFreshness in src/check-refresh.mjs, which exports the same list as PIPELINE_KEYS):
   # a missed nightly, the phase-flip gate, the minSuccessfulSources restore gate, the
@@ -113,6 +112,9 @@ jobs:
       # One standing alert issue while stale: created on the first violation, body
       # refreshed (not commented) on unchanged staleness, a comment added only when
       # the violating set changes, and auto-closed by the step below on recovery.
+      # Both lookups name the bot as author: the repository is public, and an issue anyone
+      # opened under this title could otherwise be found first and take the alert over
+      # (audit 2026-12-21, C3).
       - name: Open or update the alert issue
         id: issue
         if: steps.check.outputs.stale == 'true'
@@ -123,7 +125,7 @@ jobs:
           title="Data freshness alert (automated heartbeat)"
           marker="<!-- freshness-fingerprint: ${FP} -->"
           body="$(printf '%s\nThe freshness heartbeat found stale state at %s:\n\n```\n%s\n```\n\nSource: .github/workflows/freshness.yml → src/check-refresh.mjs --age (thresholds in data/required-sources.json). While staleness persists the body above is refreshed daily; a comment is added only when the set of stale sources changes. The heartbeat closes this automatically once everything is back within thresholds.' "$marker" "$(date -u +%FT%TZ)" "$(cat freshness-report.txt)")"
-          num="$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')" || num=""
+          num="$(gh issue list --state open --search "in:title \"$title\" author:app/github-actions" --json number --jq '.[0].number // empty')" || num=""
           prev=""
           if [ -z "$num" ]; then
             gh issue create --title "$title" --body "$body"
@@ -146,7 +148,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           title="Data freshness alert (automated heartbeat)"
-          num="$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')" || num=""
+          num="$(gh issue list --state open --search "in:title \"$title\" author:app/github-actions" --json number --jq '.[0].number // empty')" || num=""
           if [ -n "$num" ]; then
             gh issue comment "$num" --body "Recovered: the $(date -u +%FT%TZ) heartbeat found every source back within thresholds. Auto-closing."
             gh issue close "$num"
@@ -188,7 +190,8 @@ jobs:
           cat freshness-report.txt
           fired=()
           added="" pipeline="" accepted="" unaccepted=""
-          dow="$(date -u +%u)"
+          # The weekday of the 19:23 slot this run belongs to; keep in step with the cron above.
+          dow="$(date -u -d '19 hours 23 minutes ago' +%u)"
           if [ "$USABLE" != true ]; then
             fired+=("fail-closed: check-refresh --age exited ${RC:-?} without a usable report (fingerprint '${FP}'), so nothing about the stale set can be trusted")
           else
@@ -221,7 +224,7 @@ jobs:
           echo "new keys:                    ${added:-none}"
           echo "pipeline keys:               ${pipeline:-none}"
           echo "accepted (acceptedStale):    ${accepted:-none}"
-          echo "unaccepted keys:             ${unaccepted:-none} (weekly rule on Mondays; ISO weekday today: ${dow})"
+          echo "unaccepted keys:             ${unaccepted:-none} (weekly rule on Mondays; ISO weekday of this run's slot: ${dow})"
           if [ "${#fired[@]}" -gt 0 ]; then
             reason="$(printf '%s; ' "${fired[@]}")"
             echo "::error title=Freshness heartbeat RED::$(esc "Rule(s) fired: ${reason%; }")"

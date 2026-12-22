@@ -9,7 +9,8 @@ import path from "node:path";
 import { validateData, loadData } from "./validate.mjs";
 import { buildPayload, publicationPayload, PHASES } from "./render.mjs";
 import { displayedLivePatch } from "./normalize.mjs";
-import { listScenario } from "./source-reliability.mjs";
+import { listScenario, tierListLimits } from "./source-reliability.mjs";
+import { NOT_FOUND_PAGE, notFoundHTML } from "./not-found-page.mjs";
 import { gradeContext } from "./grade-context.mjs";
 import { renderSeasonArchive } from "./render-season-archive.mjs";
 import { renderSpecPages, specPageLinksHTML, specPageName, SPEC_PAGE_DIR } from "./render-spec-page.mjs";
@@ -198,8 +199,8 @@ function compactMetric(metric) {
 }
 function compactProjection(cell) {
   if (!cell?.parts) return cell;
-  const { testing, dummy, ptrList, shift } = cell.parts;
-  return { ...cell, parts: { testing, dummy, ptrList, shift } };
+  const { testing, dummy, ptrList, general, panel, evidenceWeight } = cell.parts;
+  return { ...cell, parts: { testing, dummy, ptrList, general, panel, evidenceWeight } };
 }
 export function interactivePayload(payload) {
   const { specs, ptrBuilds, wclCoverage } = payload;
@@ -247,14 +248,21 @@ export async function build(root = ROOT) {
   const pagePayload = publicationPayload(payload);
   const freshness = JSON.parse(await readFile(path.join(root, "data", "required-sources.json"), "utf8"));
   pagePayload.listScenario = listScenario(freshness, pagePayload);
+  // "N sources behind" judges a list by the same limit as the switch beside it (audit
+  // 2026-12-21, A6): one 14-day rule for all called a list published 21 days ago behind.
+  const limits = tierListLimits(freshness);
+  for (const s of pagePayload.dataHealth?.all ?? []) {
+    const limit = s.kind === "tier-list" ? limits.get(s.source)?.[s.attested === "published" ? "published" : "checked"] : null;
+    if (limit != null) s.limitDays = limit;
+  }
   // The public drawer shares exactly the static address written by this build.
   for (const spec of pagePayload.specs) spec.sharePath = specPageName(spec);
   const interactive = interactivePayload(pagePayload);
   const baseline = data.historySnapshots.find(s => s.date === pagePayload.meta.movementSince);
   for (const spec of interactive.specs) spec.gradeContext = gradeContext(spec, pagePayload, baseline);
   const json = JSON.stringify(interactive).replace(/</g, "\\u003c");
-  // Fill each static block exactly once, before inserting the payload. The report
-  // stays reachable without JavaScript even when no comparable grade is ready.
+  // Each static block fills its placeholder exactly once. The report stays reachable
+  // without JavaScript even when no comparable grade is ready.
   const staticBlocks = {
     [STATIC_GRID_TOKEN]: staticGridHTML(pagePayload),
     [SPEC_PAGE_LINKS_TOKEN]: specPageLinksHTML(pagePayload),
@@ -262,24 +270,13 @@ export async function build(root = ROOT) {
     __COMPARISON_PATCH__: esc(displayedLivePatch(PHASES)),
     __FORECAST_REPORT_LINK__: forecastReportHTML
       ? `<p class="fine"><a href="forecast-report.html">${esc(forecastReportHeading(forecastReport))}</a></p>` : "",
-    [SITE_NOTICE_TOKEN]: siteNoticeLinesHTML({ newTab: true })
+    [SITE_NOTICE_TOKEN]: siteNoticeLinesHTML({ newTab: true }),
+    // The visit counter's three values (src/analytics.mjs), in the head script.
+    __GC_ENDPOINT__: VISIT_COUNTER.endpoint, __GC_SCRIPT__: VISIT_COUNTER.script, __GC_INTEGRITY__: VISIT_COUNTER.integrity,
+    __DATA_JSON__: json
   };
   for (const token of Object.keys(staticBlocks)) {
     if (template.split(token).length !== 2) throw new Error(`src/template.html must hold the ${token} placeholder exactly once`);
-  }
-  let html = template.replace(new RegExp(Object.keys(staticBlocks).join("|"), "g"), token => staticBlocks[token])
-    .replace("__DATA_JSON__", () => json);
-
-  for (const [token, value] of Object.entries(eraTokensFor(PHASES))) {
-    if (!html.includes(token)) throw new Error(`src/template.html is missing the ${token} placeholder`);
-    html = html.replaceAll(token, value);
-  }
-
-  // The visit counter's three values (src/analytics.mjs), each written once into the head
-  // script. Counted on the TEMPLATE, so the payload can never be read as a token.
-  for (const [token, value] of Object.entries({ __GC_ENDPOINT__: VISIT_COUNTER.endpoint, __GC_SCRIPT__: VISIT_COUNTER.script, __GC_INTEGRITY__: VISIT_COUNTER.integrity })) {
-    if (template.split(token).length !== 2) throw new Error(`src/template.html must hold the ${token} placeholder exactly once`);
-    html = html.replace(token, () => value);
   }
 
   /* SEASON ARCHIVES (2026-08-12, Riley — the S1 historical record). Each
@@ -306,8 +303,17 @@ export async function build(root = ROOT) {
   } catch (error) {
     if (error?.code !== "ENOENT") throw error;
   }
-  if (!html.includes("__ARCHIVE_LINKS__")) throw new Error("src/template.html is missing the __ARCHIVE_LINKS__ placeholder");
-  html = html.replaceAll("__ARCHIVE_LINKS__", () => archiveLinks);
+  /* Every placeholder is filled in ONE pass over the template, so inserted text is never read
+     for placeholders. They used to be replaced one after another with the data already in the
+     page: a feed line containing the archive-links placeholder passed validation, got that
+     link's HTML written into the middle of the JSON, and the page's script no longer parsed
+     (audit 2026-12-21, C4). */
+  const sharedTokens = { ...eraTokensFor(PHASES), __ARCHIVE_LINKS__: archiveLinks };
+  for (const token of Object.keys(sharedTokens)) {
+    if (!template.includes(token)) throw new Error(`src/template.html is missing the ${token} placeholder`);
+  }
+  const fill = { ...staticBlocks, ...sharedTokens };
+  let html = template.replace(new RegExp(Object.keys(fill).join("|"), "g"), token => fill[token]);
 
   /* SPEC PAGES (2026-12-08): one static page per spec at dist/specs/<spec>-<class>.html,
      rendered from the publication payload this build serialises above, so a page's
@@ -370,6 +376,7 @@ export async function build(root = ROOT) {
   const published = ["index.html", ...(forecastReportHTML ? ["forecast-report.html"] : []), ...archivePages.map(p => p.name),
     ...rankings.map(p => p.name)];
   await writeFile(path.join(root, "dist", "robots.txt"), robotsTxt());
+  await writeFile(path.join(root, "dist", NOT_FOUND_PAGE), notFoundHTML());
   // The IndexNow key file (src/indexnow.mjs): public on purpose, it is how a submission is tied to this host.
   await writeFile(path.join(root, "dist", INDEXNOW_KEY_FILE), INDEXNOW_KEY);
   await writeFile(path.join(root, "dist", "sitemap.xml"), sitemapXml(published, payload.meta.latestSnapshot, rankings));

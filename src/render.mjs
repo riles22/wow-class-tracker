@@ -338,9 +338,23 @@ export function dummyDomeScores(specs, scope = DEFAULT_SCOPE) {
 /* Resource/tempo terms invert direction ("cooldown reduced" is a buff, "cost increased"
    a nerf). The `s?` is load-bearing: the real 2026-07-14 line "…mana costs reduced by
    10%" classified as a NERF for want of it (audit 2026-07-24, C1). */
-const RESOURCE_TERM = /\b(cooldown|recharge|cost|cast time)s?\b/i;
+const RESOURCE_TERM = /\b(cooldown|recharge|cost|cast time|penalt(?:y|ie)|falloff)s?\b/i;
+/* Words that make the number right after them a PRICE, so a smaller one is a buff: "requires
+   spending 200 Energy (was 225)", "every 4 casts (was 5)" (audit 2026-12-21, A1; F40 before
+   it). Anchored to the number: "consumes stacks to cast Putrefy at 50% effectiveness (was
+   100%)" has a consuming verb, but its number is an effect and a smaller one is a nerf. */
+const PRICE_LEAD = /\b(?:requir\w*|consum\w*|spend\w*|every)\s+(?:spending\s+)?$/i;
+/* Blizzard's own commentary, quoted in brackets. It explains a change, often by naming an
+   earlier one ("last week Void Nova's damage was reduced"), so it is not itself a change. */
+const DEVELOPERS_NOTE = /\((?:developers?['’]s?|dev) notes?:(?:[^()]|\([^()]*\))*\)/gi;
+const ON_ENEMY = /\b(?:targets?|enem(?:y|ies))\b/i;
+/* "X redesigned – for 16 seconds increases Y by 20%" describes the new version. With no old
+   value beside it there is nothing to compare, the same reason a new class set does not vote
+   (tallyText below). A redesign that states "(was N)" still does. It is still tuning, though:
+   tuningRead dates the spec by it, so opinions older than the redesign stay out. */
+const REDESIGN = /\b(?:redesigned|reworked)\s*[–—:-]/i;
 const TUNING_VERB = /\b(reduc|decreas|nerf|lower|increas|improv|buff)\w*\b/i;
-const BUGFIX_MARK = /\(bug fix(?:es)?\)|\bbug fix(?:es)?\b|\bfixed\b|\bno longer incorrectly\b/i;
+const BUGFIX_MARK = /\(bug fix(?:es)?\)|\bbug fix(?:es)?\b|\bfixed\b|\b(?:corrected|resolved) an issue\b|\bno longer incorrectly\b/i;
 /* Patch-note units, normalized so "90 sec (was 60 seconds)" compares but
    "1 minute (was 20 seconds)" does not. */
 const UNIT_ALIAS = {
@@ -410,13 +424,17 @@ export function tallyText(h) {
   const at = h.search(NEW_SET_DESCRIPTION);
   return at < 0 ? h : h.slice(0, at);
 }
-function tuningDirections(h) {
+function tuningDirections(h, { redesigns = false } = {}) {
   const verdicts = new Set();
   // Sentences first, so a whole bug-fix sentence can be dropped before any clause inside
   // it is scored. The lookarounds keep decimals intact: "12.1" and "1.5 sec" never split.
-  for (const sentence of String(h).split(/(?<!\d)[.;](?!\d)/)) {
+  for (const sentence of String(h).replace(DEVELOPERS_NOTE, " ").split(/(?<!\d)[.;](?!\d)/)) {
     if (isBugFixSentence(sentence)) continue;
-    for (const clause of sentence.split(/,|\band\b/i)) {
+    if (!redesigns && REDESIGN.test(sentence) && !/\(\s*was\b/i.test(sentence)) continue;
+    for (const part of sentence.split(/,|\b(?:and|but)\b/i)) {
+      // "now instant rather than increasing its charges": the tail describes the old design.
+      const clause = part.replace(/\b(?:rather than|instead of)\b.*$/i, "")
+        .replace(/\bImproved (?=[A-Z])/g, ""); // "Improved Voidform" is a talent name
       const res = RESOURCE_TERM.test(clause);
       // "… 60% chance … (was 100%)": compare the LAST number before the paren to the old
       // value. Both sides may carry a unit and a trailing phrase, but neither trailing
@@ -425,10 +443,25 @@ function tuningDirections(h) {
       const was = /([\d.]+)\s*(%|[a-z]+)?[^()\d]*\(\s*was\s+([\d.]+)\s*(%|[a-z]+)?[^()\d]*\)/i.exec(clause);
       const down = /\b(reduc\w*|decreas\w*|nerf\w*|lower\w*)\b/i.test(clause);
       const up = /\b(increas\w*|improv\w*|buff\w*)\b/i.test(clause);
-      const verbDir = (down && !up) ? (res ? "buff" : "nerf")
-        : (up && !down) ? (res ? "nerf" : "buff")
+      // A cut to the healing an ENEMY receives is a debuff the spec applies, not a cut to the spec.
+      if (down && !up && /\bhealing (?:received|taken)\b/i.test(clause) && ON_ENEMY.test(clause)) continue;
+      // "increased by damage taken modifiers" says what an effect scales with, not which way it moved.
+      if (/\bmodifiers?\b/i.test(clause) && !/\d/.test(clause)) continue;
+      // Damage the PLAYER takes runs the other way: less is a buff. More of it with nobody named
+      // could be the player or the target, so it does not vote.
+      const taken = /\bdamage (?:you )?take(?:n)?\b/i.test(clause) && !ON_ENEMY.test(clause);
+      if (taken && up && !down && !/\byour?\b/i.test(clause)) continue;
+      const inverts = res || taken;
+      const stated = (down && !up) ? (inverts ? "buff" : "nerf")
+        : (up && !down) ? (inverts ? "nerf" : "buff")
           : null;
+      // "no longer increases X" takes the increase away.
+      const gone = clause.search(/\bno longer\b/i);
+      const removed = gone >= 0 && gone < clause.search(TUNING_VERB);
+      const verbDir = stated && removed ? (stated === "buff" ? "nerf" : "buff") : stated;
       if (was) {
+        // "-10% damage taken (was 6%)" states no verb, so the sign of the number is a guess.
+        if (taken && !verbDir) continue;
         const now = parseFloat(was[1]), before = parseFloat(was[3]);
         const unitNow = normUnit(was[2]), unitBefore = normUnit(was[4]);
         // Disagreeing units make the numbers incomparable: "now lasts 1 minute (was 20
@@ -444,12 +477,15 @@ function tuningDirections(h) {
         // inversion below can misfire, and a broader rule would mis-read lines like
         // "reduces physical damage taken by 8% (was 5%)", where the plain higher-is-better
         // reading is already correct.
-        const isDelta = /\bby\s+[\d.]/i.test(clause) || /\b(reduction|increase)\b/i.test(clause);
-        if (isDelta && res && verbDir) {
+        const isDelta = /\bby\s+[\d.]/i.test(clause) || /\b(reduction|increase)\b/i.test(clause)
+          || (taken && !/\bto\s+[\d.]/i.test(clause));
+        if (isDelta && inverts && verbDir) {
           const flipped = verbDir === "buff" ? "nerf" : "buff";
           verdicts.add(now > before ? verbDir : flipped);
         } else {
-          verdicts.add(((now > before) !== res) ? "buff" : "nerf"); // higher level = buff, unless it's a cost/cooldown
+          // A higher level is a buff, unless the number is a cooldown, a cost or a price.
+          const lessIsBetter = inverts || PRICE_LEAD.test(clause.slice(0, was.index));
+          verdicts.add(((now > before) !== lessIsBetter) ? "buff" : "nerf");
         }
         continue; // the numeric idiom already decided this clause; the bare verb must not re-vote it
       }
@@ -719,8 +755,8 @@ function tuningRead(spec, ptrBuilds, scope) {
       // build membership); they are excluded from SCORING only, which is what this is.
       if (!h.startsWith(`${full} `)) continue;
       // each line counts once, resource-aware; a new set's description is cut (tallyText)
-      const directions = tuningDirections(tallyText(h));
-      if (!directions.size) continue;
+      const text = tallyText(h), directions = tuningDirections(text);
+      if (!tuningDirections(text, { redesigns: true }).size) continue;
       if (scope.cycle && b.date && (!latestTuning || b.date > latestTuning)) latestTuning = b.date;
       if (directions.size !== 1) continue;
       if (directions.has("buff")) buffs++;
@@ -1090,6 +1126,16 @@ export { PHASES };
    direction as well as before its adjustment can cross a tier. Exclude opinions
    older than the spec's latest PTR tuning. Dates are day-grained, so keep ties.
    v13 remains the unmodified shadow. Neither it nor v14 uses these rules. */
+/* v15, amended 2026-12-21: how the tally READS a patch line was corrected (audit 2026-12-21, A1;
+   the older F40). NOT a version bump, on the 2026-12-05 precedent above: it is an evidence rule
+   and every model takes the tally from outlookFor, so the 12.2 card still compares weight
+   tables on identical evidence. The rules sit beside tuningDirections: a price ("requires
+   spending 200 Energy (was 225)") and damage taken run the other way; a developers' note, a
+   debuff on enemies' healing, an interaction with modifiers and a redesign with no old value do
+   not vote. Measured on `5f28753`: 36 of 636 stored lines read differently, and 4 specs move.
+   Letters: Feral raid C 35 → B 46 (arrow down → up) and Assassination raid A+ 75 → A 72.
+   Scores only: Feral M+ 61 → 72, Beast Mastery +4 in both, Affliction −4 in both,
+   Assassination M+ 96 → 93. */
 /* v15, amended 2026-12-17: the published model does not read RAID testing (owner decision,
    the day before the first 12.2 raid row could land). NOT a version bump: no 12.2 raid row
    had ever been stored, so no published score or letter moves. Why it is refused:
@@ -1105,6 +1151,25 @@ export { PHASES };
    v16 with the published model, not v13, to judge this one input.
    A raid cell's confidence loses that signal from its denominator, by the v3 rule that a
    signal the model never reads is not obtainable. */
+/* v17 (2026-12-21, owner request: "come up with the best way to forecast"). The published model.
+   v15 keeps running unpublished as its RIVAL, so the 12.2 report card grades both.
+   The research is docs/forecast-research-2026-12-21.md. What it changes, and why:
+     · The missing weight goes to the ROLE'S AVERAGE, not to last season. Until now the parts
+       that existed were renormalized, so with no test numbers and no next-season list the
+       forecast was 100% last season's letters. Those letters had a .06 rank correlation with the
+       settled Season 2 lists, and 80 of 80 cells sat in that position on the day this was
+       written. The average fills the weight up to `fill` and fades as evidence arrives.
+     · A creator who ranks every spec is a real input. Those reads correlated .53 with the
+       outcome (90% range .38 to .62) but were capped at a 3-point nudge.
+     · Class specialists count only as a panel of three or more (.49), one for healers (.60 on 14
+       cells). One or two specialists said nothing (.00 and .06).
+     · The writeup verdict (.17) and the count of tuning lines (.05) are shown, not scored.
+     · With no evidence from the coming patch the number is the role's average, which says
+       nothing about the spec, so the page shows no letter there (hasForecast below).
+   Run on the data saved at the 12.1 freeze and graded at +28 days, it got 50 of 80 main letters
+   against v15's 51, so it is no better once next-season lists exist. Without them it had 39
+   against 33, and on opinions alone 43 against 28, with the average error down from 17.5 points
+   to 10.6. ONE cycle, designed with its answer known: that is why 12.2 grades it beside v15. */
 const d3 = Object.freeze({
   version: 14,
   weights: Object.freeze({ prior: 0.10, empirical: 0.45, list: 0.60 }),
@@ -1123,16 +1188,33 @@ export const PROJECTION_MODELS = Object.freeze({
   }),
   14: d3,
   15: Object.freeze({ ...d3, version: 15, currentOpinions: true, raidTesting: false }),
-  16: Object.freeze({ ...d3, version: 16, currentOpinions: true })
+  16: Object.freeze({ ...d3, version: 16, currentOpinions: true }),
+  17: Object.freeze({ ...d3, version: 17, currentOpinions: true, raidTesting: false, pooled: Object.freeze({
+    fill: 0.80, // the role average tops the weights up to this
+    general: 0.60, // creators who rank every spec: times n/(n+1), so one voice is .30
+    panel: 0.30, panelQuorum: Object.freeze({ DPS: 3, Tank: 3, Healer: 1 }),
+    step: 22, // points a unanimous read stands above or below the role's average
+    confidence: Object.freeze({ high: 0.90, medium: 0.45 }) // evidence weight, last season excluded
+  }) })
 });
-export const PROJECTION_VERSION = 15;
+export const PROJECTION_VERSION = 17;
 /* The unpublished shadow model (v14 note above). Computed beside the published model,
    stored as `shadowProjection` per spec and `shadowProjectionVersion` per snapshot and
    artifact, stripped from the page by publicationPayload. Graded by report-card.mjs. */
 export const SHADOW_PROJECTION_VERSION = 13;
-/* The unpublished trial: the published model plus raid testing (the v15 amendment above).
+/* The unpublished trial: v15 plus raid testing (the v15 amendment above).
    Stored as `trialProjection` and `trialProjectionVersion`, under the shadow's rules. */
 export const TRIAL_PROJECTION_VERSION = 16;
+/* The unpublished rival: v15, the published model until v17 (the v17 note above), stored as
+   `rivalProjection` and `rivalProjectionVersion` under the same rules. */
+export const RIVAL_PROJECTION_VERSION = 15;
+/* Whether a cell forecasts anything. A pooled model with no evidence from the coming patch
+   returns the role's average: a number to grade, never a letter to print. Saved snapshots keep
+   only the confidence tag, so there the model's version decides; every earlier model printed
+   its evidence-free cells, and its frozen records still do. */
+export const hasForecast = (cell, version = PROJECTION_VERSION) => cell?.tier != null && (cell.parts
+  ? cell.parts.evidenceWeight !== 0
+  : !(PROJECTION_MODELS[version]?.pooled && cell.confidence === "prior-only"));
 
 /* Rank-map version, stamped beside it. `snapshotStateOf().ranks` feeds movement
    comparison, and its meaning changed in the same commit as PROJECTION_VERSION v2:
@@ -1325,7 +1407,55 @@ export function ptrTierRead(spec, bracket, sources, scales) {
     label: publishers.length === 1 ? publishers[0].label : `${publishers.length} next-patch lists`
   };
 }
-export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [], takes = [], empiricalAnchor = null, scope = DEFAULT_SCOPE, model = PROJECTION_MODELS[PROJECTION_VERSION]) {
+/* The v17 blend: every input is a level on the letter axis with a weight, and the role's average
+   takes what is left of `fill`. Nothing is added on top, so nothing can count twice. */
+function pooledForecast({ model, bands, role, prior, testing, dummy, emp, ptrList, neutral, reads, expert, cutoff, readsTesting, consensusIds, publisherName }) {
+  const P = model.pooled, W = model.weights, centre = neutral ?? prior;
+  const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const general = reads.length ? centre + P.step * mean(reads) : null;
+  const panel = expert && expert.creators >= (P.panelQuorum[role] ?? EXPERT_QUORUM) ? centre + P.step * expert.raw : null;
+  const evidence = [[emp, W.empirical], [ptrList?.score ?? null, W.list],
+    [general, P.general * reads.length / (reads.length + 1)], [panel, P.panel]].filter(([v]) => v != null);
+  const evidenceWeight = Math.round(evidence.reduce((s, [, w]) => s + w, 0) * 1000) / 1000;
+  const priorWeight = prior == null ? 0 : W.prior;
+  const fill = Math.max(0, P.fill - evidenceWeight - priorWeight);
+  const total = evidenceWeight + priorWeight + fill;
+  const sum = evidence.reduce((s, [v, w]) => s + v * w, 0) + (prior ?? 0) * priorWeight + centre * fill;
+  const score = Math.round(Math.min(100, Math.max(0, sum / total)));
+  const shares = new Map();
+  const add = (id, share) => shares.set(publisherOf(id), (shares.get(publisherOf(id)) ?? 0) + share);
+  if (prior != null) for (const id of consensusIds) add(id, priorWeight / total / consensusIds.length);
+  for (const id of ptrList?.publishers ?? []) add(id, W.list / total / ptrList.count);
+  const publisherShares = [...shares].map(([publisher, share]) => ({ publisher, name: publisherName(publisher), pct: Math.round(share * 1000) / 10 }))
+    .sort((a, b) => b.pct - a.pct);
+  const top = publisherShares[0] ?? null, round = v => v == null ? null : Math.round(v), pct = w => Math.round(100 * w / total);
+  const people = n => `${n} creator${n === 1 ? "" : "s"}`;
+  return {
+    tier: bands.find(b => score >= b.min)?.tier ?? null, score,
+    // "prior-only" keeps its meaning: nothing about the coming patch is in this number.
+    confidence: evidenceWeight === 0 ? "prior-only" : evidenceWeight >= P.confidence.high ? "high"
+      : evidenceWeight >= P.confidence.medium ? "medium" : "low",
+    parts: {
+      prior: round(prior), testing: round(testing), dummy: round(dummy),
+      ptrList: round(ptrList?.score), ptrListCount: ptrList?.count ?? null, ptrListPublishers: ptrList?.publishers ?? null,
+      consensusSources: consensusIds.length ? consensusIds : null,
+      topPublisher: top?.publisher ?? null, topPublisherPct: top?.pct ?? null, publisherShares: publisherShares.length ? publisherShares : null,
+      testingEligible: readsTesting, latestTuning: cutoff,
+      roleAverage: round(centre), roleAveragePct: pct(fill), priorPct: pct(priorWeight), evidenceWeight,
+      general: round(general), generalCreators: reads.length,
+      panel: round(panel), panelCreators: expert?.creators ?? 0
+    },
+    basis: `role average ${round(centre)} (${pct(fill)}% of this forecast)`
+      + (prior != null ? ` · live grade ${round(prior)} (${pct(priorWeight)}%)` : "")
+      + (testing != null ? ` · PTR testing ${round(testing)}` : "") + (dummy != null ? ` · Dummy Dome ${round(dummy)}` : "")
+      + (ptrList ? ` · next-patch list${ptrList.count > 1 ? "s" : ""}: ${ptrList.detail} (${round(ptrList.score)})` : "")
+      + (general != null ? ` · creators who rank every spec ${round(general)} (${people(reads.length)})` : "")
+      + (panel != null ? ` · class specialists ${round(panel)} (${people(expert.creators)})` : "")
+      + (cutoff ? ` · opinions before ${cutoff} excluded after tuning` : "")
+  };
+}
+
+export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [], takes = [], empiricalAnchor = null, scope = DEFAULT_SCOPE, model = PROJECTION_MODELS[PROJECTION_VERSION], roleAverage = null) {
   const W = model.weights;
   const prior = spec.consensus?.[bracket]?.score ?? null;
   /* RAID EMPIRICAL COVERAGE (v10, 2026-08-07). The zone-54 series was the only raid
@@ -1581,6 +1711,9 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
      creator was registered. */
   const newestPerCreator = new Map();
   for (const n of notes) if (!newestPerCreator.has(n.creator)) newestPerCreator.set(n.creator, n);
+  if (model.pooled) return pooledForecast({ model, bands: scales.consensus.bands, role: spec.role, prior, testing, dummy, emp, ptrList,
+    neutral: roleAverage ?? empiricalAnchor, expert, cutoff, readsTesting, consensusIds, publisherName,
+    reads: [...newestPerCreator.values()].map(n => n.sentiment === "positive" ? 1 : n.sentiment === "negative" ? -1 : 0) });
   const votes = [...newestPerCreator.values()]
     .map(n => ({ n, d: n.sentiment === "positive" ? 1 : n.sentiment === "negative" ? -1 : 0 }))
     .filter(v => v.d);
@@ -1835,14 +1968,17 @@ export function empiricalAnchors(specs) {
 /* Every model runs on every build: the published one into `spec.projection`, the shadow
    (v13, unpublished — see the v14 note) into `spec.shadowProjection`, which only
    snapshotStateOf and snapshot.mjs read and publicationPayload strips from the page. The
-   trial (v16, the published model plus raid testing) goes into `spec.trialProjection` alike. */
+   trial (v16, the published model plus raid testing) goes into `spec.trialProjection` and the
+   rival (v15) into `spec.rivalProjection` alike. */
 export function projections(specs, scales, creatorTakes, sources = [], scope = DEFAULT_SCOPE) {
   const metaNotes = creatorTakes?.metaNotes ?? [];
   const takes = creatorTakes?.takes ?? [];
   const anchors = empiricalAnchors(specs);
+  // v17's neutral point: the live average of the spec's own role, since the roles differ.
+  const byRole = Object.fromEntries([...new Set(specs.map(s => s.role))].map(role => [role, empiricalAnchors(specs.filter(s => s.role === role))]));
   const run = (spec, model) => {
-    const raid = projectionFor(spec, "raid", scales, metaNotes, sources, takes, anchors.raid, scope, model);
-    const mplus = projectionFor(spec, "mplus", scales, metaNotes, sources, takes, anchors.mplus, scope, model);
+    const raid = projectionFor(spec, "raid", scales, metaNotes, sources, takes, anchors.raid, scope, model, byRole[spec.role].raid);
+    const mplus = projectionFor(spec, "mplus", scales, metaNotes, sources, takes, anchors.mplus, scope, model, byRole[spec.role].mplus);
     return raid || mplus ? { raid, mplus } : null;
   };
   for (const spec of specs) {
@@ -1852,6 +1988,8 @@ export function projections(specs, scales, creatorTakes, sources = [], scope = D
     if (shadow) spec.shadowProjection = shadow;
     const trial = run(spec, PROJECTION_MODELS[TRIAL_PROJECTION_VERSION]);
     if (trial) spec.trialProjection = trial;
+    const rival = run(spec, PROJECTION_MODELS[RIVAL_PROJECTION_VERSION]);
+    if (rival) spec.rivalProjection = rival;
   }
   return specs;
 }
@@ -1904,6 +2042,9 @@ export function snapshotStateOf(specs) {
     if (s.trialProjection) {
       entry.trialProjection = { raid: slim(s.trialProjection.raid), mplus: slim(s.trialProjection.mplus) };
     }
+    if (s.rivalProjection) {
+      entry.rivalProjection = { raid: slim(s.rivalProjection.raid), mplus: slim(s.rivalProjection.mplus) };
+    }
     out[`${s.class}|${s.spec}`] = entry;
   }
   return out;
@@ -1952,8 +2093,9 @@ export function historySeries(specs, scales, snapshots, projectionVersion = PROJ
       const e = snap.specs[key];
       row.raid.push(e?.scores?.raid ?? (e?.consensus?.raid != null ? midOf(e.consensus.raid) : null));
       row.mplus.push(e?.scores?.mplus ?? (e?.consensus?.mplus != null ? midOf(e.consensus.mplus) : null));
-      row.projRaid.push(projOk[i] ? (e?.projection?.raid?.score ?? null) : null);
-      row.projMplus.push(projOk[i] ? (e?.projection?.mplus?.score ?? null) : null);
+      const drawn = b => projOk[i] && hasForecast(e?.projection?.[b], projectionVersion) ? e.projection[b].score : null;
+      row.projRaid.push(drawn("raid"));
+      row.projMplus.push(drawn("mplus"));
     });
     out.specs[key] = row;
   }
@@ -2066,7 +2208,7 @@ export function projectionMovementFor(specs, scales, snapshot) {
     for (const bracket of ["raid", "mplus"]) {
       const now = s.projection?.[bracket];
       const was = prev.projection?.[bracket];
-      if (now?.tier && was?.tier && now.tier !== was.tier && bandIdx.has(now.tier) && bandIdx.has(was.tier)) {
+      if (hasForecast(now) && hasForecast(was) && now.tier !== was.tier && bandIdx.has(now.tier) && bandIdx.has(was.tier)) {
         projMovement[bracket] = {
           delta: bandIdx.get(was.tier) - bandIdx.get(now.tier),
           was: was.tier, since: snapshot.date,
@@ -2367,6 +2509,8 @@ export function applyFrozenForecast(specs, artifact) {
     else delete spec.shadowProjection;
     if (cell?.trial) spec.trialProjection = { raid: cell.trial.raid ?? null, mplus: cell.trial.mplus ?? null };
     else delete spec.trialProjection;
+    if (cell?.rival) spec.rivalProjection = { raid: cell.rival.raid ?? null, mplus: cell.rival.mplus ?? null };
+    else delete spec.rivalProjection;
   }
   return specs;
 }
@@ -2383,8 +2527,8 @@ export function publicationPayload(payload) {
   for (const cr of payload.community?.generalCreators ?? []) credit(cr.name, cr.url);
   for (const note of payload.creatorTakes?.metaNotes ?? []) credit(note.creator, note.url);
   return { ...payload,
-    // The shadow and trial models are unpublished by design (v14, v15 notes): never in the page.
-    specs: (payload.specs ?? []).map(({ shadowProjection: _shadow, trialProjection: _trial, ...spec }) => spec),
+    // The shadow, trial and rival models are unpublished by design (v14, v15, v17 notes): never in the page.
+    specs: (payload.specs ?? []).map(({ shadowProjection: _shadow, trialProjection: _trial, rivalProjection: _rival, ...spec }) => spec),
     creatorCredits: [...byName.values()],
     creatorTakes: payload.creatorTakes ? { ...payload.creatorTakes,
       takes: (payload.creatorTakes.takes ?? []).filter(t => !t.superseded),

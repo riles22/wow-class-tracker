@@ -738,7 +738,8 @@ try {
   .row .tind{gap:2px; flex:none}
   .row .tiercell:has(.fc-live){display:inline-grid; grid-template-columns:auto auto; row-gap:0}
   .fc-live{grid-column:1/-1; font-size:11px; line-height:1.3; color:var(--ink-dim)}
-  .fc-base{display:block}
+  .fc-none{display:block}
+  .tiercell:has(.fc-none) .tcol{display:none}
   .sparkcell{display:flex; align-items:center; min-width:0}
   .sparkcell svg{display:block}
   .profcell{font-family:var(--mono); font-size:10px; color:var(--ink-mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -922,9 +923,9 @@ try {
   .datahealth .dh-series > summary:focus-visible,
   .datahealth .dh-why > summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
   /* Stale metric row in drawers (audit suggestion #1): a row whose asOf trails its box's
-     freshest by the frozen threshold reads muted + amber-dated, so a 07-09 median next to
-     07-22 siblings is visibly, not silently, old. */
-  .setrow.stale{opacity:.72}
+     freshest by the frozen threshold is amber-dated, so a 07-09 median next to 07-22
+     siblings is visibly, not silently, old. It is not faded: at 72% its small text fell to
+     3.28:1, under the 4.5:1 that text this size needs (audit 2026-12-21, A10). */
   .setrow.stale .pct .asof{color:#e8a13a}
 
   /* ---------- footer ---------- */
@@ -1517,7 +1518,7 @@ try {
       <span class="li"><span class="divmark">±</span><span>sources disagree<span class="spreadnote"></span> (consensus)</span></span>
       <!-- the bands the always-visible note above the grid deliberately omits -->
       <span class="li"><span>consensus score → letter: <b>S</b> 88+ · <b>A+</b> 74 · <b>A</b> 58 · <b>B</b> 40 · <b>C</b> below</span></span>
-      <span class="li"><span class="conf" data-c="high" style="margin:0">●●●</span><span class="conf" data-c="low" style="margin:0">●○○</span><span>Dots show how much evidence supports our <span class="fcpatch"></span> forecast. Three means every available signal is present. One means evidence is limited or the base still comes entirely from <span id="fcbase">__ERA_LIVE_LABEL__</span>.</span></span>
+      <span class="li"><span class="conf" data-c="high" style="margin:0">●●●</span><span class="conf" data-c="low" style="margin:0">●○○</span><span>Dots show how much evidence supports our <span class="fcpatch"></span> forecast. Three is strong, such as an outside tier list and test results together. One is thin, often one or two opinions. <b>No read</b> means nothing from <span class="fcpatch"></span> covers that spec yet.</span></span>
       <span class="lsep" aria-hidden="true"></span>
       <span class="li"><span class="mv" data-d="up" style="margin:0">▲</span><span class="mv" data-d="down" style="margin:0">▼</span><span>tier / rank moved since the last data change (hover for from-when)</span></span>
     </div>
@@ -1657,11 +1658,9 @@ const PTR_BUILDS = DATA.ptrBuilds || { builds: [] };
 const OFFICIAL_NOTES = DATA.officialNotes || { previews: [], unresolved: [], sources: [] };
 const CREATOR_TAKES = (DATA.creatorTakes && DATA.creatorTakes.takes) || [];
 /* Meta-outlook notes: general-creator (news-lane) per-spec season/meta reads — a
-   separate lane from specialist CREATOR_TAKES. Never a source-tier/consensus input;
-   bracket-scoped, non-superseded reads DO nudge our own 12.1 projection by ±3 — but
-   only when two or more creators' newest reads AGREE (v6 corroboration gate; the lane
-   currently has one voice, so the nudge is dormant), only within the evidence-decided
-   tier, and always disclosed in that projection's basis string. */
+   separate lane from specialist CREATOR_TAKES. Never a source-tier/consensus input; each
+   creator's newest bracket-scoped read is one input to our own forecast (v17), named in
+   that forecast's basis string. */
 const META_NOTES = (DATA.creatorTakes && DATA.creatorTakes.metaNotes) || [];
 /* Known bugs (2026-12-06): display only — the drawer section and the row's BUG mark. */
 const KNOWN_BUGS = DATA.knownBugs || [];
@@ -2134,10 +2133,10 @@ function ratingFor(s, bracket){
              tip:`Consensus ${c.tier} (${consensusDisplayScore(c)}/100) — ${breakdown}` };
   }
   if(state.source === "projection"){
-    const p = s.projection ? s.projection[bracket] : null;
-    if(!p) return { tier:"—", score:-1, div:false, tip:"No projection — no live baseline or PTR data to project from" };
-    return { tier:p.tier, score:p.score, div:false, conf:p.confidence, baseline:liveBaseline(s, bracket),
-             live:!FROZEN_FC && (s.published ?? s.consensus)?.[bracket]?.tier,
+    const p = forecastOf(s, bracket), live = !FROZEN_FC && (s.published ?? s.consensus)?.[bracket]?.tier;
+    if(!p) return { tier:"—", score:-1, div:false, noRead:true, live,
+                    tip:s.projection?.[bracket] ? NO_READ : "No forecast and no live grade for this bracket" };
+    return { tier:p.tier, score:p.score, div:false, conf:p.confidence, live,
              tip:`Our ${FC_PATCH} ${bracket==="raid"?"raid":"M+"} projection: ${p.tier} (${p.score}/100, confidence ${p.confidence}) — ${p.basis}` };
   }
   const src = TIER_SOURCES.find(x => x.id === state.source);
@@ -2173,14 +2172,14 @@ function tierEl(r, mv){
      fetched source's letters would attribute our uncertainty to them. */
   const CONF_GLYPH = { high: "●●●", medium: "●●○", low: "●○○", "prior-only": "○○○" };
   const CONF_TIP = {
-    high: "High confidence — every PTR signal obtainable for this spec and bracket is present (testing, tuning outlook, specialist takes, and where they exist Dummy Dome + a PTR tier list)",
-    medium: "Medium confidence — more than half the obtainable PTR signals are present",
-    low: `Low confidence — limited evidence or no direct PTR measurements or outside lists. The baseline is ${FC_BASE_LABEL}.`,
+    high: "High confidence: strong evidence for this spec and bracket, such as an outside tier list and test results together",
+    medium: "Medium confidence: one strong kind of evidence, such as test results or an outside tier list",
+    low: "Low confidence: thin evidence, often one or two opinions",
     "prior-only": `No PTR evidence at all — this is the ${FC_BASE_LABEL} consensus, not a forecast`
   };
   const conf = (state.source === "projection" && r.conf && CONF_GLYPH[r.conf])
     ? `<span class="conf" data-c="${esc(r.conf)}" title="${esc(CONF_TIP[r.conf])}" aria-label="${esc(r.conf)} confidence">${CONF_GLYPH[r.conf]}</span>` : '';
-  const live = r.live ? `<span class="fc-live">Live ${esc(r.live)}${r.baseline ? '<span class="fc-base">Baseline</span>' : ''}</span>` : "";
+  const live = r.live ? `<span class="fc-live">${r.noRead ? '<span class="fc-none">No read</span>' : ''}Live ${esc(r.live)}</span>` : "";
   return `<span class="tiercell"><span class="tcol"><span class="tier" data-t="${esc(r.tier)}" title="${esc(r.tip)}">${esc(r.tier)}</span>${meter}</span><span class="tind">${arrow}${dot}${conf}</span>${live}</span>`;
 }
 
@@ -2236,8 +2235,11 @@ function sourceBreakdownHTML(s){
     if(raid === "—" && mplus === "—") return "";
     const excluded = b => s.published?.[b]?.perSource.some(v=>v.source===src.id) &&
       !s.consensus[b]?.perSource.some(v=>v.source===src.id) ? " · excluded" : "";
-    const rd = raid !== "—" ? srcDate(src,"raid",s.role) + excluded("raid") : "";
-    const md = mplus !== "—" ? srcDate(src,"mplus",s.role) + excluded("mplus") : "";
+    // A letter one read old is shown but not counted yet (apply-ratings.mjs, the two-read rule).
+    const waits = b => { const w = s.pendingRatings?.[b]?.[src.id];
+      return w ? ` · showed ${w.tier} on ${fmtDate(w.seen)}, counts if the next day agrees` : ""; };
+    const rd = raid !== "—" ? srcDate(src,"raid",s.role) + excluded("raid") + waits("raid") : "";
+    const md = mplus !== "—" ? srcDate(src,"mplus",s.role) + excluded("mplus") + waits("mplus") : "";
     // The consensus row above averages LIVE lists only, so a PTR list sitting in the same
     // box must say why its letters are not in that mean — otherwise the box reads as
     // "here are the N sources behind the consensus" and quietly miscounts itself.
@@ -2258,14 +2260,14 @@ function sourceBreakdownHTML(s){
     : "";
   // Our computed 12.1 forecast, PTR views only — full component math shown so the
   // number is auditable, never oracular. Not a source; never feeds consensus.
-  const projLine = p => p ? `<b>${esc(p.tier)}</b> (${p.score}/100, confidence ${esc(p.confidence)}) <span class="mnote">— ${esc(p.basis)}</span>` : "—";
+  const projLine = (p, b) => !p ? "—" : !forecastOf(s, b) ? esc(NO_READ) : `<b>${esc(p.tier)}</b> (${p.score}/100, confidence ${esc(p.confidence)}) <span class="mnote">— ${esc(p.basis)}</span>`;
   /* The PTR view keeps to the cycle (owner decision 2026-12-05): the source letters describe
      the live season, so that view shows the cycle's forecast, opened, and not the ratings. */
   const ptrView = cycleOnlyView();
   const proj = (s.projection && projAvailable())
-    ? `<div class="srcbreak projbreak${ptrView || state.source === "projection" ? " dopen" : ""}"><p class="d-h">Our ${esc(FC_PATCH)} forecast ${FROZEN_FC ? `<span class="mnote">· FROZEN pre-launch record, declared ${esc(FROZEN_FC.date)} — what the report card grades, not a live computation</span>` : `<span class="mnote">· computed by this site from the live source ratings plus PTR data — not a source, and it never feeds the consensus</span>`}</p><div class="setbox">
-        <div class="setrow"><span class="pc" style="color:var(--gold)">Raid</span><span class="pct">${projLine(s.projection.raid)}</span></div>
-        <div class="setrow"><span class="pc" style="color:var(--gold)">M+</span><span class="pct">${projLine(s.projection.mplus)}</span></div>
+    ? `<div class="srcbreak projbreak${ptrView || state.source === "projection" ? " dopen" : ""}"><p class="d-h">Our ${esc(FC_PATCH)} forecast ${FROZEN_FC ? `<span class="mnote">· FROZEN pre-launch record, declared ${esc(FROZEN_FC.date)} — what the report card grades, not a live computation</span>` : `<span class="mnote">· computed by this site from PTR evidence, starting at the average for the spec's role — not a source, and it never feeds the consensus</span>`}</p><div class="setbox">
+        <div class="setrow"><span class="pc" style="color:var(--gold)">Raid</span><span class="pct">${projLine(s.projection.raid, "raid")}</span></div>
+        <div class="setrow"><span class="pc" style="color:var(--gold)">M+</span><span class="pct">${projLine(s.projection.mplus, "mplus")}</span></div>
       </div></div>`
     : "";
   const toolIds = s.role === "Healer" ? ["qelive", "raidbots"] : ["raidbots", "bloodmallet"];
@@ -2466,15 +2468,14 @@ function takesHTML(s){
 
 /* Meta outlook: per-spec season/meta reads from the general PTR-news creators (e.g. izen).
    Deliberately distinct from specialist Creator takes — cross-class opinion, cited.
-   Never a source-tier/consensus/movement input; its one disclosed influence is the ±3
-   nudge in our own 12.1 projection — gated on >=2 creators' newest reads agreeing (v6),
-   within-tier only, bracket-scoped, non-superseded, named in the basis. */
+   Never a source-tier/consensus/movement input. Each creator's newest bracket-scoped read
+   is one input to our own forecast, named in its basis (v17). */
 function metaNotesHTML(s){
   const notes = META_NOTES.filter(n=>n.class===s.class && n.spec===s.spec && !n.superseded && eraOk(takeEra(n)));
   if(!notes.length) return "";
   const rows = notes.map(n=>
     `<div class="setrow"><span class="pc" data-sent="${esc(n.sentiment||"")}">${esc(n.sentiment||"note")}</span><span class="pct">${esc(n.note)} <span class="mnote">— <a href="${esc(safeHref(n.url))}" target="_blank" rel="noopener">${esc(n.creator)}, ${esc(n.date||"")}</a>${n.patchContext?` · ${esc(n.patchContext)}`:""}${beforeSeasonNote(n)}${takeEra(n)==="ptr" ? tuningNote(s,n.date) : ""}</span></span></div>`).join("");
-  return `<div class="srcbreak${cycleOnlyView() ? " dopen" : ""}"><p class="d-h">Meta outlook <span class="mnote">(general patch-news creators — cross-class opinion, cited; never feeds source tiers or consensus — when two or more creators' newest reads agree they nudge our ${esc(FC_PATCH)} projection ±3 within its tier, disclosed in its basis)</span></p><div class="setbox">${rows}</div></div>`;
+  return `<div class="srcbreak${cycleOnlyView() ? " dopen" : ""}"><p class="d-h">Meta outlook <span class="mnote">(creators who cover every class, cited. Never part of the live consensus. Each creator's newest read is one input to our ${esc(FC_PATCH)} forecast)</span></p><div class="setbox">${rows}</div></div>`;
 }
 
 function communityHTML(s){
@@ -2926,6 +2927,14 @@ function overallOf(s){
   return parts.length ? parts.reduce((x,y)=>x+y,0)/parts.length : null;
 }
 
+/* Specs with no forecast sort below those with one, by the live grade their cells show. */
+function unreadOrder(a, b, brackets){
+  if(state.source !== "projection" || FROZEN_FC) return 0;
+  const live = s => { const xs = brackets.map(k => (s.published ?? s.consensus)?.[k]?.score).filter(Number.isFinite);
+    return xs.length ? xs.reduce((x,y)=>x+y,0)/xs.length : -1; };
+  return live(b) - live(a);
+}
+
 const ROLE_ABBR = { DPS:"DPS", Healer:"HLR", Tank:"TNK" };
 
 /* Consensus spark over the last SPARK_POINTS snapshots. The series is already in the
@@ -3052,11 +3061,10 @@ function rowHTML(s, idx, simBar, rank, quals){
      drawer once it is open. This says what the row shows, in the view it shows it. */
   const tierWord = b => {
     const r = ratingFor(s, b);
-    return `${quals?.[b] ? quals[b] + " " : ""}${r.tier === "—" ? "unrated" : r.tier}`
-      + (r.conf ? `, ${r.conf} confidence` : "") + (r.live ? `, live consensus ${r.live}` : "")
-      + (r.baseline ? ", live baseline with no PTR adjustment" : "");
+    return `${quals?.[b] ? quals[b] + " " : ""}${r.noRead ? "no read yet" : r.tier === "—" ? "unrated" : r.tier}`
+      + (r.conf ? `, ${r.conf} confidence` : "") + (r.live ? `, live consensus ${r.live}` : "");
   };
-  const rowLabel = `${s.spec} ${s.class}, ${s.role}. Overall ${ov != null ? Math.round(ov) : "unrated"}. Raid ${tierWord("raid")}, Mythic+ ${tierWord("mplus")}.`;
+  const rowLabel = `${s.spec} ${s.class}, ${s.role}. Overall ${ov != null ? Math.round(ov) : state.source === "projection" ? "no read yet" : "unrated"}. Raid ${tierWord("raid")}, Mythic+ ${tierWord("mplus")}.`;
   // The Class / Role / verdict COLUMNS folded into the spec cell and the drawer
   // (rebrand 2d): class name inline in class colour, role as a small chip; the verdict
   // and the sim profile chip were already in the drawer, which is their real home.
@@ -3115,13 +3123,13 @@ function sortList(list){
   } else if(by==="spec"){
     arr.sort((a,b)=> a.spec.localeCompare(b.spec) || a.class.localeCompare(b.class));
   } else if(by==="raid" || by==="mplus"){
-    arr.sort((a,b)=> ratingFor(b,by).score - ratingFor(a,by).score || a.class.localeCompare(b.class) || a.spec.localeCompare(b.spec));
+    arr.sort((a,b)=> ratingFor(b,by).score - ratingFor(a,by).score || unreadOrder(a,b,[by]) || a.class.localeCompare(b.class) || a.spec.localeCompare(b.spec));
   } else if(by==="overall"){
     // Combined Raid+M+ ordering under the ACTIVE lens (consensus / one source / our
     // projection): mean of the bracket scores that exist, so a spec rated in only one
     // bracket ranks by that bracket instead of being punished for a missing column.
     const ov = new Map(arr.map(s => [s, overallOf(s) ?? -1]));
-    arr.sort((a,b)=> ov.get(b)-ov.get(a) || a.class.localeCompare(b.class) || a.spec.localeCompare(b.spec));
+    arr.sort((a,b)=> ov.get(b)-ov.get(a) || unreadOrder(a,b,["raid","mplus"]) || a.class.localeCompare(b.class) || a.spec.localeCompare(b.spec));
   } else if(by==="ptr"){
     arr.sort((a,b)=> VERDICT_RANK[a.ptr?a.ptr.verdict:"—"]-VERDICT_RANK[b.ptr?b.ptr.verdict:"—"] || a.class.localeCompare(b.class) || a.spec.localeCompare(b.spec));
   } else if(by==="simst" || by==="simaoe"){
@@ -3726,7 +3734,8 @@ if(META.latestSnapshot){
     const ref = todayISO > dh.latest ? todayISO : dh.latest;
     // Tier lists publish on an editorial cadence and carry a looser threshold; using the
     // metric one here would flag a healthy weekly source every time it had a quiet week.
-    const limit = s => (s.kind === "tier-list" ? (dh.tierStaleDays ?? 14) : (dh.staleDays ?? 7));
+    // Each list's own limit, the one "Exclude outdated lists" uses, when the build knows it.
+    const limit = s => s.limitDays ?? (s.kind === "tier-list" ? (dh.tierStaleDays ?? 14) : (dh.staleDays ?? 7));
     /* A RETIRED cycle's PTR series is finished, not lagging (2026-08-20). Between cycles
        (PHASE.ptr null) those series are era-gated off every other surface, so announcing
        them as "data feeds gone stale" describes feeds the reader cannot find, about a test
@@ -3767,7 +3776,14 @@ if(META.latestSnapshot){
   const ptrEmpiricalAll = (Array.isArray(dh.all) ? dh.all : (dh.series || []))
     .filter(x => PTR_EMPIRICAL_LABELS.has(x.label)
       && (!PHASE.ptr || (!!PHASE.ptr.since && String(x.asOf ?? "") >= PHASE.ptr.since)));
-  const oldest = ptrEmpiricalAll[0]?.asOf ?? null;
+  /* The sentence is about the forecast, so a row on file is not enough: some cell must have
+     READ a test result (audit 2026-12-21, A2). Raid testing rows are stored and shown but the
+     forecast stopped reading them on 2026-12-17, and the page went on naming their date. */
+  const forecastReadsTests = SPECS.some(s => ["raid","mplus"].some(b => {
+    const p = s.projection?.[b]?.parts;
+    return p && (p.testing != null || p.dummy != null);
+  }));
+  const oldest = forecastReadsTests ? ptrEmpiricalAll[0]?.asOf ?? null : null;
   const n = stale.length;
   const names = stale.map(s=>s.label).join(" · ");
   // One clause per stalled SOURCE, each with its own date. A single "N Warcraft Logs
@@ -4356,7 +4372,7 @@ function openCompare(focusId){
   if(list.length < 2) return;
   for(const b of ["raid","mplus"]) if(!wclEncounters(b).some(e=>String(e.id)===String(CMP_WCL[b]))) CMP_WCL[b]=wclEncounters(b)[0]?.id || "";
   const tierCell = (s,b)=>{ const c = s.consensus?.[b]; return c ? `<span class="tier" data-t="${esc(c.tier)}">${esc(c.tier)}</span> <span class="mnote">${consensusDisplayScore(c)}/100</span>` : "—"; };
-  const projCell = (s,b)=>{ const p = s.projection?.[b]; return p ? `<span class="tier" data-t="${esc(p.tier)}">${esc(p.tier)}</span> <span class="mnote">${p.score}/100 · confidence ${esc(p.confidence)}</span>` : "—"; };
+  const projCell = (s,b)=>{ const p = forecastOf(s,b); return p ? `<span class="tier" data-t="${esc(p.tier)}">${esc(p.tier)}</span> <span class="mnote">${p.score}/100 · confidence ${esc(p.confidence)}</span>` : s.projection?.[b] ? `— <span class="mnote">No ${esc(FC_PATCH)} read yet</span>` : "—"; };
   const roles = [...new Set(list.map(s=>s.role))];
   const crossRole = roles.length > 1;
   const brackets = state.sort === "mplus" ? ["mplus","raid"] : ["raid","mplus"];
@@ -4603,7 +4619,7 @@ function renderMovers(){
   if(filteringLists() || !projAvailable()){ host.hidden = true; host.innerHTML = ""; return; }
   const rows = [];
   for(const s of SPECS) for(const b of ["raid","mplus"]){
-    const p = s.projection?.[b], c = s.consensus?.[b];
+    const p = forecastOf(s, b), c = s.consensus?.[b];
     if(p?.score == null || c?.score == null || !p.tier || !c.tier) continue;
     if(p.tier === c.tier) continue; // a letter change is the threshold — score jitter is not news
     rows.push({ s, b, delta: p.score - c.score, from: c.tier, to: p.tier, conf: p.confidence });
@@ -5194,11 +5210,11 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
   const plural = (n, word) => n+" "+word+(n === 1 ? "" : "s");
   function cycleCell(s, key){
     if(key === "delta"){
-      // The forecast starts from the published consensus, so its gap is measured from that
-      // one even while the outdated-list filter swaps the consensus this table shows.
-      const p = s.projection?.[A.bracket], c = (s.published ?? s.consensus)?.[A.bracket];
+      // The gap is measured from the published consensus, the one the forecast read, even
+      // while the outdated-list filter swaps the consensus this table shows.
+      const p = forecastOf(s, A.bracket), c = (s.published ?? s.consensus)?.[A.bracket];
       if(!p || !c || !Number.isFinite(p.score) || !Number.isFinite(c.score))
-        return { score:null, html:'<span class="all-none" title="No forecast and live consensus to compare for this bracket">—</span>' };
+        return { score:null, html:'<span class="all-none" title="No forecast to compare with the live consensus for this bracket">—</span>' };
       const d = Math.round(p.score - c.score);
       const tip = `Forecast ${p.tier} (${p.score}/100) against ${s.published ? "published" : "live"} consensus ${c.tier} (${consensusDisplayScore(c)}/100): ${signed(d)} points`;
       return { score:d, html:`<span class="mv" data-d="${d > 0 ? "up" : d < 0 ? "down" : ""}" title="${esc(tip)}">${d === 0 ? "=" : signed(d)}</span>`
@@ -5340,9 +5356,9 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
   }
   const consCell = s => { const c = s.consensus && s.consensus[A.bracket];
     return c ? { tier:c.tier, score:c.score, div:c.diverges, tip:"Consensus "+c.tier+" ("+consensusDisplayScore(c)+"/100)" } : { tier:null, score:null, tip:"No ratings yet" }; };
-  const projCell = s => { const p = s.projection && s.projection[A.bracket];
+  const projCell = s => { const p = forecastOf(s, A.bracket);
     return p ? { tier:p.tier, score:p.score, conf:p.confidence, tip:"Our "+FC_PATCH+" forecast"+(FROZEN_FC?" (FROZEN pre-launch record, declared "+FROZEN_FC.date+")":"")+": "+p.tier+" ("+p.score+"/100, confidence "+p.confidence+") — "+p.basis }
-             : { tier:null, score:null, tip:"No projection — nothing to project from" }; };
+             : { tier:null, score:null, tip:NO_READ }; };
 
   function cellFor(s, key){
     if(key === "consensus") return consCell(s);

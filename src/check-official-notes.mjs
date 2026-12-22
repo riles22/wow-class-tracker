@@ -2,9 +2,10 @@ import { readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { OFFICIAL_NOTE_SOURCES, postIdentity, sectionIdentity, pendingLedger, validateOfficialNotes } from "./official-notes.mjs";
+import { OFFICIAL_NOTE_SOURCES, openPtrNoteSources, postIdentity, sectionIdentity, pendingLedger, validateOfficialNotes } from "./official-notes.mjs";
+import { checkPtrLines } from "./ptr-note-numbers.mjs";
 
-export function checkOfficialNotes({ ledger, evidence, baseLedger, specs, ptrBuilds, now = Date.now(), sources = OFFICIAL_NOTE_SOURCES }) {
+export function checkOfficialNotes({ ledger, evidence, baseLedger, specs, ptrBuilds, baseBuilds = null, now = Date.now(), sources = OFFICIAL_NOTE_SOURCES, ptrSources = openPtrNoteSources() }) {
   const errors = validateOfficialNotes(ledger, { specs, ptrBuilds, requireResolved: true, now, sources }), warnings = [];
   if (!ledger) errors.push("Official-note ledger is missing");
   const stamp = Date.parse(evidence?.checkedAt);
@@ -26,7 +27,14 @@ export function checkOfficialNotes({ ledger, evidence, baseLedger, specs, ptrBui
     const removals = source => (source?.removedSections ?? []).map(s => ({ ...sectionIdentity(s), removedAt: s.removedAt }));
     if (JSON.stringify(removals(current)) !== JSON.stringify(removals(expected))) errors.push(`${config.id}: removed-section review inventory differs from committed history`);
   }
-  return { errors, warnings };
+  // A cycle whose topic could not be read costs the night nothing by itself: only a new
+  // PTR line needs the post, and checkPtrLines fails that line when the post is not here.
+  for (const config of ptrSources) {
+    const receipt = evidence.ptrNotes?.[config.id];
+    if (receipt?.status !== "success") warnings.push(`${config.id}: PTR development notes not saved (${receipt?.details ?? receipt?.status ?? "no receipt"}); a new PTR feed line cannot be published this run`);
+  }
+  const ptr = checkPtrLines({ ptrBuilds, baseBuilds, notes: evidence.ptrNotes, specs, sources: ptrSources });
+  return { errors: [...errors, ...ptr.errors], warnings: [...warnings, ...ptr.warnings] };
 }
 
 async function main() {
@@ -39,10 +47,11 @@ async function main() {
   // Missing in the first rollout is valid only when both current sources fetched.
   const exists = execFileSync("git", ["ls-tree", base, "--", "data/official-notes.json"], { cwd: root, encoding: "utf8" }).trim();
   if (exists) baseLedger = JSON.parse(execFileSync("git", ["show", `${base}:data/official-notes.json`], { cwd: root, encoding: "utf8" }));
+  const baseBuilds = JSON.parse(execFileSync("git", ["show", `${base}:data/ptr-builds.json`], { cwd: root, encoding: "utf8", maxBuffer: 1 << 26 }));
   const [ledger, evidence, specs, ptrBuilds] = await Promise.all([read("data/official-notes.json"), read(evidencePath), read("data/specs.json"), read("data/ptr-builds.json")]);
-  const result = checkOfficialNotes({ ledger, evidence, baseLedger, specs, ptrBuilds });
+  const result = checkOfficialNotes({ ledger, evidence, baseLedger, specs, ptrBuilds, baseBuilds });
   for (const warning of result.warnings) console.warn(`WARNING: ${warning}`);
   if (result.errors.length) throw new Error(result.errors.join("\n"));
-  console.log("Official-note revisions, section dispositions and applied references verified.");
+  console.log("Official-note revisions, section dispositions, applied references and new PTR feed numbers verified.");
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch(error => { console.error(error.message); process.exitCode = 1; });

@@ -100,7 +100,10 @@ function runSnippet(url, { tierLists = [], rows = [], lastUpdated = LAST_UPDATED
   };
   return new Function("document", "location", `return ${SNIPPET}`)(document, { origin, pathname });
 }
-const pageFor = (p, opts = {}) => runSnippet(p.url, { tierLists: listsFor(p), rows: tableRows(p, opts), lastUpdated: opts.lastUpdated ?? LAST_UPDATED });
+// Only M+ pages print the season. It follows the registry, which a refresh may move.
+const seasonText = p => (p.bracket === "mplus" ? `This Week · Season ${p.seasonVerified.slice(1)}` : "All Bosses · Midnight");
+const pageFor = (p, opts = {}) => runSnippet(p.url, { tierLists: listsFor(p), rows: tableRows(p, opts), lastUpdated: opts.lastUpdated ?? LAST_UPDATED,
+  bodyText: opts.bodyText?.(p) ?? seasonText(p) });
 const fullCapture = (opts = {}) => ({ capturedAt: "2026-10-27T16:00:00Z", transport: "test", pages: lanePages.map(p => pageFor(p, opts)) });
 const rehash = page => ({ ...page, hash: fnv1a(captureText(page)) });
 const withPage = (capture, i, page) => ({ ...capture, pages: capture.pages.map((p, j) => (j === i ? page : p)) });
@@ -156,8 +159,44 @@ test("the snippet reads the throughput list on a raid page although popularity c
   assert.equal(out.lastUpdated, LAST_UPDATED);
   assert.equal(out.hash, fnv1a(captureText(out)));
   assert.match(out.agreement.popularity, new RegExp(`^\\d+/${roleCount("DPS")}$`));
-  assert.equal(out.season, "Season 2");
+  assert.equal(out.season, null);
   assert.match(out.title, /Archon/);
+});
+
+test("a page from another season than the one it is filed under is refused, unless the caller names that season (audit 2026-12-21, D7)", () => {
+  const filed = { ...data, sources: data.sources.map(s => (s.id !== "archon" ? s : { ...s, pages: s.pages.map(p => ({ ...p, seasonVerified: "s2" })) })) };
+  const read = (mplus, raid = "Midnight") => fullCapture({ bodyText: p => (p.bracket === "mplus" ? mplus : raid) });
+  const run = (capture, season) => checkArchonCapture(capture, filed, { config, season });
+  const text = result => reportLines(result).join("\n");
+
+  const same = run(read("Season 2"));
+  assert.equal(same.refused, false);
+  assert.match(text(same), /raid DPS Mythic \(letters.*no season on the page \(filed under s2\)/);
+  assert.doesNotMatch(text(same), /seasonVerified|names its season/);
+
+  // Archon moves first. The raid pages print no season, so they may not land on their own.
+  const moved = run(read("Season 3"));
+  assert.equal(moved.written, false);
+  assert.match(moved.pages[indexOf("mplus", "DPS")].problems.join(), /the page shows Season 3, but it is filed under s2.*--season=<id>/);
+  assert.match(moved.pages[indexOf("raid", "DPS")].problems.join(), /names no season and another page of this capture shows Season 3, but it is filed under s2/);
+
+  // Said out loud, the same capture lands, and the report asks for the registry label.
+  const named = run(read("Season 3"), "s3");
+  assert.equal(named.refused, false);
+  assert.equal(named.ratings.length, data.specs.length * 2);
+  assert.match(text(named), /set `seasonVerified` to "s3" on the same entries/);
+  // Naming a season the pages do not show is refused as well, and so is an unknown one.
+  assert.equal(run(read("Season 2"), "s3").written, false);
+  assert.throws(() => run(read("Season 2"), "s9"), /not a season this project knows/);
+
+  // Only the raid pages of a capture: nothing names a season, so the report asks for a look.
+  const raid = run({ pages: read("Season 3").pages.filter((_, i) => lanePages[i].bracket === "raid") });
+  assert.equal(raid.refused, false);
+  assert.match(text(raid), /no page of this capture names its season/);
+
+  // The season is inside the hash, so it cannot be typed over to get past the check.
+  const typed = read("Season 3"), i = indexOf("mplus", "DPS");
+  assert.match(run(withPage(typed, i, { ...typed.pages[i], season: "Season 2" })).pages[i].problems.join(), /do not hash/);
 });
 
 test("number lines keep stored precision: whole numbers, popularity × 100 at 0.1, parses as read", () => {
@@ -559,6 +598,9 @@ test("the CLI prints the snippet, writes both files, and exits 0, 2 or 1", async
     await assert.rejects(readFile(metrics), { code: "ENOENT" });
     const good = await save("good.json", capture);
     assert.equal(run(good, rows).status, 1, "the two-file form would drop the numbers, so it is refused");
+    const elsewhere = run(good, rows, metrics, "--season=s1");
+    assert.equal(elsewhere.status, 1);
+    assert.match(elsewhere.stdout, /filed under s1/);
     const ok = run(good, rows, metrics);
     assert.equal(ok.status, 0, ok.stderr);
     assert.equal(JSON.parse(await readFile(rows, "utf8")).length, data.specs.length * 2);
