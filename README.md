@@ -36,8 +36,7 @@ Made by **[riles22](https://github.com/riles22)**. A personal project — if you
   side and share a comparison link. Your stars stay private.
 - **Movement** — arrows show changes across snapshots. Biggest movers highlights
   the largest gaps between live consensus and the forecast.
-- **Fight view** shows Archon's boss and dungeon tiers only when encounter data
-  matches the live season. The [Season 1 archive](https://wowspectracker.com/s1.html)
+- **Past seasons** — the [Season 1 archive](https://wowspectracker.com/s1.html)
   preserves that season's final standings.
 - **The Ladder** ranks specs within a role by one metric at a time.
   **Compare all** shows source grades, consensus, forecast and metric ranks

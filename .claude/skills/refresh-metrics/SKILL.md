@@ -36,12 +36,13 @@ Local credentials come from these sources, checked in this order:
    absent. It has the same `wclClientId` / `wclClientSecret` keys. Preserve this local
    credential file when regenerating skill adapters; never copy it into tracked skills.
 
-If credentials are present, use the sanctioned v2 GraphQL API instead of HTML scraping: POST
+If credentials are present, use the sanctioned v2 GraphQL API: POST
 client-credentials to `https://www.warcraftlogs.com/oauth/token`, then query
 `https://www.warcraftlogs.com/api/v2/client` (zone rankings/statistics by encounter,
-difficulty, metric). If none are present, use the HTML fallback below and remind the
-user ONCE per session that registering a free client at warcraftlogs.com/api/clients/
-makes this sanctioned and more reliable.
+difficulty, metric). If none are present, leave every Warcraft Logs row as it is, record the
+requirement honestly, and remind the user ONCE per session that a free client can be registered
+at warcraftlogs.com/api/clients/. There is no HTML fallback: those pages answer with a
+verification challenge.
 Never commit config.json or echo the secret (env or file) into logs, commits, or reports.
 
 ## Sources & recipes
@@ -200,7 +201,8 @@ Never commit config.json or echo the secret (env or file) into logs, commits, or
   · **Dates and genuine absences:** current pages publish no update timestamp. The
     receipt records `sourceAsOf: null` and `dateBasis: observed-undated-source` rather
     than inventing a publication date. Changed/new observations use the fetch date;
-    identical values keep their existing `asOf`. If a source-owned update timestamp
+    identical values keep their existing `asOf` when it is on or after `PHASES.liveSince`,
+    and take the fetch date when it is older (audit 2026-12-21, B1). If a source-owned update timestamp
     or Last-Modified date becomes available, it is preserved. Missing chart specs get no fabricated zero,
     and no stored share is carried into a period that did not print it. **Owner decision
     (Riley, 2026-09-25): "Show those specs as blank."** An omitted spec whose stored share
@@ -472,8 +474,8 @@ Never commit config.json or echo the secret (env or file) into logs, commits, or
   data. **Zone 52 is "Dummy Dome"** — a target-dummy sim harness (Sinister Single 1T /
   Diabolical Duo 2T / Terrible Trio 3T / Fearsome Five 5T / Hazardous Healer), NOT a raid;
   it's real-player fixed-target-count DPS/HPS (a logged analogue of Bloodmallet's target
-  scaling). Don't confuse 52 with 54. (52 now feeds `spec.ptrDummy` — refreshed by
-  ptr-watch step 6; boss ids 3591=1T / 3590=2T / 3592=3T / 3593=5T, `aggregate=amount`
+  scaling). Don't confuse 52 with 54. (52 fed `spec.ptrDummy` in the 12.1 cycle, through
+  ptr-watch step 6, which is dormant in 12.2; boss ids 3591=1T / 3590=2T / 3592=3T / 3593=5T, `aggregate=amount`
   → median rDPS. Merge via `apply-metrics.mjs` `ptrdummy` key.)
 - **PTR data stays labeled**: metric names carry "(12.1 PTR …)" AND rows carry
   `era: "ptr"` (apply-metrics preserves it; validation enforces name↔era agreement).
@@ -501,7 +503,8 @@ in run-log prose until the log outgrew the Read tool and had to be pruned.
   leave stored data byte-identical, and record that requirement `partial` with the fix
   instructions in the detail. The value-move gate has **no agent-writable proposal channel** —
   unlike `anomalyAckProposal`, only a human `value_move_ack` re-run or a reviewed local run can
-  land it (see the local-run skill: the commit message is the ack record).
+  land it (see the local-run skill: a person approves the finding by its id, and the commit
+  message is the ack record).
 - **A leftover `wcl-fetch/` from an earlier local run will red the manifest gate — move it aside,
   do not delete it.** `check-refresh --manifest` fails with *"wcl evidence: attemptedAt … is not
   from this run — a stale or malformed wcl-fetch/evidence.json must not vouch for anything"*

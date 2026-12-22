@@ -205,6 +205,8 @@ export function checkManifest(config, manifest, data, now, evidence = null) {
     }
   }
 
+  const startedDay = typeof started === "string" && ISO_INSTANT.test(started) && !Number.isNaN(Date.parse(started))
+    ? new Date(started).toISOString().slice(0, 10) : null;
   const rows = new Map();
   for (const row of manifest.sources ?? []) {
     if (rows.has(row.source)) errors.push(`run-manifest: duplicate row for "${row.source}"`);
@@ -241,6 +243,13 @@ export function checkManifest(config, manifest, data, now, evidence = null) {
     const date = probeDate(req, data);
     if (row.result === "success" && req.date && (date == null || ageDays(manifest.run ?? nowDate, date) > 1)) {
       errors.push(`run-manifest: "${req.key}" claims success but stored data is dated ${date ?? "never"} (run ${manifest.run}) — mark it partial/unreachable with a reason instead`);
+    } else if (row.result === "success" && req.date?.type === "pages" && startedDay && date < startedDay) {
+      // A page's `snapshot` is the day WE opened it, so a run that opened it stamped its own
+      // UTC day or later. The one-day margin above let a page last read yesterday stand as
+      // read today (audit 2026-12-21, A4). It stays for the other probes: their dates are the
+      // publisher's, which may honestly trail. The floor is startedAt's day, not `run` or now,
+      // so a run that crosses midnight UTC passes with pages from either side of it.
+      errors.push(`run-manifest: "${req.key}" claims success but a page of it was last read ${date}, before this run started (${manifest.startedAt}) — read every page again and stamp its snapshot with the UTC date, or mark the row partial/unreachable with a reason`);
     }
     // Evidence teeth (re-audit): for evidence-gated requirements the agent's word is
     // not enough — "success" needs the deterministic fetch step to have actually

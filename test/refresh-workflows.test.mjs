@@ -26,7 +26,8 @@ test("nightly checks the trusted refresh base before overlay and publishes witho
 test("the failed-publish report fences gate output with a fence the output cannot close (audit 2026-10-04, F23)", t => {
   const text = workflow("nightly");
   const step = text.slice(text.indexOf("- name: Report a failed publish to the pinned issue"));
-  const run = step.slice(0, step.indexOf('gh issue comment "$num" --body-file "$RUNNER_TEMP/failure.md"'));
+  const run = step.slice(0, step.indexOf('gh issue comment "$ALERT_ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/failure.md"'));
+  assert.match(run, /\n          ALERT_ISSUE: "15"\n/);
   assert.doesNotMatch(run, /echo '```'/, "no fixed fence");
   assert.ok(run.indexOf('} > "$gates"') < run.indexOf('echo "### ❌ Nightly publish failed"'), "gate output is collected before the fence is chosen");
   assert.equal(run.match(/echo "\$fence"/g)?.length, 2, "the computed fence opens and closes the block");
@@ -42,6 +43,22 @@ test("the failed-publish report fences gate output with a fence the output canno
     ["x\n``````` seven\n``` three\n", 8],
     ["no trailing newline ````", 5],
   ]) assert.equal(fenceFor(body), "`".repeat(length), JSON.stringify(body));
+});
+
+test("no workflow finds an issue by its title alone (audit 2026-12-21, C3)", () => {
+  // Anyone can open an issue here, so a title says nothing about who wrote it.
+  const dir = new URL("../.github/workflows/", import.meta.url), found = [];
+  for (const f of readdirSync(dir).filter(f => /\.ya?ml$/.test(f))) {
+    for (const line of readFileSync(new URL(f, dir), "utf8").split(/\r?\n/).filter(l => !/^\s*#/.test(l))) {
+      if (!/gh issue list|gh search issues|search\/issues|in:title/.test(line)) continue;
+      found.push(f);
+      assert.match(line, /\bauthor:app\/github-actions\b|--author "?app\/github-actions\b/, `${f}: ${line.trim()}`);
+    }
+    // The nightly's own list of every issue is filtered by the owner in src/refresh-history.mjs.
+    for (const [, target] of readFileSync(new URL(f, dir), "utf8").matchAll(/gh issue (?:comment|edit|close) "?([^\s"]+)/g))
+      assert.match(target, /^\$(ALERT_ISSUE|num)$/, `${f}: gh issue … ${target}`);
+  }
+  assert.deepEqual(found, ["freshness.yml", "freshness.yml"], "both heartbeat lookups are read by this test");
 });
 
 test("every job pins one explicit Ubuntu image, so the runner OS changes only by a reviewed commit", () => {

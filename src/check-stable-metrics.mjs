@@ -17,7 +17,7 @@ const sorted = rows => rows.toSorted((a, b) => tuple(a).localeCompare(tuple(b)))
 const date = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value) && Number.isFinite(Date.parse(value));
 
 export function checkStableMetrics({ baseline, current, evidence, updates, sourcePagesBefore = null, sourcePagesAfter = null,
-  manifest, now = new Date(), liveSeason = PHASES.liveSeason, maxAgeHours = 24 }) {
+  manifest, now = new Date(), liveSeason = PHASES.liveSeason, liveSince = PHASES.liveSince, maxAgeHours = 24 }) {
   const errors = [];
   try {
     validateRoster(baseline); validateRoster(current);
@@ -122,8 +122,9 @@ export function checkStableMetrics({ baseline, current, evidence, updates, sourc
           || page.sourceTimestamp.slice(0, 10) !== page.sourceDate)) throw new Error("Mythicstats: source-owned date does not match the response");
         for (const row of rows) {
           const old = before.find(m => tuple(m) === tuple(row));
+          // The collector's rule, re-derived: a date from before the live season is never kept.
           const expected = receipt.dateBasis !== "observed-undated-source" ? page.sourceDate
-            : old?.value === row.value && validDate(old.asOf) ? old.asOf : evidence.checkedAt.slice(0, 10);
+            : old?.value === row.value && validDate(old.asOf) && (!liveSince || old.asOf >= liveSince) ? old.asOf : evidence.checkedAt.slice(0, 10);
           if (row.asOf !== expected) throw new Error("Mythicstats: unchanged observation was redated or source date was lost");
         }
       }
