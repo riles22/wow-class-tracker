@@ -18,7 +18,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PHASES } from "../src/normalize.mjs";
-import { buildPayload, snapshotStateOf } from "../src/render.mjs";
+import { buildPayload, SNAPSHOT_PHASE, snapshotStateOf } from "../src/render.mjs";
 import { loadData } from "../src/validate.mjs";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
@@ -39,7 +39,7 @@ const requirement = (key, bracket) => ({ key: `${key}-${bracket}`, label: `${key
   date: { type: "pages", sourceId: key, bracket }, rows: { type: "ratings", sourceId: key, min: 40 }, published: { maxAgeDays: 90 } });
 
 function writeFixture(root) {
-  mkdirSync(path.join(root, "data/history"), { recursive: true });
+  for (const dir of ["history", "forecasts"]) mkdirSync(path.join(root, "data", dir), { recursive: true });
   cpSync(path.join(REPO, "src"), path.join(root, "src"), { recursive: true, filter: from => !from.endsWith("assets") });
   writeFileSync(path.join(root, "package.json"), '{"type":"module"}');
   const roster = JSON.parse(readFileSync(path.join(REPO, "data/specs.json"), "utf8"));
@@ -59,6 +59,8 @@ function writeFixture(root) {
   write(root, "community", { classes: [] });
   write(root, "ptr-builds", []);
   write(root, "creator-takes", { takes: [], metaNotes: [] });
+  // Once a cycle ships, validation asks for the forecast frozen before it did.
+  write(root, `forecasts/frozen-${daysAgo(30)}`, { kind: "frozen-forecast", date: daysAgo(30), phase: SNAPSHOT_PHASE.replace(/-live$/, "-ptr"), cells: {} });
   const requirements = [...LISTS.flatMap(id => [requirement(id, "raid"), requirement(id, "mplus")]),
     { key: "numbers", label: "numbers", maxAgeDays: 9, date: { type: "metrics", source: "numbers", namePattern: "^Score$" },
       rows: { type: "metrics", source: "numbers", namePattern: "^Score$", min: 10 } }];
