@@ -8,7 +8,7 @@ import { aheadSeasonFor, consensusTier, displayedLivePatch, isLiveEra, openCycle
 import { specBuildChanges, BUILD_REALMS, buildRealmOf, PATCH_VERSION, comparePatchVersions } from "./render.mjs";
 import { validateOfficialNotes } from "./official-notes.mjs";
 import { validateWclCoverage } from "./wcl-coverage.mjs";
-import { LIVE_LEADERBOARDS } from "./wcl-live.mjs";
+import { LIVE_LEADERBOARDS, firstWeeksProblem, leaderboardNameRegex } from "./wcl-live.mjs";
 import { validateSourcePredictions } from "./source-predictions.mjs";
 import { validateCreatorPredictions } from "./creator-predictions.mjs";
 
@@ -193,6 +193,11 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
     }
   }
 
+  // The live Warcraft Logs recipe is code, but its dated low minimums are typed by hand at a
+  // season switch, so a malformed entry is refused here, where every build and gate looks.
+  const earlyProblem = firstWeeksProblem();
+  if (earlyProblem) errors.push(`wcl-live.mjs: ${earlyProblem}. Until it is fixed the normal minimums apply`);
+
   // --- sources ---
   const tierSources = new Map();
   const liveTierSources = new Set();
@@ -353,7 +358,7 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
       }
     }
 
-    const metricKeys = new Set();
+    const metricKeys = new Set(), leaderboardName = leaderboardNameRegex();
     for (const metric of spec.metrics ?? []) {
       if (metric.source === "warcraftlogs" && (Object.hasOwn(metric, "class") || Object.hasOwn(metric, "spec"))) errors.push(`specs.json: ${key} WCL metric cannot override its enclosing class/spec identity`);
       if (!allSources.has(metric.source)) errors.push(`specs.json: ${key} metric from unknown source "${metric.source}"`);
@@ -392,7 +397,7 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
            wholesale hold. Mixing partitions inside one rank pool is refused further down. */
         const recipe = LIVE_LEADERBOARDS.brackets.find(cfg => cfg.bracket === metric.bracket);
         const validInstant = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(v) && Number.isFinite(Date.parse(v));
-        if (metric.source !== "warcraftlogs" || !/^Leaderboard median (DPS|HPS) \(S2 (Mythic|M\+10): .+, top 100\)$/.test(metric.name ?? "")
+        if (metric.source !== "warcraftlogs" || !leaderboardName.test(metric.name ?? "")
           || sample?.kind !== "leaderboard-entries" || sample.cap !== 100 || !["dps", "hps"].includes(sample.metric)
           || metric.unit !== sample.metric.toUpperCase() || (sample.metric === "hps") !== (spec.role === "Healer")
           || !Number.isInteger(metric.n) || metric.n < 10 || metric.n > 100 || metric.era !== "live"

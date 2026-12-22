@@ -6,6 +6,7 @@ import { LABEL_FLIP_DUE, LABEL_FLIP_EXPECTED } from "../src/normalize.mjs";
 import { PIPELINE_KEYS, ACCEPTED_SUFFIX, acceptanceProblem, misplacedAcceptances } from "../src/check-refresh.mjs";
 import { phaseFlipViolation } from "../src/check-refresh.mjs";
 import { checkDegradedHold, heldData, STRICTLY_DEGRADED } from "../src/check-refresh.mjs";
+import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
 
 /* Small synthetic world: one tier-list source (two pages), one metrics source, one
    probe-less feed requirement — enough to exercise every gate rule without the repo's
@@ -273,6 +274,28 @@ test("leaderboard collection coverage cannot be vouched for by one fresh cut or 
   data.specs[0].metrics[2].sample.observedAt = "2026-09-05T18:00:00.000Z";
   assert.equal(probeDate(req, data), "2026-09-05");
   assert.equal(data.specs[0].metrics[1].asOf, "2026-08-20", "collection does not relabel the included log date");
+});
+
+test("the row floor follows the season's first-weeks minimum, then the normal one with no edit", () => {
+  const raid = LIVE_LEADERBOARDS.brackets.find(c => c.bracket === "raid"), saved = LIVE_LEADERBOARDS.firstWeeks;
+  const cfg = { requirements: [{ key: raid.key, label: "Boards", maxAgeDays: 2, evidence: "wcl",
+    date: { type: "leaderboardChecks", source: "warcraftlogs", leaderboard: "raid" },
+    rows: { type: "metrics", source: "warcraftlogs", leaderboard: "raid" } }] };
+  const at = days => new Date(Date.parse(LIVE_LEADERBOARDS.liveSince) + days * 86_400_000).toISOString().slice(0, 10);
+  const night = (day, result) => checkManifest(cfg, { run: day, startedAt: `${day}T10:41:00Z`, summary: "test", sources: [
+    { source: raid.key, result, previousAsOf: null, newAsOf: null, ...(result === "success" ? {} : { detail: "no board has 10 entries yet" }) }] },
+    { specs: [{ class: "X", spec: "One", metrics: [] }], sources: [] }, day);
+  try {
+    LIVE_LEADERBOARDS.firstWeeks = null;
+    assert.ok(night(at(3), "partial").errors.some(e => e.includes(`below the ${raid.minRows} floor`) && e.includes("src/wcl-live.mjs")),
+      "without the allowance an empty first night cannot publish");
+    LIVE_LEADERBOARDS.firstWeeks = { until: at(21), reason: "test", minRows: { raid: 0, mplus: 0 } };
+    const early = night(at(21), "partial");
+    assert.deepEqual(early.errors, []);
+    assert.ok(early.notes.some(n => n.includes("0 rows") && n.includes(at(21)) && n.includes(String(raid.minRows))), "the allowance is said out loud every night");
+    assert.ok(night(at(3), "success").errors.some(e => /claims success but stored data is dated never/.test(e)), "no rows is still no success");
+    assert.ok(night(at(22), "partial").errors.some(e => e.includes(`below the ${raid.minRows} floor`)), "it ends by itself");
+  } finally { LIVE_LEADERBOARDS.firstWeeks = saved; }
 });
 
 test("evidence-gated success needs the deterministic fetch to have landed rows", () => {

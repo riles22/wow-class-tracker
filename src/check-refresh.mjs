@@ -69,6 +69,7 @@ import { evidenceTargets } from "./fetch-published.mjs";
 import { buildPayload, snapshotStateOf, SNAPSHOT_PHASE, PHASE_FLIP_DUE } from "./render.mjs";
 import { PHASES, LABEL_FLIP_DUE, LABEL_FLIP_EXPECTED, seasonRank } from "./normalize.mjs";
 import { refreshClocks } from "./refresh-history.mjs";
+import { LIVE_LEADERBOARDS, leaderboardMinRows, leaderboardNamePattern } from "./wcl-live.mjs";
 
 export const RESULTS = new Set(["success", "partial", "unreachable", "blocked", "parse_error", "skipped"]);
 // Results that mean "didn't fully land" — allowed with a reason, never silently.
@@ -88,8 +89,19 @@ export const matchPages = (probe, sources) => (sources.find(s => s.id === probe.
   .filter(p => probe.labelIncludes == null || (p.label ?? "").includes(probe.labelIncludes))
   .filter(p => !probe.unlabeledOnly || p.label == null);
 
-const matchMetrics = (probe, specs) => specs.flatMap(s => (s.metrics ?? [])
-  .filter(m => m.source === probe.source && new RegExp(probe.namePattern).test(m.name ?? "")));
+/* A probe names its rows by a `namePattern`, or, for the two Warcraft Logs leaderboard
+   requirements, by `leaderboard: "raid" | "mplus"`, whose pattern and row minimum come from
+   the reviewed live recipe (src/wcl-live.mjs). Until 2026-12-21 the contract restated both,
+   so a season switch had to edit them in step with the recipe (audit B3). */
+const nameTest = probe => new RegExp(probe.leaderboard ? leaderboardNamePattern(probe.leaderboard) : probe.namePattern);
+/* The row minimum of a requirement. Pass `now` only where the first weeks of a season may
+   lower it, which is the row floor alone. The coverage date and the row-drop baseline take
+   the normal minimum: too few rows then read as their oldest date and as no baseline. */
+export const minRowsOf = (req, now = null) => req.rows?.leaderboard ? leaderboardMinRows(req.rows.leaderboard, now) : req.rows?.min;
+const matchMetrics = (probe, specs) => {
+  const name = nameTest(probe);
+  return specs.flatMap(s => (s.metrics ?? []).filter(m => m.source === probe.source && name.test(m.name ?? "")));
+};
 
 /* Oldest date for page probes (a lagging page IS the finding — see wowhead mplus/Tank,
    left at 07-09 by a run that refreshed the other five pages). Metric-family probes
@@ -106,7 +118,7 @@ export function probeDate(req, data) {
     if (!dates.length) return null;
     // Clamp ≥1: a bootstrap requirement may carry rows.min 0 (see required-sources
     // comment), which must mean "no floor", never dates[length] === undefined.
-    const min = Math.max(1, p.minFresh ?? req.rows?.min ?? 1);
+    const min = Math.max(1, p.minFresh ?? minRowsOf(req) ?? 1);
     return dates[Math.max(0, dates.length - min)];
   };
   if (p.type === "pages") {
@@ -239,9 +251,12 @@ export function checkManifest(config, manifest, data, now, evidence = null) {
         errors.push(`run-manifest: "${req.key}" claims success but the deterministic WCL fetch evidence (verdict ${JSON.stringify(evidence.verdict ?? null)}) landed no data for it this run`);
       }
     }
-    const rowCount = probeRows(req, data);
-    if (req.rows?.min != null && rowCount != null && rowCount < req.rows.min) {
-      errors.push(`data floor: "${req.key}" has ${rowCount} rows, below the ${req.rows.min} floor — catastrophic-shrink guard (raise the floor in required-sources.json only with a reviewed reason)`);
+    const rowCount = probeRows(req, data), floor = minRowsOf(req, nowDate);
+    if (floor != null && rowCount != null && rowCount < floor) {
+      errors.push(`data floor: "${req.key}" has ${rowCount} rows, below the ${floor} floor — catastrophic-shrink guard (${req.rows.leaderboard ? "its minimum is in src/wcl-live.mjs" : "raise the floor in required-sources.json only with a reviewed reason"})`);
+    } else if (rowCount != null && rowCount < minRowsOf(req)) {
+      // Only a leaderboard inside its season's first weeks gets here (wcl-live.mjs firstWeeks).
+      notes.push(`first weeks of the season: "${req.key}" has ${rowCount} rows, allowed through ${LIVE_LEADERBOARDS.firstWeeks.until}; from the day after, its normal minimum of ${minRowsOf(req)} fails the run`);
     }
   }
   for (const key of rows.keys()) notes.push(`run-manifest: row "${key}" matches no requirement (stale key after a config change?)`);
@@ -348,7 +363,7 @@ export function checkRowDrop(config, data, prevData) {
     if (!req.rows) continue;
     let prev, cur;
     try { prev = probeRows(req, prevData); cur = probeRows(req, data); } catch { continue; }
-    if (prev == null || cur == null || prev < (req.rows.min ?? 1)) continue;
+    if (prev == null || cur == null || prev < (minRowsOf(req) ?? 1)) continue;
     const floor = Math.floor(prev * (1 - maxPct));
     if (cur < floor) {
       errors.push(`row drop: "${req.key}" fell ${prev} → ${cur} rows (>${Math.round(maxPct * 100)}% loss vs the last committed state) — parse-loss shape; a real upstream shrink needs a reviewed floor/limit change in required-sources.json`);
@@ -1122,10 +1137,11 @@ export function heldData(config, data) {
           own(`rating|${s.class}|${s.spec}|${bracket}|${probe.sourceId}`, `${who(s)} ${bracket} letter`, req.key, letters?.[probe.sourceId]);
         }
       } else if (probe.type === "metrics" || probe.type === "leaderboardChecks") {
+        const name = nameTest(probe);
         for (const s of specs) {
           const seen = new Map();
           for (const m of s.metrics ?? []) {
-            if (m.source !== probe.source || !new RegExp(probe.namePattern).test(m.name ?? "")) continue;
+            if (m.source !== probe.source || !name.test(m.name ?? "")) continue;
             const base = `metric|${s.class}|${s.spec}|${m.source}|${m.bracket}|${m.name}`;
             const n = seen.get(base) ?? 0;
             seen.set(base, n + 1);

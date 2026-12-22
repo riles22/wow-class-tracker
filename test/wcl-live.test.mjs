@@ -2,8 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { collectLeaderboards, LIVE_LEADERBOARDS, expectedMetricName, partitionSupersession, leaderboardPhaseOk,
-  leaderboardCeiling, leaderboardPartitions } from "../src/wcl-live.mjs";
+  leaderboardCeiling, leaderboardPartitions, leaderboardNamePattern, leaderboardNameRegex, leaderboardMinRows,
+  firstWeeksProblem, FIRST_WEEKS_MAX_DAYS } from "../src/wcl-live.mjs";
 import { PHASES } from "../src/normalize.mjs";
+import { minRowsOf } from "../src/check-refresh.mjs";
 
 const roster = JSON.parse(await readFile(new URL("../data/specs.json", import.meta.url), "utf8"))
   .map(({ class: className, spec, role }) => ({ class: className, spec, role }));
@@ -232,6 +234,81 @@ test("overall deadline bounds both pauses and an unresponsive query", async () =
   assert.equal(paused.querySummary.queries, 0); assert.match(paused.querySummary.abortReason, /deadline/);
   const hung = await collectLeaderboards({ ...options, query: () => new Promise(() => {}), maxRunMs: 10 });
   assert.match(hung.querySummary.abortReason, /deadline/); assert.equal(hung.querySummary.queries, 1);
+});
+
+/* One recipe object carries the season (2026-12-21, audit B3): its names, its row selection
+   and its minimums, with the contract holding none of them. */
+test("the season text in every leaderboard name and pattern comes from the recipe", () => {
+  const recipe = season => ({ ...LIVE_LEADERBOARDS, season });
+  const s2 = "Leaderboard median DPS (S2 Mythic: Some Boss, top 100)", key = "Leaderboard median HPS (S2 M+10: Some Dungeon, top 100)";
+  assert.equal(leaderboardNamePattern("raid", recipe("s2")), "^Leaderboard median .*\\(S2 Mythic:");
+  assert.equal(leaderboardNamePattern("mplus", recipe("s2")), "^Leaderboard median .*\\(S2 M\\+10:");
+  assert.equal(leaderboardNameRegex(recipe("s2")).source, "^Leaderboard median (DPS|HPS) \\((S2 Mythic|S2 M\\+10): .+, top 100\\)$");
+  for (const name of [s2, key]) {
+    assert.ok(leaderboardNameRegex(recipe("s2")).test(name));
+    assert.ok(!leaderboardNameRegex(recipe("s3")).test(name), "a row of the season before must not pass as the live one");
+  }
+  assert.ok(new RegExp(leaderboardNamePattern("raid", recipe("s3"))).test(s2.replace("S2", "S3")));
+  assert.throws(() => leaderboardNamePattern("arena"), /no reviewed Warcraft Logs leaderboard/);
+  for (const cfg of LIVE_LEADERBOARDS.brackets) {
+    const name = expectedMetricName(cfg, cfg.encounters[0], "dps");
+    assert.ok(name.includes(`(${LIVE_LEADERBOARDS.season.toUpperCase()} `) && leaderboardNameRegex().test(name), name);
+  }
+});
+
+test("the contract names a bracket and restates neither the season pattern nor the minimum", async () => {
+  const { requirements } = JSON.parse(await readFile(new URL("../data/required-sources.json", import.meta.url), "utf8"));
+  for (const cfg of LIVE_LEADERBOARDS.brackets) {
+    const req = requirements.find(r => r.key === cfg.key);
+    assert.deepEqual([req.date, req.rows], [{ type: "leaderboardChecks", source: "warcraftlogs", leaderboard: cfg.bracket },
+      { type: "metrics", source: "warcraftlogs", leaderboard: cfg.bracket }]);
+    assert.equal(minRowsOf(req), cfg.minRows);
+  }
+});
+
+test("first weeks of a season: the low minimums hold through their date and end by themselves", () => {
+  const early = { until: "2027-03-20", reason: "boards still filling", minRows: { raid: 0, mplus: 40 } };
+  const recipe = { ...LIVE_LEADERBOARDS, liveSince: "2027-02-23", firstWeeks: early };
+  const [raid, mplus] = recipe.brackets;
+  assert.equal(firstWeeksProblem(recipe), null);
+  assert.equal(leaderboardMinRows("raid", "2027-02-23", recipe), 0);
+  assert.equal(leaderboardMinRows("raid", "2027-03-20T23:59:59Z", recipe), 0, "the last day is included");
+  assert.equal(leaderboardMinRows("mplus", "2027-03-20", recipe), 40);
+  assert.equal(leaderboardMinRows("raid", "2027-03-21", recipe), raid.minRows, "the next day needs no edit");
+  assert.equal(leaderboardMinRows("mplus", "2027-03-21T00:00:01Z", recipe), mplus.minRows);
+  assert.equal(leaderboardMinRows("raid", null, recipe), raid.minRows, "no date, no allowance");
+  assert.equal(leaderboardMinRows("raid", "2027-03-01", { ...recipe, firstWeeks: null }), raid.minRows);
+
+  // A malformed or overlong entry lowers nothing, and validation reports it.
+  for (const [change, why] of [
+    [{ until: "2027-02-30" }, /real YYYY-MM-DD/], [{ until: "2028-03-20" }, new RegExp(`0 to ${FIRST_WEEKS_MAX_DAYS} days`)],
+    [{ until: "2027-02-01" }, /days after the season start/], [{ reason: " " }, /reason/],
+    [{ minRows: { raid: 0 } }, /exactly mplus and raid/], [{ minRows: { raid: -1, mplus: 0 } }, /minRows\.raid/],
+    [{ minRows: { raid: raid.minRows + 1, mplus: 0 } }, /minRows\.raid/], [{ note: "x" }, /unknown field/],
+  ]) {
+    const broken = { ...recipe, firstWeeks: { ...early, ...change } };
+    assert.match(firstWeeksProblem(broken), why);
+    assert.equal(leaderboardMinRows("raid", "2027-02-25", broken), raid.minRows, JSON.stringify(change));
+  }
+  assert.equal(firstWeeksProblem(), null, "the committed recipe's own entry, if any, is well-formed");
+});
+
+test("first weeks of a season: an empty board is partial, never a success, and a thin one can be complete", async () => {
+  const saved = LIVE_LEADERBOARDS.firstWeeks;
+  LIVE_LEADERBOARDS.firstWeeks = { until: now.toISOString().slice(0, 10), reason: "test", minRows: { raid: 0, mplus: 0 } };
+  try {
+    const only = keep => fakeQuery({ mutateCut: (page, spec, cfg, id) => {
+      if (keep && cfg.bracket === "raid" && id === cfg.encounters[0].id) return;
+      Object.assign(page, { count: 0, hasMorePages: false, rankings: [] });
+    } });
+    const empty = (await collectLeaderboards({ ...options, query: only(false) })).brackets["wcl-leaderboard-raid"];
+    assert.deepEqual([empty.rows, empty.status, empty.minRows, empty.failures.length], [0, "partial", 0, 0]);
+    const thin = (await collectLeaderboards({ ...options, query: only(true) })).brackets["wcl-leaderboard-raid"];
+    assert.deepEqual([thin.rows, thin.status], [roster.length, "success"]);
+    LIVE_LEADERBOARDS.firstWeeks = null;
+    const normal = (await collectLeaderboards({ ...options, query: only(true) })).brackets["wcl-leaderboard-raid"];
+    assert.deepEqual([normal.rows, normal.status], [roster.length, "partial"], "the same board without the allowance");
+  } finally { LIVE_LEADERBOARDS.firstWeeks = saved; }
 });
 
 /* Partition supersession guard (2026-09-25). zoneOf() lists exactly the partitions the

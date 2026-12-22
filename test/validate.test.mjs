@@ -1080,6 +1080,15 @@ test("partition guard: a rank pool mixing two reviewed WCL partitions fails; a w
   } finally { raid.reviewedPartitions.pop(); }
 });
 
+test("a malformed first-weeks minimum in the Warcraft Logs recipe fails validation", async () => {
+  const data = await loadData(ROOT), saved = LIVE_LEADERBOARDS.firstWeeks;
+  try {
+    LIVE_LEADERBOARDS.firstWeeks = { until: "2099-01-01", reason: "typo", minRows: { raid: 0, mplus: 0 } };
+    assert.ok(validateData(structuredClone(data)).some(e => /^wcl-live\.mjs: firstWeeks\.until 2099-01-01/.test(e)));
+  } finally { LIVE_LEADERBOARDS.firstWeeks = saved; }
+  assert.ok(!validateData(data).some(e => e.startsWith("wcl-live.mjs:")));
+});
+
 test("partition guard: leaderboard provenance comes from the reviewed recipe, and an unreviewed partition fails", async () => {
   const data = await loadData(ROOT);
   const cases = [s => { s.partition = 99; }, s => { s.zoneId = 54; }, s => { s.difficulty = 4; }, s => { s.size = 25; }, s => { s.keystoneLevel = 10; }];

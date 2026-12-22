@@ -349,13 +349,12 @@
       "date": {
         "type": "leaderboardChecks",
         "source": "warcraftlogs",
-        "namePattern": "^Leaderboard median .*\\(S2 Mythic:"
+        "leaderboard": "raid"
       },
       "rows": {
         "type": "metrics",
         "source": "warcraftlogs",
-        "namePattern": "^Leaderboard median .*\\(S2 Mythic:",
-        "min": 200
+        "leaderboard": "raid"
       }
     },
     {
@@ -366,13 +365,12 @@
       "date": {
         "type": "leaderboardChecks",
         "source": "warcraftlogs",
-        "namePattern": "^Leaderboard median .*\\(S2 M\\+10:"
+        "leaderboard": "mplus"
       },
       "rows": {
         "type": "metrics",
         "source": "warcraftlogs",
-        "namePattern": "^Leaderboard median .*\\(S2 M\\+10:",
-        "min": 280
+        "leaderboard": "mplus"
       }
     }
   ]
