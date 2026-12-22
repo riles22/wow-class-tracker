@@ -1362,7 +1362,18 @@ test("ptr-builds: a PTR entry from the cutoff names its patch, so early notes ca
   }
 });
 
-test("ptr-builds: patch-notes must record a patch no newer than the displayed live patch", async () => {
+/* The two tests below move the live patch themselves. From a patch's launch to the season
+   switch the cycle's own label ("12.2") is the displayed patch and would speak over that, so
+   the cycle reads as still on the PTR while they run (2026-12-21). */
+const cycleOnPtr = t => {
+  const had = PHASES.ptr;
+  if (!had) return;
+  PHASES.ptr = { ...had, label: had.marker };
+  t.after(() => { PHASES.ptr = had; });
+};
+
+test("ptr-builds: patch-notes must record a patch no newer than the displayed live patch", async t => {
+  cycleOnPtr(t);
   const data = await loadData(ROOT);
   const errs = entry => {
     const c = structuredClone(data); c.ptrBuilds.builds.unshift(entry);
@@ -1400,7 +1411,8 @@ test("ptr-builds: patch-notes must record a patch no newer than the displayed li
   assert.ok(data.ptrBuilds.builds.filter(b => b.kind === "patch-notes").every(b => typeof b.patch === "string"));
 });
 
-test("ptr-builds: patch notes are live, one spelling per patch, and the patch ceiling binds every kind", async () => {
+test("ptr-builds: patch notes are live, one spelling per patch, and the patch ceiling binds every kind", async t => {
+  cycleOnPtr(t);
   const data = await loadData(ROOT);
   const errs = entry => plantInFeed(data, entry);
   const base = { date: BUILD_REALM_REQUIRED_FROM, label: "x", specsAffected: ["Shaman (class-wide)"], highlights: ["Shaman (class-wide) something happened."] };

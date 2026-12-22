@@ -28,6 +28,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { PHASES } from "./normalize.mjs";
 import { CONSENSUS_VERSION, SNAPSHOT_PHASE } from "./render.mjs";
+import { FLOOR_RESTORE_DUE, FULL_FLOOR } from "./check-refresh.mjs";
 import { FIRST_WEEKS_MAX_DAYS, LIVE_LEADERBOARDS, leaderboardNameRegex } from "./wcl-live.mjs";
 import { predictionSeason } from "./snapshot.mjs";
 
@@ -55,6 +56,13 @@ export function switchEdits({ phases = PHASES, liveSince, snapshotPhase = SNAPSH
     { file: "src/render.mjs", from: `export const CONSENSUS_VERSION = ${consensusVersion};`, to: `export const CONSENSUS_VERSION = ${consensusVersion + 1};` },
   ];
 }
+
+/* One fewer successful source per night until `restoreBy`. The two values move together:
+   lowering the number alone turns the heartbeat red at once (audit B7). */
+export const floorEdits = restoreBy => [
+  { file: "data/required-sources.json", from: `"minSuccessfulSources": ${FULL_FLOOR},`, to: `"minSuccessfulSources": ${FULL_FLOOR - 1},` },
+  { file: "src/check-refresh.mjs", from: `FLOOR_RESTORE_DUE = ${q(FLOOR_RESTORE_DUE)}`, to: `FLOOR_RESTORE_DUE = ${q(restoreBy)}` },
+];
 
 /* A next-season Warcraft Logs recipe with nothing real in it: other zones, other encounters,
    another encounter count, one partition, and the first-weeks minimums at zero. */
@@ -117,8 +125,9 @@ if (isMain) {
   const failures = out => new Set(out.split(/\r?\n/).filter(l => l.startsWith("  - ")).map(l => l.slice(4)));
 
   /* One night's data after the switch: `raid` and `mplus` leaderboard rows and a manifest that
-     tells the truth about them. Everything else is as the last real night left it. */
-  const night = async (day, rows) => {
+     tells the truth about them. Everything else is as the last real night left it, unless
+     `successes` caps how many sources succeeded. */
+  const night = async (day, rows, successes = Infinity) => {
     const { LIVE_LEADERBOARDS: recipe, expectedMetricName } = await import(`${pathToFileURL(at("src/wcl-live.mjs")).href}?day=${day}&n=${Object.values(rows ?? {}).join("-")}`);
     if (rows) json("data/specs.json", specs => {
       for (const cfg of recipe.brackets) {
@@ -140,6 +149,7 @@ if (isMain) {
         const n = rows[row.source.endsWith("raid") ? "raid" : "mplus"];
         Object.assign(row, { result: n ? "partial" : "unreachable", detail: "Rehearsal: the new season's boards are still filling" });
       }
+      for (const row of m.sources.filter(r => r.result === "success").slice(successes)) Object.assign(row, { result: "partial", detail: "Rehearsal: a poor night" });
     });
     const gates = run("src/check-refresh.mjs", "--manifest", `--now=${day}T12:00:00Z`);
     return { valid: run("src/validate.mjs"), gates, failures: failures(gates.out) };
@@ -217,7 +227,8 @@ if (isMain) {
       suite("before the switch commit", "tests-before");
 
       console.log(`\n4. The whole switch commit`);
-      applyEdits(edits, read, write);
+      const firstWeeksEnd = rehearsalRecipe({ season: next, label, liveSince }).firstWeeks.until;
+      applyEdits([...edits, ...floorEdits(firstWeeksEnd)], read, write);
       write("src/wcl-live.mjs", replaceRecipe(read("src/wcl-live.mjs"), rehearsalRecipe({ season: next, label, liveSince })));
       json("data/specs.json", specs => { for (const s of specs) s.metrics = (s.metrics ?? []).filter(m => !oldRows.test(m.name)); });
       rmSync(at("data/wcl-coverage.json"), { force: true });
@@ -241,7 +252,13 @@ if (isMain) {
         restore();
       }
       if (control.failures.size) console.log(`  (left out, the same with no switch: ${control.failures.size}, for example "${[...control.failures][0].slice(0, 120)}")`);
-      const after = addDays(rehearsalRecipe({ season: next, label, liveSince }).firstWeeks.until, 1);
+      const few = f => /source(s)? succeeded, below/.test(f);
+      const poor = [...(await night(nightDay, { raid: 0, mplus: 0 }, FULL_FLOOR - 1)).failures].filter(few);
+      step(`only ${FULL_FLOOR - 1} successful sources`, { ok: !poor.length, out: poor.map(f => "  - " + f).join("\n") });
+      restore();
+      refused(`only ${FULL_FLOOR - 2} successful sources`, (await night(nightDay, { raid: 0, mplus: 0 }, FULL_FLOOR - 2)).gates, /succeeded, below/);
+      restore();
+      const after = addDays(firstWeeksEnd, 1);
       refused(`${after}, the day after the first weeks end, with no rows`, (await night(after, { raid: 0, mplus: 0 })).gates, /"wcl-leaderboard-(raid|mplus)" has 0 rows, below the \d+ floor/);
       restore();
       console.log("  each further list on the night it reaches the new season with today's letters, for information:");
@@ -252,7 +269,10 @@ if (isMain) {
         restore();
       }
       console.log(`  heartbeat on ${nightDay}, for information:`);
-      for (const f of failures(run("src/check-refresh.mjs", "--age", `--now=${nightDay}T19:23:00Z`).out)) console.log("      " + f.slice(0, 200));
+      const ageKeys = day => [...failures(run("src/check-refresh.mjs", "--age", `--now=${day}T19:23:00Z`).out)];
+      for (const f of ageKeys(nightDay)) console.log("      " + f.slice(0, 200));
+      const lowered = day => ageKeys(day).filter(f => f.includes("minSuccessfulSources"));
+      step(`the lower source minimum raises no alert before ${after}, and one on it`, { ok: !lowered(nightDay).length && lowered(after).length === 1, out: `  - ${q([lowered(nightDay), lowered(after)])}` });
       suite("after the switch commit", "tests-after");
     }
   } finally {
