@@ -456,6 +456,12 @@ jobs:
             spec ptr verdicts, never edit a frozen forecast or data/ptr-writeups/,
             and never relabel archived 12.1 PTR metrics.
             Run node src/check-official-notes.mjs before finishing.
+            PTR FEED LINES: the 12.2 development-notes posts are saved under ptrNotes in
+            official-notes/evidence.json. Write a new PTR build line only from there, with
+            the post's own numbers and directions and none you worked out yourself; the same
+            check fails a line whose numbers the cited post does not back. When ptrNotes is
+            not a success, or a post is newer than the saved copy, add no PTR build line this
+            run and say so in runNotes.
 
             WARCRAFT LOGS: you hold NO WCL credentials. The deterministic collector
             already applied supported WoW leaderboard rows and wrote wcl-fetch/evidence.json
@@ -691,6 +697,12 @@ jobs:
             forecast or data/ptr-writeups/, and never relabel archived 12.1 PTR
             metrics.
             Run node src/check-official-notes.mjs before finishing.
+            PTR FEED LINES: the 12.2 development-notes posts are saved under ptrNotes in
+            official-notes/evidence.json. Write a new PTR build line only from there, with
+            the post's own numbers and directions and none you worked out yourself; the same
+            check fails a line whose numbers the cited post does not back. When ptrNotes is
+            not a success, or a post is newer than the saved copy, add no PTR build line this
+            run and say so in runNotes.
 
             Rebuild data/run-manifest.json from scratch with a current UTC startedAt and one
             honest row per required source, each with previousAsOf/newAsOf copied from the real

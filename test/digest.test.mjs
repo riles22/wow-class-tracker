@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { tierMoves, forecastPatchOf, newEntries, verdictChanges, videoActivity, digestMarkdown, officialNoteChanges as realNoteChanges, forumTopicOf, coverageLine, bugCheckLine } from "../src/digest.mjs";
+import { tierMoves, forecastPatchOf, newEntries, verdictChanges, sentimentChanges, videoActivity, digestMarkdown, officialNoteChanges as realNoteChanges, forumTopicOf, coverageLine, bugCheckLine } from "../src/digest.mjs";
 import { OFFICIAL_NOTE_SOURCES } from "../src/official-notes.mjs";
 /* The 12.1.5 notes-only preview was retired at the 12.1.5 launch. The digest's era "ptr"
    lane stays for the next patch's preview, so its tests inject a fixture source with the
@@ -192,6 +192,25 @@ test("digestMarkdown omits the Creator videos section when no queue data is pass
   const md = digestMarkdown({ oldPayload: p, newPayload: p, manifest: null, runUrl: null });
   assert.ok(!md.includes("Creator videos"));
   assert.ok(md.includes("Quiet run"));
+});
+
+test("a changed writeup verdict or saved take sentiment is printed for a person to see (audit 2026-12-21, A3)", () => {
+  const take = (sentiment, over = {}) => ({ creator: "Obli", class: "Death Knight", spec: "Unholy", sentiment, claim: "one claim", url: "https://youtu.be/abc", superseded: false, ...over });
+  const note = sentiment => ({ creator: "News", class: "Mage", spec: "Fire", sentiment, patchContext: "9.9", note: "a read", url: "https://youtu.be/def", superseded: false });
+  const state = (takes, metaNotes, verdict) => payload([spec("Monk", "Mistweaver", { ptr: { verdict } })], { creatorTakes: { takes, metaNotes } });
+  const second = take("mixed", { claim: "second claim" });
+  const before = state([take("nerf"), second, take("buff", { creator: "Old", superseded: true })], [note("positive")], "Negative");
+  // The order moves and one claim is reworded; only a changed sentiment that still counts is reported.
+  const after = state([second, take("buff", { claim: "one claim, reworded" }), take("nerf", { creator: "Old", superseded: true })], [note("negative")], "Positive");
+  assert.deepEqual(sentimentChanges(before, after).map(t => [t.creator, t.before, t.sentiment]), [["Obli", "nerf", "buff"], ["News", "positive", "negative"]]);
+  assert.deepEqual(sentimentChanges(before, before), []);
+  const text = digestMarkdown({ oldPayload: before, newPayload: after, manifest: null, runUrl: null });
+  assert.ok(text.includes("**Writeup verdicts:**\n- Mistweaver Monk: Negative → Positive"));
+  assert.ok(text.includes("changed sentiment (2):**\n- **Obli** on Unholy Death Knight: nerf → buff — one claim, reworded\n- **News** on Fire Mage: positive → negative — a read"));
+  // A flip alone is news: the run may not call itself quiet.
+  const only = digestMarkdown({ oldPayload: before, newPayload: state([take("buff"), second], [note("positive")], "Negative"), manifest: null, runUrl: null });
+  assert.match(only, /nerf → buff/);
+  assert.doesNotMatch(only, /Quiet run/);
 });
 
 test("digestMarkdown lists new takes with sentiment, truncation, and link", () => {
