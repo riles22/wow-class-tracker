@@ -2,7 +2,8 @@
 /* Rehearse the season switch in a throwaway clone (2026-12-21, docs/s3-flip-runbook.md).
 
      node src/rehearse-season-flip.mjs                the switch, its guards and three nights
-     node src/rehearse-season-flip.mjs --tests        the same, then the whole test suite
+     node src/rehearse-season-flip.mjs --tests        the same, with the whole test suite run
+                                                      before the switch commit and after it
      node src/rehearse-season-flip.mjs --label-only   stop after the launch label
        --lists=icyveins,wowhead   the lists that reach the new season first (at least two)
        --dir=PATH                 a new directory outside this repository (default: temp)
@@ -145,6 +146,28 @@ if (isMain) {
   };
   const restore = () => git("checkout", "-q", "--", "data");
 
+  // Twice in a full run: nightlies also test the days between the forecast freeze and the switch.
+  const suite = (when, name) => {
+    if (!args.includes("--tests")) return;
+    console.log(`\n   The test suite, ${when}`);
+    let modules = null;
+    try { modules = path.dirname(path.dirname(createRequire(import.meta.url).resolve("playwright/package.json"))); } catch { console.log("  ⚠ Playwright is not installed here, so the browser tests will be skipped"); }
+    const link = at("node_modules"), log = path.join(path.dirname(dir), `${name}.log`);
+    if (modules) symlinkSync(modules, link, "junction");
+    try {
+      const r = run("--test", "--test-reporter=./src/quiet-reporter.mjs");
+      const names = r.out.split(/\r?\n/).filter(l => l.startsWith("✖ "));
+      for (const n of names.sort()) console.log("  " + n);
+      console.log("  " + (r.out.split(/\r?\n/).find(l => l.startsWith("# tests")) ?? "no test totals"));
+      if (!r.ok) problems.push(`${names.length} test(s) ${when}`);
+      writeFileSync(log, r.out);
+      console.log(`  full log: ${log}`);
+    } finally {
+      // The link goes first and by itself: deleting through it would empty the real folder.
+      if (modules) unlinkSync(link);
+    }
+  };
+
   try {
     if (execFileSync("git", ["status", "--porcelain"], { cwd: ROOT, encoding: "utf8" }).trim()) console.log("⚠ this checkout has uncommitted edits; the rehearsal uses the last commit only");
     execFileSync("git", ["-c", "core.longpaths=true", "clone", "-q", ROOT, dir], { stdio: ["ignore", "ignore", "pipe"] });
@@ -160,8 +183,8 @@ if (isMain) {
     step("build", run("src/build.mjs"));
     const phases = { ...PHASES, ptr: { ...PHASES.ptr, label } };
     commit("rehearsal: launch label");
-
-    if (!args.includes("--label-only")) {
+    if (args.includes("--label-only")) suite("with only the launch label changed", "tests-label");
+    else {
       console.log(`\n2. Before the switch`);
       const control = await night(nightDay, null);
       restore();
@@ -189,7 +212,9 @@ if (isMain) {
       } });
       relabel(lists);
       step(`${lists.join(" and ")} on ${next}, their ${PHASES.liveSeason} letters frozen`, run("src/freeze-season.mjs"));
+      step("build", run("src/build.mjs"));
       commit("rehearsal: freezes, and the first lists on the new season");
+      suite("before the switch commit", "tests-before");
 
       console.log(`\n4. The whole switch commit`);
       applyEdits(edits, read, write);
@@ -228,26 +253,7 @@ if (isMain) {
       }
       console.log(`  heartbeat on ${nightDay}, for information:`);
       for (const f of failures(run("src/check-refresh.mjs", "--age", `--now=${nightDay}T19:23:00Z`).out)) console.log("      " + f.slice(0, 200));
-    }
-
-    if (args.includes("--tests")) {
-      console.log("\n6. The test suite in the clone");
-      let modules = null;
-      try { modules = path.dirname(path.dirname(createRequire(import.meta.url).resolve("playwright/package.json"))); } catch { console.log("  ⚠ Playwright is not installed here, so the browser tests will be skipped"); }
-      const link = at("node_modules");
-      if (modules) symlinkSync(modules, link, "junction");
-      try {
-        const r = run("--test", "--test-reporter=./src/quiet-reporter.mjs");
-        const names = r.out.split(/\r?\n/).filter(l => l.startsWith("✖ "));
-        for (const n of names.sort()) console.log("  " + n);
-        console.log("  " + (r.out.split(/\r?\n/).find(l => l.startsWith("# tests")) ?? "no test totals"));
-        if (!r.ok) problems.push(`${names.length} test(s)`);
-        writeFileSync(path.join(path.dirname(dir), "tests.log"), r.out);
-        console.log(`  full log: ${path.join(path.dirname(dir), "tests.log")}`);
-      } finally {
-        // The link goes first and by itself: deleting through it would empty the real folder.
-        if (modules) unlinkSync(link);
-      }
+      suite("after the switch commit", "tests-after");
     }
   } finally {
     const linked = existsSync(dir) && existsSync(at("node_modules")) && lstatSync(at("node_modules")).isSymbolicLink();

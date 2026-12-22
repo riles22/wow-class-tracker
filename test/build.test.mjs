@@ -202,14 +202,15 @@ test("a mid-season livePatch moves the comparison date label and live display to
      launch (the launch commit's deliberate edits are listed beside livePatch in docs/project-record.md).
      Its copy of the feed did: see the filter before the dormant build below. */
   const { PHASES, displayedLivePatch } = await import("../src/normalize.mjs");
-  const livePatch = { label: "12.1.5", since: "2026-12-01" };
+  // A patch inside whichever season is live: 12.1.5 in Season 2 (derived 2026-12-21).
+  const livePatch = { label: `${PHASES.liveLabel}.5`, since: "2026-12-01" };
   const between = { ...PHASES, ptr: null, livePatch: null };
   const dormant = eraTokensFor(between);
   const launched = eraTokensFor({ ...between, livePatch });
 
-  assert.equal(launched.__ERA_CHIP__, `12.1.5 — ${PHASES.patchName.toUpperCase()}`);
-  assert.equal(launched.__ERA_SHORT__, "12.1.5");
-  assert.equal(launched.__ERA_TRACKED_STAMP__, `<b>Live:</b> 12.1.5 “${PHASES.patchName}”`);
+  assert.equal(launched.__ERA_CHIP__, `${livePatch.label} — ${PHASES.patchName.toUpperCase()}`);
+  assert.equal(launched.__ERA_SHORT__, livePatch.label);
+  assert.equal(launched.__ERA_TRACKED_STAMP__, `<b>Live:</b> ${livePatch.label} “${PHASES.patchName}”`);
   // The baseline names the consensus SEASON, which a mid-season patch does not restart.
   assert.equal(launched.__ERA_BASELINE__, `${PHASES.liveLabel} / Season ${PHASES.seasonOrder.indexOf(PHASES.liveSeason) + 1}`);
   assert.ok(!launched.__ERA_BASELINE__.includes(livePatch.label), "the baseline must stay on liveLabel");

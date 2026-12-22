@@ -7,6 +7,7 @@ import { validateData, loadData, BUILD_REALM_REQUIRED_FROM, tierSetUpkeepBuilds,
 import { PHASES } from "../src/normalize.mjs";
 import { comparePatchVersions } from "../src/render.mjs";
 import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
+import { plantLeaderboards } from "./fixtures/leaderboard-rows.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -485,9 +486,11 @@ test("tier-set upkeep gate: matches the '(Class — Spec)' suffix form and the p
    the LIVE Season 2 set as fact. While a cycle is open a PTR-realm set line (Season 3
    bonuses, or 12.2 edits to the Season 2 ones) owes it nothing; a live-realm one still
    does; and between cycles every entry counts, as it did before this change. */
-test("tier-set upkeep gate: while a cycle is open a PTR-realm set line owes the live tierSet nothing", async () => {
-  const data = await outlawSetFixture();
-  assert.ok(PHASES.ptr, "this test describes the open-cycle state the committed PHASES is in");
+test("tier-set upkeep gate: while a cycle is open a PTR-realm set line owes the live tierSet nothing", async t => {
+  const data = await outlawSetFixture(), committed = PHASES.ptr;
+  t.after(() => { PHASES.ptr = committed; });
+  // Between cycles (after the season switch, 2026-12-21) the same rule is checked on a synthetic one.
+  PHASES.ptr ??= { marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" };
   const ptrLine = {
     date: "2026-12-31", forumPostNumber: 997, kind: "build", realm: "ptr", patch: "12.2",
     forumUrl: "https://us.forums.blizzard.com/en/wow/t/x/2437748/997",
@@ -1065,6 +1068,7 @@ test("sim-tier guard: apply-metrics carries the chart's own tier through to figh
    boundary would rank old-season values against new-season values in one published list.
    Landed 2026-08-25, when Archon's S2 raid tables came back 26-of-27 (no Fire Mage) and only
    run discipline kept the one S1 leftover out of the S2 pool. */
+const beforeSeason = () => new Date(Date.parse(PHASES.liveSince) - 2 * 86400000).toISOString().slice(0, 10);
 test("season guard: a rank pool mixing rows across PHASES.liveSince fails validation", async () => {
   const data = await loadData(ROOT);
   const broken = structuredClone(data);
@@ -1073,8 +1077,10 @@ test("season guard: a rank pool mixing rows across PHASES.liveSince fails valida
   const dps = broken.specs.filter(s => s.role === "DPS" &&
     (s.metrics ?? []).some(m => m.source === "archon" && m.bracket === "raid" && m.name === "95th pct DPS (Mythic)"));
   assert.ok(dps.length >= 2, "fixture needs a real multi-spec rank pool");
-  dps[0].metrics.find(m => m.source === "archon" && m.bracket === "raid" && m.name === "95th pct DPS (Mythic)")
-    .asOf = "2026-08-16"; // pre-liveSince (2026-08-18)
+  // Dates on both sides are set from liveSince: right after a season switch every stored row is
+  // still on the old side, and the pool would not be mixed.
+  dps.forEach((s, i) => { s.metrics.find(m => m.source === "archon" && m.bracket === "raid" && m.name === "95th pct DPS (Mythic)")
+    .asOf = i ? PHASES.liveSince : beforeSeason(); });
   const errors = validateData(broken);
   assert.ok(
     errors.some(e => e.includes("mixes seasons") && e.includes("95th pct DPS (Mythic)")),
@@ -1087,7 +1093,7 @@ test("season guard: a WHOLESALE hold passes — the whole pool on the old side i
   const held = structuredClone(data);
   for (const s of held.specs) {
     for (const m of s.metrics ?? []) {
-      if (m.source === "archon" && m.bracket === "raid" && m.name === "95th pct DPS (Mythic)") m.asOf = "2026-08-16";
+      if (m.source === "archon" && m.bracket === "raid" && m.name === "95th pct DPS (Mythic)") m.asOf = beforeSeason();
     }
   }
   // Staleness is check-refresh's beat (--age flags it); validation only refuses the mix.
@@ -1096,6 +1102,11 @@ test("season guard: a WHOLESALE hold passes — the whole pool on the old side i
 
 /* The partition sibling (2026-09-25): after a reviewed WCL partition switch, a sparse or
    failed cut would otherwise keep its old-partition row inside a new-partition pool. */
+async function loadWithLeaderboards() {
+  const data = await loadData(ROOT);
+  plantLeaderboards(data.specs);
+  return data;
+}
 function leaderboardFamily(specs) {
   const first = specs.flatMap(s => (s.metrics ?? []).filter(m => m.bracket === "raid" && m.sample?.kind === "leaderboard-entries"
     && s.role === "DPS").map(m => m.name))[0];
@@ -1105,9 +1116,8 @@ test("partition guard: a rank pool mixing two reviewed WCL partitions fails; a w
   const raid = LIVE_LEADERBOARDS.brackets.find(c => c.bracket === "raid");
   raid.reviewedPartitions.push({ id: raid.partition + 1, name: "fixture partition" });
   try {
-    const data = await loadData(ROOT);
+    const data = await loadWithLeaderboards();
     const mixed = structuredClone(data), rows = leaderboardFamily(mixed.specs);
-    assert.ok(rows.length >= 2, "fixture needs a real multi-spec leaderboard pool");
     rows[0].sample.partition = raid.partition + 1;
     const errors = validateData(mixed);
     assert.ok(errors.some(e => e.includes("mixes WCL partitions") && e.includes(rows[0].name)
@@ -1129,7 +1139,7 @@ test("a malformed first-weeks minimum in the Warcraft Logs recipe fails validati
 });
 
 test("partition guard: leaderboard provenance comes from the reviewed recipe, and an unreviewed partition fails", async () => {
-  const data = await loadData(ROOT);
+  const data = await loadWithLeaderboards();
   const cases = [s => { s.partition = 99; }, s => { s.zoneId = 54; }, s => { s.difficulty = 4; }, s => { s.size = 25; }, s => { s.keystoneLevel = 10; }];
   for (const mutate of cases) {
     const broken = structuredClone(data), [row] = leaderboardFamily(broken.specs);
@@ -1157,7 +1167,7 @@ test("partition guard: leaderboard provenance comes from the reviewed recipe, an
 });
 
 test("leaderboard provenance: a counted zero-amount skip is a positive integer that fits the page beside n", async () => {
-  const data = await loadData(ROOT);
+  const data = await loadWithLeaderboards();
   const provenance = errors => errors.filter(e => e.includes("invalid WCL leaderboard sample provenance"));
   const counted = structuredClone(data), [row] = leaderboardFamily(counted.specs);
   row.n = 95; row.sample.zeroAmountEntries = 5;

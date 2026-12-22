@@ -6,8 +6,9 @@ import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
 
 const specs = JSON.parse(await readFile(new URL("../data/specs.json", import.meta.url)));
 const stamp = "2026-09-05T10:00:00.000Z";
+const [RAID] = LIVE_LEADERBOARDS.brackets, encounters = LIVE_LEADERBOARDS.brackets.flatMap(c => c.encounters);
 function receipt() {
-  return { schemaVersion: 2, liveSeason: "s2", attemptedAt: stamp, verdict: "success",
+  return { schemaVersion: 2, liveSeason: LIVE_LEADERBOARDS.season, attemptedAt: stamp, verdict: "success",
     privateToken: "NEVER-PUBLISH-THIS", brackets: Object.fromEntries(LIVE_LEADERBOARDS.brackets.map(cfg => [cfg.key, {
       cuts: cfg.encounters.flatMap(e => specs.map(s => ({ class: s.class, spec: s.spec, encounterId: e.id,
         status: "success", samples: 100, observedAt: stamp, detail: "NEVER-PUBLISH-THIS" }))),
@@ -15,11 +16,11 @@ function receipt() {
 }
 test("public coverage includes empty encounters without copying private/error payloads", () => {
   const e = receipt(), raid = e.brackets["wcl-leaderboard-raid"].cuts;
-  for (const c of raid.filter(c => c.encounterId === 3492)) Object.assign(c, { status: "sparse", samples: 0 });
+  for (const c of raid.filter(c => c.encounterId === RAID.encounters.at(-1).id)) Object.assign(c, { status: "sparse", samples: 0 });
   raid[0].status = "unreachable";
   const coverage = createWclCoverage(e, specs);
-  assert.equal(coverage.cuts.length, 680);
-  assert.equal(coverage.encounters.raid.length, 9);
+  assert.equal(coverage.cuts.length, encounters.length * specs.length);
+  assert.deepEqual(coverage.encounters.raid.map(e => e.id), RAID.encounters.map(e => e.id));
   assert.equal(coverage.cuts.filter(c => c.status === "insufficient").length, 40);
   assert.equal(coverage.cuts[0].status, "failed");
   assert.equal(coverage.cuts[0].checkedAt, null);
@@ -33,7 +34,7 @@ test("authentication failure records all cuts as unverified, never empty or succ
   assert.throws(() => createWclCoverage({ ...receipt(), brackets: {} }, specs), /missing coverage/);
 });
 test("coverage rejects duplicate, missing and unknown spec/encounter receipts", () => {
-  for (const change of [cuts => cuts.pop(), cuts => { cuts[1] = cuts[0]; }, cuts => { cuts[0].encounterId = 3379; }]) {
+  for (const change of [cuts => cuts.pop(), cuts => { cuts[1] = cuts[0]; }, cuts => { cuts[0].encounterId = -1; }]) {
     const e = receipt(); change(e.brackets["wcl-leaderboard-raid"].cuts);
     assert.throws(() => createWclCoverage(e, specs), /coverage/);
   }

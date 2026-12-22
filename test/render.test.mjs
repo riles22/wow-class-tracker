@@ -27,7 +27,8 @@ const V16 = PROJECTION_MODELS[16];
    closed-lane behaviour when it is not — the full assertions come back by themselves
    the day a 12.2 marker lands in PHASES.ptr. */
 const CYCLE_OPEN = PHASES.ptr != null;
-const MARKER = PHASES.ptr?.marker ?? "12.1 PTR"; // fixture text; matches nothing while closed
+// Between cycles, the closed cycle whose series the data still holds (forecastScope storedMarker).
+const MARKER = PHASES.ptr?.marker ?? `${PHASES.liveLabel} PTR`; // fixture text; matches nothing while closed
 
 /* The fixtures below test the model's ARITHMETIC, not its evidence window. Since
    2026-12-01 an open cycle admits only its own evidence (PHASES.ptr.since: writeups and

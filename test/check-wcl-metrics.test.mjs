@@ -10,6 +10,14 @@ import { loadData, validateData } from "../src/validate.mjs";
 
 const roster = JSON.parse(await readFile(new URL("../data/specs.json", import.meta.url), "utf8"))
   .map(({ class: cls, spec, role }) => ({ class: cls, spec, role, metrics: [] }));
+/* The gate runs over the real recipe, whichever season it holds (2026-12-21); only its start
+   is set for this file, to match the fixtures' September 2026 dates. A new season's raid has
+   one partition and nothing to retire, so the retirement tests add an older reviewed one. */
+LIVE_LEADERBOARDS.liveSince = "2026-08-18"; LIVE_LEADERBOARDS.firstWeeks = null;
+const RAID = LIVE_LEADERBOARDS.brackets.find(c => c.bracket === "raid");
+if (RAID.reviewedPartitions.every(p => p.id === RAID.partition)) RAID.reviewedPartitions.push({ id: 99, name: "fixture older partition" });
+const OLD_PARTITION = RAID.reviewedPartitions.find(p => p.id !== RAID.partition).id;
+const CUTS = LIVE_LEADERBOARDS.brackets.reduce((n, c) => n + c.encounters.length, 0) * roster.length;
 const NOW = new Date("2026-09-05T12:00:00Z");
 const same = (a, b) => a.class === b.class && a.spec === b.spec && a.bracket === b.bracket && a.name === b.name;
 function merge(baseline, updates) {
@@ -101,33 +109,32 @@ test("WCL gate rejects tampered canonical values, sample dates, labels and extra
   reject(added, /Canonical WCL rows differ/);
 });
 
-test("WCL update ceiling derives from the reviewed recipe (680 today) and refuses one row more", () => {
-  assert.equal(leaderboardCeiling(roster.length), 680);
-  const f = fixture(); assert.equal(f.updates.metrics.length, 680);
+test("WCL update ceiling derives from the reviewed recipe and refuses one row more", () => {
+  assert.equal(leaderboardCeiling(roster.length), CUTS);
+  const f = fixture(); assert.equal(f.updates.metrics.length, CUTS);
   f.updates.metrics.push(structuredClone(f.updates.metrics.at(-1))); reseal(f);
   reject(f, /WCL updates differ from the trusted receipt/);
   // One more reviewed encounter moves the ceiling with it; no literal to forget. The gate
-  // itself must accept the full 720-row collection, which a restated 680 would refuse.
-  const raid = LIVE_LEADERBOARDS.brackets.find(c => c.bracket === "raid");
-  raid.encounters.push({ id: 999999, name: "Fixture encounter" });
+  // itself must accept the wider collection, which a restated count would refuse.
+  RAID.encounters.push({ id: 999999, name: "Fixture encounter" });
   try {
-    assert.equal(leaderboardCeiling(roster.length), 720);
-    const wider = fixture(); assert.equal(wider.updates.metrics.length, 720);
+    assert.equal(leaderboardCeiling(roster.length), CUTS + roster.length);
+    const wider = fixture(); assert.equal(wider.updates.metrics.length, CUTS + roster.length);
     assert.deepEqual(checkWclMetrics(wider), []);
     wider.updates.metrics.push(structuredClone(wider.updates.metrics.at(-1))); reseal(wider);
     reject(wider, /WCL updates differ from the trusted receipt/);
-  } finally { raid.encounters.pop(); }
-  assert.equal(leaderboardCeiling(roster.length), 680);
+  } finally { RAID.encounters.pop(); }
+  assert.equal(leaderboardCeiling(roster.length), CUTS);
 });
 
 test("new WCL updates must come from the pinned partition, even one validation would accept as reviewed", () => {
-  const raid = LIVE_LEADERBOARDS.brackets.find(c => c.bracket === "raid"), next = raid.partition + 1;
-  raid.reviewedPartitions.push({ id: next, name: "fixture partition" });
+  const next = Math.max(...RAID.reviewedPartitions.map(p => p.id)) + 1;
+  RAID.reviewedPartitions.push({ id: next, name: "fixture partition" });
   try {
     const f = fixture(), row = f.updates.metrics.find(m => m.bracket === "raid");
     row.sample.partition = next; reseal(f);
     reject(f, /Invalid WCL leaderboard tuple, value, sample, or provenance/);
-  } finally { raid.reviewedPartitions.pop(); }
+  } finally { RAID.reviewedPartitions.pop(); }
 });
 
 test("WCL gate rejects updates whose payload hash or cut receipt differs", () => {
@@ -199,11 +206,10 @@ test("WCL gate retains failed and sparse cuts exactly, without blocking successf
 /* Partition-switch retirement (fetch-wcl.mjs partitionRetirements, owner decision
    2026-10-27): baseline[0]'s stored raid row sits on the older reviewed partition, its cut
    came back `status` on the pin, and the rest of its (Tank) pool refreshed. */
-const RAID = LIVE_LEADERBOARDS.brackets.find(c => c.bracket === "raid");
 const rehash = f => { f.evidence.updatesSha256 = wclDigest(f.updates); return f; };
 function retireFixture(status = "sparse") {
   const f = fixture(), gone = omitFirst(f, status), owner = f.baseline[0];
-  owner.metrics.find(m => same({ ...m, class: owner.class, spec: owner.spec }, gone)).sample.partition = 1;
+  owner.metrics.find(m => same({ ...m, class: owner.class, spec: owner.spec }, gone)).sample.partition = OLD_PARTITION;
   f.evidence.baselineSha256 = wclDigest(storedWclRows(f.baseline));
   f.updates.retire = [{ class: gone.class, spec: gone.spec, source: gone.source, bracket: gone.bracket, name: gone.name }];
   f.evidence.retired = { [RAID.key]: { rows: 1 } };
@@ -214,7 +220,7 @@ function retireFixture(status = "sparse") {
 }
 
 test("WCL gate accepts a sealed partition-switch retirement of an old-partition row whose cut WCL answered sparse or invalid", () => {
-  assert.equal(retireFixture().baseline[0].metrics.at(-1).sample.partition, 1, "fixture retires an old-partition row");
+  assert.equal(retireFixture().baseline[0].metrics.at(-1).sample.partition, OLD_PARTITION, "fixture retires an old-partition row");
   for (const status of ["sparse", "invalid"]) assert.deepEqual(checkWclMetrics(retireFixture(status)), []);
   // The public summary stays bound to the receipt: the retired cut reads as a cut, never as a kept value.
   const covered = retireFixture(); covered.coverage = createWclCoverage(covered.evidence, covered.baseline);

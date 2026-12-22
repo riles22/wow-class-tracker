@@ -16,14 +16,15 @@ import { snapshot as writeSnapshot, freezeListBenchmark, predictionSeason } from
 import { PHASES } from "../src/normalize.mjs";
 import { loadData, validateData } from "../src/validate.mjs";
 import { createForecastReport, renderForecastReport } from "../src/render-forecast-report.mjs";
-import { PROJECTION_VERSION, SNAPSHOT_PHASE } from "../src/render.mjs";
+import { PROJECTION_VERSION } from "../src/render.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 /* A freeze is only allowed in a PTR phase (2026-12-21), and these tests are about what a
-   freeze writes, not about today's phase. So a frozen write runs in the PTR phase of the
-   committed patch: the same phase today, and still a PTR one after the season switch. */
-const PTR_PHASE = SNAPSHOT_PHASE.replace(/-live$/, "-ptr");
+   freeze writes, not about today's phase. So a frozen write runs in a PTR phase of its own
+   patch. Not the committed patch's: after the season switch that record would be the forecast
+   column itself (frozenForecastActive), and the retry would freeze the frozen copy. */
+const PTR_PHASE = "77.1-ptr";
 const snapshot = (dir, date, options = {}) =>
   writeSnapshot(dir, date, options.frozen ? { phase: PTR_PHASE, ...options } : options);
 
@@ -440,7 +441,8 @@ test('new freezes reject changed raw page receipts even when letters are unchang
 test('first completed checkpoint remains byte-identical through same-day refreshes', async () => {
   const dir = await sandbox();
   try {
-    await cp(path.join(ROOT, 'data/forecasts'), path.join(dir, 'data/forecasts'), { recursive: true });
+    // Only the 12.1 record: a later cycle's freeze would be the newest one, with no checkpoint here.
+    await cp(path.join(ROOT, 'data/forecasts/frozen-2026-08-11.json'), path.join(dir, 'data/forecasts/frozen-2026-08-11.json'));
     for (const date of ['2026-08-11', '2026-08-18', '2026-09-01']) await cp(
       path.join(ROOT, `data/history/${date}.json`), path.join(dir, `data/history/${date}.json`));
     const first = await snapshot(dir, '2026-09-15');

@@ -9,6 +9,9 @@ import { checkManifest } from "../src/check-refresh.mjs";
 import { LIVE_LEADERBOARDS, expectedMetricName } from "../src/wcl-live.mjs";
 
 const noPause = async () => {};
+/* A row on any partition but the pin is an old one. Season 2's raid is pinned to its second;
+   a new season's starts on its first (2026-12-21). */
+const RAID = LIVE_LEADERBOARDS.brackets.find(c => c.bracket === "raid"), OLD_PARTITION = RAID.partition === 1 ? 99 : 1;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 /* The deterministic WCL fetch stage's verdict mapping — the publish gate and the
@@ -50,14 +53,14 @@ test("supported WoW collection verdicts distinguish complete and partial collect
 /* Partition-switch cleanup (owner decision 2026-10-27): only an old-partition row in a
    pool this run refreshed, and only when WCL answered for its cut on the pin. */
 test("partitionRetirements retires an old-partition row only when its pool moved and WCL answered sparse or invalid", () => {
-  const raid = LIVE_LEADERBOARDS.brackets.find(c => c.bracket === "raid"), [boss, other] = raid.encounters;
-  const old = (encounterId, partition = 1, name = expectedMetricName(raid, raid.encounters.find(e => e.id === encounterId), "dps")) =>
+  const raid = RAID, [boss, other] = raid.encounters;
+  const old = (encounterId, partition = OLD_PARTITION, name = expectedMetricName(raid, raid.encounters.find(e => e.id === encounterId), "dps")) =>
     ({ source: "warcraftlogs", bracket: "raid", name, value: 900, sample: { kind: "leaderboard-entries", partition, encounterId } });
   const spec = (cls, role, ...metrics) => ({ class: cls, spec: "S", role, metrics });
   const roster = [
     spec("Sparse", "DPS", old(boss.id)), spec("Invalid", "DPS", old(boss.id)), spec("Unreachable", "DPS", old(boss.id)),
     spec("Refreshed", "DPS", old(boss.id)), spec("Pinned", "DPS", old(boss.id, raid.partition)),
-    spec("Unmoved", "DPS", old(other.id)), spec("Healer", "Healer", old(boss.id, 1, expectedMetricName(raid, boss, "dps"))),
+    spec("Unmoved", "DPS", old(other.id)), spec("Healer", "Healer", old(boss.id, OLD_PARTITION, expectedMetricName(raid, boss, "dps"))),
     spec("History", "DPS", { source: "warcraftlogs", bracket: "raid", name: "Historical population median", value: 1 }),
   ];
   const fresh = { class: "Refreshed", spec: "S", source: "warcraftlogs", bracket: "raid", name: old(boss.id).name, sample: { partition: raid.partition } };

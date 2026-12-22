@@ -98,7 +98,10 @@ test("the report-card CLI labels accepted warnings as disclosures", async () => 
   const report = gradeSnapshot(pair.forecast, pair.actual, scales, { mode: "grade" });
   assert.equal(report.consensusVersion.comparable, true);
   assert.ok(report.warnings.length > 0, "fixture should retain the consensus-version disclosure");
-  const output = execFileSync(process.execPath, [path.join(ROOT, "src", "report-card.mjs")],
+  // Once a later cycle has a freeze, the bare command is about that one, so name the 12.1 pair.
+  const later = snapshots.some(s => s.frozen === true && s.date > pair.forecast.date);
+  const output = execFileSync(process.execPath, [path.join(ROOT, "src", "report-card.mjs"),
+    ...(later ? ["--forecast", pair.forecast.date, "--settled", pair.actual.date] : [])],
     { cwd: ROOT, encoding: "utf8" });
   for (const warning of reportWarnings(report)) assert.ok(output.includes(warning));
   assert.doesNotMatch(output, /NOT COMPARABLE:/);
@@ -396,7 +399,10 @@ test("CLI options reject unknown, duplicate, missing, invalid, and unavailable d
 });
 
 test("CLI defaults omitted sides to the declared checkpoint and labels other dates exploratory", async () => {
-  const snapshots = await loadSnapshots(ROOT);
+  // The history up to the day before the next cycle's freeze: the defaults follow the newest one.
+  const all = await loadSnapshots(ROOT);
+  const next = all.find(s => s.frozen === true && s.date > "2026-08-11")?.date ?? "9999";
+  const snapshots = all.filter(s => s.date < next);
   for (const options of [{}, { settledDate: "2026-09-01" }, { forecastDate: "2026-08-11" }]) {
     const pair = selectReportPair(snapshots, options);
     assert.equal(pair.forecast.date, "2026-08-11");

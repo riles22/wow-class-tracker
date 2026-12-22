@@ -35,6 +35,8 @@ import { specHashSlug, specPageName } from "../src/render-spec-page.mjs";
 import { fileFor } from "../src/serve.mjs";
 import { displayedLivePatch } from "../src/normalize.mjs";
 import { VISIT_COUNTER, VISIT_COUNTER_HOSTS, withoutVisitCounting } from "../src/analytics.mjs";
+import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
+import { plantLeaderboards, plantedCoverage } from "./fixtures/leaderboard-rows.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist", "index.html");
@@ -76,7 +78,7 @@ const ensureBrowser = async () => {
   if (!browser) browser = withoutVisitCounting(await browserType.launch(EXECUTABLE ? { executablePath: EXECUTABLE } : {}));
   return browser;
 };
-const newPage = async (hash = "") => {
+const newPage = async (hash = "", file = DIST) => {
   await ensureBrowser();
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const errors = [];
@@ -84,15 +86,15 @@ const newPage = async (hash = "") => {
   // The hash must ride the FIRST navigation: going to the bare file and then to
   // file+hash is a same-document change that only fires hashchange, so it never
   // exercises the boot-time applyHash path a shared link actually takes.
-  await page.goto("file://" + DIST + hash);
+  await page.goto("file://" + file + hash);
   await page.waitForFunction(pageStarted, null, { timeout: 15000 });
   return { page, errors };
 };
 
 /* The payload the page itself is driving from — the source of truth every assertion
    compares against. Parsed out of the built artifact the same way the page gets it. */
-const payload = () => {
-  const html = readFileSync(DIST, "utf8");
+const payload = (file = DIST) => {
+  const html = readFileSync(file, "utf8");
   const i = html.indexOf("const DATA = ");
   const j = html.indexOf("\n", i);
   return JSON.parse(html.slice(i + 13, j).replace(/;\s*$/, ""));
@@ -123,7 +125,41 @@ const ui = (name, fn, hash = "") => test(name, skipOpts, async t => {
   }
 });
 
-test.after(async () => { if (browser) await browser.close(); });
+/* The Warcraft Logs tests need a page that holds current leaderboard rows. A new season starts
+   with none (the switch removes the old season's, 2026-12-21), and its first weeks may bring
+   only a few. Then these tests run on a copy of the site built from planted rows instead of
+   skipping; on every other day they read the published page. */
+let wclRoot = null, wclFile = null;
+const wclPage = () => wclFile ??= (async () => {
+  const data = payload();
+  const rows = bracket => data.specs.reduce((n, s) => n + (s.metrics ?? []).filter(m =>
+    m.bracket === bracket && m.sample?.kind === "leaderboard-entries").length, 0);
+  if (data.wclCoverage && LIVE_LEADERBOARDS.brackets.every(cfg => rows(cfg.bracket) >= cfg.minRows)) return DIST;
+  const { mkdtemp, cp, readFile, writeFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  wclRoot = await mkdtemp(path.join(tmpdir(), "tracker-wcl-"));
+  for (const dir of ["data", "src"]) await cp(path.join(ROOT, dir), path.join(wclRoot, dir), { recursive: true });
+  const at = f => path.join(wclRoot, "data", f), now = new Date().toISOString();
+  const specs = plantLeaderboards(JSON.parse(await readFile(at("specs.json"), "utf8")), now);
+  await writeFile(at("specs.json"), JSON.stringify(specs));
+  await writeFile(at("wcl-coverage.json"), JSON.stringify(plantedCoverage(specs, now)));
+  const { build } = await import("../src/build.mjs");
+  return (await build(wclRoot)).outPath;
+})();
+const wclUi = (name, fn) => test(name, skipOpts, async t => {
+  const file = await wclPage(), { page, errors } = await newPage("", file);
+  try {
+    await fn(page, payload(file), t);
+    assert.deepEqual(errors, [], `page errors: ${errors.join(" | ")}`);
+  } finally {
+    await page.close();
+  }
+});
+
+test.after(async () => {
+  if (browser) await browser.close();
+  if (wclRoot) await (await import("node:fs/promises")).rm(wclRoot, { recursive: true, force: true });
+});
 
 /* Drive the View control for any source id. The rebrand replaced the per-source
    buttons with a select (consensus and projection keep buttons), so tests select tier
@@ -1256,8 +1292,7 @@ ui("Sharing: local files offer selectable public links at 320px, including two p
 
 /* ---------- Compare all: the full-roster matrix ---------- */
 
-ui("Compare all shows each source's OWN letters and each role's OWN ranks", async page => {
-  const data = payload();
+wclUi("Compare all shows each source's OWN letters and each role's OWN ranks", async (page, data) => {
   await page.click("#allbtn");
   await page.waitForSelector("table.alltab tbody tr");
 
@@ -1338,8 +1373,8 @@ function wclCellExpected(cuts,s,bracket,id){
     latest:metric?.sample?.newestRun?[`Latest log ${metric.sample.newestRun.slice(0,10)} UTC`]:[]};
 }
 
-ui("current WCL comparisons select one encounter and keep historical aggregates optional", async page => {
-  const data=payload(), inventory=data.wclCoverage.encounters, cuts=wclCutsOf(data);
+wclUi("current WCL comparisons select one encounter and keep historical aggregates optional", async (page, data) => {
+  const inventory=data.wclCoverage.encounters, cuts=wclCutsOf(data);
   for(const width of [1440,390]){
     await page.setViewportSize({width,height:1000});
     await page.evaluate(()=>document.getElementById("allbtn").click());
@@ -1396,8 +1431,8 @@ function applyWclFixture(plan,specs=SPECS,cuts=WCL_CUTS){
   }
 }
 
-ui("a WCL cell dates what it shows: the cut's own check, the sample it kept, or nothing", async page => {
-  const data=payload(), bracket='mplus', selected=data.wclCoverage.encounters.mplus.at(-1);
+wclUi("a WCL cell dates what it shows: the cut's own check, the sample it kept, or nothing", async (page, data) => {
+  const bracket='mplus', selected=data.wclCoverage.encounters.mplus.at(-1);
   const run=data.wclCoverage.checkedAt, daysBefore=n=>new Date(Date.parse(run)-n*864e5).toISOString();
   const [checked,kept,undated]=data.specs.filter(s=>wclMetricOf(s,bracket,selected.id));
   assert.ok(undated,`fixture has three leaderboard samples in ${selected.name}`);
@@ -1439,8 +1474,7 @@ function setWclStatus([where,status]){
   }
 }
 
-ui("WCL coverage distinguishes insufficient logs, failed collection, and retained measurements", async page => {
-  const data=payload();
+wclUi("WCL coverage distinguishes insufficient logs, failed collection, and retained measurements", async (page, data) => {
   const cut=data.wclCoverage.cuts.find(c=>data.specs.some(s=>s.class===c.class && s.spec===c.spec
     && s.metrics.some(m=>m.bracket===c.bracket && m.sample?.kind==='leaderboard-entries' && m.sample.encounterId===c.encounterId && m.rank)));
   assert.ok(cut,'fixture has a ranked leaderboard sample');
@@ -1466,8 +1500,7 @@ ui("WCL coverage distinguishes insufficient logs, failed collection, and retaine
     'a missing receipt never implies a verified current sample');
 });
 
-ui("the Ladder defaults to current WCL and keeps empty encounters selectable", async page => {
-  const data=payload();
+wclUi("the Ladder defaults to current WCL and keeps empty encounters selectable", async (page, data) => {
   await page.click('#ladderbtn');
   assert.match(await page.locator('.lgrp .fopt[aria-pressed="true"]').getAttribute('data-key'),/Leaderboard/);
   for(const bracket of ['raid','mplus']){
@@ -2090,10 +2123,19 @@ ui("between cycles, a post-launch hotfix and the tier set are reachable in the l
   // pin. Out of scope is a reported skip, never a silent pass (2026-10-04 audit, F71).
   if (data.meta.phases.ptr) { t.skip("a PTR cycle is open: the live lanes and the live tier-set box are pinned by the cycle-open invariants"); return; }
   const liveSince = data.meta.phases.liveSince ?? "";
-  const target = data.specs.find(s =>
-    (s.buildChanges ?? []).some(b => b.kind === "hotfix" && (!liveSince || b.date >= liveSince)) &&
-    s.tierSet && s.ptr);
+  const hotfixed = s => (s.buildChanges ?? []).some(b => b.kind === "hotfix" && (!liveSince || b.date >= liveSince));
+  /* A season's first days have no hotfix yet, and those are the days this invariant is for: the
+     flip is what hid the content. Then the launch notes and a hotfix are planted (2026-12-21). */
+  const early = !data.specs.some(hotfixed);
+  const target = data.specs.find(s => (early || hotfixed(s)) && s.tierSet && s.ptr);
   assert.ok(target, "fixture must hold a spec with a post-launch hotfix entry, a tierSet and a writeup — if none exists the invariant is vacuous");
+  if (early) await page.evaluate(([cls, spec, date, patch]) => {
+    const lines = [{ text: "Fixture change", classWide: false }];
+    SPECS.find(s => s.class === cls && s.spec === spec).buildChanges.unshift(
+      { kind: "hotfix", realm: "live", date, forumUrl: "https://example.com/hotfix", lines },
+      { kind: "patch-notes", patch, date, forumUrl: "https://example.com/notes", lines });
+    render();
+  }, [target.class, target.spec, liveSince, data.meta.phases.liveLabel]);
 
   const seen = await page.evaluate(([cls, spec]) => {
     const row = [...document.querySelectorAll(".row.clickable")].find(r =>
@@ -2919,10 +2961,9 @@ ui("retained rating disclosure names each older contributor and its share withou
   assert.match(text, /^Older ratings still in the consensus: /);
   expected.forEach((e, i) => {
     assert.ok(text.includes(e.name), `${e.name} is named`);
-    for(const d of e.dates){
-      assert.ok(text.includes(d), `${e.name}: ${d} is stated`);
-      assert.ok(d < (e.kind === 'published' ? live.since : live.latest), `${e.name}: ${d} predates its cutoff`);
-    }
+    // Several dates are printed as one span, "first to last", so only its two ends are in the text.
+    for(const d of [e.dates[0], e.dates.at(-1)]) assert.ok(text.includes(d), `${e.name}: ${d} is stated`);
+    for(const d of e.dates) assert.ok(d < (e.kind === 'published' ? live.since : live.latest), `${e.name}: ${d} predates its cutoff`);
     for(const [b, x] of Object.entries(e.brackets)){
       assert.ok(text.includes(`${Math.round(x.minShare*100)}%`), `${e.name} ${b}: its share is stated`);
       assert.ok(x.cells <= live.cells[i][b], `${e.name} ${b}: every cell it counts still averages it in`);
@@ -3701,7 +3742,9 @@ ui("Compare all: its Era switch moves the page's era, and each view draws its ow
   const ptr = await allCols(page);
   assert.equal(await pressed(), "ptr");
   assert.equal(await page.evaluate(() => document.activeElement?.dataset?.aera), "ptr", "the switch keeps keyboard focus through the redraw");
-  assert.deepEqual(ptr.slice(0, 3), ["nm", "projection", "consensus"], "the PTR view leads with the forecast, then the live consensus");
+  // Over a frozen record the PTR view has no lens of its own (ptrTabLens), so the page's current one leads.
+  assert.deepEqual(ptr.slice(0, 3), ["nm", ...(frozen ? ["consensus", "projection"] : ["projection", "consensus"])],
+    "the PTR view leads with the forecast, then the live consensus");
   assert.equal(ptr.includes("c:delta"), !frozen, "the gap to the live consensus shows while the forecast is a live computation");
   for (const k of ["c:outlook", "c:takes", "c:notes", "c:bugs"]) assert.ok(ptr.includes(k), `the PTR view draws ${k}`);
   assert.ok(!ptr.includes("m:wcl") && !ptr.some(k => liveIds.includes(k)), `no live column in the PTR view: ${ptr.join(" ")}`);
@@ -3877,7 +3920,7 @@ ui("Compare all: the forecast gap keeps the published baseline while outdated li
 
 /* A PTR measurement column shows once a spec has a row for it. The series are keyed to the open
    cycle, so before its logs land every cell was a dash, and visible text now says so instead. */
-ui("Compare all: a PTR measurement column with no rows is not drawn, and the table says why", async page => {
+ui("Compare all: a PTR measurement column with no rows is not drawn, and the table says why", async (page, t) => {
   await page.evaluate(cycle => {
     PHASE.ptr = cycle; PHASE.ptrSunset = false; state.era = "both";
     for (const s of SPECS) { s.metrics = (s.metrics || []).filter(m => !Object.values(PTRNAMES).some(n => Object.values(n).includes(m.name))); delete s.ptrDummy; }
@@ -3889,6 +3932,9 @@ ui("Compare all: a PTR measurement column with no rows is not drawn, and the tab
   assert.ok(!cols.some(k => ptrKeys.includes(k)), `no empty PTR column: ${cols.join(" ")}`);
   assert.match(await page.$eval("#all-eranote", e => e.textContent), /No Test PTR logs are on file yet/);
 
+  // Between cycles the page ships no series names: every column shares one empty list, so no
+  // single series can land. The checks above have run by then.
+  if (await page.evaluate(() => PTRNAMES.raidTestingScore === PTRNAMES.robydoby)) { t.skip("no PTR cycle is open: one landed series was not checked"); return; }
   await page.evaluate(() => {
     for (const role of ["DPS", "Healer", "Tank"]) PTRNAMES.raidTestingScore[role] = "UI test PTR score";
     SPECS.find(s => s.role === "DPS").metrics.push({ name: "UI test PTR score", bracket: "raid", source: "warcraftlogs", value: 50, unit: "/100", rank: null, n: 5 });
@@ -3921,8 +3967,10 @@ test("a deep link followed in an open tab is applied; an in-page anchor and the 
 
     await page.click('#roleseg button[data-role="Tank"]');
     await page.waitForTimeout(400);
+    // Between cycles the page has one era, live, and its links say so.
+    const { ptr, ptrSunset } = payload().meta.phases, era = ptr && !ptrSunset ? "" : "era=live&";
     assert.deepEqual(await page.evaluate(() => ({ same: window.__sameDocument, role: state.role, hash: location.hash })),
-      { same: true, role: "Tank", hash: "#role=Tank" }, "a control still writes the address without a reload");
+      { same: true, role: "Tank", hash: `#${era}role=Tank` }, "a control still writes the address without a reload");
   } finally { await page.close(); }
 });
 
