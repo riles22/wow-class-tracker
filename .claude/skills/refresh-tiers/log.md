@@ -25,6 +25,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-22 (~15:15 UTC, local scheduled run) — Icy Veins and Wowhead unchanged; Archon 1 raid letter, held for a second read
+
+- Icy Veins (curl, home connection): six pages HTTP 200, one table each, 27/7/6 per bracket, 80 unique, 80 non-null, Devourer present, titles 12.1.7 and Season 2 bodies, `dateModified` 2026-11-30 on all six. 0 letter changes; `snapshot` 2026-12-22, `published` unchanged.
+- Wowhead (Brave, `navigator.brave` object, ordinary loads): one `[tier-list=rows]` block per page, 80 unique, titles Midnight Season 2. Page dates 12-02 / 11-03 / 12-02 (raid) and 10-22 / 10-13 / 10-23 (M+), equal to stored. 0 letter changes; `snapshot` 2026-12-22.
+- Archon (Brave, nine pages, no challenge, every hash accepted; Mythic raid and M+ tank `lastUpdated` 12-22, M+ DPS and healer and the Heroic pages 12-21; the M+ pages show Season 2): 1 of 80 letters differs, raid Survival Hunter B → A. First run under the two-read rule: B stays and the A waits in `pendingRatings` (seen 2026-12-22). A read on a later UTC day settles it. No stored letter changed, no `seasonVerified` change, and freeze-season had nothing to freeze.
+- Method was read by the 12-22 nightly and was not repeated.
+
 ## 2026-12-22T06:32:42.000Z — nightly agent notes
 
 - 2026-12-22 nightly: Method raid 40/40 + M+ 40/40 (curl, HTTP 200), Midnight Season 2 body, 0 moves, snapshot 2026-12-22, published unchanged (raid 2026-08-10, M+ 2026-10-14). Icy Veins 6/6 HTTP 403, Wowhead 6/6 HTTP 202 WAF challenge, Archon 403 on both brackets: letters, snapshots (2026-12-21 from the local run), published and seasonVerified untouched. No seasonVerified change.

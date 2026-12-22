@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-22 (~15:20 UTC, local scheduled run) · 1 video read · 2 takes · 0 metaNotes · queue 0→0
+
+44 of 44 feeds read; 199 unseen in-cycle videos (since 2026-12-03). Anonymous yt-dlp lane: the first caption landed, the second (AutomaticJak uc1e8CtMPDI) answered HTTP 429 and the loop stopped there with no retry. The queue is empty, so the in-browser lane had nothing to do.
+
+- Obli YMkX968e_XQ (12-22, Thraegar's Stand as Frost on the 12.2 PTR): two 12.2 PTR M+ takes from his opening and closing words. Frost buff, his first 12.2 Frost read; Unholy mixed, superseding his 12-09 Unholy read, which predates the December 10 cut to the 2-set. Not recorded: the dungeon walk-through, his boss-by-boss remarks on Frost against Unholy, how long Breath of Sindragosa now lasts (a mechanic), and an aside on Outlaw, which is outside his scope.
+- Left unseen for a later run: AutomaticJak uc1e8CtMPDI ("Blizzard Never Found Another Mythic+") and his PTR M+ healing stream, Sha's PTR streams, izen's delve video, NeekapHere's weekly news and the rest of the backlog. Shadarek's PTR stream fsuKljReOAg was live during the run, so it has no captions yet.
+
 ## 2026-12-22T06:32:42.000Z — nightly agent notes
 
 - 2026-12-22 nightly: 44/44 feeds HTTP 200 (26 drew transient 503s on the first pass, cleared by paced retries; Pkpawner last); keyword self-test passed. Supadata summary verdict ok, 0 requested (queue empty), 55 counted requests/30d. Nothing queued. Left unseen (not queued): streams and key-run PoVs (Sha 'More PTR Stuff' x2, Bansherz, Critcake, Hopeful, AutomaticJak PTR M+ stream, LBNinja7), WoW: Forever (Psybear, Shindigg, Supatease x3, Bansherz Hyjal PoV), Dalaran Gaming PvP duels and S2 reward roundup, izen 12.2 transmog toy video, NeekapHere 'This Week In WoW December 22nd' (news roundup, no title signal). Lead only, unverified: Neekap's description says the patch was 'pushed back' to reduce bugs; no official post found this run, so the 12.2 date and PHASE_FLIP_DUE stay owner matters. No takes or metaNotes added.
