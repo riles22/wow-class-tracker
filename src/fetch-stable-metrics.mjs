@@ -84,7 +84,7 @@ export async function fetchMetricPage(url, { fetchImpl = fetch, pause = sleep, t
   return result;
 }
 
-export async function collectStableMetrics({ roster, liveSeason = PHASES.liveSeason, checkedAt = new Date().toISOString(), ...transport }) {
+export async function collectStableMetrics({ roster, liveSeason = PHASES.liveSeason, liveSince = PHASES.liveSince, checkedAt = new Date().toISOString(), ...transport }) {
   validateRoster(roster);
   if (!/^\d{4}-\d{2}-\d{2}T/.test(checkedAt) || Number.isNaN(Date.parse(checkedAt))) throw new Error("Invalid collection timestamp");
   const evidence = { schemaVersion: 1, checkedAt, liveSeason, sources: {} }, updates = { metrics: [] }, retired = [];
@@ -123,9 +123,14 @@ export async function collectStableMetrics({ roster, liveSeason = PHASES.liveSea
         if (blocking.length) throw new Error(`Omitted ${blocking.map(m => `${metricKey(m)} (${m.value}%)`).join(", ")} has a stored share above the ${MYTHICSTATS_RETIRE_MAX_SHARE}% retirement bound; source held for review`);
         retire = omittedStored.map(m => ({ class: m.class, spec: m.spec, source, bracket: m.bracket, name: m.name }));
         receipt.retiredSpecs = retire.map(metricKey);
+        // An unchanged share keeps its old date only inside the live season. The page names its
+        // season, so an equal number from before liveSince is a new observation; keeping the old
+        // date mixed two seasons in one ranking, which validation refuses with no approval
+        // input, so one 0.1% share could block every Season 3 night (audit 2026-12-21, B1).
         if (parsed[0].sourceAsOf === null) rows = rows.map(row => {
           const previous = existingMetric(roster, row);
-          return previous?.value === row.value && validDate(previous.asOf) ? { ...row, asOf: previous.asOf } : row;
+          return previous?.value === row.value && validDate(previous.asOf) && (!liveSince || previous.asOf >= liveSince)
+            ? { ...row, asOf: previous.asOf } : row;
         });
       } else receipt.dateBasis = "source-time-datetime";
       for (const row of rows) {
