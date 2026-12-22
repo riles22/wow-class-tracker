@@ -848,7 +848,7 @@ export function checkAnomaly(nowState, baselineSpecs, bands, limits, ack) {
   if (vanished > 0) {
     const what = `consensus COVERAGE LOSS vs last snapshot: ${vanished} cell${vanished === 1 ? "" : "s"} went from a letter to no letter at all (every rating source for that spec+bracket dropped out)`;
     if (typeof ack === "string" && ack.trim()) notes.push(`${what} — acknowledged by trusted input: ${ack.trim()}`);
-    else errors.push(`${what} — if this is the Season-2 transition (liveSeason flipped while the live lists still verify as the old season), re-run with the anomaly_ack workflow input naming the flip; otherwise a source parse has failed silently`);
+    else errors.push(`${what} — if this is a season switch (liveSeason flipped while the live lists still verify as the old season), re-run with the anomaly_ack workflow input naming the flip; otherwise a source parse has failed silently`);
   }
   return { errors, notes, twoBand, total, vanished };
 }
