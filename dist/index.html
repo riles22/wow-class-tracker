@@ -233,6 +233,8 @@ try {
   a.patchchip{position:relative; display:inline-flex; align-items:center; min-height:27px; padding-block:0; text-decoration:none}
   a.patchchip::before{content:""; position:absolute; inset:-6px -4px}
   a.patchchip::after{content:"›"; margin-left:5px; letter-spacing:0}
+
+  @media(max-width:339px){ a.patchchip::after{content:none} }
   a.patchchip:hover{background:color-mix(in srgb,var(--gold) 12%,transparent)}
   a.patchchip:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px}
   .brandlink{display:inline-block; line-height:0; border-radius:10px}

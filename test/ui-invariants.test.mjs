@@ -2831,6 +2831,10 @@ test("phone roles stay available, all drawer text fits and landscape leaves the 
     await page.goto("file://" + DIST);
     await page.waitForFunction(pageStarted);
     assert.ok((await page.locator('.topbar').boundingBox()).height <= 110, 'identity, then search and tools');
+    // Letters are drawn a little wider on some systems, so fitting here is not enough.
+    const right = await page.locator('.topbar .patchchip').evaluate(el=>el.getBoundingClientRect().right);
+    const room = (await page.locator('.topbar .gameswitch').boundingBox()).x - right;
+    assert.ok(room >= 14, 'the identity line has room to spare: '+room+'px');
     assert.equal(await page.locator('#ctlfold').evaluate(el=>el.open), false);
     const tank = page.locator('#roleseg [data-role="Tank"]');
     await tank.tap();
