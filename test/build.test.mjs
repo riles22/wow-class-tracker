@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { build, eraTokensFor, interactivePayload, stripTemplateNotes, robotsTxt, SITE_URL, staticGridHTML, staticGridRows,
+import { build, eraTokensFor, forecastSummaryHTML, interactivePayload, stripTemplateNotes, robotsTxt, SITE_URL, staticGridHTML, staticGridRows,
   STATIC_GRID_TOKEN, SPEC_PAGE_LINKS_TOKEN } from "../src/build.mjs";
-import { buildPayload, buildRealmOf, comparePatchVersions, hasForecast, phasePatch, projectionFor, SNAPSHOT_PHASE } from "../src/render.mjs";
+import { buildPayload, buildRealmOf, comparePatchVersions, hasForecast, phasePatch, projectionFor, PROJECTION_VERSION, SNAPSHOT_PHASE } from "../src/render.mjs";
 import { consensusFromVotes } from "../src/normalize.mjs";
 import { inlineScripts } from "../src/html-safety.mjs";
 import { specPageLinksHTML, specPageName, specPagePlan, SPEC_PAGE_DIR } from "../src/render-spec-page.mjs";
@@ -85,10 +85,12 @@ test("build produces the tracker and fetchable launcher icons", async () => {
     for (const name of ["Outlaw", "Devourer", "Mistweaver", "Beast Mastery"]) {
       assert.ok(html.includes(name), `missing spec ${name}`);
     }
-    // Script-injection safety: the payload must not contain a raw "<".
-    const payloadLine = html.split("\n").find(l => l.includes("const DATA ="));
-    assert.ok(payloadLine, "DATA constant missing");
-    assert.ok(!payloadLine.slice(payloadLine.indexOf("=")).includes("</"), "payload must escape < characters");
+    // Script-injection safety: neither part of the payload may contain a raw "</".
+    for (const start of ["const DATA = ", "landText(["]) {
+      const line = html.split("\n").find(l => l.startsWith(start));
+      assert.ok(line, `${start} line missing`);
+      assert.ok(!line.includes("</"), "payload must escape < characters");
+    }
     const published = readPageData(html);
     assert.ok(Array.isArray(published.creatorCredits), "publication must carry credits from the complete archive");
     const full = buildPayload(await loadData(root));
@@ -182,6 +184,10 @@ test("build produces the tracker and fetchable launcher icons", async () => {
       "masthead chip must carry the PHASES-derived era");
     assert.ok(html.includes(`<span class="pc-short">${eraDisplay}</span>`),
       "…and its phone form must carry the era too, so attribution survives a mobile screenshot");
+    // While a cycle is open the chip opens its forecast, and one summary of it is in the page (2026-12-23).
+    const cycleOpen = !PHASES.ptrSunset && /\bPTR\b/i.test(PHASES.ptr?.label ?? "");
+    assert.equal(html.split('<a class="patchchip" href="#src=projection&amp;era=ptr"').length - 1, cycleOpen ? 1 : 0, "the chip is a link only while there is a forecast to open");
+    assert.equal(html.split('id="forecast-summary"').length - 1, cycleOpen ? 1 : 0);
     assert.ok(html.includes(`${PHASES.liveLabel} / ${seasonName(PHASES.liveSeason)}`), "baseline line must carry liveLabel + season");
     /* The feed heading: an open PTR cycle's build feed carries its patch label; between
        cycles it is named for the SEASON (2026-09-25), because the list is the season's feed
@@ -797,11 +803,40 @@ test("a placeholder's name inside the data is only text (audit 2026-12-21, C4)",
     const line = feed.builds[0].label += ` ${words.join(" ")} $& $1`;
     await writeFile(feedPath, JSON.stringify(feed, null, 2) + "\n");
     const html = await readFile((await build(root)).outPath, "utf8");
-    const data = html.split("\n").find(l => l.includes("const DATA =")).match(/const DATA = (.*);$/)[1];
+    const [data, late] = ["const DATA = ", "landText(["].map(start => html.split("\n").find(l => l.startsWith(start)));
     assert.equal(readPageData(html).ptrBuilds.builds[0].label, line, "the line reaches the page as it was written");
+    assert.deepEqual([data.includes("$& $1"), late.includes("$& $1")], [false, true], "the patch feed's text travels in the last script");
+    assert.ok(html.lastIndexOf("<script>") < html.indexOf(late), "nothing follows it");
     for (const script of inlineScripts(html)) assert.doesNotThrow(() => new Script(script));
-    assert.doesNotMatch(html.replace(data, () => ""), /__[A-Z_]+__/, "every real placeholder is filled");
+    assert.doesNotMatch(html.replace(data, () => "").replace(late, () => ""), /__[A-Z_]+__/, "every real placeholder is filled");
   } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test("the forecast summary prints a letter only where there is evidence, beside the live one, and only while a cycle is open", () => {
+  const guess = (tier, score, confidence, evidenceWeight = 1) => ({ tier, score, confidence, parts: { evidenceWeight } });
+  const none = guess("C", 50, "prior-only", 0);
+  const spec = (cls, name, role, projection, live) => ({ class: cls, spec: name, role, projection: { raid: projection[0], mplus: projection[1] },
+    consensus: { raid: live[0] && { tier: live[0] }, mplus: live[1] && { tier: live[1] } } });
+  const published = { meta: {}, specs: [
+    spec("Priest", "Holy", "Healer", [none, none], ["A", "A"]),
+    spec("Mage", "Frost", "DPS", [guess("A", 80, "low"), guess("B", 60, "medium")], ["B", "C"]),
+    spec("Rogue", "Out<law>", "DPS", [none, guess("S", 95, "medium")], [null, "B"]),
+  ] };
+  const phases = { seasonOrder: ["s1", "s2"], liveSeason: "s2", liveLabel: "12.1", ptr: { marker: "12.2-PTR", label: "12.2 PTR" } };
+  const html = forecastSummaryHTML(published, phases);
+  assert.ok(html.includes("So far it covers 2 of 3 specs. Confidence is low for 1 of its 3 grades. Specs with no 12.2 evidence yet (1) show their live grade."), html.slice(0, 700));
+  assert.deepEqual([...html.matchAll(/<tr><th scope="row">(.*?)<\/th><td>(.*?)<\/td><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)].map(m => m.slice(1)), [
+    ["Out&lt;law&gt; Rogue", "DPS", "No read <span>(live —)</span>", "<b>S</b> <span>(live B)</span>"],
+    ["Frost Mage", "DPS", "<b>A</b> <span>(live B)</span>", "<b>B</b> <span>(live C)</span>"],
+  ], "best forecast first, escaped, and a spec with nothing to go on is counted instead of listed");
+  assert.ok(html.includes('href="#src=projection&amp;era=ptr"') && html.includes("not a published tier list"));
+
+  for (const closed of [{ ...phases, ptr: null }, { ...phases, ptrSunset: true }, { ...phases, ptr: { ...phases.ptr, label: "12.2" } }])
+    assert.equal(forecastSummaryHTML(published, closed), "", "no cycle, no section");
+  const early = forecastSummaryHTML({ ...published, specs: published.specs.slice(0, 1) }, phases);
+  assert.ok(early.includes("No spec has enough 12.2 evidence for a grade yet") && !early.includes("<table"), "a cycle's first days");
+  const frozen = forecastSummaryHTML({ ...published, meta: { frozenForecast: { date: "2030-02-01", projectionVersion: PROJECTION_VERSION } } }, phases);
+  assert.ok(frozen.includes("Our forecast for 12.2, saved on 2030-02-01, before release. It covers 2 of 3 specs."));
 });
 
 test("the static grid follows the page's default order, dashes an unrated bracket and escapes its text", () => {
