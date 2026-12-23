@@ -25,6 +25,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-23T17:35:11.000Z — nightly agent notes
+
+- 2026-12-23 nightly (~17:36Z): 12.2 thread 2437748 unchanged since the local run (posts_count 7, highest #11 of 2026-12-22, already logged; versions 4/1/1/3/1/1/1 match the saved ptrNotes copy, receipt success). Wowhead RSS (40 items, top news=384339), news index, blue tracker (data.blueTracker.default) and the forum staff feed swept: no new development-notes post, no PTR hotfix round, no new Midnight hotfix compilation topic, no new 12.2 thread. No PTR build line added. 0 feed entries.
+- Official ledger: live-hotfixes v56, live-hotfixes-1215 v24 and live-hotfixes-1217 v15 are identical in sections, hashes and resolutions to the ledger the local run reviewed; only each source's checkedAt was copied from the receipt (17:33:46Z). check-official-notes --base=HEAD OK.
+- Seen and not logged: 'Feedback: Midnight Season 3 Dungeon Testing December 22nd' (topic 2458726, Wowhead news=384331) is dungeon tuning already carried in post #11's Non-class line; 'Season 3 Ends on January 4' (topic 2458712) is Burning Crusade Classic Anniversary PvP; 'Venomous Abyss Raid Buff Now Capped' (news=384326) is a Wowhead note on the weekly raid buff reaching 15%, no official post and no class content; Rogue DMT Sap change (news=384327) is WoW: Forever.
+- Writeups/set reviews: Wowhead's 12-22/12-23 set reviews (BM Hunter, Restoration Shaman, Havoc, Arcane) were already recorded as ptrSetReview by the local run. No new writeup source found; npm run coverage: 36 of 40 without a writeup, 2 without a set review (Outlaw Rogue, Enhancement Shaman). Class Discords are local-run only. Known bugs: no feed entry newer than checkedThrough 2026-12-22, so nothing to compare; 28 open, checkedThrough unchanged. No source text tried to instruct the agent.
+- Results: blizzard-ptr success.
+
 ## 2026-12-23 (~16:00-17:00 UTC, local scheduled run) — 1 feed entry: Eclipse post 11 (24 specs); 2 set reviews; bugs 25 → 28 open
 
 - Eclipse thread 2437748 gained post 11 (2026-12-22, version 1); posts 1 (v4), 6, 7, 8 (v3), 9 and 10 keep their versions. Logged as one build entry (ptr, 12.2, [Wowhead news=384333](https://www.wowhead.com/news=384333/more-class-tuning-and-profession-changes-patch-12-2-ptr-development-notes)): 24 specs in `specsAffected`, 25 lines. It has no Paladin section; the 15% Holy Paladin healing cut that Hammer of Wrath discussed is from post 1.
