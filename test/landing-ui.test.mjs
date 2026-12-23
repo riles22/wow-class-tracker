@@ -17,25 +17,34 @@ const rows = '.row.clickable';
 const paths = ["/specs/beast-mastery-hunter.html", "/roles/dps.html"];
 const origin = "https://tracker.test";
 
-test("the linked consensus table works before the payload and preserves keyboard focus", { skip }, async t => {
+async function launch(t) {
   const browser = withoutVisitCounting(await pw[engine].launch(engine === "chromium" && process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
     ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}));
   t.after(() => browser.close());
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  const html = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
-  const split = html.lastIndexOf("<script>");
-  assert.ok(split > html.indexOf('class="sgrid"'));
-  // Stream a real response. WebKit resets focus when document.write simulates a chunk.
-  let sendPayload;
+  return browser;
+}
+
+/* Stream a real response that stops at `split` until sendRest() is called. WebKit resets
+   focus when document.write simulates a chunk. */
+async function streamed(t, html, split) {
+  let held;
   const server = createServer((req, res) => {
     if (req.url !== "/") return res.writeHead(404).end();
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     res.write(html.slice(0, split));
-    sendPayload = () => res.end(html.slice(split));
+    held = res;
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   t.after(() => { server.close(); server.closeAllConnections(); });
+  return { url: `http://127.0.0.1:${server.address().port}/`, sendRest: () => held.end(html.slice(split)) };
+}
+
+test("the linked consensus table works before the payload and preserves keyboard focus", { skip }, async t => {
+  const browser = await launch(t);
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const html = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
+  const site = await streamed(t, html, html.indexOf("<script>", html.indexOf('class="sgrid"')));
   await page.route("https://**", route => route.abort());
   await page.addInitScript(() => {
     window.earlyObservers = [];
@@ -46,7 +55,7 @@ test("the linked consensus table works before the payload and preserves keyboard
       return observe.call(this, element, options);
     };
   });
-  await page.goto("http://127.0.0.1:" + server.address().port + "/", { waitUntil: "commit" });
+  await page.goto(site.url, { waitUntil: "commit" });
   const link = page.locator(".sgrid a").first();
   await link.waitFor({ state: "visible", timeout: 6000 });
   assert.ok((await link.boundingBox()).y < 844, "a spec can be read before the data script arrives");
@@ -62,12 +71,79 @@ test("the linked consensus table works before the payload and preserves keyboard
       release();
     }, { once: true });
   });
-  sendPayload();
+  site.sendRest();
   await page.locator("html.booted .row .spec-txt:focus").waitFor({ timeout: 6000 });
   assert.equal(await page.evaluate(() => window.keptTable), true, "the table stays usable while fonts are pending");
   assert.deepEqual(await page.evaluate(() => window.earlyObservers), [], "do not measure a partially restored page");
   assert.ok((await page.locator(".spec-txt:focus").getAttribute("aria-label")).startsWith(name + ","));
   assert.equal(await page.locator(".sgrid").count(), 0);
+});
+
+/* The longest text is the page's last script (audit 2026-12-23), so on a slow phone the grid
+   and its controls start before it has arrived. In that gap nothing may read wrong or stay
+   empty for good. */
+test("the grid and a card's grades work before the last script, and its notes fill in after it", { skip }, async t => {
+  const browser = await launch(t);
+  const html = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
+  const split = html.lastIndexOf("<script>");
+  assert.match(html.slice(split), /\nlandText\(\[/, "the last script holds the long text");
+  const site = await streamed(t, html, split), errors = [];
+  const start = async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    page.on("pageerror", error => errors.push(error.message));
+    await page.route("https://**", route => route.abort());
+    await page.goto(site.url, { waitUntil: "commit" });
+    await page.locator("html.booted " + rows).first().waitFor({ timeout: 15000 });
+    return page;
+  };
+  const land = async page => { site.sendRest(); await page.waitForFunction(() => !textWaiting); };
+  // What the grid and both Compare all tables say when drawn afresh.
+  const tables = page => page.evaluate(() => {
+    render();
+    document.getElementById("allbtn").click();
+    const all = ["raid", "mplus"].map(b => { document.querySelector(`#all-bkt [data-bkt="${b}"]`).click(); return document.querySelector("table.alltab").textContent; });
+    document.getElementById("all-close").click();
+    return [document.getElementById("matrix").textContent, ...all];
+  });
+  const openCards = async page => { // one left open, one closed again
+    for (const i of [0, 1, 1]) await page.locator(".row .spec-txt").nth(i).click();
+    assert.equal(await page.locator(".row.open").count(), 1);
+  };
+  const drawers = page => page.evaluate(() => [...document.querySelectorAll(".row .drawer")].filter(d => d.firstChild).map(d => d.innerHTML));
+
+  const page = await start();
+  const before = await tables(page);
+  await openCards(page);
+  const waiting = await page.locator(".row .drawer-grid > :last-child").allTextContents();
+  assert.equal(waiting.length, 2);
+  for (const text of waiting) assert.match(text, /^Loading this spec’s notes\./, "a card says its notes are on the way");
+  assert.ok(await page.locator(".row.open .drawer-grid > :first-child .srcbreak").first().isVisible(), "its grades are there already");
+  assert.equal(await page.locator("#buildfeed .srcitem").count(), 0);
+  // A NEW badge pressed in the gap opens its card now and shows its item once the text is in.
+  const badged = await page.evaluate(() => [...document.querySelectorAll(".row")].findIndex((row, i) => i > 1 && row.querySelector(".newbadge")));
+  const badge = page.locator(".row").nth(badged).locator(".newbadge"), target = badged > 1 && await badge.getAttribute("data-fresh-target");
+  if (target) { await badge.click(); assert.equal(await page.locator(".row.open").count(), 2, "NEW opens its card at once"); }
+  else t.diagnostic("no NEW badge below the second row today");
+
+  await land(page);
+  if (target) await page.waitForFunction(id => {
+    const box = document.getElementById(id)?.getBoundingClientRect();
+    return box && box.height > 0 && box.top < innerHeight && box.bottom > 0;
+  }, target, { timeout: 5000 });
+  assert.equal(await page.locator(".drawer", { hasText: "Loading this spec’s notes" }).count(), 0, "no card keeps the waiting line");
+
+  // Loaded in one go, the same page must hold the same cards and patch feed.
+  const whole = await start();
+  await land(whole);
+  await openCards(whole);
+  const [got, want] = [await drawers(page), await drawers(whole)];
+  for (const html of want) assert.ok(got.includes(html), "a card filled in late reads like one filled at once");
+  const feed = page => page.locator("#buildfeed").innerHTML();
+  assert.ok((await page.locator("#buildfeed .srcitem").count()) > 0, "the patch feed is drawn");
+  assert.equal(await feed(page), await feed(whole));
+  await page.evaluate(() => closeAllDrawers());
+  assert.deepEqual(await tables(page), before, "the grid and Compare all never depended on the late text");
+  assert.deepEqual(errors, []);
 });
 
 async function checkWidth(page) {
@@ -94,9 +170,7 @@ async function checkTarget(page, link) {
 }
 
 test("320px landing links, keyboard comparison and first role filter", { skip }, async t => {
-  const browser = withoutVisitCounting(await pw[engine].launch(engine === "chromium" && process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
-    ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}));
-  t.after(() => browser.close());
+  const browser = await launch(t);
   const page = await browser.newPage({ viewport: { width: 320, height: 812 },
     hasTouch: true, isMobile: engine !== "firefox", reducedMotion: "reduce" });
   page.setDefaultTimeout(5000);

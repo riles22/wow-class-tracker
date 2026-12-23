@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { validateData, loadData } from "./validate.mjs";
-import { buildPayload, publicationPayload, PHASES } from "./render.mjs";
+import { buildPayload, hasForecast, publicationPayload, PHASES, PROJECTION_VERSION } from "./render.mjs";
 import { displayedLivePatch } from "./normalize.mjs";
 import { listScenario, tierListLimits } from "./source-reliability.mjs";
 import { NOT_FOUND_PAGE, notFoundHTML } from "./not-found-page.mjs";
@@ -24,7 +24,7 @@ import { VISIT_COUNTER, VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.
 import { SITE_NOTICE_TOKEN, siteNoticeLinesHTML } from "./site-notice.mjs";
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "./indexnow.mjs";
 import { FONT_ASSETS, FONT_DIR, trackerFontsHTML } from "./fonts.mjs";
-import { packPayload, unpackPayload } from "./payload-pack.mjs";
+import { fillLater, packPayload, unpackPayload } from "./payload-pack.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ICON_ASSETS = ["favicon-192.png", "apple-touch-icon.png"];
@@ -105,6 +105,44 @@ export function staticGridHTML(published, phases = PHASES) {
     `<tbody>\n${rows.join("\n")}\n</tbody>\n</table>`;
 }
 
+// The label of a PTR cycle that is open ("12.2 PTR"). It loses its PTR on launch day.
+const openCycle = phases => !phases.ptrSunset && /\bPTR\b/i.test(phases.ptr?.label) && phases.ptr.label;
+const FORECAST_VIEW = "#src=projection&amp;era=ptr";
+
+/* THE FORECAST BEFORE SCRIPTS RUN (audit 2026-12-23). While a PTR cycle is open the page's
+   title and description promise its forecast, and the served HTML held none of it: a crawler
+   and a no-script reader got the live letters alone. This is one section under the grid with
+   how much the forecast covers, its letters beside the live ones, and a link to the
+   interactive view. A spec with nothing to go on gets no letter (hasForecast), as in the
+   grid. Between cycles there is no section. */
+export function forecastSummaryHTML(published, phases = PHASES) {
+  const cycle = openCycle(phases);
+  if (!cycle) return "";
+  const patch = esc(cycle.replace(/\s+PTR$/i, "")), frozen = published.meta?.frozenForecast;
+  const read = (spec, b) => hasForecast(spec.projection?.[b], frozen?.projectionVersion ?? PROJECTION_VERSION) ? spec.projection[b] : null;
+  const rows = published.specs.map(spec => ({ spec, reads: ["raid", "mplus"].map(b => read(spec, b)) }));
+  const covered = rows.filter(r => r.reads.some(Boolean));
+  const grades = covered.flatMap(r => r.reads.filter(Boolean));
+  const score = ({ reads }) => reads.filter(Boolean).reduce((sum, g, _, all) => sum + g.score / all.length, 0);
+  covered.sort((a, b) => a.spec.role.localeCompare(b.spec.role) || score(b) - score(a) ||
+    a.spec.class.localeCompare(b.spec.class) || a.spec.spec.localeCompare(b.spec.spec));
+  const low = grades.filter(g => g.confidence === "low").length, rest = rows.length - covered.length;
+  const says = !covered.length ? `No spec has enough ${patch} evidence for a grade yet, so every spec shows its live grade.`
+    : `${frozen ? `Our forecast for ${patch}, saved on ${esc(frozen.date)}, before release. It covers` : `Our early estimate of the ${patch} tiers. So far it covers`} ` +
+      `${covered.length} of ${rows.length} specs. Confidence is low for ${low} of its ${grades.length} grades.` +
+      `${rest ? ` Specs with no ${patch} evidence yet (${rest}) show their live grade.` : ""}`;
+  const cell = ({ spec, reads }, i) => {
+    const live = esc(spec.consensus?.[["raid", "mplus"][i]]?.tier ?? "—");
+    return `<td>${reads[i] ? `<b>${esc(reads[i].tier)}</b>` : "No read"} <span>(live ${live})</span></td>`;
+  };
+  const table = covered.length ? `\n<details><summary>${patch} forecast grades beside today's live grades</summary>\n<table class="fctable">\n` +
+    `<thead><tr><th scope="col">Spec</th><th scope="col">Role</th><th scope="col">Raid</th><th scope="col">Mythic+</th></tr></thead>\n<tbody>\n` +
+    covered.map(r => `<tr><th scope="row">${esc(`${r.spec.spec} ${r.spec.class}`)}</th><td>${esc(r.spec.role)}</td>${cell(r, 0)}${cell(r, 1)}</tr>`).join("\n") +
+    "\n</tbody>\n</table></details>" : "";
+  return `<section class="fcsum" id="forecast-summary" aria-labelledby="forecast-summary-h"><h2 id="forecast-summary-h">${esc(cycle)} forecast</h2>\n` +
+    `<p>${says} It is this site's projection, not a published tier list.</p>\n<a class="go" href="${FORECAST_VIEW}">Open the ${patch} forecast</a>${table}</section>`;
+}
+
 /* ERA TOKENS (2026-08-11, docs/era-prose-scope.md item 1). The static masthead/footer
    prose used to hardcode "12.1 PTR" and "12.0.7 / Season 1" — era literals, which are
    DATA, in a template CLAUDE.md rule 4 says holds none. Substituting them at build time
@@ -124,7 +162,7 @@ export function eraTokensFor(phases) {
   const eraDisplay = phases.ptr ? phases.ptr.label : (phases.livePatch?.label ?? phases.liveLabel);
   const live = seasonName(phases.liveSeason);
   // The PTR marker survives launch, but the public label changes on launch day.
-  const preview = !phases.ptrSunset && /\bPTR\b/i.test(phases.ptr?.label) && phases.ptr.label;
+  const preview = openCycle(phases);
   return {
     __ERA_TITLE__: esc(preview
       ? `WoW Tier List · Live S${phases.seasonOrder.indexOf(phases.liveSeason) + 1} + ${preview} Forecast — Spec Tracker`
@@ -134,6 +172,10 @@ export function eraTokensFor(phases) {
     // masthead chip: "12.1 PTR — CURSE OF ULA'TEK" while a cycle's PTR was open, "12.1 — …"
     // off liveLabel once the ptr lane sunset, and the in-season patch once livePatch is set.
     __ERA_CHIP__: `${eraDisplay} — ${phases.patchName.toUpperCase()}`,
+    // While a PTR cycle is open the chip links to its forecast (audit 2026-12-23): on a
+    // phone the forecast's own button sits inside the closed filters.
+    __ERA_CHIP_OPEN__: preview ? `<a class="patchchip" href="${FORECAST_VIEW}" title="Open our ${esc(preview)} forecast">` : `<span class="patchchip">`,
+    __ERA_CHIP_CLOSE__: preview ? `<span class="vh">: open the forecast</span></a>` : "</span>",
     // the phone form of the same chip: the era without the patch name, which is 192px wide
     // and forced its own row in the compressed bar (2026-08-22)
     __ERA_SHORT__: eraDisplay,
@@ -223,6 +265,18 @@ export function interactivePayload(payload) {
   };
 }
 
+/* Text the home page can start without (audit 2026-12-23): only the notes column of an opened card
+   and the footer's patch feed print these fields. They were about a third of the download, and on a
+   slow phone every control waited for them, so they travel in the page's last script. It is still
+   one file with nothing left out. A card's line that announces or edits a tier set stays with the
+   rest of the data, because Compare all counts those lines. Page code that prints one of these
+   fields goes through whenText() in the template. */
+const LATE_TEXT = new Set(["creatorTakes.takes.claim", "creatorTakes.metaNotes.note", "specs.buildChanges.lines.text",
+  "specs.ptrSetReview.summary", "ptrBuilds.builds.label", "community.generalCreators.latest",
+  "community.classes.creators.latest", "community.classes.creators.credential"]);
+const isSetLine = (path, text) => path === "specs.buildChanges.lines.text" && /class set \(new design\)|-Set Bonus:/i.test(text);
+const isLateText = (path, text) => LATE_TEXT.has(path) && !isSetLine(path, text);
+
 export async function build(root = ROOT) {
   const data = await loadData(root);
   const errors = validateData(data, { fullRoster: true });
@@ -263,7 +317,8 @@ export async function build(root = ROOT) {
   const interactive = interactivePayload(pagePayload);
   const baseline = data.historySnapshots.find(s => s.date === pagePayload.meta.movementSince);
   for (const spec of interactive.specs) spec.gradeContext = gradeContext(spec, pagePayload, baseline);
-  const json = JSON.stringify(packPayload(interactive)).replace(/</g, "\\u003c");
+  const inScript = value => JSON.stringify(value).replace(/</g, "\\u003c");
+  const { texts, ...packed } = packPayload(interactive, isLateText);
   // Each static block fills its placeholder exactly once. The report stays reachable
   // without JavaScript even when no comparable grade is ready.
   const staticBlocks = {
@@ -271,14 +326,16 @@ export async function build(root = ROOT) {
     [SPEC_PAGE_LINKS_TOKEN]: specPageLinksHTML(pagePayload),
     __ROLE_LINKS__: roleLinks(),
     __COMPARISON_PATCH__: esc(displayedLivePatch(PHASES)),
+    __FORECAST_SUMMARY__: forecastSummaryHTML(pagePayload),
     __FORECAST_REPORT_LINK__: forecastReportHTML
       ? `<p class="fine"><a href="forecast-report.html">${esc(forecastReportHeading(forecastReport))}</a></p>` : "",
     [SITE_NOTICE_TOKEN]: siteNoticeLinesHTML({ newTab: true }),
     __FONTS__: trackerFontsHTML(),
-    __UNPACK_PAYLOAD__: unpackPayload.toString(),
+    __UNPACK_PAYLOAD__: `${unpackPayload}\n${fillLater}`,
     // The visit counter's three values (src/analytics.mjs), in the head script.
     __GC_ENDPOINT__: VISIT_COUNTER.endpoint, __GC_SCRIPT__: VISIT_COUNTER.script, __GC_INTEGRITY__: VISIT_COUNTER.integrity,
-    __DATA_JSON__: json
+    __DATA_JSON__: inScript(packed),
+    __LATE_TEXT__: inScript(texts)
   };
   for (const token of Object.keys(staticBlocks)) {
     if (template.split(token).length !== 2) throw new Error(`src/template.html must hold the ${token} placeholder exactly once`);

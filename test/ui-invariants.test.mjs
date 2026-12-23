@@ -70,8 +70,9 @@ const reason = !browserType
 /* The page is ready to read once the grid is drawn AND the page-start hold has lifted
    (2026-12-08). Until then everything under the top bar is `visibility:hidden`, and the
    innerText of hidden text is "", so a test that waited for rows alone read empty strings
-   whenever the fonts were slower than the grid. Every wait for a started page uses this. */
-const pageStarted = () => document.querySelectorAll(".row").length > 0 && document.documentElement.classList.contains("booted");
+   whenever the fonts were slower than the grid. Every wait for a started page uses this.
+   The longest text arrives after that (2026-12-23); test/landing-ui.test.mjs covers the gap. */
+const pageStarted = () => document.querySelectorAll(".row").length > 0 && document.documentElement.classList.contains("booted") && !textWaiting;
 
 /* One browser for the whole file; each test gets a fresh page. */
 let browser = null;
@@ -880,6 +881,50 @@ ui("the Ladder shows every name AND every number without panning, at any width",
     await page.keyboard.press("Escape");
     await page.waitForTimeout(150);
   }
+});
+
+/* Audit 2026-12-23. The box compared the query with the spec's own name, so "Warrior" dimmed
+   all 27 DPS bars, both Warriors with them, and a dimmed name was too faint to read. */
+ui("the Ladder search finds a class, says what it found and leaves every name readable", async page => {
+  await page.locator("#ladderbtn").click();
+  await page.waitForFunction(() => !document.querySelector("#ladder-ov.motion-enter"));
+  const search = page.locator("#ladder-search");
+  const look = async query => {
+    await search.fill(query);
+    return page.evaluate(() => {
+      const rows = [...document.querySelectorAll(".ladderrow")], name = g => `${g.dataset.spec} ${g.dataset.cls}`;
+      const rgb = color => color.match(/[\d.]+/g).slice(0, 3).map(Number);
+      const light = c => c.map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const paper = rgb(getComputedStyle(document.querySelector("#ladder-ov .finder-panel")).backgroundColor);
+      const contrast = text => {
+        let seen = 1;
+        for (let el = text; el; el = el.parentElement) seen *= Number(getComputedStyle(el).opacity);
+        const a = light(rgb(getComputedStyle(text).fill).map((v, i) => seen * v + (1 - seen) * paper[i])), b = light(paper);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      };
+      return { all: rows.map(name), hit: rows.filter(g => g.matches(".hit")).map(name), dim: rows.filter(g => g.matches(".dim")).map(name),
+        faint: [...document.querySelectorAll(".laddername, .ladderval")].map(text => [text.textContent, contrast(text)]).filter(([, ratio]) => ratio < 4.5),
+        said: document.getElementById("ladder-hits").textContent };
+    });
+  };
+  const { all, hit, dim, said } = await look("");
+  assert.ok(all.length > 5);
+  assert.deepEqual([hit, dim, said], [[], [], ""], "nothing is marked or announced without a search");
+
+  const cls = await page.locator(".ladderrow").first().getAttribute("data-cls");
+  const found = await look(cls.toUpperCase()), want = all.filter(name => name.includes(cls));
+  assert.ok(want.length > 0);
+  assert.deepEqual(found.hit, want, "every spec of the class is marked");
+  assert.deepEqual(found.dim, all.filter(name => !want.includes(name)), "and only the others recede");
+  assert.ok(found.said.startsWith(`${want.length} of ${all.length} match`) && (want.length > 4 || want.every(name => found.said.includes(name))), found.said);
+  assert.deepEqual(found.faint, [], "a name that recedes keeps 4.5:1");
+  assert.equal(await page.locator("#ladder-hits").getAttribute("role"), "status");
+
+  const words = all.at(-1).toLowerCase().split(" ").reverse().join(" ");
+  assert.ok((await look(words)).hit.includes(all.at(-1)), "words match in any order, as in the page's own search");
+  const nothing = await look("zzz");
+  assert.deepEqual([nothing.hit.length, nothing.dim.length, nothing.faint], [0, all.length, []]);
+  assert.equal(nothing.said, "No spec here matches");
 });
 
 /* Rendered XSS probe. The escaping boundary is the artifact's one load-bearing security
@@ -2410,6 +2455,68 @@ ui("comparison keyboard shortcut returns to the pick and the tray leaves room fo
   assert.ok(await picks.nth(1).evaluate(b=>document.activeElement===b));
 });
 
+/* Audit 2026-12-23. At 1024×500 Top and Close all covered six controls whole in Chromium, nine
+   in Firefox and three in WebKit as the keyboard reached them. */
+ui("the keyboard never stops on a control hidden by the floating buttons or the compare tray", async page => {
+  await page.setViewportSize({ width: 1024, height: 500 });
+  await page.evaluate(() => {
+    const rows = [...document.querySelectorAll(".row")];
+    for (const i of [3, 5]) rows[i].querySelector(".spec-txt").click();
+    for (const i of [0, 1]) rows[i].querySelector(".quickcmp").click();
+  });
+  await page.waitForFunction(() => [...document.querySelectorAll(".row.open .drawer")].filter(d => d.style.maxHeight === "none").length === 2);
+  // Whole: no point of the control is free of the two corners.
+  const stop = () => page.evaluate(() => {
+    const el = document.activeElement, at = (from, size, share) => from + size * share;
+    const under = [...el.getClientRects()].every(box => [0.02, 0.25, 0.5, 0.75, 0.98].every(x => [0.1, 0.5, 0.9].every(y =>
+      document.elementFromPoint(at(box.left, box.width, x), at(box.top, box.height, y))?.closest(".utilbar, .cmp-tray"))));
+    return { name: (el.getAttribute("aria-label") || el.textContent).trim().slice(0, 40), row: [...document.querySelectorAll(".row")].indexOf(el.closest(".row")),
+      own: !!el.closest(".utilbar, .cmp-tray, .cmp-jump"), under };
+  });
+  for (const [key, from, done] of [["Tab", 3, row => row > 5], ["Shift+Tab", 6, row => row >= 0 && row < 3]]) {
+    await page.locator(".row .spec-txt").nth(from).focus();
+    const hidden = [];
+    let stops = 0;
+    for (let at; stops < 260 && !(at && done(at.row)); stops++) {
+      await page.keyboard.press(ENGINE === "webkit" ? key.replace("Tab", "Alt+Tab") : key);
+      at = await stop();
+      // WebKit scrolls to the focused control a moment later.
+      if (at.under && !at.own) { await page.waitForTimeout(120); at = await stop(); }
+      if (at.under && !at.own) hidden.push(at.name);
+    }
+    assert.ok(stops > 20 && stops < 260, `${key}: walked both open cards in ${stops} stops`);
+    assert.deepEqual(hidden, [], `${key}: controls under a floating corner`);
+  }
+});
+
+/* The same audit: both buttons hide themselves once used, which left the focus nowhere. */
+ui("Top and Close all pass keyboard focus on when they hide", async page => {
+  await page.setViewportSize({ width: 1024, height: 500 });
+  const names = page.locator(".row .spec-txt");
+  for (const i of [2, 9, 6]) await names.nth(i).press("Enter");
+  const focused = () => page.evaluate(() => ({ id: document.activeElement.id, row: [...document.querySelectorAll(".row .spec-txt")].indexOf(document.activeElement) }));
+  // A browser may hold a reader's place by itself while content above it folds. Not every one does, nor every time.
+  await page.evaluate(() => { document.documentElement.style.overflowAnchor = "none"; });
+  await page.locator("#closeAll").press("Enter");
+  assert.equal(await page.locator(".row.open").count(), 0);
+  assert.equal((await focused()).row, 6, "Close all returns to the card opened last");
+  const places = await page.evaluate(() => new Promise(done => {
+    const seen = [], end = performance.now() + 900;
+    (function look(){
+      const el = document.activeElement, box = el.getBoundingClientRect();
+      seen.push({ top: Math.round(box.top), clear: document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === el });
+      if (performance.now() < end) requestAnimationFrame(look); else done(seen);
+    })();
+  }));
+  assert.ok(places.length > 3);
+  assert.deepEqual(places.filter(place => !place.clear), [], "which stays on screen while the cards above it fold");
+
+  await page.evaluate(() => window.scrollTo(0, 1500));
+  await page.locator("#toTop.show").press("Enter");
+  assert.equal((await focused()).id, "brandhome", "Top goes to the first control on the page");
+  await page.waitForFunction(() => window.scrollY === 0);
+});
+
 ui("Compare all keeps keyboard focus clear of the pinned Spec column", async page => {
   await page.setViewportSize({width:360,height:800});
   const openedOn = await page.evaluate(() => {
@@ -2724,6 +2831,10 @@ test("phone roles stay available, all drawer text fits and landscape leaves the 
     await page.goto("file://" + DIST);
     await page.waitForFunction(pageStarted);
     assert.ok((await page.locator('.topbar').boundingBox()).height <= 110, 'identity, then search and tools');
+    // Letters are drawn a little wider on some systems, so fitting here is not enough.
+    const right = await page.locator('.topbar .patchchip').evaluate(el=>el.getBoundingClientRect().right);
+    const room = (await page.locator('.topbar .gameswitch').boundingBox()).x - right;
+    assert.ok(room >= 14, 'the identity line has room to spare: '+room+'px');
     assert.equal(await page.locator('#ctlfold').evaluate(el=>el.open), false);
     const tank = page.locator('#roleseg [data-role="Tank"]');
     await tank.tap();
@@ -2760,6 +2871,39 @@ test("phone roles stay available, all drawer text fits and landscape leaves the 
     });
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),812);
   } finally {await page.close();}
+});
+
+/* Audit 2026-12-23. On a phone on its side the two pinned heading rows left Compare all 38px
+   for rows of 71px, and the Legend's Close scrolled away with its first lines. */
+ui("a short screen shows whole Compare all rows, and a scrolled dialog keeps its Close", async page => {
+  const closeInView = id => page.evaluate(id => {
+    const x = document.getElementById(id), box = x.getBoundingClientRect();
+    return box.top >= 0 && box.bottom <= innerHeight && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === x;
+  }, id);
+  for (const [width, height] of [[568, 320], [844, 390], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    const size = `${width}×${height}`;
+    await page.evaluate(() => document.getElementById("allbtn").click());
+    const whole = await page.evaluate(() => {
+      const wrap = document.querySelector("#all-ov .all-wrap"), table = wrap.querySelector("table");
+      wrap.scrollIntoView({ block: "end" });
+      wrap.scrollTop = 200;
+      const pinned = [...table.tHead.rows].map(row => row.cells[1]).filter(cell => getComputedStyle(cell).top !== "auto");
+      const top = Math.max(document.querySelector("#all-ov .finder-head").getBoundingClientRect().bottom, ...pinned.map(cell => cell.getBoundingClientRect().bottom));
+      const bottom = Math.min(innerHeight, wrap.getBoundingClientRect().top + wrap.clientHeight);
+      return [...table.tBodies[0].rows].map(row => row.getBoundingClientRect()).filter(row => row.top >= top - 1 && row.bottom <= bottom + 1).length;
+    });
+    assert.ok(whole >= 2, `${size}: ${whole} whole rows between the headings and the edge`);
+    assert.ok(await closeInView("all-close"), `${size}: Compare all keeps its Close`);
+    await page.keyboard.press("Escape");
+
+    await page.evaluate(() => { window.scrollTo(0, 0); document.getElementById("legendbtn").click(); });
+    const scrolled = await page.evaluate(() => { const sheet = document.getElementById("legend-close").closest(".finder-ov"); sheet.scrollTop = 1e6; return sheet.scrollTop; });
+    assert.ok(scrolled > 0, `${size}: the Legend is taller than the screen`);
+    assert.ok(await closeInView("legend-close"), `${size}: the Legend keeps its Close`);
+    await page.locator("#legend-close").click();
+    assert.equal(await page.locator(".finder-ov.open").count(), 0);
+  }
 });
 
 ui("the compact Ladder uses the same metric and chart as the full selector", async page => {
@@ -2991,6 +3135,36 @@ ui("supporting labels and comparison names meet small-text contrast", async page
   const comparison = await contrast('.cmp-table thead th:not(:first-child)');
   assert.equal(comparison.length, 3);
   assert.deepEqual(comparison.filter(row=>row.ratio<4.5), [], 'side-by-side class names meet the same contrast floor');
+});
+
+/* Audit 2026-12-23. "Overall 62" on a spec rated in one bracket was that bracket's own score. */
+ui("an Overall that rests on one bracket says which, in the row and in its spoken name", async page => {
+  const fixtures = await page.evaluate(() => {
+    const grade = { tier: "B", score: 62, diverges: false, perSource: [] };
+    const cases = [["raid"], ["mplus"], ["raid", "mplus"], []];
+    const names = cases.map((rated, i) => {
+      SPECS[i].consensus = { raid: null, mplus: null, ...Object.fromEntries(rated.map(b => [b, grade])) };
+      return `${SPECS[i].spec} ${SPECS[i].class}`;
+    });
+    render();
+    return names;
+  });
+  for (const width of [1440, 900, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    const rows = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll(".row")].map(row => {
+      const s = SPECS[Number(row.dataset.idx)], cell = row.querySelector(".ovcell"), note = cell.querySelector(".ovonly");
+      const inside = !note || (() => { const a = note.getBoundingClientRect(), b = row.getBoundingClientRect(); return a.width > 0 && a.left >= b.left && a.right <= b.right && a.bottom <= b.bottom; })();
+      return [`${s.spec} ${s.class}`, { shows: cell.innerText.replace(/\s+/g, " ").trim(), inside, says: row.querySelector(".spec-txt").getAttribute("aria-label"),
+        rated: [...row.querySelectorAll(".tier")].map(t => t.textContent.trim() !== "—") }];
+    })));
+    assert.deepEqual(fixtures.map(name => rows[name].shows), ["62 Raid only", "62 M+ only", "62", "—"], `${width}px`);
+    assert.deepEqual(fixtures.map(name => rows[name].says.match(/Overall ([^.]+)\./)[1]), ["62, raid only", "62, Mythic+ only", "62", "unrated"]);
+    for (const [name, row] of Object.entries(rows)) {
+      const [raid, mplus] = row.rated;
+      assert.equal(/only$/.test(row.shows), raid !== mplus, `${width}px ${name}: "${row.shows}"`);
+      assert.ok(row.inside, `${width}px ${name}: the words fit in the row`);
+    }
+  }
 });
 
 ui("fractional consensus presentation explains a rounded boundary without changing scores", async page => {
@@ -4058,6 +4232,43 @@ ui("Compare all: a PTR measurement column with no rows is not drawn, and the tab
   assert.equal(await page.locator("#all-eranote").count(), 0, "the no-logs note leaves once a testing column shows");
 });
 
+/* Audit 2026-12-23. A 12.2 PTR raid-testing score was headed "Season 2", because its dates fall
+   inside the live season. Each heading says what its numbers are: live standings, results from
+   the test realm, or figures this site calculated. */
+ui("Compare all says which columns are live, which are test results and which are our estimates", async (page, t) => {
+  const { frozenForecast } = payload().meta;
+  const landed = await page.evaluate(cycle => {
+    PHASE.ptr = cycle; PHASE.ptrSunset = false; state.era = "both";
+    const list = { ...TIER_SOURCES[0], id: "fixture-ptr", name: "Fixture list", era: "ptr", pages: ["raid", "mplus"].map(bracket => ({ bracket, seasonVerified: PHASE.liveSeason })) };
+    TIER_SOURCES.push(list);
+    PTR_TIER_IDS.add(list.id);
+    // Between cycles every series shares one empty list of names, so none can land.
+    if (PTRNAMES.raidTestingScore === PTRNAMES.robydoby) return false;
+    for (const role of ["DPS", "Healer", "Tank"]) PTRNAMES.raidTestingScore[role] = "UI test PTR score";
+    SPECS.find(s => s.role === "DPS").metrics.push({ name: "UI test PTR score", bracket: "raid", source: "warcraftlogs", value: 50, unit: "/100", rank: null, n: 5, asOf: PHASE.liveSince });
+    return true;
+  }, ALL_CYCLE);
+  await page.click("#allbtn");
+  const live = await page.evaluate(() => seasonNameOf(PHASE.liveSeason));
+  for (const bracket of ["raid", "mplus"]) {
+    await page.click(`#all-bkt button[data-bkt="${bracket}"]`);
+    const heads = Object.fromEntries(await page.$$eval("table.alltab thead tr:first-child th[data-k]", ths => ths.map(th => [th.dataset.k,
+      { chip: th.querySelector(".seasontag")?.textContent ?? "", says: th.querySelector("button").getAttribute("aria-label") }])));
+    assert.equal(heads.consensus.chip, live, "the consensus is the live season's");
+    const ours = frozenForecast ? `frozen ${frozenForecast.date}` : "our estimate";
+    assert.equal(heads.projection.chip, ours);
+    if (!frozenForecast) assert.equal(heads["c:delta"].chip, ours);
+    assert.equal(heads["c:takes"].chip, `on ${ALL_CYCLE.label}`);
+    for (const key of ["m:roby", "m:ptr", "m:vapool", "m:dummy", "m:d1", "m:d5", "m:keys"].filter(key => heads[key]))
+      assert.equal(heads[key].chip, `${ALL_CYCLE.label} test`, `${key} is a test-realm result`);
+    assert.equal(heads["fixture-ptr"].chip, `${ALL_CYCLE.label} list`, "a test-realm list never names the live season");
+    if (landed && bracket === "raid") assert.ok(heads["m:ptr"], "sanity: the landed score has its column");
+    for (const [key, { chip, says }] of Object.entries(heads)) if (chip) assert.ok(says.endsWith(`, ${chip}`), `${key} is spoken with it: "${says}"`);
+  }
+  if (!landed) t.diagnostic("no PTR cycle is open: no test-realm column could land");
+  assert.match(await page.locator("#all-ov .wcl-legend").textContent(), /“Test PTR test” means results from the test realm, before release\./);
+});
+
 /* Audit 2026-12-07. The page read its hash at load and never again, so a deep link followed
    in a tab already on the site changed the address and nothing else. */
 test("a deep link followed in an open tab is applied; an in-page anchor and the page's own writes are not", skipOpts, async () => {
@@ -4083,6 +4294,44 @@ test("a deep link followed in an open tab is applied; an in-page anchor and the 
     assert.deepEqual(await page.evaluate(() => ({ same: window.__sameDocument, role: state.role, hash: location.hash })),
       { same: true, role: "Tank", hash: `#${era}role=Tank` }, "a control still writes the address without a reload");
   } finally { await page.close(); }
+});
+
+/* Audit 2026-12-23. While a PTR cycle is open, the page's title and description promise its
+   forecast. The chip in the bar was plain text, and nothing in the served page led there. */
+ui("the patch chip and the forecast summary open the forecast in place", async page => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const chip = page.locator(".topbar a.patchchip"), summary = page.locator("#forecast-summary");
+  const { phases: { ptr, ptrSunset }, frozenForecast } = payload().meta;
+  if (ptrSunset || !/\bPTR\b/i.test(ptr?.label ?? "")) {
+    assert.deepEqual([await chip.count(), await summary.count(), await page.locator(".topbar span.patchchip").count()], [0, 0, 1], "between cycles the chip is plain text");
+    return;
+  }
+  const target = await chip.evaluate(el => {
+    const box = el.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
+    return [-15, 0, 15].map(d => document.elementFromPoint(x, y + d)?.closest("a") === el);
+  });
+  assert.deepEqual(target, [true, true, true], "the chip answers a thumb over more than 30px");
+  assert.match(await chip.evaluate(el => el.textContent), /open the forecast/);
+
+  // Every letter in the summary is the forecast's own, beside today's live one.
+  const rows = await summary.locator("tbody tr").evaluateAll(trs => trs.map(tr => [...tr.cells].map(cell => cell.textContent.trim())));
+  const read = (s, b) => hasRead(s.projection?.[b]) ? s.projection[b].tier : "No read";
+  const want = payload().specs.filter(s => ["raid", "mplus"].some(b => read(s, b) !== "No read"))
+    .map(s => [`${s.spec} ${s.class}`, s.role, ...["raid", "mplus"].map(b => `${read(s, b)} (live ${s.consensus?.[b]?.tier ?? "—"})`)]);
+  if (!frozenForecast) assert.deepEqual(rows.sort(), want.sort());
+
+  await page.evaluate(() => { window.sameDocument = true; });
+  await page.locator("#roleseg [data-role=Healer]").click();
+  for (const link of [chip, summary.locator("a.go")]) {
+    assert.ok(await summary.isVisible(), "the summary stands under the live grid");
+    await link.click();
+    const now = await page.evaluate(() => ({ same: window.sameDocument, source: state.source, era: state.era, role: state.role, focus: document.activeElement.id,
+      address: Object.fromEntries(new URLSearchParams(location.hash.slice(1))) }));
+    assert.deepEqual(now, { same: true, source: "projection", era: "ptr", role: "Healer", focus: "matrix", address: { src: "projection", era: "ptr", role: "Healer" } });
+    assert.equal(await summary.isVisible(), false, "and makes way for the forecast itself");
+    await page.waitForFunction(() => window.scrollY === 0);
+    await pickSource(page, "consensus");
+  }
 });
 
 /* Audit 2026-12-07. The forecast note ran to five lines on a phone, which put the PTR view's

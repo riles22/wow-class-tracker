@@ -138,6 +138,29 @@
     7 is also the last day on which a one-week page still covers every log since the last read.
   - *It has its own block, `ptrTesting`,* because a requirement needs a manifest row from the nightly,
     which never reads these pages. It ends when the launch label drops "PTR" or the cycle closes.
+- **2026-12-23: seven fixes from that day's audit** (owner request). Each fault was confirmed on the
+  live page first.
+  - *Compare all columns say what they measure.* The 12.2 raid-testing score was headed "Season 2",
+    because a column's season came from its dates and a test is dated inside the live season. A column
+    now names its season, its PTR test or list, or "our estimate" (Forecast and the change beside it).
+  - *The Ladder search* read spec names only, so "Warrior" dimmed all 27 entries. It uses the main
+    search's `matchesSpec`, says what it found, and fades the bar and never the name, because faded
+    names fell below the contrast minimum.
+  - *Focus under the floating buttons.* At 1024×500 with two cards open, Top and Close all hid 6
+    keyboard stops in Chromium, 9 in Firefox and 3 in WebKit; now none, with the compare tray showing
+    too. The buttons stay where they were. Close all passes focus to the card opened last and keeps it
+    on screen while the others fold, because a browser holds the reader's place there only some of the
+    time.
+  - *An Overall resting on one bracket* says "Raid only" or "M+ only", in the row and in its spoken name.
+  - *Phone start-up.* On a slow phone (4× CPU, 200 KB/s, 150 ms) the controls worked after 3.04 s, now
+    2.36 s. The wait was the download, so the longest texts moved to the page's last script and
+    everything above it runs first. It is still one file that works offline, with nothing dropped. Lines
+    that announce a tier set stay early, because Compare all counts them.
+  - *Short screens.* Every dialog keeps its title and Close in view. At 500px of height or less
+    only the column names stay pinned in Compare all, so at least two whole rows fit.
+  - *The forecast can be found.* The patch chip opens it in place, and a folded table under the grid
+    puts its letters into the served page. It added no page and no sitemap entry, because Google was
+    still working through the last ones.
 
 ---
 

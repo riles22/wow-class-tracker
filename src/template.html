@@ -224,6 +224,14 @@ try {
   .patchchip{font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.08em;
     color:var(--gold); border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);
     border-radius:6px; padding:4px 9px; white-space:nowrap}
+  /* While a PTR cycle is open the chip opens its forecast. The target is taller than the chip. */
+  a.patchchip{position:relative; display:inline-flex; align-items:center; min-height:27px; padding-block:0; text-decoration:none}
+  a.patchchip::before{content:""; position:absolute; inset:-6px -4px}
+  a.patchchip::after{content:"›"; margin-left:5px; letter-spacing:0}
+  /* At 320px the arrow left this line half a pixel to spare: letters a little wider wrapped the bar. */
+  @media(max-width:339px){ a.patchchip::after{content:none} }
+  a.patchchip:hover{background:color-mix(in srgb,var(--gold) 12%,transparent)}
+  a.patchchip:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px}
   .brandlink{display:inline-block; line-height:0; border-radius:10px}
   .brandlink:hover .brandmark rect:first-child{stroke-opacity:.9}
   .brandlink:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px}
@@ -377,6 +385,18 @@ try {
   /* Desktop shows the count and date in the control bar. Phones keep
      both next to the score key when the filters are closed. */
   #forecast-grade{order:5}
+  .fcsum{order:5; margin:14px 0 0; padding:12px 16px 14px; background:var(--bg-2); border:1px solid var(--edge); border-radius:10px; font-size:13px; line-height:1.5; color:var(--ink-dim)}
+  .fcsum[hidden]{display:none}
+  .fcsum h2{margin:0; font-family:var(--body); font-size:15px; color:var(--ink)}
+  .fcsum p{margin:4px 0 0; max-width:80ch}
+  .fcsum .go{display:inline-flex; align-items:center; min-height:32px; margin-top:2px; color:var(--accent-2); font-weight:600; text-underline-offset:3px}
+  .fcsum summary{padding:6px 0; color:var(--accent-2); cursor:pointer}
+  .fcsum summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
+  .fctable{margin-top:4px}
+  .fctable td b{color:var(--ink)}
+  .fctable td:nth-child(2), .fctable td span{white-space:nowrap}
+  @media(max-width:339px){ .fcsum .fctable{font-size:11px} }
+  @media(max-width:759px){ .fcsum{padding-inline:10px} }
   #forecast-grade .fg-vs{color:var(--ink-dim)}
   @media(min-width:760px){
     .note.standalone:not([hidden]){max-width:none}
@@ -546,9 +566,6 @@ try {
   .spark .lbl2{font-family:var(--mono); font-size:11px; color:var(--ink-faint); width:34px; flex:none}
   /* floating utility corner: back-to-top + close-all-drawers (bottom-left; compare tray owns bottom-right) */
   .utilbar{position:fixed; left:16px; bottom:16px; z-index:59; display:none; flex-direction:column; gap:8px; align-items:flex-start}
-  /* Narrow viewports: leave scroll clearance so an open drawer's last lines never sit
-     under the fixed Top / Close-all buttons (L12). */
-  @media (max-width:480px){ body.util-on{padding-bottom:96px} }
   .utilbar.show{display:flex}
   .utilbar button{display:none; font-family:var(--body); font-size:12px; font-weight:600; color:var(--ink-dim); background:var(--bg-2); border:1px solid var(--edge-2); border-radius:999px; padding:8px 14px; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,.4); transition:color .15s,border-color .15s}
   .utilbar button.show{display:block}
@@ -556,8 +573,10 @@ try {
   /* compare tray + overlay table */
   .cmp-tray{position:fixed; right:16px; bottom:16px; z-index:60; background:var(--bg-2); border:1px solid var(--edge-2); border-radius:12px; padding:10px 12px; display:none; flex-direction:column; gap:8px; box-shadow:0 8px 30px rgba(0,0,0,.45); max-width:260px}
   .cmp-tray.show{display:flex; margin-bottom:env(safe-area-inset-bottom, 0px)}
-  html{scroll-padding-block-end:var(--tray-space, 0px)}
-  body:has(.cmp-tray.show){padding-bottom:var(--tray-space, 0px)}
+  /* The height the floating corners cover (coverSpace): the browser's own scroll to a
+     focused control stops above it, and the page's last lines scroll clear of it (L12). */
+  html{scroll-padding-block-end:var(--float-space, 0px)}
+  body{padding-bottom:var(--float-space, 0px)}
   .cmp-jump{position:fixed; top:8px; left:8px; z-index:61; padding:10px; background:var(--bg-2); color:var(--ink); border:2px solid var(--accent-2); border-radius:8px}
   .cmp-jump:not(:focus){clip-path:inset(50%); pointer-events:none}
   .cmp-tray .cmp-item{display:flex; align-items:center; gap:8px; font-size:13px}
@@ -582,7 +601,7 @@ try {
   .cmp-table .cmp-options .wcl-controls{margin:4px 0 8px}
   .cmp-table thead th:first-child{z-index:3}
   @media(max-width:560px){
-    .finder-panel:has(.cmp-scroll){padding:14px 10px; margin:0; border-radius:0}
+    .finder-panel:has(.cmp-scroll){--pt:14px; --px:10px; margin:0; border-radius:0}
     .cmp-table thead th{min-width:114px}
     .cmp-table th, .cmp-table td{padding-inline:6px}
     .cmp-table td{overflow-wrap:anywhere}
@@ -621,6 +640,10 @@ try {
      always present — the colour only reinforces it. */
   .seasontag{font-family:var(--mono); font-size:10px; color:var(--ink-faint); white-space:nowrap}
   .seasontag.old{color:var(--gold)}
+  /* Compare all: a test-realm column and a figure of our own say so where a live column
+     names its season (audit 2026-12-23). */
+  .seasontag.ptr{color:var(--v-mix)}
+  .seasontag.est{color:var(--accent-2)}
   /* In a Compare-all column header the chip sits on its own line under the label, so it
      needs to shed the inherited header casing/tracking to stay readable at 10px. */
   .alltab thead .seasontag{display:block; margin-top:2px; text-transform:none; letter-spacing:0; font-weight:400}
@@ -651,7 +674,7 @@ try {
   html.js:not(.booted) :is(.controls, .pitch, .wrap){visibility:hidden}
   /* A static reader gets the complete linked table, without nonfunctional controls
      or headings for feeds that require the interactive page. */
-  html:not(.js) :is(.controls, .topbar .search, .topbar .finderbtn, .tbsep, .pitch .sub, .note.score-note,
+  html:not(.js) :is(.controls, .topbar .search, .topbar .finderbtn, .tbsep, .pitch .sub, .note.score-note, .fcsum .go,
     #legendwrap, #ptrcaveat, .source-key, .foot-h:has(+ .source-key), .foot-h:has(+ #buildfeed), .credits-block){display:none}
   /* Show actual, linked rankings while the offline payload streams in. Exclude
      the unfinished controls from layout only while the static table exists.
@@ -660,19 +683,20 @@ try {
   html.js:not(.booted) .sgrid{visibility:visible}
   html.js:not(.booted) .sgrid, html.js:not(.booted) .sgrid :is(caption, th a){font-family:system-ui,sans-serif}
   html.js:not(.booted) .sgrid caption{font-size:16px; color:var(--ink); font-weight:600}
-  .sgrid{width:100%; border-collapse:collapse; font-family:var(--mono); font-size:12px}
+  .sgrid, .fctable{width:100%; border-collapse:collapse; font-family:var(--mono); font-size:12px}
   .sgrid caption{caption-side:top; text-align:left; padding:9px 14px; font-family:var(--body); font-size:12px; line-height:1.45; color:var(--ink-dim); border-bottom:1px solid var(--edge)}
-  .sgrid th, .sgrid td{padding:6px 14px; text-align:left; font-weight:400; color:var(--ink-dim); border-bottom:1px solid var(--edge)}
-  .sgrid thead th{font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-struct)}
-  .sgrid tbody th, .sgrid .sg-t{font-weight:700; color:var(--ink)}
-  .sgrid tbody tr:last-child > *{border-bottom:0}
+  :is(.sgrid,.fctable) :is(th,td){padding:6px 14px; text-align:left; font-weight:400; color:var(--ink-dim); border-bottom:1px solid var(--edge)}
+  :is(.sgrid,.fctable) thead th{font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-struct)}
+  :is(.sgrid,.fctable) tbody th, .sgrid .sg-t{font-weight:700; color:var(--ink)}
+  :is(.sgrid,.fctable) tbody tr:last-child > *{border-bottom:0}
   /* Each spec name links to that spec's static page (specs/<spec>-<class>.html). */
   .sgrid tbody th a{color:inherit; text-decoration:underline; text-decoration-color:var(--edge-2); text-underline-offset:3px}
   .sgrid tbody th a:hover{color:var(--accent-2)}
-  @media(max-width:759px){ .sgrid th, .sgrid td, .sgrid caption{padding-inline:6px} }
+  @media(max-width:759px){ :is(.sgrid,.fctable) :is(th,td,caption){padding-inline:6px} }
   @media(max-width:379px){
-    .sgrid th, .sgrid td{padding-inline:3px; overflow-wrap:anywhere}
-    .sgrid thead th{letter-spacing:0; white-space:nowrap}
+    :is(.sgrid,.fctable) :is(th,td){padding-inline:3px}
+    .sgrid :is(th,td){overflow-wrap:anywhere}
+    :is(.sgrid,.fctable) thead th{letter-spacing:0; white-space:nowrap}
     .sgrid tbody th a{font-family:var(--body)}
   }
   .head, .row{
@@ -712,6 +736,9 @@ try {
   .ovtrack{flex:1; height:4px; min-width:18px; background:var(--bg-3); border-radius:4px; overflow:hidden}
   .ovtrack i{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,var(--accent),var(--accent-2))}
   .ovnum{font-family:var(--mono); font-weight:600; font-size:13px; color:var(--ink)}
+  /* One bracket rated: the number is that bracket's own, and says so under itself. */
+  .ovcell:has(.ovonly){display:grid; grid-template-columns:minmax(18px,1fr) auto; row-gap:0}
+  .ovonly{grid-column:1/-1; justify-self:end; font-size:10px; line-height:1.3; color:var(--ink-dim); white-space:nowrap}
   /* The tier letter is the only saturated colour in the row body, so it does not also
      need a plate. The badge treatment survives in the legend and the drawer, where it
      reads as a swatch rather than as data. */
@@ -1028,6 +1055,9 @@ try {
     .clscell{grid-column:2; grid-row:2}
     .rolecell{grid-column:3; grid-row:2; justify-self:end; padding-right:13px}
     .ovcell{grid-column:3; grid-row:3; justify-self:end; padding-right:13px}
+    /* A card's bar is 18px wide; the words under it must not stretch it. */
+    .ovcell:has(.ovonly){grid-template-columns:1fr 18px auto}
+    .ovcell:has(.ovonly) .ovtrack{grid-column:2}
     .row .sparkcell, .row .profcell{display:none}
     .notecell{grid-column:2/4; grid-row:4; white-space:normal; padding:0 13px 9px 0; line-height:1.4}
     .notecell:empty{display:none}
@@ -1148,7 +1178,7 @@ try {
   .srcsel.on{border-color:var(--accent); color:var(--accent)}
   .srcsel:disabled{opacity:.45; cursor:default}
   .finderbtn:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px}
-  .finder-ov{position:fixed; inset:0; z-index:60; display:none; background:rgba(6,4,12,.72); backdrop-filter:blur(6px); overflow-y:auto}
+  .finder-ov{position:fixed; inset:0; z-index:60; display:none; background:rgba(6,4,12,.72); backdrop-filter:blur(6px); overflow-y:auto; scroll-padding-top:76px}
   .finder-ov.open{display:block}
   /* ---------- motion (2026-08-05, Riley: "cool menu animations") ----------
      One vocabulary for every opening surface, all compositor-friendly (opacity/
@@ -1184,12 +1214,17 @@ try {
   }
   .legend-wrap[open]::details-content,.sub-more[open]::details-content{block-size:auto; opacity:1}
   .finder-panel{
+    --pt:24px; --px:26px;
     max-width:760px; margin:38px auto; background:var(--bg-2); border:1px solid var(--edge-2);
-    border-radius:16px; padding:24px 26px 28px; box-shadow:0 20px 80px rgba(0,0,0,.5)
+    border-radius:16px; padding:var(--pt) var(--px) 28px; box-shadow:0 20px 80px rgba(0,0,0,.5)
   }
-  .finder-head{display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:6px}
-  .finder-head h2{font-family:var(--disp); font-size:24px; margin:0; color:#fff}
-  .finder-head p{margin:5px 0 0; color:var(--ink-dim); font-size:13px; max-width:56ch}
+  /* The heading and its Close stay in view however far the dialog is scrolled: they used to
+     leave with the first lines, and the Legend is far taller than a phone (audit 2026-12-23).
+     The bar covers the panel's own padding, so nothing shows beside or above it. */
+  .finder-head{position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:14px;
+    margin:calc(-1*var(--pt)) calc(-1*var(--px)) 0; padding:var(--pt) var(--px) 6px; background:var(--bg-2); border-radius:inherit}
+  .finder-head h2{font-family:var(--disp); font-size:24px; line-height:1.25; margin:0; color:#fff}
+  .finder-intro{margin:0 0 6px; color:var(--ink-dim); font-size:13px; max-width:56ch}
   .finder-x{background:var(--bg-3); border:1px solid var(--edge-2); color:var(--ink-dim); border-radius:8px; width:32px; height:32px; cursor:pointer; font-size:16px; flex:none}
   .finder-x:hover{color:var(--ink)}
   /* .fopts/.fopt outlived the Spec Finder they were built for — The Ladder's series
@@ -1230,7 +1265,7 @@ try {
      Wider than the other overlays by necessity: ~12 columns against 40 rows. Rows are
      sized to fit a desktop viewport without vertical scrolling, with a readability floor
      below which the table scrolls inside its own container rather than the body. */
-  .all-panel{max-width:min(1600px, 97vw); padding:18px 16px 20px}
+  .all-panel{--pt:18px; --px:16px; max-width:min(1600px, 97vw); padding-bottom:20px}
   .all-hd{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:12px 0 8px}
   .all-count{color:var(--ink-faint); font-size:11px; font-family:var(--mono)}
   .all-wrap{overflow:auto; max-height:calc(100vh - 205px); border:1px solid var(--edge); border-radius:8px}
@@ -1283,7 +1318,7 @@ try {
   .wcl-gaps{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:5px 14px; margin:8px 0; padding:0; list-style:none}
   .pan-hint{display:none}
   @media(max-width:900px){
-    .all-panel{margin:0; max-width:100%; border-radius:0; min-height:100vh; padding:16px 12px}
+    .all-panel{--pt:16px; --px:12px; margin:0; max-width:100%; border-radius:0; min-height:100vh; padding-bottom:16px}
     .all-wrap{max-height:72vh; max-height:72dvh}
     .pan-hint{display:block; font-size:12px; color:var(--accent-2); margin:8px 0}
     .all-sort, .all-spec, .all-fs{min-height:32px; font-size:12px}
@@ -1295,6 +1330,24 @@ try {
     table.alltab .all-role{display:block; margin:2px 0}
     .all-current{min-width:156px}
     .all-current > .mnote{max-width:145px}
+  }
+  /* A short window: a phone on its side, or a laptop zoomed in. The two pinned heading rows
+     took 190 of the table's 228px on a 568×320 phone and left 38px for rows of 71px (audit
+     2026-12-23). The table may now fill the window under the dialog's bar, only the
+     headings stay pinned, and with room beside them names and headings keep to one line. */
+  @media(max-height:500px){
+    .finder-ov{scroll-padding-top:56px}
+    .finder-head{--pt:8px; margin-top:0; padding-bottom:4px}
+    .finder-panel{--pt:0px; margin-top:0; margin-bottom:0; border-radius:0}
+    .finder-head h2{font-size:18px}
+    .all-wrap{max-height:calc(100vh - 60px); max-height:calc(100dvh - 60px)}
+    table.alltab thead tr.filt th{top:auto; z-index:1}
+    table.alltab thead tr.filt .nm{z-index:2}
+  }
+  @media(max-height:500px) and (min-width:560px){
+    .all-sort{white-space:nowrap}
+    table.alltab .nm{min-width:158px; width:auto; max-width:none; white-space:nowrap}
+    table.alltab .all-role{display:inline; margin:0 0 0 5px}
   }
 
   /* The Ladder — ranked bar charts (overlay reuses the Spec Finder shell) */
@@ -1346,9 +1399,13 @@ try {
   .ladderrow:focus-visible{outline:none}
   .ladderrow:focus-visible .laddername{fill:var(--accent-2)}
   .ladderrow:focus-visible rect.ladderbar{stroke:var(--accent-2); stroke-width:2}
-  .ladderrow.dim{opacity:.24}
+  /* A row the search does not match recedes, and stays readable: only its bar fades. */
+  .ladderrow.dim .ladderbar{opacity:.22}
+  .ladderrow.dim :is(.laddername,.ladderval,.laddernum){fill:var(--ink-faint)}
+  .ladderrow.hit > rect:first-of-type{fill:color-mix(in srgb,var(--accent) 17%,transparent)}
+  .ladder-hits{color:var(--ink-dim); font-size:12px}
   .ladder-ptr rect.ladderbar{stroke:var(--ink-faint); stroke-dasharray:4 3; stroke-width:1}
-  @media(max-width:560px){ .ladder-panel{margin:0; border-radius:0; min-height:100vh; padding:18px 14px 26px} .laddersearch{width:100%} }
+  @media(max-width:560px){ .ladder-panel{--pt:18px; --px:14px; margin:0; border-radius:0; min-height:100vh; padding-bottom:26px} .laddersearch{width:100%} }
 
   /* The reference site animates regardless of the OS hint. This tracker now matches that
      default while keeping a persistent, explicit Reduce motion control in the toolbar. */
@@ -1395,7 +1452,7 @@ try {
   <div class="topbar">
     <a id="brandhome" class="brandlink" href="#" title="Back to the default view"><svg class="brandmark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#130B22" stroke="#B57BEE" stroke-opacity=".45" stroke-width="2.5"/><rect x="12" y="13" width="40" height="9" rx="4.5" fill="#F0C24B"/><rect x="12" y="27.5" width="29" height="9" rx="4.5" fill="#C77DFF"/><rect x="12" y="42" width="19" height="9" rx="4.5" fill="#6AA8F0"/></svg></a>
     <h1 class="brandname">Spec Tracker<span class="vh"> — WoW Midnight raid and Mythic+ tier lists</span></h1>
-    <span class="patchchip"><span class="pc-full">__ERA_CHIP__</span><span class="pc-short">__ERA_SHORT__</span></span>
+    __ERA_CHIP_OPEN__<span class="pc-full">__ERA_CHIP__</span><span class="pc-short">__ERA_SHORT__</span>__ERA_CHIP_CLOSE__
     <nav class="gameswitch" aria-label="Spec trackers"><span aria-current="page" title="This page: the retail (Midnight) tracker">Retail</span><a href="https://forever.wowspectracker.com/" title="The WoW: Forever spec tracker">Forever<span class="gs-go" aria-hidden="true">›</span></a></nav>
     <span class="tbsep" aria-hidden="true"></span>
     <input class="search" id="search" type="search" placeholder="Find a spec…" aria-label="Search by spec, class or role">
@@ -1581,6 +1638,9 @@ try {
        it with the interactive grid on startup. No data is written in this file. -->
   <div class="matrix" id="matrix" tabindex="-1">__STATIC_GRID__</div>
   <p id="forecast-grade" class="note standalone" hidden></p>
+  <!-- The open cycle's forecast in the served page (src/build.mjs, forecastSummaryHTML).
+       Empty between cycles; hidden while the grid itself shows the forecast. -->
+  __FORECAST_SUMMARY__
 </main>
 
   <footer role="contentinfo">
@@ -1632,9 +1692,23 @@ try {
 
 <script>
 /* Injected at build time by src/build.mjs — do not edit by hand. The data is packed, and
-   the function that unpacks it is src/payload-pack.mjs's own. */
+   the functions that unpack it are src/payload-pack.mjs's own. */
 __UNPACK_PAYLOAD__
-const DATA = unpackPayload(__DATA_JSON__);
+const LATER = [];
+const DATA = unpackPayload(__DATA_JSON__, LATER);
+
+/* THE LONGEST TEXT COMES LAST (audit 2026-12-23). What only an opened card's notes and the
+   footer's patch feed print (LATE_TEXT in src/build.mjs) is in this page's last script, so the
+   grid and its controls work before it has arrived. Until then those fields are "", and whatever
+   prints them goes through whenText: at once if the text is here, or as soon as it lands. */
+let textWaiting = LATER.length > 0;
+const onText = [];
+const whenText = draw => { if(textWaiting) onText.push(draw); else draw(); };
+function landText(texts){
+  fillLater(LATER, texts);
+  LATER.length = 0; textWaiting = false;
+  onText.splice(0).forEach(draw => draw());
+}
 
 let SPECS = DATA.specs;
 const SOURCES = DATA.sources;
@@ -2567,7 +2641,8 @@ function tierSetHTML(s){
     ${piece("4&nbsp;pc", ts?.set4, p?.set4)}
   </div>${p?.watch?`<div class="watch"><b>Watch</b>${esc(p.watch)}</div>`:""}`;
 }
-function drawerHTML(s){
+/* A card's second column: the change read, the notes, the takes and the creators. */
+function cardNotesHTML(s){
   const p = s.ptr;
   const showPtr = state.era !== "live";
   /* The CURRENT-CYCLE content lane (2026-08-19 audit, A1/A2). Between cycles the tuning
@@ -2630,11 +2705,14 @@ function drawerHTML(s){
          ? `Live-season data only — switch Era to ${PHASE.ptr.label} (or Both) for the change read.`
          : `Live-season data.`}</p>${signalHTML}`;
   const tierset = cycleSetHTML(s) + tierSetHTML(s);
+  return `${left}${previewNotesHTML(s)}${buildChangesHTML(s)}${bugsHTML(s)}${tierset}${takesHTML(s)}${metaNotesHTML(s)}${communityHTML(s)}`;
+}
+function drawerHTML(s){
   // Inner content only — the .drawer shell is emitted empty by rowHTML and filled lazily
   // on open, so render() rebuilds ~1.3K visible nodes instead of ~9.3K (85% was drawers).
   return `<div class="drawer-in"><div class="drawer-grid">
-     <div>${gradeContextHTML(s)}${shareControls(s.sharePath, {before:cmpBtnHTML(s), spec:s})}${sourceBreakdownHTML(s)}${metricsHTML(s)}${showPtr?ptrDummyHTML(s):""}${timelineHTML(s)}${profileHTML(s)}</div>
-     <div>${left}${previewNotesHTML(s)}${buildChangesHTML(s)}${bugsHTML(s)}${tierset}${takesHTML(s)}${metaNotesHTML(s)}${communityHTML(s)}</div>
+     <div>${gradeContextHTML(s)}${shareControls(s.sharePath, {before:cmpBtnHTML(s), spec:s})}${sourceBreakdownHTML(s)}${metricsHTML(s)}${state.era!=="live"?ptrDummyHTML(s):""}${timelineHTML(s)}${profileHTML(s)}</div>
+     <div>${textWaiting ? '<p class="mnote">Loading this spec’s notes. If they do not appear, reload the page.</p>' : cardNotesHTML(s)}</div>
    </div></div>`;
 }
 
@@ -2916,6 +2994,11 @@ function overallOf(s){
   const parts = [ratingFor(s,"raid").score, ratingFor(s,"mplus").score].filter(v => v >= 0);
   return parts.length ? parts.reduce((x,y)=>x+y,0)/parts.length : null;
 }
+/* The one bracket an Overall rests on, or null when both are rated or neither is. */
+function overallOnly(s){
+  const rated = ["raid","mplus"].filter(b => ratingFor(s,b).score >= 0);
+  return rated.length === 1 ? rated[0] : null;
+}
 
 /* Specs with no forecast sort below those with one, by the live grade their cells show. */
 function unreadOrder(a, b, brackets){
@@ -3045,7 +3128,7 @@ function rowHTML(s, idx, simBar, rank, quals){
   const projView = state.source==="projection" && state.era!=="live";
   const showMv = state.source==="consensus" || projView;
   const mvOf = (s,b) => showMv ? (projView ? s.projMovement?.[b] : s.movement?.[b]) : null;
-  const ov = overallOf(s);
+  const ov = overallOf(s), only = overallOnly(s);
   /* The row's accessible name (audit 2026-12-07, October F32). Unlabelled, a role=button
      takes its name from everything inside it: the star glyph, the rank, and the whole
      drawer once it is open. This says what the row shows, in the view it shows it. */
@@ -3054,7 +3137,7 @@ function rowHTML(s, idx, simBar, rank, quals){
     return `${quals?.[b] ? quals[b] + " " : ""}${r.noRead ? "no read yet" : r.tier === "—" ? "unrated" : r.tier}`
       + (r.conf ? `, ${r.conf} confidence` : "") + (r.live ? `, live consensus ${r.live}` : "");
   };
-  const rowLabel = `${s.spec} ${s.class}, ${s.role}. Overall ${ov != null ? Math.round(ov) : state.source === "projection" ? "no read yet" : "unrated"}. Raid ${tierWord("raid")}, Mythic+ ${tierWord("mplus")}.`;
+  const rowLabel = `${s.spec} ${s.class}, ${s.role}. Overall ${ov != null ? Math.round(ov) + (only ? `, ${only === "raid" ? "raid" : "Mythic+"} only` : "") : state.source === "projection" ? "no read yet" : "unrated"}. Raid ${tierWord("raid")}, Mythic+ ${tierWord("mplus")}.`;
   // The Class / Role / verdict COLUMNS folded into the spec cell and the drawer
   // (rebrand 2d): class name inline in class colour, role as a small chip; the verdict
   // and the sim profile chip were already in the drawer, which is their real home.
@@ -3073,9 +3156,9 @@ function rowHTML(s, idx, simBar, rank, quals){
      </div>
      <span class="clscell cls" style="color:${CLASS_COLOR_TEXT[s.class] || color}" title="${esc(s.class)}">${esc(s.class)}</span>
      <span class="rolecell" title="${esc(s.role)}">${esc(ROLE_ABBR[s.role] || s.role)}</span>
-     <div class="ovcell" title="Overall — mean of the Raid and M+ scores under the current view (the number the Overall sort orders by)">${
+     <div class="ovcell" title="${only ? `Overall — the ${only === "raid" ? "Raid" : "M+"} score alone: ${only === "raid" ? "M+" : "Raid"} has no score in this view` : "Overall — mean of the Raid and M+ scores under the current view (the number the Overall sort orders by)"}">${
        ov!=null
-        ? `<span class="ovtrack" aria-hidden="true"><i style="width:${Math.round(ov)}%"></i></span><span class="ovnum">${Math.round(ov)}</span>`
+        ? `<span class="ovtrack" aria-hidden="true"><i style="width:${Math.round(ov)}%"></i></span><span class="ovnum">${Math.round(ov)}</span>${only ? `<span class="ovonly">${only === "raid" ? "Raid" : "M+"} only</span>` : ""}`
         : `<span class="ovnum" style="color:var(--ink-faint)">—</span>`}</div>
      <div class="metaline">
        <span class="mtag">Raid${quals?.raid ? ` <i class="mqual">${esc(quals.raid)}</i>` : ""}</span>${tierEl(ratingFor(s,"raid"), mvOf(s,"raid"))}
@@ -3298,6 +3381,7 @@ function render(){
   if(ptrLeg) ptrLeg.style.display = state.era === "live" ? "none" : "";
   const shown = ordered.length;
   document.getElementById('result-status').textContent = `${shown} of ${SPECS.length} specs shown`;
+  document.getElementById('forecast-summary')?.toggleAttribute('hidden', state.source === "projection");
   // "X of 40" whenever a filter narrows the roster. A bare "27 specs" reads as "27 is all
   // there is" — which is how a phone tester read the DPS filter and reported specs missing
   // (feedback 2026-08-05). Matches the #toolstatus phrasing below; unfiltered stays plain.
@@ -3413,11 +3497,18 @@ function render(){
 const controlsEl = document.querySelector('.controls');
 function setStickyOffsets(){
   const sticky = getComputedStyle(controlsEl).position === 'sticky';
-  document.documentElement.style.setProperty('--controls-h', (sticky ? controlsEl.offsetHeight : 0) + 'px');
   const head = matrix.querySelector('.head');
   const group = matrix.querySelector('.grouphdr');
-  document.documentElement.style.setProperty('--group-h', (group?.offsetHeight ?? 0) + 'px');
-  document.documentElement.style.setProperty('--head-h', (head && head.offsetParent !== null ? head.offsetHeight : 0) + 'px');
+  /* Every size is read before any is written, and an unchanged one is not written at all: a
+     variable on the root restyles the whole page, and reading a size after writing one
+     makes the browser do it on the spot (audit 2026-12-23). */
+  const sizes = {
+    '--controls-h': sticky ? controlsEl.offsetHeight : 0,
+    '--group-h': group?.offsetHeight ?? 0,
+    '--head-h': head && head.offsetParent !== null ? head.offsetHeight : 0
+  };
+  const root = document.documentElement.style;
+  for(const [name, px] of Object.entries(sizes)) if(root.getPropertyValue(name) !== px + 'px') root.setProperty(name, px + 'px');
 }
 // Restoring a shared comparison can resize both the controls and tray as
 // document.fonts.ready resolves, during WebKit's resize delivery. Observe
@@ -3513,6 +3604,13 @@ function fillDrawer(row){
   const grid = host.querySelector('.drawer-grid');
   if(grid) for(const col of grid.children) foldDrawerColumn(col);
 }
+// A card opened before its text arrived gets its notes now, even if it was closed again.
+whenText(() => matrix.querySelectorAll('.drawer-grid > :last-child').forEach(notes => {
+  const row = notes.closest('.row');
+  notes.innerHTML = cardNotesHTML(SPECS[+row.dataset.idx]);
+  foldDrawerColumn(notes);
+  if(row.classList.contains('open')) row.querySelector('.drawer').style.maxHeight = 'none';
+}));
 function toggleRow(row){
   const s = SPECS[+row.dataset.idx];
   const drawer = row.querySelector('.drawer');
@@ -3550,11 +3648,14 @@ function toggleRow(row){
 function openFreshInfo(button){
   const row = button.closest('.row');
   if(!row.classList.contains('open')) toggleRow(row);
-  revealDrawerSection(row, document.getElementById(button.dataset.freshTarget));
+  const from = textWaiting && document.activeElement;
+  whenText(() => { // not if the reader has moved on while the text was on its way
+    if(!from || from === document.activeElement) revealDrawerSection(row, document.getElementById(button.dataset.freshTarget));
+  });
 }
 function revealDrawerSection(row, target){
   const drawer = row.querySelector('.drawer');
-  if(!target || !drawer.contains(target)) return;
+  if(!target || !drawer.contains(target) || !row.classList.contains('open')) return;
   for(let parent=target.parentElement;parent && parent!==drawer;parent=parent.parentElement)
     if(parent.matches('details')) parent.open=true;
   // The destination can be deeper than the drawer's initial animated height.
@@ -3995,7 +4096,7 @@ const feedItem = b => {
   const short = cutAt > 0 ? full.slice(0, cutAt) + "…" : full;
   return `<div class="srcitem"><span class="feedline"${full?` title="${esc(full)}"`:""}>${links} <span class="mnote">${esc(short)}</span></span><span class="when">${affected?affected+" specs":""}</span></div>`;
 };
-{
+whenText(() => {
   const builds = PTR_BUILDS.builds || [];
   const head = builds.slice(0, FEED_OPEN).map(feedItem).join("");
   const rest = builds.slice(FEED_OPEN);
@@ -4011,14 +4112,14 @@ const feedItem = b => {
       fold.insertAdjacentHTML("beforeend", rest.map(feedItem).join(""));
     }
   });
-}
+});
 
 /* General-coverage creators (cross-class PTR news — registry in community.json
    generalCreators; a news lane, never per-spec tier authority) join the build feed. */
-document.getElementById('buildfeed').insertAdjacentHTML('beforeend',
+whenText(() => document.getElementById('buildfeed').insertAdjacentHTML('beforeend',
   (COMMUNITY.generalCreators||[]).map(gc=>
     `<div class="srcitem"><span><a href="${esc(safeHref(gc.url))}" target="_blank" rel="noopener">${esc(gc.name)}</a> <span class="mnote">general patch coverage${gc.latest?` — latest: ${esc(gc.latest)}`:""}</span></span><span class="when">${esc(gc.verifiedDate||"")}</span></div>`
-  ).join(""));
+  ).join("")));
 
 /* A notes-only preview and revision queue remain separate from the live patch
    feed. Historical baseline exclusions are disclosed, never counted as applied. */
@@ -4233,19 +4334,29 @@ function placeCmpJump(button){
 }
 matrix.addEventListener("focusin", e=>placeCmpJump(e.target));
 
-// The tray grows with the selection, wrapping names and the system text size.
-function clearTray(target){
-  if(!COMPARE.size || !target.matches(":focus-visible") || target.closest(".cmp-tray,.finder-ov,.cmp-jump,.utilbar")) return;
-  const item = target.getBoundingClientRect(), tray = cmpTray.getBoundingClientRect();
-  if(item.right > tray.left && item.bottom > tray.top - 8 && item.top < innerHeight)
-    window.scrollBy(0, item.bottom - tray.top + 8);
+/* Two corners float over the page: the compare tray (right) and Top / Close all (left).
+   They stay where they are, and a control that takes keyboard focus under either one is
+   scrolled clear of it (audit 2026-12-23: at 1024×500 the left one hid whole controls).
+   Both change size with the selection, the open cards and the system text size. */
+const utilBar = document.createElement('div'); utilBar.className = 'utilbar'; document.body.appendChild(utilBar);
+const floatBoxes = () => [cmpTray, utilBar].filter(el=>el.classList.contains("show")).map(el=>el.getBoundingClientRect());
+function clearFloats(target){
+  if(!target.matches(":focus-visible") || target.closest(".cmp-tray,.finder-ov,.cmp-jump,.utilbar")) return;
+  const item = target.getBoundingClientRect();
+  if(item.top >= innerHeight) return;
+  const over = floatBoxes().filter(box=>item.right > box.left && item.left < box.right && item.bottom > box.top - 8);
+  if(over.length) window.scrollBy(0, item.bottom - Math.min(...over.map(box=>box.top)) + 8);
 }
-watchRankingSize(cmpTray, ()=>{
-  const space = COMPARE.size ? innerHeight - cmpTray.getBoundingClientRect().top + 8 : 0;
-  document.documentElement.style.setProperty("--tray-space", space + "px");
-  clearTray(document.activeElement);
-});
-document.addEventListener("focusin", e=>clearTray(e.target));
+function coverSpace(){
+  // On a wide window the buttons sit beside the page, over none of it.
+  const page = matrix.getBoundingClientRect();
+  const over = floatBoxes().filter(box=>box.right > page.left && box.left < page.right);
+  document.documentElement.style.setProperty("--float-space", (over.length ? innerHeight - Math.min(...over.map(box=>box.top)) + 8 : 0) + "px");
+  clearFloats(document.activeElement);
+}
+watchRankingSize(cmpTray, coverSpace);
+watchRankingSize(utilBar, coverSpace);
+document.addEventListener("focusin", e=>clearFloats(e.target));
 // Construct links from the public canonical address, even when opened from a local file.
 function shareControls(path, {before = "", summary = "", spec = null}){
   const site = document.querySelector('link[rel="canonical"]').href;
@@ -4407,8 +4518,9 @@ function openCompare(focusId){
     `${s.spec} ${s.class} (${s.role}) — ` + brackets.map(b=>`${activity(b)} ${s.consensus?.[b]?.tier ?? "—"}`).join(" · ")
   )].join("\n");
   cmpOv.innerHTML = `<div class="finder-panel" role="dialog" aria-modal="true" aria-label="Compare specs">
-    <div class="finder-head"><div><h2>⚖ Compare</h2><p class="cmp-scope">${esc(roles.join(" / "))} · ${esc(scope)}</p><p>${filteringLists() ? "Consensus excludes outdated lists. Forecasts use published rankings." : "The link opens these specs in this order with the latest ratings."}</p></div>
+    <div class="finder-head"><h2>⚖ Compare</h2>
     <button class="finder-x" id="cmp-close" aria-label="${cmpReturn ? "Close and return to rankings" : "Close"}">✕</button></div>
+    <p class="finder-intro cmp-scope">${esc(roles.join(" / "))} · ${esc(scope)}</p><p class="finder-intro">${filteringLists() ? "Consensus excludes outdated lists. Forecasts use published rankings." : "The link opens these specs in this order with the latest ratings."}</p>
     ${shareControls("#" + new URLSearchParams({cmp:list.map(slugOf).join(","), ...(state.sort==="mplus"?{sort:"mplus"}:{}), ...(filteringLists()?{fresh:"1"}:{})}), {summary})}
     ${crossRole?`<p class="mnote cmp-crossrole"><b>Cross-role compare</b> — every number and rank below is <b>within each spec's own role</b> (a healer's HPS against healers, a tank's DPS against tanks). The columns are not comparable to each other; read each one down, not across.</p>`:""}
     <div class="cmp-scroll" tabindex="0" role="region" aria-label="Selected specs by metric"><table class="cmp-table"><thead><tr><th scope="col">Metric</th>${list.map(s=>`<th style="color:${CLASS_COLOR_TEXT[s.class]||'#888'}">${esc(s.spec)}<br><span class="mnote">${esc(s.class)}</span></th>`).join("")}</tr></thead>
@@ -4450,7 +4562,7 @@ function openCompare(focusId){
     }
     const note = document.querySelector(".note.standalone");
     ov.innerHTML = `<div class="finder-panel legend-panel" role="dialog" aria-modal="true" aria-label="Legend">
-        <div class="finder-hd"><h2 class="finder-t">Legend</h2>
+        <div class="finder-head"><h2>Legend</h2>
           <button class="finder-x" id="legend-close" type="button" aria-label="Close legend">✕</button></div>
         <div class="legend-sheet"></div>
       </div>`;
@@ -4489,10 +4601,15 @@ function openCompare(focusId){
 })();
 
 /* ---------- floating utility corner: back-to-top + close-all-drawers ---------- */
-const utilBar = document.createElement('div'); utilBar.className = 'utilbar'; document.body.appendChild(utilBar);
 utilBar.innerHTML = `<button id="toTop" type="button" aria-label="Back to top">↑ Top</button><button id="closeAll" type="button" aria-label="Close all open drawers">Close all</button>`;
 const toTopBtn = utilBar.querySelector('#toTop'), closeAllBtn = utilBar.querySelector('#closeAll');
-toTopBtn.onclick = () => window.scrollTo({ top: 0, behavior: motionScrollBehavior() });
+/* Both buttons hide themselves once used, which dropped keyboard focus to the end of the
+   page. A key press (a click with no pointer: detail 0) hands it on: Top to the first
+   control on the page, Close all to the card opened last. */
+toTopBtn.onclick = e => {
+  if(e.detail === 0) document.getElementById("brandhome").focus({ preventScroll:true });
+  window.scrollTo({ top: 0, behavior: motionScrollBehavior() });
+};
 function closeAllDrawers(){
   matrix.querySelectorAll('.row.open').forEach(row=>{
     row.classList.remove('open'); row.querySelector('.spec-txt').setAttribute('aria-expanded','false');
@@ -4503,14 +4620,27 @@ function closeAllDrawers(){
   if(hashSpec){ hashSpec = null; writeHash(); }
   updateUtilBar();
 }
-closeAllBtn.onclick = closeAllDrawers;
+closeAllBtn.onclick = e => {
+  const shown = new Map([...matrix.querySelectorAll(".row.open")].map(row=>{ const s = SPECS[+row.dataset.idx]; return [`${s.class}|${s.spec}`, row]; }));
+  const last = [...openRows].reverse().map(key=>shown.get(key)).find(Boolean);
+  closeAllDrawers();
+  if(e.detail !== 0) return;
+  const back = last?.querySelector(".spec-txt") ?? matrix;
+  back.focus({ preventScroll:true });
+  // The cards above it fold for a moment yet, and it stays on screen while they do.
+  const end = performance.now() + 500;
+  (function keep(){
+    if(document.activeElement !== back) return;
+    back.scrollIntoView({ block:"nearest" });
+    if(performance.now() < end) requestAnimationFrame(keep);
+  })();
+};
 function updateUtilBar(){
   toTopBtn.classList.toggle('show', window.scrollY > 600);
   closeAllBtn.classList.toggle('show', openRows.size > 0);
   closeAllBtn.textContent = `Close all (${openRows.size})`;
   const utilShown = window.scrollY > 600 || openRows.size > 0;
   utilBar.classList.toggle('show', utilShown);
-  document.body.classList.toggle('util-on', utilShown); // scroll clearance on mobile (L12)
 }
 let utilTick = false;
 window.addEventListener('scroll', ()=>{ if(utilTick) return; utilTick = true; requestAnimationFrame(()=>{ utilTick = false; updateUtilBar(); }); }, { passive: true });
@@ -4686,6 +4816,16 @@ function syncControls(){
   document.getElementById('sortsel').value = state.sort;
   document.getElementById('search').value = state.q;
 }
+/* The patch chip and the forecast summary link to the forecast by its address. Here the view
+   changes in place, so the reader keeps their filters and nothing loads again. */
+document.querySelectorAll('a[href="#src=projection&era=ptr"]').forEach(link=>link.addEventListener("click", e=>{
+  if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // a new tab or window follows the address
+  e.preventDefault();
+  setEra("ptr"); state.source = "projection";
+  syncControls(); render();
+  window.scrollTo({ top:0, behavior:motionScrollBehavior() });
+  matrix.focus({ preventScroll:true });
+}));
 /* Open a spec's row in the CURRENT view (no filter reset) — deep-link landing + overlay jumps. */
 function openRowFor(cls, spec, focus=false){
   const row = [...matrix.querySelectorAll('.row')].find(r =>
@@ -4857,7 +4997,20 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
 
   const L = { bracket:"raid", role:"DPS", seriesKey:"", query:"" };
   let opener = null; // element focus returns to on close (WCAG 2.4.3)
-  function applyDim(){ const q=(L.query||"").toLowerCase(); ov.querySelectorAll(".ladderrow").forEach(g=>g.classList.toggle("dim", !!q && !g.dataset.n.includes(q))); }
+  // The page search's own rule: every word has to be in the spec, class or role name.
+  function applyDim(){
+    const all = [...ov.querySelectorAll(".ladderrow")];
+    const hits = L.query ? all.filter(g=>matchesSpec({ spec:g.dataset.spec, class:g.dataset.cls, role:L.role }, L.query)) : [];
+    for(const g of all){
+      const hit = hits.includes(g);
+      g.classList.toggle("hit", hit);
+      g.classList.toggle("dim", !!L.query && !hit);
+    }
+    // Named while the list is short, so a reader who cannot see the bars knows which ones.
+    ov.querySelector("#ladder-hits").textContent = !L.query || !all.length ? ""
+      : !hits.length ? "No spec here matches"
+      : `${hits.length} of ${all.length} match` + (hits.length > 4 ? "" : ": " + hits.map(g=>`${g.dataset.spec} ${g.dataset.cls}`).join(", "));
+  }
 
   function caption(e){
     const roleN = SPECS.filter(s=>s.role===e.role).length;
@@ -4959,7 +5112,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
         : `<rect x="${barX}" y="${mid-5}" width="${barW}" height="10" rx="3" fill="var(--edge)" opacity="0.32"/>`
           + `<rect class="ladderbar" style="--enter-i:${Math.min(i,8)}" x="${barX}" y="${mid-5}" width="${w.toFixed(1)}" height="10" rx="3" fill="${col}"/>`
           + `<text x="${valX}" y="${mid}" class="ladderval" text-anchor="end" dominant-baseline="central">${esc(disp)}${mv}${thinMark}</text>`;
-      return `<g class="ladderrow${e.era==='ptr'?' ladder-ptr':''}" data-spec="${esc(r.spec)}" data-cls="${esc(r.cls)}" data-n="${esc(r.spec.toLowerCase())}" role="button" tabindex="0" aria-label="${esc(aria)}"><title>${esc(tip)}</title>`
+      return `<g class="ladderrow${e.era==='ptr'?' ladder-ptr':''}" data-spec="${esc(r.spec)}" data-cls="${esc(r.cls)}" role="button" tabindex="0" aria-label="${esc(aria)}"><title>${esc(tip)}</title>`
         + `<rect y="${y}" width="${W}" height="${rowH}" fill="transparent"/>` + head + body + `</g>`;
     }).join("");
     const medX = (barX + (median/max)*barW).toFixed(1);
@@ -4991,14 +5144,14 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
     const bkt = ["raid","mplus"].map(b=>`<button data-bkt="${b}" aria-pressed="${b===L.bracket}">${b==="raid"?"Raid":"M+"}</button>`).join("");
     const roles = ["DPS","Healer","Tank"].map(r=>`<button data-lr="${r}" aria-pressed="${r===L.role}">${r}</button>`).join("");
     ov.innerHTML = `<div class="finder-panel ladder-panel" role="dialog" aria-modal="true" aria-label="The Ladder — metric leaderboard">
-      <div class="finder-head">
-        <div><h2>📊 The Ladder</h2><p>Choose a metric to rank specs within one role. Open a bar for details. Logs and simulations stay separate from tier grades.</p></div>
-        <button class="finder-x" id="ladder-close" aria-label="Close">✕</button>
-      </div>
+      <div class="finder-head"><h2>📊 The Ladder</h2>
+        <button class="finder-x" id="ladder-close" aria-label="Close">✕</button></div>
+      <p class="finder-intro">Choose a metric to rank specs within one role. Open a bar for details. Logs and simulations stay separate from tier grades.</p>
       <div class="ladder-hd">
         <div class="seg" role="group" aria-label="Bracket" id="ladder-bkt">${bkt}</div>
         <div class="seg" role="group" aria-label="Role" id="ladder-role">${roles}</div>
-        <input class="laddersearch" id="ladder-search" type="search" value="${esc(L.query)}" placeholder="Highlight a spec…" aria-label="Highlight a spec on the ladder">
+        <input class="laddersearch" id="ladder-search" type="search" value="${esc(L.query)}" placeholder="Highlight a spec or class…" aria-label="Highlight a spec or class on the ladder">
+        <span class="ladder-hits" id="ladder-hits" role="status" aria-atomic="true"></span>
       </div>
       <label class="ladder-picker">Metric<select id="ladder-series" class="sortsel">${options.join("")}</select></label>
       <div class="ladder-groups">${groups}</div>
@@ -5184,11 +5337,11 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
     if(!cycleColsOn()) return [];
     const L = PHASE.ptr.label, live = PHASE.liveLabel;
     return [
-      ...(FROZEN_FC ? [] : [{ key:"delta", label:"vs "+live,
+      ...(FROZEN_FC ? [] : [{ key:"delta", label:"vs "+live, chip:estimateChip("This gap"),
         tip:`Our ${FC_PATCH} forecast score minus the ${filteringLists() ? "published" : "live"} ${live} consensus score for this bracket, in points on the 0–100 axis. A letter pair shows when the forecast lands in a different tier.` }]),
       { key:"outlook", label:FC_PATCH+" outlook",
         tip:`Which way the ${L} points for the spec as a whole (not per bracket): from its writeup when one is on file, else the experts' takes, else the balance of buff and nerf lines in the official notes.` },
-      { key:"takes", label:"Expert takes",
+      { key:"takes", label:"Expert takes", chip:{ text:"on "+L, cls:"ptr", tip:`Opinions about the ${L}, not about the live season` },
         tip:`Takes on the ${L} from the specialists we follow, counted by what each says: buff, nerf, mixed or neutral. Opinion, cited in the spec's card; it never feeds a tier list letter.` },
       { key:"notes", label:L+" notes",
         tip:`What the official ${L} notes give the spec: a new tier set, later edits to that set, and every other change line.` },
@@ -5256,7 +5409,9 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
      the one case that must not claim either side, so it says "mixed". */
   function metricColSeason(col){
     if(col.current){const season=DATA.wclCoverage?.season,name=seasonNameOf(season); return name?{season,name,current:season===PHASE.liveSeason}:null;}
-    if(col.dummy) return null;                       // PTR-era composite, hidden between cycles
+    /* A PTR test is dated inside the live season, so its dates read as that season: the
+       12.2 testing score was headed "Season 2" (audit 2026-12-23). It names its cycle. */
+    if(col.era === "ptr") return { ptr:"test" };
     const names = new Set(Object.values(col.names || {}).filter(Boolean));
     if(!names.size) return null;
     const dates = new Set();
@@ -5274,6 +5429,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
      cells). Ancillary pages are excluded the way sourceSeasonOk excludes them — they are
      metric inputs and never letter inputs. */
   function tierColSeason(src){
+    if(isPtrSource(src.id)) return { ptr:"list" };
     const seasons = new Set((src.pages||[])
       .filter(p => p.bracket === A.bracket && !p.ancillary)
       .map(p => p.seasonVerified).filter(Boolean));
@@ -5281,15 +5437,26 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
     const season = [...seasons][0], name = seasonNameOf(season);
     return name ? { season, name, current: season === PHASE.liveSeason } : null;
   }
-  /* Renders either shape as the header's second line. */
+  /* The heading's second line says what kind of number the column holds: live standings
+     (a season's name), test-realm results or letters (the cycle's name), or a figure this
+     site calculated. */
+  function estimateChip(what){
+    return { text:"our estimate", cls:"est", tip:`${what} is calculated by this site. It is not a live standing, a test result or a published tier list.` };
+  }
   function colChip(cs, what){
-    if(!cs) return "";
-    if(cs.mixed) return '<span class="seasontag old" title="'+esc(`This column spans the ${seasonNameOf(PHASE.liveSeason)} boundary (${PHASE.liveSince}) — cells range from ${cs.from} to ${cs.to}, so it is not all one season`)+'">mixed seasons</span>';
+    if(!cs) return null;
+    if(cs.ptr){
+      const cycle = PHASE.ptr?.label ?? "PTR";
+      return { text:`${cycle} ${cs.ptr}`, cls:"ptr", tip: cs.ptr === "list"
+        ? `${what} rates specs for the ${cycle}, not for the live season`
+        : `${what} was measured on the ${cycle}, before release. It is not a live standing.` };
+    }
+    if(cs.mixed) return { text:"mixed seasons", cls:"old", tip:`This column spans the ${seasonNameOf(PHASE.liveSeason)} boundary (${PHASE.liveSince}) — cells range from ${cs.from} to ${cs.to}, so it is not all one season` };
     const live = seasonNameOf(PHASE.liveSeason) ?? "the live season";
     const tip = cs.current
       ? `${what} describes ${cs.name} — the current season`
       : `${what} still describes ${cs.name}. ${live} opened ${PHASE.liveSince}; these numbers predate it and have not been re-cut.`;
-    return '<span class="seasontag'+(cs.current?"":" old")+'" title="'+esc(tip)+'">'+esc(cs.name)+'</span>';
+    return { text:cs.name, cls:cs.current ? "" : "old", tip };
   }
 
   /* One cell's value + how to sort it. Tier cells sort by the scale's numeric score, never
@@ -5414,7 +5581,9 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
   function sizeTable(scroller, table){
     const heading = table.tHead.rows[0];
     table.style.setProperty("--all-h1", heading.offsetHeight + "px");
-    scroller.style.scrollPaddingTop = (table.tHead.offsetHeight + 8) + "px";
+    // On a short window the filter row scrolls away with the specs, so only the headings cover anything.
+    const pinned = getComputedStyle(table.tHead.rows[1].cells[0]).top === "auto" ? heading : table.tHead;
+    scroller.style.scrollPaddingTop = (pinned.offsetHeight + 8) + "px";
     scroller.style.scrollPaddingLeft = (heading.cells[0].offsetWidth + 4) + "px";
   }
   // Tabbing backwards can land on the sliver of a sort button that is not
@@ -5470,9 +5639,10 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
       }
       return (ranks ? A.sortDir>0 : A.sortDir<0) ? "descending" : "ascending";
     };
-    const sortHead = (key, label, tip, extra="", cls="") => '<th data-k="'+esc(key)+'"'+(cls?' class="'+cls+'"':'')
+    const sortHead = (key, label, tip, chip=null, cls="") => '<th data-k="'+esc(key)+'"'+(cls?' class="'+cls+'"':'')
       +' aria-sort="'+(A.sortKey===key?sortDirection(key):"none")+'" title="'+esc(tip)+'">'
-      +'<button type="button" class="all-sort" data-k="'+esc(key)+'" aria-label="Sort by '+esc(label)+'">'+esc(label)+mk(key)+extra+'</button></th>';
+      +'<button type="button" class="all-sort" data-k="'+esc(key)+'" aria-label="'+esc("Sort by "+label+(chip ? ", "+chip.text : ""))+'">'+esc(label)+mk(key)
+      +(chip ? '<span class="seasontag'+(chip.cls ? " "+chip.cls : "")+'" title="'+esc(chip.tip)+'">'+esc(chip.text)+'</span>' : '')+'</button></th>';
     // In the PTR view the consensus is the live patch's, beside a forecast for the next one:
     // its heading names the patch so a screenshot cannot read it as the cycle's.
     const consLabel = filteringLists() ? "Filtered consensus" : cycleView ? PHASE.liveLabel+" consensus" : "Consensus";
@@ -5499,11 +5669,13 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
 
     const head = '<tr>'
       + '<th class="nm">Spec</th>'
-      + ratings(sortHead("consensus",consLabel,"Mean of the live-era tier lists, on a shared 0–100 axis"),
-          proj ? sortHead("projection",FC_PATCH+" Forecast","Our own "+FC_PATCH+" forecast — a projection, never a source"+(FROZEN_FC?' — FROZEN pre-launch record, declared '+FROZEN_FC.date:''),FROZEN_FC?'<br><span class="mnote">frozen '+esc(FROZEN_FC.date)+'</span>':'',"all-ours") : '',
+      + ratings(sortHead("consensus",consLabel,"Mean of the live-era tier lists, on a shared 0–100 axis",
+            colChip({ name:seasonNameOf(PHASE.liveSeason) ?? PHASE.liveLabel, current:true }, "The consensus")),
+          proj ? sortHead("projection",FC_PATCH+" Forecast","Our own "+FC_PATCH+" forecast — a projection, never a source"+(FROZEN_FC?' — FROZEN pre-launch record, declared '+FROZEN_FC.date:''),
+            FROZEN_FC ? { ...estimateChip("The forecast"), text:"frozen "+FROZEN_FC.date } : estimateChip("The forecast"),"all-ours") : '',
         tcs.map(c=>sortHead(c.id,c.shortName||c.name,c.name+(isPtrSource(c.id)?" — a "+(PHASE.ptr?.label ?? "PTR")+" list, excluded from the live consensus":""),colChip(tierColSeason(c), c.name+"'s "+(A.bracket==="raid"?"raid":"M+")+" list"))))
       + currentMcs.map(metricHead).join("")
-      + ccs.map(c=>sortHead("c:"+c.key,c.label,c.tip)).join("")
+      + ccs.map(c=>sortHead("c:"+c.key,c.label,c.tip,c.chip)).join("")
       + otherMcs.map(metricHead).join("")
       + '</tr><tr class="filt"><th class="nm"><input class="all-fs" id="all-q" type="search" placeholder="filter specs…" value="'+esc(A.q)+'" aria-label="Filter specs by name"></th>'
       + ratings('<th>'+tierSel("consensus")+'</th>', proj ? '<th class="all-ours">'+tierSel("projection")+'</th>' : '',
@@ -5550,15 +5722,18 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
       filteringLists() && ccs.some(c=>c.key==="delta") ? 'Forecasts use published rankings, so “vs '+liveL+'” is measured from the published consensus, not the filtered one shown here.' : ''
     ].filter(Boolean);
     const eraNote = noteParts.length ? '<p class="all-eranote" id="all-eranote">'+noteParts.join(' ')+'</p>' : '';
+    const kindLegend = (cycleColsOn() ? ' “'+cycleL+' test” means results from the test realm, before release.' : '')
+      + (!proj ? '' : FROZEN_FC ? ' “Frozen” and a date mark our saved pre-launch forecast.' : ' “Our estimate” means this site calculated it.');
     const cycleLegend = !ccs.length ? '' : ' The '+cycleL+' columns restate each spec’s card so the table can be sorted by them: the forecast’s gap to the live consensus in points, the outlook arrow and what set it, expert takes counted by what they say, the official note lines, and open bugs. None of them is a tier list, and none feeds one.';
 
     // Removing a focused, edited number input can fire another change while
     // innerHTML is still replacing it. Retire old handlers before removing nodes.
     ov.querySelectorAll('input, select').forEach(control=>{ control.onchange=null; });
     ov.innerHTML = '<div class="finder-panel all-panel" role="dialog" aria-modal="true" aria-label="Compare all specs">'
-      + '<div class="finder-head"><div><h2>⊞ Compare all</h2><p>'+intro+'</p></div>'
+      + '<div class="finder-head"><h2>⊞ Compare all</h2>'
       + '<button class="finder-x" id="all-close" aria-label="Close">✕</button></div>'
-      + '<details class="wcl-coverage wcl-legend"><summary>How to read comparisons</summary><p>Letters are each source’s tier ratings, their computed consensus, and our labeled forecast. Measured ranks never become grades. <b>·</b> means no such measurement exists for that role; <b>—</b> means none has landed; <b>n=…</b> without a rank means fewer than 10 logs; <b>†</b> marks fewer than 100 parses or leaderboard entries. WCL coverage states insufficient logs and collection failures explicitly. Season labels describe the measurements: historical aggregates retain their original season and dates.'+cycleLegend+'</p></details>'
+      + '<p class="finder-intro">'+intro+'</p>'
+      + '<details class="wcl-coverage wcl-legend"><summary>How to read comparisons</summary><p>Letters are each source’s tier ratings, their computed consensus, and our labeled forecast. Measured ranks never become grades. <b>·</b> means no such measurement exists for that role; <b>—</b> means none has landed; <b>n=…</b> without a rank means fewer than 10 logs; <b>†</b> marks fewer than 100 parses or leaderboard entries. WCL coverage states insufficient logs and collection failures explicitly. The small line under a heading says what its numbers are. A season’s name means live standings from that season; historical aggregates keep their original season and dates.'+kindLegend+cycleLegend+'</p></details>'
       + '<div class="all-hd">'+eras+'<div class="seg" role="group" aria-label="Bracket" id="all-bkt">'+bkt+'</div>'
       + '<div class="seg" role="group" aria-label="Role" id="all-role">'+roles+'</div>'
       + '<button class="finderbtn" id="all-reset" type="button">Reset comparison</button>'
@@ -5684,7 +5859,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
    was not there. */
 /* The ambient starfield was removed with the tall masthead (2026-08-22). */
 
-/* LAST LINE ON PURPOSE: the page has drawn itself, so replace the linked table with the
+/* LAST LINE OF THIS SCRIPT ON PURPOSE: the page has drawn itself, so replace the linked table with the
    interactive grid. It waits for the web fonts first, because
    their arrival re-wraps lines, but never longer than FONT_WAIT_MS: on a connection where
    the fonts are slow or blocked the page shows in its fallback fonts and swaps later, as it
@@ -5696,6 +5871,10 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
   // moment before its fonts swap in.
   const fonts = Promise.resolve().then(() => { void document.documentElement.offsetHeight; return document.fonts && document.fonts.ready; });
   Promise.race([fonts, new Promise(done => setTimeout(done, FONT_WAIT_MS))]).then(show, show); }
+</script>
+<script>
+/* The longest text, after everything that can run without it: see whenText in the script above. */
+landText(__LATE_TEXT__);
 </script>
 </body>
 </html>

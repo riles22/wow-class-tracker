@@ -258,11 +258,15 @@ The UI invariants pin most of this. Read the record before you restyle anything 
 - **Touch legibility:** `title` does not exist on a phone. Every explanation in the grid needs
   visible text too, and the column qualifier (`.hqual`, `.mtag`) must name the patch the letters
   describe.
+- **Every score says what it is.** A Compare all column names its season, its PTR test or list, or
+  "our estimate" (`colChip`), and an Overall resting on one bracket names that bracket (`.ovonly`).
 - The spark header and the ± threshold are read from data. Never type them in.
 
 **Reading order**
 - The bar carries the name, patch chip, search, Ladder, Compare all and the legend button. Anything
   added there must not cost it a second row at 1440, 1024 or 375px.
+- While a cycle's label says PTR, the patch chip opens the forecast view, and a folded forecast table
+  under the grid (`forecastSummaryHTML`) puts its letters into the served page. Otherwise neither shows.
 - Caveats, the 0–100 note and the source warnings stay above the grid. On a phone the first card
   fits the 375×812 opening screen.
 - The footer starts with sources and dates, then the feed, past seasons and credits. Do not bring
@@ -281,6 +285,8 @@ The UI invariants pin most of this. Read the record before you restyle anything 
   an old `fight=`, is ignored and the rest still applies.
 - The three overlays are correct dialogs, and ignoring `prefers-reduced-motion` is deliberate (the
   page has its own switch). Both were reported as bugs once; do not "fix" them.
+- Top, Close all and the compare tray float over the page. `clearFloats` scrolls a focused control
+  clear of them, and a button that hides itself hands keyboard focus on.
 - **Exclude outdated lists** is a view. It never changes the published grades, history or forecast.
 
 **Page start**
@@ -303,7 +309,9 @@ The UI invariants pin most of this. Read the record before you restyle anything 
   digest warns when the home page passes 90% of its gzipped limit (`src/page-weight.mjs`).
   Google reads only a page's first 2 MB, uncompressed, so never raise the 1800 past 1900.
 - The home page's data is packed (`src/payload-pack.mjs`), and the build checks that it unpacks to
-  the original. Read it out of a built page with `readPageData(html)`.
+  the original. Read it out of a built page with `readPageData(html)`. The longest texts
+  (`LATE_TEXT` in `src/build.mjs`) travel in the page's last script, so the controls work sooner:
+  page code that prints one draws through `whenText()`.
 
 **Security, counting and notices**
 - The page's policy allows only the template's own inline scripts, hashed by the build, and the
