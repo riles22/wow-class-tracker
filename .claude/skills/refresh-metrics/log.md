@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-23T17:35:11.000Z — nightly agent notes
+
+- 2026-12-23 nightly: Murlok 40 rows (source date 2026-12-23) applied from metrics-fetch/updates.json; Mythicstats period 1095 receipt invalid (top-2000 population not verified), nothing merged, period 1094 kept; check-stable-metrics OK. SimC MID2_Raid new run (Last-Modified 2026-12-23 07:51, HEAD 7518e1e78a, 12.1.7.71586 hotfix 2026-12-18): 24/24 merged at 2026-12-23, max move 0.12%.
+- Bloodmallet: 20/24 charts re-simmed 2026-12-23 and merged (max move 7.5%); Marksmanship, Retribution, Subtlety and Enhancement error body 4/4 tries, kept at 2026-12-16 (mixed pool named in the manifest). WoWMeta snapshotDate 2026-09-15, 0/40 changed. WCL collector: raid success 360 rows, M+ partial 319 rows (Blood DK encounter 12993 'run timestamp in the future'), 0 retired; check-wcl-metrics OK. Archon numbers walled (403).
+- Results: archon-survivability blocked, archon-metrics blocked, archon-hps blocked, archon-heroic-dps blocked, archon-heroic-hps blocked, archon-mplus-score blocked, archon-popularity blocked, wowmeta partial, wcl-live-raid unreachable, wcl-live-mplus unreachable, murlok success, bloodmallet partial, simulationcraft success, mythicstats parse_error, wcl-leaderboard-raid success, wcl-leaderboard-mplus partial.
+
 ## 2026-12-23 (~16:05 UTC, local scheduled run) — Archon numbers
 
 - Archon through the browser lane: all seven number series written, 200 rows. Medians: Mythic DPS +0.3% (largest move Outlaw +2.1%), Mythic HPS +0.1%, Heroic DPS +0.4%, Heroic HPS +0.2%, M+ score +0.1%. Survivability: 5 of 40 tiers changed (Elemental S → A, Assassination B → A, Restoration Shaman and Mistweaver A → B, Vengeance B → A). No value-move finding.

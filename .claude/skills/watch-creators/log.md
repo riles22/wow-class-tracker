@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-23T17:35:11.000Z — nightly agent notes
+
+- 2026-12-23 nightly: 44/44 feeds HTTP 200; keyword self-test passed (true,true,false). Supadata summary verdict ok, 0 requested (queue empty), 55 counted requests/30d. 201 in-cycle videos unseen (local runs fetch broadly).
+- Queued 1: LBNinja7 '12.2 Healer Tierset Review | The Good, the Bad, and the UGLY' (1NlIHBC-gh8, 2026-12-23 16:00Z; healer specs inside LBNinja7's scope, 12.2 PTR framing if it yields). Left unseen, not queued: Sha 'Talking Tank Tuning and More PTR Testing' (2OLbjk9t0yo and pODt4RVNFp4, same title 21 minutes apart, stream-VOD shape; a local run can measure them), Megasett 'mistweaver PTR keys' (key-run VOD), izen Calibration Chamber overview (a testing-zone tour, no per-spec read in the description), and streams, WoW: Forever, PvP and classic uploads (Supatease, MadSkillzzTV, Bansherz, Dalaran Gaming, Shadarek, Hopeful, LBNinja7 retail tank stream). 0 takes, 0 metaNotes, queue 0->1.
+- Results: creators success.
+
 ## 2026-12-23 (~16:10-17:00 UTC, local scheduled run) — 6 videos read · 7 takes · 0 metaNotes · 3 skipped · queue 0 → 0
 
 44 of 44 feeds read; 204 unseen in-cycle videos (since 2026-12-03). The anonymous yt-dlp lane answered HTTP 429 on its first caption and was stopped with no retry. The six videos below were read through the caption track in Riley's Brave.
