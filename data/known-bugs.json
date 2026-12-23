@@ -1,6 +1,6 @@
 {
   "_comment": "Known bugs per spec (owner decision 2026-12-06). Display only: shown in the spec drawer's Known bugs section and as a BUG mark on the row; never read by the consensus, the forecast or the outlook tally. Each entry says where it happens (realm + patch), when and by whom it was reported (source URL, or sourceLabel for a class-Discord post from a server-marked expert or a server's own bug list), and, once fixed, the date and the official post or round-up that announced the fix. Written by the discord-scan and ptr-watch skills; validated by validateKnownBugs in src/validate.mjs. checkedThrough is ptr-watch's receipt: the date of the newest patch-feed entry (data/ptr-builds.json) the open bugs were compared with; the nightly digest reports it and names any newer entry still owed a check.",
-  "checkedThrough": "2026-12-15",
+  "checkedThrough": "2026-12-22",
   "bugs": [
     {
       "id": "hpal-s3-2set-uncapped",
@@ -56,6 +56,7 @@
       "realm": "ptr",
       "patch": "12.2",
       "title": "A Swipe that reaches the Void Slash energy threshold fires its shadow damage at once, and neither that Swipe nor the next is empowered",
+      "detail": "Reported fixed in Dreamgrove #feral on 2026-12-19 (Crazymeow 4); no official note says so yet.",
       "reported": "2026-12-03",
       "sourceLabel": "Crazymeow 4 (Dreamgrove #feral-tc) — Discord",
       "status": "open"
@@ -82,7 +83,9 @@
       "detail": "One stack still yields all three Putrefies; above five stacks the count ends at five. Nothing fires with no stacks.",
       "reported": "2026-12-05",
       "sourceLabel": "Acherus #unholy-main — Discord",
-      "status": "open"
+      "status": "fixed",
+      "fixed": "2026-12-22",
+      "fixedSource": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11"
     },
     {
       "id": "rdruid-emerald-overflow-rejuv",
@@ -103,6 +106,7 @@
       "realm": "ptr",
       "patch": "12.2",
       "title": "Season 3 2-set: a Lock and Load proc during a Steady Shot or Aimed Shot cast gives no Void Shot",
+      "detail": "Development-notes post 11 resolved several issues when Lock and Load is gained while casting Aimed Shot; it does not mention Steady Shot.",
       "reported": "2026-12-04",
       "sourceLabel": "Trueshot Lodge #mm-ptr — Discord",
       "status": "open"
@@ -140,7 +144,7 @@
       "realm": "ptr",
       "patch": "12.2",
       "title": "Season 3 4-set: Recklessness's cooldown reduction is about 10 seconds in AoE where the bonus says 2",
-      "detail": "The reduction appears to apply once per target the Void Blast hits. Two Fury creators' 12.2 PTR videos of 2026-12-05 describe the same behaviour.",
+      "detail": "The reduction appears to apply once per target the Void Blast hits. Two Fury creators' 12.2 PTR videos of 2026-12-05 describe the same behaviour. Reported fixed in Skyhold #fury on 2026-12-22. Development-notes post 11 says an earlier fix stopped the 2-set triggering too often in AoE but does not name this one.",
       "reported": "2026-12-08",
       "sourceLabel": "Skyhold #arms — Discord",
       "status": "open"
@@ -178,7 +182,7 @@
       "realm": "ptr",
       "patch": "12.2",
       "title": "Summon Darkglare's aura is removed early",
-      "detail": "Reported as still present after development-notes post 8, and again by Kalamazi on 2026-12-16 after post 10: the shorter Darkglare's 10-second window overrides the 20 seconds of the main one.",
+      "detail": "Reported as still present after development-notes post 8, and again by Kalamazi on 2026-12-16 after post 10: the shorter Darkglare's 10-second window overrides the 20 seconds of the main one. Reported again on 2026-12-22, after post 11.",
       "reported": "2026-12-08",
       "sourceLabel": "Council of the Black Harvest #affliction — Discord",
       "status": "open"
@@ -202,7 +206,7 @@
       "realm": "ptr",
       "patch": "12.2",
       "title": "The Season 3 set bonus switches itself off at random during combat",
-      "detail": "In a December 11 follow-up, Pramaxis reported that the totem still dealt damage while the two-piece stopped recording or storing healing.",
+      "detail": "In a December 11 follow-up, Pramaxis reported that the totem still dealt damage while the two-piece stopped recording or storing healing. Reported fixed in Earthshrine #restoration on 2026-12-22 (Dr. Iptinu), after development-notes post 11; no official note names it yet.",
       "reported": "2026-12-10",
       "sourceLabel": "Earthshrine #restoration — Discord",
       "status": "open"
@@ -226,10 +230,12 @@
       "realm": "ptr",
       "patch": "12.2",
       "title": "Two Rider attacks miss the Soul Reaper pet damage bonus",
-      "detail": "Taeznak reports that Undeath and Trollbane's Icy Fury count as player attacks. Extending Soul Reaper with the new set makes the missing bonus more noticeable.",
+      "detail": "Taeznak reports that Undeath and Trollbane's Icy Fury count as player attacks. Extending Soul Reaper with the new set makes the missing bonus more noticeable. Development-notes post 11 names Undeath and Trollbane's Chains of Ice.",
       "reported": "2026-12-12",
       "source": "https://www.wowhead.com/news=384206/interesting-but-bugged-unholy-death-knight-patch-12-2-tier-set-review",
-      "status": "open"
+      "status": "fixed",
+      "fixed": "2026-12-22",
+      "fixedSource": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11"
     },
     {
       "id": "destro-s3-untalented-shadowburn",
@@ -250,10 +256,12 @@
       "realm": "ptr",
       "patch": "12.2",
       "title": "Mystic Vulnerability still increases damage taken per stack of Unstable Affliction and Wither",
-      "detail": "Development-notes post 9 fixed the same problem for Agony. Kalamazi expects a fix to lower the spec's damage noticeably.",
+      "detail": "Development-notes post 9 fixed the same problem for Agony. Kalamazi expects a fix to lower the spec's damage noticeably. Post 11 fixed the Wither part and says the scaling with Unstable Affliction stacks is intended.",
       "reported": "2026-12-16",
       "source": "https://youtu.be/tT3KO-tzEo8?t=1219",
-      "status": "open"
+      "status": "fixed",
+      "fixed": "2026-12-22",
+      "fixedSource": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11"
     },
     {
       "id": "aff-shatter-soul-haunt-reset",
@@ -262,7 +270,7 @@
       "realm": "ptr",
       "patch": "12.2",
       "title": "With the redesigned Shatter Soul, Haunt's cooldown sometimes resets at random",
-      "detail": "Found by Kalamazi while testing development-notes post 10; the cause is not known.",
+      "detail": "Found by Kalamazi while testing development-notes post 10. Recasting Haunt while it is still active was then named as the trigger. Reported fixed in Council of the Black Harvest #affliction on 2026-12-22, after post 11; no official note says so yet.",
       "reported": "2026-12-16",
       "source": "https://youtu.be/tT3KO-tzEo8?t=90",
       "status": "open"
@@ -277,7 +285,9 @@
       "detail": "Azortharion says simulations that leave the bug out favour a different build.",
       "reported": "2026-12-12",
       "sourceLabel": "Azortharion (Trueshot Lodge #mm-ptr) — Discord",
-      "status": "open"
+      "status": "fixed",
+      "fixed": "2026-12-22",
+      "fixedSource": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11"
     },
     {
       "id": "aug-s3-4set-void-strike-replace",
@@ -286,7 +296,7 @@
       "realm": "ptr",
       "patch": "12.2",
       "title": "Season 3 4-set: the upgraded Void Strike does not properly replace Azure Strike",
-      "detail": "Still reported after development-notes post 10, along with a global-cooldown fault when Azure Strike is cast.",
+      "detail": "Still reported after development-notes post 10, along with a global-cooldown fault when Azure Strike is cast. Reported fixed in Wyrmrest Temple #augmentation on 2026-12-22 (Trin); no official note says so yet.",
       "reported": "2026-12-15",
       "sourceLabel": "Wyrmrest Temple #augmentation — Discord",
       "status": "open"
@@ -325,6 +335,89 @@
       "detail": "The Apex talent's pet does get the buff, so its hit lands 20% harder than theirs.",
       "reported": "2026-12-16",
       "source": "https://docs.google.com/presentation/d/e/2PACX-1vSjasxPvbjThGWvgRKCEbohhG2Uh7na1yDhn2g7jAi7kXAukodg0oHxip0RtzEIUk_9RsWUx3tzzhW_/pub",
+      "status": "open"
+    },
+    {
+      "id": "unholy-army-existing-ghouls",
+      "class": "Death Knight",
+      "spec": "Unholy",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Lesser Ghouls already out when Army of the Dead is cast do not gain the army ghouls' extra power",
+      "detail": "Letting every ghoul expire before casting Army avoids it. Players in Acherus #unholy-main put the older ghouls about 40% weaker.",
+      "reported": "2026-12-22",
+      "source": "https://youtu.be/3fvR_iH5jAs?t=192",
+      "status": "open"
+    },
+    {
+      "id": "veng-frailty-capstone-drops",
+      "class": "Demon Hunter",
+      "spec": "Vengeance",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "The Frailty capstone talent at random stops giving its extra damage, its damage reduction, or both",
+      "detail": "Sha could not reproduce it on demand and suspects it follows some talent changes. Sha was unsure of the talent's exact name.",
+      "reported": "2026-12-22",
+      "source": "https://youtu.be/rueLE_jjS1g?t=559",
+      "status": "open"
+    },
+    {
+      "id": "balance-dreamsurge-no-chain",
+      "class": "Druid",
+      "spec": "Balance",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Spending Astral Power on a Dreamsurge cannot generate another Dreamsurge",
+      "detail": "A fix is expected soon.",
+      "reported": "2026-12-18",
+      "sourceLabel": "Chickenxd (Dreamgrove #balance-tc) — Discord",
+      "status": "open"
+    },
+    {
+      "id": "feral-void-slash-bear-form",
+      "class": "Druid",
+      "spec": "Feral",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Shifting into Bear Form loses a readied Void Slash",
+      "reported": "2026-12-19",
+      "sourceLabel": "Crazymeow 4 (Dreamgrove #feral) — Discord",
+      "status": "open"
+    },
+    {
+      "id": "rsham-s3-4set-overheals",
+      "class": "Shaman",
+      "spec": "Restoration",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Season 3 4-set: the stored healing releases about ten times too much",
+      "detail": "Seen after development-notes post 11 redesigned the 4-set. Hodevine expects the fix to cut overhealing more than useful healing. The spec's healing numbers from this build read too high until it is fixed.",
+      "reported": "2026-12-22",
+      "sourceLabel": "Dr. Iptinu (Earthshrine #restoration) — Discord",
+      "status": "open"
+    },
+    {
+      "id": "demo-s3-2set-doom-main-target",
+      "class": "Warlock",
+      "spec": "Demonology",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Season 3 2-set: Doom's stacks add 15% each on the main target where the bonus says 30%",
+      "detail": "They also multiply the whole hit and not only the bonus, so the two errors nearly cancel out. Development-notes post 11 fixed the set on secondary targets and does not mention this.",
+      "reported": "2026-12-16",
+      "sourceLabel": "Council of the Black Harvest #theorycrafting — Discord",
+      "status": "open"
+    },
+    {
+      "id": "destro-s3-4set-rain-of-fire-double",
+      "class": "Warlock",
+      "spec": "Destruction",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "Season 3 4-set: the Rain of Fire bonus can apply twice, on the cast and again on each tick",
+      "detail": "Reported before development-notes post 11, which changed how the 4-set picks the empowered spell and does not mention this.",
+      "reported": "2026-12-16",
+      "sourceLabel": "Council of the Black Harvest #theorycrafting — Discord",
       "status": "open"
     }
   ]

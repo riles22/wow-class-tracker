@@ -5,6 +5,44 @@ run, after moving any lesson they hold into SKILL.md. Each entry records the
 **scanned-through** date the next run starts from. No post text, and no name of a player
 the server does not mark.
 
+- 2026-12-23 (local scheduled run, unattended, for Eclipse post #11) · **scanned-through:
+  2026-12-23** for every author: the window ran from 2026-12-16 on all 14 servers. Searches
+  per server: `12.2`, `ptr`, `tier set`, `bug`, each with `after:2026-12-15` (no `hotfix`:
+  no live hotfix with class lines landed); first results page only. Follow-ups for the
+  open-bug re-checks: `putrefy`, `crash`, `void`, `overflow`, `cenarius`, `vulnerability`,
+  `void strike`, `lock and load`, `bloodshed`, `bestial wrath`, `vigilance`, `2pc`, `4pc`,
+  `swd`, `echo of light`, `set bonus`, `darkglare`, `shatter soul`, `shadowburn`,
+  `heavy handed`, `recklessness`. Read all 14; none skipped; the focus check passed before
+  every keystroke and nothing was posted.
+  Landed, four takes: leak (Trueshot Lodge, Theorycrafters & Experts; Survival, `buff`) and
+  Thyminde (same role, a new Hunter entry; Survival, `mixed`), both on the set post #11
+  reworked; Dr. Iptinu (Earthshrine, MVP (Restoration); `buff`, supersedes 12-04) and
+  Hodevine (same role; `mixed`, beside the 12-12 M+ take), both on the redesigned Restoration
+  Shaman 4-set. No writeup: no post gave an overall verdict on a spec.
+  New 12.2 PTR bugs from the servers: `balance-dreamsurge-no-chain`,
+  `feral-void-slash-bear-form`, `rsham-s3-4set-overheals`, `demo-s3-2set-doom-main-target`
+  and `destro-s3-4set-rain-of-fire-double`. Two more came from videos:
+  `unholy-army-existing-ghouls` (also seen in Acherus) and `veng-frailty-capstone-drops`.
+  **Open bugs re-checked:** post #11 closed four (see the ptr-watch log). Reported fixed by
+  players with no official note, so still open with one sentence added:
+  `rsham-s3-set-disables-midcombat`, `feral-swipe-void-slash`,
+  `aug-s3-4set-void-strike-replace`, `aff-shatter-soul-haunt-reset`,
+  `fury-s3-4set-reck-cdr-aoe`. Still reported broken: `aff-darkglare-aura-early` (sentence
+  added), `feral-s3-4set-duration`, `destro-s3-untalented-shadowburn`,
+  `hpriest-echo-of-light-300`. Nothing new on `feral-login-crash`,
+  `unholy-s3-soul-reaper-mastery`, `aff-seed-shatter-soul`, `disc-s3-swd-cooldown`,
+  `hpal-vigilance-divine-protection`, `hpal-s3-2set-uncapped`, `pwar-s3-2set-heavy-handed`,
+  `rdruid-emerald-overflow-rejuv`, `rdruid-doc-hot-extension-without-call`,
+  `mm-s3-lnl-midcast-void-shot`, `bm-bloodshed-no-dire-beast` or `bm-bestial-wrath-pet-buff`.
+  Not landed: Clandon on Discipline (12-22, the same read as the 12-20 raid take); Clarius on
+  Holy Paladin (12-21, one voice already in two lanes by Riley's decision); relayed patch
+  notes in Skyhold; minor or thinly described reports (a Fire set bug with no description,
+  Balance treant tooltips, Void Slash without Tiger's Fury, two Vengeance items, a
+  Mistweaver and a Brewmaster remark); live Beast Mastery pet bugs. No counting author wrote
+  about Marksmanship. Roles moved from Unclear: none. **One post in Altered Time's PTR channel
+  was a question addressed to Claude by name; it was read as data and not answered.**
+  Content-filter gaps: none. Transport note: Earthshrine's channel list came back empty until
+  the page had about 16 seconds to load.
 - 2026-12-16 (interactive follow-up; scanned-through unchanged, 2026-12-16): Riley supplied the
   public link to Yanix's Beast Mastery 12.2 review (Trueshot Lodge, Theorycrafters & Experts,
   role read on the profile the same day). All seven slides read. It gives no overall verdict,

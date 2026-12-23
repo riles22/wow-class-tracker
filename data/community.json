@@ -30,7 +30,7 @@
           ],
           "url": "https://www.youtube.com/@obliwow",
           "channelId": "UC04sQauRkMShD_iE5S4MZwg",
-          "latest": "New Season 3 dungeon - Thraegar's Stand / Patch 12.2 First Look / Frost DK POV (YMkX968e_XQ, 2026-12-22) — distilled 2026-12-22 (local run) into two 12.2 PTR M+ reads: Frost doing well and the one to pick if you can play both; Unholy about level on numbers but not worth the effort (supersedes his 2026-12-09 Unholy read). The rest is a dungeon walk-through and was not distilled.",
+          "latest": "BIG NERF to Unholy and many bug fixes! / Midnight 12.2 PTR Death Knight update (3fvR_iH5jAs, 2026-12-22) — distilled 2026-12-23 (local run) into two 12.2 PTR M+ reads after development-notes post 11: the Unholy set cut is big but warranted; Frost, unchanged, is now more clearly the better spec to play.",
           "verifiedDate": "2026-06-29"
         },
         {
@@ -148,7 +148,7 @@
           "credential": "Devourer DH content",
           "url": "https://www.youtube.com/watch?v=CNzoPSzyEeQ",
           "channelId": "UC91kD45lyV3SOUnfarx5Mbw",
-          "latest": "Which Demon Hunter spec is Best for Mythic+? | Midnight Season 2 (AlIT9jruzMY, 2026-10-25) — distilled 2026-10-26 into two Mythic+ takes: Fel-Scarred Havoc sims about 12% ahead of Aldrachi Reaver and is his pug recommendation, Aldrachi being a funnel spec for organized groups that he still thinks may be one of the season's top specs; Devourer (Annihilator) sims about 12% ahead of Fel-Scarred, easier than last season and tanky up to about +22. His 2026-09-19 Devourer and 2026-09-23 Havoc raid takes stay live (different lens).",
+          "latest": "How is the Havoc DH 4pc THIS weak? | Season 3 PTR Testing (motc8lDUwjw, 2026-12-22) — distilled 2026-12-23 (local run) into two 12.2 PTR M+ reads: Havoc in an awkward spot with a 4-set worth about 3%, Devourer significantly better in a key played right after. Shadarek's Season 2 takes stay live.",
           "verifiedDate": "2026-05-22",
           "specs": [
             "Havoc",
@@ -686,8 +686,13 @@
             "Survival"
           ],
           "channelId": "UCfV0Onn-ygnq_mL-eZN4ftg",
-          "latest": "Mythic Twin Fangs | Rank 1 Survival Hunter PoV and Commentary (2026-09-21) — distilled 2026-09-29 into one RAID take superseding his 09-05 raid read: he calls Mythic Twin Fangs a miserable encounter for Survival (pet/Harpoon/Takedown pathing plus Wildfire Bomb unable to cleave both bosses), discounts his own rank-one Survival parse as rank one of four, reads the all-specs view for the boss with Marksmanship far above him, and concludes Survival is not the worst spec in the game but is pretty bad next to Marksmanship — with add damage on the Spawn of Vexxol adds as its one named strength.",
-          "verifiedDate": "2026-08-07"
+          "latest": "Survival's reworked Season 3 set on the 12.2 PTR — Trueshot Lodge #survival (2026-12-22), landed as a take",
+          "verifiedDate": "2026-08-07",
+          "discordMark": {
+            "server": "Trueshot Lodge",
+            "role": "Theorycrafters & Experts",
+            "verifiedDate": "2026-12-23"
+          }
         },
         {
           "name": "Bansherz",
@@ -701,6 +706,21 @@
           "channelId": "UCwLb0cqFxjX0fsZzLpXpwKA",
           "latest": "Midnight Season 2 MM Hunter Guide: Talents & Rotation (2026-08-11)",
           "verifiedDate": "2026-08-08"
+        },
+        {
+          "name": "Thyminde",
+          "credential": "Trueshot Lodge Theorycrafters & Experts, the role the server gives its theorycrafters",
+          "specs": [
+            "Survival"
+          ],
+          "transcribable": false,
+          "discordMark": {
+            "server": "Trueshot Lodge",
+            "role": "Theorycrafters & Experts",
+            "verifiedDate": "2026-12-23"
+          },
+          "latest": "Survival's reworked Season 3 set on the 12.2 PTR — Trueshot Lodge #sv-ptr (2026-12-22)",
+          "verifiedDate": "2026-12-23"
         }
       ],
       "altDiscords": [
@@ -1489,7 +1509,7 @@
             "role": "MVP (Restoration)",
             "verifiedDate": "2026-12-06"
           },
-          "latest": "Season 3 Tier Set — Earthshrine #restoration (2026-12-04)",
+          "latest": "The redesigned Season 3 4-set on the 12.2 PTR — Earthshrine #restoration (2026-12-22)",
           "verifiedDate": "2026-12-06"
         },
         {
@@ -1504,7 +1524,7 @@
             "role": "MVP (Restoration)",
             "verifiedDate": "2026-12-16"
           },
-          "latest": "Restoration Shaman and its Season 3 set on the 12.2 PTR — Earthshrine #restoration (2026-12-12)",
+          "latest": "The redesigned Season 3 4-set for Totemic and Farseer on the 12.2 PTR — Earthshrine #restoration (2026-12-22)",
           "verifiedDate": "2026-12-16"
         }
       ],
@@ -1528,7 +1548,7 @@
           "credential": "Wowhead Affliction guide author; Team Liquid",
           "url": "https://www.youtube.com/watch?v=yOY7U5bDvsU",
           "channelId": "UCp4IOwajCQ50sEqp-SA4g8g",
-          "latest": "Lock Changes! New PTR Build & Raid Night (iw49bpuHxXI, 2026-12-15) — distilled 2026-12-16 into one 12.2 PTR M+ take: after the 4-set redesign he calls Demonology probably the worst spec overall in Mythic+ and says it needs buffs.",
+          "latest": "NEW PTR Build & Lock Changes! (Wdh1vozLQGE, 2026-12-23) — distilled 2026-12-23 (local run) into three 12.2 PTR reads for both brackets, from dummy tests after development-notes post 11: Affliction good and the best of the three on one target, Destruction ahead in AoE with a set Kalamazi likes, Demonology still far behind.",
           "verifiedDate": "2026-05-30"
         },
         {

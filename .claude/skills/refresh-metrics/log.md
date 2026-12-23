@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-23 (~16:05 UTC, local scheduled run) — Archon numbers
+
+- Archon through the browser lane: all seven number series written, 200 rows. Medians: Mythic DPS +0.3% (largest move Outlaw +2.1%), Mythic HPS +0.1%, Heroic DPS +0.4%, Heroic HPS +0.2%, M+ score +0.1%. Survivability: 5 of 40 tiers changed (Elemental S → A, Assassination B → A, Restoration Shaman and Mistweaver A → B, Vengeance B → A). No value-move finding.
+- Warcraft Logs PTR testing (step 9) not due: the zone-60 `snapshot` is 2026-12-21, so the next read is 12-24.
+- Bloodmallet, Murlok, Mythicstats, SimC, WoWMeta and the WCL leaderboards belong to the nightly and were not repeated.
+
 ## 2026-12-22T17:43:15.000Z — nightly agent notes
 
 - 2026-12-22 nightly (2nd): Murlok 40 rows (source date 2026-12-22) and Mythicstats period 1094 40 rows applied from metrics-fetch/updates.json; check-stable-metrics OK. SimC MID2_Raid new run (Last-Modified 2026-12-22 07:30, HEAD 518c670084, 12.1.7.71586 hotfix 2026-12-18): 24/24 merged at 2026-12-22, max move 0.11%. Bloodmallet 24/24 charts still 2026-12-16, nothing merged. WoWMeta snapshotDate 2026-09-15, 0/40 changed. WCL collector success: raid 360 rows, M+ 320 rows, 0 retired; check-wcl-metrics OK. Archon numbers walled (403).

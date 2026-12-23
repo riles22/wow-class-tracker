@@ -24,6 +24,18 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-23 (~16:10-17:00 UTC, local scheduled run) — 6 videos read · 7 takes · 0 metaNotes · 3 skipped · queue 0 → 0
+
+44 of 44 feeds read; 204 unseen in-cycle videos (since 2026-12-03). The anonymous yt-dlp lane answered HTTP 429 on its first caption and was stopped with no retry. The six videos below were read through the caption track in Riley's Brave.
+
+- Obli 3fvR_iH5jAs (12-22, after post 11): Unholy mixed and Frost buff, both M+. Another Obli video of the same date, from before the post, already has takes for both specs; same-date takes are never superseded, so both pairs stand.
+- Shadarek motc8lDUwjw (12-22): Shadarek's first 12.2 PTR reads, Havoc nerf and Devourer buff, both M+.
+- Kalamazi Wdh1vozLQGE (12-23, dummy tests on the post 11 build, read in part): Affliction buff, Demonology nerf and Destruction mixed, all for both brackets. The last two supersede the 12-13 reads. The M+ and raid takes of 12-09 to 12-15 stay beside them under the 12-13 precedent; the audit lists the Demonology ones as MED for that reason.
+- Skipped, reasons in `skipped[]`: Tactyks zgkW4jTM77o (raid scope only, and its reads rest on Mythic+ testing), Shadarek JFY99XY_5F8 (footage of the key behind motc8lDUwjw), and Sha rueLE_jjS1g. **Sha's video went up two hours after post 11 but was recorded before it**, and it judges the Brewmaster set that post buffed. Filed under its publish date it would have counted as a current read of an old build, and one voice is enough for a tank. Its verdict repeats Sha's 12-10 take.
+- **Next run, first:** Sha's two "Talking Tank Tuning and More PTR Testing" streams (pODt4RVNFp4 and 2OLbjk9t0yo, 12-23), which should hold the Brewmaster read after post 11.
+- Left unseen: Megasett's Mistweaver PTR keys, izen's Calibration Chamber tour, the Bansherz and Hopeful streams, Forever and PvP videos, and the rest of the backlog.
+- Four more takes came from Discord; see the discord-scan log. Audit: HIGH 0, MED 3 (all lens notes: Clandon, Kalamazi twice).
+
 ## 2026-12-22T17:43:15.000Z — nightly agent notes
 
 - 2026-12-22 nightly (2nd): 44/44 feeds HTTP 200; keyword self-test passed. Supadata summary verdict ok, 0 requested (queue empty), 55 counted requests/30d. 198 in-cycle videos remain unseen by design (local runs fetch broadly). New since the morning nightly and left unseen, not queued: Shadarek Dire Maul stream (Forever), AutomaticJak 'Blizzard Never Found Another Mythic+' (uc1e8CtMPDI, general M+ opinion, no class/spec title signal; today's local run drew a 429 on it), Bansherz and Hopeful streams, Sha 'More PTR Stuff' stream, NeekapHere weekly news roundup. 0 takes, 0 metaNotes, queue 0->0.

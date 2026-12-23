@@ -25,6 +25,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-23 (~16:00 UTC, local scheduled run) — Icy Veins and Wowhead unchanged; Archon 1 raid letter confirmed, 11 held for a second read
+
+- Icy Veins (curl, home connection): six pages HTTP 200, 80 letters, `dateModified` 2026-11-30 on all six. 0 letter changes; `snapshot` 2026-12-23, `published` unchanged.
+- Wowhead (Brave, ordinary loads): six pages, 80 letters, page dates 12-02 / 11-03 / 12-02 (raid) and 10-22 / 10-13 / 10-23 (M+), equal to stored. 0 letter changes; `snapshot` 2026-12-23.
+- Archon (Brave, nine pages, no challenge; Mythic raid `lastUpdated` 12-23, M+ and Heroic 12-22; the M+ pages show Season 2): raid Survival Hunter B → A had its second read and is stored. Eleven more raid letters differ and wait in `pendingRatings` (seen 2026-12-23): Fire, Frost Mage, Arcane, Assassination, Unholy and Enhancement A → S; Fury, Elemental and Feral B → A; Outlaw and Beast Mastery C → B. All eleven move up one place, on the day after a weekly reset, while the Mythic DPS median moved only 0.3%: a cut-off shift is likelier than eleven specs gaining at once. A read on a later UTC day settles them. No M+ letter differs.
+- `freeze-season` had nothing to freeze. No 12.2 or Season 3 tier list seen. Method was read by the 12-22 nightly and was not repeated.
+
 ## 2026-12-22T17:43:15.000Z — nightly agent notes
 
 - 2026-12-22 nightly (2nd): Method raid 40/40 + M+ 40/40 (curl, HTTP 200), Midnight Season 2 body, 0 moves, snapshot 2026-12-22, published unchanged (raid 2026-08-10, M+ 2026-10-14). Icy Veins 6/6 HTTP 403, Wowhead 6/6 HTTP 202 WAF challenge, Archon 9/9 HTTP 403: letters, snapshots (2026-12-22 from the local browser run), published and seasonVerified untouched. No seasonVerified change. No 12.2/Season 3 tier list seen.

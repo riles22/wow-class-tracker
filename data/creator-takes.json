@@ -9503,7 +9503,8 @@
       "via": "discord",
       "sourceLabel": "Dr. Iptinu (Earthshrine #restoration) — Discord",
       "claim": "The 2-set, a Shadow Conduit Totem cast off Healing Stream or Stormstream Totem, is interesting, fits the theme and is well implemented. The 4-set misses the mark: its stored healing caps near two thirds of the Shaman's own health (about 1 million at item level 380), under a fifth of five health bars on a one-minute cooldown, and tying its release to Nature's Swiftness, which is pressed on cooldown anyway, means it overheals or loses uses.",
-      "superseded": false
+      "superseded": true,
+      "supersededNote": "2026-12-23: retired by Dr. Iptinu's 2026-12-22 take in the same 12.2 PTR lens, on the 4-set as development-notes post 11 redesigned it."
     },
     {
       "class": "Monk",
@@ -10092,7 +10093,8 @@
       "patchContext": "12.2 PTR — outlook, \"Saturday PTR Mythic + Chillin\" (published 2026-12-13), a 4h30m stream VOD, about three hours of it his own single-target and AoE target-dummy tests of all three Warlock specs on the 12.2 PTR, ending in a summary he gives himself. Dummy numbers apply to both brackets. His first both-bracket 12.2 PTR Demonology read; his 2026-12-09 M+ and 2026-12-12 raid reads stay live beside it, and nothing in his Season 2 live lens is superseded.",
       "url": "https://youtu.be/sI9qiKmkI5g?t=11005",
       "claim": "After his dummy tests he calls Demonology terrible right now: the lowest of the three Warlock specs in single target, where Affliction was about 100k ahead of it, and very low in AoE too. He says it needs substantial buffs.",
-      "superseded": false
+      "superseded": true,
+      "supersededNote": "2026-12-23: retired by Kalamazi's 2026-12-23 take in the same 12.2 PTR lens (both), from dummy tests on the build of development-notes post 11."
     },
     {
       "class": "Warlock",
@@ -10104,7 +10106,8 @@
       "patchContext": "12.2 PTR — outlook, \"Saturday PTR Mythic + Chillin\" (published 2026-12-13), a 4h30m stream VOD, about three hours of it his own single-target and AoE target-dummy tests of all three Warlock specs on the 12.2 PTR, ending in a summary he gives himself. Dummy numbers apply to both brackets. Supersedes his 2026-12-09 12.2 PTR Destruction read (no bracket, given without playing the spec); his 2026-12-12 raid read stays live beside it, and nothing in his Season 2 live lens is superseded.",
       "url": "https://youtu.be/sI9qiKmkI5g?t=15774",
       "claim": "Having tested it on dummies, he says Destruction is not terrible: pretty good in AoE, close to Affliction there, and not bad in single target, though about 50-60k behind Affliction, which he rates the best Warlock spec everywhere.",
-      "superseded": false
+      "superseded": true,
+      "supersededNote": "2026-12-23: retired by Kalamazi's 2026-12-23 take in the same 12.2 PTR lens (both), from dummy tests on the build of development-notes post 11."
     },
     {
       "class": "Monk",
@@ -10417,6 +10420,138 @@
       "patchContext": "12.2 PTR — M+ outlook, \"New Season 3 dungeon - Thraegar's Stand / Patch 12.2 First Look / Frost DK POV\" (published 2026-12-22), a commentated Thraegar's Stand key on the 12.2 PTR played as Frost; he had also played Unholy. His first Unholy read since the December 10 cut to the Season 3 2-set. Supersedes his 2026-12-09 12.2 PTR M+ read and nothing in his Season 2 live lens.",
       "url": "https://youtu.be/YMkX968e_XQ?t=1377",
       "claim": "He says Unholy is doing quite well on the PTR, about level with Frost, and that logs he checked had it slightly ahead on overall damage. He suspects much of that lead is padding rather than useful damage, and says playing it did not feel worth the effort next to Frost. He also cannot imagine Unholy going forward the way it is now.",
+      "superseded": false
+    },
+    {
+      "class": "Death Knight",
+      "spec": "Unholy",
+      "creator": "Obli",
+      "date": "2026-12-22",
+      "sentiment": "mixed",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"BIG NERF to Unholy and many bug fixes! / Midnight 12.2 PTR Death Knight update\" (published 2026-12-22), Obli's read of development-notes post 11 (2026-12-22), with a log of an earlier +15 Stonecore PTR key as Unholy. It follows an Unholy read in a video published earlier the same day, before the post; both stand.",
+      "url": "https://youtu.be/3fvR_iH5jAs?t=93",
+      "claim": "Halving the 4-set's Soul Reaper damage is a big but warranted cut: that part alone was 11% of Obli's damage in a +15 key, so it should now be worth about 5.5%, still level with several of the spec's main abilities. It will be felt most on single target and in execute. The same post fixed bugs that kept two Rider attacks from gaining the Soul Reaper bonus. Unholy can still do more damage than Frost, but its damage profile is poor.",
+      "superseded": false
+    },
+    {
+      "class": "Death Knight",
+      "spec": "Frost",
+      "creator": "Obli",
+      "date": "2026-12-22",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"BIG NERF to Unholy and many bug fixes! / Midnight 12.2 PTR Death Knight update\" (published 2026-12-22), Obli's read of development-notes post 11 (2026-12-22), with a log of an earlier +15 Stonecore PTR key as Unholy. It follows a Frost read in a video published earlier the same day, which had the two specs about level; both stand.",
+      "url": "https://youtu.be/3fvR_iH5jAs?t=222",
+      "claim": "Frost got no changes in the December 22 post and is in a good place. It does slightly less damage than Unholy, but Obli already thought it the better spec to play on the PTR because its damage lands where it counts, and thinks so more firmly after the Unholy cut.",
+      "superseded": false
+    },
+    {
+      "class": "Demon Hunter",
+      "spec": "Havoc",
+      "creator": "Shadarek",
+      "date": "2026-12-22",
+      "sentiment": "nerf",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"How is the Havoc DH 4pc THIS weak? | Season 3 PTR Testing\" (published 2026-12-22), a short read of a PTR key's damage breakdown as Havoc, followed by a word on a key played straight after as Devourer. Footage of the Havoc key went up a day later. Shadarek's first 12.2 PTR Havoc read; supersedes nothing in the Season 2 live lens.",
+      "url": "https://youtu.be/motc8lDUwjw?t=65",
+      "claim": "Havoc is in a very awkward spot. The 2-set is strong, about 10% of the damage in the key, but the 4-set came to only about 3%: it no longer scales with Mastery, and the buffs that followed gave back less than that took away. A 10% cut to all Havoc damage then landed on top, which Shadarek does not understand. Single target is awful, few of the talent choices look good, and the spec could not keep up with a random Mage.",
+      "superseded": false
+    },
+    {
+      "class": "Demon Hunter",
+      "spec": "Devourer",
+      "creator": "Shadarek",
+      "date": "2026-12-22",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"How is the Havoc DH 4pc THIS weak? | Season 3 PTR Testing\" (published 2026-12-22), a short read of a PTR key's damage breakdown as Havoc, followed by a word on a key played straight after as Devourer. Shadarek's first 12.2 PTR Devourer read; supersedes nothing in the Season 2 live lens.",
+      "url": "https://youtu.be/motc8lDUwjw?t=217",
+      "claim": "Played in a key right after Havoc, Devourer felt significantly better and did a lot more damage, even without raid buffs or Bloodlust and with a death during Metamorphosis. As things stand Shadarek expects Season 3 to be Devourer's season among the Demon Hunter damage specs.",
+      "superseded": false
+    },
+    {
+      "class": "Warlock",
+      "spec": "Affliction",
+      "creator": "Kalamazi",
+      "date": "2026-12-23",
+      "sentiment": "buff",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — outlook, \"NEW PTR Build & Lock Changes!\" (published 2026-12-23), a long stream VOD of Kalamazi's own single-target and eight-target dummy tests of all three Warlock specs on the build from development-notes post 11, read in part. Dummy numbers apply to both brackets. Kalamazi's 2026-12-09 M+ and 2026-12-12 raid reads stay live beside it, and nothing in the Season 2 live lens is superseded.",
+      "url": "https://youtu.be/Wdh1vozLQGE?t=9525",
+      "claim": "Affliction is good and pretty solid after the December 22 build: about 450k over five minutes on one target, which Kalamazi calls a slightly flattering pull, and the best of the three Warlock specs there. It was decent on eight targets too, a little behind Destruction in a two-minute test. Comparing it with other classes is still hard, and more raid testing is expected in January.",
+      "superseded": false
+    },
+    {
+      "class": "Warlock",
+      "spec": "Demonology",
+      "creator": "Kalamazi",
+      "date": "2026-12-23",
+      "sentiment": "nerf",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — outlook, \"NEW PTR Build & Lock Changes!\" (published 2026-12-23), a long stream VOD of Kalamazi's own single-target and eight-target dummy tests of all three Warlock specs on the build from development-notes post 11, read in part. Dummy numbers apply to both brackets. Supersedes the 2026-12-13 12.2 PTR read for both brackets; the 2026-12-12 raid and 2026-12-15 M+ reads stay live beside it, and nothing in the Season 2 live lens is superseded.",
+      "url": "https://youtu.be/Wdh1vozLQGE?t=9152",
+      "claim": "Demonology's damage is still bad: about 316k over five minutes on one target, far behind Affliction, and the lowest of the three on eight targets too. The Season 3 Doom set adds only about 5.5% on single target and 6.5% in AoE. Kalamazi wants the whole set buffed, or Doom itself by something like 80 to 100%.",
+      "superseded": false
+    },
+    {
+      "class": "Warlock",
+      "spec": "Destruction",
+      "creator": "Kalamazi",
+      "date": "2026-12-23",
+      "sentiment": "mixed",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — outlook, \"NEW PTR Build & Lock Changes!\" (published 2026-12-23), a long stream VOD of Kalamazi's own single-target and eight-target dummy tests of all three Warlock specs on the build from development-notes post 11, read in part. Dummy numbers apply to both brackets. Supersedes the 2026-12-13 12.2 PTR read for both brackets; the 2026-12-12 raid read stays live beside it, and nothing in the Season 2 live lens is superseded.",
+      "url": "https://youtu.be/Wdh1vozLQGE?t=4596",
+      "claim": "Kalamazi thinks the Season 3 set may end up one of Destruction's better ones in a while: chaotic, fun and stronger than people notice, since the Soul Fire buff also lifts its area damage. Destruction came out ahead of the other two Warlock specs on eight targets, but well behind Affliction on one, and Kalamazi does not see the Worldcore raid suiting it or many groups bringing it unless it ends up overtuned.",
+      "superseded": false
+    },
+    {
+      "class": "Hunter",
+      "spec": "Survival",
+      "creator": "leak",
+      "date": "2026-12-22",
+      "sentiment": "buff",
+      "patchContext": "12.2 PTR — outlook (Trueshot Lodge #survival), after development-notes post 11 reworked the Season 3 set. No content type is named, so both. leak's first 12.2 PTR read; supersedes nothing in the Season 2 live lens.",
+      "via": "discord",
+      "sourceLabel": "leak (Trueshot Lodge #survival) — Discord",
+      "claim": "After the December 22 changes Survival's Season 3 set is fairly strong and its damage-over-time effect now matters. It is still a little boring to play, but strong and boring is better than weak and boring.",
+      "superseded": false
+    },
+    {
+      "class": "Hunter",
+      "spec": "Survival",
+      "creator": "Thyminde",
+      "date": "2026-12-22",
+      "sentiment": "mixed",
+      "patchContext": "12.2 PTR — outlook (Trueshot Lodge #sv-ptr), after development-notes post 11 reworked the Season 3 set. No content type is named, so both. Thyminde's first take here.",
+      "via": "discord",
+      "sourceLabel": "Thyminde (Trueshot Lodge #sv-ptr) — Discord",
+      "claim": "The reworked Season 3 set works fairly well and is fun: it is strong enough to notice, and Boomstick and Takedown no longer have to be held for it. It is still not deeply interactive and could be better, and it may be tuned high enough to be cut back.",
+      "superseded": false
+    },
+    {
+      "class": "Shaman",
+      "spec": "Restoration",
+      "creator": "Dr. Iptinu",
+      "date": "2026-12-22",
+      "sentiment": "buff",
+      "patchContext": "12.2 PTR — outlook (Earthshrine #restoration), on the Season 3 4-set as development-notes post 11 redesigned it. No content type is named, so both. Supersedes the 2026-12-04 first look at the set.",
+      "via": "discord",
+      "sourceLabel": "Dr. Iptinu (Earthshrine #restoration) — Discord",
+      "claim": "The redesigned 4-set, now released by Unleash Life, is not really a nerf: up to 120% of maximum health every 20 seconds beats 150% every 30. It is a huge buff for Totemic, it no longer switches itself off, and it should stay strong once the bug that makes it heal far too much is fixed.",
+      "superseded": false
+    },
+    {
+      "class": "Shaman",
+      "spec": "Restoration",
+      "creator": "Hodevine",
+      "date": "2026-12-22",
+      "sentiment": "mixed",
+      "patchContext": "12.2 PTR — outlook (Earthshrine #restoration), on the Season 3 4-set as development-notes post 11 redesigned it. It weighs the two hero trees, not one content type, so both. Hodevine's narrower 2026-12-12 read stays beside it; it judged the set as it was that week.",
+      "via": "discord",
+      "sourceLabel": "Hodevine (Earthshrine #restoration) — Discord",
+      "claim": "The December 22 set change is a massive buff for Totemic but looks like a nerf for Farseer. In a PTR log the two bonuses together did less than they had a week earlier, and holding Unleash Life for the 4-set felt bad in keys as Farseer. The 4-set heals far too much through a bug for now; the fix should mostly remove overhealing, not healing that counts.",
       "superseded": false
     }
   ],

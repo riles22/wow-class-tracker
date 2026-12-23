@@ -25,6 +25,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-23 (~16:00-17:00 UTC, local scheduled run) — 1 feed entry: Eclipse post 11 (24 specs); 2 set reviews; bugs 25 → 28 open
+
+- Eclipse thread 2437748 gained post 11 (2026-12-22, version 1); posts 1 (v4), 6, 7, 8 (v3), 9 and 10 keep their versions. Logged as one build entry (ptr, 12.2, [Wowhead news=384333](https://www.wowhead.com/news=384333/more-class-tuning-and-profession-changes-patch-12-2-ptr-development-notes)): 24 specs in `specsAffected`, 25 lines. It has no Paladin section; the 15% Holy Paladin healing cut that Hammer of Wrath discussed is from post 1.
+- Its date is now the newest tuning for those specs, so opinions from before 12-22 stop counting for them in the forecast until new ones arrive. That is the rule working, and it is why `npm run coverage` lists more gaps than yesterday.
+- Official ledger: live-hotfixes, live-hotfixes-1215 and live-hotfixes-1217 have no changed section; installed; `check-official-notes --base=HEAD` passes. No live 12.1.7 class tuning and no PTR hotfix round. "Mage Tuning Incoming" (topic 2457893) is WoW: Forever.
+- Set reviews replaced: Havoc (Shadarek, [Wowhead news=384339](https://www.wowhead.com/news=384339/the-best-2-set-in-years-havoc-demon-hunter-tier-set-review-for-patch-12-2)) and Arcane (Porom, [Wowhead news=384338](https://www.wowhead.com/news=384338/less-reliable-aoe-more-waiting-for-fun-arcane-mage-tier-set-review-for-patch-12-2)), both dated 12-23. No writeup.
+- Bugs: `checkedThrough` 2026-12-15 → 2026-12-22. All 25 open bugs were compared with post 11. Closed against it: `mm-blood-fletching-void-shot`, `unholy-s3-2set-putrefy-stacks`, `unholy-soul-reaper-rider-bonus`, `aff-mystic-vulnerability-ua-wither` (the Wither part is fixed; the post calls the Unstable Affliction scaling intended). `mm-s3-lnl-midcast-void-shot` stays open because the post covers Aimed Shot and not Steady Shot. Seven new ones came from the Discord scan and two videos; see the discord-scan log.
+- No source text tried to instruct this run except one Discord question addressed to an AI by name, which was not acted on.
+
 ## 2026-12-22T17:43:15.000Z — nightly agent notes
 
 - 2026-12-22 nightly (2nd, ~17:43Z): 12.2 thread 2437748 unchanged (highest post #10, 2026-12-15, already logged; versions 4/1/1/3/1/1); ptrNotes receipt success. Wowhead RSS (40 items, top news=384325), news search ('12.2 changes', 'Patch 12.2 PTR class') and the forum staff feed swept: no new 12.2 development-notes post, no PTR hotfix round, no new Midnight hotfix compilation topic, no new 12.2 thread. No PTR build line added.
