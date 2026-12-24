@@ -164,3 +164,22 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
   feed), and **print a known-positive self-test of the nightly keyword filter every run**
   (2026-10-03: the trailing-`\b` trap above recurred there). `src/sweep-videos.mjs` gives
   each feed 20 seconds and three tries; that filter and its self-test stay the nightly's job.
+
+## Handing a video to the next run (2026-12-24)
+
+- **Only the queue hands a video on, because nothing reads a log for ids.** Runs had begun to end
+  their log entry with a "Next run, first" line and to queue none of the names on it. An
+  interactive session named Kiratank's 12-23 stream about the PTR meta (`uYcIqWZNGek`) that way,
+  as a read that might give a tank its third voice, and neither local run after it had the name on
+  its list.
+  In the second of them the caption script printed three videos it never reached after a 429, and
+  those stayed out of the queue too. The other way worked the same day: the morning run queued the
+  video it was refused (Sha `r8PE2enGlWU`), and the nightly read it about two hours later and
+  landed a Brewmaster take.
+- **Do not make the sweep read names out of the log instead.** That is how 231 ordinary words once
+  passed for video ids ([discovery.md](discovery.md)). `src/add-log-entry.mjs` only reminds the run
+  that is writing the entry, since a channel called `Kiratank_tv` has the shape of an id.
+- **What it costs.** A run names two to five videos, and the next local run reads some of them
+  free. The nightly's service had counted 56 requests in the 30 days to 12-24, against a limit of
+  25 in one night. It asks again for a video without captions after 1, 2, 4 and 7 days
+  (`docs/transcript-operations.md`), so a live or upcoming stream still stays out of the queue.

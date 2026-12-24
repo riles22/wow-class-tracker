@@ -250,6 +250,16 @@
     pointer to a heading that no longer exists. When a file reaches its limit, move a story out. Raise the
     limit only when the procedure itself has grown.
   - *Not tried yet:* a real run with the short files.
+- **2026-12-24, evening: an unread video is handed on through the queue** (owner: "Open the PR").
+  - *Why.* The first real run with the short files, that afternoon, took 19 minutes and never ran out of
+    context, and missed two small things, both about videos. YouTube refused its third caption, and it
+    wrote the videos it had not reached into its log instead of the queue. That third request had gone to
+    a Priest video by a creator registered for five other classes. Checking it showed a gap in the old
+    files too: names for the next run were only written in the log, and nothing reads a log for them.
+  - *What.* The rule is in watch-creators, step 2(c). The caption script says so when it stops, and the
+    log script prints any video named for the next run that no lane holds. The sweep lists the specs that
+    count for a creator with more than two classes, where it printed only "5 classes".
+  - *Not done:* reading the names out of the log. That once took in 231 ordinary words as video ids.
 
 ---
 

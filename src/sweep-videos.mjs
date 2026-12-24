@@ -1,7 +1,8 @@
 /* Every tracked creator's channel feed, compared with the videos already on record.
    Usage: node src/sweep-videos.mjs <out.json> [--since=YYYY-MM-DD] [--days=3]
             writes every unseen video since the cycle opened to <out.json>, and lists the
-            last --days days in full, plus older ones that name the next patch or season
+            last --days days in full, plus older ones that name the next patch or season,
+            and the specs that count for each creator with more than two classes
 
    A video is on record when one of the four lanes holds it: a take or metaNote links to it,
    or data/pending-transcripts.json has it in skipped, seen or videos (the queue). The bound
@@ -95,11 +96,13 @@ export function reportLines(r, { days = 3, now = Date.now(), signal = nextSignal
   const about = v => v.description.replace(/https?:\S+/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
   const fresh = r.unseen.filter(recent), named = r.unseen.filter(v => !recent(v) && signal.test(`${v.title} ${v.description}`));
   const rest = r.unseen.length - fresh.length - named.length;
+  const broad = new Map([...fresh, ...named].filter(v => v.scopes.length > 2).map(v => [v.creator, v.scopes.join("; ")]));
   return [
     `${r.channels - r.failed.length} of ${r.channels} feeds read; ${r.unseen.length} unseen videos since ${r.since}`,
     `QUEUED, read these first: ${r.queue.length}`, ...r.queue.map(v => `  ${v.published} ${v.id} ${v.creator} | ${v.title}`),
     `LAST ${days} DAYS: ${fresh.length}`, ...fresh.flatMap(v => [line(v), ...(about(v) && !v.title.startsWith(about(v).slice(0, 40)) ? [`      ${about(v)}`] : [])]),
     `OLDER, naming the next patch or season, a tier list or tuning: ${named.length}`, ...named.map(line),
+    ...(broad.size ? ["ONLY THESE SPECS COUNT from the creators above with more than two classes; do not spend a request on another:"] : []), ...[...broad].map(([who, what]) => `  ${who}: ${what}`),
     `${rest} older video(s) without those words stay unseen; they are in the file`,
   ];
 }
