@@ -192,7 +192,7 @@ test("build produces the tracker and fetchable launcher icons", async () => {
       "…and its phone form must carry the era too, so attribution survives a mobile screenshot");
     // While a cycle is open the chip opens its forecast, and one summary of it is in the page (2026-12-23).
     const cycleOpen = !PHASES.ptrSunset && /\bPTR\b/i.test(PHASES.ptr?.label ?? "");
-    assert.equal(html.split('<a class="patchchip" href="#src=projection&amp;era=ptr"').length - 1, cycleOpen ? 1 : 0, "the chip is a link only while there is a forecast to open");
+    assert.equal(html.split('<a class="patchchip" href="#forecast-summary"').length - 1, cycleOpen ? 1 : 0, "the chip is a link only while there is a forecast to open, and works without scripts");
     assert.equal(html.split('id="forecast-summary"').length - 1, cycleOpen ? 1 : 0);
     assert.ok(html.includes(`${PHASES.liveLabel} / ${seasonName(PHASES.liveSeason)}`), "baseline line must carry liveLabel + season");
     /* The feed heading: an open PTR cycle's build feed carries its patch label; between
@@ -876,7 +876,8 @@ test("the forecast summary prints a letter only where there is evidence, beside 
   assert.ok(chances.includes("Confidence is low for 2 of its 3 grades, and 1 more rests on live results alone. It is this site's projection"), chances.slice(0, 700));
   assert.match(chances, /<p>Each percentage is our chance that the spec ends up S or A once the new season's lists settle\. Most specs do, so even a B can show 50% or more\.<\/p>\n<table/);
   assert.deepEqual([...chances.matchAll(/<td>(<b>.*?|No read.*?)<\/td>/g)].map(m => m[1]), ["<b>A+</b> 95% <span>(live B)</span>", "No read <span>(live B)</span>",
-    "<b>A</b> 70% <span>(live B)</span>", "<b>B</b> 30% <span>(live C)</span>"]);
+    "<b>A</b> 70% <span>(live B)</span>", '<b>B</b> 30% <span>(live C)</span> <span class="alone">live data only</span>'],
+    "and the one counted grade says so in its own cell");
 
   // A sentence about confidence reads right in a cycle's first days and at its end too.
   const sure = (...cells) => /1 of 1 specs\. (.*?) It is this site's projection/.exec(

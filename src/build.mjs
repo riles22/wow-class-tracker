@@ -107,14 +107,14 @@ export function staticGridHTML(published, phases = PHASES) {
 
 // The label of a PTR cycle that is open ("12.2 PTR"). It loses its PTR on launch day.
 const openCycle = phases => !phases.ptrSunset && /\bPTR\b/i.test(phases.ptr?.label) && phases.ptr.label;
-const FORECAST_VIEW = "#src=projection&amp;era=ptr";
 
 /* THE FORECAST BEFORE SCRIPTS RUN (audit 2026-12-23). While a PTR cycle is open the page's
    title and description promise its forecast, and the served HTML held none of it: a crawler
    and a no-script reader got the live letters alone. This is one section under the grid with
    how much the forecast covers, its letters beside the live ones, and a link to the
    interactive view. A spec with nothing to go on gets no letter (hasForecast), as in the
-   grid. Between cycles there is no section. */
+   grid, and a grade with nothing from the coming patch that counts says so in its own cell:
+   the section's sentence only gives their number. Between cycles there is no section. */
 export function forecastSummaryHTML(published, phases = PHASES) {
   const cycle = openCycle(phases);
   if (!cycle) return "";
@@ -139,7 +139,8 @@ export function forecastSummaryHTML(published, phases = PHASES) {
       `${rest ? ` Specs with too little ${patch} evidence for a grade (${rest}) show their live grade.` : ""}`;
   const cell = ({ spec, reads }, i) => {
     const live = esc(spec.consensus?.[["raid", "mplus"][i]]?.tier ?? "—"), chance = shownChance(reads[i]?.parts?.chance);
-    return `<td>${reads[i] ? `<b>${esc(reads[i].tier)}</b>${chance == null ? "" : ` ${chance}%`}` : "No read"} <span>(live ${live})</span></td>`;
+    return `<td>${reads[i] ? `<b>${esc(reads[i].tier)}</b>${chance == null ? "" : ` ${chance}%`}` : "No read"} <span>(live ${live})</span>${
+      reads[i]?.confidence === "prior-only" ? ' <span class="alone">live data only</span>' : ""}</td>`;
   };
   const table = covered.length ? `\n<details><summary>${patch} forecast grades beside today's live grades</summary>\n${grades.some(g => g.parts?.chance != null)
       ? "<p>Each percentage is our chance that the spec ends up S or A once the new season's lists settle. Most specs do, so even a B can show 50% or more.</p>\n" : ""}<table class="fctable">\n` +
@@ -147,7 +148,7 @@ export function forecastSummaryHTML(published, phases = PHASES) {
     covered.map(r => `<tr><th scope="row">${esc(`${r.spec.spec} ${r.spec.class}`)}</th><td>${esc(r.spec.role)}</td>${cell(r, 0)}${cell(r, 1)}</tr>`).join("\n") +
     "\n</tbody>\n</table></details>" : "";
   return `<section class="fcsum" id="forecast-summary" aria-labelledby="forecast-summary-h"><h2 id="forecast-summary-h">${esc(cycle)} forecast</h2>\n` +
-    `<p>${says} It is this site's projection, not a published tier list.</p>\n<a class="go" href="${FORECAST_VIEW}">Open the ${patch} forecast</a>${table}</section>`;
+    `<p>${says} It is this site's projection, not a published tier list.</p>\n<a class="go" href="#src=projection&amp;era=ptr">Open the ${patch} forecast</a>${table}</section>`;
 }
 
 /* ERA TOKENS (2026-08-11, docs/era-prose-scope.md item 1). The static masthead/footer
@@ -180,8 +181,10 @@ export function eraTokensFor(phases) {
     // off liveLabel once the ptr lane sunset, and the in-season patch once livePatch is set.
     __ERA_CHIP__: `${eraDisplay} — ${phases.patchName.toUpperCase()}`,
     // While a PTR cycle is open the chip links to its forecast (audit 2026-12-23): on a
-    // phone the forecast's own button sits inside the closed filters.
-    __ERA_CHIP_OPEN__: preview ? `<a class="patchchip" href="${FORECAST_VIEW}" title="Open our ${esc(preview)} forecast">` : `<span class="patchchip">`,
+    // phone the forecast's own button sits inside the closed filters. As served it leads to
+    // the section under the grid, so it works without scripts; the page's script gives it
+    // the address of the interactive view.
+    __ERA_CHIP_OPEN__: preview ? `<a class="patchchip" href="#forecast-summary" title="Open our ${esc(preview)} forecast">` : `<span class="patchchip">`,
     __ERA_CHIP_CLOSE__: preview ? `<span class="vh">: open the forecast</span></a>` : "</span>",
     // the phone form of the same chip: the era without the patch name, which is 192px wide
     // and forced its own row in the compressed bar (2026-08-22)

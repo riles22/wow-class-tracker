@@ -2615,6 +2615,7 @@ ui("Top and Close all pass keyboard focus on when they hide", async page => {
   await page.setViewportSize({ width: 1024, height: 500 });
   const names = page.locator(".row .spec-txt");
   for (const i of [2, 9, 6]) await names.nth(i).press("Enter");
+  await names.nth(2).evaluate(el => el.scrollIntoView({ block: "start", behavior: "instant" })); // another open card is on screen
   const focused = () => page.evaluate(() => ({ id: document.activeElement.id, row: [...document.querySelectorAll(".row .spec-txt")].indexOf(document.activeElement) }));
   // A browser may hold a reader's place by itself while content above it folds. Not every one does, nor every time.
   await page.evaluate(() => { document.documentElement.style.overflowAnchor = "none"; });
@@ -2636,6 +2637,41 @@ ui("Top and Close all pass keyboard focus on when they hide", async page => {
   await page.locator("#toTop.show").press("Enter");
   assert.equal((await focused()).id, "brandhome", "Top goes to the first control on the page");
   await page.waitForFunction(() => window.scrollY === 0);
+});
+
+/* The audit's second look, the same evening: after a mouse click on Close all, the next Tab
+   still started the page again. The folding cards also slid the page away from the reader. */
+ui("Close all with a mouse keeps the reader's place, and the next Tab goes on from there", async page => {
+  await page.setViewportSize({ width: 1024, height: 500 });
+  await page.evaluate(() => { document.documentElement.style.overflowAnchor = "none"; }); // as above
+  const names = page.locator(".row .spec-txt");
+  const at = () => page.evaluate(() => {
+    const el = document.activeElement, box = el.getBoundingClientRect();
+    return { card: [...document.querySelectorAll(".row")].indexOf(el.closest(".row")), outline: el.matches(":focus-visible"),
+      shown: box.top >= 0 && box.bottom <= innerHeight, y: Math.round(scrollY), end: document.documentElement.scrollHeight - innerHeight };
+  });
+  // Reading the card opened last, reading one opened before it, and gone on far below them all.
+  for (const [reading, back] of [[6, 6], [9, 9], [25, 6]]) {
+    for (const i of [2, 9, 6]) await names.nth(i).press("Enter");
+    await page.waitForTimeout(700); // the cards unfold
+    // The end of that card at the middle of the window: an open card's name is far above it.
+    await names.nth(reading).evaluate(el => window.scrollBy({ top: el.closest(".row").getBoundingClientRect().bottom - innerHeight / 2, behavior: "instant" }));
+    // Safari gives a clicked button no focus, so there a page last used by key would show the outline.
+    if (reading === 9) await page.locator("#closeAll").evaluate(el => el.addEventListener("mousedown",
+      e => { e.preventDefault(); document.activeElement.blur(); }, { once: true }));
+    const before = await at();
+    await page.locator("#closeAll").click();
+    assert.equal(await page.locator(".row.open").count(), 0);
+    await page.waitForTimeout(700); // the cards fold
+    const after = await at();
+    assert.deepEqual({ card: after.card, outline: after.outline }, { card: back, outline: false }, `card ${reading}: the place is kept, with no outline under a mouse`);
+    if (reading === back) assert.ok(after.shown, `card ${reading}: the card being read is still on screen`);
+    else assert.equal(after.y, Math.min(before.y, after.end), "past the open cards, the page is left where it is");
+    // The next stop is that card's bug badge when it has one, else the card after it.
+    await page.keyboard.press(ENGINE === "webkit" ? "Alt+Tab" : "Tab");
+    const next = (await at()).card;
+    assert.ok(next === back || next === back + 1, `card ${reading}: the next Tab goes on from card ${back} (it went to ${next})`);
+  }
 });
 
 ui("Compare all keeps keyboard focus clear of the pinned Spec column", async page => {
@@ -4435,13 +4471,15 @@ ui("the patch chip and the forecast summary open the forecast in place", async p
   });
   assert.deepEqual(target, [true, true, true], "the chip answers a thumb over more than 30px");
   assert.match(await chip.evaluate(el => el.textContent), /open the forecast/);
+  assert.equal(await chip.getAttribute("href"), "#src=projection&era=ptr", "a copied link is the forecast's own address");
 
   // Every letter in the summary is the forecast's own, beside today's live one.
   const rows = await summary.locator("tbody tr").evaluateAll(trs => trs.map(tr => [...tr.cells].map(cell => cell.textContent.trim())));
   const read = (s, b) => hasRead(s.projection?.[b]) ? s.projection[b].tier : "No read";
   const chance = (s, b) => read(s, b) === "No read" || s.projection[b].parts?.chancePct == null ? "" : ` ${s.projection[b].parts.chancePct}%`;
+  const alone = (s, b) => read(s, b) !== "No read" && s.projection[b].confidence === "prior-only" ? " live data only" : "";
   const want = payload().specs.filter(s => ["raid", "mplus"].some(b => read(s, b) !== "No read"))
-    .map(s => [`${s.spec} ${s.class}`, s.role, ...["raid", "mplus"].map(b => `${read(s, b)}${chance(s, b)} (live ${s.consensus?.[b]?.tier ?? "—"})`)]);
+    .map(s => [`${s.spec} ${s.class}`, s.role, ...["raid", "mplus"].map(b => `${read(s, b)}${chance(s, b)} (live ${s.consensus?.[b]?.tier ?? "—"})${alone(s, b)}`)]);
   if (!frozenForecast) assert.deepEqual(rows.sort(), want.sort());
 
   await page.evaluate(() => { window.sameDocument = true; });
@@ -4455,6 +4493,55 @@ ui("the patch chip and the forecast summary open the forecast in place", async p
     assert.equal(await summary.isVisible(), false, "and makes way for the forecast itself");
     await page.waitForFunction(() => window.scrollY === 0);
     await pickSource(page, "consensus");
+  }
+});
+
+/* The audit's second look: without scripts the chip changed the address and nothing else. It
+   is now served with the summary's own address. With scripts the chip means the forecast, so a
+   reader who tapped it before the page was ready, or saved that address, gets the forecast too. */
+test("the patch chip works without scripts, before the page is ready and from a saved address", skipOpts, async t => {
+  const { ptr, ptrSunset } = payload().meta.phases;
+  if (ptrSunset || !/\bPTR\b/i.test(ptr?.label ?? "")) return t.skip("no open cycle, so the chip is plain text");
+  await ensureBrowser();
+  const file = "file://" + DIST, phone = { viewport: { width: 375, height: 700 } };
+
+  const off = await browser.newContext({ ...phone, javaScriptEnabled: false });
+  try {
+    const page = await off.newPage();
+    await page.goto(file);
+    await page.locator("a.patchchip").click();
+    const heading = await page.locator("#forecast-summary h2").boundingBox();
+    assert.ok(heading.y >= 0 && heading.y + heading.height <= 700, `without scripts the chip leads to the summary (its heading is at ${Math.round(heading.y)} of 700)`);
+
+    // Its table fits a small phone, even with the longest cell in every place.
+    await page.locator("#forecast-summary details > summary").click();
+    const cells = await page.evaluate(() => [...document.querySelectorAll(".fctable td:nth-child(n+3)")].map(td => {
+      if (!td.querySelector(".alone")) td.insertAdjacentHTML("beforeend", ' <span class="alone">live data only</span>');
+      return td.textContent;
+    }));
+    for (const width of cells.length ? [375, 340, 320] : []) {
+      await page.setViewportSize({ width, height: 700 });
+      assert.deepEqual(await page.evaluate(() => { const { scrollWidth, clientWidth } = document.documentElement, table = document.querySelector(".fctable");
+        return { over: scrollWidth - clientWidth, pastItsBox: Math.max(0, table.offsetWidth - table.parentElement.clientWidth),
+          spilling: [...table.querySelectorAll("td")].filter(td => td.scrollWidth > td.clientWidth).length }; }),
+      { over: 0, pastItsBox: 0, spilling: 0 }, `the forecast table at ${width}px`);
+    }
+  } finally { await off.close(); }
+
+  for (const early of [true, false]) {
+    const page = await browser.newPage(phone);
+    try {
+      // One tap, the moment the chip exists. Firefox follows it only once the page is ready, and
+      // then the page loads again, with the address in place.
+      if (early) await page.addInitScript(() => location.hash || new MutationObserver((_, watch) => {
+        const chip = document.querySelector("a.patchchip");
+        if (chip) { watch.disconnect(); chip.click(); }
+      }).observe(document, { childList: true, subtree: true }));
+      await page.goto(file + (early ? "" : "#forecast-summary"), { waitUntil: "commit" });
+      await page.waitForFunction(() => document.documentElement.classList.contains("booted") && state.source === "projection", null, { timeout: 8000 }).catch(() => {});
+      assert.deepEqual(await page.evaluate(() => ({ source: state.source, era: state.era, address: location.hash })),
+        { source: "projection", era: "ptr", address: "#src=projection&era=ptr" }, early ? "a tap before the page is ready" : "a saved address");
+    } finally { await page.close(); }
   }
 });
 

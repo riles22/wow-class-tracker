@@ -193,6 +193,17 @@
   - *No smallest number of logs for raid testing interest.* One log takes raid Outlaw from A to B. A floor
     of ten was tried on 12.1 and made the raid damage order worse (.30 against .38): hardly being tested
     is the signal.
+- **2026-12-23, evening: three things the day's audit found on a second look** (owner request). Each was
+  confirmed on the live page first.
+  - *Forecast grades that rest on live results alone.* The table under the grid gave their number in a
+    sentence (nine that day) and did not say which they were. Each such cell now says "live data only".
+  - *Close all with a mouse* still sent the next Tab to the top of the page, because the morning's fix
+    was for a key press. A click now hands focus on as well, without an outline, to the open card on
+    screen or else the one opened last. It holds the reader's place too. At 30 spots (five places in the
+    list, two screen sizes, three engines) the card being read stayed on screen 27 times, up from 9.
+  - *The patch chip without scripts* changed the address and nothing else. It is now served with the
+    address of that table, and the page's script gives it the forecast view's. Once scripts run,
+    `#forecast-summary` means the forecast view, or a tap before the page is ready would lead nowhere.
 
 ---
 

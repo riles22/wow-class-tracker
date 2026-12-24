@@ -395,8 +395,13 @@ try {
   .fctable{margin-top:4px}
   .fctable td b{color:var(--ink)}
   .fctable td:nth-child(2), .fctable td span{white-space:nowrap}
-  @media(max-width:339px){ .fcsum .fctable{font-size:11px} }
+  .fctable td .alone{display:block; white-space:normal; font-family:var(--body); font-size:11px}
   @media(max-width:759px){ .fcsum{padding-inline:10px} }
+  /* Desktop Linux can draw these letters a whole 7px wide, which takes 9px more than there was. */
+  @media(max-width:339px){
+    .fcsum{padding-inline:6px} .fcsum .fctable{font-size:11px}
+    .fcsum .fctable :is(th,td){padding-inline:2px}
+  }
   #forecast-grade .fg-vs{color:var(--ink-dim)}
   @media(min-width:760px){
     .note.standalone:not([hidden]){max-width:none}
@@ -4604,9 +4609,10 @@ function openCompare(focusId){
 /* ---------- floating utility corner: back-to-top + close-all-drawers ---------- */
 utilBar.innerHTML = `<button id="toTop" type="button" aria-label="Back to top">↑ Top</button><button id="closeAll" type="button" aria-label="Close all open drawers">Close all</button>`;
 const toTopBtn = utilBar.querySelector('#toTop'), closeAllBtn = utilBar.querySelector('#closeAll');
-/* Both buttons hide themselves once used, which dropped keyboard focus to the end of the
-   page. A key press (a click with no pointer: detail 0) hands it on: Top to the first
-   control on the page, Close all to the card opened last. */
+/* Both buttons hide themselves once used, which dropped the focus: the next Tab started the
+   page again. A key press (a click with no pointer: detail 0) hands it on, Top to the first
+   control on the page and Close all to the card opened last. So does a mouse click on Close
+   all, first of all to an open card on screen. After Top a mouse user is at the start anyway. */
 toTopBtn.onclick = e => {
   if(e.detail === 0) document.getElementById("brandhome").focus({ preventScroll:true });
   window.scrollTo({ top: 0, behavior: motionScrollBehavior() });
@@ -4623,11 +4629,12 @@ function closeAllDrawers(){
 }
 closeAllBtn.onclick = e => {
   const shown = new Map([...matrix.querySelectorAll(".row.open")].map(row=>{ const s = SPECS[+row.dataset.idx]; return [`${s.class}|${s.spec}`, row]; }));
-  const last = [...openRows].reverse().map(key=>shown.get(key)).find(Boolean);
+  const cards = [...openRows].reverse().map(key=>shown.get(key)).filter(Boolean), byKey = e.detail === 0;
+  const seen = !byKey && cards.find(row=>{ const box = row.getBoundingClientRect(); return box.bottom > 0 && box.top < innerHeight; });
   closeAllDrawers();
-  if(e.detail !== 0) return;
-  const back = last?.querySelector(".spec-txt") ?? matrix;
-  back.focus({ preventScroll:true });
+  const back = (seen || cards[0])?.querySelector(".spec-txt") ?? matrix;
+  back.focus({ preventScroll:true, focusVisible:byKey });
+  if(!byKey && !seen) return; // a mouse user who has gone on past the open cards stays there
   // The cards above it fold for a moment yet, and it stays on screen while they do.
   const end = performance.now() + 500;
   (function keep(){
@@ -4828,15 +4835,22 @@ function syncControls(){
   document.getElementById('search').value = state.q;
 }
 /* The patch chip and the forecast summary link to the forecast by its address. Here the view
-   changes in place, so the reader keeps their filters and nothing loads again. */
-document.querySelectorAll('a[href="#src=projection&era=ptr"]').forEach(link=>link.addEventListener("click", e=>{
-  if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // a new tab or window follows the address
-  e.preventDefault();
-  setEra("ptr"); state.source = "projection";
-  syncControls(); render();
-  window.scrollTo({ top:0, behavior:motionScrollBehavior() });
-  matrix.focus({ preventScroll:true });
-}));
+   changes in place, so the reader keeps their filters and nothing loads again. The chip is
+   served with the summary's own address, for a page without scripts: a reader who followed
+   that before this page was ready wants the forecast too. */
+const FORECAST_VIEW = "#src=projection&era=ptr";
+if(location.hash === "#forecast-summary") history.replaceState(null, "", FORECAST_VIEW);
+document.querySelectorAll("a.patchchip, .fcsum .go").forEach(link=>{
+  link.href = FORECAST_VIEW;
+  link.addEventListener("click", e=>{
+    if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // a new tab or window follows the address
+    e.preventDefault();
+    setEra("ptr"); state.source = "projection";
+    syncControls(); render();
+    window.scrollTo({ top:0, behavior:motionScrollBehavior() });
+    matrix.focus({ preventScroll:true });
+  });
+});
 /* Open a spec's row in the CURRENT view (no filter reset) — deep-link landing + overlay jumps. */
 function openRowFor(cls, spec, focus=false){
   const row = [...matrix.querySelectorAll('.row')].find(r =>
@@ -4860,10 +4874,10 @@ function openRowFor(cls, spec, focus=false){
    fires no hashchange, so this event is always a navigation: a pasted or clicked link, or
    Back/Forward. One reload applies it through the load path, the brand mark's convention.
    An in-page anchor (#main, the skip link) is not state, and neither is the hash this page
-   wrote itself. */
+   wrote itself. The forecast summary's own address is: it means the forecast (see above). */
 window.addEventListener("hashchange", () => {
   const h = location.hash.slice(1);
-  if(h === lastHash || (h && document.getElementById(h))) return;
+  if(h === lastHash || (h && h !== "forecast-summary" && document.getElementById(h))) return;
   location.reload();
 });
 document.getElementById("brandhome")?.addEventListener("click", e => {
