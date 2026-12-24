@@ -22,6 +22,10 @@
    - a video older than what is on file lands already superseded;
    - an older read that only partly shares the bracket ("both" against "mplus") is a
      judgement, so the batch must say: "supersedes": ["<date>"] or "keeps": ["<date>"];
+   - "keeps" also spares an older read of the very same bracket. A metaNote needs that when it
+     is another kind of read (a weekly score recap beside a pre-launch prediction), because the
+     kind is in the words, where this script cannot see it. Both keys go by date, so they
+     reach every read that creator made of the spec that day;
    - a video has one record, its richest: cited by a read, then skipped, then seen, then
      queued. The weaker ones go. The reason of a skip record that goes is printed, because
      the log must restate it if it still matters.

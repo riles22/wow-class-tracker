@@ -351,7 +351,13 @@ Find every place, because line numbers move:
 grep -nE "12\.1\.7|12\.2|Season 2|\bS2\b|MID2" .github/workflows/nightly.yml .claude/skills/*/SKILL.md CLAUDE.md README.md SOURCES.md
 ```
 
-Read each hit. History and dated examples stay. Instructions about what is live change. Lines are as of 2026-12-21.
+Read each hit. History and dated examples stay. Instructions about what is live change. Lines are as of 2026-12-21,
+and of 2026-12-24 for `ptr-watch`, `watch-creators`, `refresh-metrics`, `refresh-tiers` and `local-run`, which became
+short that day.
+
+Their `reference/` files keep reasons and old cases word for word, and `SKILL.md` wins over them, so they can stay as
+they are. Two are the long forms of blocks changed here: `ptr-watch/reference/posture.md` and
+`watch-creators/reference/landing.md`. Give each a dated line at the top that names the cycle it describes.
 
 | File | Lines | At the launch | At the switch |
 |---|---|---|---|
@@ -359,11 +365,11 @@ Read each hit. History and dated examples stay. Instructions about what is live 
 | the same | 495-501, 683-688 | the cycle is open and its forecast frozen; shipped notes are `realm: "live"` | the cycle is closed: no writeups, no PTR entries |
 | the same | 507-515, 676-682 | live takes open with "Season 2 live (12.2) — …" | "Season 3 live (12.2) — …"; no "12.2 PTR — …" takes |
 | the same | 528-529, 692 | no change | "the live season is S3"; which Archon letters are kept |
-| `ptr-watch` | 3, 27-35, 97-222, 242-262, 403-433, 452, 493, 747, 832-840 | the live patch; step 10's tier set rule | the open-cycle block becomes the between-cycles one |
-| `watch-creators` | 3, 55-68, 90-93, 160, 221-271, 294-314 | live takes, as above | live takes, as above |
-| `refresh-metrics` | 302-432, 483, 536-547, 595 | the Bloodmallet hold (reads the dates by itself) | the zones; the sim tier in step 24 |
-| `refresh-tiers` | 23-35, 147, 239-256, 314 | no change | season id and the titles the lists show |
-| `local-run` | 317-320, 357-368, 432, 505 | the live patch | season, zones, no PTR statistics pages |
+| `ptr-watch` | 3, 28, 37, 72-126, 167 | the live patch; step 10's tier set rule | the open-cycle block becomes the between-cycles one |
+| `watch-creators` | 3, 51, 70, 117-131 | live takes, as above | live takes, as above |
+| `refresh-metrics` | 40, 131-144 | the Bloodmallet hold (reads the dates by itself) | the zones; the sim tier in step 24 |
+| `refresh-tiers` | 48, 53-54 | no change | season id and the titles the lists show |
+| `local-run` | 225-228, 252-255, 300 | the live patch | season, zones, no PTR statistics pages |
 | `discord-scan`, `paste-discord` | 15, 32, 98-104, 139; 91-107, 130-147, 156, 167-172, 215-216 | the live patch | cycle closed; the live wording |
 | `CLAUDE.md`, `README.md`, `SOURCES.md`, `docs/wcl-supported-collection.md` | titles, "Where things stand", source tables, zones | the live patch | season, patch, zones |
 

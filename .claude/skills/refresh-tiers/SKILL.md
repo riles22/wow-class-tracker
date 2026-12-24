@@ -41,7 +41,8 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
    inline, one source at a time.** Do NOT fan out subagents: the nightly runner disallows them.
 2. **Era-verify every page**, from its title, h1 and ranking body: "Midnight", the season in
    `PHASES.liveSeason`, and Devourer Demon Hunter present in DPS (in the parsed rows: a text search
-   misses it on Method). When they disagree the ranking BODY wins; site furniture (a PTR switcher, comments, a changelog, meta tags) is not evidence.
+   misses it on Method). When they disagree the ranking BODY wins; site furniture (a PTR
+   switcher, comments, a changelog, meta tags) is not evidence.
    Unverifiable → skip that page, never guess.
    - **Store what the page shows** as `seasonVerified`: `"s1"`, `"s2"` or `"s3"` (s3 is Eclipse,
      12.2). It decides whether the list counts, so a wrong label either averages in a stale list

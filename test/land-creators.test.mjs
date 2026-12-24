@@ -72,6 +72,14 @@ test("an older read that shares only part of the bracket needs a decision in the
   refused(current, { takes: [take({ supersedes: ["2026-12-01"] })] }, /no live read of 2026-12-01 to supersede/);
 });
 
+test("an older general read of the same bracket stays only when the batch keeps it", () => {
+  const note = (over = {}) => { const { claim, ...rest } = take({ creator: "Everyone", note: "Tops the week's scores.", ...over }); return rest; };
+  const prediction = { ...note({ date: "2026-12-10", url: link("old00000001"), note: "Will be strong at launch." }), superseded: false };
+  const states = extra => { const r = land(base({ creatorTakes: { metaNotes: [prediction] } }), { metaNotes: [note(extra)] }); assert.deepEqual(r.errors, []); return r.data.creatorTakes.metaNotes.map(t => t.superseded); };
+  assert.deepEqual(states({}), [true, false]);
+  assert.deepEqual(states({ keeps: ["2026-12-10"] }), [false, false], "another kind of read stands beside it");
+});
+
 test("a read is refused when its author, spec, bracket or video does not fit", () => {
   refused(base(), { takes: [take({ creator: "Stranger" })] }, /not a registered Druid creator/);
   refused(base(), { takes: [take({ creator: "Everyone" })] }, /not a registered Druid creator/);
