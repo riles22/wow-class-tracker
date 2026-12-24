@@ -101,8 +101,8 @@ never from a paste.
 
 **One read lands in ONE lane.** A theorycrafter's overall 12.2 read of a spec is a writeup;
 a registered specialist's linkable opinion is a take. Never write the same read as both: the
-forecast reads the writeup's dated verdict AND the expert panel, so one read in two lanes is
-counted twice (CLAUDE.md: never hand-write a writeup from a take to fill a gap).
+outlook arrow and the unpublished models read the writeup's dated verdict AND the expert panel,
+so one read in two lanes is counted twice (CLAUDE.md: never hand-write a writeup from a take to fill a gap).
 
 Between cycles (`PHASES.ptr` null, as from the 2026-08-18 flip to the 12.2 open) a paste
 writes no `spec.ptr` at all: no new writeup, no `changes[]` line, no `watch` edit, no
@@ -139,8 +139,8 @@ writes no `spec.ptr` at all: no new writeup, no `changes[]` line, no `watch` edi
   `TAKE_HOSTS` link. That is rare for a class-Discord post.
 - Either one renders in the spec drawer as a cited read. A "Season 2 live — …" take or note
   moves no forecast; a "12.2 PTR — …" take joins the 12.2 forecast's expert panel, and a
-  "12.2 PTR — …" metaNote dated on or after `since` can nudge it (CLAUDE.md, the forecast's
-  evidence window).
+  "12.2 PTR — …" metaNote dated on or after `since` counts in it too (CLAUDE.md, the
+  forecast's evidence window).
 - **Otherwise the run report** (the session's closing report to Riley): an unlinkable read
   from an author the server does not mark, or an author outside their scope for that spec,
   has no honest lane on the site.

@@ -61,30 +61,37 @@ remains as a template. A missed publisher update also prompted the
 ### Forecast
 
 The tracker computes the **12.2 forecast** separately from live rankings. Each
-spec starts at the average for its role, and evidence about 12.2 moves it. A
-cell with no such evidence shows "No read" and the live grade.
+spec starts at the average for its role, and evidence moves it. An input counts
+by how well it has matched where specs ended up in past seasons. A match of 1 is
+the same order and 0 is chance.
 
-| Input | Weight |
-|---|---|
-| Next-season tier lists | .60 |
-| PTR test numbers | .45 |
-| Creators who rank every spec | .30 for one, .40 for two, .45 for three |
-| A panel of class specialists | .30 |
-| Today's live grade | .10 |
-| The role's average | whatever is missing, up to .80 |
+| Input | Read for | Past match |
+|---|---|---|
+| Next-season tier lists | every grade | .55 for one list, .605 for more |
+| PTR M+ logs | M+ damage, once the median spec has 85 | up to .65 |
+| Creators who compare classes | every grade | .35 for one, .38 for two, .40 for three |
+| Class specialists | every grade; tanks need three | .20 for one, up to .45 |
+| Murlok and Archon M+ ratings | M+ | .30 damage, .40 healers, .25 tanks |
+| Live tier lists | raid tanks | .25 |
+| Number of PTR raid logs | raid damage | .20 |
 
-- A specialist panel is three distinct directional voters in the same bracket,
-  or one for a healer. Repeated takes by the same creator count once.
-- Writeups and official tuning lines are shown and are not scored.
-- A spec's latest PTR tuning disqualifies earlier writeups and opinions from
-  the forecast. Same-day evidence remains eligible. Set reviews alone carry
-  no vote. Confidence describes the available evidence.
-- The [forecast study](docs/forecast-research-2026-12-21.md) explains the
-  published v17 model and what each input was worth on 12.1. The
-  [December review](docs/forecast-review-2026-12-12.md) covers v15, which keeps
-  running unpublished for comparison. The next freeze will preserve
-  the v13 comparison and a benchmark using only available next-season lists
-  for grading at days 14 and 28.
+- A match of r weighs r²/(1−r²), and the role's average weighs 1.
+- A creator counts once, by their newest read. A read from before a spec's
+  latest PTR tuning counts as half a voice.
+- Writeups, official tuning lines and set reviews are shown and are not scored.
+  Murlok's and Archon's ratings never feed a live grade.
+- A page in `data/sources.json` can name its writer as `author`. Once the
+  forecast reads that page as a next-season list, the same person's videos no
+  longer count beside it.
+- Three empty dots mean a forecast rests on live results alone: there may be a
+  writeup, or one or two tank specialists, but nothing the forecast counts. "No
+  read" means there was no input at all.
+- The [forecast study](docs/forecast-research-2026-12-23.md) explains the
+  published v18 model and what each input was worth over many seasons. The
+  [earlier study](docs/forecast-research-2026-12-21.md) covers v17 and the
+  [December review](docs/forecast-review-2026-12-12.md) covers v15. Both models
+  keep running unpublished. The next freeze saves all five models and a benchmark
+  using only next-season lists, for grading at days 14 and 28.
 
 ## 2 · Quantitative metrics → numbers in drawers (never letters)
 
@@ -152,7 +159,7 @@ Run `npm run coverage` to see gaps in writeups, set reviews and specialist opini
 | [Blizzard Eclipse development notes](https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748) | Primary evidence for 12.2 changes by build. Identify the official thread again each cycle. |
 | **Wowhead news RSS and articles** | Discover tuning and datamining. Keep whole-spec writeups separate from set reviews. |
 | **Icy Veins news** | Secondary mirror for announcements. |
-| **[Warcraft Logs PTR raid statistics](https://www.warcraftlogs.com/zone/statistics/60)** | DPS specs on Normal, Heroic and Mythic, [combined into one score](docs/wcl-supported-collection.md) for the last week, shown but not used by the forecast, and read in the desktop browser at most every third day. The Dummy Dome and API lanes stay probe only. Never carry prior-cycle samples into the current forecast. |
+| **[Warcraft Logs PTR raid statistics](https://www.warcraftlogs.com/zone/statistics/60)** | DPS specs on Normal, Heroic and Mythic, [combined into one score](docs/wcl-supported-collection.md) for the last week, and read in the desktop browser at most every third day. The score is shown and not used by the forecast, which reads only how many logs a spec has. The Dummy Dome and API lanes stay probe only. Never carry prior-cycle samples into the current forecast. |
 | **[Warcraft Logs PTR M+ statistics](https://www.warcraftlogs.com/zone/statistics/64)** | Median DPS for DPS specs over all dungeons and key levels, last week, read with the raid pages. The M+ forecast uses it once the median spec has 85 runs. |
 
 The 12.1 PTR closed on 2026-08-18. Zones 52, 54 and 56 remain historical
@@ -200,14 +207,13 @@ The heartbeat alerts when intake verification is more than 48 hours old.
   Tettles/Gamz, Bicepspump, Obli, …). The watch-creators skill distills dated,
   linked opinions into `data/creator-takes.json`. Apply the [forecast](#forecast)
   rules to specialist takes. No creator opinion counts as a live tier list.
-- **General PTR-news creators** (`generalCreators` in `data/community.json` — e.g. izen):
+- **General PTR-news creators** (`generalCreators` in `data/community.json` — e.g. izen, Petko):
   a cross-class news lane, deliberately NOT specialist take authorities. They feed two
   things: build/tuning **leads** (verified against the official forum before logging) and
   a separate **`metaNotes[]`** lane — per-spec season/meta OUTLOOK reads (which specs look
   strong/weak), cited + dated, rendered as a distinct "Meta outlook" drawer section.
-  A `metaNotes` author must be a `generalCreators` entry. For a forecast adjustment,
-  use each creator's latest eligible note. At least two must express a direction,
-  and all directional votes must agree.
+  A `metaNotes` author must be a `generalCreators` entry. The [forecast](#forecast)
+  reads each creator's newest note on a spec.
 - **Per-spec expertise** — distinguish authors with eligible videos or documents
   from reference links such as guide bylines or SimC developers. A name in the
   directory alone supplies no forecast evidence.

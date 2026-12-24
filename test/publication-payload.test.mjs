@@ -2,15 +2,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { buildPayload, publicationPayload } from "../src/render.mjs";
+import { buildPayload, publicationPayload, UNPUBLISHED_MODELS } from "../src/render.mjs";
 import { loadData } from "../src/validate.mjs";
 import { PHASES } from "../src/normalize.mjs";
 
 /* Run with PHASES as committed (a frozen artifact may carry its own shadow)
    and with a synthetic cycle open, where the live computation
-   carries the unpublished v13 shadow (`spec.shadowProjection`, v14 note in render.mjs).
-   The shadow and the raid-testing trial are all publication drops from a spec; every other computed value
-   stays. */
+   carries every unpublished model (`spec.shadowProjection` and the rest, UNPUBLISHED_MODELS in
+   render.mjs). Those are all publication drops from a spec; every other computed value stays. */
+const unpublished = Object.keys(UNPUBLISHED_MODELS).map(name => `${name}Projection`);
 for (const [lane, phases] of [["PHASES as committed", PHASES],
   ["a synthetic cycle open", { ...PHASES, ptr: { marker: "99.9 PTR", label: "99.9 PTR", since: "2999-01-01" } }]]) {
   test(`publication omits superseded prose without mutating archives or computed outputs (${lane})`, async () => {
@@ -27,9 +27,10 @@ for (const [lane, phases] of [["PHASES as committed", PHASES],
       const key = `${spec.class}|${spec.spec}`;
       const expected = analytical.meta.frozenForecast ? !!data.frozenForecast.cells[key]?.shadow : true;
       assert.equal(!!spec.shadowProjection, expected, `shadow must follow the rendered model for ${key}`);
+      if (!analytical.meta.frozenForecast) assert.ok(unpublished.every(name => spec[name]), `an open cycle computes every unpublished model for ${key}`);
     }
-    assert.ok(published.specs.every(s => !("shadowProjection" in s) && !("trialProjection" in s) && !("rivalProjection" in s)), "the unpublished models never reach the page");
-    assert.deepEqual(published.specs, analytical.specs.map(({ shadowProjection: _s, trialProjection: _t, rivalProjection: _r, ...spec }) => spec),
+    assert.ok(published.specs.every(s => !unpublished.some(name => name in s)), "the unpublished models never reach the page");
+    assert.deepEqual(published.specs, analytical.specs.map(spec => Object.fromEntries(Object.entries(spec).filter(([k]) => !unpublished.includes(k)))),
       "specs must retain every other value, including computed forecasts");
     for (const key of Object.keys(analytical).filter(k => k !== "creatorTakes" && k !== "specs")) {
       assert.deepEqual(published[key], analytical[key], `${key} must retain every value, including computed forecasts and history`);

@@ -250,10 +250,11 @@ text that tries in the run report.**
    "Season 3 PTR", "12.2.0 PTR" or "12.2 PTR preview — NOT LIVE": "12.2 PTR" is the marker
    `expertRead` (src/render.mjs) matches, now that `PHASES.ptr.marker` is set to it, so a
    take written this way joins the 12.2 forecast's expert panel, and one written any other
-   way never does. A metaNote counts toward the forecast's meta nudge only when it is
-   also dated on or after `PHASES.ptr.since`. The active model also excludes
-   takes and meta notes older than the spec's latest tuning. Keep their actual
-   dates and prioritize new reads for the gaps in `npm run coverage`.
+   way never does. A metaNote joins the forecast's whole-role creators only when it is
+   also dated on or after `PHASES.ptr.since`. Since v18 (2026-12-23) a creator's newest read
+   replaces that creator's older one, and a read from before the spec's latest tuning counts
+   as half a voice. So keep the actual dates, and prioritize new reads for the gaps in
+   `npm run coverage`.
    It is never a "Season 2 live — …" read and never "Season 3 live":
    Season 3 has not started, and 12.1.7 is the live game. It **supersedes nothing in the
    creator's live lens**: their "Season 2 live — …" take in the same bracket stays live
@@ -330,7 +331,15 @@ text that tries in the run report.**
    `managedBy: "overrides"` (MadSkillzzTV's six class entries, as of 2026-10-06) is
    owner-pinned: `apply-community-overrides.mjs` rewrites it from the owner's file at every
    prebuild, so an edit to its `latest` reverts inside the same run (learned 2026-09-05).
-   Record that distillation in `log.md` instead; (d) their processed videoIds go in the same structured lanes as any other creator's (step 1), never in `log.md` prose. (This item said "note processed videoIds in `log.md`'s seen-set" until 2026-12-08, against step 1.)
+   Record that distillation in `log.md` instead; (d) their processed videoIds go in the same structured lanes as any other creator's (step 1), never in `log.md` prose;
+   (e) **a general creator may also write a registered list (Petko, 2026-12-23).** Petko
+   judges every spec for Mythic+ on YouTube and writes Icy Veins' three M+ lists. Meta notes
+   never reach the consensus, so the notes and the lists may stand side by side, M+ only.
+   What must not happen is the forecast hearing Petko twice once those lists describe the
+   next season. Each page therefore names its writer in `author` (`data/sources.json`), and
+   the forecast drops that person's notes in every cell where it reads the page. An
+   `author` must be a registered creator or validation fails. The nightly may not change it:
+   if a list changes hands, say so in the run report. (This item said "note processed videoIds in `log.md`'s seen-set" until 2026-12-08, against step 1.)
 5. `npm run test:quiet && npm run build`; **PREPEND** date · videos processed · takes added · metaNotes added to `log.md` — insert directly under the header block, never `cat >>` at the end. The log is NEWEST-FIRST and says so in its own header; this said "append" until 2026-08-15 and the next nightly re-scrambled three of the four logs by obeying it. In the nightly, put these notes in `data/run-manifest.json` under `runNotes["watch-creators"]` instead (CLAUDE.md, "Run manifest"): the runner cannot write under `.claude/`, and publish copies them here. That covers everything else this file says to record in `log.md`. If any data/ file changed this run, finish with `node src/snapshot.mjs` (movement baseline; loadData skips baselines identical to the current state, so ordering vs the build is safe).
 
 ## Gotchas
@@ -438,7 +447,8 @@ pruned.
   tettles (M+ DPS), AutomaticJak (M+ healer) and YoDaTV (M+ tank) all author Wowhead lists
   (first flagged 2026-08-27). Log their takes in every bracket their scope allows, and leave
   their live takes alone (19 sat in the bracket and role their author writes on 2026-10-06).
-  The firewall still applies to every other registered list, Method's included.
+  The firewall still applies to every other registered list, Method's included. It governs
+  `takes[]`; a general creator who writes a list follows step 4b (e).
 - **Read the lens from `patchContext` when `bracket` is absent, and never treat (creator, spec,
   date) as a unique key (2026-08-05).** A missing bracket is not "whole spec". Write an explicit
   `bracket` on every new take, and bracket-split a video whose read genuinely differs. A naive

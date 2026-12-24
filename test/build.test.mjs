@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { build, eraTokensFor, forecastSummaryHTML, interactivePayload, stripTemplateNotes, robotsTxt, SITE_URL, staticGridHTML, staticGridRows,
   STATIC_GRID_TOKEN, SPEC_PAGE_LINKS_TOKEN } from "../src/build.mjs";
-import { buildPayload, buildRealmOf, comparePatchVersions, hasForecast, phasePatch, projectionFor, PROJECTION_VERSION, SNAPSHOT_PHASE } from "../src/render.mjs";
+import { buildPayload, buildRealmOf, comparePatchVersions, hasForecast, phasePatch, projectionFor, FORMER_PROJECTION_VERSION, PROJECTION_MODELS, PROJECTION_VERSION, SNAPSHOT_PHASE } from "../src/render.mjs";
 import { consensusFromVotes } from "../src/normalize.mjs";
 import { inlineScripts } from "../src/html-safety.mjs";
 import { specPageLinksHTML, specPageName, specPagePlan, SPEC_PAGE_DIR } from "../src/render-spec-page.mjs";
@@ -46,6 +46,12 @@ test("interactive compression preserves the display inputs and the original repo
   const time = "2026-12-11T23:59:59.123Z";
   const day = "2026-12-11";
   const inputs = { testing: 0, dummy: null, ptrList: 63, general: 82, panel: null, evidenceWeight: 1.05 };
+  // A v18 cell gives its inputs in points, and the page prints its chances to the nearest 5.
+  const measured = { roleAverage: 60, points: { general: 12, keys: -3 }, voices: { general: 1 }, aged: 0, latestTuning: null,
+    chance: 0.698, typical: 0.551, match: 0.45, evidenceWeight: 0.2, ptrListCount: 0, ptrListPublishers: [] };
+  assert.deepEqual(interactivePayload({ specs: [{ projection: { raid: { score: 69, parts: measured }, mplus: { score: 60, parts: { ...measured, points: {}, chance: null, evidenceWeight: 0 } } } }] }).specs[0].projection, {
+    raid: { score: 69, parts: { points: { general: 12, keys: -3 }, chancePct: 70, typicalPct: 55, evidenceWeight: 0.2 } },
+    mplus: { score: 60, parts: { points: {}, chancePct: null, typicalPct: 55, evidenceWeight: 0 } } });
   const source = {
     specs: [{ projection: { raid: { score: 64, parts: { ...inputs, publisherShares: [] } }, mplus: null },
       metrics: [{ sample: { observedAt: time, oldestRun: null, newestRun: time, cap: 100, metric: "dps", difficulty: 5, size: 20 } }, { value: 1 }] }],
@@ -464,13 +470,14 @@ test("a half-point below the cutoff reads B 57, and a prior-only forecast keeps 
   const votes = [82, 48, 52, 48].map((score, i) => ({ source: `source-${i}`, score }));
   const mplus = consensusFromVotes(votes, scales);
   const spec = { class: "Monk", spec: "Brewmaster", role: "Tank", consensus: { mplus } };
-  const forecast = projectionFor(spec, "mplus", scales);
+  // v15, the last model whose evidence-free forecast repeats the live grade.
+  const forecast = projectionFor(spec, "mplus", scales, [], [], [], null, undefined, PROJECTION_MODELS[15]);
   assert.equal(forecast.confidence, "prior-only");
   assertPriorOnlyBands(mplus, forecast, bands, "Brewmaster Monk mplus");
   assert.deepEqual([mplus.tier, forecast.score, forecast.tier], ["B", 57, "B"]);
 });
 
-test("a cycle that opens with no evidence of its own forecasts nothing: no letter anywhere, and v15 beside it keeps the live consensus (audit F8)", async () => {
+test("a cycle that opens with no evidence of its own reads live standing and nothing else, and says so (audit F8)", async () => {
   /* THE ACCEPTANCE TEST for opening a PTR cycle (2026-12-01, audit 2026-10-04 F8;
      docs/122-ptr-cycle-runbook.md Phase 1). Opening a cycle is one edit to PHASES.ptr, and
      it used to re-arm the forecast on whatever the LAST cycle left on file. Simulated for
@@ -480,10 +487,12 @@ test("a cycle that opens with no evidence of its own forecasts nothing: no lette
      live season.
      So: open a cycle that nothing on file can belong to, a marker no take or series
      carries and a start date after every stored date, and build the real data through it.
-     The published forecast then has to print no letter at all (v17), and the unpublished v15
-     beside it has to be the live consensus and say so. This runs against whatever
-     data is committed, so it holds on every night between cycles, and it is the check to
-     run before an open commit. */
+     The published forecast (v18) may then read one thing, how the spec does today: the top-key
+     ratings in M+ and the live lists for raid tanks. Such a cell says that is all it has, and a
+     cell without even that prints no letter. Beside it the unpublished v17 has to print no letter
+     at all, and v15 has to be the live consensus and say so. This runs against whatever data is
+     committed, so it holds on every night between cycles, and it is the check to run before an
+     open commit. */
   const { PHASES } = await import("../src/normalize.mjs");
   const data = await loadData(ROOT);
   const phases = { ...PHASES, ptr: { marker: "99.9 PTR", label: "99.9 PTR", since: "2999-01-01" } };
@@ -491,7 +500,7 @@ test("a cycle that opens with no evidence of its own forecasts nothing: no lette
   assert.deepEqual(payload.meta.phases.ptr, phases.ptr, "the synthetic cycle reached the payload");
   assert.equal(payload.meta.frozenForecast, null, "an open cycle renders the live computation, not the frozen artifact");
 
-  let cells = 0, priorOnly = 0;
+  let cells = 0, priorOnly = 0, open = 0, standing = 0;
   for (const spec of payload.specs) {
     const who = `${spec.spec} ${spec.class}`;
     assert.equal(spec.outlook, undefined, `${who}: an outlook arrow with no evidence of this cycle`);
@@ -501,15 +510,30 @@ test("a cycle that opens with no evidence of its own forecasts nothing: no lette
       `${who}: the PTR list holds another cycle's builds`);
     for (const bracket of ["raid", "mplus"]) {
       const consensus = spec.consensus?.[bracket];
-      const p = spec.projection?.[bracket] ?? null, rival = spec.rivalProjection?.[bracket] ?? null;
+      const now = spec.projection?.[bracket] ?? null;
+      const p = spec.formerProjection?.[bracket] ?? null, rival = spec.rivalProjection?.[bracket] ?? null;
       const cell = `${who} ${bracket}`;
+      if (now) {
+        const { ptrList, ...points } = now.parts.points;
+        const allowed = bracket === "mplus" ? ["keys"] : spec.role === "Tank" ? ["standing"] : [];
+        assert.deepEqual(Object.keys(points).filter(k => !allowed.includes(k)), [], `${cell}: an input no cycle is behind`);
+        assert.deepEqual([now.parts.voices, now.parts.aged], [{}, 0], `${cell}: an opinion`);
+        if (ptrList == null) {
+          if (allowed.length) open++;
+          const read = Object.keys(points).length > 0;
+          assert.equal(now.confidence, read ? "prior-only" : "none", `${cell}: it must say what it rests on`);
+          assert.equal(hasForecast(now), read, `${cell}: a letter printed with nothing behind it`);
+          if (read) standing++;
+          else assert.equal(now.score, now.parts.roleAverage, `${cell}: the average of its role`);
+        }
+      }
       if (consensus?.score == null) {
         // no live letter to carry forward; only a next-patch list could make a forecast
         if (p) assert.ok(p.parts.ptrList != null, `${cell}: a forecast from nothing`);
         continue;
       }
       cells++;
-      assert.ok(p, `${cell}: no forecast although a live consensus exists`);
+      assert.ok(now && p, `${cell}: no forecast although a live consensus exists`);
       for (const { parts } of [p, rival]) {
         assert.equal(parts.testing, null, `${cell}: a testing percentile`);
         assert.equal(parts.dummy, null, `${cell}: a Dummy Dome term`);
@@ -526,13 +550,16 @@ test("a cycle that opens with no evidence of its own forecasts nothing: no lette
       if (p.parts.ptrList != null) continue;
       priorOnly++;
       assert.equal(p.confidence, "prior-only", `${cell}: nothing moved it, and it must say so`);
-      assert.equal(hasForecast(p), false, `${cell}: a letter printed with nothing behind it`);
+      assert.equal(hasForecast(p, FORMER_PROJECTION_VERSION), false, `${cell}: v17 had nothing to go on`);
       assert.equal(rival.confidence, "prior-only", cell);
       assertPriorOnlyBands(consensus, rival, data.scales.consensus.bands, cell);
     }
   }
   assert.ok(cells > 0, "no consensus cell at all: this test proved nothing");
-  if (!payload.specs.some(s => ["raid", "mplus"].some(b => s.projection?.[b]?.parts.ptrList != null))) {
+  // In the weeks before the flip every spec can have a next-season list, and then no cell rests on
+  // standing alone. The nightly runs this suite in those weeks too (rehearsal, 2026-12-23).
+  assert.ok(standing > 0 || open === 0, "no cell reads live standing: this test proved nothing about it");
+  if (!payload.specs.some(s => ["raid", "mplus"].some(b => s.formerProjection?.[b]?.parts.ptrList != null))) {
     assert.equal(priorOnly, cells, "with no next-patch list every cell is prior-only");
   }
 
@@ -543,7 +570,8 @@ test("a cycle that opens with no evidence of its own forecasts nothing: no lette
   for (const spec of undated.specs) {
     assert.equal(spec.outlook, undefined, `${spec.spec} ${spec.class}: an outlook with no cycle start on record`);
     for (const bracket of ["raid", "mplus"]) {
-      const p = spec.projection?.[bracket];
+      const now = spec.projection?.[bracket], p = spec.formerProjection?.[bracket];
+      if (now && now.parts.points.ptrList == null) assert.ok(["prior-only", "none"].includes(now.confidence), `${spec.spec} ${spec.class} ${bracket}: ${now.confidence}`);
       if (p && p.parts.ptrList == null) assert.equal(p.confidence, "prior-only");
     }
   }
@@ -824,7 +852,7 @@ test("the forecast summary prints a letter only where there is evidence, beside 
   ] };
   const phases = { seasonOrder: ["s1", "s2"], liveSeason: "s2", liveLabel: "12.1", ptr: { marker: "12.2-PTR", label: "12.2 PTR" } };
   const html = forecastSummaryHTML(published, phases);
-  assert.ok(html.includes("So far it covers 2 of 3 specs. Confidence is low for 1 of its 3 grades. Specs with no 12.2 evidence yet (1) show their live grade."), html.slice(0, 700));
+  assert.ok(html.includes("So far it covers 2 of 3 specs. Confidence is low for 1 of its 3 grades. Specs with too little 12.2 evidence for a grade (1) show their live grade."), html.slice(0, 700));
   assert.deepEqual([...html.matchAll(/<tr><th scope="row">(.*?)<\/th><td>(.*?)<\/td><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)].map(m => m.slice(1)), [
     ["Out&lt;law&gt; Rogue", "DPS", "No read <span>(live —)</span>", "<b>S</b> <span>(live B)</span>"],
     ["Frost Mage", "DPS", "<b>A</b> <span>(live B)</span>", "<b>B</b> <span>(live C)</span>"],
@@ -837,6 +865,26 @@ test("the forecast summary prints a letter only where there is evidence, beside 
   assert.ok(early.includes("No spec has enough 12.2 evidence for a grade yet") && !early.includes("<table"), "a cycle's first days");
   const frozen = forecastSummaryHTML({ ...published, meta: { frozenForecast: { date: "2030-02-01", projectionVersion: PROJECTION_VERSION } } }, phases);
   assert.ok(frozen.includes("Our forecast for 12.2, saved on 2030-02-01, before release. It covers 2 of 3 specs."));
+  assert.ok(!html.includes("%"), "grades without a chance print none, and no line explains one");
+
+  // v18: a chance beside each letter, and a count of the grades that rest on live results alone.
+  const priced = (tier, score, confidence, chance) => ({ tier, score, confidence, parts: { points: {}, chance, evidenceWeight: 0.1 } });
+  const chances = forecastSummaryHTML({ meta: {}, specs: [
+    spec("Mage", "Frost", "DPS", [priced("A", 70, "low", 0.698), priced("B", 45, "prior-only", 0.31)], ["B", "C"]),
+    spec("Rogue", "Outlaw", "DPS", [priced("A+", 80, "low", 0.98), none], ["B", "B"]),
+  ] }, phases);
+  assert.ok(chances.includes("Confidence is low for 2 of its 3 grades, and 1 more rests on live results alone. It is this site's projection"), chances.slice(0, 700));
+  assert.match(chances, /<p>Each percentage is our chance that the spec ends up S or A once the new season's lists settle\. Most specs do, so even a B can show 50% or more\.<\/p>\n<table/);
+  assert.deepEqual([...chances.matchAll(/<td>(<b>.*?|No read.*?)<\/td>/g)].map(m => m[1]), ["<b>A+</b> 95% <span>(live B)</span>", "No read <span>(live B)</span>",
+    "<b>A</b> 70% <span>(live B)</span>", "<b>B</b> 30% <span>(live C)</span>"]);
+
+  // A sentence about confidence reads right in a cycle's first days and at its end too.
+  const sure = (...cells) => /1 of 1 specs\. (.*?) It is this site's projection/.exec(
+    forecastSummaryHTML({ meta: {}, specs: [spec("Mage", "Frost", "DPS", cells, ["B", "C"])] }, phases))?.[1];
+  const standing = priced("B", 45, "prior-only", 0.31), medium = priced("A", 70, "medium", 0.7);
+  assert.equal(sure(standing, standing), "All 2 of its grades rest on live results alone.");
+  assert.equal(sure(standing, medium), "1 of its 2 grades rests on live results alone, and none of the others has low confidence.");
+  assert.equal(sure(medium, medium), "None of its 2 grades has low confidence.");
 });
 
 test("the static grid follows the page's default order, dashes an unrated bracket and escapes its text", () => {

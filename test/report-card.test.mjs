@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { gradeSnapshot, bandIndexer, launchPair, loadSnapshots, spearman, ndcgAtK, rankingFor, carryForward, reportWarnings,
-  GRADING_VERSION, parseReportArgs, selectReportPair, shadowOf, trialOf, compareListBenchmark } from "../src/report-card.mjs";
+  GRADING_VERSION, parseReportArgs, selectReportPair, shadowOf, trialOf, rivalOf, formerOf, chanceGrade, compareListBenchmark } from "../src/report-card.mjs";
 import { readFile, mkdtemp, mkdir, writeFile, copyFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -481,6 +481,28 @@ test("shadowOf grades the frozen v13 shadow on the same rows and leaves the publ
   assert.equal(trialOf(forecast), null, "nor does one without a trial");
   const tried = trialOf({ ...forecast, trialProjectionVersion: 16, specs: { "Mage|Fire": { trialProjection: { raid: { tier: "C", score: 30 } } } } });
   assert.deepEqual([tried.projectionVersion, tried.specs["Mage|Fire"].projection.raid.tier], [16, "C"]);
+  const both = { ...forecast, rivalProjectionVersion: 15, formerProjectionVersion: 17, specs: { "Mage|Fire": { rivalProjection: { raid: { tier: "B", score: 45 } }, formerProjection: { raid: { tier: "S", score: 90 } } } } };
+  assert.deepEqual([rivalOf(both), formerOf(both)].map(s => [s.projectionVersion, s.specs["Mage|Fire"].projection.raid.tier]), [[15, "B"], [17, "S"]], "each reads its own cells");
+});
+
+/* v18 prints a chance of finishing S or A, so the card checks what happened to the specs it gave
+   high and low chances, and whether that beat giving everyone the same one. */
+test("chanceGrade sets the chances a forecast gave beside how often S or A came", () => {
+  const forecast = snap("2027-01-01", {
+    "Druid|Balance": { projection: { raid: { tier: "S", score: 90, chance: 0.9 }, mplus: { tier: "A", score: 60 } } },
+    "Mage|Fire": { projection: { raid: { tier: "A", score: 60, chance: 0.6 }, mplus: { tier: "A", score: 60, chance: 0.5 } } },
+    "Rogue|Outlaw": { projection: { raid: { tier: "B", score: 45, chance: 0.3 }, mplus: null } }
+  });
+  const actual = snap("2027-01-16", { "Druid|Balance": { consensus: { raid: "B", mplus: "S" } },
+    "Mage|Fire": { consensus: { raid: "A-" } }, "Rogue|Outlaw": { consensus: { raid: "A+", mplus: "C" } } });
+  const graded = chanceGrade(forecast, actual);
+  assert.equal(graded.n, 3, "a cell without a chance, or without an outcome, is not counted");
+  assert.deepEqual(graded.thirds, [{ n: 1, said: 0.3, happened: 1 }, { n: 1, said: 0.6, happened: 1 }, { n: 1, said: 0.9, happened: 0 }], "A−, A and A+ all count as A");
+  assert.ok(Math.abs(graded.error - (0.49 + 0.16 + 0.81) / 3) < 1e-12);
+  assert.ok(Math.abs(graded.flat - 2 / 9) < 1e-12, "one flat chance of two in three");
+  for (const model of [{}, { "Mage|Fire": { projection: { raid: { tier: "A", score: 60 } } } }]) {
+    assert.equal(chanceGrade(snap("2026-08-11", model), actual), null, "a forecast from before v18 printed no chance");
+  }
 });
 
 test("only gradeable common pairs count toward either side of the list benchmark", () => {
@@ -529,22 +551,24 @@ test("CLI prints the shadow beside the published grade when the frozen snapshot 
     const live = { "Druid|Balance": { consensus: { raid: "B" }, scores: { raid: 45 } },
       "Mage|Fire": { consensus: { raid: "A" }, scores: { raid: 60 } },
       "Rogue|Outlaw": { consensus: { raid: "S" }, scores: { raid: 90 } } };
-    const cell = (key, p, s) => ({ ...live[key], projection: { raid: p }, shadowProjection: { raid: s }, trialProjection: { raid: s }, rivalProjection: { raid: s } });
+    const cell = (key, p, s) => ({ ...live[key], projection: { raid: p }, shadowProjection: { raid: s }, trialProjection: { raid: s }, rivalProjection: { raid: s }, formerProjection: { raid: s } });
     const write = s => writeFile(path.join(dir, "data", "history", `${s.date}.json`), JSON.stringify(s));
     await write(snap("2027-01-01", {
-      "Druid|Balance": cell("Druid|Balance", { tier: "S", score: 90 }, { tier: "B", score: 45 }),
-      "Mage|Fire": cell("Mage|Fire", { tier: "A", score: 60 }, { tier: "A", score: 62 }),
-      "Rogue|Outlaw": cell("Rogue|Outlaw", { tier: "B", score: 45 }, { tier: "S", score: 89 })
-    }, { phase: "12.2-ptr", frozen: true, consensusVersion: 2, projectionVersion: 17, shadowProjectionVersion: 13, trialProjectionVersion: 16, rivalProjectionVersion: 15 }));
+      "Druid|Balance": cell("Druid|Balance", { tier: "S", score: 90, chance: 0.9 }, { tier: "B", score: 45 }),
+      "Mage|Fire": cell("Mage|Fire", { tier: "A", score: 60, chance: 0.6 }, { tier: "A", score: 62 }),
+      "Rogue|Outlaw": cell("Rogue|Outlaw", { tier: "B", score: 45, chance: 0.3 }, { tier: "S", score: 89 })
+    }, { phase: "12.2-ptr", frozen: true, consensusVersion: 2, projectionVersion: 18, shadowProjectionVersion: 13, trialProjectionVersion: 16, rivalProjectionVersion: 15, formerProjectionVersion: 17 }));
     await write(snap("2027-01-02", live, { phase: "12.2-live", consensusVersion: 2 }));
     await write(snap("2027-01-16", live, { phase: "12.2-live", consensusVersion: 2 }));
     const out = execFileSync(process.execPath, [path.join(dir, "src", "report-card.mjs")], { cwd: dir, encoding: "utf8" });
     assert.match(out, /mode: GRADE/);
-    assert.match(out, /projection v17/);
-    assert.match(out, /shadow v13 .*unpublished; frozen beside v17/);
+    assert.match(out, /projection v18/);
+    assert.match(out, /shadow v13 .*unpublished; frozen beside v18/);
     assert.match(out, /vs shadow v13:/);
     assert.match(out, /trial v16 .*v15 raid .*the same model plus raid testing, unpublished/, "set beside the model it extends, not the published one");
-    assert.match(out, /rival v15 .*the other design, frozen beside v17/);
+    assert.match(out, /rival v15 .*the other design, frozen beside v18/);
+    assert.match(out, /former v17 .*published before v18, frozen beside it/);
+    assert.match(out, /chance of S or A: said 30%, happened 100% \(1\) · said 60%, happened 100% \(1\) · said 90%, happened 0% \(1\) · squared error 0\.487 \(one flat chance for all: 0\.222\)/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

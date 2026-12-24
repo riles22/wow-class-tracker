@@ -19,7 +19,7 @@ test("the disclosure slot accepts one script body and cannot add script tags", (
 });
 
 // Exercise the same classic script that runs inside the offline page.
-function display({ parts, frozenForecast, forecastReport } = {}) {
+function display({ parts, confidence, score, frozenForecast, forecastReport } = {}) {
   const grade = { hidden: true }, patch = {};
   const document = {
     querySelectorAll: selector => selector === ".fcpatch" ? [patch] : [],
@@ -28,9 +28,9 @@ function display({ parts, frozenForecast, forecastReport } = {}) {
   const seasonLabels = { old: "Previous", live: "Current", next: "Next" };
   const seasonOrder = Object.keys(seasonLabels);
   const PHASE = { liveLabel: "Current", liveSeason: "live", seasonLabels, seasonOrder, ptr: { label: "Upcoming PTR" } };
-  const values = runInNewContext(source + "\n({ basis: forecastBasisSentence(), title: forecastButtonTitle(), visible: projAvailable(), base: FC_BASE_LABEL, key: forecastKey(SPECS), shown: forecastOf(SPECS[0], 'mplus') })", {
+  const values = runInNewContext(source + "\n({ basis: forecastBasisSentence(), title: forecastButtonTitle(), visible: projAvailable(), base: FC_BASE_LABEL, key: forecastKey(SPECS), shown: forecastOf(SPECS[0], 'mplus'), words: confidenceWords(SPECS[0].projection.mplus), tip: confidenceTip(SPECS[0].projection.mplus), facts: forecastFacts(SPECS[0].projection.mplus), added: cyclePoints(SPECS[0].projection.mplus) })", {
     PHASE, SEASON_ORDER: seasonOrder, seasonLabelOf: key => seasonLabels[key],
-    SPECS: [{ projection: { mplus: { parts } } }], META: { frozenForecast, forecastReport },
+    SPECS: [{ projection: { mplus: { parts, confidence, score } } }], META: { frozenForecast, forecastReport },
     document, esc, state: { era: "live" }
   });
   return { ...values, grade, patch: patch.textContent };
@@ -43,17 +43,45 @@ test("the live disclosure names only inputs in use, even when a measurement is z
   assert.equal(empty.visible, false);
   assert.match(empty.basis, /^each spec starts at the average for its role.* None has arrived\. Not in it yet: outside Upcoming tier lists, PTR M\+/);
   assert.match(empty.title, /forecast: role average\. A projection/);
-  const measured = display({ parts: { testing: 0, general: 82, evidenceWeight: 0.75 } });
-  assert.match(measured.title, /role average \+ PTR M\+ test logs \+ creators who rank every spec\./);
-  assert.match(measured.basis, /In it now: PTR M\+ test logs and creators who rank every spec, plus a small weight for today's live grade\./);
-  assert.match(measured.basis, /Not in it yet: outside Upcoming tier lists, Dummy Dome results and class specialists/);
+  const measured = display({ parts: { points: { testing: 0, general: 22, keys: 3 }, evidenceWeight: 0.3 } });
+  assert.match(measured.title, /role average \+ PTR M\+ test logs \+ creators who compare classes \+ today's live results\. A projection/);
+  assert.match(measured.basis, /In it now: PTR M\+ test logs, creators who compare classes and today's live results\. Not in it yet: outside Upcoming tier lists, class specialists and how much each damage spec is played in raid testing\. Thin evidence alone would leave/);
   assert.ok(measured.shown);
+  const elsewhere = display({ parts: { points: { other: 8 }, evidenceWeight: 0.02 } });
+  assert.match(elsewhere.basis, /In it now: creators who compare classes\./, "a creator's read of the other bracket is the same kind of input");
 });
 
-test("a cell with nothing from the coming patch is counted as no read, never as a forecast", () => {
+/* Everything a reader is told about one forecast: its score, how much stands behind it and the
+   chance of S or A. The title is hover-only, so the words have to carry it alone. */
+test("a forecast says how much evidence it has and how likely S or A is, in words", () => {
+  const cell = (confidence, points, more = {}) => display({ confidence, score: 67, parts: { points, chancePct: 65, evidenceWeight: 0.1 }, ...more });
+  const low = cell("low", { general: 12, keys: -3 });
+  assert.deepEqual([low.facts, low.words, low.added], ["67/100, low confidence, about 65% likely to end up S or A", "low confidence", 12],
+    "today's results are not something the coming patch added");
+  assert.match(low.tip, /^Low confidence: thin evidence/);
+  assert.equal(low.key.trim(), "1 of 1 forecast grades have low confidence.");
+  const live = cell("prior-only", { keys: 7 });
+  assert.deepEqual([live.words, live.added], ["too little Upcoming evidence yet", 0], "never 'none': the card may show a writeup or two tank specialists that don't count");
+  assert.equal(live.tip, "Too little from Upcoming counts here yet, so the letter rests on how the spec does in the live game today");
+  assert.match(live.key, / 1 rests on live results alone, with too little from Upcoming to count yet\./);
+  assert.ok(live.shown, "live standing is something to go on");
+
+  const saved = { frozenForecast: { declaredPhase: "Saved-ptr" } };
+  const kept = cell("prior-only", { keys: 7 }, saved);
+  assert.equal(kept.words, "too little Saved evidence", "nothing more is coming once it is saved");
+  assert.equal(kept.tip, "Too little from Saved counted here when this was saved, so the letter rests on how the spec did in the live game that day");
+  assert.match(kept.key, / 1 rests on live results alone, with too little from Saved to count\./);
+  // A record frozen before v18 has no points and no chance, and its evidence-free cells were the live consensus.
+  const old = display({ confidence: "prior-only", score: 57, parts: { testing: null, evidenceWeight: 1 }, ...saved });
+  assert.deepEqual([old.facts, old.added], ["57/100, no Saved evidence", 0]);
+  assert.equal(old.tip, "No PTR evidence at all — this is the Previous consensus, not a forecast");
+  assert.match(old.key, / 1 have no PTR evidence\./);
+});
+
+test("a cell with nothing to go on is counted as no read, never as a forecast", () => {
   const { shown, key } = display({ parts: { evidenceWeight: 0 } });
   assert.equal(shown, null);
-  assert.match(key, /^No Upcoming forecast grades here yet\. No read = nothing from Upcoming to go on yet \(1\)/);
+  assert.match(key, /^No Upcoming forecast grades here yet\. No read = too little from Upcoming to go on yet \(1\)/);
   assert.ok(display({ parts: { shift: 0 } }).shown, "a record frozen under an earlier model is shown whole");
 });
 

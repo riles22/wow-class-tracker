@@ -4,6 +4,10 @@ The owner asked for the best way to forecast, and offered a hunch: experts are g
 baseline (last season's letters) is hard to trust. This page tests that on the one season change
 the tracker has graded, 12.1 (Season 1 to Season 2).
 
+**Update 2026-12-23:** [a wider review](forecast-research-2026-12-23.md) covers more seasons. Its model,
+v18, replaced v17 as the published forecast. The rest of this page is as written on December 21. One
+dead link was replaced, and a claim that rested on it alone was taken out.
+
 ## The answer
 
 1. **The hunch about baselines is right.** Last season's letters said almost nothing about the
@@ -59,9 +63,8 @@ fell when whole classes were resampled.
   ([Mannes, Soll and Larrick, 2014](https://scholars.duke.edu/publication/1040384)). That supports
   counting the people who rank everything, and asking for a panel of specialists.
 - **Pull old results toward the average.** FiveThirtyEight's NFL model moved each team a third of
-  the way back to the average between seasons and gave the betting market more weight than its own
-  carried-over rating
-  ([method](https://fivethirtyeight.com/methodology/how-our-nfl-predictions-work)).
+  the way back to the average between seasons
+  ([code](https://raw.githubusercontent.com/fivethirtyeight/nfl-elo-game/master/forecast.py)).
 - **Judges who share information should not be counted as independent**
   ([Satopää and others](https://arxiv.org/abs/1406.2148v3)). That is why a second creator adds less
   than the first.
@@ -151,8 +154,8 @@ saved and graded, so leaving them off the page cannot flatter the score.
 ## Next checks
 
 1. The 12.2 report card grades v13, v15, v16 and v17 on the same cells, 14 and 28 days after the
-   flip.
+   flip. (Since 2026-12-23 v18 is graded with them.)
 2. Older tier lists saved in public web archives could test two of these findings, last season's
    letters and next-season lists, on about six more season changes. That was not finished: the
    Internet Archive refused the downloads, and Common Crawl blocked them after too many requests
-   were sent at once.
+   were sent at once. (Done on 2026-12-23 with slow, single requests to Common Crawl.)

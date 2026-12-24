@@ -54,6 +54,20 @@ test("validateData catches bad tiers, roles, sources and duplicates", async () =
   assert.ok(errors.some(e => e.includes("duplicate spec")));
 });
 
+test("a tier-list page's author must be a creator on file, or the forecast hears one person twice", async () => {
+  // The name is what the forecast matches on (render.mjs, v18), so a misspelled one would switch
+  // the guard off in silence.
+  const data = await loadData(ROOT);
+  const pages = data.sources.flatMap(s => s.pages.filter(p => p.author));
+  assert.ok(pages.length, "no page names its author: this test proves nothing");
+  assert.ok(!validateData(data).some(e => e.includes("page author")));
+  for (const author of ["Petkoo", "", null]) {
+    const broken = structuredClone(data);
+    broken.sources.find(s => s.pages.some(p => p.author)).pages.find(p => p.author).author = author;
+    assert.equal(validateData(broken).filter(e => /page author ".*" is not a creator in community\.json/.test(e)).length, 1, JSON.stringify(author));
+  }
+});
+
 test("validateData rejects impossible dates, future dates, and duplicate registry entries", async () => {
   const data = await loadData(ROOT);
   const broken = structuredClone(data);

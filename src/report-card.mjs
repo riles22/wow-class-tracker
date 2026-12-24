@@ -337,40 +337,42 @@ export function carryForward(snapshot) {
   return { ...snapshot, specs, carryForward: true };
 }
 
-/* The UNPUBLISHED SHADOW model (2026-12-04; render.mjs, the v14 note; audit 2026-10-04 F34).
-   v14 was pre-registered for the 12.2 cycle with v13 frozen beside it, because every
-   candidate weight was chosen after the 12.1 answer was known. The snapshot that declares
-   a freeze carries both models' cells, and this re-reads the shadow's as the forecast so
-   gradeSnapshot grades it unchanged, under its own projectionVersion. Null when the
-   snapshot holds no shadow (everything frozen before v14). */
-export function shadowOf(snapshot) {
-  if (snapshot?.shadowProjectionVersion == null) return null;
-  const specs = {};
-  for (const [k, v] of Object.entries(snapshot.specs ?? {})) {
-    specs[k] = { ...v, projection: v.shadowProjection ?? null };
-  }
-  return { ...snapshot, specs, projectionVersion: snapshot.shadowProjectionVersion, shadow: true };
-}
+/* The UNPUBLISHED models. The snapshot that declares a freeze carries every model's cells, and
+   this re-reads one model's as the forecast so gradeSnapshot grades it unchanged, under its own
+   projectionVersion. Null when the snapshot holds no such model. */
+const unpublished = name => snapshot => {
+  const version = snapshot?.[`${name}ProjectionVersion`];
+  if (version == null) return null;
+  const specs = Object.fromEntries(Object.entries(snapshot.specs ?? {}).map(([k, v]) => [k, { ...v, projection: v[`${name}Projection`] ?? null }]));
+  return { ...snapshot, specs, projectionVersion: version, [name]: true };
+};
+/* The shadow (2026-12-04; render.mjs, the v14 note; audit 2026-10-04 F34). v14 was
+   pre-registered for the 12.2 cycle with v13 frozen beside it, because every candidate weight
+   was chosen after the 12.1 answer was known. */
+export const shadowOf = unpublished("shadow");
 
-/* The published model plus raid testing (render.mjs, the v15 amendment of 2026-12-17). Read
-   the same way as the shadow. Its gap to the published grade is what that one input is worth. */
-export function trialOf(snapshot) {
-  if (snapshot?.trialProjectionVersion == null) return null;
-  const specs = {};
-  for (const [k, v] of Object.entries(snapshot.specs ?? {})) {
-    specs[k] = { ...v, projection: v.trialProjection ?? null };
-  }
-  return { ...snapshot, specs, projectionVersion: snapshot.trialProjectionVersion, trial: true };
-}
+/* v15 plus raid testing (render.mjs, the v15 amendment of 2026-12-17). Its gap to v15's grade is
+   what that one input is worth. */
+export const trialOf = unpublished("trial");
+/* The rival design, v15 (render.mjs, the v17 note), and the former published model, v17 (the v18 note). */
+export const rivalOf = unpublished("rival");
+export const formerOf = unpublished("former");
 
-/* The rival design (render.mjs, the v17 note), read the same way. */
-export function rivalOf(snapshot) {
-  if (snapshot?.rivalProjectionVersion == null) return null;
-  const specs = {};
-  for (const [k, v] of Object.entries(snapshot.specs ?? {})) {
-    specs[k] = { ...v, projection: v.rivalProjection ?? null };
+/* The chance of finishing S or A that v18 prints, against what happened: the forecasts in thirds by
+   the chance they were given, plus the mean squared error beside that of one flat chance for all.
+   Null when the forecast printed none, as every model before v18. */
+export function chanceGrade(forecast, actual) {
+  const rows = [];
+  for (const [key, spec] of Object.entries(forecast.specs ?? {})) for (const bracket of BRACKETS) {
+    const chance = spec.projection?.[bracket]?.chance, letter = mainTierLetter(actual.specs?.[key]?.consensus?.[bracket]);
+    if (chance != null && letter) rows.push({ chance, good: letter === "S" || letter === "A" ? 1 : 0 });
   }
-  return { ...snapshot, specs, projectionVersion: snapshot.rivalProjectionVersion, rival: true };
+  if (!rows.length) return null;
+  const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length, share = mean(rows.map(r => r.good));
+  const third = Math.ceil(rows.length / 3), ordered = rows.toSorted((a, b) => a.chance - b.chance);
+  return { n: rows.length, error: mean(rows.map(r => (r.chance - r.good) ** 2)), flat: share * (1 - share),
+    thirds: [0, 1, 2].map(i => ordered.slice(i * third, (i + 1) * third)).filter(part => part.length)
+      .map(part => ({ n: part.length, said: mean(part.map(r => r.chance)), happened: mean(part.map(r => r.good)) })) };
 }
 
 // Use the model's gradeable pairs as the starting point. Comparing a partial
@@ -581,7 +583,7 @@ if (isMain) {
     console.log(`  shadow v${shadow.projectionVersion}`, fmt(shadow.overall),
       `· coverage ${shadow.coverage.graded}/${shadow.coverage.obtainable} (unpublished; frozen beside v${r.projectionVersion})`);
   }
-  const trialSnap = trialOf(forecast), rivalSnap = rivalOf(forecast);
+  const trialSnap = trialOf(forecast), rivalSnap = rivalOf(forecast), formerSnap = formerOf(forecast);
   if (trialSnap) {
     const trial = gradeSnapshot(trialSnap, actual, gradingScales, { mode, specs });
     // The trial is v15 plus raid testing, so v15's own raid grade is the one beside it.
@@ -593,6 +595,17 @@ if (isMain) {
     const rival = gradeSnapshot(rivalSnap, actual, gradingScales, { mode, specs });
     console.log(`  rival v${rival.projectionVersion}`, fmt(rival.overall),
       `· coverage ${rival.coverage.graded}/${rival.coverage.obtainable} (the other design, frozen beside v${r.projectionVersion})`);
+  }
+  if (formerSnap) {
+    const former = gradeSnapshot(formerSnap, actual, gradingScales, { mode, specs });
+    console.log(`  former v${former.projectionVersion}`, fmt(former.overall),
+      `· coverage ${former.coverage.graded}/${former.coverage.obtainable} (published before v${r.projectionVersion}, frozen beside it)`);
+  }
+  const chance = chanceGrade(forecast, actual);
+  if (chance) {
+    const pct = v => `${Math.round(100 * v)}%`;
+    console.log(`  chance of S or A: ${chance.thirds.map(t => `said ${pct(t.said)}, happened ${pct(t.happened)} (${t.n})`).join(" · ")}` +
+      ` · squared error ${chance.error.toFixed(3)} (one flat chance for all: ${chance.flat.toFixed(3)})`);
   }
   const comparison = compareListBenchmark(forecast, r, gradingScales);
   if (comparison) {

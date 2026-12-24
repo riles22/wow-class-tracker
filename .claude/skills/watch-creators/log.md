@@ -24,6 +24,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-23 (~22:00-23:30 UTC, interactive session, forecast v18) — 4 videos read · 0 takes · 40 metaNotes · 1 general creator added
+
+- **Petko joins the general creators** (`UCxK_2pn_a5aVEUilqHPrBNg`): judges every spec for Mythic+ and writes Icy Veins' three M+ lists. Those pages now carry `author: "Petko"` so the forecast never counts Petko twice (SKILL.md, step 4b (e)). Petko's authorship was read off archived page data for the healer and tank lists; the damage page carries no author field, and its letters follow Petko's own video of the same day closely (.94 in rank order).
+- Petko UQEsR5PXRyo (12-17, ranged), kmT082fzsBY (12-20, melee) and rstu-CwoVoo (12-22, reaction to post 11): 35 M+ notes, 8 of them superseded by the 12-22 reads. Petko calls the first two "not a tier list". The 12-22 video gives no standing for 14 of the specs post 11 changed (Affliction, Arms, Assassination, Balance, Blood, Brewmaster, Demonology, Destruction, Enhancement, Frost Mage, Fury, Guardian, Protection Warrior, Restoration Shaman), so none was written for that date. No Arms note at all: Petko says a bug makes it impossible to judge.
+- izen yYMvIw1Arn8 (12-23): 5 M+ notes. The captions are a machine translation of a dub, so only clear picks were kept, and the Discipline pick is hedged. izen does not mention that post 11 cut the Unholy set.
+- 21 older Petko videos were read for the forecast research only (docs/forecast-research-2026-12-23.md). Nothing from them is in the data.
+- **Captions blocked:** the anonymous yt-dlp lane answered HTTP 429 at about 22:20 UTC and was stopped with no retry. Not read: Awoo EGi8aPcdPyc, Andybrew Wek6aNFLqvw, Kiratank 7KN8OTB1ziY, MOARCOOKIEZ zLHBW2ULP4o, Keystoned FVNz1HuQLJU (none is a registered creator; Keystoned's list rests on the same Warcraft Logs page the tracker reads).
+- **Next run, first:** Petko's stream title of 12-23 announces a first Season 3 tier list for Sunday 12-27. Also unread from Petko: TbNAgwh8rr4 (Outlaw, 12-22), 3C8rFP9TRXY (the Devourer set, 12-19) and 6rIQSYHG9fQ (class changes, 12-16).
+
 ## 2026-12-23T17:35:11.000Z — nightly agent notes
 
 - 2026-12-23 nightly: 44/44 feeds HTTP 200; keyword self-test passed (true,true,false). Supadata summary verdict ok, 0 requested (queue empty), 55 counted requests/30d. 201 in-cycle videos unseen (local runs fetch broadly).

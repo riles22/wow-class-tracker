@@ -14,46 +14,72 @@ const FROZEN_FC = META.frozenForecast ?? null;
 const FC_PATCH = FROZEN_FC?.declaredPhase ? String(FROZEN_FC.declaredPhase).split("-")[0]
   : PHASE.ptr ? String(PHASE.ptr.label ?? PHASE.ptr.marker ?? "").replace(/\s+PTR$/i, "")
   : seasonLabelOf(SEASON_ORDER[SEASON_ORDER.indexOf(PHASE.liveSeason) + 1]);
-/* The forecast cell, or null when nothing from the coming patch is in it (2026-12-21). Such a
-   cell is only its role's average, which says nothing about the spec, so no surface prints its
-   letter. Records frozen under an earlier model carry no evidenceWeight and are shown whole. */
+/* The forecast cell, or null when it has nothing to go on (2026-12-21). Such a cell is only its
+   role's average, which says nothing about the spec, so no surface prints its letter. Records
+   frozen under an earlier model carry no evidenceWeight and are shown whole. */
 const forecastOf = (s, b) => { const p = s.projection?.[b]; return p && p.parts?.evidenceWeight !== 0 ? p : null; };
-const NO_READ = `No ${FC_PATCH} read yet: no test results, outside tier list or ranking of every spec covers this one, and too few class specialists have weighed in since its last tuning.`;
+const NO_READ = `No ${FC_PATCH} read yet: there is not enough from creators, test results or outside tier lists to go on.`;
+/* How much evidence stands behind a forecast: the dots, the words and what they mean, for every
+   surface that shows them. "prior-only" is the stored name for a cell with nothing from the
+   coming patch that counts. Since v18, whose cells give their inputs in `points`, such a cell reads
+   how the spec does in the live game; in an older frozen record it repeated the live consensus.
+   The words are "too little", never "nothing": the card may show a writeup, or one or two tank
+   specialists, that the forecast does not count. */
+const CONF_GLYPH = { high: "●●●", medium: "●●○", low: "●○○", "prior-only": "○○○" };
+const CONF_TIP = {
+  high: "High confidence: strong evidence for this spec and bracket, such as outside tier lists and test logs together",
+  medium: "Medium confidence: one strong kind of evidence, such as an outside tier list, or several opinions together",
+  low: "Low confidence: thin evidence, often one or two opinions"
+};
+const confidenceWords = p => p.confidence !== "prior-only" ? `${p.confidence} confidence`
+  : `${p.parts?.points ? "too little" : "no"} ${FC_PATCH} evidence${FROZEN_FC ? "" : " yet"}`;
+const confidenceTip = p => CONF_TIP[p.confidence] ?? (!p.parts?.points
+  ? `No PTR evidence at all — this is the ${FC_BASE_LABEL} consensus, not a forecast`
+  : FROZEN_FC ? `Too little from ${FC_PATCH} counted here when this was saved, so the letter rests on how the spec did in the live game that day`
+  : `Too little from ${FC_PATCH} counts here yet, so the letter rests on how the spec does in the live game today`);
+// The build has already rounded the chance (shownChance in render.mjs). Records before v18 have none.
+const chanceWords = p => p.parts?.chancePct == null ? "" : `about ${p.parts.chancePct}% likely to end up S or A`;
+const forecastFacts = p => [`${p.score}/100`, confidenceWords(p), chanceWords(p)].filter(Boolean).join(", ");
+// What the coming patch's own evidence adds to a score: every input but how the spec does today.
+const cyclePoints = p => Object.entries(p.parts?.points ?? {}).reduce((sum, [k, n]) => ["standing", "keys"].includes(k) ? sum : sum + n, 0);
 function forecastKey(rows){
   const cells = rows.flatMap(s => ["raid","mplus"].map(b => ({ made: !!s.projection?.[b], p: forecastOf(s, b) }))).filter(c => c.made);
   const grades = cells.map(c => c.p).filter(Boolean), unread = cells.length - grades.length;
   if(!cells.length) return "No forecast grades in this selection.";
   const low = grades.filter(p => p.confidence === "low").length;
-  const prior = grades.filter(p => p.confidence === "prior-only").length;
+  const prior = grades.filter(p => p.confidence === "prior-only");
   return (grades.length ? `${low} of ${grades.length} forecast grades have low confidence.` : `No ${FC_PATCH} forecast grades here yet.`)
-    + (prior ? ` ${prior} have no PTR evidence.` : "")
-    + (unread ? ` No read = nothing from ${FC_PATCH} to go on yet (${unread}); the live grade is shown instead.` : "");
+    + (!prior.length ? "" : !prior[0].parts?.points ? ` ${prior.length} have no PTR evidence.`
+      : ` ${prior.length} ${prior.length === 1 ? "rests" : "rest"} on live results alone, with too little from ${FC_PATCH} to count${FROZEN_FC ? "" : " yet"}.`)
+    + (unread ? ` No read = too little from ${FC_PATCH} to go on${FROZEN_FC ? "" : " yet"} (${unread}); the live grade is shown instead.` : "");
 }
 /* What the LIVE forecast is actually built from today, read off the cells' own parts
    (2026-12-05, visitor audit), heaviest input first. The disclosure and the button title used
    to list every input the model CAN take, on days when none of them existed. Inputs not yet
    present are named as such, so the sentence stays true as they arrive. */
 function forecastInputs(){
-  const parts = SPECS.flatMap(s => ["raid", "mplus"].map(b => s.projection?.[b]?.parts)).filter(Boolean);
-  const any = k => parts.some(p => p[k] != null);
-  const optional = [
-    ["ptrList", `outside ${FC_PATCH} tier lists`],
-    ["testing", "PTR M+ test logs"],
-    ["dummy", "Dummy Dome results"],
-    ["general", "creators who rank every spec"],
-    ["panel", "class specialists"]
+  const points = SPECS.flatMap(s => ["raid", "mplus"].map(b => s.projection?.[b]?.parts?.points)).filter(Boolean);
+  const any = keys => keys.some(k => points.some(p => p[k] != null));
+  const inputs = [
+    [["ptrList"], `outside ${FC_PATCH} tier lists`],
+    [["testing"], "PTR M+ test logs"],
+    [["general", "other"], "creators who compare classes"],
+    [["panel"], "class specialists"],
+    [["interest"], "how much each damage spec is played in raid testing"],
+    [["keys", "standing"], "today's live results"]
   ];
   return {
-    present: optional.filter(([k]) => any(k)).map(([, name]) => name),
-    missing: optional.filter(([k]) => !any(k)).map(([, name]) => name)
+    present: inputs.filter(([keys]) => any(keys)).map(([, name]) => name),
+    missing: inputs.filter(([keys]) => !any(keys)).map(([, name]) => name)
   };
 }
 const listedAnd = xs => xs.length > 2 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs.join(" and ");
 function forecastBasisSentence(){
   const f = forecastInputs();
-  return `each spec starts at the average for its role, and ${FC_PATCH} evidence moves it. `
-    + (f.present.length ? `In it now: ${listedAnd(f.present)}, plus a small weight for today's live grade.` : "None has arrived.")
-    + (f.missing.length ? ` Not in it yet: ${listedAnd(f.missing)}.` : "");
+  return `each spec starts at the average for its role, and evidence moves it. `
+    + (f.present.length ? `In it now: ${listedAnd(f.present)}.` : "None has arrived.")
+    + (f.missing.length ? ` Not in it yet: ${listedAnd(f.missing)}.` : "")
+    + (f.present.length ? " Thin evidence alone would leave most specs near that average, so we spread the scores out to show an order." : "");
 }
 function forecastButtonTitle(){
   const f = forecastInputs();

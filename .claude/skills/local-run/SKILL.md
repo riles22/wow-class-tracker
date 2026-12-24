@@ -343,8 +343,9 @@ not moved since 2026-08-25 when the lane took them on.
      only error is "nothing written"). **Never stamp a read that was blocked or refused for any other
      reason:** that date is how the heartbeat tells a missed read from a held one, and it alerts
      (`wcl-ptr-testing`) when the date is older than `ptrTesting.maxAgeDays`. Report the difficulties
-     used. The published forecast reads the M+ numbers and not the raid ones: list the
-     M+ forecast letters that moved, and report any raid letter that did as a fault.
+     used. The published forecast reads the M+ numbers for damage specs. Of the raid read it takes
+     only how many logs each damage spec has, never a score (v18, 2026-12-23). List the damage
+     letters that moved, and report a healer or tank letter that moved with this step as a fault.
      The nightly never runs this step, and it has no
      manifest row.
 

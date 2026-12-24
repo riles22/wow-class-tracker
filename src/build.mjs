@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { validateData, loadData } from "./validate.mjs";
-import { buildPayload, hasForecast, publicationPayload, PHASES, PROJECTION_VERSION } from "./render.mjs";
+import { buildPayload, hasForecast, publicationPayload, shownChance, PHASES, PROJECTION_VERSION } from "./render.mjs";
 import { displayedLivePatch } from "./normalize.mjs";
 import { listScenario, tierListLimits } from "./source-reliability.mjs";
 import { NOT_FOUND_PAGE, notFoundHTML } from "./not-found-page.mjs";
@@ -126,16 +126,23 @@ export function forecastSummaryHTML(published, phases = PHASES) {
   const score = ({ reads }) => reads.filter(Boolean).reduce((sum, g, _, all) => sum + g.score / all.length, 0);
   covered.sort((a, b) => a.spec.role.localeCompare(b.spec.role) || score(b) - score(a) ||
     a.spec.class.localeCompare(b.spec.class) || a.spec.spec.localeCompare(b.spec.spec));
-  const low = grades.filter(g => g.confidence === "low").length, rest = rows.length - covered.length;
+  const count = confidence => grades.filter(g => g.confidence === confidence).length, rest = rows.length - covered.length;
+  // "prior-only" is the stored name for a grade with nothing from the coming patch that counts.
+  const low = count("low"), bare = count("prior-only"), alone = `${bare === 1 ? "rests" : "rest"} on live results alone`;
+  const sure = bare && bare === grades.length ? `All ${bare} of its grades rest on live results alone.`
+    : low ? `Confidence is low for ${low} of its ${grades.length} grades${bare ? `, and ${bare} more ${alone}` : ""}.`
+    : bare ? `${bare} of its ${grades.length} grades ${alone}, and none of the others has low confidence.`
+    : `None of its ${grades.length} grades has low confidence.`;
   const says = !covered.length ? `No spec has enough ${patch} evidence for a grade yet, so every spec shows its live grade.`
     : `${frozen ? `Our forecast for ${patch}, saved on ${esc(frozen.date)}, before release. It covers` : `Our early estimate of the ${patch} tiers. So far it covers`} ` +
-      `${covered.length} of ${rows.length} specs. Confidence is low for ${low} of its ${grades.length} grades.` +
-      `${rest ? ` Specs with no ${patch} evidence yet (${rest}) show their live grade.` : ""}`;
+      `${covered.length} of ${rows.length} specs. ${sure}` +
+      `${rest ? ` Specs with too little ${patch} evidence for a grade (${rest}) show their live grade.` : ""}`;
   const cell = ({ spec, reads }, i) => {
-    const live = esc(spec.consensus?.[["raid", "mplus"][i]]?.tier ?? "—");
-    return `<td>${reads[i] ? `<b>${esc(reads[i].tier)}</b>` : "No read"} <span>(live ${live})</span></td>`;
+    const live = esc(spec.consensus?.[["raid", "mplus"][i]]?.tier ?? "—"), chance = shownChance(reads[i]?.parts?.chance);
+    return `<td>${reads[i] ? `<b>${esc(reads[i].tier)}</b>${chance == null ? "" : ` ${chance}%`}` : "No read"} <span>(live ${live})</span></td>`;
   };
-  const table = covered.length ? `\n<details><summary>${patch} forecast grades beside today's live grades</summary>\n<table class="fctable">\n` +
+  const table = covered.length ? `\n<details><summary>${patch} forecast grades beside today's live grades</summary>\n${grades.some(g => g.parts?.chance != null)
+      ? "<p>Each percentage is our chance that the spec ends up S or A once the new season's lists settle. Most specs do, so even a B can show 50% or more.</p>\n" : ""}<table class="fctable">\n` +
     `<thead><tr><th scope="col">Spec</th><th scope="col">Role</th><th scope="col">Raid</th><th scope="col">Mythic+</th></tr></thead>\n<tbody>\n` +
     covered.map(r => `<tr><th scope="row">${esc(`${r.spec.spec} ${r.spec.class}`)}</th><td>${esc(r.spec.role)}</td>${cell(r, 0)}${cell(r, 1)}</tr>`).join("\n") +
     "\n</tbody>\n</table></details>" : "";
@@ -242,10 +249,13 @@ function compactMetric(metric) {
   return { ...metric, sample: { ...sample,
     observedAt: utcDay(observedAt), oldestRun: utcDay(oldestRun), newestRun: utcDay(newestRun) } };
 }
+/* What the page reads of a forecast's inputs. A v18 cell gives each input's points, and its
+   chances already rounded; a record frozen under an earlier model gives its inputs by name. */
 function compactProjection(cell) {
   if (!cell?.parts) return cell;
-  const { testing, dummy, ptrList, general, panel, evidenceWeight } = cell.parts;
-  return { ...cell, parts: { testing, dummy, ptrList, general, panel, evidenceWeight } };
+  const { points, chance, typical, testing, dummy, ptrList, general, panel, evidenceWeight } = cell.parts;
+  return { ...cell, parts: points ? { points, chancePct: shownChance(chance), typicalPct: shownChance(typical), evidenceWeight }
+    : { testing, dummy, ptrList, general, panel, evidenceWeight } };
 }
 export function interactivePayload(payload) {
   const { specs, ptrBuilds, wclCoverage } = payload;
