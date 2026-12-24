@@ -204,6 +204,17 @@
   - *The patch chip without scripts* changed the address and nothing else. It is now served with the
     address of that table, and the page's script gives it the forecast view's. Once scripts run,
     `#forecast-summary` means the forecast view, or a tap before the page is ready would lead nowhere.
+- **2026-12-23, night: Close all moved the card being read** (owner request). The evening's fix held the
+  open card on screen, and the reader is often on another one. Its check had five places and looked only
+  at the end, so it put this down to one case on a phone.
+  - *What it did.* The new check has 28 places from above the grid to below it, five window sizes and
+    three engines, with three cards open. The card across the middle of the window moved at 49 of the 132
+    spots where its name showed. Some flew up to 4,100px away and came back. Others ended off the screen:
+    between two open cards on a phone or in a 1024×500 window, and below the grid in WebKit.
+  - *Now* that card is the one that stays, in every frame, and it moved at none of the 132. All above it
+    folds at once, one scroll makes up for that, and the rest still slides shut. When its name had
+    scrolled off, the name comes back on screen: at all 288 such spots, up from 272.
+  - *A key press* on Close all still goes to the card opened last, with an outline.
 
 ---
 

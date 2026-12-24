@@ -2640,37 +2640,60 @@ ui("Top and Close all pass keyboard focus on when they hide", async page => {
 });
 
 /* The audit's second look, the same evening: after a mouse click on Close all, the next Tab
-   still started the page again. The folding cards also slid the page away from the reader. */
+   still started the page again. The folding cards also slid the page away from the reader: on a
+   phone, a card between two open ones ended above the screen. */
 ui("Close all with a mouse keeps the reader's place, and the next Tab goes on from there", async page => {
-  await page.setViewportSize({ width: 1024, height: 500 });
   await page.evaluate(() => { document.documentElement.style.overflowAnchor = "none"; }); // as above
-  const names = page.locator(".row .spec-txt");
+  const names = page.locator(".row .spec-txt"), last = await names.count() - 1;
+  const phone = { width: 375, height: 700 }, short = { width: 1024, height: 500 };
   const at = () => page.evaluate(() => {
     const el = document.activeElement, box = el.getBoundingClientRect();
+    // Its first and last line: the pinned heading may cover neither.
     return { card: [...document.querySelectorAll(".row")].indexOf(el.closest(".row")), outline: el.matches(":focus-visible"),
-      shown: box.top >= 0 && box.bottom <= innerHeight, y: Math.round(scrollY), end: document.documentElement.scrollHeight - innerHeight };
+      shown: [box.top + 2, box.bottom - 2].every(y => document.elementFromPoint(box.left + 4, y)?.closest(".spec-txt") === el) };
   });
-  // Reading the card opened last, reading one opened before it, and gone on far below them all.
-  for (const [reading, back] of [[6, 6], [9, 9], [25, 6]]) {
+  // Cards 2, 6 and 9 are open. What the reader is on, in which window, the card across the middle
+  // of it, where the top or the end of that card is, and the card that may not move.
+  for (const [reading, size, card, edge, y, still] of [
+    ["a closed card between two open ones", phone, 8, "top", 330, 8],
+    ["the end of an open card's notes", phone, 9, "bottom", 370, 10],
+    ["notes that fill the window", phone, 9, "top", -200],
+    ["the text below the grid", phone, last, "bottom", 300, last + 1],
+    ["a closed card between two open ones", short, 8, "top", 230, 8],
+    ["an open card, from its name down", short, 9, "top", 230, 9],
+    ["an open card, its name half behind the pinned heading", short, 9, "top", 56],
+    ["a card far below the open ones", short, 25, "top", 230, 25],
+  ]) {
+    await page.setViewportSize(size);
     for (const i of [2, 9, 6]) await names.nth(i).press("Enter");
-    await page.waitForTimeout(700); // the cards unfold
-    // The end of that card at the middle of the window: an open card's name is far above it.
-    await names.nth(reading).evaluate(el => window.scrollBy({ top: el.closest(".row").getBoundingClientRect().bottom - innerHeight / 2, behavior: "instant" }));
+    await page.waitForFunction(() => [...document.querySelectorAll(".row.open .drawer")].filter(d => d.style.maxHeight === "none").length === 3);
+    await names.nth(card).evaluate((el, [edge, y]) => window.scrollBy({ top: el.closest(".row").getBoundingClientRect()[edge] - y, behavior: "instant" }), [edge, y]);
     // Safari gives a clicked button no focus, so there a page last used by key would show the outline.
-    if (reading === 9) await page.locator("#closeAll").evaluate(el => el.addEventListener("mousedown",
+    if (size === phone) await page.locator("#closeAll").evaluate(el => el.addEventListener("mousedown",
       e => { e.preventDefault(); document.activeElement.blur(); }, { once: true }));
-    const before = await at();
+    // Every frame until the cards have folded, not only the last one.
+    await page.evaluate(still => {
+      const el = document.querySelectorAll(".row .spec-txt")[still] ?? document.querySelector("footer");
+      const top = () => el.getBoundingClientRect().top, was = top();
+      window.moved = new Promise(done => document.querySelector("#closeAll").addEventListener("click", () => {
+        const end = performance.now() + 450;
+        let most = 0;
+        (function look(){
+          most = Math.max(most, Math.abs(top() - was));
+          if (performance.now() < end) requestAnimationFrame(look); else done(most);
+        })();
+      }, { once: true }));
+    }, still);
     await page.locator("#closeAll").click();
-    assert.equal(await page.locator(".row.open").count(), 0);
-    await page.waitForTimeout(700); // the cards fold
-    const after = await at();
-    assert.deepEqual({ card: after.card, outline: after.outline }, { card: back, outline: false }, `card ${reading}: the place is kept, with no outline under a mouse`);
-    if (reading === back) assert.ok(after.shown, `card ${reading}: the card being read is still on screen`);
-    else assert.equal(after.y, Math.min(before.y, after.end), "past the open cards, the page is left where it is");
+    const moved = await page.evaluate(() => window.moved), where = `${reading}, ${size.width}px wide`;
+    assert.equal(await page.locator('.row.open, .drawer[style*="transition"]').count(), 0, `${where}: every card is closed, and can slide again`);
+    if (still !== undefined) assert.ok(moved <= 1.5, `${where}: it stays where it was (it moved ${Math.round(moved)}px)`);
+    else assert.ok(await names.nth(card).evaluate(el => el.getBoundingClientRect().top < innerHeight / 3), `${where}: its name comes to the top of the window`);
+    assert.deepEqual(await at(), { card, outline: false, shown: true }, `${where}: the keyboard goes there, with no outline under a mouse`);
     // The next stop is that card's bug badge when it has one, else the card after it.
     await page.keyboard.press(ENGINE === "webkit" ? "Alt+Tab" : "Tab");
     const next = (await at()).card;
-    assert.ok(next === back || next === back + 1, `card ${reading}: the next Tab goes on from card ${back} (it went to ${next})`);
+    assert.ok(next === card || next === (card === last ? -1 : card + 1), `${where}: the next Tab goes on from card ${card} (it went to ${next})`);
   }
 });
 
