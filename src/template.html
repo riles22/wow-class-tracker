@@ -4611,8 +4611,9 @@ utilBar.innerHTML = `<button id="toTop" type="button" aria-label="Back to top">â
 const toTopBtn = utilBar.querySelector('#toTop'), closeAllBtn = utilBar.querySelector('#closeAll');
 /* Both buttons hide themselves once used, which dropped the focus: the next Tab started the
    page again. A key press (a click with no pointer: detail 0) hands it on, Top to the first
-   control on the page and Close all to the card opened last. So does a mouse click on Close
-   all, first of all to an open card on screen. After Top a mouse user is at the start anyway. */
+   control on the page and Close all to the card opened last. A click or tap on Close all hands
+   it to the card being read: the one across the middle of the window. After Top a mouse user
+   is at the start anyway. */
 toTopBtn.onclick = e => {
   if(e.detail === 0) document.getElementById("brandhome").focus({ preventScroll:true });
   window.scrollTo({ top: 0, behavior: motionScrollBehavior() });
@@ -4628,20 +4629,25 @@ function closeAllDrawers(){
   updateUtilBar();
 }
 closeAllBtn.onclick = e => {
-  const shown = new Map([...matrix.querySelectorAll(".row.open")].map(row=>{ const s = SPECS[+row.dataset.idx]; return [`${s.class}|${s.spec}`, row]; }));
-  const cards = [...openRows].reverse().map(key=>shown.get(key)).filter(Boolean), byKey = e.detail === 0;
-  const seen = !byKey && cards.find(row=>{ const box = row.getBoundingClientRect(); return box.bottom > 0 && box.top < innerHeight; });
+  const rows = [...matrix.querySelectorAll('.row')], byKey = e.detail === 0;
+  const shown = new Map(rows.map(row=>{ const s = SPECS[+row.dataset.idx]; return [`${s.class}|${s.spec}`, row]; }));
+  const card = byKey && [...openRows].reverse().map(key=>shown.get(key)).find(Boolean)
+    || rows.find(row=>row.getBoundingClientRect().bottom > innerHeight / 2);
+  /* What stays where it is: the top of that card or, when its name has scrolled off, the end of
+     its notes. For a reader past every card it is the end of the grid. */
+  const mark = card ?? matrix, was = mark.getBoundingClientRect();
+  const off = was.top < parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+  const edge = card && (!off || was.bottom > innerHeight) ? 'top' : 'bottom';
+  // So all that is above it folds at once, and one scroll makes up for that. The rest slides shut.
+  const above = rows.slice(0, card && rows.indexOf(card) + off).map(row=>row.querySelector('.drawer'));
+  above.forEach(drawer=>{ drawer.style.transition = 'none'; });
   closeAllDrawers();
-  const back = (seen || cards[0])?.querySelector(".spec-txt") ?? matrix;
+  window.scrollBy(0, mark.getBoundingClientRect()[edge] - was[edge]);
+  above.forEach(drawer=>{ drawer.style.transition = ''; });
+  const back = (card ?? rows.at(-1))?.querySelector('.spec-txt') ?? matrix;
   back.focus({ preventScroll:true, focusVisible:byKey });
-  if(!byKey && !seen) return; // a mouse user who has gone on past the open cards stays there
-  // The cards above it fold for a moment yet, and it stays on screen while they do.
-  const end = performance.now() + 500;
-  (function keep(){
-    if(document.activeElement !== back) return;
-    back.scrollIntoView({ block:"nearest" });
-    if(performance.now() < end) requestAnimationFrame(keep);
-  })();
+  // When those notes filled the window, the name comes to the top of it.
+  if(byKey || (card && off)) back.scrollIntoView({ block:'nearest' });
 };
 function updateUtilBar(){
   toTopBtn.classList.toggle('show', window.scrollY > 600);

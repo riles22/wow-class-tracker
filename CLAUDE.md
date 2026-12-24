@@ -295,8 +295,9 @@ The UI invariants pin most of this. Read the record before you restyle anything 
 - The three overlays are correct dialogs, and ignoring `prefers-reduced-motion` is deliberate (the
   page has its own switch). Both were reported as bugs once; do not "fix" them.
 - Top, Close all and the compare tray float over the page. `clearFloats` scrolls a focused control
-  clear of them, and a button that hides itself hands keyboard focus on. Close all does so after a
-  mouse click too, to the open card on screen when there is one.
+  clear of them, and a button that hides itself hands keyboard focus on. After a click or tap, Close
+  all hands it to the card across the middle of the window, and that card must not move: all above it
+  folds at once, with one scroll to make up for it.
 - **Exclude outdated lists** is a view. It never changes the published grades, history or forecast.
 
 **Page start**

@@ -11,7 +11,7 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o/EUP1uZ8uhYbGXTnhwxThAdNDzwD/Eyh9AqS5xt0D0=' 'sha256-krqcfbQw6s4ehxGOn4bvwNLIfmiyDO2Qg47DYte6L6U=' 'sha256-KqKGNkKfCOGOj1OnAtT2PSlefPGQGrFU5xtjqLZ0Ltc=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o/EUP1uZ8uhYbGXTnhwxThAdNDzwD/Eyh9AqS5xt0D0=' 'sha256-Tu+slv7Fdf4c9OX20QNPH+qBFazbd8w9E0TbSLjTMrU=' 'sha256-KqKGNkKfCOGOj1OnAtT2PSlefPGQGrFU5xtjqLZ0Ltc=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
 <title>WoW Tier List · Live S2 + 12.2 PTR Forecast — Spec Tracker</title>
@@ -4890,6 +4890,7 @@ const toTopBtn = utilBar.querySelector('#toTop'), closeAllBtn = utilBar.querySel
 
 
 
+
 toTopBtn.onclick = e => {
   if(e.detail === 0) document.getElementById("brandhome").focus({ preventScroll:true });
   window.scrollTo({ top: 0, behavior: motionScrollBehavior() });
@@ -4905,20 +4906,25 @@ function closeAllDrawers(){
   updateUtilBar();
 }
 closeAllBtn.onclick = e => {
-  const shown = new Map([...matrix.querySelectorAll(".row.open")].map(row=>{ const s = SPECS[+row.dataset.idx]; return [`${s.class}|${s.spec}`, row]; }));
-  const cards = [...openRows].reverse().map(key=>shown.get(key)).filter(Boolean), byKey = e.detail === 0;
-  const seen = !byKey && cards.find(row=>{ const box = row.getBoundingClientRect(); return box.bottom > 0 && box.top < innerHeight; });
-  closeAllDrawers();
-  const back = (seen || cards[0])?.querySelector(".spec-txt") ?? matrix;
-  back.focus({ preventScroll:true, focusVisible:byKey });
-  if(!byKey && !seen) return; // a mouse user who has gone on past the open cards stays there
+  const rows = [...matrix.querySelectorAll('.row')], byKey = e.detail === 0;
+  const shown = new Map(rows.map(row=>{ const s = SPECS[+row.dataset.idx]; return [`${s.class}|${s.spec}`, row]; }));
+  const card = byKey && [...openRows].reverse().map(key=>shown.get(key)).find(Boolean)
+    || rows.find(row=>row.getBoundingClientRect().bottom > innerHeight / 2);
 
-  const end = performance.now() + 500;
-  (function keep(){
-    if(document.activeElement !== back) return;
-    back.scrollIntoView({ block:"nearest" });
-    if(performance.now() < end) requestAnimationFrame(keep);
-  })();
+
+  const mark = card ?? matrix, was = mark.getBoundingClientRect();
+  const off = was.top < parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+  const edge = card && (!off || was.bottom > innerHeight) ? 'top' : 'bottom';
+
+  const above = rows.slice(0, card && rows.indexOf(card) + off).map(row=>row.querySelector('.drawer'));
+  above.forEach(drawer=>{ drawer.style.transition = 'none'; });
+  closeAllDrawers();
+  window.scrollBy(0, mark.getBoundingClientRect()[edge] - was[edge]);
+  above.forEach(drawer=>{ drawer.style.transition = ''; });
+  const back = (card ?? rows.at(-1))?.querySelector('.spec-txt') ?? matrix;
+  back.focus({ preventScroll:true, focusVisible:byKey });
+
+  if(byKey || (card && off)) back.scrollIntoView({ block:'nearest' });
 };
 function updateUtilBar(){
   toTopBtn.classList.toggle('show', window.scrollY > 600);
