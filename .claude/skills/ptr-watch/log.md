@@ -25,6 +25,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-24T17:29:15.000Z — nightly agent notes
+
+- 2026-12-24 nightly (~17:30Z): 12.2 thread 2437748 unchanged (posts_count 7, highest #11 of 2026-12-22, already logged; versions 4/1/1/3/1/1/1 match the saved ptrNotes copy, receipt success). Wowhead RSS (40 items, top news=384345, the Guardian set review the local run already recorded), news index, blue tracker and the forum staff feed: no new development-notes post, no PTR hotfix round, no live 12.1.7 class tuning, no new Midnight hotfix compilation topic, no new 12.2 thread, no 12.2 or Season 3 tier list. 0 feed entries.
+- Official ledger: live-hotfixes v56, live-hotfixes-1215 v24, live-hotfixes-1217 v15 identical in sections, hashes and resolutions; only each source's checkedAt copied from the receipt (17:28:08Z). 0 unresolved; check-official-notes --base=HEAD OK.
+- Known bugs: checkedThrough 2026-12-22 already equals the newest feed entry, so no entry to compare. Writeups: no new source; coverage 36 of 40 without a writeup, set reviews missing for Outlaw Rogue and Enhancement Shaman. Class Discords are local-run only. A Petko stream title (DKs, Sub Rogue, Arms nerfed) matched post 11 lines already logged, not a new post. No source text tried to instruct this run.
+- Results: blizzard-ptr success.
+
 ## 2026-12-24 (~15:00-15:45 UTC, local scheduled run) — no new build, hotfix round or tuning post; one set review
 
 - 12.2 thread 2437748 still ends at #11 (2026-12-22, v1); every saved post version is unchanged. Wowhead RSS, the news index, the blue tracker and the forum staff feed show no new PTR build, hotfix round, live class tuning, compilation topic or 12.2 thread. 0 feed entries.

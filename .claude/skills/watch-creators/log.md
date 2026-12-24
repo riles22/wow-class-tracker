@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-24T17:29:15.000Z — nightly agent notes
+
+- 2026-12-24 nightly: 48/48 feeds HTTP 200; keyword self-test passed. Supadata ok (1 requested, 1 fetched, 56 counted/30d). Distilled Sha r8PE2enGlWU "Tanking Tuning Finally Hits the PTR..." (2026-12-23): 1 take, Brewmaster, 12.2 PTR — M+ outlook, nerf (still the weakest tank offensively; post 11 buffs about 2% from Breath of Fire plus a bigger Void Brand share), superseding his 2026-12-10 M+ take; his Blood, Guardian and Protection Warrior reads are outside his Brewmaster-only scope and were not attributed. Sha latest updated.
+- Queued 2: Petko TbNAgwh8rr4 (Outlaw Rogue, 12.2 PTR, 12-22) and Awoo 00D3UIVvQ9w (Guardian bear changes, 12.2 PTR, 12-23). 256 unseen in-cycle videos remain unseen for a local run (streams, key PoVs, Forever, Shorts, gear PSAs left out of the metered queue). audit:creators HIGH 0, MED 3 (Clandon Disc and Kalamazi Demonology both-vs-single-bracket pairs, left as different lenses). No caption text tried to instruct this run.
+- Results: creators success.
+
 ## 2026-12-24 (~15:10-15:45 UTC, local scheduled run) — 3 videos read · 4 takes · 0 metaNotes · 5 set reviews · 1 skipped · queue 1 → 1
 
 48 of 48 feeds read; 260 unseen in-cycle videos (since 2026-12-03). The anonymous yt-dlp lane worked again: three captions landed, the fourth (Sha r8PE2enGlWU) answered HTTP 429, and the loop stopped there with no retry.

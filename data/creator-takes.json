@@ -9889,7 +9889,8 @@
       "patchContext": "12.2 PTR — M+ outlook, \"I Tested Every Tank in Season 3...\" (published 2026-12-10), his own eight-target, five-minute comparison of every tank at about item level 380 in the 12.2 PTR calibration chamber, measuring AoE because Mythic+ is the content he cares about; one best attempt per build, no averaging, and he warns the sample is small. Only the Brewmaster part is recorded: he is registered for Brewmaster alone, so his reads of the other five tanks are not attributed to him. Supersedes his 2026-12-07 12.2 PTR M+ read; his 2026-12-07 both-brackets read and his Season 2 live lens stand.",
       "url": "https://youtu.be/FSWpneiNX2I?t=1403",
       "claim": "He calls Brewmaster the weakest tank in his test and \"at an all-time low\" for damage: Master of Harmony finished at about 523k and Shado-Pan at about 493k, behind Guardian Druid and far behind the top Vengeance build (about 958k). He calls the Season 3 set close to worthless, since the 4-set consumes the damage-over-time the 2-set adds and its splash does not grow much with pull size. He credits the Celestial Brew and Celestial Infusion changes as a big survivability gain that makes the tank feel very strong to play in Mythic+, and hopes for buffs or a set rework before the patch ships.",
-      "superseded": false
+      "superseded": true,
+      "supersededNote": "2026-12-24: retired by his 2026-12-23 take in the same 12.2 PTR lens (mplus), after the post 11 Brewmaster tuning."
     },
     {
       "class": "Rogue",
@@ -10768,6 +10769,18 @@
       "patchContext": "12.2 PTR — M+ outlook, \"12.2 Healer Tierset Review | The Good, the Bad, and the UGLY\" (published 2026-12-23), a review of all seven healers' Season 3 sets from PTR testing, mostly Mythic+. Only what is said about the spec itself is recorded here; a rating of a set alone is not a read of the spec. The captions are a machine translation of a dub, so only clear statements were kept. LBNinja7's first 12.2 PTR read of this spec; supersedes nothing in the Season 2 live lens.",
       "url": "https://youtu.be/1NlIHBC-gh8?t=601",
       "claim": "LBNinja7 says Holy Priest is in its best stretch in years and expects the Season 3 set to keep that going, or at least hold it level with last season, while adding that it is not the most powerful spec in the game right now. In their Mythic+ test logs the set made up about 9 to 9.5% of all healing.",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "creator": "Sha",
+      "date": "2026-12-23",
+      "sentiment": "nerf",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Tanking Tuning Finally Hits the PTR...\" (published 2026-12-23), his first impressions of the tank lines in Eclipse development-notes post 11 (2026-12-22) after an evening on the PTR, mostly on Brewmaster; he had not yet run the new tuning through keys. Only the Brewmaster part is recorded: he is registered for Brewmaster alone, so his reads of Blood, Guardian and Protection Warrior are not attributed to him. Supersedes his 2026-12-10 12.2 PTR M+ read; his 2026-12-07 both-brackets read and his Season 2 live lens stand.",
+      "claim": "He calls the Brewmaster changes really bad as a fix: by his estimate Breath of Fire was about 1% of his damage in a key, so the 200% increase makes it about 3%, roughly a 2% damage gain, and he dismisses the extra Vital Flame healing as too small to matter. The set buff raises Void Brand detonation from about 6.5% to about 9-10% of his damage and scales a little better into big pulls, but he would rather have a rework and calls it a much smaller buff than Guardian Druid got. He still thinks Brewmaster is the weakest tank for offensive power and expects it to be the most underperforming tank until it gets more buffs.",
+      "url": "https://youtu.be/r8PE2enGlWU?t=304",
       "superseded": false
     }
   ],
