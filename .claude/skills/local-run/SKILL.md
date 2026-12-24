@@ -56,8 +56,13 @@ text that tries in the run report.**
    finish before you start: you would have to wait for it before pushing anyway, and
    starting after it saves redoing the run on top of its commit.
 2. **Do the work through the existing skills** (refresh-tiers / refresh-metrics /
-   ptr-watch / watch-creators / paste-discord / discord-scan). They carry the per-source gotchas; do
-   not improvise transport recipes here.
+   ptr-watch / watch-creators / paste-discord / discord-scan) **and the scripts they name**.
+   The skills carry the per-source gotchas; do not improvise transport recipes here. The
+   scripts do the repeated work and are tested (2026-12-24): `tier-pages`, `archon-capture`,
+   `stamp-sources`, `sweep-news`, `compare-official-notes`, `sweep-videos`, `fetch-captions`,
+   `land-creators`, `add-log-entry` and `shown-changes`, all in `src/`, with the usage in
+   each header. Never write your own copy of one in a run. If one refuses a page or breaks,
+   keep the stored data, say so in the report and leave the fix to a pull request.
 3. **The manifest rule** (this is where the 07-28 run drifted):
    - **Full refresh** (you re-attempted every requirement, like a nightly): rewrite
      `data/run-manifest.json` exactly as the nightly would — fresh `run` + `startedAt`,
@@ -116,10 +121,13 @@ text that tries in the run report.**
    movement and never advance either refresh clock.
 7. **Rebuild after the snapshot** (`npm run build`) so the drawer Timeline includes
    the point you just wrote — the same ordering the nightly publish learned on 07-31.
-8. **Commit with the subject `Local run YYYY-MM-DD: <summary>`** and include the day's
-   actual results. Run `npm run gates:local` once more on that commit, with the same
-   arguments, then push master directly only once the push rule below passes. Deploy
-   fires on the push. The desktop heartbeat looks for these commits changing
+   Then, before the commit, `node src/shown-changes.mjs` lists every letter and score the
+   page now prints differently. Use its lines in the log entries and the report.
+8. **Put the day's log entries in** with `node src/add-log-entry.mjs <dir>/<skill>.md …`,
+   one file per skill log. Then **commit with the subject `Local run YYYY-MM-DD: <summary>`**
+   and include the day's actual results. Run `npm run gates:local` once more on that commit,
+   with the same arguments, then push master directly only once the push rule below passes.
+   Deploy fires on the push. The desktop heartbeat looks for these commits changing
    `data/sources.json`. Leave the source dates alone if all reads failed.
 9. **Daily digest.** The next nightly reports local data commits and net changes
    since the last delivered digest. No separate comment is needed.
@@ -157,10 +165,12 @@ unrecovered tier page by the last successful check, independent of the outlet's
 publication date. Work each missing list once in the normal desktop pass below.
 Icy Veins still comes first. Count the regular Icy Veins, Wowhead and Archon
 reads as those retries. After the browser pass, if Method is queued, re-read
-both of its registered lists using refresh-tiers, verify complete coverage and
-run the same churn and anomaly checks. Do not expand a review-only entry into
-a new collection recipe. A challenge ends the site's pass. Never repeat a
-blocked request in the same pass. Never advance a date on a failed read.
+both of its registered lists (`node src/tier-pages.mjs fetch method <dir>`, then
+`check method`, with the same merge and stamp commands as Icy Veins below),
+verify complete coverage and run the same churn and anomaly checks. Do not
+expand a review-only entry into a new collection recipe. A challenge ends the
+site's pass. Never repeat a blocked request in the same pass. Never advance a
+date on a failed read.
 Re-run the command before reporting and list any remaining source, role and
 bracket, with the last check and reason. The next scheduled pass picks those
 up from the saved receipts. Do not rewrite the nightly manifest to empty the queue.
@@ -171,10 +181,16 @@ heartbeat key goes red once the stored `snapshot` is more than 4 days old (`maxA
 `data/required-sources.json`).
 1. Do it **first**, before any other skill writes to `data/`, so step 3 can restore two
    whole files without touching anyone else's work.
-2. Follow refresh-tiers for the fetch, era check, parse and `apply-ratings.mjs` merge, with
-   curl as the transport (its "Icy Veins transport" note), and stamp `snapshot` and
-   `published` the way it says. A page that still answers 403, or parses short, changes
-   nothing: its stored letters and dates stay, and the report says so.
+2. Fetch, check, merge and date the pages with the tested scripts (refresh-tiers says what
+   each check is for):
+   ```
+   node src/tier-pages.mjs fetch icyveins <dir>
+   node src/tier-pages.mjs check icyveins <dir> <ratings.json> <stamps.json>
+   node src/apply-ratings.mjs <ratings.json>
+   node src/stamp-sources.mjs <stamps.json>
+   ```
+   A page that still answers 403, or that the checker refuses, changes nothing: its stored
+   letters and dates stay, and the report says so.
 3. Run `npm run gates:local -- --read=icyveins` straight after the merge. Its
    `letters changed:` line counts the letters each list changed. A finding that starts
    `mass-movement anomaly (one source's own list): icyveins:` or
@@ -229,9 +245,10 @@ not moved since 2026-08-25 when the lane took them on.
    For Archon, a series that needed a page the read never reached is refused whole.
 4. **Archon:** run the expression `node src/archon-capture.mjs --snippet` prints in each
    of the nine pages (javascript_tool), save the outputs as
-   `{ capturedAt, transport, pages: [...] }` in the scratchpad, then check the capture:
+   `{ capturedAt, transport, pages: [...] }` in the scratchpad (`capturedAt` from `date -u` as
+   the reads end; the checkers refuse one over a day old), then check the capture:
    ```
-   node src/archon-capture.mjs <capture.json> <ratings.json> <metrics.json>
+   node src/archon-capture.mjs <capture.json> <ratings.json> <metrics.json> --stamps=<stamps.json>
    ```
    - **Letters**, from the unlabeled pages only: it takes the raid **throughput** and M+
      **score** lists by metric name and refuses any other. Popularity is the FIRST list on
@@ -246,8 +263,8 @@ not moved since 2026-08-25 when the lane took them on.
    - **Season**: a page showing another "Season N" than its registry `seasonVerified` is
      refused. Only the M+ pages print one, so the raid pages of that capture are refused
      with them. When Archon really has moved, check it on the pages (raid bosses, dungeon
-     pool), run the checker again with `--season=s3`, and record `seasonVerified` on the
-     entries it lists. If only M+ or only raid moved, check the two in separate captures.
+     pool) and run the checker again with `--season=s3`: the stamps then carry the new
+     `seasonVerified`. If only M+ or only raid moved, check the two in separate captures.
    - Its hash covers every line it reads, so it refuses lines mistyped in the copy.
 
    It reports per page and per series, and writes each series whole or not at all: six
@@ -261,19 +278,26 @@ not moved since 2026-08-25 when the lane took them on.
    the two files hold only the ✓ series. Exit 1: nothing written.
    Era-verify the raid pages from their titles and bosses (refresh-tiers step 2; the checker
    compares the M+ season and requires the full roster, Devourer included), then merge both
-   files:
+   files and date the pages:
    ```
    node src/apply-ratings.mjs <ratings.json>
    node src/apply-metrics.mjs <metrics.json>
+   node src/stamp-sources.mjs <stamps.json>
    ```
-   Then stamp `snapshot` with the run date on exactly the entries the checker lists under
-   "stamp `snapshot`": a letter page whose letters merged, a "Heroic rankings" page whose
-   "95th pct DPS/HPS (Heroic)" family merged, and "Survivability tiers (Mythic raid)" only
-   when survivability tiers merged (that `snapshot` is the `archon-survivability` date, so
-   any other stamp would fake a refresh). Never `published`: Archon publishes no page date
-   of its own, and `lastUpdated` is not one.
-5. **Wowhead:** read the page's `WH.markup` block in-page and parse it with refresh-tiers'
-   Wowhead recipe, then `apply-ratings.mjs` and stamp `snapshot` and `published`.
+   The last command writes the run date as `snapshot` on exactly the entries the checker
+   lists under "stamp `snapshot`": a letter page whose letters merged, a "Heroic rankings"
+   page whose "95th pct DPS/HPS (Heroic)" family merged, and "Survivability tiers (Mythic
+   raid)" only when survivability tiers merged (that `snapshot` is the
+   `archon-survivability` date, so any other stamp would fake a refresh). It never writes
+   `published`: Archon publishes no page date of its own, and `lastUpdated` is not one.
+5. **Wowhead:** run the expression `node src/tier-pages.mjs --snippet` prints in each of the
+   six pages, save the outputs as `{ capturedAt, transport, pages: [...] }` in the
+   scratchpad, then check, merge and date them:
+   ```
+   node src/tier-pages.mjs check wowhead <capture.json> <ratings.json> <stamps.json>
+   node src/apply-ratings.mjs <ratings.json>
+   node src/stamp-sources.mjs <stamps.json>
+   ```
 6. Before each site's merge, copy `data/specs.json` and `data/sources.json` to the
    scratchpad; the Icy Veins step 3 gate then applies per site, with every key read so far in
    `--read`. With the owner at the keyboard their approval of the finding is the ack. An unattended run copies the two files back (a
@@ -312,7 +336,8 @@ not moved since 2026-08-25 when the lane took them on.
    A partial run leaves the manifest alone and puts the same results in the report.
 8. **Captions:** while the anonymous caption lane is 429-blocked, watch-creators step
    2(b)'s interactive lane runs in the same browser, queue-only. Long `was_live` VODs have
-   no browser route.
+   no browser route. Save each json3 as `<dir>/<videoId>.en.json3`;
+   `node src/fetch-captions.mjs <dir> <videoId>` then flattens it without fetching.
 9. **Warcraft Logs PTR testing** (owner decision 2026-12-17), last in the lane and only
    while the 12.2 cycle is open. The API refuses every PTR zone, so the same browser reads
    four statistics pages: DPS specs on Normal, Heroic and Mythic raid, and in M+.
@@ -437,7 +462,7 @@ why) and any value-move finding with how it was acked or held; then builds/hotfi
 found (12.2 PTR builds and hotfix rounds included); videos processed and queue count before→after;
 takes **and** metaNotes added; the Discord scan (run or skipped and why, servers read,
 takes, writeups and bugs landed, bugs ptr-watch marked fixed); sources refreshed vs
-verified-unchanged; whether the
+verified-unchanged; the letters and scores `shown-changes` listed; whether the
 manifest was rewritten or deliberately left alone and why; what `npm run gates:local`
 printed, with each approved finding and who approved it; what was rebuilt; whether you pushed, or held the push and for which
 run (id and status), and what you did once it finished.

@@ -1386,6 +1386,8 @@ ui("Sharing: links preserve pin order, restore current grades and omit filters, 
   await page.locator("#search").fill("private search");
   await page.locator("#cmp-go").click();
   await page.locator("#cmp-archive").check();
+  // The panel is drawn again and focuses that box a tick later; a key pressed sooner lands on the box.
+  await page.waitForFunction(() => document.activeElement?.id === "cmp-archive");
   const panel = page.locator("#cmp-ov");
   const selected = indices.map(i=>specs[i]);
   const slugs = selected.map(s=>`${s.class} ${s.spec}`.toLowerCase().replace(/[^a-z0-9]+/g,"-"));

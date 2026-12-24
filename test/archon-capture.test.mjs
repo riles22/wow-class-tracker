@@ -8,7 +8,8 @@ import path from "node:path";
 import { loadData } from "../src/validate.mjs";
 import { probeDate, probeRows } from "../src/check-refresh.mjs";
 import { applyMetrics } from "../src/apply-metrics.mjs";
-import { SNIPPET, ARCHON_SERIES, fnv1a, captureText, popularityTolerance, checkArchonCapture, reportLines } from "../src/archon-capture.mjs";
+import { SNIPPET, ARCHON_SERIES, fnv1a, captureText, popularityTolerance, checkArchonCapture, readDay, reportLines, stampList } from "../src/archon-capture.mjs";
+import { stampSources } from "../src/stamp-sources.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const live = await loadData(ROOT);
@@ -581,6 +582,27 @@ test("unregistered, per-boss, per-dungeon and old-snippet pages are refused; an 
   assert.throws(() => check({ pages: [] }), /no pages/);
 });
 
+test("the stamp list dates exactly the entries that passed, told apart by label, and claims no page date", () => {
+  const registry = [{ id: "archon", pages: archonPages.map(p => ({ ...p, snapshot: STORED })) }];
+  const dated = capture => {
+    const result = check(capture), list = stampList(result, AS_OF);
+    assert.ok(list.every(s => s.published === undefined && s.seasonVerified === undefined));
+    assert.equal(stampSources(registry, list, AS_OF).lines.length, result.stamps.length);
+    return list;
+  };
+  const full = fullCapture(), all = dated(full), i = indexOf("raid", "DPS");
+  assert.equal(all.filter(s => s.url === lanePages[i].url).length, 2, "the Mythic DPS page has two entries");
+  const short = dated(withPage(full, i, { ...full.pages[i], hash: "00000000" }));
+  assert.equal(short.some(s => s.url === lanePages[i].url), false);
+});
+
+test("a read counts for the UTC day it was made, and only for a day", () => {
+  const now = new Date("2026-12-24T00:10:00Z");
+  assert.equal(readDay("2026-12-23T23:50:00Z", now), "2026-12-23", "the page's day, not the run's");
+  assert.equal(readDay("2026-12-24T00:14:00Z", now), "2026-12-24", "a clock may be a few minutes ahead");
+  for (const at of ["2026-12-23T00:05:00Z", "2026-12-24T00:20:00Z", "yesterday", "", null, undefined]) assert.equal(readDay(at, now), null, String(at));
+});
+
 test("the CLI prints the snippet, writes both files, and exits 0, 2 or 1", async () => {
   const dir = await mkdtemp(path.join(tmpdir(), "archon-capture-"));
   try {
@@ -590,7 +612,10 @@ test("the CLI prints the snippet, writes both files, and exits 0, 2 or 1", async
     const rows = path.join(dir, "rows.json"), metrics = path.join(dir, "metrics.json");
     assert.equal(run("--snippet").stdout.trim(), SNIPPET.trim());
     // The CLI reads the live data, so the capture is dated no earlier than it.
-    const capture = fullCapture({ lastUpdated: `${LIVE_AS_OF}T12:00:00Z` });
+    const capture = { ...fullCapture({ lastUpdated: `${LIVE_AS_OF}T12:00:00Z` }), capturedAt: new Date().toISOString() };
+    const old = run(await save("old.json", { ...capture, capturedAt: "2026-10-27T16:00:00Z" }), rows, metrics);
+    assert.equal(old.status, 1);
+    assert.match(old.stderr, /capturedAt "2026-10-27T16:00:00Z" is missing, in the future or over a day old/);
     const bad = run(await save("bad.json", { ...capture, pages: capture.pages.map(p => ({ ...p, hash: "00000000" })) }), rows, metrics);
     assert.equal(bad.status, 1);
     assert.match(bad.stdout, /do not hash/);
@@ -608,6 +633,9 @@ test("the CLI prints the snippet, writes both files, and exits 0, 2 or 1", async
     assert.deepEqual(Object.keys(out), ["metrics", "survivability"]);
     assert.equal(out.survivability.length, data.specs.length);
     assert.match(ok.stdout, /next: node src\/apply-ratings\.mjs[\s\S]*next: node src\/apply-metrics\.mjs/);
+    const stamps = path.join(dir, "stamps.json");
+    assert.equal(run(good, rows, metrics, `--stamps=${stamps}`).status, 0);
+    assert.ok(JSON.parse(await readFile(stamps, "utf8")).length >= letterPages.length);
     const i = indexOf("raid", "Healer");
     const partial = run(await save("partial.json", withPage(capture, i, { ...capture.pages[i], hash: "00000000" })), rows, metrics);
     assert.equal(partial.status, 2, partial.stderr);

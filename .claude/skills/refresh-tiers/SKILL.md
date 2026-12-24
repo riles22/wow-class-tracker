@@ -45,13 +45,25 @@ Fetch the current Midnight tier lists live and merge them into `data/specs.json`
    Icy Veins S2 pages): such a source must era-verify the OTHER way, as the NEXT patch,
    and a page reading the current season is the wrong page for it. Record each page's OWN date in `published`
    (JSON-LD `dateModified`, or the in-body "Last UPDATED" line) as well as `snapshot`.
-3. Write rows `[{class, spec, bracket: "raid"|"mplus", source, tier}]` using the EXACT
-   class/spec names from `data/specs.json` to a scratch file.
+3. **Fetch and check the pages with the tested scripts; never write a parser in a run**
+   (2026-12-24). `node src/tier-pages.mjs fetch <icyveins|method> <dir>` saves the
+   registered pages, and `check <icyveins|method> <dir> <ratings.json> <stamps.json>` reads
+   them. Wowhead and Archon come from the owner's browser (local-run, browser lane):
+   `check wowhead <capture.json> <ratings.json> <stamps.json>` and `src/archon-capture.mjs`
+   read those captures. Each writes rows
+   `[{class, spec, bracket: "raid"|"mplus", source, tier}]` in the EXACT class/spec names of
+   `data/specs.json`, and the pages' dates, for the pages that pass and no others. A refused
+   page keeps its stored letters and dates: report the reason the script prints. An option
+   it names (`--season`, `--era-checked`, `--leaves-out`) is your claim after reading the
+   page itself, never a way past the message. The notes below say what each check is for. A
+   page whose markup changed needs a reviewed fix to the script, with a test.
 4. `node src/apply-ratings.mjs <file>` — refuses to write on unmatched rows. **Apply every Archon
    row each day, the unchanged ones included**: a new Archon letter counts only when the reads of two
    different days agree (`consensus.twoReadSources`), and the second read is what confirms it. The
    command lists the letters it is holding. Never edit `pendingRatings` or force one through.
-5. Update `snapshot` dates (and moved URLs) in `data/sources.json`.
+5. `node src/stamp-sources.mjs <stamps.json>` writes each passed page's `snapshot`,
+   `published` and `seasonVerified` to `data/sources.json`. A moved URL is still corrected
+   there by hand.
 5b. **If this run changed ANY `seasonVerified` value, run `node src/freeze-season.mjs`
    BEFORE the verify below** (audit 2026-08-14 — this step was missing entirely, which is
    how a standalone tier refresh could publish phantom movement). Step 4's era-verify is the
@@ -72,6 +84,7 @@ Fetch the current Midnight tier lists live and merge them into `data/specs.json`
    `cat >>` at the end. The log is NEWEST-FIRST and says so in its own header. This line said
    "Append" until 2026-08-15; obeying it is what left THIS log chronologically scrambled, so
    that a Read returned a July first page while this skill said to read "the last run".
+   A local run uses `node src/add-log-entry.mjs <dir>/refresh-tiers.md`, which puts it there.
    In the nightly, put these notes in
    `data/run-manifest.json` under `runNotes["refresh-tiers"]` instead (CLAUDE.md, "Run manifest"):
    the runner cannot write under `.claude/`, and publish copies them here.
@@ -183,6 +196,10 @@ Every rule below was learned by a run getting it wrong, and each one produced HT
 with plausible-looking output. They lived only in run-log prose until the log outgrew the
 Read tool and had to be pruned; they are here because losing them risks fabricated
 letters, not just a wasted run.
+
+**Since 2026-12-24 `src/tier-pages.mjs` applies the Icy Veins, Wowhead and Method parsing
+rules below and refuses a page that breaks one.** They stay here as the reasons, for when a
+page is refused or its markup changes.
 
 - **Print per-page row counts every run and reconcile them against the roster shape** —
   27 DPS + 7 healer + 6 tank = **40** per source-bracket (a 40/40 source only LOOKS partial

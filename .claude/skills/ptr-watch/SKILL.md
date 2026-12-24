@@ -37,9 +37,13 @@ ledger inventories every class section rather than trusting the latest feed date
    run report and `log.md` (URL, first post date); adding it is a new
    `OFFICIAL_NOTE_SOURCES` row, its `required-sources.json` entry and a reviewed ledger
    block, one owner change, never an agent edit.
-2. Compare pending sections against `data/official-notes.json`. Each source records
-   its check time and every official post's revision/updated time/body hash. Each
-   class section preserves date, category, class/spec scope, and its own outline hash.
+2. Run `node src/compare-official-notes.mjs` (2026-12-24). It compares the pending sections
+   with `data/official-notes.json` and names every new, edited or removed one, and it lists
+   the open cycle's staff posts that have no feed entry or were edited since theirs was read.
+   When only check times moved, `--install` writes the pending ledger: go on to step 5.
+   Each source records its check time and every official post's revision/updated time/body
+   hash. Each class section preserves date, category, class/spec scope, and its own outline
+   hash.
    Only an identical section hash retains its prior resolution. New or edited sections
    are `resolution.disposition: "unresolved"`; removals survive in `removedSections`
    as unresolved tombstones. Read the corresponding receipt's **text**, including
@@ -258,11 +262,15 @@ article), read the open cycle: "12.2 PTR", patch 12.2.
 
 1. **Last state**: read `data/ptr-builds.json` (newest build date) and this skill's
    `log.md` (last run).
-2. **New builds?** Fetch the Wowhead news RSS (`wowhead.com/news/rss/all`) and filter
+2. **New builds?** Run `node src/sweep-news.mjs <dir>` (2026-12-24). It reads the Wowhead news
+   RSS (`wowhead.com/news/rss/all`), the news index, the blue tracker (step 3b) and the
+   forum's staff posts, and lists what is dated on or after the newest logged PTR entry;
+   `--read <dir> <newsId>` prints an article in full from the saved feed. A source that
+   fails is named, and then "nothing new" is not proven. Filter the
    titles for the open cycle's marker ("12.2 PTR"; Wowhead also writes "Patch 12.2 PTR")
    + (Development Notes | Class Tuning | Datamined | Hotfixes) with pubDate after the
    newest logged PTR-realm entry.
-   **RSS transport facts, verified 2026-08-01 — do not re-derive:**
+   **RSS transport facts, verified 2026-08-01 — the script follows them; do not re-derive:**
    · Items are `<title>` THEN `<link>`. A regex keyed on `<link>...</link>` followed by
      `<title>` matches ZERO items and looks exactly like an empty feed. Parse per
      `<item>` block, never by tag adjacency. This cost two probe rewrites.
@@ -278,7 +286,9 @@ article), read the open cycle: "12.2 PTR", patch 12.2.
      ~42 KB, zero `/wow/news/` hrefs) and `/wow/rss/news.xml` 404s. Direct article URLs
      fetch fine. Discovery therefore comes off Wowhead RSS or a search engine; Icy Veins
      is where you READ once you already hold a URL.
-   Then fetch the official thread's Discourse JSON
+   The development-notes thread's staff posts are already saved: `compare-official-notes`
+   (revision ledger, step 2) lists those with no feed entry and those edited since their
+   entry was written. To read the thread itself, fetch its Discourse JSON
    (thread URL in `data/ptr-builds.json` + `.json`) and read `post_stream.posts` for
    new Linxy posts.
 3. **For each new build**: add an entry to `data/ptr-builds.json` (newest first):
@@ -294,6 +304,10 @@ article), read the open cycle: "12.2 PTR", patch 12.2.
    report (posture block). Highlights are verbatim tuning lines naming the spec, in practice
    as a "Spec Class — …" prefix (the older "(Class — Spec)" suffix is also accepted;
    the tier-set gate below matches either form).
+   **Write the post's version in a PTR build's `label` once it is past the first** ("version
+   3, edited …"): `compare-official-notes` takes the highest `version N` there, 1 when none
+   is given, and lists the post again once it has been edited past it. After re-reading an
+   edited post, amend the entry in place and write the new version.
    **Tier-set changes are NEVER optional highlights** (2026-07-21 audit: three builds of
    set redesigns silently missed the feed AND the spec cards): every line in the notes
    that changes a set bonus becomes a highlight, and for each affected spec you ALSO
@@ -605,7 +619,8 @@ article), read the open cycle: "12.2 PTR", patch 12.2.
    and its own header says so. (Corrected 2026-08-15: this line said "Append", and the very
    next nightly after the 08-15 prune re-scrambled three of the four logs by obeying it. A
    mixed-order log is what made `refresh-tiers/log.md` unreadable in the first place — its
-   first page was July while the skill said to read "the last run".) Record: date · channels
+   first page was July while the skill said to read "the last run".) A local run uses
+   `node src/add-log-entry.mjs <dir>/ptr-watch.md`, which puts it there. Record: date · channels
    swept · ledger state · feed entries added · whether a new PTR cycle has opened. While a
    cycle is open, also record each WCL PTR zone's state (for 12.1 they were zone-54 PTR
    raid, zone-52 Dummy Dome, zone-56 PTR M+ and zone-57 Tidebound Grotto).

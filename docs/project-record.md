@@ -215,6 +215,22 @@
     folds at once, one scroll makes up for that, and the rest still slides shut. When its name had
     scrolled off, the name comes back on screen: at all 288 such spots, up from 272.
   - *A key press* on Close all still goes to the card opened last, with an outline.
+- **2026-12-24: the daily run's repeated work became scripts** (owner go-ahead: "All three").
+  - *Why.* In the 30 daily runs from 11-24 to 12-24 the same helpers were written from scratch nearly
+    every day: an Icy Veins parser in 29 runs, a Wowhead parser and a caption fetcher in 28, a date
+    stamper in 26, a forum-notes comparison and a script that files creator takes in 20, a news sweep
+    and a log prepender in 17. They were about 16% of what a run writes. No wrong letter was traced to
+    one, but every copy was a new chance to repeat a parsing fault already on record.
+  - *What.* Nine scripts with tests, named in `CLAUDE.md` under "Commands", and a `--stamps` option on
+    `src/archon-capture.mjs`. Each carries the rules its skill had in prose, and refuses a page or a
+    batch rather than guess. Judgement stays with the run: which season a page ranks when its heading
+    does not say, which older take a partly overlapping one replaces, what an edited hotfix means.
+  - *New with them.* A page or browser capture read over a day ago is refused, Archon's included, and
+    `snapshot` is the day the page was read. An old file could otherwise be filed as today's, or pass
+    for the second day a new Archon letter waits for.
+  - *Checked* on that day's real input. Icy Veins, Method and Wowhead gave the same 240 letters as the
+    stored ones, and the creator batch came out byte for byte as it had been committed. A live caption
+    download was not tried.
 
 ---
 

@@ -612,6 +612,7 @@ build is safe); **PREPEND** date + row counts to `.claude/skills/refresh-metrics
 insert directly under the header block, never `cat >>` at the end. The log is NEWEST-FIRST
 and says so in its own header; this line said "append" until 2026-08-15, and the first
 nightly after the prune duly re-scrambled it.
+A local run uses `node src/add-log-entry.mjs <dir>/refresh-metrics.md`, which puts it there.
 In the nightly, put these notes in
 `data/run-manifest.json` under `runNotes["refresh-metrics"]` instead (CLAUDE.md, "Run manifest"):
 the runner cannot write under `.claude/`, and publish copies them here.
