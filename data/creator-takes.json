@@ -10081,7 +10081,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"mistweaver dummy dome testing\" (published 2026-12-13), a 12.2 PTR Dummy Dome stream with a group of healer creators, several pulls of periodic raid damage on stacked players; the testing tool applied its damage unevenly, which he says limits the read. Supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/1BSLCziWMhs?t=4548",
       "claim": "He says Mistweaver may be the highest-damage healer in 12.2 PTR keys, citing a +16 Stonecore at about 130k overall damage against 113k from the best Preservation he had seen, and calls the PTR key build the most fun version of the spec he has played. He expects raid gear to carry over to keys better than in Season 2, and he had worried it was overperforming that early.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Warlock",
@@ -10720,6 +10720,54 @@
       "patchContext": "12.2 PTR — tank outlook, \"PTR Testing New Tank Tier Sets & Class Changes!\" (published 2026-12-04), a 26-minute cut of Kiratank's stream from about half an hour after the 12.2 PTR opened, reading the tank changes and trying the sets on dummies. No dungeon or raid testing, and Kiratank ends by saying it is hard to judge overall. No bracket is named, so both. First 12.2 PTR read from Kiratank; supersedes nothing.",
       "url": "https://youtu.be/7KN8OTB1ziY?t=1525",
       "claim": "Not very good, perhaps level with Protection Paladin, though more fun. Kiratank likes that Shield Wall's extra charge and its cooldown reduction are now separate talents, and dislikes losing three of the best ones (haste, main stat and stamina) and a set built around Execute. Wants to try it in dungeons.",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Mistweaver",
+      "creator": "Megasett",
+      "date": "2026-12-23",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"How is Mistweaver Doing on PTR?\" (published 2026-12-23), a ten-minute review after a range of PTR keys with several builds and stat weights. Supersedes Megasett's 2026-12-13 12.2 PTR M+ read; the 2026-12-14 raid read stays live, and nothing in the Season 2 live lens is superseded.",
+      "url": "https://youtu.be/6wqm6sMadlo?t=270",
+      "claim": "Megasett calls Conduit of the Celestials in 12.2 PTR keys the best version of Mistweaver they have played: fast, powerful and rarely short of healing, with the Season 3 set and the Heart of the Jade Serpent change feeding Thunder Focus Tea. The main worry is still the lack of a reliable single-target heal. Master of Harmony lacks power beside it, because Vitality builds too slowly for how often Thunder Focus Tea is pressed.",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Mistweaver",
+      "creator": "LBNinja7",
+      "date": "2026-12-23",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"12.2 Healer Tierset Review | The Good, the Bad, and the UGLY\" (published 2026-12-23), a review of all seven healers' Season 3 sets from PTR testing, mostly Mythic+. Only what is said about the spec itself is recorded here; a rating of a set alone is not a read of the spec. The captions are a machine translation of a dub, so only clear statements were kept. LBNinja7's first 12.2 PTR read of this spec; supersedes nothing in the Season 2 live lens.",
+      "url": "https://youtu.be/1NlIHBC-gh8?t=1081",
+      "claim": "LBNinja7, who mains Mistweaver, says it looks phenomenal on the Season 3 PTR and that its many changes make it a serious choice for a Season 3 main. The set is not the reason: in Mythic+ its Zen Pulse trigger is mostly a background effect, worth 3 out of 5 for power, though the faster Thunder Focus Tea counts as one more gain.",
+      "superseded": false
+    },
+    {
+      "class": "Evoker",
+      "spec": "Preservation",
+      "creator": "LBNinja7",
+      "date": "2026-12-23",
+      "sentiment": "mixed",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"12.2 Healer Tierset Review | The Good, the Bad, and the UGLY\" (published 2026-12-23), a review of all seven healers' Season 3 sets from PTR testing, mostly Mythic+. Only what is said about the spec itself is recorded here; a rating of a set alone is not a read of the spec. The captions are a machine translation of a dub, so only clear statements were kept. LBNinja7's first 12.2 PTR read of this spec; supersedes nothing in the Season 2 live lens.",
+      "url": "https://youtu.be/1NlIHBC-gh8?t=1051",
+      "claim": "LBNinja7 does not think Preservation is in its best shape in Mythic+ testing on the 12.2 PTR. The bright spot is the Season 3 set, rated 4 out of 5 for power: each Verdant Embrace now leaves Echo on three players and adds group healing to a strong single-target heal.",
+      "superseded": false
+    },
+    {
+      "class": "Priest",
+      "spec": "Holy",
+      "creator": "LBNinja7",
+      "date": "2026-12-23",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"12.2 Healer Tierset Review | The Good, the Bad, and the UGLY\" (published 2026-12-23), a review of all seven healers' Season 3 sets from PTR testing, mostly Mythic+. Only what is said about the spec itself is recorded here; a rating of a set alone is not a read of the spec. The captions are a machine translation of a dub, so only clear statements were kept. LBNinja7's first 12.2 PTR read of this spec; supersedes nothing in the Season 2 live lens.",
+      "url": "https://youtu.be/1NlIHBC-gh8?t=601",
+      "claim": "LBNinja7 says Holy Priest is in its best stretch in years and expects the Season 3 set to keep that going, or at least hold it level with last season, while adding that it is not the most powerful spec in the game right now. In their Mythic+ test logs the set made up about 9 to 9.5% of all healing.",
       "superseded": false
     }
   ],

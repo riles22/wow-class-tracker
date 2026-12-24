@@ -24,6 +24,20 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-24 (~15:10-15:45 UTC, local scheduled run) — 3 videos read · 4 takes · 0 metaNotes · 5 set reviews · 1 skipped · queue 1 → 1
+
+48 of 48 feeds read; 260 unseen in-cycle videos (since 2026-12-03). The anonymous yt-dlp lane worked again: three captions landed, the fourth (Sha r8PE2enGlWU) answered HTTP 429, and the loop stopped there with no retry.
+
+- LBNinja7 1NlIHBC-gh8 (12-23, from the queue): a review of all seven healer sets. Three M+ takes, for what is said about the spec itself: Mistweaver buff, Holy Priest buff, Preservation mixed. **The set ratings are not takes**: seven of them would have counted as a ranking of the healers, which is why MOARCOOKIEZ was turned down on 12-24. They are LBNinja7's first 12.2 takes. The captions are a machine translation of a dub ("Obedience Priest"), so only clear statements were kept.
+- Its set remarks replace the reviews of Restoration Druid (12-10), Discipline (12-04) and Holy Priest (12-10). Those were short forum remarks, and Holy Priest's predates the 12-15 increase to that set. **Left alone on purpose:** the signed specialist reviews of Mistweaver (Swirl), Holy Paladin (Clarius), Restoration Shaman (Harrek) and izen's of Preservation, all 11 days old or less and more detailed than the video.
+- Megasett 6wqm6sMadlo (12-23): one Mistweaver M+ take, buff, superseding the 12-13 one. The 12-14 raid read stays live.
+- Kalamazi vbS6-3Pl-wg (12-23): the short version of the stream already distilled (Wdh1vozLQGE), so `skipped[]` and no takes. It does renew two set reviews: Destruction (Cherry's of 12-08 predates the post 11 change) and Demonology (Kalamazi's own of 12-16 describes the AoE bug that post 11 fixed).
+- Shown forecasts moved by the takes (M+): Holy Priest B 57 → A 62, Mistweaver A 66 → A 68. LBNinja7 has judged three of the seven healers, short of the half that makes a panel.
+- **Queued:** Sha r8PE2enGlWU "Tanking Tuning Finally Hits the PTR..." (12-23, 8 minutes), which should hold a Brewmaster read after post 11. The browser lane is for the backlog only, so it was not used for breadth.
+- Measured and not queued: Awoo 00D3UIVvQ9w and Sha 2OLbjk9t0yo are stream VODs over five hours; Kiratank rdyT_TQIUKU (12-19) and pg8JPstu6mo (12-24) are 30-minute key runs; Petko TbNAgwh8rr4 and 3C8rFP9TRXY are 60-second Shorts. Kiratank 4Il5gOsb6PQ runs 51 seconds, so it went to `seen[]`.
+- **Next run, first:** Kiratank pg8JPstu6mo and rdyT_TQIUKU, Dalaran Gaming 8kQG912OCnI (Priest changes, 12-17), Awoo's VODs. Petko's first Season 3 tier list is announced for Sunday 12-27.
+- Audit: HIGH 0, MED 3 (the same lens notes as 12-23).
+
 ## 2026-12-24 (~02:00-04:15 UTC, interactive session) — 4 videos read · 14 takes · 0 metaNotes · 3 tank creators registered, 1 creator rejected
 
 - **Registered** (17 entries, one per class, each scoped to its tank spec): Andybrew (`UCU_CMLvXKLZLYSiG0JBEfuQ`) and Kiratank (`UCwa-QYI3nMiIg5pH2VkIEVw`, channel name Kiratank_tv) for all six tanks; Awoo (`UC-YoOqRX1_3-N1fhHu7DhqA`) for five, not Brewmaster, because Awoo defers to others on it. Every channel id matched the author on the live RSS feed. Credentials: method.gg articles of 2025-04-14 (Andybrew) and 2025-09-22 (Kiratank). No title, rank or team was found for Awoo; that entry rests on the testing shown.

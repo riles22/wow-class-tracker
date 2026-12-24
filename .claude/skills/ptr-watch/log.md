@@ -25,6 +25,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-24 (~15:00-15:45 UTC, local scheduled run) — no new build, hotfix round or tuning post; one set review
+
+- 12.2 thread 2437748 still ends at #11 (2026-12-22, v1); every saved post version is unchanged. Wowhead RSS, the news index, the blue tracker and the forum staff feed show no new PTR build, hotfix round, live class tuning, compilation topic or 12.2 thread. 0 feed entries.
+- Official ledger: the three live hotfix sources are identical, so only `checkedAt` moved (0 unresolved; `check-official-notes.mjs --base=HEAD` passes). Known bugs: `checkedThrough` 2026-12-22 already equals the newest feed entry.
+- **Set review, Guardian Druid:** Pumps on Wowhead (384345, 2026-12-24) replaces Gumble's 12-11 forum remark. The article was written against the set as first posted (20% Maul damage, no Wild Guardian link). Post 11 had already raised it, so the summary says so and lists what changed. No writeup from it: it judges the set only.
+- Five more set reviews came from two creator videos (see the watch-creators log). Coverage now: no writeup 36 of 40, no set review 2 (Outlaw, Enhancement), no raid take 27, no M+ take 23.
+- discord-scan was not due: it is scanned through 2026-12-23 and no feed entry is dated on or after that.
+
 ## 2026-12-23T17:35:11.000Z — nightly agent notes
 
 - 2026-12-23 nightly (~17:36Z): 12.2 thread 2437748 unchanged since the local run (posts_count 7, highest #11 of 2026-12-22, already logged; versions 4/1/1/3/1/1/1 match the saved ptrNotes copy, receipt success). Wowhead RSS (40 items, top news=384339), news index, blue tracker (data.blueTracker.default) and the forum staff feed swept: no new development-notes post, no PTR hotfix round, no new Midnight hotfix compilation topic, no new 12.2 thread. No PTR build line added. 0 feed entries.

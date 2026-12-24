@@ -2,11 +2,11 @@
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
   "videos": [
     {
-      "id": "1NlIHBC-gh8",
-      "creator": "LBNinja7",
-      "title": "12.2 Healer Tierset Review | The Good, the Bad, and the UGLY",
+      "id": "r8PE2enGlWU",
+      "creator": "Sha",
+      "title": "Tanking Tuning Finally Hits the PTR...",
       "published": "2026-12-23",
-      "queuedAt": "2026-12-23"
+      "queuedAt": "2026-12-24"
     }
   ],
   "skipped": [
@@ -3649,6 +3649,13 @@
       "title": "Thraegar's Stand +12 PTR | Havoc Demon Hunter is Weak?",
       "reason": "Captions read in full 2026-12-23: the raw footage of the Havoc key behind the 2026-12-22 video already distilled (motc8lDUwjw). The remarks on the 4-set (about 2.3 to 3% of the damage) and on the 10% cut are the same read.",
       "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "vbS6-3Pl-wg",
+      "creator": "Kalamazi",
+      "title": "New 12.2 PTR Warlock Buffs & Changes! Soul Fire Is BIG",
+      "reason": "Captions read in full 2026-12-24 (19 minutes): the short version of the 2026-12-23 stream already distilled (Wdh1vozLQGE), with the same tests and the same order of the three Warlock specs, so no second set of takes. Its reads of the Destruction and Demonology sets after development-notes post 11 are those specs' ptrSetReview.",
+      "verifiedAt": "2026-12-24"
     }
   ],
   "seen": [
@@ -4213,7 +4220,8 @@
     "7iu5SAm3tqQ",
     "gkIBwihfjRw",
     "KCl6Ule3eDM",
-    "aO09qS4XYQs"
+    "aO09qS4XYQs",
+    "4Il5gOsb6PQ"
   ],
   "seenNote": "Video ids already considered by an earlier run that carry no richer record — migrated 2026-08-08 from backticked ids in watch-creators/log.md when the seen-set stopped being derived from prose. Distilled videos are cited by their take's url, transcript-verified rejects live in skipped[], and queued ones in videos[]; this lane is only for the remainder. Append here when a run dismisses a video at DISCOVERY (pre-cycle date, already-processed) without fetching a transcript."
 }

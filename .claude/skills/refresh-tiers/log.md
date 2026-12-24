@@ -25,6 +25,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-24 (~14:45-15:10 UTC, local scheduled run) — Icy Veins, Wowhead and Archon read; Archon's 11 raid moves confirmed
+
+- Icy Veins 6 pages, 80 rows, 0 letters changed; the pages still say 2026-11-30. Wowhead 6 pages, raid 40/40 and M+ 40/40, 0 changed, page dates equal to the stored `published`. No challenge on either.
+- **Archon: the second day's read agreed, so 11 raid letters landed** under the two-read rule: Fire, Frost Mage, Arcane, Assassination, Unholy and Enhancement A→S; Fury, Feral and Elemental B→A; Outlaw and Beast Mastery C→B. All one step. No `pendingRatings` are left. M+ letters, tanks, healers and survivability: 0 changed.
+- Consensus moves from it (raid): Arcane A+→S, Assassination A→A+, Feral, Beast Mastery and Outlaw C→B. The other six moved inside their letter.
+- Method was not re-read: `source-reliability.mjs` lists nothing to recover. No list describes Season 3 yet.
+
 ## 2026-12-23T17:35:11.000Z — nightly agent notes
 
 - 2026-12-23 nightly: Method raid 40/40 + M+ 40/40 (curl, HTTP 200), Midnight Season 2 body, 0 moves, snapshot 2026-12-22 -> 2026-12-23, published unchanged (raid 2026-08-10, M+ 2026-10-14). Icy Veins 6/6 HTTP 403, Wowhead 6/6 HTTP 202 WAF challenge, Archon HTTP 403 (and source-health blocked): letters, snapshots (2026-12-23 from the local browser run), published and seasonVerified untouched. No seasonVerified change. No 12.2/Season 3 tier list seen.

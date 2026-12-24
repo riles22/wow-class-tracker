@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-24 (~14:50-15:10 UTC, local scheduled run) — Archon numbers and survivability; the PTR testing read is held again
+
+- Archon: 9 pages, 200 metric rows. Mythic DPS and HPS and raid Popularity carry 12-24; Heroic DPS and HPS, M+ score and M+ Popularity 12-23 (healer Popularity 12-24). Medians moved +0.0% to +0.5%. Largest: Blood Heroic +1.4%, Protection Warrior Mythic +1.2%, Discipline Mythic HPS +1.1%. Survivability 0 of 40 changed. No value-move finding.
+- **Warcraft Logs PTR testing** (due; last read 12-21): four ordinary loads, no challenge, 50th percentile, one week. Normal, Heroic and Mythic all say "No data available in table". M+ has 27 specs with 9 to 103 runs and a median of **36** (24 on 12-21) against the 85 it needs. `wcl-ptr-capture.mjs` wrote nothing, so the stored rows stand; both zone entries are stamped 2026-12-24. Next read due 12-27.
+- Murlok, Mythicstats, Bloodmallet, WoWMeta and the live Warcraft Logs rows belong to the nightly and were not touched. The manifest was left alone (partial run).
+
 ## 2026-12-23T17:35:11.000Z — nightly agent notes
 
 - 2026-12-23 nightly: Murlok 40 rows (source date 2026-12-23) applied from metrics-fetch/updates.json; Mythicstats period 1095 receipt invalid (top-2000 population not verified), nothing merged, period 1094 kept; check-stable-metrics OK. SimC MID2_Raid new run (Last-Modified 2026-12-23 07:51, HEAD 7518e1e78a, 12.1.7.71586 hotfix 2026-12-18): 24/24 merged at 2026-12-23, max move 0.12%.
