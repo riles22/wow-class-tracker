@@ -24,6 +24,9 @@ This file is the whole daily procedure. The long versions are below; open one on
 | [lessons.md](reference/lessons.md) | attribution, scope, an edited post or a tuning topic is unclear |
 | [dormant-wcl-ptr.md](reference/dormant-wcl-ptr.md) | never in a normal run: the closed 12.1 cycle's Warcraft Logs recipes |
 
+They were written in the 12.1 cycle. Where one names that cycle ("12.1 PTR", a "12.1 <spec>"
+article), read the open one: "12.2 PTR", patch 12.2.
+
 ## Official revision ledger
 
 **Run this before the news sweep.** A post can be edited without a new date or reply.
@@ -47,7 +50,10 @@ This file is the whole daily procedure. The long versions are below; open one on
      section's date. The entry must be a live hotfix or build after that source's launch date,
      citing this official topic in its `forumUrl` or its label's canonical-source URL. Every
      spec the section covers must reach a referenced highlight, or the section stays
-     unresolved. Class-wide notes stay class-wide.
+     unresolved: never widen a line to reach a spec, raise it with the owner. Class-wide notes
+     stay class-wide. **A section that was applied before and is now edited** is amended in that
+     same entry (the new wording, with the version and edit time in its `label`) and resolved
+     again: never a second entry.
    - **Irrelevant:** name the actual exclusion (for example PvP only). Never for a section you
      have not read. A removed section needs a look at what the tracker still says about it and
      an explicit reason; keep its tombstone.
@@ -60,7 +66,8 @@ This file is the whole daily procedure. The long versions are below; open one on
    ledger unchanged. A receipt marked `invalid` fails the run at once: keep the ledger, report
    it, and never patch gate code or call it an outage to get past it.
 5. Run `node src/check-official-notes.mjs --base=HEAD` (or the run's trusted committed base).
-   Unresolved, missing, stale or silently deleted sections cannot pass.
+   Unresolved, missing, stale or silently deleted sections cannot pass. Never change the source
+   policy or raise an age limit to clear an outage.
 
 ## ⚑ OPEN-CYCLE POSTURE (12.2, open since 2026-12-03 — read this first)
 
@@ -80,8 +87,8 @@ notes also record `patch`):
 | A PTR hotfix round: a Wowhead round-up or a standalone blue post | `kind: "hotfix", realm: "ptr", patch: "12.2"`, `wowheadUrl`, no `forumUrl` or `forumPostNumber` |
 | A live tuning pass with its own Blizzard topic ("Class Tuning Incoming") | `kind: "build", realm: "live"`, `forumUrl` = that topic, `forumPostNumber: 1`, and the `wowheadUrl` |
 | A live hotfix round with no topic of its own | `kind: "hotfix", realm: "live"`, `wowheadUrl`, no `forumUrl` or `forumPostNumber` |
-| 12.1.7's consolidated notes, only if they carry class changes | once, `kind: "patch-notes", realm: "live", patch: "12.1.7"`, citing a us/eu forum post or Wowhead, never worldofwarcraft.blizzard.com |
-| PTR material for a patch INSIDE the season, or consolidated notes of a patch not live yet | **not the feed, in any kind or realm**: the run report and `log.md` (URL, date, what it covers) |
+| 12.1.7's consolidated notes, only if they carry class changes | once, `kind: "patch-notes", realm: "live", patch: "12.1.7"`, citing a us/eu forum post or Wowhead, never worldofwarcraft.blizzard.com. Never build one from hotfix posts: if the notes are not out, say so in the run report |
+| PTR material for a patch INSIDE the season, any PTR material while `PHASES.ptr` is null, or consolidated notes of a patch not live yet | **not the feed, in any kind or realm**: the run report and `log.md` (URL, date, what it covers) |
 | A new development-notes topic, or an outlet's 12.2 or Season 3 tier list | the run report (URL, date); registering it is an owner edit |
 
 - **Read realm and patch off the post itself, never off its kind or a tag.** Validation checks
@@ -195,19 +202,22 @@ Each of these was broken once and looked fine at the time. The cases are in
 **Whose line is it**
 - Attribute by heading, even when the line's text names another spec or a hero tree. Match class
   AND spec, never a bare "Frost", "Holy" or "Restoration".
-- A line straight under the "Classes" heading is `Non-class:`. A bare hero-talent heading is
+- A line straight under the "Classes" heading is `Non-class:`. Its ledger section cannot be
+  `applied`: resolve it `irrelevant`, naming that line. A bare hero-talent heading is
   `Class (<Tree> hero talents) — …`; name specs only from a source you fetched.
 - The "Player versus Player" heading decides PvP scope in both directions.
 - WoW: Forever posts look like Retail ones and share the forums, authors and titles. Decide on
   the body, never the title. Forever material never enters the data.
 - A post with no class content still gets an entry: `kind: "hotfix", realm: "live"` for a live
-  topic, `specsAffected: []` and `Non-class:` highlights.
+  topic, `specsAffected: []` and `Non-class:` highlights. It cites the round-up as `wowheadUrl`,
+  with no `forumUrl`, and its `label` names the topic and post.
 
 **Which post counts**
 - Only content posts (`post_type === 1`, non-empty `cooked`). Cite the US topic.
 - "Class Tuning Incoming" is logged when announced. Re-read the post every run until it ships and
-  amend the entry in place, for silent edits too. Its later restatement in the hotfix
-  compilation resolves `irrelevant`.
+  amend the entry in place, for silent edits too. When the hotfix compilation
+  restates it, compare each section with the stored entry: matching lines resolve `irrelevant`,
+  and only a line found nowhere else gets a new entry.
 - A running topic's title lags its edits: read the dated sections in the body.
 - Store the forum's wording, not Wowhead's. An outlet's computed impact is not official.
 - Before calling a post set-free, search it for "set bonus", "-piece" and the raid's name.

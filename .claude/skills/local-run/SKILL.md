@@ -27,7 +27,8 @@ The long versions are two files. Open the matching part, not the whole file:
 
 1. **Start from current master.** Fetch origin, then `git switch master` and
    `git pull --ff-only` when the working tree permits. Preserve unrelated local work; never
-   reset it away. If a nightly is queued, pending or in progress (the three lists in the push
+   reset it away, and never rebase the nightly's commits away: if the fast-forward fails, stop
+   and report. If a nightly is queued, pending or in progress (the three lists in the push
    rule below), let it finish before you start.
 2. **Do the work through the existing skills** (refresh-tiers / refresh-metrics /
    ptr-watch / watch-creators / paste-discord / discord-scan) **and the scripts they name**:
@@ -113,7 +114,8 @@ catch-up**, the things a datacenter runner cannot do:
 Bloodmallet, Murlok and Mythicstats answer plain HTTP, so CI does them. The WCL rows the nightly
 records `unreachable` are not in scope: nothing reaches them from home either.
 Do a **full** refresh only when the nightly did not run or you intend to replace it: two
-independently regenerated datasets do not merge.
+independently regenerated datasets do not merge. Within the scope you pick, read every source: a
+recent stored date is no reason to skip one.
 
 **Recover incomplete nightly lists.** Before any edits run
 `node src/source-reliability.mjs --json`. Its `recovery` array names each unrecovered tier page.
@@ -175,12 +177,9 @@ letters, its numbers and its survivability tiers.
 4. **Archon:** run the expression `node src/archon-capture.mjs --snippet` prints in each of the
    nine pages (javascript_tool), save the outputs as `{ capturedAt, transport, pages: [...] }` in
    the scratchpad (`capturedAt` from `date -u` as the reads end; the checkers refuse one over a
-   day old), then check, merge and date them:
+   day old), then check them:
    ```
    node src/archon-capture.mjs <capture.json> <ratings.json> <metrics.json> --stamps=<stamps.json>
-   node src/apply-ratings.mjs <ratings.json>
-   node src/apply-metrics.mjs <metrics.json>
-   node src/stamp-sources.mjs <stamps.json>
    ```
    Exit 0: everything passed (✓), unchanged (`=`) or empty (`–`). Exit 2: something was refused
    (✗) and the files hold only the ✓ series. Exit 1: nothing written.
@@ -192,6 +191,12 @@ letters, its numbers and its survivability tiers.
      pages print a season. A page showing another season is refused. When Archon really has
      moved, check it on the pages and run the checker again with `--season=s3`
      (browser-lane.md, step 4).
+   - **Only then** copy the two data files (step 6), merge and date:
+     ```
+     node src/apply-ratings.mjs <ratings.json>
+     node src/apply-metrics.mjs <metrics.json>
+     node src/stamp-sources.mjs <stamps.json>
+     ```
    - The stamp command dates exactly the entries the checker lists. Never write `published` for
      Archon: `lastUpdated` is not a page date.
 5. **Wowhead:** run the expression `node src/tier-pages.mjs --snippet` prints in each of the

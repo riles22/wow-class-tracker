@@ -24,8 +24,9 @@ This file is the whole daily procedure. The long versions are below; open one on
 ## Rules for every source
 
 - **`asOf` is the SOURCE's own date, never the run's.** Staleness is measured on the rows' own
-  dates, so a date that is only the day of the run hides a stalled source. A source that has not
-  moved is recorded `partial` with its date, and that is normal.
+  dates, so a date that is only the day of the run hides a stalled source.
+- **`success` needs a stored date within 1 day of the run**; the manifest gate refuses it otherwise.
+  Anything older is `partial` with the source's date, even when its values moved. That is normal.
 - **Match each series' STORED precision** before merging: read it off `data/specs.json`. A mismatch
   reports a whole series as moved against identical data.
 - **Print the mapped row count of every parse.** A wrong regex on a healthy 200 looks like an outage.
@@ -33,7 +34,8 @@ This file is the whole daily procedure. The long versions are below; open one on
   the input, keep the stored data as it is, and record the row `partial` with what a person needs
   to approve it. An agent cannot ack it.
 - If a parse fails, say so in the manifest row and leave the data alone. If one series of a source
-  fails, mark only that one.
+  fails, mark only that one. Never fill a gap with another source's numbers, and never read past a
+  verification page.
 - PTR metric names carry their cycle's marker and `era: "ptr"`. The closed 12.1 rows (WCL zones 52,
   54 and 56, Robydoby) are history: never refresh, relabel or delete them. The only 12.2 PTR rows
   come from local-run's browser lane, step 9.
@@ -91,12 +93,13 @@ writes the rows; merge its file and never hand-write one. **Runner:** `blocked` 
 
 ## Murlok and Mythicstats
 
-`node src/fetch-stable-metrics.mjs` (local runs first; the nightly already has the receipts), then
-merge ONLY `node src/apply-metrics.mjs metrics-fetch/updates.json`, then
+`node src/fetch-stable-metrics.mjs` (local runs only; the nightly has its files already). Read the
+receipts in `metrics-fetch/evidence.json`, merge ONLY
+`node src/apply-metrics.mjs metrics-fetch/updates.json`, then run
 `node src/check-stable-metrics.mjs`. Never write a second parser or a row by hand. A provider that
 failed or came back partial stays unchanged.
 
-- `status: success` means the parse was complete, not that the date is today's: the freshness rule
+- `status: success` means the parse was complete, not that the date is today's: the 1-day rule above
   still decides between `success` and `partial`.
 - Mythicstats `invalid` on the first receipt of a new week, and Murlok `invalid` with "Source date
   regressed" → `parse_error`. Both clear by themselves in a night or two. A Mythicstats `pending`
@@ -133,10 +136,12 @@ curl -sf https://data.wowmeta.com/rankings/midnight/mplus/all/0.json     # -> on
 - **Map profile names by LONGEST PREFIX and allow a hyphen** (`MID2_Death_Knight_Frost_Rider`,
   `MID2_Demon_Hunter_Havoc_Fel-Scarred`). Keep the best variant per spec: **24** specs from about 46
   profiles. Balance, Augmentation and Devastation have no profile; one joins when it appears.
-- **No ranking block, or a file of about 272 bytes:** a newer run is not finished, and the `.html`
-  beside it is the PREVIOUS run. Compare its `HEAD <sha>` with the stored one, merge nothing as new,
-  record `partial`. `Generating Baseline … n/N` lines are also in a finished file: check n = N.
-- Reading the `.html`: take the `"data":[…]` array ENCLOSING the first `"name":"MID2_…","y":…` hit.
+- **No ranking block, or a file of about 272 bytes:** a newer run is not finished. Read the `.html`
+  beside it, the PREVIOUS run, and compare its `HEAD <sha>` with the one the last run's notes name.
+  The same: it is stored already, so merge nothing as new and record `partial`. A different one: merge
+  it under its own date. `Generating Baseline … n/N` lines are also in a finished file: check n = N.
+- Reading the `.html`: take the `"data":[…]` array ENCLOSING the first big-value
+  `"name":"MID2_…","y":…` hit.
   Any other chart on the page reads more than twice too high.
 - Take era and freshness from the header's build string and `HEAD <sha>`, not from "12.3.0", which is
   the chart library. An unchanged hash explains an unchanged parse: say so.

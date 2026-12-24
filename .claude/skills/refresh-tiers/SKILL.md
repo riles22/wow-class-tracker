@@ -26,11 +26,12 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
 | Method | `node src/tier-pages.mjs fetch method <dir>` | the same |
 | Icy Veins | `node src/tier-pages.mjs fetch icyveins <dir>` | the same; a 403 is expected: `blocked` |
 | Wowhead | the owner's browser (local-run, browser lane) | one curl per page with the full header set (`HEADERS` in `src/fetch-published.mjs`; a user agent alone is refused); a 202 or 403 without a `[tier-list=rows]` block is `blocked` |
-| Archon | the owner's browser (local-run, browser lane) | read `source-health/evidence.json` first; a verification page is `blocked` |
+| Archon | the owner's browser (local-run, browser lane) | read `source-health/evidence.json` first; a page counts only with `__NEXT_DATA__` in its raw HTML (WebFetch drops it), and a verification page is `blocked` |
 
-- **Blocked means blocked.** Ordinary loads only: a challenge is never solved, waited out, reloaded
-  past or sent through a proxy, and a diagnostic never stamps a date. The source keeps its last
-  verified letters **with their original dates** and stays in the consensus.
+- **Blocked means blocked.** Ordinary loads only: the first challenge ends that site's read for the
+  run, and it is never solved, waited out, reloaded past or sent through a proxy. A diagnostic never
+  stamps a date. The source keeps its last verified letters **with their original dates** and stays
+  in the consensus.
 - **A 2xx is not a page.** Decide on the ranking block, never on the status. Log the transport every
   run: another transport can serve other data, not just the same data another way.
 
@@ -39,22 +40,28 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
 1. Read `data/sources.json` for the pages of each `kind: "tier-list"` source. **Fetch each page
    inline, one source at a time.** Do NOT fan out subagents: the nightly runner disallows them.
 2. **Era-verify every page**, from its title, h1 and ranking body: "Midnight", the season in
-   `PHASES.liveSeason`, and Devourer Demon Hunter present in DPS. When they disagree the ranking
-   BODY wins; site furniture (a PTR switcher, comments, a changelog, meta tags) is not evidence.
+   `PHASES.liveSeason`, and Devourer Demon Hunter present in DPS (in the parsed rows: a text search
+   misses it on Method). When they disagree the ranking BODY wins; site furniture (a PTR switcher, comments, a changelog, meta tags) is not evidence.
    Unverifiable → skip that page, never guess.
    - **Store what the page shows** as `seasonVerified`: `"s1"`, `"s2"` or `"s3"` (s3 is Eclipse,
      12.2). It decides whether the list counts, so a wrong label either averages in a stale list
      or silently shrinks the consensus. `ancillary` pages get it too; never add or remove that flag.
+   - **Except backwards.** A page that shows an OLDER season than its committed label changes
+     nothing: keep that label and the stored letters, apply none of its rows, and record the row
+     `partial` with the season the page shows.
    - **A patch inside the season does not change the season.** A live list retitled "12.1.7" that
-     still ranks Season 2 stays `"s2"`, and counts from Blizzard's release date of that patch,
-     whatever the page's wording or the tracker's chip says.
-   - **A list labelled "<patch> PTR" is not a live ranking.** Never write its letters as live ones
-     or take a date from it. If a registered URL serves only that, skip the page and say so in the
-     manifest row.
+     still ranks Season 2 stays `"s2"`. It counts from Blizzard's release date of that patch,
+     whatever the page's wording or the tracker's chip says. Before that day it is a preview, even
+     with no "PTR" in its title.
+   - **A preview, or a list labelled "<patch> PTR", is not a live ranking.** Never write its
+     letters as live ones or take a date from it. If a registered URL serves only that, skip the
+     page, stamp nothing and say so in the manifest row.
    - An era-gated source (`era: "ptr"`, currently NONE) must verify the OTHER way, as the next patch.
    - Record each page's OWN date in `published`: JSON-LD `dateModified`, then the in-body "Last
      updated" line, never the visible changelog. **A 200 is not freshness:** if that date
-     disagrees with what you expected, say so and do not stamp today.
+     does not fit what you fetched (an old prerender, a cached copy), say so and do not stamp today.
+     In the nightly, compare it with `published-evidence/evidence.json`: a stored date that
+     contradicts it fails the publish gate.
 3. **Fetch and check the pages with the tested scripts; never write a parser in a run.**
    `node src/tier-pages.mjs check <icyveins|method> <dir> <ratings.json> <stamps.json>` reads the
    saved pages; `check wowhead <capture.json> <ratings.json> <stamps.json>` and
@@ -93,7 +100,7 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
   `source_churn_ack` value a person would use. Never pass `--churn-ack` yourself, and never change
   `seasonVerified` to earn the exemption a real season move gets.
 - **Season label regression**: a page's label only moves forward. If a page now reads as an OLDER
-  season than its committed label, leave the committed value, keep the letters, record the row
+  season than its committed label, leave the committed value and the stored letters, record the row
   `partial` with the season the page shows, and say so in the run report. Never delete a label.
   Only a person corrects one backwards, and there is no ack.
 

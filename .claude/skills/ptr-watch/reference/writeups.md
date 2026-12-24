@@ -1,7 +1,8 @@
 # PTR watch: step 4, spec writeups, in full
 
 Moved out of [SKILL.md](../SKILL.md) on 2026-12-24, word for word. Open it before writing or
-changing a `spec.ptr` or a `spec.ptrSetReview`.
+changing a `spec.ptr` or a `spec.ptrSetReview`. Written in the 12.1 cycle: where it names "12.1 PTR"
+or a "12.1 <spec>" article, read the open cycle.
 "Above", "below" and "this file" mean SKILL.md as it stood before the move. SKILL.md holds the
 rule and this file its reasons: where the two differ, SKILL.md wins.
 

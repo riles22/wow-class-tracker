@@ -38,7 +38,8 @@ This file is the whole daily procedure. The long versions are below; open one on
      (transcript read, nothing to distil) and `videos[]` (queued) in
      `data/pending-transcripts.json`, plus every `youtu.be/<id>` in a take or metaNote url.
    - **`seen[]` takes DURABLE dismissals ONLY**: pre-cycle by an EXACT date, obviously not WoW,
-     a measured sub-minute length, or no caption track at all on a video days old. A budget cut,
+     a measured sub-minute length, or no caption track on a video days old while a control video
+     lists normally in the same session (that one also leaves `videos[]`). A budget cut,
      the nightly's keyword cut, a failed fetch or an approximate date leaves the video UNSEEN,
      so that a later run looks again.
    - **LOCAL run: a DATE bound, never the title.** Fetch every unseen video published on or after
@@ -99,7 +100,8 @@ This file is the whole daily procedure. The long versions are below; open one on
    It checks everything and writes all or nothing. Discord takes are not for it: discord-scan
    and paste-discord land those. What it applies, and what stays your judgement:
    - A new take marks the SAME creator's older take on the SAME spec in the SAME lens
-     `superseded: true`. **Never delete a take and never edit its text, date or `patchContext`.**
+     `superseded: true`. **That is the only change an old take or metaNote ever gets.** Never delete
+     one, and never edit any other field to correct, reframe or complete it.
    - The lens is the bracket. A raid take and an M+ take are COMPLEMENTARY; `both` and a single
      bracket are different lenses. Retire a `both` take only when new reads cover both brackets.
      The batch must name a partly shared older read under `supersedes` or `keeps` (dates).
@@ -116,10 +118,11 @@ This file is the whole daily procedure. The long versions are below; open one on
      | a patch INSIDE the season, not shipped yet | "12.1.x PTR preview — NOT LIVE" | older previews of that patch only |
      | the next season's PTR | exactly "12.2 PTR — …" | older "12.2 PTR — …" reads only |
 
-   - **When an in-season patch counts as live:** from the LATER of `PHASES.livePatch.since` and
-     `LABEL_FLIP_DUE` once today is on or after it (both in `src/normalize.mjs`). If neither
-     covers it but the video itself says it plays the newer patch live, frame it as live and
-     name that statement in the take. It is still Season 2: never "PTR", never a new season.
+   - **When an in-season patch counts as live:** for a video PUBLISHED on or after the LATER of
+     `PHASES.livePatch.since` and `LABEL_FLIP_DUE`, the second once today is on or after it (both
+     in `src/normalize.mjs`). An earlier video keeps the preview framing, unless it says itself
+     that it plays the newer patch live: then frame it as live and name that statement in the
+     take. It is still Season 2: never "PTR", never a new season.
    - **The next season's PTR: 12.2 "Eclipse".** A read of the PTR, its development notes or
      Blizzard's announcement opens with exactly "12.2 PTR — …" and then names the lens: "12.2 PTR
      — raid outlook", "12.2 PTR — M+ outlook". The forecast matches those characters, so "Eclipse
@@ -134,15 +137,17 @@ This file is the whole daily procedure. The long versions are below; open one on
    overlap; `land-creators` does it). If a dropped `skipped[]` reason still matters, typically
    "one take came out of this long VOD, the rest is not worth re-mining", restate it in `log.md`.
 4b. **General-coverage creators** (`generalCreators[]` in `community.json`): **never a `takes[]`
-   entry** (validation rejects it). Poll their feeds the same way. From them come:
+   entry** (validation rejects it). Poll their feeds the same way; their nightly title filter lets
+   "PTR" through too. From them come:
    (a) **`metaNotes[]`**, for a genuine per-spec season or meta read:
    `{class, spec, creator, date, sentiment: "positive|negative|neutral|mixed", note, patchContext,
    url, superseded}` plus an explicit `bracket`. `note` paraphrases THEIR read and never quotes
    captions; `url` is the timestamped link; framing is step 4's. A spec that topped ONE fight
    because the fight suits it is a fight artifact: drop it or mark it `mixed`, never `positive`.
-   The lens for superseding is the bracket AND the kind of read: a weekly score recap, a tuning
-   walkthrough, a pre-launch prediction and a week-one impression are different kinds. The
-   script cannot see the kind, so name the note that stays under `keeps`.
+   The lens for superseding is the bracket AND the kind of read: a weekly score or play-rate
+   recap, a tuning walkthrough, a damage-profile read, a pre-launch prediction and a week-one
+   impression are different kinds. The script cannot see the kind, so name the note that stays
+   under `keeps`. It matches by date: check that each date names only the note you mean.
    (b) **Leads**: verify a build, tuning pass or system change against the official forum thread
    before logging anything. The video is the tip-off, never the source of record.
    (c) **`latest` states what is actually KNOWN, never merely the newest upload**: move it only to
@@ -169,15 +174,19 @@ This file is the whole daily procedure. The long versions are below; open one on
 what the creator attached it to, no cause turned around, no mangled word written as a name,
 nothing from another video. The cases are in [distilling.md](reference/distilling.md).
 
-- **A list-mention is not a read.** It takes a second mention that is about the spec. Anticipation
+- **A list-mention is not a read.** It takes a second mention that is about the spec, by name:
+  "both DK specs" names neither. Anticipation
   ("interested to see what Frost DK would be like") is not one either.
 - **Never write a `neutral` to record that you watched something.** No comparative read means
   `skipped[]`. A neutral the creator really expressed is fine.
 - **These yield no take:** dungeon and boss guides, spec how-tos, gearing, loot, trinket and UI
   videos, bug explainers, key-run recordings, and any comparison WITHIN one spec (hero talents,
-  builds, new set against old set). The exception is an explicit read against other specs.
+  builds, new set against old set). The exception is an explicit read against other specs. Judge
+  this from the transcript, never the title, then `skipped[]`. An item or gear claim in any video
+  is not a spec read either: a crafted-gear nerf lands on every spec.
 - **One boss, one parse, one comp aside, play rate or "specs seen queuing" is not a standing
-  read.** The creator has to step back and give a verdict.
+  read.** The creator has to step back and give a verdict, and then one good boss stays in the
+  claim text, not in the sentiment.
 - **A yardstick or a reprise is not a new take.** A spec named only to measure another, or an
   earlier read repeated in one line, would retire the fuller take: write nothing, flag it.
 - **A read ends where the creator ends it.** A correction is part of the claim. Declining twice

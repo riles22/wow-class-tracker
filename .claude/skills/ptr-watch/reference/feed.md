@@ -1,7 +1,8 @@
 # PTR watch: steps 1 to 3e and 8 in full
 
 Moved out of [SKILL.md](../SKILL.md) on 2026-12-24, word for word. Open the matching step for
-its worked cases: a hotfix round, a standalone blue post, a PvP line, a set change, a bug fix.
+its worked cases: a hotfix round, a standalone blue post, a PvP line, a set change, a bug fix. Written
+in the 12.1 cycle: where it names "12.1 PTR" or a "12.1 <spec>" article, read the open cycle.
 "Above", "below" and "this file" mean SKILL.md as it stood before the move. SKILL.md holds the
 rule and this file its reasons: where the two differ, SKILL.md wins.
 
