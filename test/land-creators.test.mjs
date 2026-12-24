@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { landCreators, videoId } from "../src/land-creators.mjs";
+import { canReplace, landCreators, videoId } from "../src/land-creators.mjs";
 
 const PHASES = { ptr: { marker: "12.2 PTR", since: "2026-12-03" } }, TODAY = "2026-12-24";
 const link = id => `https://youtu.be/${id}?t=60`;
@@ -25,11 +25,41 @@ test("a new read replaces the same creator's older one for that spec, patch and 
   assert.deepEqual(landed([onFile({ bracket: "raid", patchContext: "12.2 PTR — raid outlook" })]), [false, false], "another bracket stands beside it");
   assert.deepEqual(landed([onFile({ patchContext: "Season 2 live — M+ outlook" })]), [false, false], "a live read is about another patch");
   assert.deepEqual(landed([onFile({ creator: "Cat" })]), [false, false]);
+  assert.deepEqual(landed([onFile({ date: "2026-12-23", url: link("new00000001"), patchContext: "Season 2 live — M+" })]), [false, false], "one video can speak of both patches");
   assert.deepEqual(landed([onFile({ date: "2026-12-23" })]), [false, false], "one day's separate claims both stand");
 });
 
 test("a video older than what is on file lands already superseded", () => {
   assert.deepEqual(landed([onFile({ date: "2026-12-24" })]), [false, true]);
+});
+
+test("reads of different dates in one batch replace each other too, in whichever order they are listed", () => {
+  const older = take({ date: "2026-12-20", url: link("new00000002") }), newer = take(), middle = take({ date: "2026-12-21", url: link("new00000003") });
+  const states = (...takes) => { const r = land(base({ creatorTakes: { takes: [onFile()] } }), { takes }); assert.deepEqual(r.errors, []); return r.data.creatorTakes.takes.map(t => [t.date, t.superseded]); };
+  assert.deepEqual(states(older, newer), [["2026-12-10", true], ["2026-12-20", true], ["2026-12-23", false]]);
+  assert.deepEqual(states(newer, older), [["2026-12-10", true], ["2026-12-23", false], ["2026-12-20", true]], "the batch's own order is kept in the file");
+  assert.deepEqual(states(newer, older, middle).filter(([, old]) => !old), [["2026-12-23", false]]);
+  const wide = { ...older, bracket: "both" };
+  refused(base(), { takes: [newer, wide] }, /2026-12-23\): the read of 2026-12-20 covers raid\+mplus/);
+  assert.deepEqual(land(base(), { takes: [{ ...newer, keeps: ["2026-12-20"] }, wide] }).data.creatorTakes.takes.map(t => t.superseded), [false, false]);
+});
+
+test("a preview of a patch inside the season stands until a live read made on that patch", () => {
+  const preview = onFile({ patchContext: "12.1.7 PTR preview — NOT LIVE" }), live = patch => take({ patchContext: `Season 2 live${patch} — M+` });
+  assert.deepEqual(landed([preview], live(" (12.1.5)")), [false, false], "a read of the patch before it is another subject");
+  assert.deepEqual(landed([preview], live("")), [false, false], "a live read that names no patch proves nothing");
+  assert.deepEqual(landed([preview], live(" (12.1.7)")), [true, false]);
+  assert.deepEqual(landed([preview], live(" (12.1.10)")), [true, false], "patches are compared as numbers");
+  assert.deepEqual(landed([preview], take({ patchContext: "12.1.7 PTR preview — NOT LIVE" })), [true, false]);
+  assert.deepEqual(landed([preview], take({ patchContext: "12.1.9 PTR preview — NOT LIVE" })), [false, false], "two previewed patches are two subjects");
+  assert.deepEqual(landed([onFile({ patchContext: "Season 2 live (12.1.5) — M+" })], take({ patchContext: "12.1.7 PTR preview — NOT LIVE" })), [false, false], "a preview never replaces a live read");
+  assert.deepEqual(landed([onFile({ date: "2026-12-24", patchContext: "Season 2 live (12.1.7) — M+" })], take({ patchContext: "12.1.7 PTR preview — NOT LIVE" })), [false, true], "found late, it lands already replaced");
+  refused(base({ creatorTakes: { takes: [preview] } }), { takes: [{ ...live(" (12.1.5)"), supersedes: ["2026-12-10"] }] }, /no live read of 2026-12-10 to supersede/);
+});
+
+test("between cycles, a closed cycle's read is replaced by a live one, as before", () => {
+  const closed = { patchContext: "12.1 PTR — M+ outlook" }, live = { patchContext: "Season 2 live (12.1.7) — M+" };
+  assert.deepEqual([canReplace(live, closed, "12.2 PTR"), canReplace(live, closed, null), canReplace(live, { patchContext: "12.2 PTR — M+ outlook" }, "12.2 PTR")], [true, true, false]);
 });
 
 test("an older read that shares only part of the bracket needs a decision in the batch", () => {

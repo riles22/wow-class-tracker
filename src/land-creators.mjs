@@ -15,8 +15,10 @@
 
    The judgement stays with the run; the bookkeeping is done here (watch-creators, step 4):
    - a new read replaces that creator's older ones on the same spec, for the same patch and
-     the same bracket. It never touches one of the same date (one video's separate claims),
-     another bracket or another patch;
+     the same bracket, whether they are on file or in this batch. It never touches one of the
+     same date (one video's separate claims), another bracket or another patch;
+   - a preview of a patch inside the season ("12.1.7 PTR preview") stands beside the live
+     reads until a live read made on that patch ("Season 2 live (12.1.7)") replaces it;
    - a video older than what is on file lands already superseded;
    - an older read that only partly shares the bracket ("both" against "mplus") is a
      judgement, so the batch must say: "supersedes": ["<date>"] or "keeps": ["<date>"];
@@ -30,27 +32,42 @@ import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { loadData, validateData } from "./validate.mjs";
-import { takeInBracket } from "./render.mjs";
+import { comparePatchVersions, takeInBracket } from "./render.mjs";
 import { PHASES } from "./normalize.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const videoId = url => /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|live\/|shorts\/))([\w-]{11})/.exec(url ?? "")?.[1] ?? null;
 const bracketsOf = t => ["raid", "mplus"].filter(b => takeInBracket(t, b)).join("+");
+const share = (a, b) => ["raid", "mplus"].some(x => takeInBracket(a, x) && takeInBracket(b, x));
+const previewed = t => /^(\d+(?:\.\d+)+) PTR preview/.exec(t.patchContext ?? "")?.[1] ?? null;
+const madeOn = t => /\blive \((\d+(?:\.\d+)+)\)/.exec(t.patchContext ?? "")?.[1] ?? null;
 const TEXT = { takes: "claim", metaNotes: "note" };
 const FILES = { creatorTakes: "creator-takes.json", specs: "specs.json", pendingTranscripts: "pending-transcripts.json", community: "community.json" };
+
+/* Are two reads about the same thing, so that the newer one can stand in for the older? The
+   open cycle, each previewed patch and the live game are different subjects. A preview joins
+   the live game once a read made on that patch, or a later one, exists. */
+export function canReplace(newer, older, marker) {
+  const inCycle = t => marker !== null && String(t.patchContext ?? "").includes(marker);
+  if (inCycle(newer) || inCycle(older)) return inCycle(newer) && inCycle(older);
+  if (previewed(newer) !== null || previewed(older) === null) return previewed(newer) === previewed(older);
+  return madeOn(newer) !== null && comparePatchVersions(madeOn(newer), previewed(older)) >= 0;
+}
 
 /* Returns { data, changed, lines, errors }. `data` is a changed copy; the input is not touched. */
 export function landCreators(current, batch, { today = new Date().toISOString().slice(0, 10), phases = PHASES, validate = validateData } = {}) {
   const data = { ...current, ...structuredClone(Object.fromEntries(Object.keys(FILES).map(k => [k, current[k]]))) };
   const errors = [], lines = [], changed = new Set(), { creatorTakes, specs, pendingTranscripts: lanes, community } = data;
-  const marker = phases.ptr?.marker ?? null, isCycle = t => marker !== null && String(t.patchContext ?? "").includes(marker);
+  const marker = phases.ptr?.marker ?? null;
   const unknown = Object.keys(batch).filter(k => !["takes", "metaNotes", "setReviews", "videos", "latest"].includes(k));
   if (unknown.length) errors.push(`unknown batch key ${unknown.join(", ")}`);
 
   for (const lane of ["takes", "metaNotes"]) {
-    const added = [];
-    for (const { supersedes = [], keeps = [], ...given } of batch[lane] ?? []) {
-      const entry = { ...given, superseded: false }, who = `${entry.creator} on ${entry.spec} ${entry.class} (${entry.date})`;
+    const onFile = creatorTakes[lane], added = [];
+    const incoming = (batch[lane] ?? []).map(({ supersedes = [], keeps = [], ...given }) => ({ supersedes, keeps, entry: { ...given, superseded: false } }));
+    // Oldest first: inside one batch too, the newer read is the one that replaces.
+    for (const { supersedes, keeps, entry } of [...incoming].sort((a, b) => String(a.entry.date).localeCompare(String(b.entry.date)))) {
+      const who = `${entry.creator} on ${entry.spec} ${entry.class} (${entry.date})`;
       const person = lane === "takes" ? community.classes.find(c => c.class === entry.class)?.creators?.find(p => p.name === entry.creator)
         : community.generalCreators?.find(p => p.name === entry.creator);
       if (!person) errors.push(`${who}: not a registered ${lane === "takes" ? `${entry.class} creator` : "general creator"}`);
@@ -58,14 +75,14 @@ export function landCreators(current, batch, { today = new Date().toISOString().
       if (!["raid", "mplus", "both"].includes(entry.bracket)) errors.push(`${who}: say which bracket it is about`);
       if (!entry[TEXT[lane]]) errors.push(`${who}: "${TEXT[lane]}" is empty`);
       if (!(entry.date <= today)) errors.push(`${who}: the date is missing or in the future`);
-      const mine = creatorTakes[lane].filter(t => t.creator === entry.creator && t.class === entry.class && t.spec === entry.spec && isCycle(t) === isCycle(entry));
-      if (videoId(entry.url) && mine.some(t => videoId(t.url) === videoId(entry.url) && bracketsOf(t) === bracketsOf(entry))) errors.push(`${who}: this video's read is already on file`);
-      const live = mine.filter(t => !t.superseded), dates = new Set(live.map(t => t.date));
-      for (const d of [...supersedes, ...keeps]) if (!dates.has(d)) errors.push(`${who}: no live read of ${d} to ${supersedes.includes(d) ? "supersede" : "keep"}`);
-      for (const old of live) {
-        const same = bracketsOf(old) === bracketsOf(entry), shares = ["raid", "mplus"].some(b => takeInBracket(old, b) && takeInBracket(entry, b));
-        if (old.date === entry.date || !shares || keeps.includes(old.date)) continue;
-        if (!same && !supersedes.includes(old.date)) {
+      const theirs = t => t.creator === entry.creator && t.class === entry.class && t.spec === entry.spec;
+      if (videoId(entry.url) && onFile.some(t => theirs(t) && canReplace(entry, t, marker) && videoId(t.url) === videoId(entry.url) && bracketsOf(t) === bracketsOf(entry))) errors.push(`${who}: this video's read is already on file`);
+      const rivals = [...onFile, ...added].filter(t => theirs(t) && !t.superseded && share(t, entry)
+        && (t.date < entry.date ? canReplace(entry, t, marker) : t.date > entry.date && canReplace(t, entry, marker)));
+      for (const d of [...supersedes, ...keeps]) if (!rivals.some(t => t.date === d)) errors.push(`${who}: no live read of ${d} to ${supersedes.includes(d) ? "supersede" : "keep"}`);
+      for (const old of rivals) {
+        if (keeps.includes(old.date)) continue;
+        if (bracketsOf(old) !== bracketsOf(entry) && !supersedes.includes(old.date)) {
           errors.push(`${who}: the read of ${old.date} covers ${bracketsOf(old)}, this one ${bracketsOf(entry)}. Add "supersedes": ["${old.date}"] or "keeps": ["${old.date}"]`);
         } else if (old.date < entry.date) {
           old.superseded = true;
@@ -77,7 +94,7 @@ export function landCreators(current, batch, { today = new Date().toISOString().
       }
       added.push(entry);
     }
-    creatorTakes[lane].push(...added);
+    onFile.push(...incoming.map(i => i.entry));
     if (added.length) { changed.add("creatorTakes"); lines.unshift(`${lane}: ${added.length} added`); }
   }
 
