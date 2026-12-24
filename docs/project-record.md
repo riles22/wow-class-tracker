@@ -250,8 +250,8 @@
     pointer to a heading that no longer exists. When a file reaches its limit, move a story out. Raise the
     limit only when the procedure itself has grown.
   - *Not tried yet:* a real run with the short files.
-- **2026-12-24, evening: an unread video is handed on through the queue** (owner: "Open the PR").
-  - *Why.* The first real run with the short files, that afternoon, took 19 minutes and never ran out of
+- **2026-12-24, afternoon: an unread video is handed on through the queue** (owner: "Open the PR").
+  - *Why.* The first real run with the short files, at 1:38 pm, took 19 minutes and never ran out of
     context, and missed two small things, both about videos. YouTube refused its third caption, and it
     wrote the videos it had not reached into its log instead of the queue. That third request had gone to
     a Priest video by a creator registered for five other classes. Checking it showed a gap in the old
