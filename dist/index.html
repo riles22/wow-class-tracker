@@ -11,7 +11,7 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o/EUP1uZ8uhYbGXTnhwxThAdNDzwD/Eyh9AqS5xt0D0=' 'sha256-Upb9xM9eRYAEu6whJ8zBH3vG2aAiRRgc7kWDoYltZQw=' 'sha256-KqKGNkKfCOGOj1OnAtT2PSlefPGQGrFU5xtjqLZ0Ltc=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o/EUP1uZ8uhYbGXTnhwxThAdNDzwD/Eyh9AqS5xt0D0=' 'sha256-krqcfbQw6s4ehxGOn4bvwNLIfmiyDO2Qg47DYte6L6U=' 'sha256-KqKGNkKfCOGOj1OnAtT2PSlefPGQGrFU5xtjqLZ0Ltc=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
 <title>WoW Tier List · Live S2 + 12.2 PTR Forecast — Spec Tracker</title>
@@ -400,8 +400,13 @@ try {
   .fctable{margin-top:4px}
   .fctable td b{color:var(--ink)}
   .fctable td:nth-child(2), .fctable td span{white-space:nowrap}
-  @media(max-width:339px){ .fcsum .fctable{font-size:11px} }
+  .fctable td .alone{display:block; white-space:normal; font-family:var(--body); font-size:11px}
   @media(max-width:759px){ .fcsum{padding-inline:10px} }
+
+  @media(max-width:339px){
+    .fcsum{padding-inline:6px} .fcsum .fctable{font-size:11px}
+    .fcsum .fctable :is(th,td){padding-inline:2px}
+  }
   #forecast-grade .fg-vs{color:var(--ink-dim)}
   @media(min-width:760px){
     .note.standalone:not([hidden]){max-width:none}
@@ -1457,7 +1462,7 @@ try {
   <div class="topbar">
     <a id="brandhome" class="brandlink" href="#" title="Back to the default view"><svg class="brandmark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#130B22" stroke="#B57BEE" stroke-opacity=".45" stroke-width="2.5"/><rect x="12" y="13" width="40" height="9" rx="4.5" fill="#F0C24B"/><rect x="12" y="27.5" width="29" height="9" rx="4.5" fill="#C77DFF"/><rect x="12" y="42" width="19" height="9" rx="4.5" fill="#6AA8F0"/></svg></a>
     <h1 class="brandname">Spec Tracker<span class="vh"> — WoW Midnight raid and Mythic+ tier lists</span></h1>
-    <a class="patchchip" href="#src=projection&amp;era=ptr" title="Open our 12.2 PTR forecast"><span class="pc-full">12.2 PTR — ECLIPSE</span><span class="pc-short">12.2 PTR</span><span class="vh">: open the forecast</span></a>
+    <a class="patchchip" href="#forecast-summary" title="Open our 12.2 PTR forecast"><span class="pc-full">12.2 PTR — ECLIPSE</span><span class="pc-short">12.2 PTR</span><span class="vh">: open the forecast</span></a>
     <nav class="gameswitch" aria-label="Spec trackers"><span aria-current="page" title="This page: the retail (Midnight) tracker">Retail</span><a href="https://forever.wowspectracker.com/" title="The WoW: Forever spec tracker">Forever<span class="gs-go" aria-hidden="true">›</span></a></nav>
     <span class="tbsep" aria-hidden="true"></span>
     <input class="search" id="search" type="search" placeholder="Find a spec…" aria-label="Search by spec, class or role">
@@ -1729,15 +1734,15 @@ try {
 <tr><th scope="row">Discipline Priest</th><td>Healer</td><td><b>A+</b> 90% <span>(live A)</span></td><td><b>A</b> 70% <span>(live B)</span></td></tr>
 <tr><th scope="row">Mistweaver Monk</th><td>Healer</td><td><b>A+</b> 85% <span>(live B)</span></td><td><b>A</b> 65% <span>(live B)</span></td></tr>
 <tr><th scope="row">Holy Paladin</th><td>Healer</td><td><b>A</b> 65% <span>(live B)</span></td><td><b>A+</b> 85% <span>(live S)</span></td></tr>
-<tr><th scope="row">Preservation Evoker</th><td>Healer</td><td><b>A+</b> 90% <span>(live A+)</span></td><td><b>B</b> 50% <span>(live B)</span></td></tr>
+<tr><th scope="row">Preservation Evoker</th><td>Healer</td><td><b>A+</b> 90% <span>(live A+)</span></td><td><b>B</b> 50% <span>(live B)</span> <span class="alone">live data only</span></td></tr>
 <tr><th scope="row">Restoration Druid</th><td>Healer</td><td><b>A</b> 70% <span>(live A+)</span></td><td><b>B</b> 45% <span>(live B)</span></td></tr>
-<tr><th scope="row">Holy Priest</th><td>Healer</td><td><b>B</b> 55% <span>(live A+)</span></td><td><b>B</b> 50% <span>(live B)</span></td></tr>
-<tr><th scope="row">Blood Death Knight</th><td>Tank</td><td><b>A+</b> 85% <span>(live S)</span></td><td><b>S</b> 95% <span>(live S)</span></td></tr>
+<tr><th scope="row">Holy Priest</th><td>Healer</td><td><b>B</b> 55% <span>(live A+)</span></td><td><b>B</b> 50% <span>(live B)</span> <span class="alone">live data only</span></td></tr>
+<tr><th scope="row">Blood Death Knight</th><td>Tank</td><td><b>A+</b> 85% <span>(live S)</span> <span class="alone">live data only</span></td><td><b>S</b> 95% <span>(live S)</span></td></tr>
 <tr><th scope="row">Protection Warrior</th><td>Tank</td><td><b>A+</b> 80% <span>(live A)</span></td><td><b>A+</b> 85% <span>(live B)</span></td></tr>
-<tr><th scope="row">Guardian Druid</th><td>Tank</td><td><b>A</b> 75% <span>(live A)</span></td><td><b>A+</b> 85% <span>(live S)</span></td></tr>
+<tr><th scope="row">Guardian Druid</th><td>Tank</td><td><b>A</b> 75% <span>(live A)</span> <span class="alone">live data only</span></td><td><b>A+</b> 85% <span>(live S)</span> <span class="alone">live data only</span></td></tr>
 <tr><th scope="row">Brewmaster Monk</th><td>Tank</td><td><b>A+</b> 80% <span>(live B)</span></td><td><b>A+</b> 80% <span>(live B)</span></td></tr>
-<tr><th scope="row">Protection Paladin</th><td>Tank</td><td><b>A+</b> 80% <span>(live A+)</span></td><td><b>A</b> 75% <span>(live B)</span></td></tr>
-<tr><th scope="row">Vengeance Demon Hunter</th><td>Tank</td><td><b>A</b> 65% <span>(live B)</span></td><td><b>A</b> 70% <span>(live A)</span></td></tr>
+<tr><th scope="row">Protection Paladin</th><td>Tank</td><td><b>A+</b> 80% <span>(live A+)</span> <span class="alone">live data only</span></td><td><b>A</b> 75% <span>(live B)</span> <span class="alone">live data only</span></td></tr>
+<tr><th scope="row">Vengeance Demon Hunter</th><td>Tank</td><td><b>A</b> 65% <span>(live B)</span> <span class="alone">live data only</span></td><td><b>A</b> 70% <span>(live A)</span> <span class="alone">live data only</span></td></tr>
 </tbody>
 </table></details></section>
 </main>
@@ -4884,6 +4889,7 @@ const toTopBtn = utilBar.querySelector('#toTop'), closeAllBtn = utilBar.querySel
 
 
 
+
 toTopBtn.onclick = e => {
   if(e.detail === 0) document.getElementById("brandhome").focus({ preventScroll:true });
   window.scrollTo({ top: 0, behavior: motionScrollBehavior() });
@@ -4900,11 +4906,12 @@ function closeAllDrawers(){
 }
 closeAllBtn.onclick = e => {
   const shown = new Map([...matrix.querySelectorAll(".row.open")].map(row=>{ const s = SPECS[+row.dataset.idx]; return [`${s.class}|${s.spec}`, row]; }));
-  const last = [...openRows].reverse().map(key=>shown.get(key)).find(Boolean);
+  const cards = [...openRows].reverse().map(key=>shown.get(key)).filter(Boolean), byKey = e.detail === 0;
+  const seen = !byKey && cards.find(row=>{ const box = row.getBoundingClientRect(); return box.bottom > 0 && box.top < innerHeight; });
   closeAllDrawers();
-  if(e.detail !== 0) return;
-  const back = last?.querySelector(".spec-txt") ?? matrix;
-  back.focus({ preventScroll:true });
+  const back = (seen || cards[0])?.querySelector(".spec-txt") ?? matrix;
+  back.focus({ preventScroll:true, focusVisible:byKey });
+  if(!byKey && !seen) return; // a mouse user who has gone on past the open cards stays there
 
   const end = performance.now() + 500;
   (function keep(){
@@ -5106,14 +5113,21 @@ function syncControls(){
 }
 
 
-document.querySelectorAll('a[href="#src=projection&era=ptr"]').forEach(link=>link.addEventListener("click", e=>{
-  if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // a new tab or window follows the address
-  e.preventDefault();
-  setEra("ptr"); state.source = "projection";
-  syncControls(); render();
-  window.scrollTo({ top:0, behavior:motionScrollBehavior() });
-  matrix.focus({ preventScroll:true });
-}));
+
+
+const FORECAST_VIEW = "#src=projection&era=ptr";
+if(location.hash === "#forecast-summary") history.replaceState(null, "", FORECAST_VIEW);
+document.querySelectorAll("a.patchchip, .fcsum .go").forEach(link=>{
+  link.href = FORECAST_VIEW;
+  link.addEventListener("click", e=>{
+    if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // a new tab or window follows the address
+    e.preventDefault();
+    setEra("ptr"); state.source = "projection";
+    syncControls(); render();
+    window.scrollTo({ top:0, behavior:motionScrollBehavior() });
+    matrix.focus({ preventScroll:true });
+  });
+});
 
 function openRowFor(cls, spec, focus=false){
   const row = [...matrix.querySelectorAll('.row')].find(r =>
@@ -5140,7 +5154,7 @@ function openRowFor(cls, spec, focus=false){
 
 window.addEventListener("hashchange", () => {
   const h = location.hash.slice(1);
-  if(h === lastHash || (h && document.getElementById(h))) return;
+  if(h === lastHash || (h && h !== "forecast-summary" && document.getElementById(h))) return;
   location.reload();
 });
 document.getElementById("brandhome")?.addEventListener("click", e => {

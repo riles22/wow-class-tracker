@@ -275,6 +275,7 @@ The UI invariants pin most of this. Read the record before you restyle anything 
   added there must not cost it a second row at 1440, 1024 or 375px.
 - While a cycle's label says PTR, the patch chip opens the forecast view, and a folded forecast table
   under the grid (`forecastSummaryHTML`) puts its letters into the served page. Otherwise neither shows.
+  Without scripts the chip leads to that table, where a grade resting on live results alone says so.
 - Caveats, the 0–100 note and the source warnings stay above the grid. On a phone the first card
   fits the 375×812 opening screen.
 - The footer starts with sources and dates, then the feed, past seasons and credits. Do not bring
@@ -294,7 +295,8 @@ The UI invariants pin most of this. Read the record before you restyle anything 
 - The three overlays are correct dialogs, and ignoring `prefers-reduced-motion` is deliberate (the
   page has its own switch). Both were reported as bugs once; do not "fix" them.
 - Top, Close all and the compare tray float over the page. `clearFloats` scrolls a focused control
-  clear of them, and a button that hides itself hands keyboard focus on.
+  clear of them, and a button that hides itself hands keyboard focus on. Close all does so after a
+  mouse click too, to the open card on screen when there is one.
 - **Exclude outdated lists** is a view. It never changes the published grades, history or forecast.
 
 **Page start**
