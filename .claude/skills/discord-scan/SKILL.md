@@ -170,7 +170,8 @@ is posted to by its staff; the role on the poster's profile still decides.
 - **Discord usernames are not names.** Cite the author as the server shows them, with the
   role; never guess a real name or link another account to them.
 - **One read, one lane.** A marked theorycrafter's overall verdict is a writeup OR a take,
-  never both (the forecast reads both lanes, so both would count it twice).
+  never both (the outlook arrow and the unpublished models read both lanes, so both would
+  count it twice).
 - **Search dates are UTC; `date` and `reported` are Pacific.** A result's `<time datetime>`
   is UTC, so a post made after 4 pm Pacific reads as the next day. Take the date from the
   message id in the jump URL instead: `(BigInt(id) >> 22n) + 1420070400000n` is its epoch

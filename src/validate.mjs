@@ -5,7 +5,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { aheadSeasonFor, consensusFor, consensusTier, displayedLivePatch, frozenLettersFor, isLiveEra, openCycle, PHASES, scoreFor, sourceSeasonOk } from "./normalize.mjs";
-import { specBuildChanges, BUILD_REALMS, buildRealmOf, PATCH_VERSION, comparePatchVersions, SNAPSHOT_PHASE } from "./render.mjs";
+import { specBuildChanges, BUILD_REALMS, buildRealmOf, PATCH_VERSION, comparePatchVersions, SNAPSHOT_PHASE, UNPUBLISHED_MODELS } from "./render.mjs";
 import { validateOfficialNotes } from "./official-notes.mjs";
 import { validateWclCoverage } from "./wcl-coverage.mjs";
 import { LIVE_LEADERBOARDS, firstWeeksProblem, leaderboardNameRegex } from "./wcl-live.mjs";
@@ -253,6 +253,12 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
       // Registry structure: Gate 0 keeps it human-owned. Anything but a boolean is a typo.
       if (page.ancillary !== undefined && typeof page.ancillary !== "boolean") {
         errors.push(`sources.json: source "${source.id}" page ancillary must be boolean when present, got "${page.ancillary}"`);
+      }
+      // `author` names the creator who writes the page, so a forecast that reads both the page and
+      // that person's own videos counts them once (v18). A name nobody is registered under would
+      // switch the guard off in silence. Registry structure: Gate 0 keeps it human-owned.
+      if (page.author !== undefined && !(community?.generalCreators ?? []).concat((community?.classes ?? []).flatMap(c => c.creators ?? [])).some(c => c.name === page.author)) {
+        errors.push(`sources.json: source "${source.id}" page author "${page.author}" is not a creator in community.json`);
       }
     }
     // `era` marks a source whose ratings describe a patch we are not running. Only "ptr"
@@ -1205,9 +1211,9 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
       const specKeySet = new Set((specs ?? []).map(s => `${s.class}|${s.spec}`));
       for (const [key, cell] of Object.entries(ff.cells)) {
         if (!specKeySet.has(key)) errors.push(`${where}: cell "${key}" is not a roster spec`);
-        // The unpublished shadow model's cells (2026-12-04) are held to the same shape: the
+        // The unpublished models' cells (2026-12-04) are held to the same shape: the
         // report card grades them, so a malformed one would be a silent hole in that grade.
-        for (const [label, host] of [["", cell], [" shadow", cell?.shadow], [" trial", cell?.trial], [" rival", cell?.rival]]) {
+        for (const [label, host] of [["", cell], ...Object.keys(UNPUBLISHED_MODELS).map(name => [` ${name}`, cell?.[name]])]) {
           for (const bracket of ["raid", "mplus"]) {
             const c = host?.[bracket];
             if (c == null) continue;   // a declined bracket is an honest null
@@ -1217,14 +1223,10 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
           }
         }
       }
-      if (Object.values(ff.cells).some(cell => cell?.shadow != null) && !Number.isInteger(ff.shadowProjectionVersion)) {
-        errors.push(`${where}: shadow cells need an integer shadowProjectionVersion — the report card grades them under it`);
-      }
-      if (Object.values(ff.cells).some(cell => cell?.trial != null) && !Number.isInteger(ff.trialProjectionVersion)) {
-        errors.push(`${where}: trial cells need an integer trialProjectionVersion — the report card grades them under it`);
-      }
-      if (Object.values(ff.cells).some(cell => cell?.rival != null) && !Number.isInteger(ff.rivalProjectionVersion)) {
-        errors.push(`${where}: rival cells need an integer rivalProjectionVersion — the report card grades them under it`);
+      for (const name of Object.keys(UNPUBLISHED_MODELS)) {
+        if (Object.values(ff.cells).some(cell => cell?.[name] != null) && !Number.isInteger(ff[`${name}ProjectionVersion`])) {
+          errors.push(`${where}: ${name} cells need an integer ${name}ProjectionVersion — the report card grades them under it`);
+        }
       }
       if (ff.listBenchmark != null) {
         const { version, targetSeason, cells } = ff.listBenchmark;

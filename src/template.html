@@ -1563,7 +1563,7 @@ try {
       <span class="li"><span class="divmark">±</span><span>sources disagree<span class="spreadnote"></span> (consensus)</span></span>
       <!-- the bands the always-visible note above the grid deliberately omits -->
       <span class="li"><span>consensus score → letter: <b>S</b> 88+ · <b>A+</b> 74 · <b>A</b> 58 · <b>B</b> 40 · <b>C</b> below</span></span>
-      <span class="li"><span class="conf" data-c="high" style="margin:0">●●●</span><span class="conf" data-c="low" style="margin:0">●○○</span><span>Dots show how much evidence supports our <span class="fcpatch"></span> forecast. Three is strong, such as an outside tier list and test results together. One is thin, often one or two opinions. <b>No read</b> means nothing from <span class="fcpatch"></span> covers that spec yet.</span></span>
+      <span class="li"><span class="conf" data-c="high" style="margin:0">●●●</span><span class="conf" data-c="low" style="margin:0">●○○</span><span>Dots show how much evidence supports our <span class="fcpatch"></span> forecast. Three is strong, such as outside tier lists and test logs together. One is thin, often one or two opinions. Three empty dots mean there is too little from <span class="fcpatch"></span> to count, so the letter rests on the spec's live results when we made the forecast. Each spec's card also gives the chance that it ends up S or A once the new season's lists settle. Most specs do, so even a B can show 50% or more. <b>No read</b> means we have nothing to go on.</span></span>
       <span class="lsep" aria-hidden="true"></span>
       <span class="li"><span class="mv" data-d="up" style="margin:0">▲</span><span class="mv" data-d="down" style="margin:0">▼</span><span>tier / rank moved since the last data change (hover for from-when)</span></span>
     </div>
@@ -1572,7 +1572,7 @@ try {
       <span class="verdict" data-v="Positive"><span class="dot"></span>Positive</span>
       <span class="verdict" data-v="Mixed"><span class="dot"></span>Mixed</span>
       <span class="verdict" data-v="Negative"><span class="dot"></span>Negative</span>
-      <span class="li"><span class="olk" data-d="up" style="margin:0">↗</span><span class="olk" data-d="flat" style="margin:0">→</span><span class="olk" data-d="down" style="margin:0">↘</span><span><span class="fcpatch"></span> outlook next to the verdict (from writeup or tuning balance)</span></span>
+      <span class="li"><span class="olk" data-d="up" style="margin:0">↗</span><span class="olk" data-d="flat" style="margin:0">→</span><span class="olk" data-d="down" style="margin:0">↘</span><span><span class="fcpatch"></span> outlook next to the verdict (from the writeup, class specialists, or a count of buff and nerf lines; our forecast doesn't read it)</span></span>
       <span class="lsep" aria-hidden="true"></span>
       <span class="li"><span class="newbadge" style="margin:0">NEW</span><span>fresh take / tuning for this spec in the last <span id="newwindow">3</span> days — click NEW to open its newest dated entry. A patch post touching more than <span id="newmaxspecs">20</span> specs is in every drawer but badges none</span></span>
       <span class="li"><span class="bugbadge" style="margin:0">BUG</span><span>an open known bug in this spec's kit (BUG·2 = two), dated and sourced — click BUG to open the list. Bugs never move a letter</span></span>
@@ -1723,7 +1723,7 @@ const OFFICIAL_NOTES = DATA.officialNotes || { previews: [], unresolved: [], sou
 const CREATOR_TAKES = (DATA.creatorTakes && DATA.creatorTakes.takes) || [];
 /* Meta-outlook notes: general-creator (news-lane) per-spec season/meta reads — a
    separate lane from specialist CREATOR_TAKES. Never a source-tier/consensus input; each
-   creator's newest bracket-scoped read is one input to our own forecast (v17), named in
+   creator's newest bracket-scoped read is one input to our own forecast, named in
    that forecast's basis string. */
 const META_NOTES = (DATA.creatorTakes && DATA.creatorTakes.metaNotes) || [];
 /* Known bugs (2026-12-06): display only — the drawer section and the row's BUG mark. */
@@ -2200,8 +2200,8 @@ function ratingFor(s, bracket){
     const p = forecastOf(s, bracket), live = !FROZEN_FC && (s.published ?? s.consensus)?.[bracket]?.tier;
     if(!p) return { tier:"—", score:-1, div:false, noRead:true, live,
                     tip:s.projection?.[bracket] ? NO_READ : "No forecast and no live grade for this bracket" };
-    return { tier:p.tier, score:p.score, div:false, conf:p.confidence, live,
-             tip:`Our ${FC_PATCH} ${bracket==="raid"?"raid":"M+"} projection: ${p.tier} (${p.score}/100, confidence ${p.confidence}) — ${p.basis}` };
+    return { tier:p.tier, score:p.score, div:false, conf:p.confidence, confWords:confidenceWords(p), confTip:confidenceTip(p), live,
+             tip:`Our ${FC_PATCH} ${bracket==="raid"?"raid":"M+"} projection: ${p.tier} (${forecastFacts(p)}) — ${p.basis}` };
   }
   const src = TIER_SOURCES.find(x => x.id === state.source);
   const rated = (s.ratings && s.ratings[bracket]) || {};
@@ -2234,15 +2234,8 @@ function tierEl(r, mv){
      drawer. A forecast that is mostly last patch has to LOOK different while scanning.
      Projection view only: confidence describes the forecast, and painting it over a
      fetched source's letters would attribute our uncertainty to them. */
-  const CONF_GLYPH = { high: "●●●", medium: "●●○", low: "●○○", "prior-only": "○○○" };
-  const CONF_TIP = {
-    high: "High confidence: strong evidence for this spec and bracket, such as an outside tier list and test results together",
-    medium: "Medium confidence: one strong kind of evidence, such as test results or an outside tier list",
-    low: "Low confidence: thin evidence, often one or two opinions",
-    "prior-only": `No PTR evidence at all — this is the ${FC_BASE_LABEL} consensus, not a forecast`
-  };
   const conf = (state.source === "projection" && r.conf && CONF_GLYPH[r.conf])
-    ? `<span class="conf" data-c="${esc(r.conf)}" title="${esc(CONF_TIP[r.conf])}" aria-label="${esc(r.conf)} confidence">${CONF_GLYPH[r.conf]}</span>` : '';
+    ? `<span class="conf" data-c="${esc(r.conf)}" title="${esc(r.confTip)}" aria-label="${esc(r.confWords)}">${CONF_GLYPH[r.conf]}</span>` : '';
   const live = r.live ? `<span class="fc-live">${r.noRead ? '<span class="fc-none">No read</span>' : ''}Live ${esc(r.live)}</span>` : "";
   return `<span class="tiercell"><span class="tcol"><span class="tier" data-t="${esc(r.tier)}" title="${esc(r.tip)}">${esc(r.tier)}</span>${meter}</span><span class="tind">${arrow}${dot}${conf}</span>${live}</span>`;
 }
@@ -2324,12 +2317,15 @@ function sourceBreakdownHTML(s){
     : "";
   // Our computed 12.1 forecast, PTR views only — full component math shown so the
   // number is auditable, never oracular. Not a source; never feeds consensus.
-  const projLine = (p, b) => !p ? "—" : !forecastOf(s, b) ? esc(NO_READ) : `<b>${esc(p.tier)}</b> (${p.score}/100, confidence ${esc(p.confidence)}) <span class="mnote">— ${esc(p.basis)}</span>`;
+  // What the chance would be with no evidence, so a reader can tell a good chance from an ordinary one.
+  const usual = p => p.parts?.typicalPct == null || !chanceWords(p) ? "" : `; it would be ${p.parts.typicalPct}% with no evidence`
+    + (p.parts.chancePct >= 50 && !/^[SA]/.test(p.tier) ? `. Most specs end up there, so even a ${p.tier} can show 50% or more` : "");
+  const projLine = (p, b) => !p ? "—" : !forecastOf(s, b) ? esc(NO_READ) : `<b>${esc(p.tier)}</b> (${esc(forecastFacts(p) + usual(p))}) <span class="mnote">— ${esc(p.basis)}</span>`;
   /* The PTR view keeps to the cycle (owner decision 2026-12-05): the source letters describe
      the live season, so that view shows the cycle's forecast, opened, and not the ratings. */
   const ptrView = cycleOnlyView();
   const proj = (s.projection && projAvailable())
-    ? `<div class="srcbreak projbreak${ptrView || state.source === "projection" ? " dopen" : ""}"><p class="d-h">Our ${esc(FC_PATCH)} forecast ${FROZEN_FC ? `<span class="mnote">· FROZEN pre-launch record, declared ${esc(FROZEN_FC.date)} — what the report card grades, not a live computation</span>` : `<span class="mnote">· computed by this site from PTR evidence, starting at the average for the spec's role — not a source, and it never feeds the consensus</span>`}</p><div class="setbox">
+    ? `<div class="srcbreak projbreak${ptrView || state.source === "projection" ? " dopen" : ""}"><p class="d-h">Our ${esc(FC_PATCH)} forecast ${FROZEN_FC ? `<span class="mnote">· FROZEN pre-launch record, declared ${esc(FROZEN_FC.date)} — what the report card grades, not a live computation</span>` : `<span class="mnote">· computed by this site from PTR evidence and today's live results, starting at the average for the spec's role — not a source, and it never feeds the consensus</span>`}</p><div class="setbox">
         <div class="setrow"><span class="pc" style="color:var(--gold)">Raid</span><span class="pct">${projLine(s.projection.raid, "raid")}</span></div>
         <div class="setrow"><span class="pc" style="color:var(--gold)">M+</span><span class="pct">${projLine(s.projection.mplus, "mplus")}</span></div>
       </div></div>`
@@ -2517,10 +2513,11 @@ function beforeSeasonNote(t){
   return (!s || s.current || takeEra(t) !== "live") ? ""
     : ` <span class="seasontag old">· before ${esc(seasonNameOf(PHASE.liveSeason) ?? "the live season")}</span>`;
 }
-function tuningNote(s, date){
+// The forecast counts an overtaken take for less. It never reads a writeup, so a writeup's tag says only when it was written.
+function tuningNote(s, date, counted = true){
   const cutoff = s.outlook?.latestTuning;
   return PHASE.ptr && date && cutoff && date < cutoff
-    ? ` <span class="seasontag old">Before ${esc(cutoff)} tuning · excluded from forecast</span>` : "";
+    ? ` <span class="seasontag old">Before ${esc(cutoff)} tuning${counted ? " · counts for less in the forecast" : ""}</span>` : "";
 }
 function takesHTML(s){
   const takes = visibleTakesFor(s);
@@ -2533,7 +2530,7 @@ function takesHTML(s){
 /* Meta outlook: per-spec season/meta reads from the general PTR-news creators (e.g. izen).
    Deliberately distinct from specialist Creator takes — cross-class opinion, cited.
    Never a source-tier/consensus/movement input. Each creator's newest bracket-scoped read
-   is one input to our own forecast, named in its basis (v17). */
+   is one input to our own forecast, named in its basis. */
 function metaNotesHTML(s){
   const notes = META_NOTES.filter(n=>n.class===s.class && n.spec===s.spec && !n.superseded && eraOk(takeEra(n)));
   if(!notes.length) return "";
@@ -2666,7 +2663,7 @@ function cardNotesHTML(s){
   // Hover-only info (outlook basis, movement history) restated as text so touch and
   // keyboard users can reach what mouse users see in tooltips. Additive.
   const signals = [];
-  if(showPtr && s.outlook) signals.push(`${FC_PATCH} outlook ${s.outlook.direction==="up"?"↗ improving":s.outlook.direction==="down"?"↘ declining":"→ holding"} — ${s.outlook.basis}`);
+  if(showPtr && s.outlook) signals.push(`${FC_PATCH} outlook ${s.outlook.direction==="up"?"↗ improving":s.outlook.direction==="down"?"↘ declining":"→ holding"}, from ${({ verdict:"the writeup", expert:"class specialists' takes" })[s.outlook.source] ?? "counting buff and nerf lines"}; our forecast doesn't read this arrow — ${s.outlook.basis}`);
   const signalHTML = signals.length ? `<p class="mnote" style="margin:0 0 10px">${signals.map(esc).join("<br>")}</p>` : "";
   // What the open cycle's own notes give this spec, for the opening line (2026-12-05).
   const cyc = PHASE.ptr ? cycleChangeCount(s) : null;
@@ -2675,7 +2672,7 @@ function cardNotesHTML(s){
     cyc.other ? `${cyc.other} ${cyc.set ? "other " : ""}change${cyc.other===1 ? "" : "s"}` : ""
   ].filter(Boolean);
   const left = (p && showPtr) ? `
-       <p class="d-summary">${p.theme?`<span class="theme">${esc(p.theme)}</span><br>`:""}${esc(p.summary)}${draftSrcHTML(p)}${tuningNote(s,p.asOf)}</p>
+       <p class="d-summary">${p.theme?`<span class="theme">${esc(p.theme)}</span><br>`:""}${esc(p.summary)}${draftSrcHTML(p)}${tuningNote(s,p.asOf,false)}</p>
        ${signalHTML}<p class="d-h">Key changes</p>
        <ul class="d-list">${(p.changes||[]).map(c=>`<li>${esc(c)}</li>`).join("")}</ul>` : showPtr ? `
        <p class="d-summary"><span class="theme">${cycParts.length ? `${esc(PHASE.ptr.label)}: ${cycParts.join(" and ")}` : `No ${esc(PHASE.ptr?.label ?? PHASE.liveLabel)} writeup yet`}</span><br>${(()=>{
@@ -2690,7 +2687,7 @@ function cardNotesHTML(s){
          const coverage = `No theorycrafter has written up ${esc(FC_PATCH)} for this spec as a whole yet.` +
            (review ? ` See ${esc(review.author)}’s review of the set bonuses below.` : "");
          const takesNote = tk
-           ? `${coverage} See ${tk} cited creator take${tk===1?"":"s"} below. Only current opinions count toward the forecast.`
+           ? `${coverage} See ${tk} cited creator take${tk===1?"":"s"} below. Those from before its latest tuning count for less in the forecast.`
            : cycParts.length || review
              ? `${coverage} No creator take covers it.`
              : `No ${esc(FC_PATCH)} analysis has surfaced for this spec yet: no official notes, no writeup, no creator takes.`;
@@ -3097,6 +3094,13 @@ function noteCell(s){
     bits.push(`<span class="${cls}">${label} ${esc(mv.was)}→${esc(now)}</span>`);
     text.push(`${label} ${str(mv.was)}→${str(now)}`);
   }
+  // The forecast's own line (2026-12-23), kept while a frozen record is the column. The lists' disagreement below is about the live grade.
+  const chances = !(state.source === "projection" && projAvailable()) ? [] : ["raid","mplus"].map(b => [b === "raid" ? "raid" : "M+", forecastOf(s, b)?.parts?.chancePct]).filter(([, n]) => n != null);
+  if(chances.length){
+    const line = chances.map(([label, n]) => `${n}% ${label}`).join(", ") + " chance of S or A";
+    bits.push(esc(line)); text.push(line);
+    full.push("our estimate of where the spec ends up once the new season's lists settle");
+  }
   if(!bits.length){
     for(const b of ["raid","mplus"]){
       const c = s.consensus?.[b];
@@ -3116,7 +3120,7 @@ function noteCell(s){
   }
   if(!bits.length) return '<span class="notecell"></span>';
   const line = text.join(" · ");
-  const tip = full.length ? `${line} — all sources · ${full.join(" · ")}` : line;
+  const tip = full.length ? `${line} — ${chances.length ? "" : "all sources · "}${full.join(" · ")}` : line;
   return `<span class="notecell" title="${esc(tip)}">${bits.join(" · ")}</span>`;
 }
 
@@ -3135,7 +3139,7 @@ function rowHTML(s, idx, simBar, rank, quals){
   const tierWord = b => {
     const r = ratingFor(s, b);
     return `${quals?.[b] ? quals[b] + " " : ""}${r.noRead ? "no read yet" : r.tier === "—" ? "unrated" : r.tier}`
-      + (r.conf ? `, ${r.conf} confidence` : "") + (r.live ? `, live consensus ${r.live}` : "");
+      + (r.conf ? `, ${r.confWords}` : "") + (r.live ? `, live consensus ${r.live}` : "");
   };
   const rowLabel = `${s.spec} ${s.class}, ${s.role}. Overall ${ov != null ? Math.round(ov) + (only ? `, ${only === "raid" ? "raid" : "Mythic+"} only` : "") : state.source === "projection" ? "no read yet" : "unrated"}. Raid ${tierWord("raid")}, Mythic+ ${tierWord("mplus")}.`;
   // The Class / Role / verdict COLUMNS folded into the spec cell and the drawer
@@ -3849,12 +3853,16 @@ if(META.latestSnapshot){
      the 2026-07-24 D1 audit fixed one function below, reintroduced by a different route.
      Scope it to the series the projection's empirical term ACTUALLY consumes — the zone-54/56
      testing cuts and the Dummy Dome composite — read from the authoritative name map the build
-     now ships (meta.ptrMetricNames), not from a hand-typed list that could drift from it. */
+     now ships (meta.ptrMetricNames), not from a hand-typed list that could drift from it.
+     The sentence is about the forecast, so a row on file is not enough: some cell must have
+     READ that series (audit 2026-12-21, A2). v18 reads the raid rows for their count of logs. */
+  const reads = (b, ...keys) => SPECS.some(s => { const p = s.projection?.[b]?.parts, inputs = p?.points ?? p;
+    return !!inputs && keys.some(k => inputs[k] != null); });
   const PTR_EMPIRICAL_LABELS = new Set([
-    ...Object.values(PTRNAMES.raidTestingScore || {}).filter(Boolean),
-    ...Object.values(PTRNAMES.mplusTesting || {}).filter(Boolean),
-    "Dummy Dome rDPS (real-player medians)"
-  ]);
+    ...(reads("raid", "testing", "interest") ? Object.values(PTRNAMES.raidTestingScore || {}) : []),
+    ...(reads("mplus", "testing") ? Object.values(PTRNAMES.mplusTesting || {}) : []),
+    ...(reads("raid", "dummy") || reads("mplus", "dummy") ? ["Dummy Dome rDPS (real-player medians)"] : [])
+  ].filter(Boolean));
   /* Read from `all`, not `stale` (2026-08-20). This states WHERE the frozen forecast's
      empirical term came from — a fact about the record's provenance that does not depend on
      whether those cuts currently count as stale. Sourcing it from `stale` meant the sentence
@@ -3867,14 +3875,7 @@ if(META.latestSnapshot){
   const ptrEmpiricalAll = (Array.isArray(dh.all) ? dh.all : (dh.series || []))
     .filter(x => PTR_EMPIRICAL_LABELS.has(x.label)
       && (!PHASE.ptr || (!!PHASE.ptr.since && String(x.asOf ?? "") >= PHASE.ptr.since)));
-  /* The sentence is about the forecast, so a row on file is not enough: some cell must have
-     READ a test result (audit 2026-12-21, A2). Raid testing rows are stored and shown but the
-     forecast stopped reading them on 2026-12-17, and the page went on naming their date. */
-  const forecastReadsTests = SPECS.some(s => ["raid","mplus"].some(b => {
-    const p = s.projection?.[b]?.parts;
-    return p && (p.testing != null || p.dummy != null);
-  }));
-  const oldest = forecastReadsTests ? ptrEmpiricalAll[0]?.asOf ?? null : null;
+  const oldest = ptrEmpiricalAll[0]?.asOf ?? null;
   const n = stale.length;
   const names = stale.map(s=>s.label).join(" · ");
   // One clause per stalled SOURCE, each with its own date. A single "N Warcraft Logs
@@ -3929,7 +3930,7 @@ if(META.latestSnapshot){
   const tail = retiredNote + `Freshest data we hold is ${esc(dh.latest)}; each row shows its own date. `
     + (oldest ? (FROZEN_FC
         ? `Our ${esc(FC_PATCH)} forecast is the FROZEN pre-launch record (declared ${esc(FROZEN_FC.date)}), not recomputed; its PTR-empirical term came from the ${esc(oldest)} cuts. `
-        : `Our ${esc(FC_PATCH)} projection is recomputed nightly, but its PTR-empirical term still comes from the frozen ${esc(oldest)} cuts. `) : "")
+        : `Our ${esc(FC_PATCH)} forecast is recomputed nightly; the test-realm logs in it were read on ${esc(oldest)}. `) : "")
     + `<details class="dh-series"><summary>Affected: ${n} series</summary>${esc(names)}.</details>`;
   /* On a phone the clause enumeration was 200+px of a 212px banner — the honest headline
      above it is a fraction of that (the CSS comment beside .dh-series has said so since it
@@ -4473,7 +4474,7 @@ function openCompare(focusId){
   if(list.length < 2) return;
   for(const b of ["raid","mplus"]) if(!wclEncounters(b).some(e=>String(e.id)===String(CMP_WCL[b]))) CMP_WCL[b]=wclEncounters(b)[0]?.id || "";
   const tierCell = (s,b)=>{ const c = s.consensus?.[b]; return c ? `<span class="tier" data-t="${esc(c.tier)}">${esc(c.tier)}</span> <span class="mnote">${consensusDisplayScore(c)}/100</span>` : "—"; };
-  const projCell = (s,b)=>{ const p = forecastOf(s,b); return p ? `<span class="tier" data-t="${esc(p.tier)}">${esc(p.tier)}</span> <span class="mnote">${p.score}/100 · confidence ${esc(p.confidence)}</span>` : s.projection?.[b] ? `— <span class="mnote">No ${esc(FC_PATCH)} read yet</span>` : "—"; };
+  const projCell = (s,b)=>{ const p = forecastOf(s,b); return p ? `<span class="tier" data-t="${esc(p.tier)}">${esc(p.tier)}</span> <span class="mnote">${esc(forecastFacts(p))}</span>` : s.projection?.[b] ? `— <span class="mnote">No ${esc(FC_PATCH)} read yet</span>` : "—"; };
   const roles = [...new Set(list.map(s=>s.role))];
   const crossRole = roles.length > 1;
   const brackets = state.sort === "mplus" ? ["mplus","raid"] : ["raid","mplus"];
@@ -4689,7 +4690,10 @@ function renderChanges(){
      built it. `meta.movementScope` is what makes the distinction visible to the client. */
   const scope = META.movementScope;
   const boundary = !!scope && !scope.consensus;
-  if(!moves.length && !dummyMoves.length && !fresh){
+  /* The same for the forecast lane alone (2026-12-23): on the day its model changes, the letters
+     before and after were worked out differently, so the strip says that instead of "▲0 ▼0". */
+  const remade = onProj && !FROZEN_FC && !!scope?.consensus && !scope.projection;
+  if(!moves.length && !dummyMoves.length && !fresh && !remade){
     if(!boundary){ host.hidden = true; host.innerHTML = ""; return; }
     host.hidden = false;
     const era = PHASE.seasonLabels?.[PHASE.liveSeason] ?? PHASE.liveLabel;
@@ -4709,8 +4713,12 @@ function renderChanges(){
       ? ` <span class="mnote">(${x.m.scoreDelta>0?"+":""}${x.m.scoreDelta} pts)</span>` : "";
     return `<button type="button" class="chjump" data-cls="${esc(x.s.class)}" data-spec="${esc(x.s.spec)}"><b>${esc(x.s.spec)} ${esc(x.s.class)}</b> <span class="mnote">${esc(label)}</span> ${x.b==="raid"?"Raid":"M+"} ${esc(x.m.was)} → ${esc(tierNow(x.s,x.b))} <span class="mv" data-d="${x.m.delta>0?'up':'down'}" title="${esc(label)} ${x.b==="raid"?"raid":"M+"} tier ${x.m.delta>0?'rose':'fell'} since ${esc(fmtDate(x.m.since))}${x.m.scoreDelta!=null?`, score ${x.m.scoreDelta>0?"+":""}${x.m.scoreDelta}`:""}">${x.m.delta>0?'▲':'▼'}</span>${sd} <span class="mnote">since ${esc(fmtDate(x.m.since))}</span></button>`;
   };
-  host.innerHTML = `<details class="changes"><summary><b>What changed</b> <span class="mnote">${esc(label)}${META.movementSince?` · since ${esc(fmtDate(META.movementSince))}`:""}</span> — <span class="mv" data-d="up">▲${ups}</span> <span class="mv" data-d="down">▼${downs}</span> tier moves${ptrOk?` · ${dummyMoves.length} Dummy Dome shifts`:""} · ${fresh} specs with fresh info${ptrOk&&META.latestPtrBuild?` · latest PTR build ${esc(fmtDate(META.latestPtrBuild))}`:""}</summary>
-    <div class="chlist">${moves.map(line).join("") || `<span class='mnote'>No ${esc(label)} tier moves since the baseline.</span>`}
+  const lane = remade ? `<span class="mnote">${esc(label)}</span> — new method, no earlier letters to compare with`
+    : `<span class="mnote">${esc(label)}${META.movementSince?` · since ${esc(fmtDate(META.movementSince))}`:""}</span> — <span class="mv" data-d="up">▲${ups}</span> <span class="mv" data-d="down">▼${downs}</span> tier moves`;
+  const still = remade ? `We now work this forecast out in a new way, so its letters can't be compared with the ones before. Arrows return once a later update can be compared with this one.`
+    : `No ${esc(label)} tier moves since the baseline.`;
+  host.innerHTML = `<details class="changes"><summary><b>What changed</b> ${lane}${ptrOk?` · ${dummyMoves.length} Dummy Dome shifts`:""} · ${fresh} specs with fresh info${ptrOk&&META.latestPtrBuild?` · latest PTR build ${esc(fmtDate(META.latestPtrBuild))}`:""}</summary>
+    <div class="chlist">${moves.map(line).join("") || `<span class='mnote'>${still}</span>`}
     ${dummyMoves.map(s=>`<button type="button" class="chjump" data-cls="${esc(s.class)}" data-spec="${esc(s.spec)}"><b>${esc(s.spec)} ${esc(s.class)}</b> Dummy Dome rank ${s.ptrDummy.rankDelta>0?'climbed':'fell'} ${Math.abs(s.ptrDummy.rankDelta)} <span class="mnote">(now #${s.ptrDummy.rank}/${s.ptrDummy.of})</span></button>`).join("")}</div>
     ${freshSpecs.length?`<details class="chfresh"><summary>${freshSpecs.length} specs with fresh info</summary><div class="chlist">${freshSpecs.map(s=>`<button type="button" class="chjump" data-cls="${esc(s.class)}" data-spec="${esc(s.spec)}"><b>${esc(s.spec)} ${esc(s.class)}</b> <span class="mnote">new take or tuning in the last ${NEW_WINDOW_DAYS} days</span></button>`).join("")}</div></details>`:""}
     </details>`;
@@ -4742,13 +4750,16 @@ function renderMovers(){
     const p = forecastOf(s, b), c = s.consensus?.[b];
     if(p?.score == null || c?.score == null || !p.tier || !c.tier) continue;
     if(p.tier === c.tier) continue; // a letter change is the threshold — score jitter is not news
-    rows.push({ s, b, delta: p.score - c.score, from: c.tier, to: p.tier, conf: p.confidence });
+    /* The gap to live also holds the pull toward the role's average, which is not news from the
+       patch (2026-12-23). While the forecast is live, the patch's own evidence must point the same way. */
+    if(!FROZEN_FC && Math.sign(cyclePoints(p)) !== Math.sign(p.score - c.score)) continue;
+    rows.push({ s, b, delta: p.score - c.score, from: c.tier, to: p.tier, conf: confidenceWords(p) });
   }
   if(!rows.length){ host.hidden = true; host.innerHTML = ""; return; }
   rows.sort((a,z)=> z.delta - a.delta);
   const risers = rows.filter(r=>r.delta>0).slice(0,5);
   const fallers = rows.filter(r=>r.delta<0).slice(-5).reverse();
-  const cell = r => `<button type="button" class="chjump mvr" data-cls="${esc(r.s.class)}" data-spec="${esc(r.s.spec)}" title="${esc(`${r.s.spec} ${r.s.class} — live ${r.b==="raid"?"raid":"M+"} consensus ${r.from}, our ${FROZEN_FC ? `frozen ${FROZEN_FC.date}` : FC_PATCH} forecast ${r.to} (${r.conf} confidence). A forecast, not a source.`)}">
+  const cell = r => `<button type="button" class="chjump mvr" data-cls="${esc(r.s.class)}" data-spec="${esc(r.s.spec)}" title="${esc(`${r.s.spec} ${r.s.class} — live ${r.b==="raid"?"raid":"M+"} consensus ${r.from}, our ${FROZEN_FC ? `frozen ${FROZEN_FC.date}` : FC_PATCH} forecast ${r.to} (${r.conf}). A forecast, not a source.`)}">
       <b>${esc(r.s.spec)}</b> <span class="mnote">${esc(r.s.class)} · ${r.b==="raid"?"Raid":"M+"}</span>
       <span class="mvr-t">${esc(r.from)} → ${esc(r.to)}</span>
       <span class="mvr-d" data-d="${r.delta>0?'up':'down'}">${r.delta>0?"+":""}${r.delta} pts</span>
@@ -4763,8 +4774,8 @@ function renderMovers(){
      after SETTLE_DAYS, so a verdict here would overclaim what the data can support. */
   const basis = FROZEN_FC ? "The frozen forecast uses the evidence available on its declaration date." : forecastBasisSentence();
   const moversTitle = FROZEN_FC ? "Forecast vs. live consensus" : `Into ${esc(FC_PATCH)} — biggest movers`;
-  host.innerHTML = `<details class="movers"><summary><b>${moversTitle}</b> <span class="mnote">${FROZEN_FC ? `our frozen ${esc(FROZEN_FC.date)} forecast against today's live reading — ${FORECAST_REPORT ? 'current comparison; settled report below' : 'not yet a grade'}` : `our forecast vs the live consensus`} · ${movedSpecs} of ${SPECS.length} specs change tier</span></summary>
-    <p class="mnote mvr-note"><b>Our ${esc(FC_PATCH)} forecast</b> — ${esc(basis)} Points show the difference from live consensus. Open a spec to see its inputs.</p>
+  host.innerHTML = `<details class="movers"><summary><b>${moversTitle}</b> <span class="mnote">${FROZEN_FC ? `our frozen ${esc(FROZEN_FC.date)} forecast against today's live reading — ${FORECAST_REPORT ? 'current comparison; settled report below' : 'not yet a grade'}` : `our forecast vs the live consensus`} · ${movedSpecs} of ${SPECS.length} specs change tier${FROZEN_FC ? "" : ` on ${esc(FC_PATCH)} evidence`}</span></summary>
+    <p class="mnote mvr-note"><b>Our ${esc(FC_PATCH)} forecast</b> — ${esc(basis)} Points show the difference from live consensus.${FROZEN_FC ? "" : ` A spec is listed only when its ${esc(FC_PATCH)} evidence points the same way.`} Open a spec to see its inputs.</p>
     <div class="mvr-cols">
       <div><p class="d-h">${FROZEN_FC ? "Forecast above live" : `Rising into ${esc(FC_PATCH)}`}</p><div class="chlist">${risers.map(cell).join("") || "<span class='mnote'>None.</span>"}</div></div>
       <div><p class="d-h">${FROZEN_FC ? "Forecast below live" : `Falling into ${esc(FC_PATCH)}`}</p><div class="chlist">${fallers.map(cell).join("") || "<span class='mnote'>None.</span>"}</div></div>
@@ -5232,9 +5243,6 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
     A.sortDir = -1;
   }
   let opener = null;
-  // tierEl() keeps its own copy function-scoped; this view needs the same glyphs for the
-  // projection column's confidence dots.
-  const CONF_GLYPH = { high: "●●●", medium: "●●○", low: "●○○", "prior-only": "○○○" };
   // The open cycle's label, for the PTR columns' tooltips. They said "12.1 PTR" outright and
   // named that cycle's Warcraft Logs zones, over series keyed to whichever cycle is open.
   const PTRL = PHASE.ptr?.label ?? "PTR";
@@ -5277,7 +5285,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
         names:{ DPS:"SimC nightly Patchwerk DPS", Tank:null, Healer:null } },
       { key:"roby", label:"PTR testing", era:"ptr", tip:`${PTRL} Mythic raid testing, 99th percentile (Robydoby). DPS and healers — no tank cut published.`,
         names:PTRNAMES.robydoby },
-      { key:"ptr", label:"PTR score", era:"ptr", scoreWhenUnranked:true, tip:`${PTRL} raid testing score, normalized 0–100 (Warcraft Logs). Shown for reference; our forecast does not use it. A row below the 10-parse rank floor shows the score itself, dimmed and unranked.`,
+      { key:"ptr", label:"PTR score", era:"ptr", scoreWhenUnranked:true, tip:`${PTRL} raid testing score, normalized 0–100 (Warcraft Logs). Shown for reference: our forecast reads how many logs each damage spec has, never this score. A row below the 10-parse rank floor shows the score itself, dimmed and unranked.`,
         names:PTRNAMES.raidTestingScore },
       { key:"vapool", label:"PTR bosses", era:"ptr", tip:`Median raw DPS on ${PTRL} raid-testing bosses, pooled (Warcraft Logs). DPS specs only.`,
         names:PTRNAMES.venomousAbyssPool },
@@ -5340,7 +5348,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
       ...(FROZEN_FC ? [] : [{ key:"delta", label:"vs "+live, chip:estimateChip("This gap"),
         tip:`Our ${FC_PATCH} forecast score minus the ${filteringLists() ? "published" : "live"} ${live} consensus score for this bracket, in points on the 0–100 axis. A letter pair shows when the forecast lands in a different tier.` }]),
       { key:"outlook", label:FC_PATCH+" outlook",
-        tip:`Which way the ${L} points for the spec as a whole (not per bracket): from its writeup when one is on file, else the experts' takes, else the balance of buff and nerf lines in the official notes.` },
+        tip:`Which way the ${L} points for the spec as a whole (not per bracket): from its writeup when one is on file, else the experts' takes, else the balance of buff and nerf lines in the official notes. Our forecast doesn't read this arrow.` },
       { key:"takes", label:"Expert takes", chip:{ text:"on "+L, cls:"ptr", tip:`Opinions about the ${L}, not about the live season` },
         tip:`Takes on the ${L} from the specialists we follow, counted by what each says: buff, nerf, mixed or neutral. Opinion, cited in the spec's card; it never feeds a tier list letter.` },
       { key:"notes", label:L+" notes",
@@ -5514,7 +5522,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
   const consCell = s => { const c = s.consensus && s.consensus[A.bracket];
     return c ? { tier:c.tier, score:c.score, div:c.diverges, tip:"Consensus "+c.tier+" ("+consensusDisplayScore(c)+"/100)" } : { tier:null, score:null, tip:"No ratings yet" }; };
   const projCell = s => { const p = forecastOf(s, A.bracket);
-    return p ? { tier:p.tier, score:p.score, conf:p.confidence, tip:"Our "+FC_PATCH+" forecast"+(FROZEN_FC?" (FROZEN pre-launch record, declared "+FROZEN_FC.date+")":"")+": "+p.tier+" ("+p.score+"/100, confidence "+p.confidence+") — "+p.basis }
+    return p ? { tier:p.tier, score:p.score, conf:p.confidence, confTip:confidenceTip(p), chance:p.parts?.chancePct, tip:"Our "+FC_PATCH+" forecast"+(FROZEN_FC?" (FROZEN pre-launch record, declared "+FROZEN_FC.date+")":"")+": "+p.tier+" ("+forecastFacts(p)+") — "+p.basis }
              : { tier:null, score:null, tip:NO_READ }; };
 
   function cellFor(s, key){
@@ -5558,7 +5566,8 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
     if(c.tier == null) return '<span class="all-none" title="'+esc(c.tip)+'">—</span>';
     return '<span class="tier all-t" data-t="'+esc(c.tier)+'" title="'+esc(c.tip)+'">'+esc(c.tier)+'</span>'
       + (c.div ? `<span class="divmark" title="Sources disagree${SPREAD_MIN != null ? ` by ${SPREAD_MIN}+ points` : ""}">±</span>` : '')
-      + (c.conf ? '<span class="conf" data-c="'+esc(c.conf)+'" title="Evidence strength: '+esc(c.conf)+'">'+(CONF_GLYPH[c.conf]||"")+'</span>' : '');
+      + (c.conf ? '<span class="conf" data-c="'+esc(c.conf)+'" title="'+esc(c.confTip)+'">'+(CONF_GLYPH[c.conf]||"")+'</span>' : '')
+      + (c.chance == null ? '' : ' <span class="mnote">'+c.chance+'%</span>');
   }
   function rankHtml(c){
     if(c.detail){
@@ -5723,8 +5732,9 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
     ].filter(Boolean);
     const eraNote = noteParts.length ? '<p class="all-eranote" id="all-eranote">'+noteParts.join(' ')+'</p>' : '';
     const kindLegend = (cycleColsOn() ? ' “'+cycleL+' test” means results from the test realm, before release.' : '')
-      + (!proj ? '' : FROZEN_FC ? ' “Frozen” and a date mark our saved pre-launch forecast.' : ' “Our estimate” means this site calculated it.');
-    const cycleLegend = !ccs.length ? '' : ' The '+cycleL+' columns restate each spec’s card so the table can be sorted by them: the forecast’s gap to the live consensus in points, the outlook arrow and what set it, expert takes counted by what they say, the official note lines, and open bugs. None of them is a tier list, and none feeds one.';
+      + (!proj ? '' : FROZEN_FC ? ' “Frozen” and a date mark our saved pre-launch forecast.' : ' “Our estimate” means this site calculated it.')
+      + (proj && SPECS.some(s=>['raid','mplus'].some(b=>forecastOf(s,b)?.parts?.chancePct != null)) ? ' The percentage beside a forecast is its chance of ending up S or A. Most specs do, so even a B can show 50% or more.' : '');
+    const cycleLegend = !ccs.length ? '' : ' The '+cycleL+' columns restate each spec’s card so the table can be sorted by them: the forecast’s gap to the live consensus in points, the outlook arrow and what set it (the forecast doesn’t read it), expert takes counted by what they say, the official note lines, and open bugs. None of them is a tier list, and none feeds one.';
 
     // Removing a focused, edited number input can fire another change while
     // innerHTML is still replacing it. Retire old handlers before removing nodes.

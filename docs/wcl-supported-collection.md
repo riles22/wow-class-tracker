@@ -172,7 +172,9 @@ does not take part. What was measured that day, and why the recipe is shaped as 
 - **Shown, not forecast.** Fed to the forecast it would have been about 82% of a DPS spec's raid
   score and moved 19 of 27 letters, on a weight no graded raid data supports. The published
   model leaves it out and an unpublished trial (v16) reads it, so the 12.2 report card can judge
-  it. The reasons are in `src/render.mjs`, the v15 amendment.
+  it. The reasons are in `src/render.mjs`, the v15 amendment. Since 2026-12-23 the published model
+  (v18) also reads how many of these logs a spec has beside its live popularity, at a small weight.
+  It never reads the score.
 - **M+ testing feeds the forecast once there is enough of it** (zone 64, the same read). Replayed
   from the 12.1 snapshots, its order of the 27 DPS specs against the +28 settled M+ consensus was
   .29 to .31 (Spearman) while the median spec had 56 to 70 runs, and .52 to .72 from 85 up. The

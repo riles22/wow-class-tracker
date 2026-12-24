@@ -141,7 +141,7 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 ### `data/sources.json`
 - Kinds: `tier-list` (needs `scale`), `metrics`, `notes-feed`, `reference`, `community`. Each page
   has `bracket`, `role`, `url`, `snapshot`, and optional `label`, `published` (the page's own date,
-  never after `snapshot`), `seasonVerified` and `ancillary`.
+  never after `snapshot`), `seasonVerified`, `ancillary` and `author`.
 - **A list counts for a bracket only when its pages describe the live season**
   (`seasonVerified` equals `PHASES.liveSeason`). The refresh writes what the page shows. A wrong
   label either averages in a stale list or silently shrinks the consensus.
@@ -152,6 +152,8 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 - `data/season-final.json` is written only by `node src/freeze-season.mjs` and is append-only.
 - `ancillary: true` marks Archon pages that feed numbers (survivability, Heroic rankings), outside
   the season gate. Only a reviewed human edit adds or removes it.
+- `author` names the registered creator who writes a page. Where the forecast reads it as a next-season
+  list, that creator's own reads stand aside. A reviewed edit too.
 - `era: "ptr"` keeps a list out of the consensus. Do not retype a live source to it: that empties
   the consensus at the flip.
 - Every URL is https and on an approved host (`src/validate.mjs`). A new host is a reviewed edit.
@@ -208,23 +210,29 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 ## The forecast
 
 - `projectionFor` in `src/render.mjs` computes it. Never write `spec.projection` by hand, and change
-  weights in code only. PROJECTION_VERSION 17 is one weighted average: next-patch lists .60, PTR
-  test numbers .45, creators who rank every spec (.30 for one, .40 for two, .45 for three), a class
-  specialist panel .30, the live consensus .10. The role's average fills what is missing up to .80, so
-  last season's letter never inherits it. Why: `docs/forecast-research-2026-12-21.md`.
-- A specialist panel is `EXPERT_QUORUM` = 3 distinct current voices in the bracket, or one for a
-  healer. Writeup verdicts and buff and nerf line counts are shown and never scored. M+ testing is
-  read for DPS only, raid testing not at all (2026-12-17). `MIN_RANK_N` is 10.
-- **A cell with no evidence from the coming patch prints "No read" and the live grade, never a
-  letter** (`hasForecast`; `forecastOf` on the page). It is still saved and graded.
-- Three others run unpublished: v15 (the model before v17, the `rival`), v13 and v16 (v15 plus raid
-  testing). The 12.2 report card grades all four. **Do not retune before both 12.2 checkpoints are
-  graded.**
-- **A cycle reads only its own evidence.** Writeups, Dummy Dome rows, meta reads and feed lines must
-  be dated on or after `PHASES.ptr.since`, and meta reads must name the cycle's marker. Takes are
-  matched by their marker. Opinions older than a spec's latest tuning do not count.
-- Confidence is the weight of the evidence present: low below .45, medium from .45, high from .90.
-  "prior-only" means none.
+  weights in code only. PROJECTION_VERSION 18 starts each spec at its role's average. Each input pulls
+  it by how well that input has matched the outcome in past seasons: a match of r weighs r²/(1−r²)
+  and the average weighs 1. Why: `docs/forecast-research-2026-12-23.md`.
+- The matches: next-season lists .55 for one, .605 for more; M+ test logs up to .65 (DPS, by number of
+  logs); creators who rank every spec .35 to .40; class specialists .20 for one, up to .45; today's
+  top-key ratings .30 for DPS, .40 for healers, .25 for tanks; raid tanks' live lists .25; how many
+  raid test logs a DPS spec has .20. Never read: how well specs scored in raid tests, writeup verdicts,
+  tuning-line counts, set strength, the Dummy Dome.
+- Specialists count from one voice, or three for a tank. A class creator who judged half of the healers
+  this cycle ranks them. `EXPERT_QUORUM` = 3 now serves only the outlook arrow and the older models.
+  `MIN_RANK_N` is 10.
+- **"No read" is only for a cell with no input at all** (`hasForecast`; `forecastOf` on the page). One
+  resting on live results alone is `prior-only` and marked ○○○. The printed score is spread out to show
+  an order; the chance of ending up S or A comes from the unspread one, to the nearest 5%. Most specs do
+  end up there, so a B can show 50% or more: every place that explains the chance says so.
+- Four others run unpublished: v17 (`former`), v15 (`rival`), v16 (`trial`) and v13 (`shadow`). The
+  12.2 report card grades all five. v18 was the owner's second exception (2026-12-23). **Do not retune
+  before both 12.2 checkpoints are graded.**
+- **Live standing aside, a cycle reads only its own evidence.** Writeups, Dummy Dome rows, meta reads
+  and feed lines must be dated on or after `PHASES.ptr.since`, and meta reads must name the cycle's
+  marker. Takes are matched by their marker. An opinion older than a spec's latest tuning counts as
+  half a voice, and a creator's newer read replaces the older one.
+- Confidence is the match to expect of the whole estimate: high from .70, medium from .50, low below.
 - The forecast reads the consensus and never feeds it.
 - At launch the owner runs `node src/snapshot.mjs --frozen` on the last pre-launch refresh. It refuses
   after the switch, and refuses a second freeze in a cycle without `--refreeze`. That

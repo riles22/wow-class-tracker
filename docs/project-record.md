@@ -161,6 +161,38 @@
   - *The forecast can be found.* The patch chip opens it in place, and a folded table under the grid
     puts its letters into the served page. It added no page and no sitemap entry, because Google was
     still working through the last ones.
+- **2026-12-23: v18 becomes the published forecast and v17 the unpublished `former` model.** Owner
+  request: "the best and most informative prediction model that we can have". This reopens "do not
+  retune before both 12.2 checkpoints are graded" a second time, and the rule stands again from here.
+  The evidence, the tables and the limits are in `docs/forecast-research-2026-12-23.md`.
+  - *Why so soon.* v17 dropped every opinion older than a spec's latest tuning. Eclipse post 11 had just
+    tuned 24 specs, so 67 of 80 cells said "No read" beside the live grade. On 12.1 the cells v17 would
+    have left blank were .81 letter steps off under v18 and 1.30 off at the live grade.
+  - *What it was tested on.* 92 saved tier-list pages back to 2022, 21 older videos by one creator who
+    ranks every spec, Warcraft Logs rankings back to 2013, and seven dates of 12.1. The averages for
+    v18 and v17: order .45 and .40, main letters 39.6 and 39.7, letter steps off .77 and .83. So it
+    orders specs better and lands closer, and does not get more exact letters.
+  - *Tried and refused:* set strength (−.13), size of buffs and nerfs (.06), tuning lines (.05), writeup
+    verdicts (.17), M+ logs as a hint for raid, heavier class specialists, a curve for each creator, and
+    forcing the usual number of each letter.
+  - *Petko joined the general creators.* Petko writes Icy Veins' M+ lists, and the rule had been that a
+    list's own author is not read a second time. The page's `author` keeps that promise more exactly: the
+    videos count until the list they became is read for that cell, and then they stand aside.
+  - *Murlok and Archon ratings are now a forecast input.* They stay numbers everywhere else: hard rule 3
+    is about what feeds the live letters.
+  - *The chance is printed beside what it would be with no evidence*, because 64% of settled Season 2
+    grades were S or A and "65% likely" sounds like praise without it. A B can show 50% or more for the
+    same reason, and every place that explains the chance says so.
+  - *"Biggest movers" lists a spec only when the cycle's own evidence points the same way.* Otherwise a
+    pull toward the role's average would read as a prediction of buffs or nerfs.
+  - *What an independent review changed before release.* It found 13 problems. ○○○ now says "too little"
+    evidence, because the card can show a writeup or two tank specialists that do not count. The saved
+    reasons name the season they read, because a frozen forecast is still on the page after the switch.
+    The chance stays visible after the switch too. A list's author is now also left out of the
+    specialists and of the other bracket's read. "What changed" says when the method changed.
+  - *No smallest number of logs for raid testing interest.* One log takes raid Outlaw from A to B. A floor
+    of ten was tried on 12.1 and made the raid damage order worse (.30 against .38): hardly being tested
+    is the signal.
 
 ---
 

@@ -5,11 +5,15 @@ import { expertRead, EXPERT_MIN, dataHealth, fightLabels, metricRanks, outlookFo
 import { forecastScope, ptrMetricNamesFor, frozenForecastActive, phasePatch, SNAPSHOT_PHASE } from "../src/render.mjs";
 import { BUILD_REALMS, buildRealmOf, feedEntryLabel, comparePatchVersions, PATCH_VERSION } from "../src/render.mjs";
 import { retainedRatings, latestSpecTuning, eligibleWriteup } from "../src/render.mjs";
-import { hasForecast, PROJECTION_MODELS, SHADOW_PROJECTION_VERSION, TRIAL_PROJECTION_VERSION, RIVAL_PROJECTION_VERSION, projections, publicationPayload, applyFrozenForecast } from "../src/render.mjs";
+import { hasForecast, PROJECTION_MODELS, UNPUBLISHED_MODELS, SHADOW_PROJECTION_VERSION, TRIAL_PROJECTION_VERSION, RIVAL_PROJECTION_VERSION, FORMER_PROJECTION_VERSION, projections, publicationPayload, applyFrozenForecast } from "../src/render.mjs";
+import { LIVE_SERIES, measuredField, normalPoint, normalShare, shownChance } from "../src/render.mjs";
 import { PHASES } from "../src/normalize.mjs";
+import { ARCHON_SERIES } from "../src/archon-capture.mjs";
+import { STABLE_SERIES } from "../src/stable-metric-parsers.mjs";
 
-/* The published model is v17; its cases are at the end of this file and pass V17. The fixtures
-   below pin v15, which runs unpublished as the rival, so the wrapper defaults to it.
+/* The published model is v18; its cases are at the end of this file and pass V18, after those of
+   v17, which it replaced. The fixtures below pin v15, which runs unpublished as the rival, so the
+   wrapper defaults to it.
    v15 uses v14's D3 weights and keeps v13 as its unpublished shadow (render.mjs, the v15
    note). Fixtures that pin v13's exact arithmetic pass V13 on purpose: that arithmetic
    still runs every build. v14's own arithmetic has its tests at the end of this file. */
@@ -2316,9 +2320,11 @@ test("v15 retires views overtaken by 12.2 tuning and preserves the historical sh
     assert.equal(s.outlook.direction, "down");
     assert.equal(s.outlook.latestTuning, "2026-12-10");
     projections([s], NUDGE_SCALES, { takes }, [], OPEN_122);
-    const p = s.rivalProjection[bracket], shadow = s.shadowProjection[bracket], now = s.projection[bracket];
-    assert.deepEqual([now.parts.panelCreators, hasForecast(now)], [0, false], "the published model drops the overtaken view too");
-    assert.match(now.basis, /opinions before 2026-12-10 excluded/);
+    const p = s.rivalProjection[bracket], shadow = s.shadowProjection[bracket], former = s.formerProjection[bracket], now = s.projection[bracket];
+    assert.deepEqual([former.parts.panelCreators, hasForecast(former, 17)], [0, false], "v17 drops the overtaken view too, and then has nothing to print");
+    assert.match(former.basis, /opinions before 2026-12-10 excluded/);
+    assert.deepEqual([now.parts.aged, hasForecast(now)], [1, true], "the published model counts it as half a voice instead");
+    assert.match(now.basis, /one read is from before the 2026-12-10 tuning and counts for less/);
     assert.deepEqual([p.tier, p.score, p.parts.expertCreators], ["A", expected, null]);
     assert.match(p.basis, /opinions before 2026-12-10 excluded/);
     assert.deepEqual([shadow.tier, shadow.score], ["A+", prior + 4]);
@@ -2346,9 +2352,10 @@ test("v15 uses the same tuning cutoff for takes, writeups and meta notes and kee
     s.outlook = outlookForScoped(s, feed, takes, OPEN_122);
     assert.equal(s.outlook.direction, current ? "down" : "up");
     projections([s], NUDGE_SCALES, { takes, metaNotes }, [], OPEN_122);
-    const p = s.rivalProjection.raid.parts, now = s.projection.raid.parts;
+    const p = s.rivalProjection.raid.parts, former = s.formerProjection.raid.parts, now = s.projection.raid.parts;
     assert.deepEqual([p.shift, p.expertCreators, p.nudgeRequested], current ? [-10, 1, 3] : [4, null, 0]);
-    assert.deepEqual([now.generalCreators, now.panelCreators], current ? [2, 1] : [0, 0], "and the published model reads the same evidence");
+    assert.deepEqual([former.generalCreators, former.panelCreators], current ? [2, 1] : [0, 0], "and v17 reads the same evidence");
+    assert.deepEqual([now.voices, now.aged], [{ general: 2, panel: 1 }, current ? 0 : 3], "the published model hears all three on both dates, and half of each before the cutoff");
     assert.equal(s.shadowProjection.raid.parts.shift, -10);
     assert.equal(s.shadowProjection.raid.parts.nudgeRequested, 3);
   }
@@ -2462,7 +2469,7 @@ test("evidence window: Dummy Dome rows of a closed cycle are neither scored nor 
   // projectionFor refuses a stale composite even if one is still on the row
   const cell = asOf => projectionForScoped({ class: "X", spec: "D", role: "DPS",
     consensus: { raid: { score: 60 } }, ptrDummy: { score: 90, asOf } },
-    "raid", PROJ_SCALES, [], [], [], null, OPEN_122);
+    "raid", PROJ_SCALES, [], [], [], null, OPEN_122, PROJECTION_MODELS[17]);
   assert.equal(cell("2026-08-10").parts.dummy, null);
   assert.equal(cell("2026-08-10").score, 60);
   assert.equal(cell("2026-12-04").parts.dummy, 90);
@@ -2539,9 +2546,13 @@ test("frozenForecastActive: an artifact renders only while the running phase bel
 
 /* ---- v14 (D3) and its v13 shadow (2026-12-04; audit 2026-10-04 F34, F36) ---- */
 
-test("v17 is published beside v15, v13 and v16, all on the D3 weights and one frozen model table", () => {
-  assert.deepEqual([PROJECTION_VERSION, RIVAL_PROJECTION_VERSION], [17, 15]);
-  for (const model of [PROJECTION_MODELS[PROJECTION_VERSION], V15]) {
+test("v18 is published beside v17, v15, v13 and v16, in one frozen model table; the older ones keep the D3 weights", () => {
+  assert.deepEqual([PROJECTION_VERSION, FORMER_PROJECTION_VERSION, RIVAL_PROJECTION_VERSION], [18, 17, 15]);
+  assert.deepEqual({ ...UNPUBLISHED_MODELS }, { shadow: 13, trial: 16, rival: 15, former: 17 }, "what 12.2 grades beside the published forecast");
+  const published = PROJECTION_MODELS[PROJECTION_VERSION];
+  assert.equal(published.weights, undefined, "v18 has matches, not weights");
+  assert.ok([published, published.measured, ...Object.values(published.measured).filter(v => typeof v === "object")].every(Object.isFrozen), "the matches are code, never mutable state");
+  for (const model of [PROJECTION_MODELS[FORMER_PROJECTION_VERSION], V15]) {
     assert.ok(Object.isFrozen(model) && model.currentOpinions);
     assert.deepEqual(model.weights, V14.weights);
   }
@@ -2629,11 +2640,14 @@ test("no published model reads raid testing; the trial is v15 with it", () => {
     metrics: rank ? [{ bracket: "raid", name: RAID_TESTING, rank, of: 27 }] : [] });
   const run = rank => { const s = [spec(rank)]; projections(s, PROJ_SCALES, null, [], MODEL_SCOPE); return s[0]; };
   const [none, top, bottom] = [run(null), run(1), run(27)];
-  assert.equal(top.projection.raid.score, none.projection.raid.score);
-  assert.equal(bottom.projection.raid.score, none.projection.raid.score);
-  assert.equal(top.projection.raid.parts.testing, null);
-  assert.equal(top.projection.raid.parts.testingEligible, false, "refused, not missing");
-  assert.equal(top.projection.raid.confidence, "prior-only", "a number the model refuses is not evidence for it");
+  for (const lane of ["projection", "formerProjection"]) {
+    assert.deepEqual(top[lane].raid, none[lane].raid, lane);
+    assert.deepEqual(bottom[lane].raid, none[lane].raid, lane);
+  }
+  assert.equal(top.formerProjection.raid.parts.testing, null);
+  assert.equal(top.formerProjection.raid.parts.testingEligible, false, "refused, not missing");
+  assert.equal(top.formerProjection.raid.confidence, "prior-only", "a number the model refuses is not evidence for it");
+  assert.equal(top.projection.raid.confidence, "none");
   assert.ok(top.trialProjection.raid.score > bottom.trialProjection.raid.score, "the trial does read it");
   assert.deepEqual(top.trialProjection.mplus.score, top.rivalProjection.mplus.score, "M+ is untouched");
   const state = snapshotStateOf([top])["X|S"];
@@ -2641,8 +2655,8 @@ test("no published model reads raid testing; the trial is v15 with it", () => {
   assert.equal("trialProjection" in publicationPayload({ specs: [top], community: null, creatorTakes: null }).specs[0], false, "never on the page");
 });
 
-/* v17 (2026-12-21): the published model. Every expected number is worked by hand from the
-   weights in the model's own row, with a role average of 60. */
+/* v17 (2026-12-21): published for two days, unpublished since v18. Every expected number is worked
+   by hand from the weights in the model's own row, with a role average of 60. */
 const V17 = PROJECTION_MODELS[17];
 const rivalCell = (over = {}, { notes = [], takes = [], average = 60 } = {}) => {
   const s = { class: "X", spec: "S", role: "DPS", consensus: { raid: { score: 90 } },
@@ -2701,17 +2715,222 @@ test("v17: evidence displaces the average, and the verdict and line tally add no
   assert.equal(full.parts.publisherShares.find(p => p.publisher === "icyveins").pct, 60.9, ".10 and .60 of 1.15, both Icy Veins");
 });
 
+/* v18 (2026-12-23): the published model. A read whose match with settled lists is r weighs
+   r²/(1−r²) against a role average that weighs 1. Its size z is in spreads, and a spread is 15
+   points. For one read alone that gives 60 + 15·r·z before the stretch and 60 + 15·z·√r after it.
+   Every expected number below is worked from that rule, not copied from the code. */
+const V18 = PROJECTION_MODELS[18];
+const newCell = (over = {}, { notes = [], takes = [], average = 60, bracket = "raid", sources = [], scales = NUDGE_SCALES, field = null } = {}) => {
+  const s = { class: "X", spec: "S", role: "DPS", ...over };
+  const said = ([creator, sentiment, more]) => opinion(s, creator, { sentiment, bracket, ...more });
+  return projectionForScoped(s, bracket, scales, notes.map(said), sources, takes.map(said), null, OPEN_122, V18, average, field);
+};
+const fieldOf = (specs, takes = [], scope = OPEN_122) => measuredField(specs, { takes, scope, model: V18 });
+
+test("v18: a creator who ranks every spec moves a forecast by what such reads have been worth", () => {
+  const strong = newCell({}, { notes: [["a", "positive"]] });
+  assert.deepEqual([strong.tier, strong.score, strong.confidence], ["A", 72, "low"], "60 + 15 × 1.333 × √.35 = 71.8");
+  assert.deepEqual([strong.parts.roleAverage, strong.parts.points, strong.parts.voices, strong.parts.match], [60, { general: 12 }, { general: 1 }, 0.35]);
+  assert.ok(Math.abs(strong.parts.evidenceWeight - 0.35 ** 2) < 0.001, "12% of the forecast: the role average is the other 88%");
+  assert.equal(strong.basis, "role average 60 · creators who compare classes +12 (1 creator)");
+  assert.equal(newCell({}, { notes: [["a", "negative"]] }).score, 48);
+  assert.match(newCell({}, { notes: [["a", "negative"]] }).basis, /compare classes −12 /);
+  const average = newCell({}, { notes: [["a", "neutral"]] });
+  assert.deepEqual([average.score, average.confidence, average.parts.points], [60, "low", { general: 0 }], "'average' is a read, so it is evidence");
+  assert.equal(newCell({}, { notes: [["a", "positive"], ["b", "positive"]] }).score, 72, "a second voice adds little: 72.4");
+  assert.equal(newCell({}, { notes: [["a", "positive"], ["b", "positive"], ["c", "positive"]] }).score, 73);
+  assert.equal(newCell({}, { notes: [["a", "positive"], ["b", "negative"]] }).score, 60, "opposite reads cancel to the average");
+  assert.equal(newCell({}, { notes: [["a", "positive"]], average: 70 }).score, 82, "every role starts from its own average");
+  assert.equal(newCell({}, { notes: [["a", "positive"]], average: null }), null, "with no average anywhere there is no number to give");
+});
+
+test("v18: one creator is one voice, and their newest video of this cycle speaks for them", () => {
+  const changed = newCell({}, { notes: [["a", "positive", { date: "2026-12-05" }], ["a", "negative"]] });
+  assert.deepEqual([changed.score, changed.parts.voices], [48, { general: 1 }]);
+  const both = newCell({}, { notes: [["a", "positive"], ["a", "negative"]] });
+  assert.deepEqual([both.score, both.parts.voices], [60, { general: 1 }], "two claims of one day are averaged");
+  for (const [why, more] of [["superseded", { superseded: true }], ["the live season", { patchContext: "Season 2 live" }],
+    ["the closed cycle", { patchContext: "12.1 PTR" }], ["before the cycle opened", { date: "2026-12-02" }]]) {
+    const cell = newCell({}, { notes: [["a", "positive", more]], takes: [["b", "buff", more]] });
+    assert.deepEqual([cell.confidence, cell.score, cell.parts.points], ["none", 60, {}], why);
+  }
+});
+
+test("v18: a read from before the spec's latest tuning counts as half a voice and says it counts for less", () => {
+  const tuned = { outlook: { latestTuning: "2026-12-12" } };
+  const old = newCell(tuned, { notes: [["a", "positive"]] });
+  assert.deepEqual([old.score, old.parts.points, old.parts.aged, old.parts.match], [71, { general: 11 }, 1, 0.303], "half a voice: 60 + 15 × 1.333 × √.303 = 71.0");
+  assert.match(old.basis, / · one read is from before the 2026-12-12 tuning and counts for less$/);
+  // Half a voice is not half the effect: what each keeps of the weight a current read has beside the average.
+  const kept = said => { const weight = over => { const r2 = newCell(over, said).parts.match ** 2; return r2 / (1 - r2); }; return Math.round(100 * weight(tuned) / weight({})); };
+  assert.deepEqual([kept({ notes: [["a", "positive"]] }), kept({ takes: [["a", "buff"]] })], [72, 49], "a ranking creator keeps 72%, a specialist about half");
+  assert.equal(newCell({ outlook: { latestTuning: "2026-12-10" } }, { notes: [["a", "positive"]] }).parts.aged, 0, "a read of the same day is current");
+  const mixed = newCell(tuned, { notes: [["a", "positive", { date: "2026-12-12" }], ["b", "negative"]] });
+  assert.deepEqual([mixed.score, mixed.parts.aged], [64, 1], "the current read outweighs the overtaken one");
+  assert.match(newCell(tuned, { notes: [["a", "positive"], ["b", "positive"]] }).basis, /2 reads are from before the 2026-12-12 tuning and count for less$/);
+});
+
+test("v18: class specialists count by their number, tanks only as three", () => {
+  const panel = (n, over = {}) => newCell(over, { takes: Array.from({ length: n }, (_, i) => [`c${i}`, "buff"]) });
+  assert.deepEqual([1, 4, 6, 9].map(n => panel(n).score), [69, 73, 73, 73], "60 + 20·√(.20·√n), held at a match of .45");
+  assert.deepEqual([panel(1).parts.points, panel(1).parts.voices, panel(9).parts.match], [{ panel: 9 }, { panel: 1 }, 0.45]);
+  assert.deepEqual([panel(2, { role: "Tank" }).confidence, panel(3, { role: "Tank" }).score], ["none", 72]);
+  // The card shows the takes of one or two tank specialists, so the forecast says why it leaves them out.
+  assert.equal(panel(2, { role: "Tank" }).basis, "role average 60 · 2 class specialists, too few to count (a tank needs 3)");
+  assert.match(panel(1, { role: "Tank" }).basis, / · 1 class specialist, too few to count /);
+  assert.doesNotMatch(panel(3, { role: "Tank" }).basis + panel(1).basis + newCell().basis, /too few/);
+  const together = newCell({}, { notes: [["a", "positive"]], takes: [["b", "buff"]] });
+  assert.deepEqual([together.score, together.parts.points], [76, { general: 10, panel: 6 }], "10.8 and 5.6 print as 10 and 6, so that they add up to 76");
+});
+
+test("v18: a class creator who has judged half of the healers ranks healers; no other role works that way", () => {
+  const roster = role => ["H1", "H2", "H3", "H4"].map(spec => ({ class: "X", spec, role }));
+  const takesOn = (specs, creator, bracket = "raid") => specs.map(s => opinion(s, creator, { bracket }));
+  const healers = roster("Healer");
+  const takes = [...takesOn(healers.slice(0, 1), "wide"), ...takesOn(healers.slice(1, 2), "wide", "mplus"), ...takesOn(healers.slice(0, 1), "narrow")];
+  const field = fieldOf(healers, takes);
+  assert.deepEqual([...field.rankers], ["Healer|wide"], "two of four, over both brackets together");
+  const cell = projectionForScoped(healers[0], "raid", NUDGE_SCALES, [], [], takes, null, OPEN_122, V18, 60, field);
+  assert.deepEqual(cell.parts.voices, { general: 1, panel: 1 });
+  const dps = roster("DPS");
+  assert.equal(fieldOf(dps, takesOn(dps, "wide")).rankers.size, 0);
+});
+
+test("v18: a creator's read of the other bracket stands in only for a damage spec nobody ranked in this one", () => {
+  const elsewhere = ["a", "positive", { bracket: "mplus" }];
+  const lent = newCell({}, { notes: [elsewhere] });
+  assert.deepEqual([lent.score, lent.parts.points], [68, { other: 8 }]);
+  assert.match(lent.basis, /creators' M\+ read \+8 \(1 creator\)/);
+  assert.deepEqual(newCell({}, { notes: [elsewhere, ["b", "neutral"]] }).parts.points, { general: 0 });
+  assert.equal(newCell({ role: "Healer" }, { notes: [elsewhere] }).confidence, "none");
+});
+
+test("v18: next-season lists lead, and the person who wrote one is not heard twice", () => {
+  const list = (id, pages) => ({ id, name: id, kind: "tier-list", scale: "icyveins-ptr", era: "ptr", pages });
+  const rated = { ratings: { mplus: { "icyveins-ptr": "A+", "wowhead-ptr": "A+" } } };
+  const cell = (sources, notes = []) => newCell(rated, { bracket: "mplus", scales: PTR_PROJ_SCALES, sources, notes });
+  const one = cell([list("icyveins-ptr")]), two = cell([list("icyveins-ptr"), list("wowhead-ptr")]);
+  assert.deepEqual([one.score, one.confidence, one.parts.ptrListPublishers], [76, "medium", ["icyveins"]], "82 is 1.467 spreads up: 60 + 22 × √.55");
+  assert.deepEqual([two.score, two.confidence, two.parts.ptrListCount], [77, "medium", 2]);
+  const pages = role => [{ bracket: "mplus", role, author: "Petko" }], petko = ["Petko", "positive"];
+  for (const role of ["DPS", "All"]) assert.deepEqual(cell([list("icyveins-ptr", pages(role))], [petko]).parts.points, { ptrList: 16 }, role);
+  assert.deepEqual(cell([list("icyveins-ptr", pages("DPS"))], [petko, ["b", "positive"]]).parts.voices, { general: 1 }, "someone else's read still counts");
+  assert.deepEqual(cell([list("icyveins-ptr", pages("Healer"))], [petko]).parts.voices, { general: 1 }, "a page for another role says nothing about this one");
+  assert.deepEqual(cell([{ ...list("icyveins-ptr", pages("DPS")), kind: "metrics" }], [petko]).parts.voices, { general: 1 }, "nor does a page the forecast does not read");
+  const own = more => newCell(rated, { bracket: "mplus", scales: PTR_PROJ_SCALES, sources: [list("icyveins-ptr", pages("DPS"))], ...more }).parts;
+  assert.deepEqual(own({ takes: [["Petko", "buff"], ["b", "buff"]] }).voices, { panel: 1 }, "nor is the writer a class specialist beside the list");
+  assert.deepEqual(own({ notes: [["Petko", "positive", { bracket: "raid" }]] }).points, { ptrList: 16 }, "nor lent from the other bracket");
+});
+
+test("v18: M+ test logs count by how many the spec itself has, for damage specs only", () => {
+  const names = ptrMetricNamesFor("12.2 PTR").mplusTesting;
+  const cell = (n, rank = 1, role = "DPS", bracket = "mplus") => newCell({ role, metrics: [{ bracket: "mplus", name: names[role], rank, of: 27, n }] }, { bracket });
+  assert.deepEqual([20, 60, 540].map(n => cell(n).score), [78, 81, 84], "first place is 2.054 spreads up, held short of infinity");
+  assert.deepEqual([cell(60).confidence, cell(540).confidence], ["low", "medium"]);
+  assert.deepEqual([cell(60, 14).score, cell(60, 27).score], [60, 39]);
+  for (const none of [cell(undefined), cell(60, 1, "Healer"), cell(60, 1, "Tank"), cell(60, 1, "DPS", "raid")]) assert.equal(none.confidence, "none");
+  assert.equal(newCell({ metrics: [{ bracket: "mplus", name: ptrMetricNamesFor("12.1 PTR").mplusTesting.DPS, rank: 1, of: 27, n: 60 }] }, { bracket: "mplus" }).confidence, "none", "the closed cycle's logs");
+  const rated = { ratings: { mplus: { "icyveins-ptr": "A+", "wowhead-ptr": "A+" } }, metrics: [{ bracket: "mplus", name: names.DPS, rank: 1, of: 27, n: 540 }] };
+  const sources = ["icyveins-ptr", "wowhead-ptr"].map(id => ({ id, name: id, kind: "tier-list", scale: "icyveins-ptr", era: "ptr" }));
+  const strong = newCell(rated, { bracket: "mplus", scales: PTR_PROJ_SCALES, sources });
+  assert.deepEqual([strong.score, strong.confidence], [87, "high"], "two lists and plenty of logs are the strongest evidence there is");
+});
+
+test("v18: today's standing is the top-key ratings in M+ and the live lists for raid tanks, and nothing else", () => {
+  const [murlok, archon] = LIVE_SERIES.keys;
+  const row = ({ source, name }, value) => ({ bracket: "mplus", source, name, value });
+  const peers = (role, metrics = i => [row(murlok, 3000 + 10 * i), row(archon, 200 + i)]) => [0, 1, 2, 3].map(i => ({ class: "X", spec: `P${i}`, role,
+    metrics: metrics(i), consensus: { raid: { score: [40, 60, 80, null][i] } } }));
+  const cell = (specs, i, bracket = "mplus", role = specs[i].role) => projectionForScoped(specs[i], bracket, NUDGE_SCALES, [], [], [], null, OPEN_122, PROJECTION_MODELS[18], 60, fieldOf(specs));
+  for (const [role, score] of [["DPS", 72], ["Healer", 73], ["Tank", 71]]) {
+    const top = cell(peers(role), 3);
+    assert.deepEqual([top.score, top.confidence, Object.keys(top.parts.points)], [score, "prior-only", ["keys"]], role);
+    assert.equal(hasForecast(top), true, "live standing is something to go on, and the page says what it is");
+  }
+  assert.equal(cell(peers("DPS", i => [row(murlok, 3000 + 10 * i)]), 3).score, 71, "one of the two ratings is enough");
+  assert.equal(cell(peers("DPS", i => i < 2 ? [row(murlok, 3000 + 10 * i)] : []), 1).confidence, "none", "two specs are not a field");
+  assert.equal(cell(peers("DPS", () => [row(murlok, 3000)]), 1).confidence, "none", "nor are four equal ones");
+  const tanks = peers("Tank");
+  assert.deepEqual([0, 1, 2, 3].map(i => cell(tanks, i, "raid").score), [51, 60, 69, 60]);
+  assert.deepEqual([cell(tanks, 2, "raid").confidence, cell(tanks, 3, "raid").confidence], ["prior-only", "none"], "a tank with no live grade has no standing");
+  // A frozen forecast keeps this text for months, so it names the season it read and never says "today".
+  const season = `Season ${PHASES.seasonOrder.indexOf(PHASES.liveSeason) + 1}`;
+  assert.equal(cell(peers("DPS"), 3).basis, `role average 60 · ${season} top-key ratings +12`);
+  assert.equal(cell(tanks, 2, "raid").basis, `role average 60 · ${season} tier lists +9`);
+  for (const role of ["DPS", "Healer"]) assert.equal(cell(peers(role), 2, "raid").confidence, "none", `${role}: last season's raid letters carry nothing over`);
+  // Byte for byte what the collectors store: a renamed series would silently blank this input.
+  assert.equal(murlok.name, STABLE_SERIES.murlok.name);
+  assert.ok(ARCHON_SERIES.some(s => s.bracket === "mplus" && s.name === archon.name));
+  assert.ok(ARCHON_SERIES.some(s => s.bracket === "raid" && s.name === LIVE_SERIES.raidShare.name));
+});
+
+/* Pairs of specs with the same live popularity, one with twice the raid test logs its popularity
+   predicts and one with half. The fitted line then runs through the middle of every pair. */
+test("v18: raid testing interest is the count of logs against live popularity; the scores are never read", () => {
+  const field = (pairs, name = ptrMetricNamesFor("12.2 PTR").raidTestingScore.DPS, rank = () => 1) => {
+    const specs = Array.from({ length: pairs * 2 }, (_, i) => ({ class: "X", spec: `R${i}`, role: "DPS", metrics: [
+      { bracket: "raid", source: LIVE_SERIES.raidShare.source, name: LIVE_SERIES.raidShare.name, value: 1 + Math.floor(i / 2) },
+      { bracket: "raid", source: "warcraftlogs", name, value: rank(i), rank: rank(i), of: pairs * 2, n: 16 * (1 + Math.floor(i / 2)) * (i % 2 ? 2 : 0.5) }] }));
+    return { specs, field: fieldOf(specs) };
+  };
+  const cell = ({ specs, field }, i, bracket = "raid") => projectionForScoped(specs[i], bracket, NUDGE_SCALES, [], [], [], null, OPEN_122, V18, 60, field);
+  const eight = field(8);
+  assert.deepEqual([cell(eight, 0).score, cell(eight, 1).score], [53, 67], "one spread each way: 60 ± 15 × √.20");
+  assert.deepEqual([cell(eight, 1).parts.points, cell(eight, 1).confidence], [{ interest: 7 }, "low"]);
+  assert.equal(cell(eight, 1, "mplus").confidence, "none", "it is a raid read");
+  assert.deepEqual(cell(field(8, undefined, i => 16 - i), 1), cell(eight, 1), "how well a spec scored changes nothing");
+  assert.equal(field(7).field.interest.size, 0, "fourteen specs are too few to say what popularity predicts");
+  assert.equal(field(8, "12.1 PTR raid testing score (normalized)").field.interest.size, 0, "the closed cycle's logs");
+});
+
+test("v18: the parts always add up to the score, whatever is in it and wherever it is clamped", () => {
+  const names = ptrMetricNamesFor("12.2 PTR").mplusTesting, sources = [{ id: "icyveins-ptr", name: "Icy Veins (PTR)", kind: "tier-list", scale: "icyveins-ptr", era: "ptr" }];
+  let cells = 0;
+  for (const average of [3.4, 41.37, 60.5, 68.9, 97.2]) for (const sentiment of ["positive", "neutral", "negative"]) for (const rank of [null, 1, 9, 27]) for (const tier of [null, "S", "B+", "C"]) {
+    const s = newCell({ ratings: { mplus: { "icyveins-ptr": tier } }, metrics: rank ? [{ bracket: "mplus", name: names.DPS, rank, of: 27, n: 85 }] : [] },
+      { bracket: "mplus", average, scales: PTR_PROJ_SCALES, sources, notes: [["a", sentiment], ["b", "positive"]], takes: [["c", "nerf"]] });
+    const sum = Object.values(s.parts.points).reduce((a, b) => a + b, s.parts.roleAverage);
+    assert.equal(sum, s.score, JSON.stringify(s.parts));
+    assert.ok(s.score >= 0 && s.score <= 100 && !Object.values(s.parts.points).some(v => Object.is(v, -0)));
+    cells++;
+  }
+  assert.equal(cells, 240);
+});
+
+test("v18: the chance of S or A comes from the estimate before the stretch, beside what the role gives anyone", () => {
+  const near = (value, wanted, why) => assert.ok(Math.abs(value - wanted) <= 0.0011, `${why}: ${value}, not ${wanted}`);
+  const strong = newCell({}, { notes: [["a", "positive"]] }).parts;
+  near(strong.chance, 0.698, "67 before the stretch, with 18.3 points of doubt around it");
+  near(strong.typical, 0.551, "a spec nobody knows anything about, in a role that averages 60");
+  near(newCell({}, { notes: [["a", "negative"]] }).parts.chance, 0.403, "53 before the stretch");
+  const none = newCell();
+  assert.deepEqual([none.parts.chance, none.confidence, none.score, none.basis], [null, "none", 60, "role average 60"], "no input, no chance");
+  assert.equal(snapshotStateOf([{ class: "X", spec: "S", projection: { raid: newCell({}, { notes: [["a", "positive"]] }), mplus: none } }])["X|S"].projection.raid.chance, strong.chance,
+    "the snapshot keeps what was said, so that it can be graded");
+  assert.deepEqual([null, 0, 0.374, 0.376, 0.5, 0.93, 1].map(shownChance), [null, 5, 35, 40, 50, 95, 95], "printed to the nearest 5, never as a certainty");
+});
+
+test("normalShare and normalPoint are the normal curve and its inverse", () => {
+  const near = (value, wanted, slack) => assert.ok(Math.abs(value - wanted) < slack, `${value}, not ${wanted}`);
+  for (const [x, share] of [[0, 0.5], [1.96, 0.975002], [-1, 0.158655], [2.5, 0.99379]]) near(normalShare(x), share, 1e-6);
+  for (const [share, x] of [[0.5, 0], [0.975, 1.959964], [0.025, -1.959964], [0.158655, -1]]) near(normalPoint(share), x, 1e-5);
+  for (let share = 0.02; share <= 0.98; share += 0.04) near(normalShare(normalPoint(share)), share, 1e-6);
+  assert.deepEqual([normalPoint(0), normalPoint(1)], [normalPoint(0.02), normalPoint(0.98)], "first and last place stay finite");
+});
+
 test("projections() runs every model; the unpublished ones reach snapshots and never the page: the shadow reaches snapshots and never the page", () => {
   const specs = [{ class: "X", spec: "S", role: "DPS",
     consensus: { raid: { score: 62 }, mplus: { score: 62 } }, ptrDummy: { score: 90 } }];
   projections(specs, PROJ_SCALES, null, [], MODEL_SCOPE);
   const [s] = specs;
   // the anchor projections() passes is the fixture's own consensus mean, 62, and so is its role's
-  assert.deepEqual(s.projection.raid, projectionFor(s, "raid", PROJ_SCALES, [], [], [], 62, MODEL_SCOPE, V17, 62));
+  assert.deepEqual(s.formerProjection.raid, projectionFor(s, "raid", PROJ_SCALES, [], [], [], 62, MODEL_SCOPE, V17, 62));
+  assert.deepEqual(s.projection.raid, projectionFor(s, "raid", PROJ_SCALES, [], [], [], 62, MODEL_SCOPE, V18, 62));
   assert.deepEqual(s.shadowProjection.raid, projectionFor(s, "raid", PROJ_SCALES, [], [], [], 62, MODEL_SCOPE, V13));
-  assert.notEqual(s.projection.raid.score, s.shadowProjection.raid.score, "the fixture must tell the two models apart");
+  assert.equal(new Set([s.projection, s.formerProjection, s.shadowProjection].map(p => p.raid.score)).size, 3, "the fixture must tell the models apart");
   const state = snapshotStateOf(specs)["X|S"];
   const slim = p => ({ tier: p.tier, score: p.score, confidence: p.confidence });
+  assert.deepEqual(state.formerProjection.raid, slim(s.formerProjection.raid));
   assert.deepEqual(state.projection.raid, slim(s.projection.raid));
   assert.deepEqual(state.shadowProjection.raid, slim(s.shadowProjection.raid));
   const page = publicationPayload({ specs, community: null, creatorTakes: null });
@@ -2722,17 +2941,24 @@ test("projections() runs every model; the unpublished ones reach snapshots and n
   assert.deepEqual(s.rivalProjection.raid, projectionFor(s, "raid", PROJ_SCALES, [], [], [], 62, MODEL_SCOPE, V15));
   assert.deepEqual(state.rivalProjection.raid, slim(s.rivalProjection.raid));
   assert.equal("rivalProjection" in page.specs[0], false, "the rival is unpublished");
+  for (const name of Object.keys(UNPUBLISHED_MODELS)) {
+    assert.ok(state[`${name}Projection`], `${name}: every unpublished model reaches the snapshot`);
+    assert.equal(`${name}Projection` in page.specs[0], false, `${name}: and none the page`);
+  }
 });
 
-/* A cell with no evidence from the coming patch is its role's average. It is graded, never
-   printed, so it cannot draw an arrow or a point on the Timeline either. */
+/* A cell with nothing to go on is its role's average. It is graded, never printed, so it cannot
+   draw an arrow or a point on the Timeline either. For v18 that cell is "none"; for v17 it was
+   "prior-only", which in v18 has live standing behind it and is printed. */
 test("a cell with nothing to go on is not a forecast: no letter, no arrow, no Timeline point", () => {
   const cell = (tier, score, confidence) => ({ tier, score, confidence });
-  const none = cell("A", 64, "prior-only"), read = cell("A+", 75, "low");
+  const none = cell("A", 64, "none"), standing = cell("A", 64, "prior-only"), read = cell("A+", 75, "low");
   assert.deepEqual([hasForecast(none), hasForecast(read), hasForecast(null), hasForecast({ tier: null, score: 1 })], [false, true, false, false]);
-  assert.equal(hasForecast(none, 13), true, "v13 printed its evidence-free cells, and its frozen record still does");
-  assert.equal(hasForecast({ ...none, parts: { evidenceWeight: 0 } }, 13), false, "a built cell says so itself");
-  assert.equal(hasForecast(rivalCell()), false);
+  assert.deepEqual([18, 17, 13].map(version => hasForecast(standing, version)), [true, false, true],
+    "v18 has live standing there, v17 had nothing and printed none, and v13 printed its evidence-free cells");
+  assert.equal(hasForecast({ ...standing, parts: { evidenceWeight: 0 } }, 13), false, "a built cell says so itself");
+  assert.equal(hasForecast(rivalCell(), 17), false);
+  assert.equal(hasForecast(newCell()), false);
   assert.equal(hasForecast(rivalCell({}, { notes: [{ creator: "a", sentiment: "neutral" }] })), true);
 
   const moved = (was, now) => {
@@ -2744,23 +2970,27 @@ test("a cell with nothing to go on is not a forecast: no letter, no arrow, no Ti
   assert.equal(moved(none, read), null, "the first evidence is not a climb from a letter nobody saw");
   assert.equal(moved(read, none), null);
 
-  const line = (version, asked) => historySeries([{ class: "X", spec: "H" }], NUDGE_SCALES, [{ date: "2026-12-20", projectionVersion: version,
-    specs: { "X|H": { scores: { raid: 60, mplus: 60 }, projection: { raid: none, mplus: read } } } }], asked).specs["X|H"];
-  assert.deepEqual([line(17, 17).projRaid, line(17, 17).projMplus], [[null], [75]]);
-  assert.deepEqual(line(13, 13).projRaid, [64], "a v13 record keeps the line it published");
+  const line = (version, asked, raid = none) => historySeries([{ class: "X", spec: "H" }], NUDGE_SCALES, [{ date: "2026-12-20", projectionVersion: version,
+    specs: { "X|H": { scores: { raid: 60, mplus: 60 }, projection: { raid, mplus: read } } } }], asked).specs["X|H"];
+  assert.deepEqual([line(18, 18).projRaid, line(18, 18).projMplus], [[null], [75]]);
+  assert.deepEqual(line(18, 18, standing).projRaid, [64], "live standing is something to go on");
+  assert.deepEqual([line(17, 17, standing).projRaid, line(13, 13, standing).projRaid], [[null], [64]], "an older record keeps the line it published");
+  assert.deepEqual(line(17, 18).projMplus, [null], "and v17's line is not spliced into v18's");
 });
 
 test("applyFrozenForecast: the shadow beside a frozen column is the artifact's own, or none", () => {
   const live = () => [{ class: "X", spec: "S", projection: { raid: { tier: "A", score: 72 }, mplus: null },
     shadowProjection: { raid: { tier: "B", score: 55 }, mplus: null }, trialProjection: { raid: { tier: "C", score: 30 }, mplus: null },
-    rivalProjection: { raid: { tier: "C", score: 31 }, mplus: null } }];
+    rivalProjection: { raid: { tier: "C", score: 31 }, mplus: null }, formerProjection: { raid: { tier: "C", score: 32 }, mplus: null } }];
   const bare = applyFrozenForecast(live(), { date: "2026-08-11", cells: { "X|S": { raid: { tier: "S", score: 90 }, mplus: null } } });
   assert.equal("shadowProjection" in bare[0], false, "a shadow computed today must not sit beside a frozen forecast");
   assert.equal("trialProjection" in bare[0], false, "nor a trial");
   assert.equal("rivalProjection" in bare[0], false, "nor the rival");
+  assert.equal("formerProjection" in bare[0], false, "nor the former model");
   const withRival = applyFrozenForecast(live(), { date: "2027-01-01", cells: { "X|S": {
-    raid: { tier: "S", score: 90 }, mplus: null, rival: { raid: { tier: "B", score: 50 }, mplus: null } } } });
+    raid: { tier: "S", score: 90 }, mplus: null, rival: { raid: { tier: "B", score: 50 }, mplus: null }, former: { raid: { tier: "A", score: 65 }, mplus: null } } } });
   assert.deepEqual(withRival[0].rivalProjection, { raid: { tier: "B", score: 50 }, mplus: null });
+  assert.deepEqual(withRival[0].formerProjection, { raid: { tier: "A", score: 65 }, mplus: null });
   const withShadow = applyFrozenForecast(live(), { date: "2027-01-01", cells: { "X|S": {
     raid: { tier: "S", score: 90 }, mplus: null, shadow: { raid: { tier: "A", score: 80 }, mplus: null } } } });
   assert.deepEqual(withShadow[0].shadowProjection, { raid: { tier: "A", score: 80 }, mplus: null });

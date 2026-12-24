@@ -12,8 +12,9 @@
  * cannot go stale and cannot block a publish, so this function is the one place the
  * numbers come from, and the test now refuses a hand-kept count in CLAUDE.md.
  *
- * Forecast coverage excludes writeups and opinions superseded by later tuning.
- * Set reviews are informational. They can cover the set without a verdict.
+ * Writeups and opinions from before a spec's latest tuning do not cover it: the lists say where
+ * a fresh read is worth most. (Since v18, 2026-12-23, the forecast still reads those opinions, as
+ * half a voice.) Set reviews are informational. They can cover the set without a verdict.
  *   - no raid / M+ take: `expertRead` returns null for that bracket, i.e. no
  *     non-superseded take framed with the cycle's marker reaches it. A take scoped
  *     "both", or naming neither bracket, covers both.
@@ -78,7 +79,7 @@ if (isMain) {
     const line = (title, list) =>
       console.log(`${title}: ${list.length} of ${coverage.total}${list.length ? `\n  ${list.join(", ")}` : ""}`);
     console.log(`${coverage.cycle} coverage from specs, creator takes and the patch feed`);
-    console.log("Opinions predating later spec tuning are excluded from forecast coverage. Set reviews are listed separately.");
+    console.log("Only opinions since a spec's latest tuning count here; the forecast counts an older one as half a voice. Set reviews are listed separately.");
     line("No writeup", coverage.noWriteup);
     line("No set review", coverage.noSetReview);
     line("No raid-scoped take", coverage.noRaidTake);

@@ -1170,6 +1170,34 @@ export { PHASES };
    against v15's 51, so it is no better once next-season lists exist. Without them it had 39
    against 33, and on opinions alone 43 against 28, with the average error down from 17.5 points
    to 10.6. ONE cycle, designed with its answer known: that is why 12.2 grades it beside v15. */
+/* v18 (2026-12-23, owner request: "the best and most informative prediction model that we can
+   have"). The published model. v17 left 67 of 80 cells at "No read" that day, because it dropped
+   every opinion older than a spec's latest tuning and Eclipse post 11 had just tuned 24 specs.
+   This is the owner's second exception to "no retune before both 12.2 checkpoints are graded".
+   v17 keeps running unpublished as the FORMER model, beside v15, v13 and v16, and the 12.2
+   report card grades all five. The research is docs/forecast-research-2026-12-23.md.
+     · Each input counts by how well it has MATCHED where specs settled. With a correlation r it
+       weighs r²/(1−r²), and the role's average always weighs 1. The weights are the `measured`
+       row below. A lone creator at .35 is therefore 12% of a forecast, not a verdict.
+     · Opinions AGE instead of being dropped: one from before the spec's latest tuning counts as half
+       a voice. A lone ranking creator's old read keeps 72% of its weight, a lone specialist's 49%.
+     · Live M+ standing is how a spec's best players rate in keys (Murlok's and Archon's numbers).
+       Over eight seasons such ratings, taken from Warcraft Logs' points leaderboards, matched the
+       next season's settled damage lists .31; last season's letters matched them .05. Raid damage
+       and raid healers carry nothing over.
+     · Raid testing INTEREST: a damage spec with more raid test logs than its live popularity
+       predicts. .38 in 12.1 and .05 in the Midnight beta, so it weighs little. How well specs
+       scored in those tests is still not read (the v15 amendment above). There is no minimum number
+       of logs: a spec nobody tests is the signal. Leaving out specs with under 10 logs brought the
+       order of 12.1's raid damage specs down from .38 to .30.
+     · A class creator who judged half of the healers this cycle ranks healers, and counts so.
+     · A thin estimate huddles at the average, so the printed score is stretched (by 1/√match) to
+       show its order. The chance of finishing S or A comes from the unstretched one.
+   This code replayed on seven dates of 12.1 (July 8 to August 11), average over the dates against
+   settled Season 2: order match .45 (v17 .40, last season's letters .06), main letters 39.6 of 80
+   (39.7, 31), letter steps off .77 (.83, 1.16). Calling every spec its role's average gets 42 main
+   letters and no order at all. On the 108 cells v17 would have left at the live grade, v18 was .81
+   letter steps off and the live grade 1.30. ONE cycle again, so 12.2 decides. */
 const d3 = Object.freeze({
   version: 14,
   weights: Object.freeze({ prior: 0.10, empirical: 0.45, list: 0.60 }),
@@ -1195,9 +1223,28 @@ export const PROJECTION_MODELS = Object.freeze({
     panel: 0.30, panelQuorum: Object.freeze({ DPS: 3, Tank: 3, Healer: 1 }),
     step: 22, // points a unanimous read stands above or below the role's average
     confidence: Object.freeze({ high: 0.90, medium: 0.45 }) // evidence weight, last season excluded
+  }) }),
+  // Every number without a note is a match: the correlation, within a role, between that input
+  // and where specs settled (the v18 note above).
+  18: Object.freeze({ version: 18, mplusTestingRoles: d3.mplusTestingRoles, raidTesting: false, measured: Object.freeze({
+    spread: 15, // points between the specs of one role once lists settle (one standard deviation)
+    read: 0.75, // the same for creators' -1, 0 and +1 reads
+    aged: 0.5, // what a voice from before the spec's latest tuning counts
+    standing: Object.freeze({ Tank: 0.25 }), // raid: today's live lists
+    keys: Object.freeze({ DPS: 0.30, Healer: 0.40, Tank: 0.25 }), // M+: today's top-key ratings
+    ranker: 0.35, // one creator who ranks every spec; .38 for two, .40 for three
+    rankerShare: Object.freeze({ Healer: 0.5 }), // the share of a role a class creator must have judged to rank it
+    otherBracket: Object.freeze({ DPS: 0.15 }), // the same creators' read for the other bracket, when none covers this one
+    panel: 0.20, panelMax: 0.45, // class specialists: times the square root of the voices
+    panelQuorum: Object.freeze({ Tank: 3 }), // voices needed; one for the other roles
+    list: 0.55, lists: 0.605, // one next-season list, and two or more
+    testing: 0.65, testingHalf: 60, // M+ test logs: times √(n/(n + 60))
+    interest: 0.20, interestSpecs: 15, // raid testing interest, and the specs it needs before it is read
+    confidence: Object.freeze({ high: 0.70, medium: 0.50 }), // the match expected of the whole estimate
+    chanceSpread: 1.3 // 12.1's misses ran this much wider than the sum of matches says
   }) })
 });
-export const PROJECTION_VERSION = 17;
+export const PROJECTION_VERSION = 18;
 /* The unpublished shadow model (v14 note above). Computed beside the published model,
    stored as `shadowProjection` per spec and `shadowProjectionVersion` per snapshot and
    artifact, stripped from the page by publicationPayload. Graded by report-card.mjs. */
@@ -1208,13 +1255,22 @@ export const TRIAL_PROJECTION_VERSION = 16;
 /* The unpublished rival: v15, the published model until v17 (the v17 note above), stored as
    `rivalProjection` and `rivalProjectionVersion` under the same rules. */
 export const RIVAL_PROJECTION_VERSION = 15;
-/* Whether a cell forecasts anything. A pooled model with no evidence from the coming patch
-   returns the role's average: a number to grade, never a letter to print. Saved snapshots keep
-   only the confidence tag, so there the model's version decides; every earlier model printed
-   its evidence-free cells, and its frozen records still do. */
-export const hasForecast = (cell, version = PROJECTION_VERSION) => cell?.tier != null && (cell.parts
-  ? cell.parts.evidenceWeight !== 0
-  : !(PROJECTION_MODELS[version]?.pooled && cell.confidence === "prior-only"));
+/* The unpublished former model: v17, published for two days before v18 (the v18 note above), stored
+   as `formerProjection` and `formerProjectionVersion` under the same rules. */
+export const FORMER_PROJECTION_VERSION = 17;
+/* Those four by name. The model called `x` is `xProjection` on a spec, `xProjectionVersion` on a
+   snapshot or a frozen artifact, and `x` in an artifact's cell. */
+export const UNPUBLISHED_MODELS = Object.freeze({ shadow: SHADOW_PROJECTION_VERSION, trial: TRIAL_PROJECTION_VERSION,
+  rival: RIVAL_PROJECTION_VERSION, former: FORMER_PROJECTION_VERSION });
+/* Whether a cell forecasts anything. With no input at all, v17 and v18 return the role's average: a
+   number to grade, never a letter to print. v17 had nothing to print without evidence from the
+   coming patch; v18 also reads live standing, prints such a cell as "prior-only" and calls the
+   empty one "none". Saved snapshots keep only the confidence tag, so there the tag and the
+   model's version decide; every earlier model printed its evidence-free cells, and its frozen
+   records still do. */
+export const hasForecast = (cell, version = PROJECTION_VERSION) => cell?.tier != null && cell.confidence !== "none" &&
+  (cell.parts ? cell.parts.evidenceWeight !== 0
+    : !(PROJECTION_MODELS[version]?.pooled && cell.confidence === "prior-only"));
 
 /* Rank-map version, stamped beside it. `snapshotStateOf().ranks` feeds movement
    comparison, and its meaning changed in the same commit as PROJECTION_VERSION v2:
@@ -1455,7 +1511,176 @@ function pooledForecast({ model, bands, role, prior, testing, dummy, emp, ptrLis
   };
 }
 
-export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [], takes = [], empiricalAnchor = null, scope = DEFAULT_SCOPE, model = PROJECTION_MODELS[PROJECTION_VERSION], roleAverage = null) {
+/* ---- v18: every input as a standard score, weighed by its measured match ---- */
+/* The live numbers v18 reads, by source and stored name. They must match data/specs.json byte for
+   byte, as the PTR series names do; a test holds them to the names their collectors write. */
+export const LIVE_SERIES = Object.freeze({
+  keys: Object.freeze([Object.freeze({ source: "murlok", name: "Top-50 avg M+ rating (ceiling)" }),
+    Object.freeze({ source: "archon", name: "M+ score (95th pct)" })]),
+  raidShare: Object.freeze({ source: "archon", name: "Popularity" })
+});
+const average = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
+const within = (v, limit) => Math.max(-limit, Math.min(limit, v));
+const metricOf = (spec, bracket, { source, name }) => name == null ? null
+  : (spec.metrics ?? []).find(m => m.bracket === bracket && m.name === name && (source == null || m.source === source)) ?? null;
+/* A column as standard scores: each value's distance from the column's average, in spreads. No
+   score for a missing value, nor for anyone when under three values are known or all are equal.
+   One runaway value may not count for more than 2.2 spreads. */
+const FARTHEST = 2.2;
+function standardScores(values) {
+  const known = values.filter(v => v != null), mid = known.length ? average(known) : null;
+  const spread = known.length < 3 ? 0 : Math.sqrt(average(known.map(v => (v - mid) ** 2)));
+  return values.map(v => v == null || !(spread > 0) ? null : within((v - mid) / spread, FARTHEST));
+}
+/* The normal curve: the share of it below x (Abramowitz and Stegun 26.2.17), and the point with
+   the share p below it (Acklam), held to 2%..98% so that first and last place stay finite. */
+export function normalShare(x) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(x));
+  const tail = 0.3989422804014327 * Math.exp(-x * x / 2) * t *
+    (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return x >= 0 ? 1 - tail : tail;
+}
+export function normalPoint(share) {
+  const p = Math.max(0.02, Math.min(0.98, share));
+  if (p > 0.97575) return -normalPoint(1 - p);
+  const poly = (cs, x) => cs.reduce((sum, c) => sum * x + c, 0);
+  if (p < 0.02425) {
+    const q = Math.sqrt(-2 * Math.log(p));
+    return poly([-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783], q)
+      / poly([0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416, 1], q);
+  }
+  const q = p - 0.5, r = q * q;
+  return q * poly([-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.3577518672690, -30.66479806614716, 2.506628277459239], r)
+    / poly([-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572, 1], r);
+}
+/* One creator is one voice: their newest reads of this spec and bracket this cycle, averaged when
+   one video made several, and worth `aged` when Blizzard has tuned the spec since. */
+function voicesFor(list, spec, bracket, scope, tuned = null, aged = 1) {
+  const newest = new Map();
+  for (const t of list) {
+    if (t.class !== spec.class || t.spec !== spec.spec || t.superseded || !t.sentiment || !t.date) continue;
+    if (scope.marker == null || !String(t.patchContext ?? "").includes(scope.marker) || !cycleAdmits(scope.cycle, t.date)) continue;
+    if (!takeInBracket(t, bracket)) continue;
+    const read = ["positive", "buff"].includes(t.sentiment) ? 1 : ["negative", "nerf"].includes(t.sentiment) ? -1 : 0;
+    const seen = newest.get(t.creator);
+    if (!seen || t.date > seen.date) newest.set(t.creator, { creator: t.creator, date: t.date, reads: [read] });
+    else if (t.date === seen.date) seen.reads.push(read);
+  }
+  return [...newest.values()].map(({ creator, date, reads }) =>
+    ({ creator, read: average(reads), weight: tuned && date < tuned ? aged : 1 }));
+}
+/* A chance as every page prints it: a whole percentage to the nearest 5, held to 5..95. One
+   replayed cycle supports nothing finer. */
+export const shownChance = share => share == null ? null : Math.min(95, Math.max(5, 5 * Math.round(20 * share)));
+/* What v18 reads across a whole role before it can score one spec, worked out once per build. */
+export function measuredField(specs, { takes = [], scope = DEFAULT_SCOPE, model = PROJECTION_MODELS[PROJECTION_VERSION] } = {}) {
+  const M = model?.measured;
+  if (!M) return null;
+  const field = { raid: new Map(), mplus: new Map(), interest: new Map(), rankers: new Set() };
+  const put = (map, peers, scores) => peers.forEach((s, i) => { if (scores[i] != null) map.set(s, scores[i]); });
+  for (const role of new Set(specs.map(s => s.role))) {
+    const peers = specs.filter(s => s.role === role);
+    if (M.standing[role]) put(field.raid, peers, standardScores(peers.map(s => s.consensus?.raid?.score ?? null)));
+    if (M.keys[role]) {
+      const columns = LIVE_SERIES.keys.map(series => standardScores(peers.map(s => metricOf(s, "mplus", series)?.value ?? null)));
+      put(field.mplus, peers, peers.map((_, i) => {
+        const [a, b] = columns.map(column => column[i]);
+        // The two agree about .8, so their sum has a spread of 1.9.
+        return a != null && b != null ? within((a + b) / 1.9, FARTHEST) : a ?? b;
+      }));
+    }
+    if (M.rankerShare[role]) {
+      const judged = new Map();
+      for (const s of peers) for (const b of ["raid", "mplus"]) for (const { creator } of voicesFor(takes, s, b, scope))
+        judged.set(creator, (judged.get(creator) ?? new Set()).add(s));
+      for (const [creator, of] of judged) if (of.size >= peers.length * M.rankerShare[role]) field.rankers.add(`${role}|${creator}`);
+    }
+  }
+  /* Raid testing interest: how far a damage spec's count of raid test logs stands above or below
+     what its live popularity predicts (a straight line through the logs of both). */
+  const testing = { source: "warcraftlogs", name: scope.names?.raidTestingScore?.DPS };
+  const tested = specs.filter(s => s.role === "DPS").map(spec => ({ spec, logs: metricOf(spec, "raid", testing)?.n,
+    live: metricOf(spec, "raid", LIVE_SERIES.raidShare)?.value })).filter(r => r.logs > 0 && r.live > 0);
+  if (tested.length >= M.interestSpecs) {
+    const xs = tested.map(r => Math.log(r.live)), ys = tested.map(r => Math.log(r.logs)), mx = average(xs), my = average(ys);
+    const slope = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0) / xs.reduce((s, x) => s + (x - mx) ** 2, 0);
+    const over = ys.map((y, i) => y - my - slope * (xs[i] - mx)), spread = Math.sqrt(average(over.map(v => v * v)));
+    if (spread > 0) put(field.interest, tested.map(r => r.spec), over.map(v => within(v / spread, 2)));
+  }
+  return field;
+}
+/* The v18 forecast of one spec in one bracket. Every input is a standard score z with a match r;
+   taken as independent, they add up to z = Σ r/(1−r²)·z over 1 + Σ r²/(1−r²), and what stays
+   unknown is a spread of 1/√(1 + Σ r²/(1−r²)). `parts.points` is each input's share of the printed
+   score in whole points: with the role's average they add up to it exactly. */
+function measuredForecast({ model, spec, bracket, bands, metaNotes, takes, sources, scope, centre, ptrList, testing, field }) {
+  if (centre == null) return null; // no live grade anywhere in the role — honest "—"
+  const M = model.measured, { role } = spec, tuned = spec.outlook?.latestTuning ?? null, reads = [];
+  const add = (kind, match, z, voices = []) => { if (match > 0 && z != null) reads.push({ kind, match: Math.min(match, 0.95), z, voices }); };
+  const voices = (list, b) => voicesFor(list, spec, b, scope, tuned, M.aged);
+  const heard = (kind, list, matchFor) => {
+    const k = list.reduce((s, v) => s + v.weight, 0);
+    if (k) add(kind, matchFor(k), list.reduce((s, v) => s + v.weight * v.read, 0) / k / M.read, list);
+  };
+  if (bracket === "raid") add("standing", M.standing[role], field?.raid.get(spec));
+  else add("keys", M.keys[role], field?.mplus.get(spec));
+  if (bracket === "raid") add("interest", M.interest, field?.interest.get(spec));
+  if (testing) add("testing", M.testing * Math.sqrt(testing.n / (testing.n + M.testingHalf)), normalPoint(testing.pct / 100));
+  if (ptrList) add("ptrList", ptrList.count > 1 ? M.lists : M.list, within((ptrList.score - centre) / M.spread, 2));
+  /* Creators. A person who wrote the next-season list this cell already reads is one voice, not
+     two, so their own reads stand aside there (a page's `author` in data/sources.json). */
+  const authors = new Set(!ptrList ? [] : nextPatchTierSources(sources, bracket).filter(s => ptrList.publishers.includes(publisherOf(s.id)))
+    .flatMap(s => s.pages ?? []).filter(p => p.author && p.bracket === bracket && [role, "All"].includes(p.role)).map(p => p.author));
+  const besides = list => list.filter(v => !authors.has(v.creator));
+  const several = match => k => match * Math.sqrt(1.5 * k / (k + 0.5));
+  const ranks = v => field?.rankers.has(`${role}|${v.creator}`) ?? false;
+  const specialists = voices(takes, bracket), rankers = [...voices(metaNotes, bracket), ...specialists.filter(ranks)];
+  heard("general", besides(rankers), several(M.ranker));
+  if (!rankers.length && M.otherBracket[role]) heard("other", besides(voices(metaNotes, bracket === "raid" ? "mplus" : "raid")), several(M.otherBracket[role]));
+  const panel = besides(specialists.filter(v => !ranks(v))), quorum = M.panelQuorum[role] ?? 1;
+  if (panel.length >= quorum) heard("panel", panel, k => Math.min(M.panelMax, M.panel * Math.sqrt(k)));
+
+  const info = reads.reduce((s, r) => s + r.match ** 2 / (1 - r.match ** 2), 0);
+  const match = Math.sqrt(info / (1 + info)); // expected of the estimate as a whole
+  const shares = reads.map(r => M.spread * r.match / (1 - r.match ** 2) * r.z / (1 + info));
+  const plain = centre + shares.reduce((a, b) => a + b, 0), stretched = shares.map(v => v / Math.sqrt(match));
+  const score = Math.round(Math.min(100, Math.max(0, centre + stretched.reduce((a, b) => a + b, 0))));
+  // Whole points that add up: the input that moved the score most takes what rounding leaves over.
+  const base = Math.round(centre), points = stretched.map(v => Math.round(v) || 0); // never -0
+  if (points.length) points[stretched.reduce((best, v, i) => Math.abs(v) > Math.abs(stretched[best]) ? i : best, 0)]
+    += score - base - points.reduce((a, b) => a + b, 0);
+  // The chance of ending up S or A. `typical` is what a spec nobody knows anything about would get
+  // in this role, so a reader can tell a good chance from an ordinary one.
+  const cut = (bands.find(b => b.tier === "A")?.min ?? 58) - 0.5;
+  const chanceFrom = (middle, unknown) => Math.round(1000 * (1 - normalShare((cut - middle) / (M.chanceSpread * M.spread * unknown)))) / 1000;
+  const chance = reads.length ? chanceFrom(plain, 1 / Math.sqrt(1 + info)) : null, typical = chanceFrom(centre, 1);
+  const aged = new Set(reads.flatMap(r => r.voices).filter(v => v.weight < 1).map(v => v.creator)).size;
+  const elsewhere = bracket === "raid" ? "M+" : "raid";
+  // The basis is saved with a frozen forecast and read months later, so it names the season, never "today".
+  const season = `Season ${PHASES.seasonOrder.indexOf(PHASES.liveSeason) + 1}`;
+  const label = { standing: `${season} tier lists`, keys: `${season} top-key ratings`, interest: "raid testing interest", testing: "M+ test logs",
+    ptrList: `next-patch list${ptrList?.count > 1 ? "s" : ""} (${ptrList?.detail})`, general: "creators who compare classes",
+    other: `creators' ${elsewhere} read`, panel: "class specialists" };
+  const signed = n => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0", people = n => ` (${n} creator${n === 1 ? "" : "s"})`;
+  return {
+    tier: bands.find(b => score >= b.min)?.tier ?? null, score,
+    // "prior-only": live standing alone, nothing about the coming patch. "none": no input at all.
+    confidence: !reads.length ? "none" : reads.every(r => r.kind === "standing" || r.kind === "keys") ? "prior-only"
+      : match >= M.confidence.high ? "high" : match >= M.confidence.medium ? "medium" : "low",
+    parts: {
+      roleAverage: base, points: Object.fromEntries(reads.map((r, i) => [r.kind, points[i]])),
+      voices: Object.fromEntries(reads.filter(r => r.voices.length).map(r => [r.kind, r.voices.length])),
+      aged, latestTuning: tuned, chance, typical, match: Math.round(1000 * match) / 1000,
+      evidenceWeight: Math.round(1000 * info / (1 + info)) / 1000, // of the forecast; the role's average is the rest
+      ptrListCount: ptrList?.count ?? null, ptrListPublishers: ptrList?.publishers ?? null
+    },
+    basis: `role average ${base}` + reads.map((r, i) => ` · ${label[r.kind]} ${signed(points[i])}${r.voices.length ? people(r.voices.length) : ""}`).join("")
+      + (panel.length && panel.length < quorum ? ` · ${panel.length} class specialist${panel.length === 1 ? "" : "s"}, too few to count (a ${role.toLowerCase()} needs ${quorum})` : "")
+      + (aged ? ` · ${aged === 1 ? "one read is" : `${aged} reads are`} from before the ${tuned} tuning and count${aged === 1 ? "s" : ""} for less` : "")
+  };
+}
+
+export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [], takes = [], empiricalAnchor = null, scope = DEFAULT_SCOPE, model = PROJECTION_MODELS[PROJECTION_VERSION], roleAverage = null, field = null) {
   const W = model.weights;
   const prior = spec.consensus?.[bracket]?.score ?? null;
   /* RAID EMPIRICAL COVERAGE (v10, 2026-08-07). The zone-54 series was the only raid
@@ -1530,6 +1755,13 @@ export function projectionFor(spec, bracket, scales, metaNotes = [], sources = [
     ? empParts.reduce((s, [v, w]) => s + v * w, 0) / empParts.reduce((s, [, w]) => s + w, 0)
     : null;
   const ptrList = ptrTierRead(spec, bracket, sources, scales);
+  // v18 weighs these inputs its own way, from the raw percentile and the row's own count of logs.
+  if (model.measured) {
+    const logs = metricOf(spec, "mplus", { name: scope.names?.mplusTesting?.[spec.role] })?.n;
+    return measuredForecast({ model, spec, bracket, bands: scales.consensus.bands, metaNotes, takes, sources, scope, ptrList, field,
+      centre: roleAverage ?? empiricalAnchor ?? prior,
+      testing: bracket === "mplus" && rawTesting != null && logs > 0 ? { pct: rawTesting, n: logs } : null });
+  }
   /* No measured PTR term and no PTR tier list ⇒ renormalization hands the 12.0.7 prior
      100% of the base weight, so the forecast IS last patch's letter. Used twice below:
      it raises the expert ceiling (they are then the only 12.1-aware evidence available)
@@ -1965,31 +2197,28 @@ export function empiricalAnchors(specs) {
   return out;
 }
 
-/* Every model runs on every build: the published one into `spec.projection`, the shadow
-   (v13, unpublished — see the v14 note) into `spec.shadowProjection`, which only
-   snapshotStateOf and snapshot.mjs read and publicationPayload strips from the page. The
-   trial (v16, the published model plus raid testing) goes into `spec.trialProjection` and the
-   rival (v15) into `spec.rivalProjection` alike. */
+/* Every model runs on every build: the published one into `spec.projection`, the unpublished
+   ones (UNPUBLISHED_MODELS) into `spec.shadowProjection` and so on, which only
+   snapshotStateOf and snapshot.mjs read and publicationPayload strips from the page. */
 export function projections(specs, scales, creatorTakes, sources = [], scope = DEFAULT_SCOPE) {
   const metaNotes = creatorTakes?.metaNotes ?? [];
   const takes = creatorTakes?.takes ?? [];
   const anchors = empiricalAnchors(specs);
-  // v17's neutral point: the live average of the spec's own role, since the roles differ.
+  // The neutral point of v17 and v18: the live average of the spec's own role, since the roles differ.
   const byRole = Object.fromEntries([...new Set(specs.map(s => s.role))].map(role => [role, empiricalAnchors(specs.filter(s => s.role === role))]));
+  const field = measuredField(specs, { takes, scope });
   const run = (spec, model) => {
-    const raid = projectionFor(spec, "raid", scales, metaNotes, sources, takes, anchors.raid, scope, model, byRole[spec.role].raid);
-    const mplus = projectionFor(spec, "mplus", scales, metaNotes, sources, takes, anchors.mplus, scope, model, byRole[spec.role].mplus);
+    const raid = projectionFor(spec, "raid", scales, metaNotes, sources, takes, anchors.raid, scope, model, byRole[spec.role].raid, field);
+    const mplus = projectionFor(spec, "mplus", scales, metaNotes, sources, takes, anchors.mplus, scope, model, byRole[spec.role].mplus, field);
     return raid || mplus ? { raid, mplus } : null;
   };
   for (const spec of specs) {
     const published = run(spec, PROJECTION_MODELS[PROJECTION_VERSION]);
     if (published) spec.projection = published;
-    const shadow = run(spec, PROJECTION_MODELS[SHADOW_PROJECTION_VERSION]);
-    if (shadow) spec.shadowProjection = shadow;
-    const trial = run(spec, PROJECTION_MODELS[TRIAL_PROJECTION_VERSION]);
-    if (trial) spec.trialProjection = trial;
-    const rival = run(spec, PROJECTION_MODELS[RIVAL_PROJECTION_VERSION]);
-    if (rival) spec.rivalProjection = rival;
+    for (const [name, version] of Object.entries(UNPUBLISHED_MODELS)) {
+      const cells = run(spec, PROJECTION_MODELS[version]);
+      if (cells) spec[`${name}Projection`] = cells;
+    }
   }
   return specs;
 }
@@ -2030,20 +2259,12 @@ export function snapshotStateOf(specs) {
       raid: (s.consensus?.raid?.perSource ?? []).map(p => p.source),
       mplus: (s.consensus?.mplus?.perSource ?? []).map(p => p.source)
     };
-    const slim = p => p ? { tier: p.tier, score: p.score, confidence: p.confidence } : null;
-    if (s.projection) {
-      entry.projection = { raid: slim(s.projection.raid), mplus: slim(s.projection.mplus) };
-    }
-    // The unpublished shadow model, stored the same way so the report card can grade it
-    // (shadowOf in report-card.mjs). Absent while a frozen artifact without one renders.
-    if (s.shadowProjection) {
-      entry.shadowProjection = { raid: slim(s.shadowProjection.raid), mplus: slim(s.shadowProjection.mplus) };
-    }
-    if (s.trialProjection) {
-      entry.trialProjection = { raid: slim(s.trialProjection.raid), mplus: slim(s.trialProjection.mplus) };
-    }
-    if (s.rivalProjection) {
-      entry.rivalProjection = { raid: slim(s.rivalProjection.raid), mplus: slim(s.rivalProjection.mplus) };
+    // v18 also prints a chance of finishing S or A, so the snapshot keeps it: what is said is graded.
+    const slim = p => p ? { tier: p.tier, score: p.score, confidence: p.confidence, ...(p.parts?.chance != null ? { chance: p.parts.chance } : {}) } : null;
+    // The unpublished models are stored the same way so the report card can grade them (shadowOf
+    // and its kin in report-card.mjs). Absent while a frozen artifact without them renders.
+    for (const field of ["projection", ...Object.keys(UNPUBLISHED_MODELS).map(name => `${name}Projection`)]) {
+      if (s[field]) entry[field] = { raid: slim(s[field].raid), mplus: slim(s[field].mplus) };
     }
     out[`${s.class}|${s.spec}`] = entry;
   }
@@ -2503,14 +2724,12 @@ export function applyFrozenForecast(specs, artifact) {
     const cell = artifact.cells?.[`${spec.class}|${spec.spec}`] ?? null;
     spec.projection = cell ? { raid: stamp(cell.raid), mplus: stamp(cell.mplus) } : null;
     delete spec.projMovement;
-    // The shadow follows the same rule: the artifact's own shadow cells, or none. A shadow
+    // The unpublished models follow the same rule: the artifact's own cells, or none. A shadow
     // computed today must never sit beside a frozen forecast as if frozen with it.
-    if (cell?.shadow) spec.shadowProjection = { raid: cell.shadow.raid ?? null, mplus: cell.shadow.mplus ?? null };
-    else delete spec.shadowProjection;
-    if (cell?.trial) spec.trialProjection = { raid: cell.trial.raid ?? null, mplus: cell.trial.mplus ?? null };
-    else delete spec.trialProjection;
-    if (cell?.rival) spec.rivalProjection = { raid: cell.rival.raid ?? null, mplus: cell.rival.mplus ?? null };
-    else delete spec.rivalProjection;
+    for (const name of Object.keys(UNPUBLISHED_MODELS)) {
+      if (cell?.[name]) spec[`${name}Projection`] = { raid: cell[name].raid ?? null, mplus: cell[name].mplus ?? null };
+      else delete spec[`${name}Projection`];
+    }
   }
   return specs;
 }
@@ -2526,9 +2745,10 @@ export function publicationPayload(payload) {
   for (const take of payload.creatorTakes?.takes ?? []) credit(take.creator, take.url);
   for (const cr of payload.community?.generalCreators ?? []) credit(cr.name, cr.url);
   for (const note of payload.creatorTakes?.metaNotes ?? []) credit(note.creator, note.url);
+  // Unpublished by design (v14 to v18 notes): never in the page.
+  const unpublished = new Set(Object.keys(UNPUBLISHED_MODELS).map(name => `${name}Projection`));
   return { ...payload,
-    // The shadow, trial and rival models are unpublished by design (v14, v15, v17 notes): never in the page.
-    specs: (payload.specs ?? []).map(({ shadowProjection: _shadow, trialProjection: _trial, rivalProjection: _rival, ...spec }) => spec),
+    specs: (payload.specs ?? []).map(spec => Object.fromEntries(Object.entries(spec).filter(([field]) => !unpublished.has(field)))),
     creatorCredits: [...byName.values()],
     creatorTakes: payload.creatorTakes ? { ...payload.creatorTakes,
       takes: (payload.creatorTakes.takes ?? []).filter(t => !t.superseded),
@@ -2539,7 +2759,8 @@ export function publicationPayload(payload) {
 
 /* `phases` is the era vocabulary the forecast lane reads: PHASES for every real caller.
    The synthetic-cycle test passes its own, to prove on the real data that a freshly opened
-   cycle forecasts nothing but the live consensus (audit F8). It moves the forecast lane
+   cycle reads nothing of the closed one (audit F8): v18 has live standing to go on there and
+   nothing else. It moves the forecast lane
    only: the cycle scope, the frozen-forecast stand-down and the two payload fields that
    name the era (meta.phases, meta.ptrMetricNames). The consensus, the season gate and the
    frozen letter lane keep reading PHASES itself, so a `phases` that changes liveSeason is

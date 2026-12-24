@@ -16,7 +16,7 @@ import { snapshot as writeSnapshot, freezeListBenchmark, predictionSeason } from
 import { PHASES } from "../src/normalize.mjs";
 import { loadData, validateData } from "../src/validate.mjs";
 import { createForecastReport, renderForecastReport } from "../src/render-forecast-report.mjs";
-import { PROJECTION_VERSION } from "../src/render.mjs";
+import { PROJECTION_VERSION, UNPUBLISHED_MODELS } from "../src/render.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -210,10 +210,10 @@ test("--frozen writes the immutable artifact alongside the snapshot", async () =
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
-/* v14 (2026-12-04): the freeze records the published model and the v13 shadow side by
-   side, in the artifact and the history snapshot, so the report card can grade both. The
+/* v14 (2026-12-04): the freeze records the published model and every unpublished one side by
+   side, in the artifact and the history snapshot, so the report card can grade them all. The
    sandbox has no data/forecasts, so the frozen 12.1 lane is off and both are computed. */
-test("--frozen records the published forecast AND the v13 shadow", async () => {
+test("--frozen records the published forecast AND every unpublished model", async () => {
   const dir = await sandbox();
   try {
     const res = await snapshot(dir, "2026-08-11", { frozen: true });
@@ -224,6 +224,8 @@ test("--frozen records the published forecast AND the v13 shadow", async () => {
     assert.equal(art.trialProjectionVersion, 16);
     assert.equal(snap.trialProjectionVersion, 16);
     assert.deepEqual([art.rivalProjectionVersion, snap.rivalProjectionVersion], [15, 15]);
+    assert.deepEqual([art.formerProjectionVersion, snap.formerProjectionVersion], [17, 17]);
+    assert.deepEqual(Object.keys(UNPUBLISHED_MODELS), ["shadow", "trial", "rival", "former"], "all of them are checked here");
     assert.equal(snap.projectionVersion, PROJECTION_VERSION);
     assert.equal(snap.shadowProjectionVersion, 13);
     for (const [key, cell] of Object.entries(art.cells)) {
@@ -236,6 +238,9 @@ test("--frozen records the published forecast AND the v13 shadow", async () => {
         assert.equal(snap.specs[key].rivalProjection?.[bracket]?.score, cell.rival[bracket].score, `${key} ${bracket}: snapshot and artifact agree on the rival`);
         assert.ok(cell.trial?.[bracket]?.parts, `${key} ${bracket}: artifact trial keeps its components`);
         assert.equal(snap.specs[key].trialProjection?.[bracket]?.score, cell.trial[bracket].score, `${key} ${bracket}: and on the trial`);
+        assert.ok(cell.former?.[bracket]?.parts, `${key} ${bracket}: artifact former model keeps its components`);
+        assert.equal(snap.specs[key].formerProjection?.[bracket]?.score, cell.former[bracket].score, `${key} ${bracket}: and on the former model`);
+        assert.equal(snap.specs[key].projection?.[bracket]?.chance, cell[bracket].parts.chance ?? undefined, `${key} ${bracket}: and on the chance of S or A`);
       }
     }
   } finally { await rm(dir, { recursive: true, force: true }); }

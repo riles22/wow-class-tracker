@@ -302,7 +302,7 @@ npm run report-card
 npm run report-card -- --settled <date of the second checkpoint>
 ```
 
-Output marked DRIFT is a preview. All four saved models (v17, v15, v13 and v16) are graded. Do not change a forecast weight before both
+Output marked DRIFT is a preview. All five saved models (v18, v17, v16, v15 and v13) are graded. Do not change a forecast weight before both
 checkpoints are done.
 
 **27. Update `CLAUDE.md`** ("Where things stand"), `README.md` and the project board.

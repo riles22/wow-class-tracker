@@ -134,6 +134,9 @@ Riley took the recommended option on all six.
    happens when evidence is missing (`docs/forecast-research-2026-12-21.md`). v13, v15 and v16
    compute beside it unpublished and are frozen with it. A cell with no 12.2 evidence shows
    "No read", so a cycle now opens with no forecast letters at all.
+   *Update 2026-12-23:* the published model is v18 (`docs/forecast-research-2026-12-23.md`), and v17
+   joins the three unpublished ones. A cycle now opens on live standing alone, marked ○○○, and "No
+   read" is left for a cell with no input at all.
 5. **The live-only view gates on realm** (audit F76, row 19). With a cycle open it keeps
    live-realm feed entries and their NEW badges and hides only PTR-realm entries.
 6. **The masthead keeps the built behaviour.** While the cycle is open the chip reads
@@ -226,7 +229,7 @@ synthetic-cycle test passes; with `ptr` null, the built page is byte-identical t
 that added this paragraph: `openCycle` and `cycleAdmits` (`src/normalize.mjs`),
 `forecastScope` and `phasePatch` (`src/render.mjs`), `phaseFlipViolation`
 (`src/check-refresh.mjs`), and the acceptance test in `test/build.test.mjs` ("a cycle that
-opens with no evidence of its own forecasts the live consensus"). Items 6 and 7 are open.
+opens with no evidence of its own reads live standing and nothing else"). Items 6 and 7 are open.
 Three things read differently from the wording above:
 
 - With `ptr` set in a scratch copy the suite is green apart from two pins that are red on

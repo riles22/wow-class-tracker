@@ -37,7 +37,8 @@
         "url": "https://www.icy-veins.com/wow/mythic-dps-tier-list",
         "snapshot": "2026-12-23",
         "published": "2026-11-30",
-        "seasonVerified": "s2"
+        "seasonVerified": "s2",
+        "author": "Petko"
       },
       {
         "bracket": "mplus",
@@ -45,7 +46,8 @@
         "url": "https://www.icy-veins.com/wow/mythic-healer-tier-list",
         "snapshot": "2026-12-23",
         "published": "2026-11-30",
-        "seasonVerified": "s2"
+        "seasonVerified": "s2",
+        "author": "Petko"
       },
       {
         "bracket": "mplus",
@@ -53,7 +55,8 @@
         "url": "https://www.icy-veins.com/wow/mythic-tank-tier-list",
         "snapshot": "2026-12-23",
         "published": "2026-11-30",
-        "seasonVerified": "s2"
+        "seasonVerified": "s2",
+        "author": "Petko"
       }
     ],
     "summary": "A guide site's own letter grades for the live patch, written by its spec authors. Editorial judgement, not measured play."

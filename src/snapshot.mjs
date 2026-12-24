@@ -10,7 +10,7 @@ import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { loadData } from "./validate.mjs";
-import { buildPayload, ptrTierRead, snapshotStateOf, PROJECTION_VERSION, SHADOW_PROJECTION_VERSION, TRIAL_PROJECTION_VERSION, RIVAL_PROJECTION_VERSION, RANK_VERSION, CONSENSUS_VERSION, SNAPSHOT_PHASE } from "./render.mjs";
+import { buildPayload, ptrTierRead, snapshotStateOf, PROJECTION_VERSION, UNPUBLISHED_MODELS, RANK_VERSION, CONSENSUS_VERSION, SNAPSHOT_PHASE } from "./render.mjs";
 import { consensusTier, PHASES } from "./normalize.mjs";
 import { captureSourceReceipts } from "./source-predictions.mjs";
 import { captureCreatorPredictions, validateCreatorPredictions } from "./creator-predictions.mjs";
@@ -165,25 +165,15 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
      v14 onto stored v13 cells, and the report card's version accounting would lie about
      which formula produced them. */
   const projVersion = payload.meta?.frozenForecast?.projectionVersion ?? PROJECTION_VERSION;
-  /* The unpublished shadow model (render.mjs, the v14 note) follows the same rule: while
-     the frozen lane renders, the shadow cells are the artifact's (or absent), so the stamp
-     is the artifact's. Stamped only when some spec carries a shadow, so a snapshot without
+  /* The unpublished models (render.mjs, UNPUBLISHED_MODELS) follow the same rule: while
+     the frozen lane renders, their cells are the artifact's (or absent), so the stamp
+     is the artifact's. Stamped only when some spec carries such a cell, so a snapshot without
      one never claims a version for cells it does not hold. */
-  const shadowVersion = payload.meta?.frozenForecast
-    ? (data.frozenForecast?.shadowProjectionVersion ?? null) : SHADOW_PROJECTION_VERSION;
-  const hasShadow = shadowVersion != null && payload.specs.some(sp => sp.shadowProjection);
-  // The raid-testing trial (render.mjs, the v15 amendment) follows the shadow's rules exactly.
-  const trialVersion = payload.meta?.frozenForecast
-    ? (data.frozenForecast?.trialProjectionVersion ?? null) : TRIAL_PROJECTION_VERSION;
-  const hasTrial = trialVersion != null && payload.specs.some(sp => sp.trialProjection);
-  // And the rival (render.mjs, the v17 note).
-  const rivalVersion = payload.meta?.frozenForecast
-    ? (data.frozenForecast?.rivalProjectionVersion ?? null) : RIVAL_PROJECTION_VERSION;
-  const hasRival = rivalVersion != null && payload.specs.some(sp => sp.rivalProjection);
-  const snap = { date, phase, projectionVersion: projVersion,
-    ...(hasShadow ? { shadowProjectionVersion: shadowVersion } : {}),
-    ...(hasTrial ? { trialProjectionVersion: trialVersion } : {}),
-    ...(hasRival ? { rivalProjectionVersion: rivalVersion } : {}),
+  const others = Object.entries(UNPUBLISHED_MODELS)
+    .map(([name, version]) => [name, payload.meta?.frozenForecast ? data.frozenForecast?.[`${name}ProjectionVersion`] ?? null : version])
+    .filter(([name, version]) => version != null && payload.specs.some(sp => sp[`${name}Projection`]));
+  const otherVersions = Object.fromEntries(others.map(([name, version]) => [`${name}ProjectionVersion`, version]));
+  const snap = { date, phase, projectionVersion: projVersion, ...otherVersions,
     rankVersion: RANK_VERSION, consensusVersion: CONSENSUS_VERSION,
     ...(frozen || carriedFrozen ? { frozen: true } : {}),
     sourceReceipts,
@@ -216,15 +206,11 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
         sourceRatings: sourceRatings[`${sp.class}|${sp.spec}`],
         raid: sp.projection?.raid ?? null,
         mplus: sp.projection?.mplus ?? null,
-        /* The unpublished shadow model's cells, with their full parts, frozen beside the
-           published ones so the report card can grade both out of sample (v14 note in
+        /* The unpublished models' cells, with their full parts, frozen beside the
+           published ones so the report card can grade them all out of sample (v14 note in
            render.mjs; audit 2026-10-04 F34). Never rendered. */
-        ...(hasShadow && sp.shadowProjection
-          ? { shadow: { raid: sp.shadowProjection.raid ?? null, mplus: sp.shadowProjection.mplus ?? null } } : {}),
-        ...(hasTrial && sp.trialProjection
-          ? { trial: { raid: sp.trialProjection.raid ?? null, mplus: sp.trialProjection.mplus ?? null } } : {}),
-        ...(hasRival && sp.rivalProjection
-          ? { rival: { raid: sp.rivalProjection.raid ?? null, mplus: sp.rivalProjection.mplus ?? null } } : {}),
+        ...Object.fromEntries(others.map(([name]) => [name, sp[`${name}Projection`]]).filter(([, cell]) => cell)
+          .map(([name, cell]) => [name, { raid: cell.raid ?? null, mplus: cell.mplus ?? null }])),
         /* The consensus this forecast was built on, cell by cell, INCLUDING which
            contributors were frozen (2026-08-09). `sourceDates` below records each source's
            NEWEST page snapshot, which for an outlet that has moved to the next season is
@@ -247,10 +233,7 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
     }
     const artifact = {
       kind: "frozen-forecast", date, phase,
-      projectionVersion: PROJECTION_VERSION,
-      ...(hasShadow ? { shadowProjectionVersion: shadowVersion } : {}),
-      ...(hasTrial ? { trialProjectionVersion: trialVersion } : {}),
-      ...(hasRival ? { rivalProjectionVersion: rivalVersion } : {}),
+      projectionVersion: PROJECTION_VERSION, ...otherVersions,
       rankVersion: RANK_VERSION,
       consensusVersion: CONSENSUS_VERSION,
       gitSha: sha, dataSha256: hash.digest("hex"),
@@ -298,8 +281,8 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
        guard exists to protect — the exact failure this change set was written to repair. */
     const substanceOf = (a, withReceipts) => JSON.stringify({
       kind: a.kind, date: a.date, phase: a.phase,
-      projectionVersion: a.projectionVersion, shadowProjectionVersion: a.shadowProjectionVersion,
-      trialProjectionVersion: a.trialProjectionVersion, rivalProjectionVersion: a.rivalProjectionVersion,
+      projectionVersion: a.projectionVersion,
+      ...Object.fromEntries(Object.keys(UNPUBLISHED_MODELS).map(name => [`${name}ProjectionVersion`, a[`${name}ProjectionVersion`]])),
       rankVersion: a.rankVersion,
       consensusVersion: a.consensusVersion,
       ...(withReceipts ? { targetSeason: a.targetSeason, sourceReceipts: a.sourceReceipts,
