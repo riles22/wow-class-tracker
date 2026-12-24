@@ -1,21 +1,6 @@
 {
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
-  "videos": [
-    {
-      "id": "TbNAgwh8rr4",
-      "creator": "Petko",
-      "title": "Outlaw Rogue NEEDS HELP ASAP :( - Patch 12.2 - Season 3 PTR | Midnight",
-      "published": "2026-12-22",
-      "queuedAt": "2026-12-24"
-    },
-    {
-      "id": "00D3UIVvQ9w",
-      "creator": "Awoo",
-      "title": "Guardian Druid Will Never Be The Same. Testing new bear changes 12.2 PTR. Season 3 M+ tank testing!",
-      "published": "2026-12-23",
-      "queuedAt": "2026-12-24"
-    }
-  ],
+  "videos": [],
   "skipped": [
     {
       "id": "02rLfzEKLq4",
@@ -3662,6 +3647,13 @@
       "creator": "Kalamazi",
       "title": "New 12.2 PTR Warlock Buffs & Changes! Soul Fire Is BIG",
       "reason": "Captions read in full 2026-12-24 (19 minutes): the short version of the 2026-12-23 stream already distilled (Wdh1vozLQGE), with the same tests and the same order of the three Warlock specs, so no second set of takes. Its reads of the Destruction and Demonology sets after development-notes post 11 are those specs' ptrSetReview.",
+      "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "TbNAgwh8rr4",
+      "creator": "Petko",
+      "title": "Outlaw Rogue NEEDS HELP ASAP :( - Patch 12.2 - Season 3 PTR | Midnight",
+      "reason": "Captions read in full 2026-12-24: a 60-second gameplay clip with two lines of small talk and a countdown. Nothing is said about Outlaw; the title is the only claim, and Petko's 2026-12-22 Outlaw note already carries that read.",
       "verifiedAt": "2026-12-24"
     }
   ],

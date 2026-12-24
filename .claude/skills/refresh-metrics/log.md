@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-24 (~21:45 UTC, second local run, started by hand) — Archon has not re-cut its numbers since the morning
+
+- All seven number series and survivability equal the stored rows, parse counts included, so nothing was written and every `asOf` stands. `lastUpdated` reads 2026-12-24 on all nine pages, which is a page date.
+- Warcraft Logs PTR testing was not due (last read 2026-12-24; next 12-27). Murlok, Mythicstats, Bloodmallet, WoWMeta, SimulationCraft and the live Warcraft Logs rows were refreshed by the nightly at 17:29 UTC and not touched. The manifest was left alone (partial run).
+
 ## 2026-12-24T17:29:15.000Z — nightly agent notes
 
 - 2026-12-24 nightly: Murlok 40 rows (source date 12-24) and Mythicstats period 1095 40 rows (sum 100.1) applied from the collector receipts. SimC HEAD 40e422ee41 (hotfix 2026-12-18), 24 rows at Last-Modified 12-24. Bloodmallet 22/24 (Ret Paladin, Sub Rogue error body, stored 12-16). WoWMeta unchanged (snapshotDate 2026-09-15). WCL collector success: raid 360, M+ 320 rows. Archon blocked.

@@ -25,6 +25,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-24 (~21:40-21:50 UTC, second local run, started by hand) — nothing new to log; one set review
+
+- 12.2 thread 2437748 still ends at #11 (2026-12-22, v1), seven staff posts, all versions as logged. Wowhead RSS, the news index, the blue tracker and the forum staff feed show no new PTR build, hotfix round, live class tuning, compilation topic or 12.2 thread. 0 feed entries.
+- Official ledger: the three live hotfix sources are identical, so only `checkedAt` moved (0 unresolved; `check-official-notes.mjs --base=HEAD` passes). Known bugs: `checkedThrough` 2026-12-22 already equals the newest feed entry, so there was no post to compare.
+- **Set review, Protection Paladin:** Pumps on Wowhead (384346, 2026-12-24) replaces the 12-04 forum remark by Etros. It describes the set as it stands in the feed. It judges the set only, so no writeup.
+- Coverage: no writeup 36 of 40; no set review 2 (Outlaw, Enhancement). discord-scan was not due: it is scanned through 2026-12-23 and no feed entry is dated on or after that.
+- First run on the new scripts (`sweep-news`, `compare-official-notes`): both worked as written.
+
 ## 2026-12-24T17:29:15.000Z — nightly agent notes
 
 - 2026-12-24 nightly (~17:30Z): 12.2 thread 2437748 unchanged (posts_count 7, highest #11 of 2026-12-22, already logged; versions 4/1/1/3/1/1/1 match the saved ptrNotes copy, receipt success). Wowhead RSS (40 items, top news=384345, the Guardian set review the local run already recorded), news index, blue tracker and the forum staff feed: no new development-notes post, no PTR hotfix round, no live 12.1.7 class tuning, no new Midnight hotfix compilation topic, no new 12.2 thread, no 12.2 or Season 3 tier list. 0 feed entries.

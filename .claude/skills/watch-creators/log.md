@@ -24,6 +24,17 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-24 (~21:40-21:50 UTC, second local run, started by hand) — 2 videos read · 2 takes · 0 metaNotes · 1 set review · 1 skipped · queue 2 → 0
+
+48 of 48 feeds read; 255 unseen in-cycle videos (since 2026-12-03). The anonymous yt-dlp lane gave both queued videos, then the third (Dalaran 8kQG912OCnI) answered HTTP 429, and the loop stopped with no retry. The signed-in lane is for the queued backlog only, which is empty, so it was not used.
+
+- Awoo 00D3UIVvQ9w (12-23, a stream VOD of 5 hours 13 minutes; searched for every tank, class and tier passage rather than read line by line): two 12.2 PTR M+ takes made after post 11, both superseding the 12-08 tier-list reads. Guardian `mixed` (was `nerf`): a net buff in numbers, still the middle of the tanks, a harder rotation Awoo dislikes. Protection Paladin `buff`: the pick for the season once tank damage is tuned, for its kicks and group saves, with low damage as the weak side.
+- Not distilled from it: Blood, Protection Warrior and Vengeance are named only as yardsticks, and Holy Paladin and Mistweaver are outside the tank scope. Awoo reads in chat that the Vengeance Fiery Brand extension may be fixed and has not checked it. Awoo plans a day of Druid of the Claw testing next, so a further Guardian read may follow.
+- Petko TbNAgwh8rr4 (12-22): a 60-second clip with nothing said about Outlaw, so `skipped[]`.
+- Neither take moves a forecast: a tank needs three specialist voices, and each of these specs has two.
+- **Next run, first:** Kiratank pg8JPstu6mo (Protection Warrior, 12-24) and rdyT_TQIUKU (Blood, 12-19), both 30-minute keys, then the 12-24 streams by Awoo (wRa6p0E07iY, M6iUW__K90M). Dalaran 8kQG912OCnI is about Priest, which is outside the five classes Dalaran is registered for. The first Season 3 tier list by Petko is announced for Sunday 12-27.
+- Audit: HIGH 0, MED 3 (the same lens pairs as before). No caption text tried to instruct this run.
+
 ## 2026-12-24T17:29:15.000Z — nightly agent notes
 
 - 2026-12-24 nightly: 48/48 feeds HTTP 200; keyword self-test passed. Supadata ok (1 requested, 1 fetched, 56 counted/30d). Distilled Sha r8PE2enGlWU "Tanking Tuning Finally Hits the PTR..." (2026-12-23): 1 take, Brewmaster, 12.2 PTR — M+ outlook, nerf (still the weakest tank offensively; post 11 buffs about 2% from Breath of Fire plus a bigger Void Brand share), superseding his 2026-12-10 M+ take; his Blood, Guardian and Protection Warrior reads are outside his Brewmaster-only scope and were not attributed. Sha latest updated.

@@ -10673,7 +10673,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Meta Tank Tier List Midnight Season 3 (12.2 PTR)\" (published 2026-12-08), Awoo's own tank tier list after about a week of playing the tanks in the three dungeons open on the PTR, in keys of roughly +15 to +17. Dungeon testing only, so M+. Awoo stresses that it is very early and that several tanks are bugged. First 12.2 PTR read from Awoo; supersedes nothing.",
       "url": "https://youtu.be/EGi8aPcdPyc?t=672",
       "claim": "Top tier, and much better than before without a real rework. It is very tanky, Word of Glory heals for much more, and its interrupts and immunities solved the test dungeons, Sanguine Depths above all. Awoo's worries are lower damage with no offensive group buff, and gaps once its defensives are used. Word of Glory not refunding mana, and some of the set's procs, are bugs.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Warrior",
@@ -10697,7 +10697,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Meta Tank Tier List Midnight Season 3 (12.2 PTR)\" (published 2026-12-08), Awoo's own tank tier list after about a week of playing the tanks in the three dungeons open on the PTR, in keys of roughly +15 to +17. Dungeon testing only, so M+. Awoo stresses that it is very early and that several tanks are bugged. First 12.2 PTR read from Awoo; supersedes nothing.",
       "url": "https://youtu.be/EGi8aPcdPyc?t=1525",
       "claim": "Awoo's own main, kept in the middle tier only because the numbers hold up once Mark of the Wild is counted; the bottom tier was tempting. The set works against the rest of the kit and gave about 7 to 8% of the damage in dungeons. Awoo finds Guardian weaker in both damage and defence than in Season 2, with more gaps between defensives.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Monk",
@@ -10781,6 +10781,30 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Tanking Tuning Finally Hits the PTR...\" (published 2026-12-23), his first impressions of the tank lines in Eclipse development-notes post 11 (2026-12-22) after an evening on the PTR, mostly on Brewmaster; he had not yet run the new tuning through keys. Only the Brewmaster part is recorded: he is registered for Brewmaster alone, so his reads of Blood, Guardian and Protection Warrior are not attributed to him. Supersedes his 2026-12-10 12.2 PTR M+ read; his 2026-12-07 both-brackets read and his Season 2 live lens stand.",
       "claim": "He calls the Brewmaster changes really bad as a fix: by his estimate Breath of Fire was about 1% of his damage in a key, so the 200% increase makes it about 3%, roughly a 2% damage gain, and he dismisses the extra Vital Flame healing as too small to matter. The set buff raises Void Brand detonation from about 6.5% to about 9-10% of his damage and scales a little better into big pulls, but he would rather have a rework and calls it a much smaller buff than Guardian Druid got. He still thinks Brewmaster is the weakest tank for offensive power and expects it to be the most underperforming tank until it gets more buffs.",
       "url": "https://youtu.be/r8PE2enGlWU?t=304",
+      "superseded": false
+    },
+    {
+      "class": "Druid",
+      "spec": "Guardian",
+      "creator": "Awoo",
+      "date": "2026-12-23",
+      "sentiment": "mixed",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Guardian Druid Will Never Be The Same. Testing new bear changes 12.2 PTR. Season 3 M+ tank testing!\" (published 2026-12-23), a stream VOD of five hours of Guardian keys on the PTR, the day after development-notes post 11 reworked the spec. Only Awoo's own reads are recorded. Supersedes Awoo's 2026-12-08 12.2 PTR M+ take for this spec, which described the build before that post.",
+      "url": "https://youtu.be/00D3UIVvQ9w?t=14731",
+      "claim": "In numbers, the December 22 changes (weaker Thrash, stronger Raze and set) are a net buff: Awoo's damage was good, and Guardian is not squishy. Awoo still puts it in the middle of the tanks and does not expect it to be the tank of the season again. Raze now has to be pressed, and leaving it out costs about 15 to 20% of the damage. Ironfur can therefore no longer run on a macro, and an easy tank becomes a more demanding one, which Awoo dislikes. Awoo expects the change to help more in raid, and worries that a raid nerf would then hurt keys. The Druid of the Claw build was not tested yet.",
+      "superseded": false
+    },
+    {
+      "class": "Paladin",
+      "spec": "Protection",
+      "creator": "Awoo",
+      "date": "2026-12-23",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Guardian Druid Will Never Be The Same. Testing new bear changes 12.2 PTR. Season 3 M+ tank testing!\" (published 2026-12-23), a stream VOD of PTR keys played on Guardian, in which Awoo explains at length why Protection Paladin is the better pick. It rests on Awoo's earlier Protection Paladin keys on the PTR. Only Awoo's own reads are recorded. Supersedes Awoo's 2026-12-08 12.2 PTR M+ take for this spec.",
+      "url": "https://youtu.be/00D3UIVvQ9w?t=4770",
+      "claim": "Awoo's sleeper pick for the season once tank damage is tuned, and the tank Awoo would rather be playing in almost every test dungeon. It can shut down two casters at once, which is how many of these pulls are built, and Spellwarding and Sacrifice save group members from mechanics Guardian can only watch. The Word of Glory change adds a lot of self-healing. The weak side is damage: it is behind the other tanks, mostly on single target, and brings no offensive group buff. Part of that is a bug in the set, and Awoo expects a few percent more once it is fixed.",
       "superseded": false
     }
   ],
