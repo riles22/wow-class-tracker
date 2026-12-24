@@ -65,6 +65,10 @@
 /src/fetch-source-health.mjs @riles22
 /src/apply-ratings.mjs @riles22
 /src/apply-metrics.mjs @riles22
+# Which tier pages may be read, and the dates and season labels written for them (2026-12-24).
+/src/tier-pages.mjs @riles22
+/src/archon-capture.mjs @riles22
+/src/stamp-sources.mjs @riles22
 # The freeze lane writes the two append-only records above, so it belongs with the
 # gatekeepers rather than with ordinary source (audit 2026-08-14).
 /src/freeze-season.mjs @riles22

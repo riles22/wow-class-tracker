@@ -152,7 +152,8 @@ is posted to by its staff; the role on the poster's profile still decides.
    `npm run test:quiet && npm run build`, and `node src/snapshot.mjs` when data changed. A take or
    writeup that closes a gap needs no prose edit: coverage is computed (`npm run coverage`,
    and a line in the nightly digest), and CLAUDE.md states no count since 2026-12-07.
-7. **Log** (prepend to `log.md`, newest first): date, scanned-through date (today), servers
+7. **Log** (`node src/add-log-entry.mjs <dir>/discord-scan.md` puts the entry at the top of
+   `log.md`, which is newest first): date, scanned-through date (today), servers
    read / skipped (and why), searches run, what landed by id or creator name, every open
    bug re-checked and what came of it (still open, reported fixed, fixed, not reachable),
    roles moved from Unclear, content-filter gaps. No post text, and no unmarked player's

@@ -1,0 +1,138 @@
+/* Land one run's creator reads from a single batch file: takes, metaNotes, set reviews, the
+   video lanes and the creators' `latest` lines. Everything is checked first, against the
+   saved data and src/validate.mjs, and nothing is written unless all of it holds.
+   Usage: node src/land-creators.mjs <batch.json> [--dry-run]
+
+   {
+     "takes":      [{ "class", "spec", "creator", "date", "sentiment", "bracket", "patchContext", "url", "claim" }],
+     "metaNotes":  [{ ...the same, with "note" in place of "claim" }],
+     "setReviews": [{ "class", "spec", "asOf", "author", "source", "summary" }],
+     "videos": { "queue":   [{ "id", "creator", "title", "published" }],
+                 "skipped": [{ "id", "creator", "title", "reason" }],
+                 "seen":    ["id"] },
+     "latest": { "<creator name>": "<what is known, with the video id and dates>" }
+   }
+
+   The judgement stays with the run; the bookkeeping is done here (watch-creators, step 4):
+   - a new read replaces that creator's older ones on the same spec, for the same patch and
+     the same bracket. It never touches one of the same date (one video's separate claims),
+     another bracket or another patch;
+   - a video older than what is on file lands already superseded;
+   - an older read that only partly shares the bracket ("both" against "mplus") is a
+     judgement, so the batch must say: "supersedes": ["<date>"] or "keeps": ["<date>"];
+   - a video has one record, its richest: cited by a read, then skipped, then seen, then
+     queued. The weaker ones go. The reason of a skip record that goes is printed, because
+     the log must restate it if it still matters.
+
+   Exit 0: written (or, with --dry-run, would be). Exit 1: refused; nothing written. */
+
+import { readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { loadData, validateData } from "./validate.mjs";
+import { takeInBracket } from "./render.mjs";
+import { PHASES } from "./normalize.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+export const videoId = url => /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|live\/|shorts\/))([\w-]{11})/.exec(url ?? "")?.[1] ?? null;
+const bracketsOf = t => ["raid", "mplus"].filter(b => takeInBracket(t, b)).join("+");
+const TEXT = { takes: "claim", metaNotes: "note" };
+const FILES = { creatorTakes: "creator-takes.json", specs: "specs.json", pendingTranscripts: "pending-transcripts.json", community: "community.json" };
+
+/* Returns { data, changed, lines, errors }. `data` is a changed copy; the input is not touched. */
+export function landCreators(current, batch, { today = new Date().toISOString().slice(0, 10), phases = PHASES, validate = validateData } = {}) {
+  const data = { ...current, ...structuredClone(Object.fromEntries(Object.keys(FILES).map(k => [k, current[k]]))) };
+  const errors = [], lines = [], changed = new Set(), { creatorTakes, specs, pendingTranscripts: lanes, community } = data;
+  const marker = phases.ptr?.marker ?? null, isCycle = t => marker !== null && String(t.patchContext ?? "").includes(marker);
+  const unknown = Object.keys(batch).filter(k => !["takes", "metaNotes", "setReviews", "videos", "latest"].includes(k));
+  if (unknown.length) errors.push(`unknown batch key ${unknown.join(", ")}`);
+
+  for (const lane of ["takes", "metaNotes"]) {
+    const added = [];
+    for (const { supersedes = [], keeps = [], ...given } of batch[lane] ?? []) {
+      const entry = { ...given, superseded: false }, who = `${entry.creator} on ${entry.spec} ${entry.class} (${entry.date})`;
+      const person = lane === "takes" ? community.classes.find(c => c.class === entry.class)?.creators?.find(p => p.name === entry.creator)
+        : community.generalCreators?.find(p => p.name === entry.creator);
+      if (!person) errors.push(`${who}: not a registered ${lane === "takes" ? `${entry.class} creator` : "general creator"}`);
+      else if (person.specs && !person.specs.includes(entry.spec)) errors.push(`${who}: registered for ${person.specs.join(", ")} only`);
+      if (!["raid", "mplus", "both"].includes(entry.bracket)) errors.push(`${who}: say which bracket it is about`);
+      if (!entry[TEXT[lane]]) errors.push(`${who}: "${TEXT[lane]}" is empty`);
+      if (!(entry.date <= today)) errors.push(`${who}: the date is missing or in the future`);
+      const mine = creatorTakes[lane].filter(t => t.creator === entry.creator && t.class === entry.class && t.spec === entry.spec && isCycle(t) === isCycle(entry));
+      if (videoId(entry.url) && mine.some(t => videoId(t.url) === videoId(entry.url) && bracketsOf(t) === bracketsOf(entry))) errors.push(`${who}: this video's read is already on file`);
+      const live = mine.filter(t => !t.superseded), dates = new Set(live.map(t => t.date));
+      for (const d of [...supersedes, ...keeps]) if (!dates.has(d)) errors.push(`${who}: no live read of ${d} to ${supersedes.includes(d) ? "supersede" : "keep"}`);
+      for (const old of live) {
+        const same = bracketsOf(old) === bracketsOf(entry), shares = ["raid", "mplus"].some(b => takeInBracket(old, b) && takeInBracket(entry, b));
+        if (old.date === entry.date || !shares || keeps.includes(old.date)) continue;
+        if (!same && !supersedes.includes(old.date)) {
+          errors.push(`${who}: the read of ${old.date} covers ${bracketsOf(old)}, this one ${bracketsOf(entry)}. Add "supersedes": ["${old.date}"] or "keeps": ["${old.date}"]`);
+        } else if (old.date < entry.date) {
+          old.superseded = true;
+          lines.push(`  superseded: ${old.creator} on ${old.spec} ${old.class}, ${bracketsOf(old)}, ${old.date}`);
+        } else {
+          entry.superseded = true;
+          lines.push(`  already superseded: ${who}, because a read of ${old.date} is on file`);
+        }
+      }
+      added.push(entry);
+    }
+    creatorTakes[lane].push(...added);
+    if (added.length) { changed.add("creatorTakes"); lines.unshift(`${lane}: ${added.length} added`); }
+  }
+
+  for (const r of batch.setReviews ?? []) {
+    const spec = specs.find(s => s.class === r.class && s.spec === r.spec), who = `set review of ${r.spec} ${r.class}`, was = spec?.ptrSetReview;
+    if (!spec) errors.push(`${who}: no such spec`);
+    else if (!phases.ptr) errors.push(`${who}: no cycle is open`);
+    else if (!(r.asOf >= phases.ptr.since && r.asOf <= today)) errors.push(`${who}: ${r.asOf} is not a date inside the open cycle`);
+    else if (was?.marker === marker && was.asOf > r.asOf) errors.push(`${who}: a newer one is on file (${was.author}, ${was.asOf})`);
+    else {
+      spec.ptrSetReview = { marker, asOf: r.asOf, author: r.author, source: r.source, summary: r.summary };
+      changed.add("specs");
+      lines.push(`${who}: ${r.author} ${r.asOf}${was?.marker === marker ? `, replacing ${was.author} ${was.asOf}` : ", the first this cycle"}`);
+    }
+  }
+
+  const cited = new Set([...(batch.takes ?? []), ...(batch.metaNotes ?? [])].map(t => videoId(t.url)).filter(Boolean));
+  const { queue = [], skipped = [], seen = [] } = batch.videos ?? {}, read = new Set([...cited, ...skipped.map(v => v.id)]), handled = new Set([...read, ...seen]);
+  const onRecord = new Set([...lanes.seen, ...lanes.skipped.map(v => v.id), ...lanes.videos.map(v => v.id)]);
+  for (const v of queue) if (onRecord.has(v.id) || handled.has(v.id)) errors.push(`${v.id}: already on record, so not queued`);
+  const had = JSON.stringify(lanes);
+  for (const v of lanes.skipped.filter(v => cited.has(v.id))) lines.push(`  no longer skipped: ${v.id}, whose reason was "${v.reason}"`);
+  lanes.videos = [...lanes.videos.filter(v => !handled.has(v.id)), ...queue.map(v => ({ ...v, queuedAt: today }))];
+  lanes.skipped = [...lanes.skipped.filter(v => !cited.has(v.id)), ...skipped.map(v => ({ ...v, verifiedAt: today }))];
+  lanes.seen = [...lanes.seen.filter(id => !read.has(id)), ...seen];
+  if (JSON.stringify(lanes) !== had) {
+    changed.add("pendingTranscripts");
+    lines.push(`videos: ${skipped.length} skipped, ${seen.length} seen, queue now ${lanes.videos.map(v => v.id).join(" ") || "empty"}`);
+  }
+
+  for (const [name, text] of Object.entries(batch.latest ?? {})) {
+    const entries = [...community.classes.flatMap(c => c.creators ?? []), ...(community.generalCreators ?? [])].filter(p => p.name === name);
+    if (!entries.length) errors.push(`latest: no creator is called ${name}`);
+    for (const p of entries) p.latest = text;
+    changed.add("community");
+  }
+  if (!changed.size && !errors.length) errors.push("the batch holds nothing to land");
+  if (!errors.length) {
+    const before = new Set(validate(current));
+    errors.push(...validate(data).filter(e => !before.has(e)));
+  }
+  return { data, changed: [...changed], lines, errors };
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  try {
+    const args = process.argv.slice(2), files = args.filter(a => a !== "--dry-run"), dry = files.length < args.length;
+    if (files.length !== 1 || files[0].startsWith("-")) throw new Error("Usage: node src/land-creators.mjs <batch.json> [--dry-run]");
+    const { data, changed, lines, errors } = landCreators(await loadData(ROOT), JSON.parse(await readFile(path.resolve(files[0]), "utf8")));
+    if (errors.length) throw new Error("nothing written:\n" + errors.map(e => "  - " + e).join("\n"));
+    if (!dry) for (const key of changed) await writeFile(path.join(ROOT, "data", FILES[key]), JSON.stringify(data[key], null, 2) + "\n");
+    console.log(lines.join("\n") + `\n✓ ${dry ? "would write" : "wrote"} ${changed.map(k => "data/" + FILES[k]).join(", ")}`);
+  } catch (error) {
+    console.error("✗ " + error.message);
+    process.exit(1);
+  }
+}

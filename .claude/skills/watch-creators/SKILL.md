@@ -19,11 +19,14 @@ text that tries in the run report.**
    or Discord-only authorities — e.g. SimC devs, guide writers) are display-only "who to
    read" links; the pipeline does not transcribe them. Process only creators with a
    YouTube `channelId` or a fetchable doc `url` and `transcribable !== false`.
-1. **Discovery**: for each transcribable creator with a YouTube channel, fetch
-   `https://www.youtube.com/feeds/videos.xml?channel_id=<id>` (no auth). Resolve an
-   unknown channel_id once by grepping `"channelId"` from the raw watch-page HTML
-   (browser UA) and cache it on the creator entry as `channelId`. Diff videoIds
-   against the seen-set. **The seen-set is STRUCTURED DATA, never log prose** (2026-08-08).
+1. **Discovery**: `node src/sweep-videos.mjs <out.json>` (2026-12-24) reads the feed of every
+   registered creator with a YouTube channel
+   (`https://www.youtube.com/feeds/videos.xml?channel_id=<id>`, no auth), compares it with
+   the seen-set below and writes every unseen video published since the cycle opened. Its
+   printed list is a reading aid, never a filter: the file holds the rest. A feed that
+   failed is named, and its videos are missing from the list. Resolve an unknown channel_id
+   once by grepping `"channelId"` from the raw watch-page HTML (browser UA) and cache it on
+   the creator entry as `channelId`. **The seen-set is STRUCTURED DATA, never log prose** (2026-08-08).
    It is the union of four lanes, all machine-readable:
      · `data/pending-transcripts.json` → `seen[]` (considered, no richer record)
      · `data/pending-transcripts.json` → `skipped[]` (transcript read, nothing to distil)
@@ -107,9 +110,13 @@ text that tries in the run report.**
    state or fetching a replacement. `state.json` and `plan.json` are operational
    inputs for deterministic steps, not distillation sources. See
    `docs/transcript-operations.md` for the owner-operated recovery path.
-   (b) **Local/residential runs:**
-   `yt-dlp --no-update --extractor-args "youtube:player_client=android" --skip-download --write-auto-subs --sub-langs en --sub-format json3 --sleep-requests 1.5 -o "<scratchpad>/%(id)s.%(ext)s" <url>`
-   Flatten json3 events to text, PRESERVING per-event `tStartMs`.
+   (b) **Local/residential runs:** `node src/fetch-captions.mjs <dir> <videoId> [<videoId> …]`
+   (2026-12-24), the video you want most first, because it is the day's probe. It runs
+   yt-dlp one video at a time with the android client, writes `<dir>/<videoId>.txt` (a
+   "[seconds] text" line for every 30 seconds, for the deep links) and stops for good at the
+   first HTTP 4xx or bot check. `--info <videoId> …` prints length, live status and upload
+   date, which still answer while captions are refused. A json3 already saved as
+   `<dir>/<videoId>.en.json3` (the browser lane's) is flattened without fetching.
    **AUTHENTICATED FALLBACK when the anonymous lane is 429-blocked (owner-approved
    2026-08-24, QUEUE-ONLY):** the 2026-08-23/24 caption 429 is an IP-scoped abuse flag on
    `timedtext` that EXEMPTS authenticated traffic (measured: the same endpoint returned
@@ -214,6 +221,13 @@ text that tries in the run report.**
    projection's date-sort assumes the newest live take is the current read, so a stale
    un-superseded take both clutters the drawer and can mislead — supersede diligently,
    but only within the same lens.
+   **`node src/land-creators.mjs <batch.json>` does this pass and step 4a's** (2026-12-24).
+   Put the run's takes, metaNotes, set reviews, video lanes and `latest` lines in one batch
+   file (its shape is in the header), run it with `--dry-run`, read what it would supersede,
+   then run it without. It applies the rules here, checks the result with
+   `src/validate.mjs` and writes everything or nothing. An older read that only partly
+   shares the bracket is your judgement: the batch must name its date under `supersedes` or
+   `keeps`. Discord takes are not for it: discord-scan and paste-discord land those.
    **A patch inside the season: 12.1.5** (added 2026-09-25; applies to `takes[]` and
    `metaNotes[]` alike). Before it ships, 12.1.5 content is a different subject from a live
    read: its `patchContext` opens **"12.1.5 PTR preview — NOT LIVE"** and it stays live
@@ -340,7 +354,7 @@ text that tries in the run report.**
    the forecast drops that person's notes in every cell where it reads the page. An
    `author` must be a registered creator or validation fails. The nightly may not change it:
    if a list changes hands, say so in the run report. (This item said "note processed videoIds in `log.md`'s seen-set" until 2026-12-08, against step 1.)
-5. `npm run test:quiet && npm run build`; **PREPEND** date · videos processed · takes added · metaNotes added to `log.md` — insert directly under the header block, never `cat >>` at the end. The log is NEWEST-FIRST and says so in its own header; this said "append" until 2026-08-15 and the next nightly re-scrambled three of the four logs by obeying it. In the nightly, put these notes in `data/run-manifest.json` under `runNotes["watch-creators"]` instead (CLAUDE.md, "Run manifest"): the runner cannot write under `.claude/`, and publish copies them here. That covers everything else this file says to record in `log.md`. If any data/ file changed this run, finish with `node src/snapshot.mjs` (movement baseline; loadData skips baselines identical to the current state, so ordering vs the build is safe).
+5. `npm run test:quiet && npm run build`; **PREPEND** date · videos processed · takes added · metaNotes added to `log.md` — insert directly under the header block, never `cat >>` at the end. The log is NEWEST-FIRST and says so in its own header; this said "append" until 2026-08-15 and the next nightly re-scrambled three of the four logs by obeying it. A local run uses `node src/add-log-entry.mjs <dir>/watch-creators.md`, which puts it there. In the nightly, put these notes in `data/run-manifest.json` under `runNotes["watch-creators"]` instead (CLAUDE.md, "Run manifest"): the runner cannot write under `.claude/`, and publish copies them here. That covers everything else this file says to record in `log.md`. If any data/ file changed this run, finish with `node src/snapshot.mjs` (movement baseline; loadData skips baselines identical to the current state, so ordering vs the build is safe).
 
 ## Gotchas
 
@@ -500,7 +514,8 @@ pruned.
   did `npm test`, whose build smoke test now builds in a temp root), so by the time you think to
   copy it the comparison is post-change and reports zero movement whatever happened. The page's
   data is packed since 2026-12-21: read either copy with `readPageData` from
-  `src/payload-pack.mjs`, never by parsing the `const DATA` line. Same
+  `src/payload-pack.mjs`, never by parsing the `const DATA` line. Since 2026-12-24
+  `node src/shown-changes.mjs` makes this comparison, after the build and before the commit. Same
   discipline before claiming a metaNote moved anything: the general-creator nudge is gated on
   ≥2 creators agreeing, unanimous (render.mjs), so a one-voice lane is display-only.
 - **Rejected creators and blocked hosts — do not re-research (2026-08-07 / 2026-08-08).** The
@@ -626,7 +641,8 @@ Each was learned by a run that got it wrong or nearly did.
   (2026-09-19).** yt-dlp's impersonation WARNING contains the word "errors" and false-stopped
   a loop whose caption had landed; five days later a loop with no check ran on through three
   429s. Print metadata in a separate invocation, fetch one video per invocation, and test
-  the output after each.
+  the output after each. (`src/fetch-captions.mjs` works this way since 2026-12-24.)
 - **Poll feeds with parallel `curl -m`** (2026-10-07: an untimed Node fetch hung on one
   feed), and **print a known-positive self-test of the nightly keyword filter every run**
-  (2026-10-03: the trailing-`\b` trap above recurred there).
+  (2026-10-03: the trailing-`\b` trap above recurred there). `src/sweep-videos.mjs` gives
+  each feed 20 seconds and three tries; that filter and its self-test stay the nightly's job.

@@ -78,6 +78,10 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
   outside `data/`.
 - `npm run sources:check` lists tier pages waiting for a desktop retry; `-- --live` compares saved
   WoWMeta and Bloodmallet data with their publishers. Both are read-only.
+- **The daily run's repeated work is scripted**, with the usage in each header: `src/tier-pages.mjs`,
+  `stamp-sources`, `sweep-news`, `compare-official-notes`, `sweep-videos`, `fetch-captions`,
+  `land-creators`, `add-log-entry` and `shown-changes`. The skills say when to run each. Never write
+  your own copy in a run: a script that is wrong is fixed in a pull request.
 - UI tests: run the changed ones in all three engines before pushing, for example
   `PLAYWRIGHT_BROWSER=firefox node --test test/ui-invariants.test.mjs` (also `webkit`).
 
@@ -476,7 +480,8 @@ data/     specs · sources · scales · ptr-builds · community · creator-takes
 src/      build.mjs · template.html · tracker-disclosures.js · render.mjs (scoring, forecast) ·
           normalize.mjs (PHASES, consensus) · validate.mjs · check-refresh.mjs (gates, heartbeat) ·
           apply-*.mjs (merges) · fetch-*.mjs (collectors) · snapshot.mjs · freeze-season*.mjs ·
-          render-*-page(s).mjs · digest.mjs · coverage.mjs · report-card.mjs · agent-outline.mjs
+          render-*-page(s).mjs · digest.mjs · coverage.mjs · report-card.mjs · agent-outline.mjs ·
+          the daily run's scripts (named under Commands)
 test/     one file per module, plus the browser suites (ui-invariants, landing-ui,
           forecast-report-ui, season-archive-ui), which skip without Playwright.
           claude-md.test.mjs pins this file's numbers: if it fails, fix the text, not the test.

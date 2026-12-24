@@ -3,13 +3,16 @@
    Usage: node src/archon-capture.mjs --snippet
             prints the expression to run in each lane page (Claude in Chrome's
             javascript_tool), one page load at a time
-          node src/archon-capture.mjs <capture.json> <ratings-out.json> <metrics-out.json> [--season=s3]
+          node src/archon-capture.mjs <capture.json> <ratings-out.json> <metrics-out.json> [--season=s3] [--stamps=FILE]
             checks a capture and writes the series that pass: letter rows for
             apply-ratings, and { metrics, survivability } for apply-metrics.
             --season names the season Archon now ranks, once a person or agent has read it
-            on the pages; without it each page must still rank its registry season
+            on the pages; without it each page must still rank its registry season.
+            --stamps writes the entries to date, for `node src/stamp-sources.mjs FILE` once
+            both files have merged
 
-   The capture file is { capturedAt, transport, pages: [<the snippet's output>, ...] }.
+   The capture file is { capturedAt, transport, pages: [<the snippet's output>, ...] }, and
+   capturedAt must be within the last day.
    Exit 0: every series in the capture was written, or is unchanged or empty upstream.
    Exit 2: a page or series was refused; both files were written and hold only the series
    marked ✓. Exit 1: nothing passed (or bad usage); nothing written.
@@ -95,6 +98,15 @@ export function fnv1a(text) {
   for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16).padStart(8, "0");
 }
+
+/* The UTC day a page was read, or null when that time is missing, in the future or over a day
+   old. An older read would be filed as today's, and could pass for the second day a new Archon
+   letter waits for (consensus.twoReadSources). */
+export function readDay(at, now = new Date()) {
+  const t = +new Date(at ?? NaN);
+  return t <= +now + 300_000 && +now - t <= 24 * 3600_000 ? new Date(t).toISOString().slice(0, 10) : null;
+}
+export const NOT_TODAY = at => `capturedAt "${at}" is missing, in the future or over a day old. Take it from the clock when the pages are read, and read them again if they are old`;
 
 /* The text the snippet hashes, rebuilt from its output. The snippet builds the same lines
    in the same order; the tests check both against fnv1a. */
@@ -503,16 +515,24 @@ export function reportLines(result) {
   return out;
 }
 
+/* The entries reportLines tells the run to date, in the shape src/stamp-sources.mjs takes.
+   Never `published`: Archon prints no page date of its own. */
+export const stampList = (result, date) => result.stamps.map(e => ({
+  source: "archon", url: e.url, ...(e.label ? { label: e.label } : {}), snapshot: date, ...(result.season ? { seasonVerified: result.season } : {})
+}));
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const flags = process.argv.slice(2).filter(a => a.startsWith("--season=")), season = flags[0]?.slice("--season=".length) ?? null;
-  const args = process.argv.slice(2).filter(a => !flags.includes(a));
+  const stampFlags = process.argv.slice(2).filter(a => /^--stamps=./.test(a)), stampsOut = stampFlags[0]?.slice("--stamps=".length) ?? null;
+  const args = process.argv.slice(2).filter(a => !flags.includes(a) && !stampFlags.includes(a));
   if (args.length === 1 && args[0] === "--snippet") {
     console.log(SNIPPET);
-  } else if (args.length === 3 && flags.length < 2 && !args.some(a => a.startsWith("-"))) {
+  } else if (args.length === 3 && flags.length < 2 && stampFlags.length < 2 && !args.some(a => a.startsWith("-"))) {
     const [capturePath, ratingsOut, metricsOut] = args;
     try {
-      const capture = JSON.parse(await readFile(path.resolve(capturePath), "utf8"));
+      const capture = JSON.parse(await readFile(path.resolve(capturePath), "utf8")), day = readDay(capture.capturedAt);
+      if (!day) throw new Error(NOT_TODAY(capture.capturedAt));
       const config = JSON.parse(await readFile(path.join(ROOT, "data", "required-sources.json"), "utf8"));
       const result = checkArchonCapture(capture, await loadData(ROOT), { config, season });
       for (const line of reportLines(result)) console.log(line);
@@ -525,6 +545,10 @@ if (isMain) {
         const { metrics, survivability } = result.metrics;
         console.log(`✓ ${result.ratings.length} letter row(s), ${result.moves.length} changed → ${ratingsOut}; next: node src/apply-ratings.mjs ${ratingsOut}`);
         console.log(`✓ ${metrics.length} metric row(s), ${survivability.length} survivability tier(s) → ${metricsOut}; next: node src/apply-metrics.mjs ${metricsOut}`);
+        if (stampsOut) {
+          await writeFile(path.resolve(stampsOut), JSON.stringify(stampList(result, day), null, 2) + "\n");
+          console.log(`✓ ${result.stamps.length} registry date(s) → ${stampsOut}; after both merges: node src/stamp-sources.mjs ${stampsOut}`);
+        }
         if (result.refused) {
           console.error("✗ some pages or series were refused (✗ above); the files hold only the series marked ✓");
           process.exitCode = 2;
@@ -535,7 +559,7 @@ if (isMain) {
       process.exitCode = 1;
     }
   } else {
-    console.error("Usage: node src/archon-capture.mjs --snippet\n       node src/archon-capture.mjs <capture.json> <ratings-out.json> <metrics-out.json> [--season=<id>]");
+    console.error("Usage: node src/archon-capture.mjs --snippet\n       node src/archon-capture.mjs <capture.json> <ratings-out.json> <metrics-out.json> [--season=<id>] [--stamps=FILE]");
     process.exitCode = 1;
   }
 }
