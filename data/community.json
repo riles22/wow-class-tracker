@@ -120,6 +120,40 @@
           "channelId": "UC_0qsnA6yJ_DzEvKsm-XdvQ",
           "latest": "SEASON 2 TANK RANKINGS AND TIERLIST FOR RAID AND MYTHIC+ (2026-08-09)",
           "verifiedDate": "2026-08-13"
+        },
+        {
+          "name": "Andybrew",
+          "credential": "Tank on Method's 2025 Mythic Dungeon International team (method.gg, 2025-04-14); high-key Mythic+ tank videos, Brewmaster first and Blood this season. Scoped to the tank specs.",
+          "url": "https://www.youtube.com/channel/UCU_CMLvXKLZLYSiG0JBEfuQ",
+          "specs": [
+            "Blood"
+          ],
+          "channelId": "UCU_CMLvXKLZLYSiG0JBEfuQ",
+          "latest": "Which Tank Is Looking Best For Season 3? (Wek6aNFLqvw, 2026-12-07) — distilled 2026-12-24 into seven 12.2 PTR reads: Blood first for high keys, Vengeance very strong, Protection Paladin and Protection Warrior in the middle, Guardian good for raid but not keys, Brewmaster last on area damage.",
+          "verifiedDate": "2026-12-24"
+        },
+        {
+          "name": "Awoo",
+          "credential": "Mythic+ tank and healer streamer; plays Guardian first and tests the tanks in PTR dungeons. Scoped to five tank specs: Awoo defers to others on Brewmaster.",
+          "url": "https://www.youtube.com/channel/UC-YoOqRX1_3-N1fhHu7DhqA",
+          "specs": [
+            "Blood"
+          ],
+          "channelId": "UC-YoOqRX1_3-N1fhHu7DhqA",
+          "latest": "Meta Tank Tier List Midnight Season 3 (12.2 PTR) (EGi8aPcdPyc, 2026-12-08) — distilled 2026-12-24 into five 12.2 PTR M+ reads: Blood, Protection Paladin and a heavily bugged Vengeance on top; Protection Warrior and Guardian in the middle, Guardian only just. Placements also captured in creator-predictions.json.",
+          "verifiedDate": "2026-12-24",
+          "scopeNote": "Vetted 2026-12-24. In EGi8aPcdPyc Awoo calls Brewmaster the tank played least and defers to others on it, so it is left out. No title, rank or team was found, so the entry rests on the testing shown in the videos. Awoo says Mythic+ videos are moving to Patreon and channel memberships, with the public channel mostly about WoW: Forever until January; PTR testing streams still went up there on December 15, 16 and 23."
+        },
+        {
+          "name": "Kiratank",
+          "credential": "Method content creator (method.gg, 2025-09-22): Rank 1 Mythic+ title in every season and several Mythic Dungeon International podiums, playing every tank spec. Scoped to the tank specs.",
+          "url": "https://www.youtube.com/channel/UCwa-QYI3nMiIg5pH2VkIEVw",
+          "specs": [
+            "Blood"
+          ],
+          "channelId": "UCwa-QYI3nMiIg5pH2VkIEVw",
+          "latest": "PTR Testing New Tank Tier Sets & Class Changes! (7KN8OTB1ziY, 2026-12-04) — distilled 2026-12-24 into two 12.2 PTR reads from the day the PTR opened: the Brewmaster changes very good, Protection Warrior mixed. Remarks on the other tanks were about their sets only and are not recorded.",
+          "verifiedDate": "2026-12-24"
         }
       ],
       "altDiscords": [
@@ -258,6 +292,40 @@
           "channelId": "UC_0qsnA6yJ_DzEvKsm-XdvQ",
           "latest": "SEASON 2 TANK RANKINGS AND TIERLIST FOR RAID AND MYTHIC+ (2026-08-09)",
           "verifiedDate": "2026-08-13"
+        },
+        {
+          "name": "Andybrew",
+          "credential": "Tank on Method's 2025 Mythic Dungeon International team (method.gg, 2025-04-14); high-key Mythic+ tank videos, Brewmaster first and Blood this season. Scoped to the tank specs.",
+          "url": "https://www.youtube.com/channel/UCU_CMLvXKLZLYSiG0JBEfuQ",
+          "specs": [
+            "Vengeance"
+          ],
+          "channelId": "UCU_CMLvXKLZLYSiG0JBEfuQ",
+          "latest": "Which Tank Is Looking Best For Season 3? (Wek6aNFLqvw, 2026-12-07) — distilled 2026-12-24 into seven 12.2 PTR reads: Blood first for high keys, Vengeance very strong, Protection Paladin and Protection Warrior in the middle, Guardian good for raid but not keys, Brewmaster last on area damage.",
+          "verifiedDate": "2026-12-24"
+        },
+        {
+          "name": "Awoo",
+          "credential": "Mythic+ tank and healer streamer; plays Guardian first and tests the tanks in PTR dungeons. Scoped to five tank specs: Awoo defers to others on Brewmaster.",
+          "url": "https://www.youtube.com/channel/UC-YoOqRX1_3-N1fhHu7DhqA",
+          "specs": [
+            "Vengeance"
+          ],
+          "channelId": "UC-YoOqRX1_3-N1fhHu7DhqA",
+          "latest": "Meta Tank Tier List Midnight Season 3 (12.2 PTR) (EGi8aPcdPyc, 2026-12-08) — distilled 2026-12-24 into five 12.2 PTR M+ reads: Blood, Protection Paladin and a heavily bugged Vengeance on top; Protection Warrior and Guardian in the middle, Guardian only just. Placements also captured in creator-predictions.json.",
+          "verifiedDate": "2026-12-24",
+          "scopeNote": "Vetted 2026-12-24. In EGi8aPcdPyc Awoo calls Brewmaster the tank played least and defers to others on it, so it is left out. No title, rank or team was found, so the entry rests on the testing shown in the videos. Awoo says Mythic+ videos are moving to Patreon and channel memberships, with the public channel mostly about WoW: Forever until January; PTR testing streams still went up there on December 15, 16 and 23."
+        },
+        {
+          "name": "Kiratank",
+          "credential": "Method content creator (method.gg, 2025-09-22): Rank 1 Mythic+ title in every season and several Mythic Dungeon International podiums, playing every tank spec. Scoped to the tank specs.",
+          "url": "https://www.youtube.com/channel/UCwa-QYI3nMiIg5pH2VkIEVw",
+          "specs": [
+            "Vengeance"
+          ],
+          "channelId": "UCwa-QYI3nMiIg5pH2VkIEVw",
+          "latest": "PTR Testing New Tank Tier Sets & Class Changes! (7KN8OTB1ziY, 2026-12-04) — distilled 2026-12-24 into two 12.2 PTR reads from the day the PTR opened: the Brewmaster changes very good, Protection Warrior mixed. Remarks on the other tanks were about their sets only and are not recorded.",
+          "verifiedDate": "2026-12-24"
         }
       ],
       "altDiscords": [],
@@ -464,6 +532,40 @@
           "latest": "First read of the 12.2 notes — Dreamgrove #resto (2026-12-03)",
           "verifiedDate": "2026-12-06",
           "scopeNote": "Druid entry added 2026-12-06 for Dreamgrove Discord takes; the Evoker entry carries the video channel, so this one is transcribable:false and is never polled."
+        },
+        {
+          "name": "Andybrew",
+          "credential": "Tank on Method's 2025 Mythic Dungeon International team (method.gg, 2025-04-14); high-key Mythic+ tank videos, Brewmaster first and Blood this season. Scoped to the tank specs.",
+          "url": "https://www.youtube.com/channel/UCU_CMLvXKLZLYSiG0JBEfuQ",
+          "specs": [
+            "Guardian"
+          ],
+          "channelId": "UCU_CMLvXKLZLYSiG0JBEfuQ",
+          "latest": "Which Tank Is Looking Best For Season 3? (Wek6aNFLqvw, 2026-12-07) — distilled 2026-12-24 into seven 12.2 PTR reads: Blood first for high keys, Vengeance very strong, Protection Paladin and Protection Warrior in the middle, Guardian good for raid but not keys, Brewmaster last on area damage.",
+          "verifiedDate": "2026-12-24"
+        },
+        {
+          "name": "Awoo",
+          "credential": "Mythic+ tank and healer streamer; plays Guardian first and tests the tanks in PTR dungeons. Scoped to five tank specs: Awoo defers to others on Brewmaster.",
+          "url": "https://www.youtube.com/channel/UC-YoOqRX1_3-N1fhHu7DhqA",
+          "specs": [
+            "Guardian"
+          ],
+          "channelId": "UC-YoOqRX1_3-N1fhHu7DhqA",
+          "latest": "Meta Tank Tier List Midnight Season 3 (12.2 PTR) (EGi8aPcdPyc, 2026-12-08) — distilled 2026-12-24 into five 12.2 PTR M+ reads: Blood, Protection Paladin and a heavily bugged Vengeance on top; Protection Warrior and Guardian in the middle, Guardian only just. Placements also captured in creator-predictions.json.",
+          "verifiedDate": "2026-12-24",
+          "scopeNote": "Vetted 2026-12-24. In EGi8aPcdPyc Awoo calls Brewmaster the tank played least and defers to others on it, so it is left out. No title, rank or team was found, so the entry rests on the testing shown in the videos. Awoo says Mythic+ videos are moving to Patreon and channel memberships, with the public channel mostly about WoW: Forever until January; PTR testing streams still went up there on December 15, 16 and 23."
+        },
+        {
+          "name": "Kiratank",
+          "credential": "Method content creator (method.gg, 2025-09-22): Rank 1 Mythic+ title in every season and several Mythic Dungeon International podiums, playing every tank spec. Scoped to the tank specs.",
+          "url": "https://www.youtube.com/channel/UCwa-QYI3nMiIg5pH2VkIEVw",
+          "specs": [
+            "Guardian"
+          ],
+          "channelId": "UCwa-QYI3nMiIg5pH2VkIEVw",
+          "latest": "PTR Testing New Tank Tier Sets & Class Changes! (7KN8OTB1ziY, 2026-12-04) — distilled 2026-12-24 into two 12.2 PTR reads from the day the PTR opened: the Brewmaster changes very good, Protection Warrior mixed. Remarks on the other tanks were about their sets only and are not recorded.",
+          "verifiedDate": "2026-12-24"
         }
       ],
       "sites": [
@@ -970,6 +1072,28 @@
           },
           "latest": "12.2 Season 3 set strength from target-dummy testing — Peak of Serenity #wind-discussion (2026-12-06)",
           "verifiedDate": "2026-12-08"
+        },
+        {
+          "name": "Andybrew",
+          "credential": "Tank on Method's 2025 Mythic Dungeon International team (method.gg, 2025-04-14); high-key Mythic+ tank videos, Brewmaster first and Blood this season. Scoped to the tank specs.",
+          "url": "https://www.youtube.com/channel/UCU_CMLvXKLZLYSiG0JBEfuQ",
+          "specs": [
+            "Brewmaster"
+          ],
+          "channelId": "UCU_CMLvXKLZLYSiG0JBEfuQ",
+          "latest": "Which Tank Is Looking Best For Season 3? (Wek6aNFLqvw, 2026-12-07) — distilled 2026-12-24 into seven 12.2 PTR reads: Blood first for high keys, Vengeance very strong, Protection Paladin and Protection Warrior in the middle, Guardian good for raid but not keys, Brewmaster last on area damage.",
+          "verifiedDate": "2026-12-24"
+        },
+        {
+          "name": "Kiratank",
+          "credential": "Method content creator (method.gg, 2025-09-22): Rank 1 Mythic+ title in every season and several Mythic Dungeon International podiums, playing every tank spec. Scoped to the tank specs.",
+          "url": "https://www.youtube.com/channel/UCwa-QYI3nMiIg5pH2VkIEVw",
+          "specs": [
+            "Brewmaster"
+          ],
+          "channelId": "UCwa-QYI3nMiIg5pH2VkIEVw",
+          "latest": "PTR Testing New Tank Tier Sets & Class Changes! (7KN8OTB1ziY, 2026-12-04) — distilled 2026-12-24 into two 12.2 PTR reads from the day the PTR opened: the Brewmaster changes very good, Protection Warrior mixed. Remarks on the other tanks were about their sets only and are not recorded.",
+          "verifiedDate": "2026-12-24"
         }
       ],
       "sites": [
@@ -1123,6 +1247,40 @@
           },
           "latest": "General 12.2.0 Hpal Stuff — Hammer of Wrath #holy-announcements (2026-12-04), landed as the 12.2 Holy Paladin writeup. Wowhead guide last updated 2026-10-13 (patch 12.1.7).",
           "verifiedDate": "2026-12-06"
+        },
+        {
+          "name": "Andybrew",
+          "credential": "Tank on Method's 2025 Mythic Dungeon International team (method.gg, 2025-04-14); high-key Mythic+ tank videos, Brewmaster first and Blood this season. Scoped to the tank specs.",
+          "url": "https://www.youtube.com/channel/UCU_CMLvXKLZLYSiG0JBEfuQ",
+          "specs": [
+            "Protection"
+          ],
+          "channelId": "UCU_CMLvXKLZLYSiG0JBEfuQ",
+          "latest": "Which Tank Is Looking Best For Season 3? (Wek6aNFLqvw, 2026-12-07) — distilled 2026-12-24 into seven 12.2 PTR reads: Blood first for high keys, Vengeance very strong, Protection Paladin and Protection Warrior in the middle, Guardian good for raid but not keys, Brewmaster last on area damage.",
+          "verifiedDate": "2026-12-24"
+        },
+        {
+          "name": "Awoo",
+          "credential": "Mythic+ tank and healer streamer; plays Guardian first and tests the tanks in PTR dungeons. Scoped to five tank specs: Awoo defers to others on Brewmaster.",
+          "url": "https://www.youtube.com/channel/UC-YoOqRX1_3-N1fhHu7DhqA",
+          "specs": [
+            "Protection"
+          ],
+          "channelId": "UC-YoOqRX1_3-N1fhHu7DhqA",
+          "latest": "Meta Tank Tier List Midnight Season 3 (12.2 PTR) (EGi8aPcdPyc, 2026-12-08) — distilled 2026-12-24 into five 12.2 PTR M+ reads: Blood, Protection Paladin and a heavily bugged Vengeance on top; Protection Warrior and Guardian in the middle, Guardian only just. Placements also captured in creator-predictions.json.",
+          "verifiedDate": "2026-12-24",
+          "scopeNote": "Vetted 2026-12-24. In EGi8aPcdPyc Awoo calls Brewmaster the tank played least and defers to others on it, so it is left out. No title, rank or team was found, so the entry rests on the testing shown in the videos. Awoo says Mythic+ videos are moving to Patreon and channel memberships, with the public channel mostly about WoW: Forever until January; PTR testing streams still went up there on December 15, 16 and 23."
+        },
+        {
+          "name": "Kiratank",
+          "credential": "Method content creator (method.gg, 2025-09-22): Rank 1 Mythic+ title in every season and several Mythic Dungeon International podiums, playing every tank spec. Scoped to the tank specs.",
+          "url": "https://www.youtube.com/channel/UCwa-QYI3nMiIg5pH2VkIEVw",
+          "specs": [
+            "Protection"
+          ],
+          "channelId": "UCwa-QYI3nMiIg5pH2VkIEVw",
+          "latest": "PTR Testing New Tank Tier Sets & Class Changes! (7KN8OTB1ziY, 2026-12-04) — distilled 2026-12-24 into two 12.2 PTR reads from the day the PTR opened: the Brewmaster changes very good, Protection Warrior mixed. Remarks on the other tanks were about their sets only and are not recorded.",
+          "verifiedDate": "2026-12-24"
         }
       ],
       "sites": [
@@ -1709,6 +1867,40 @@
           "specs": [
             "Protection"
           ]
+        },
+        {
+          "name": "Andybrew",
+          "credential": "Tank on Method's 2025 Mythic Dungeon International team (method.gg, 2025-04-14); high-key Mythic+ tank videos, Brewmaster first and Blood this season. Scoped to the tank specs.",
+          "url": "https://www.youtube.com/channel/UCU_CMLvXKLZLYSiG0JBEfuQ",
+          "specs": [
+            "Protection"
+          ],
+          "channelId": "UCU_CMLvXKLZLYSiG0JBEfuQ",
+          "latest": "Which Tank Is Looking Best For Season 3? (Wek6aNFLqvw, 2026-12-07) — distilled 2026-12-24 into seven 12.2 PTR reads: Blood first for high keys, Vengeance very strong, Protection Paladin and Protection Warrior in the middle, Guardian good for raid but not keys, Brewmaster last on area damage.",
+          "verifiedDate": "2026-12-24"
+        },
+        {
+          "name": "Awoo",
+          "credential": "Mythic+ tank and healer streamer; plays Guardian first and tests the tanks in PTR dungeons. Scoped to five tank specs: Awoo defers to others on Brewmaster.",
+          "url": "https://www.youtube.com/channel/UC-YoOqRX1_3-N1fhHu7DhqA",
+          "specs": [
+            "Protection"
+          ],
+          "channelId": "UC-YoOqRX1_3-N1fhHu7DhqA",
+          "latest": "Meta Tank Tier List Midnight Season 3 (12.2 PTR) (EGi8aPcdPyc, 2026-12-08) — distilled 2026-12-24 into five 12.2 PTR M+ reads: Blood, Protection Paladin and a heavily bugged Vengeance on top; Protection Warrior and Guardian in the middle, Guardian only just. Placements also captured in creator-predictions.json.",
+          "verifiedDate": "2026-12-24",
+          "scopeNote": "Vetted 2026-12-24. In EGi8aPcdPyc Awoo calls Brewmaster the tank played least and defers to others on it, so it is left out. No title, rank or team was found, so the entry rests on the testing shown in the videos. Awoo says Mythic+ videos are moving to Patreon and channel memberships, with the public channel mostly about WoW: Forever until January; PTR testing streams still went up there on December 15, 16 and 23."
+        },
+        {
+          "name": "Kiratank",
+          "credential": "Method content creator (method.gg, 2025-09-22): Rank 1 Mythic+ title in every season and several Mythic Dungeon International podiums, playing every tank spec. Scoped to the tank specs.",
+          "url": "https://www.youtube.com/channel/UCwa-QYI3nMiIg5pH2VkIEVw",
+          "specs": [
+            "Protection"
+          ],
+          "channelId": "UCwa-QYI3nMiIg5pH2VkIEVw",
+          "latest": "PTR Testing New Tank Tier Sets & Class Changes! (7KN8OTB1ziY, 2026-12-04) — distilled 2026-12-24 into two 12.2 PTR reads from the day the PTR opened: the Brewmaster changes very good, Protection Warrior mixed. Remarks on the other tanks were about their sets only and are not recorded.",
+          "verifiedDate": "2026-12-24"
         }
       ],
       "altDiscords": [

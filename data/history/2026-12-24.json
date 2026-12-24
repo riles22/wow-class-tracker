@@ -768,9 +768,9 @@
         },
         "mplus": {
           "tier": "S",
-          "score": 88,
+          "score": 93,
           "confidence": "low",
-          "chance": 0.908
+          "chance": 0.942
         }
       },
       "shadowProjection": {
@@ -1459,7 +1459,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 68,
+          "score": 72,
           "confidence": "low"
         }
       },
@@ -1471,7 +1471,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 68,
+          "score": 72,
           "confidence": "low"
         }
       },
@@ -1483,7 +1483,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 68,
+          "score": 72,
           "confidence": "low"
         }
       },
@@ -1858,12 +1858,12 @@
       "shadowProjection": {
         "raid": {
           "tier": "A",
-          "score": 66,
+          "score": 70,
           "confidence": "low"
         },
         "mplus": {
-          "tier": "S",
-          "score": 91,
+          "tier": "A+",
+          "score": 85,
           "confidence": "low"
         }
       },
@@ -3331,27 +3331,27 @@
       },
       "projection": {
         "raid": {
-          "tier": "A",
-          "score": 72,
+          "tier": "A+",
+          "score": 76,
           "confidence": "low",
-          "chance": 0.77
+          "chance": 0.82
         },
         "mplus": {
           "tier": "A+",
           "score": 74,
           "confidence": "low",
-          "chance": 0.802
+          "chance": 0.808
         }
       },
       "shadowProjection": {
         "raid": {
           "tier": "A",
-          "score": 58,
+          "score": 59,
           "confidence": "low"
         },
         "mplus": {
           "tier": "A",
-          "score": 59,
+          "score": 58,
           "confidence": "low"
         }
       },
@@ -6044,18 +6044,18 @@
           "tier": "A+",
           "score": 77,
           "confidence": "low",
-          "chance": 0.829
+          "chance": 0.85
         }
       },
       "shadowProjection": {
         "raid": {
           "tier": "A+",
-          "score": 81,
+          "score": 80,
           "confidence": "low"
         },
         "mplus": {
           "tier": "A",
-          "score": 68,
+          "score": 66,
           "confidence": "low"
         }
       },

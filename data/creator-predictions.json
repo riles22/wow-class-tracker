@@ -1008,6 +1008,94 @@
           "supersededAtFreeze": false
         }
       ]
+    },
+    {
+      "id": "awoo-EGi8aPcdPyc-2026-12-08",
+      "label": "Awoo — 2026-12-08 Season 3 Mythic+ tank tier list from the 12.2 PTR",
+      "creator": "Awoo",
+      "season": "s3",
+      "date": "2026-12-08",
+      "capturedAt": "2026-12-24",
+      "scope": {
+        "brackets": [
+          "mplus"
+        ],
+        "roles": [
+          "Tank"
+        ],
+        "keys": [
+          "Death Knight|Blood",
+          "Demon Hunter|Vengeance",
+          "Druid|Guardian",
+          "Paladin|Protection",
+          "Warrior|Protection"
+        ]
+      },
+      "scopeNote": "A first list of how the tanks play on the PTR, from about a week of keys at roughly +15 to +17 in the three dungeons that were open. Awoo calls it extremely early and says it is too soon to name the meta tank, so it is not a launch forecast. Awoo names the tiers after food and gives no letters: Cheesecake is the top, Solid the middle and Unsalted bean the bottom. nativeOrder holds only the tiers spoken. Brewmaster is also placed aloud (Unsalted bean) but is left out, because it is outside Awoo's registered scope and Awoo defers to others on it.",
+      "nativeOrder": [
+        "Cheesecake",
+        "Solid",
+        "Unsalted bean"
+      ],
+      "pages": [
+        {
+          "url": "https://youtu.be/EGi8aPcdPyc",
+          "published": "2026-12-08",
+          "snapshot": "2026-12-24"
+        }
+      ],
+      "rows": [
+        {
+          "key": "Paladin|Protection",
+          "bracket": "mplus",
+          "tier": "Cheesecake",
+          "date": "2026-12-08",
+          "url": "https://youtu.be/EGi8aPcdPyc?t=672",
+          "context": "12.2 PTR — Mythic+ tank tier list, creator's own placement after about a week of PTR dungeons",
+          "text": "Explicit: Protection Paladin is placed in Cheesecake, for its toughness and for how well it solves the test dungeons.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Demon Hunter|Vengeance",
+          "bracket": "mplus",
+          "tier": "Cheesecake",
+          "date": "2026-12-08",
+          "url": "https://youtu.be/EGi8aPcdPyc?t=1057",
+          "context": "12.2 PTR — Mythic+ tank tier list, creator's own placement after about a week of PTR dungeons",
+          "text": "Explicit: Vengeance goes in Cheesecake on its strength as it plays now. Awoo adds that it will most likely drop once its bugs are fixed.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Death Knight|Blood",
+          "bracket": "mplus",
+          "tier": "Cheesecake",
+          "date": "2026-12-08",
+          "url": "https://youtu.be/EGi8aPcdPyc?t=1225",
+          "context": "12.2 PTR — Mythic+ tank tier list, creator's own placement after about a week of PTR dungeons",
+          "text": "Explicit: Awoo says Blood deserves its place in Cheesecake, having only gained since Season 2.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Warrior|Protection",
+          "bracket": "mplus",
+          "tier": "Solid",
+          "date": "2026-12-08",
+          "url": "https://youtu.be/EGi8aPcdPyc?t=180",
+          "context": "12.2 PTR — Mythic+ tank tier list, creator's own placement after about a week of PTR dungeons",
+          "text": "Explicit: Protection Warrior is placed in Solid on its numbers, with a worry about how it scales into high keys.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Druid|Guardian",
+          "bracket": "mplus",
+          "tier": "Solid",
+          "date": "2026-12-08",
+          "url": "https://youtu.be/EGi8aPcdPyc?t=1525",
+          "context": "12.2 PTR — Mythic+ tank tier list, creator's own placement after about a week of PTR dungeons",
+          "text": "Explicit: Guardian is placed in Solid reluctantly. Awoo would have liked to put it in Unsalted bean, but the damage numbers say otherwise.",
+          "supersededAtFreeze": false
+        }
+      ]
     }
   ]
 }
