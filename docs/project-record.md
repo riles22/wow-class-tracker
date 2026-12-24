@@ -231,6 +231,25 @@
   - *Checked* on that day's real input. Icy Veins, Method and Wowhead gave the same 240 letters as the
     stored ones, and the creator batch came out byte for byte as it had been committed. A live caption
     download was not tried.
+- **2026-12-24: the five refresh skills became short, with reference files** (the same go-ahead).
+  - *Why.* About 40% of what a daily run read was skills and their logs. The skills alone had doubled
+    since September, from 125,000 characters to 250,000, and most of that was the story behind each
+    rule. The nightly reads four of the same files.
+  - *What.* The five `SKILL.md` files went from 244 KB to 86 KB, and hold what every run needs. All of
+    the old text is kept word for word in 24 `reference/` files. Each is linked with the case it is
+    for, and `SKILL.md` wins over it. No step, command or rule was meant to change.
+  - *Checked.* A script found every old line again. That proves the text is kept, not that the short
+    version says enough, so five fresh agents each compared one short skill with its original. They
+    found 33 rules missing or loosened (a page that goes back a season, a preview without "PTR" in
+    its title, when `success` may be claimed). All 33 were checked against the old text and put back.
+    A sixth agent then answered 30 real situations from the short files alone: 29 right, one half
+    right. Its doubts led to ten clearer passages. Five had lost something in the shortening, and
+    five were just as unclear before.
+  - *Held by* `test/skill-references.test.mjs`: the links, a length limit for each `SKILL.md`, and
+    every step or heading that code, workflows, runbooks and other skills point at. It found one
+    pointer to a heading that no longer exists. When a file reaches its limit, move a story out. Raise the
+    limit only when the procedure itself has grown.
+  - *Not tried yet:* a real run with the short files.
 
 ---
 

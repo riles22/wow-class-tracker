@@ -62,6 +62,7 @@
 /.agents/skills/*/SKILL.md @riles22
 /CLAUDE.md @riles22
 /.claude/skills/*/SKILL.md @riles22
+/.claude/skills/*/reference/*.md @riles22
 /src/fetch-source-health.mjs @riles22
 /src/apply-ratings.mjs @riles22
 /src/apply-metrics.mjs @riles22

@@ -30,10 +30,9 @@ import { createHash } from "node:crypto";
 import { collectLeaderboards, LIVE_LEADERBOARDS } from "./wcl-live.mjs";
 import { createWclCoverage } from "./wcl-coverage.mjs";
 
-// Header recipe proven by the 2026-07-14 run (see refresh-metrics SKILL.md, "WCL v2
-// API status"): browser UA on the token POST; Origin + Referer + sec-ch-ua clear
-// Cloudflare on the GraphQL POST. wcl-probe.mjs imports these so the transport
-// recipe lives in exactly one place.
+// Header recipe proven by the 2026-07-14 run: browser UA on the token POST; Origin +
+// Referer + sec-ch-ua clear Cloudflare on the GraphQL POST. wcl-probe.mjs imports these
+// so the transport recipe lives in exactly one place.
 export const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 export const gqlHeaders = token => ({
   "authorization": `Bearer ${token}`,

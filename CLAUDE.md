@@ -352,6 +352,11 @@ Procedures live in the skills: [refresh-tiers](.claude/skills/refresh-tiers/SKIL
 [discord-scan](.claude/skills/discord-scan/SKILL.md) and
 [paste-discord](.claude/skills/paste-discord/SKILL.md).
 
+Each `SKILL.md` holds the whole daily procedure and wins. It stays short because every run reads all
+of it. The first five keep reasons, old cases and rare branches in `reference/` files beside it. A new
+lesson goes there, and its rule goes into `SKILL.md` in one line. `test/skill-references.test.mjs`
+holds each file's length and every pointer to a step or heading.
+
 ### Run manifest
 `data/required-sources.json` is the contract: every source a full refresh accounts for, with its
 age limit, row floor and anomaly limits. `data/run-manifest.json` is the record of one run.
@@ -490,5 +495,5 @@ dist/     generated and committed: index, forecast-report, s1, specs/ (40), role
 docs/     project-record.md (the full history of these rules), runbooks, audits. Read the newest
           audit's "Still open" and "Leave alone" lists before proposing work (`ls docs/` shows which
           is newest). archive/ holds a retired runtime's logs, never instructions.
-.claude/skills/   the procedures, each with a log.md
+.claude/skills/   the procedures: a short SKILL.md, reference/ files for the hard cases, a log.md
 ```
