@@ -509,9 +509,13 @@ pruned.
   **Samiccus** and **Geezax** (both read Icy Veins / Wowhead / Archon aloud); **Salty Clams**
   (no caption track on any video, so the pipeline can never return anything); PiTyy, Goop,
   Atlas, Rook, MissMarvel and **Touchpadwarrior** (premise failed — "warrior" refers to the
-  touchpad, 15/15 uploads are comedy Shorts). Maxroll-byline candidates stay blocked until
-  `maxroll.gg` is added to `CREATOR_HOSTS` in `validate.mjs` — still absent, and a reviewed code
-  edit by design.
+  touchpad, 15/15 uploads are comedy Shorts); **MOARCOOKIEZ** (healers, 2026-12-24: the one
+  12.2 video, zLHBW2ULP4o, reads the tier-set tooltips out on the first day, untested, and
+  never says how strong a healer will be; no title, rank or team found. Tested healer reads
+  would be a reason to look again); **Keystoned** (tanks: FVNz1HuQLJU builds its list on the
+  Warcraft Logs PTR data the forecast already reads, so it would count twice).
+  Maxroll-byline candidates stay blocked until `maxroll.gg` is added to `CREATOR_HOSTS` in
+  `validate.mjs` — still absent, and a reviewed code edit by design.
 
 ### Lessons promoted from `log.md` (2026-12-08 prune)
 
