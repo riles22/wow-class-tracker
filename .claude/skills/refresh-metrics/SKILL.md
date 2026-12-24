@@ -33,9 +33,9 @@ This file is the whole daily procedure. The long versions are below; open one on
 - **A value past `maxValueMovePct` (0.6) is HELD BACK, not worked around.** Leave those rows out of
   the input, keep the stored data as it is, and record the row `partial` with what a person needs
   to approve it. An agent cannot ack it.
-- If a parse fails, say so in the manifest row and leave the data alone. If one series of a source
-  fails, mark only that one. Never fill a gap with another source's numbers, and never read past a
-  verification page.
+- If a parse fails, say so in the manifest row and leave the data alone. If one Archon series fails,
+  mark only its own requirement `parse_error` and refresh the others. Never fill a gap with another
+  source's numbers, and never read past a verification page.
 - PTR metric names carry their cycle's marker and `era: "ptr"`. The closed 12.1 rows (WCL zones 52,
   54 and 56, Robydoby) are history: never refresh, relabel or delete them. The only 12.2 PTR rows
   come from local-run's browser lane, step 9.
@@ -97,7 +97,7 @@ writes the rows; merge its file and never hand-write one. **Runner:** `blocked` 
 receipts in `metrics-fetch/evidence.json`, merge ONLY
 `node src/apply-metrics.mjs metrics-fetch/updates.json`, then run
 `node src/check-stable-metrics.mjs`. Never write a second parser or a row by hand. A provider that
-failed or came back partial stays unchanged.
+failed or came back partial stays unchanged as a whole: one bad role holds the other two.
 
 - `status: success` means the parse was complete, not that the date is today's: the 1-day rule above
   still decides between `success` and `partial`.
@@ -159,15 +159,17 @@ names in snake_case (`demon_hunter`, `beast_mastery`), DPS specs only → `profi
   `simc_settings.ptr` is the STRING `"0"`: compare it explicitly.
 - `asOf` is the date part of the chart's own `timestamp`, **per spec**.
 - **`tier` is REQUIRED, read off the chart, and one pool holds one tier.** Adopt a new tier for every
-  spec at once or not at all: a mix publishes who was re-simmed as if it were strength.
+  spec at once or not at all: a mix publishes who was re-simmed as if it were strength. While only
+  part of the roster shows a new tier, merge nothing and record `partial`.
 - **After an in-season patch, hold the pool.** The hold date is the LATER of `PHASES.livePatch.since`
   and `LABEL_FLIP_DUE` once today is on or after it (both in `src/normalize.mjs`). Merge only when
   EVERY chart of the stored pool is dated on or after it; one that returns the error body has not
   been re-simmed. Until then merge nothing, not even the newer charts, and write `partial` with the
   hold date and how many charts are on each side of it. If the run's evidence shows a newer patch
   live that neither date covers, hold too and name that evidence.
-- On a normal night merge the charts that exist. The `{"status": "error"}` body is ambiguous: retry,
-  then treat the spec as absent and name it with its stored date in the manifest detail.
+- On a normal night (every chart on the stored tier) merge the charts that exist. The
+  `{"status": "error"}` body is ambiguous: retry, then treat the spec as absent and name it with
+  its stored date in the manifest detail.
 - Upstream re-sims about weekly, so `partial` between re-sims is normal. Dropping a stored spec to
   complete a pool is an owner call.
 - Healers and tanks have no profiles. The build computes the labels: never write one.

@@ -37,6 +37,9 @@ The long versions are two files. Open the matching part, not the whole file:
    `src/`, with the usage in each header. Never improvise a transport recipe, and never write
    your own copy of a script in a run. If one refuses a page or breaks, keep the stored data,
    say so in the report and leave the fix to a pull request.
+   **Steps 4 to 8 below replace the closing steps of those skills** (tests, build, snapshot, log).
+   Run them once, after all the work and in this order: the skills end on the snapshot, and
+   without the rebuild in step 7 the Timeline misses its last point.
 3. **The manifest rule:**
    - **Full refresh** (you re-attempted every requirement, like a nightly): rewrite
      `data/run-manifest.json` as the nightly would, with a fresh `run` and `startedAt` and one
@@ -137,8 +140,9 @@ consensus lists. Its heartbeat key goes red when the stored `snapshot` is over 4
    node src/apply-ratings.mjs <ratings.json>
    node src/stamp-sources.mjs <stamps.json>
    ```
-   A page that still answers 403, or that the checker refuses, changes nothing: its stored
-   letters and dates stay, and the report says so.
+   `fetch` stops at the first page that is refused (a 403, a challenge). The read of Icy Veins
+   then ends: merge none of it. A page the checker refuses stays out, and the others still count.
+   Either way the stored letters and dates stay, and the report says so.
 3. Run `npm run gates:local -- --read=icyveins` straight after the merge. Its
    `letters changed:` line counts the letters each list changed. A finding that starts
    `mass-movement anomaly (one source's own list): icyveins:` or
@@ -201,7 +205,7 @@ letters, its numbers and its survivability tiers.
      Archon: `lastUpdated` is not a page date.
 5. **Wowhead:** run the expression `node src/tier-pages.mjs --snippet` prints in each of the
    six pages, save the outputs as `{ capturedAt, transport, pages: [...] }` in the
-   scratchpad, then check, merge and date them:
+   scratchpad, make step 6's copy, then check, merge and date them:
    ```
    node src/tier-pages.mjs check wowhead <capture.json> <ratings.json> <stamps.json>
    node src/apply-ratings.mjs <ratings.json>

@@ -365,11 +365,11 @@ they are. Two are the long forms of blocks changed here: `ptr-watch/reference/po
 | the same | 495-501, 683-688 | the cycle is open and its forecast frozen; shipped notes are `realm: "live"` | the cycle is closed: no writeups, no PTR entries |
 | the same | 507-515, 676-682 | live takes open with "Season 2 live (12.2) — …" | "Season 3 live (12.2) — …"; no "12.2 PTR — …" takes |
 | the same | 528-529, 692 | no change | "the live season is S3"; which Archon letters are kept |
-| `ptr-watch` | 3, 28, 37, 72-126, 167 | the live patch; step 10's tier set rule | the open-cycle block becomes the between-cycles one |
+| `ptr-watch` | 3, 28, 37, 72-128, 170 | the live patch; step 10's tier set rule | the open-cycle block becomes the between-cycles one |
 | `watch-creators` | 3, 51, 70, 117-131 | live takes, as above | live takes, as above |
 | `refresh-metrics` | 40, 131-144 | the Bloodmallet hold (reads the dates by itself) | the zones; the sim tier in step 24 |
 | `refresh-tiers` | 48, 53-54 | no change | season id and the titles the lists show |
-| `local-run` | 225-228, 252-255, 300 | the live patch | season, zones, no PTR statistics pages |
+| `local-run` | 229-232, 256-259, 304 | the live patch | season, zones, no PTR statistics pages |
 | `discord-scan`, `paste-discord` | 15, 32, 98-104, 139; 91-107, 130-147, 156, 167-172, 215-216 | the live patch | cycle closed; the live wording |
 | `CLAUDE.md`, `README.md`, `SOURCES.md`, `docs/wcl-supported-collection.md` | titles, "Where things stand", source tables, zones | the live patch | season, patch, zones |
 

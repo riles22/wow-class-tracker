@@ -53,7 +53,8 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
    - **A patch inside the season does not change the season.** A live list retitled "12.1.7" that
      still ranks Season 2 stays `"s2"`. It counts from Blizzard's release date of that patch,
      whatever the page's wording or the tracker's chip says. Before that day it is a preview, even
-     with no "PTR" in its title.
+     with no "PTR" in its title. A page that describes the next SEASON is a different case: record
+     the season it shows.
    - **A preview, or a list labelled "<patch> PTR", is not a live ranking.** Never write its
      letters as live ones or take a date from it. If a registered URL serves only that, skip the
      page, stamp nothing and say so in the manifest row.

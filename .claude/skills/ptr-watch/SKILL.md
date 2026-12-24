@@ -106,7 +106,8 @@ notes also record `patch`):
   `Season N class set (new design):`, at the END of the spec's line, after its class changes**:
   the outlook tally drops everything from that marker on, so never put a class change after it.
   A later build that CHANGES a set is tuning: write it without the marker, so it votes. Season 3
-  bonuses go in the 12.2 writeup's `set2`/`set4` commentary when the spec has a writeup. A
+  bonuses go in the 12.2 writeup's `set2`/`set4` commentary when the spec has a writeup, and
+  commentary on a design that a build replaced gets step 3's dated "(pre-<date> …)" note. A
   LIVE-realm set change updates `tierSet` as step 3 says.
 - **No Warcraft Logs here.** The one 12.2 recipe is local-run's browser lane, step 9. Never write
   a "12.2 PTR" metric row any other way. Steps 5–7b (the four 12.1 zones) are dormant: skip them,
@@ -118,7 +119,8 @@ notes also record `patch`):
 
 1. **Last state:** read `data/ptr-builds.json` (newest entries) and the newest part of this
    skill's `log.md`.
-2. **New builds?** Run `node src/sweep-news.mjs <dir>`. It reads the Wowhead news RSS, the news
+2. **New builds?** Run `node src/sweep-news.mjs <dir>` before you log a PTR entry, because its list
+   starts at the newest one. It reads the Wowhead news RSS, the news
    index, the blue tracker and the forum's staff posts, and lists what is dated on or after the
    newest logged PTR entry; `--read <dir> <newsId>` prints an article in full. **A source that
    fails is named, and then "nothing new" is not proven.** Look for the open cycle ("12.2 PTR",
@@ -145,8 +147,9 @@ notes also record `patch`):
 3b. **Standalone blue posts** carry class tuning outside the thread. Sweep the blue tracker as
    well. It stamps each topic with the patch that was live when it was posted: **trust the body,
    not the tag**. Say in the `label` that it was a standalone blue post.
-3c. **PvP-only changes are OUT OF SCOPE.** Never write one as a `Spec Class …` highlight. To keep
-   it for the record, prefix it `PvP only (out of scope for this tracker's PvE ratings) - `.
+3c. **PvP-only changes are OUT OF SCOPE.** Never write one as a `Spec Class …` highlight, and never
+   list a spec in `specsAffected` for one. To keep it for the record, prefix it
+   `PvP only (out of scope for this tracker's PvE ratings) - `.
    A line that only carries a PvP exclusion ("This does not apply to PvP combat") is a PvE line.
 3d. **Every spec in `specsAffected` gets a line in `highlights`**, and every spec the post touches
    is listed. Dense builds use one consolidated line per spec, separated by semicolons. A line
