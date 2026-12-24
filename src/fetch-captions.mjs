@@ -14,7 +14,8 @@
    src/fetch-transcripts.mjs's captions instead. Never install or upgrade yt-dlp in a run.
 
    Exit 0: every video was answered. Exit 2: refused part way; what landed before it is
-   kept and the rest stay unread. Exit 1: bad usage, or no yt-dlp. */
+   kept, and the unread ones are named so that the run can queue those worth reading.
+   Exit 1: bad usage, or no yt-dlp. */
 
 import { readFile, writeFile, mkdir, access } from "node:fs/promises";
 import { execFile } from "node:child_process";
@@ -81,8 +82,9 @@ export async function fetchCaptions(dir, ids, { run = ytDlp, pause = 4000, log =
     log(result.status === "landed" ? `✓ ${id}: ${result.chars} characters, about ${result.minutes} minutes${saved ? " (file already here)" : ""} → ${path.join(dir, id + ".txt")}`
       : result.status === "none" ? `- ${id}: no captions. ${result.why}` : `✗ ${id}: refused`);
     if (outcome.stop) {
+      const unread = ids.slice(outcome.status === "landed" ? i + 1 : i);
       log(`stopped for good, no retry: ${outcome.stop}`);
-      if (i + 1 < ids.length) log(`not tried, still unread: ${ids.slice(i + 1).join(" ")}`);
+      if (unread.length) log(`still unread: ${unread.join(" ")}\nqueue the ones worth reading (videos.queue in the land-creators batch): the next run and the nightly read the queue, and nothing reads a name in the log`);
       return { results, stopped: true };
     }
   }

@@ -27,7 +27,7 @@ test("only a refusal stops the run: yt-dlp's own warnings and a video's own stat
   assert.deepEqual(Object.keys(readOutcome("HTTP Error 429", true)), ["status", "stop"], "a caption that landed is kept, and the run still ends");
 });
 
-test("the first refusal ends the run, names what stays unread, and a saved file is never fetched again", async () => {
+test("the first refusal ends the run, says to queue what stays unread, and a saved file is never fetched again", async () => {
   const dir = await mkdtemp(path.join(tmpdir(), "captions-")), asked = [], log = [];
   const run = async args => {
     const id = args.at(-1).slice(-11);
@@ -43,7 +43,11 @@ test("the first refusal ends the run, names what stays unread, and a saved file 
     assert.deepEqual(asked, [TWO, THREE]);
     assert.deepEqual(results.map(r => r.status), ["landed", "landed", "refused"]);
     assert.equal(await readFile(path.join(dir, `${TWO}.txt`), "utf8"), flattenCaptions(json3));
-    assert.match(log.at(-1), /not tried, still unread: ddddddddddd/);
+    assert.match(log.at(-1), /^still unread: ccccccccccc ddddddddddd\nqueue the ones worth reading/, "the refused video is unread too");
+    const last = [], refusedAfterLanding = async args => (await run(args)) + "\nERROR: HTTP Error 429";
+    await rm(path.join(dir, `${TWO}.en.json3`));
+    assert.equal((await fetchCaptions(dir, [ONE, TWO], { run: refusedAfterLanding, pause: 0, log: line => last.push(line) })).stopped, true);
+    assert.match(last.at(-1), /^stopped for good/, "every video landed, so there is nothing to queue");
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 

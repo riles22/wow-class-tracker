@@ -48,6 +48,17 @@ test("the report lists the queue and every recent video, then older ones naming 
   assert.match(lines.at(-1), /^1 older video\(s\) without those words stay unseen/);
 });
 
+test("a creator with more than two classes is listed once with the specs that count", () => {
+  const video = (id, creator, scopes) => ({ id, creator, scopes, title: "Priest changes", published: "2026-12-24T10:00:00Z", description: "" });
+  const wide = ["Fire Mage", "Rogue", "Restoration Shaman"], bear = video("bear0000001", "Bear", ["Guardian Druid", "Monk"]);
+  const report = unseen => reportLines({ since: "2026-12-03", channels: 2, failed: [], queue: [], unseen }, { now: Date.parse("2026-12-25T00:00:00Z"), signal: nextSignal(PHASES) }).join("\n");
+  const text = report([video("wide0000001", "Wide", wide), video("wide0000002", "Wide", wide), bear]);
+  assert.match(text, /wide0000001 Wide \[3 classes\]/);
+  assert.equal(text.split("\n").filter(l => l === "  Wide: Fire Mage; Rogue; Restoration Shaman").length, 1);
+  assert.doesNotMatch(text, /^ {2}Bear: /m);
+  assert.doesNotMatch(report([bear]), /ONLY THESE SPECS COUNT/);
+});
+
 test("what counts as next follows the phases, not a typed patch", () => {
   const signal = nextSignal(PHASES);
   for (const title of ["12.2 changes", "S3 tier list", "Season 3 bears", "PTR testing", "tuning is out", "every spec, tuned"]) assert.match(title, signal);

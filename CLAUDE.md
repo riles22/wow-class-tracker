@@ -415,7 +415,8 @@ workflow input counts: `anomaly_ack`, `value_move_ack` or `source_churn_ack`.
 - **PTR notes:** the official forum thread is the source. A new patch means a new thread.
 - **Transcripts:** a local run fetches every unseen video published since the cycle opened and lets
   the transcript decide; the nightly filters by title, because its 25 requests a run are metered.
-  Fetch broadly, queue narrowly: do not queue off-topic videos a local run failed on.
+  Fetch broadly, queue narrowly: do not queue off-topic videos a local run failed on, but queue every
+  one the next run should read, because nothing reads a name in a log.
 - **Community links:** flag a dead invite for a person; never replace one automatically.
 
 ## Automation

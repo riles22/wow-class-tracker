@@ -69,6 +69,9 @@ This file is the whole daily procedure. The long versions are below; open one on
    spends metered requests, so a video whose title and description name no
    class, spec, 12.1, 12.2, Eclipse or Season is recorded in `log.md` and stays unseen. A video
    leaves the queue ONLY once distilled or transcript-verified-skipped.
+   **Only the queue hands a video on**: nothing reads a name in `log.md`. So a local run also
+   queues every finished video it would name for the next run, whatever its title says: one a
+   refusal left untried, or one YouTube has not captioned yet.
    **Read, with nothing to distil** → `skipped[]` in the same file:
    `{id, creator, title, reason, verifiedAt}`, where `reason` says what the transcript turned out
    to be. An id sits in exactly one record: distilled > `skipped[]` > `seen[]`, and `videos[]`
@@ -162,8 +165,10 @@ This file is the whole daily procedure. The long versions are below; open one on
 5. `npm run test:quiet && npm run build`, then `node src/shown-changes.mjs` for what the run
    changed on the page (before the commit). **PREPEND** date · videos processed · takes added ·
    metaNotes added to `log.md`, newest first: a local run uses
-   `node src/add-log-entry.mjs <dir>/watch-creators.md`. In the nightly, put these notes in
-   `data/run-manifest.json` under `runNotes["watch-creators"]` instead (CLAUDE.md, "Run
+   `node src/add-log-entry.mjs <dir>/watch-creators.md`, and ends its entry with
+   `- **Next run, first:**`, the queued videos that matter most and why. The script prints any it
+   finds on no record: queue each that is finished and worth reading. In the nightly, put these
+   notes in `data/run-manifest.json` under `runNotes["watch-creators"]` instead (CLAUDE.md, "Run
    manifest"): the runner cannot write under `.claude/`, and publish copies them here. That
    covers everything else this file says to record in `log.md`. If any `data/` file changed this
    run, finish with `node src/snapshot.mjs`.
@@ -219,8 +224,9 @@ nothing from another video. The cases are in [distilling.md](reference/distillin
 
 - **WoW: Forever is a different product.** Check the description and hashtags (#WoWforever,
   #wowclassic) before queueing. Judged on the title alone, the video stays unseen.
-- Check the creator's `specs` before spending a request. From a multi-spec roundup write takes
-  only for classes the creator has an entry for.
+- Check the creator's `specs` before spending a request (the sweep lists them for anyone with more
+  than two classes). From a multi-spec roundup write takes only for classes the creator has an
+  entry for.
 - A live stream, or a video with no length yet, stays UNSEEN and unqueued; remove one already
   queued. Only a measured sub-minute length goes in `seen[]` (78 seconds does not).
 - A key-run recording with a log link as its description has no commentary: one verified skip per
@@ -236,7 +242,8 @@ nothing from another video. The cases are in [distilling.md](reference/distillin
 
 - **Captions answering HTTP 429 is the normal state since 2026-09-24.** Per run: one probe, the
   first video. If it succeeds, go on, one video at a time. On a 429 stop, do not retry, use the
-  signed-in browser lane for videos already queued, and leave the rest to the queue.
+  signed-in browser lane for videos queued before this run, and queue the rest that are worth
+  reading (step 2(c)).
   `src/fetch-captions.mjs` does the probe and the stop; its stop conditions are `^ERROR` and
   `HTTP Error 4xx`, nothing looser.
 - **The signed-in lane is for the QUEUED BACKLOG only**, a handful of videos in Riley's Brave
