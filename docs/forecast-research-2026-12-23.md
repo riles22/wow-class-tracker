@@ -126,7 +126,7 @@ leaves the outlet's own later list out of the answer, so that it is not graded a
 | A next-season tier list | No credible one yet. Petko has announced a first one for December 27 | The most of anything: a match of .55 for one, .605 for two |
 | M+ test logs | 20 for the median damage spec on December 17. They are read from 85 | Up to .62 late in the cycle, for damage specs |
 | More people who rank every spec | Petko and izen for M+. For raid only izen, on eight specs | .35 for the first voice, little for the third |
-| Tank opinions | No tank spec has three voices. Several tank creators are not registered | A match of .35 for a panel of three |
+| Tank opinions | No tank spec has three voices. Several tank creators are not registered | Not known. The model counts a panel of three at .35, but that is a setting: no tank had one in 12.1 |
 | Test-server training dummy | Warcraft Logs has a page for 12.2. Collecting it is the owner's decision | Little until the last week of 12.1, then .57 |
 | Simulations | No 12.2 profiles yet | Probably little: sims do not match the lists even for the live patch |
 
@@ -277,8 +277,16 @@ A cell with no input at all still says "No read". There is none today.
 
 - **The replay is still one cycle.** v18 was built with 12.1's answer known, like v17 before it. The
   many-season numbers support its weights, not its score.
+- **The gain over v17 is likely, not certain.** The 40 specs were redrawn at random 1,500 times. v18 had
+  the better order in 83% of the draws over all seven dates: 89% on the four dates before any list, and
+  51%, a coin flip, on the last three. That tests luck in which specs were there, not in which patch.
 - **Test logs, class specialists and raid testing interest have one or two cycles behind them.** Their
   weights are the least certain.
+- **The rule that a tank needs three specialists has never been tested**, because no tank had three in
+  12.1. Letting two count, or one, ordered 12.1's tanks worse (.33 and .31, against .52) and left the
+  letters as far off as before. That is six specs and mostly one creator. Tank rankings made early were
+  also the weakest (−.62 at 40 to 60 days, one season), so a tank creator's first videos of a cycle
+  say less than the ones made near the season.
 - **The answer key is what the publishers settled on**, which may not be how strong a spec really is.
   Petko's videos and Icy Veins' M+ lists also come from the same person.
 - **The old rankings are one or two dungeons or bosses a season.** Two bosses of the same raid agree at
