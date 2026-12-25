@@ -9,55 +9,6 @@
       "queuedAt": "2026-12-24"
     },
     {
-      "id": "znrMAAqOymQ",
-      "creator": "AutomaticJak",
-      "title": "We Tested Every Healer. Disc Broke the Meters.",
-      "published": "2026-12-25",
-      "queuedAt": "2026-12-25"
-    },
-    {
-      "id": "9kDifraowxI",
-      "creator": "Dalaran Gaming",
-      "title": "Mage Just Got MASSIVE Damage Buffs! | Patch 12.2 PTR Mage Preview",
-      "published": "2026-12-25",
-      "queuedAt": "2026-12-25"
-    },
-    {
-      "id": "8vVYDHU90mM",
-      "creator": "Megasett",
-      "title": "Mistweaver Season 3 Tier Set Review • #worldofwarcraft #mistweaver #monk",
-      "published": "2026-12-24",
-      "queuedAt": "2026-12-25"
-    },
-    {
-      "id": "pg8JPstu6mo",
-      "creator": "Kiratank",
-      "title": "483K DPS on a Tank?! | +19 Magisters' Terrace Prot Warrior PoV! Season 3 PTR",
-      "published": "2026-12-24",
-      "queuedAt": "2026-12-25"
-    },
-    {
-      "id": "rdyT_TQIUKU",
-      "creator": "Kiratank",
-      "title": "Is Aug Meta Again in Season 3? | +18 Thraegar's Stand Blood DK PoV! 12.2 PTR",
-      "published": "2026-12-19",
-      "queuedAt": "2026-12-25"
-    },
-    {
-      "id": "ctsdC5mBwNo",
-      "creator": "Kiratank",
-      "title": "Is this damage good? | +17 Thraegar's Stand Brewmaster Monk PoV! Season 3 PTR",
-      "published": "2026-12-25",
-      "queuedAt": "2026-12-25"
-    },
-    {
-      "id": "M6iUW__K90M",
-      "creator": "Awoo",
-      "title": "12.2 PTR M+ keys! Testing new Guardian Druid Builds. Maybe Pally later!",
-      "published": "2026-12-24",
-      "queuedAt": "2026-12-25"
-    },
-    {
       "id": "wRa6p0E07iY",
       "creator": "Awoo",
       "title": "12.2 PTR M+ keys! Testing new Guardian Druid Builds. Maybe Pally later!",
@@ -65,10 +16,24 @@
       "queuedAt": "2026-12-25"
     },
     {
-      "id": "Puz6pChWc8s",
-      "creator": "Sha",
-      "title": "The State of Protection Warrior in Season 3 | Midnight Season 3 PTR",
+      "id": "BcPPbLJQL9g",
+      "creator": "Petko",
+      "title": "Shadow Priest IS SO FUN WTHHH - Season 3 PTR - Patch 12.2 | Midnight",
       "published": "2026-12-25",
+      "queuedAt": "2026-12-25"
+    },
+    {
+      "id": "PxBp1sSMbXc",
+      "creator": "Petko",
+      "title": "Ret Paladin is STILL GOATED - Patch 12.2 - Season 3 PTR | Midnight",
+      "published": "2026-12-24",
+      "queuedAt": "2026-12-25"
+    },
+    {
+      "id": "4PuozKOVfs0",
+      "creator": "AutomaticJak",
+      "title": "MERRY CHRISTMAS - RSham M+ | UI in description!",
+      "published": "2026-12-24",
       "queuedAt": "2026-12-25"
     }
   ],
@@ -3726,6 +3691,27 @@
       "title": "Outlaw Rogue NEEDS HELP ASAP :( - Patch 12.2 - Season 3 PTR | Midnight",
       "reason": "Captions read in full 2026-12-24: a 60-second gameplay clip with two lines of small talk and a countdown. Nothing is said about Outlaw; the title is the only claim, and Petko's 2026-12-22 Outlaw note already carries that read.",
       "verifiedAt": "2026-12-24"
+    },
+    {
+      "id": "8vVYDHU90mM",
+      "creator": "Megasett",
+      "title": "Mistweaver Season 3 Tier Set Review • #worldofwarcraft #mistweaver #monk",
+      "reason": "Transcript read: a review of the Season 3 set within Mistweaver (Thunder Focus Tea cooldown, Conduit against Master of Harmony in raid), with no read against other specs. Mistweaver already has a set review on file.",
+      "verifiedAt": "2026-12-25"
+    },
+    {
+      "id": "pg8JPstu6mo",
+      "creator": "Kiratank",
+      "title": "483K DPS on a Tank?! | +19 Magisters' Terrace Prot Warrior PoV! Season 3 PTR",
+      "reason": "Transcript read: a key recording whose commentary is within Protection Warrior (Shield Wall resets, Warden against Colossus, the December 22 buffs making Warden a little stronger), with no read against other tanks.",
+      "verifiedAt": "2026-12-25"
+    },
+    {
+      "id": "M6iUW__K90M",
+      "creator": "Awoo",
+      "title": "12.2 PTR M+ keys! Testing new Guardian Druid Builds. Maybe Pally later!",
+      "reason": "Transcript read: a stream VOD of Guardian PTR keys whose verdicts (numbers good after the December 22 changes, no Guardian meta, would rather play another tank, possible raid-driven nerf, Protection Paladin preferred) repeat Awoo's 2026-12-23 Guardian and Protection Paladin takes; a reprise, so no new take.",
+      "verifiedAt": "2026-12-25"
     }
   ],
   "seen": [

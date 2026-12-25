@@ -1096,6 +1096,109 @@
           "supersededAtFreeze": false
         }
       ]
+    },
+    {
+      "id": "automaticjak-znrMAAqOymQ-2026-12-25",
+      "label": "AutomaticJak — 2026-12-25 first Season 3 raid healer tier list from the 12.2 PTR",
+      "creator": "AutomaticJak",
+      "season": "s3",
+      "date": "2026-12-25",
+      "capturedAt": "2026-12-25",
+      "scope": {
+        "brackets": [
+          "raid"
+        ],
+        "roles": [
+          "Healer"
+        ]
+      },
+      "scopeNote": "His first impressions for raid after the group’s raid tests and two rounds of 20-player Dummy Dome (calibration chamber) testing; he says it is not a perfect test and that the healer with the highest HPS usually gets stacked. Guests (Clandon, Swegles, Harax, Clarius and a Resto Druid tester) give their reasons; only the placements he speaks in his own narration are recorded. nativeOrder holds the tiers as he names them: Discipline alone in a top tier (his guest calls it extra busted), then busted with Innervate, a bugged tier, A and B.",
+      "nativeOrder": [
+        "Extra busted",
+        "Busted with Innervate",
+        "Bugged",
+        "A",
+        "B"
+      ],
+      "pages": [
+        {
+          "url": "https://youtu.be/znrMAAqOymQ",
+          "published": "2026-12-25",
+          "snapshot": "2026-12-25"
+        }
+      ],
+      "rows": [
+        {
+          "key": "Priest|Discipline",
+          "bracket": "raid",
+          "tier": "Extra busted",
+          "date": "2026-12-25",
+          "url": "https://youtu.be/znrMAAqOymQ?t=31",
+          "context": "12.2 PTR — raid healer tier list, creator’s own placement after raid tests and two 20-player Dummy Dome stress tests",
+          "text": "Explicit: Discipline is placed in a tier of its own at the top; he later sums up the list as extra busted, then busted with Innervate.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Evoker|Preservation",
+          "bracket": "raid",
+          "tier": "Busted with Innervate",
+          "date": "2026-12-25",
+          "url": "https://youtu.be/znrMAAqOymQ?t=276",
+          "context": "12.2 PTR — raid healer tier list, creator’s own placement after raid tests and two 20-player Dummy Dome stress tests",
+          "text": "Explicit: Preservation is usually busted again but needs Innervate to be; he names the tier busted with Innervate.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Priest|Holy",
+          "bracket": "raid",
+          "tier": "Bugged",
+          "date": "2026-12-25",
+          "url": "https://youtu.be/znrMAAqOymQ?t=338",
+          "context": "12.2 PTR — raid healer tier list, creator’s own placement after raid tests and two 20-player Dummy Dome stress tests",
+          "text": "Explicit: Holy Priest is put in a bugged tier because a four-piece bug inflates its healing. He expects it to fall to about B tier once the bug is fixed; that later placement is conditional and not recorded as a tier.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Monk|Mistweaver",
+          "bracket": "raid",
+          "tier": "A",
+          "date": "2026-12-25",
+          "url": "https://youtu.be/znrMAAqOymQ?t=461",
+          "context": "12.2 PTR — raid healer tier list, creator’s own placement after raid tests and two 20-player Dummy Dome stress tests",
+          "text": "Explicit: the A tier starts with Mistweaver Monk.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Shaman|Restoration",
+          "bracket": "raid",
+          "tier": "A",
+          "date": "2026-12-25",
+          "url": "https://youtu.be/znrMAAqOymQ?t=646",
+          "context": "12.2 PTR — raid healer tier list, creator’s own placement after raid tests and two 20-player Dummy Dome stress tests",
+          "text": "Explicit: Restoration Shaman is also on the A tier.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Paladin|Holy",
+          "bracket": "raid",
+          "tier": "B",
+          "date": "2026-12-25",
+          "url": "https://youtu.be/znrMAAqOymQ?t=1009",
+          "context": "12.2 PTR — raid healer tier list, creator’s own placement after raid tests and two 20-player Dummy Dome stress tests",
+          "text": "Explicit: moving into the B tier, Holy Paladin.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Druid|Restoration",
+          "bracket": "raid",
+          "tier": "B",
+          "date": "2026-12-25",
+          "url": "https://youtu.be/znrMAAqOymQ?t=1131",
+          "context": "12.2 PTR — raid healer tier list, creator’s own placement after raid tests and two 20-player Dummy Dome stress tests",
+          "text": "Explicit: Restoration Druid is also on the B tier.",
+          "supersededAtFreeze": false
+        }
+      ]
     }
   ]
 }

@@ -10159,7 +10159,7 @@
       "claim": "Going through the healers he says Holy Paladin looks like a good healer for 12.2 and, from a Mythic+ point of view, looks really good. He likes its Season 3 set a lot, while saying its maximum healing output still has to be seen."
     },
     {
-      "superseded": false,
+      "superseded": true,
       "class": "Paladin",
       "spec": "Holy",
       "creator": "AutomaticJak",
@@ -10244,7 +10244,7 @@
       "superseded": false
     },
     {
-      "superseded": false,
+      "superseded": true,
       "class": "Priest",
       "spec": "Discipline",
       "creator": "AutomaticJak",
@@ -10268,7 +10268,7 @@
       "claim": "He calls Discipline his best S-tier healer so far, says it is overpowered and expects it to be nerfed, and names it the safest S tier overall; he says it is really overpowered in keys, with its pets accounting for a very large share of its AoE damage."
     },
     {
-      "superseded": false,
+      "superseded": true,
       "class": "Evoker",
       "spec": "Preservation",
       "creator": "AutomaticJak",
@@ -10340,7 +10340,7 @@
       "claim": "With the Season 3 set working, he treats Discipline as strong enough to need toning down. Its damage on several targets is very high, about 900k to a million DPS on five targets in burst windows, which he calls a huge concern, and single-target damage is high too. He would cut Inescapable Torment's damage to secondary targets first. He finds the healing harder to bring down, because limiting how often the set can trigger would spoil a rotation he finds very fun; lowering Atonement healing is the fallback."
     },
     {
-      "superseded": false,
+      "superseded": true,
       "class": "Priest",
       "spec": "Holy",
       "creator": "AutomaticJak",
@@ -10352,7 +10352,7 @@
       "claim": "Holy Priest's huge PTR healing comes from a bug that makes all its Echo of Light healing far stronger than intended. If the spec worked correctly he would expect it low in the B tier of his raid healer list, behind Restoration Druid: fine but not great. Earlier in the stream he says he is really disappointed with where it stands, with a fully passive set bonus, and names it the healer that most needs work."
     },
     {
-      "superseded": false,
+      "superseded": true,
       "class": "Druid",
       "spec": "Restoration",
       "creator": "AutomaticJak",
@@ -10805,6 +10805,150 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Guardian Druid Will Never Be The Same. Testing new bear changes 12.2 PTR. Season 3 M+ tank testing!\" (published 2026-12-23), a stream VOD of PTR keys played on Guardian, in which Awoo explains at length why Protection Paladin is the better pick. It rests on Awoo's earlier Protection Paladin keys on the PTR. Only Awoo's own reads are recorded. Supersedes Awoo's 2026-12-08 12.2 PTR M+ take for this spec.",
       "url": "https://youtu.be/00D3UIVvQ9w?t=4770",
       "claim": "Awoo's sleeper pick for the season once tank damage is tuned, and the tank Awoo would rather be playing in almost every test dungeon. It can shut down two casters at once, which is how many of these pulls are built, and Spellwarding and Sacrifice save group members from mechanics Guardian can only watch. The Word of Glory change adds a lot of self-healing. The weak side is damage: it is behind the other tanks, mostly on single target, and brings no offensive group buff. Part of that is a bug in the set, and Awoo expects a few percent more once it is fixed.",
+      "superseded": false
+    },
+    {
+      "class": "Priest",
+      "spec": "Discipline",
+      "creator": "AutomaticJak",
+      "date": "2026-12-25",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"We Tested Every Healer. Disc Broke the Meters.\" (published 2026-12-25), AutomaticJak's first Season 3 raid healer tier list, after the group's raid tests and two rounds of 20-player Dummy Dome (calibration chamber) stress tests. The placements are spoken in his own narration; the reasoning of his guests (Clandon and others) belongs to them and is not recorded as his. Supersedes his 2026-12-19 12.2 PTR raid read.",
+      "url": "https://youtu.be/znrMAAqOymQ?t=31",
+      "claim": "He puts Discipline in a tier of its own at the top of his raid healer list: with the four-piece fixed, it now does massive healing and damage at the same time. He loves how it plays, especially as Oracle, and hopes it stays S tier after the nerf he expects.",
+      "superseded": false
+    },
+    {
+      "class": "Evoker",
+      "spec": "Preservation",
+      "creator": "AutomaticJak",
+      "date": "2026-12-25",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"We Tested Every Healer. Disc Broke the Meters.\" (published 2026-12-25), AutomaticJak's first Season 3 raid healer tier list from raid tests and two Dummy Dome stress tests. Only his own placement is recorded; the Preservation tester's mana reasoning is the guest's. Supersedes his 2026-12-19 12.2 PTR raid read.",
+      "url": "https://youtu.be/znrMAAqOymQ?t=276",
+      "claim": "He places Preservation second, as usually busted again but this time only with Innervate: the tier he names is busted with Innervate. His Preservation tester would rate it low S without Innervate because its mana does not last fights much past four or five minutes.",
+      "superseded": false
+    },
+    {
+      "class": "Priest",
+      "spec": "Holy",
+      "creator": "AutomaticJak",
+      "date": "2026-12-25",
+      "sentiment": "nerf",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"We Tested Every Healer. Disc Broke the Meters.\" (published 2026-12-25), AutomaticJak's first Season 3 raid healer tier list; he plays Holy Priest in the tests himself. Supersedes his 2026-12-19 12.2 PTR raid read.",
+      "url": "https://youtu.be/znrMAAqOymQ?t=338",
+      "claim": "He gives Holy Priest a bugged tier of its own: its very high Dummy Dome healing comes from a four-piece bug that boosts all Echo of Light healing, not only the set's part. In the earlier unbugged test it lagged behind on mana and output, so once the bug is fixed he expects it to fall to about B tier. He also dislikes the set's playstyle, which gives the spec no interaction.",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Mistweaver",
+      "creator": "AutomaticJak",
+      "date": "2026-12-25",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"We Tested Every Healer. Disc Broke the Meters.\" (published 2026-12-25), AutomaticJak's first Season 3 raid healer tier list. Only his placement is recorded; the build and mastery details come from his Mistweaver guest. His 2026-12-19 12.2 PTR both-brackets read stands for M+.",
+      "url": "https://youtu.be/znrMAAqOymQ?t=461",
+      "claim": "He opens his A tier with Mistweaver, under the busted tiers of Discipline and Preservation, and his Mistweaver tester agrees that the top of A suits it, since a maximum-throughput test like the Dummy Dome is the worst case for the spec.",
+      "superseded": false
+    },
+    {
+      "class": "Shaman",
+      "spec": "Restoration",
+      "creator": "AutomaticJak",
+      "date": "2026-12-25",
+      "sentiment": "neutral",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"We Tested Every Healer. Disc Broke the Meters.\" (published 2026-12-25), AutomaticJak's first Season 3 raid healer tier list. Only his placement and his closing remark are recorded; the mana and hero-tree reasoning is his Restoration Shaman guest's. His 2026-12-11 12.2 PTR both-brackets read stands for M+ beside his 2026-12-19 M+ read.",
+      "url": "https://youtu.be/znrMAAqOymQ?t=646",
+      "claim": "He places Restoration Shaman in A tier with Mistweaver, below Discipline and Preservation; his guest would settle for the bottom of A or top of B. He adds that the raid's mix of burst and rot damage could favour its burst healing from the four-piece.",
+      "superseded": false
+    },
+    {
+      "class": "Paladin",
+      "spec": "Holy",
+      "creator": "AutomaticJak",
+      "date": "2026-12-25",
+      "sentiment": "nerf",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"We Tested Every Healer. Disc Broke the Meters.\" (published 2026-12-25), AutomaticJak's first Season 3 raid healer tier list. Only his placement is recorded; the reasoning that it is one of the worst throughput healers is his guest Clarius's. Supersedes his 2026-12-09 12.2 PTR raid read.",
+      "url": "https://youtu.be/znrMAAqOymQ?t=1009",
+      "claim": "He puts Holy Paladin in the B tier of his raid healer list, below Mistweaver and Restoration Shaman, and remarks that another Paladin spec can always bring Devotion Aura, so a raid has little reason to take a Holy Paladin for it.",
+      "superseded": false
+    },
+    {
+      "class": "Druid",
+      "spec": "Restoration",
+      "creator": "AutomaticJak",
+      "date": "2026-12-25",
+      "sentiment": "nerf",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"We Tested Every Healer. Disc Broke the Meters.\" (published 2026-12-25), AutomaticJak's first Season 3 raid healer tier list. Only his placement is recorded; the mana and design points he reads out come from another tester's write-up. Supersedes his 2026-12-19 12.2 PTR raid read.",
+      "url": "https://youtu.be/znrMAAqOymQ?t=1131",
+      "claim": "He places Restoration Druid in the B tier with Holy Paladin, at the bottom of his first raid healer list.",
+      "superseded": false
+    },
+    {
+      "class": "Mage",
+      "spec": "Arcane",
+      "creator": "Dalaran Gaming",
+      "date": "2026-12-25",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Mage Just Got MASSIVE Damage Buffs! | Patch 12.2 PTR Mage Preview\" (published 2026-12-25), his walk through the 12.2 Mage changes after PTR dungeon testing.",
+      "url": "https://youtu.be/9kDifraowxI?t=557",
+      "claim": "After PTR dungeon testing he says Arcane feels good, above all in AoE dungeons: it peaks at about five targets and cleaves a handful of targets very efficiently. Bad-luck protection on Prismatic Bolt makes its damage more consistent, and Spellslinger with Arcane Orb finally has a place. He expects the popularity Arcane built up in Season 2 to carry on, and the spec to perform even better in Season 3, unless it is tuned very poorly or its raid build is a disaster.",
+      "superseded": false
+    },
+    {
+      "class": "Mage",
+      "spec": "Fire",
+      "creator": "Dalaran Gaming",
+      "date": "2026-12-25",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Mage Just Got MASSIVE Damage Buffs! | Patch 12.2 PTR Mage Preview\" (published 2026-12-25), his walk through the 12.2 Mage changes after PTR dungeon testing.",
+      "url": "https://youtu.be/9kDifraowxI?t=587",
+      "claim": "Fire has had no class changes so far beyond a much stronger set, and he says it already feels pretty good in Mythic+. The bigger Void Corrosion share and the shorter Meteor cooldown suit its build-up-and-burst playstyle. His one caveat is that Meteor must be aimed on the ground, so a tank who moves the other way can waste a whole cooldown window; he says that does not make Fire bad.",
+      "superseded": false
+    },
+    {
+      "class": "Death Knight",
+      "spec": "Blood",
+      "creator": "Kiratank",
+      "date": "2026-12-19",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Is Aug Meta Again in Season 3? | +18 Thraegar's Stand Blood DK PoV! 12.2 PTR\" (published 2026-12-19), a key recording with voice chat in which he answers questions about the tanks. It predates the tank lines of development-notes post 11 (2026-12-22). Only lines tied to him as the Blood player are recorded.",
+      "url": "https://youtu.be/rdyT_TQIUKU?t=902",
+      "claim": "He says Blood is doing the highest damage of all the tanks on the PTR right now and is very tanky, which is why he is playing it: in his words, Blood is the best tank at the moment.",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "creator": "Kiratank",
+      "date": "2026-12-25",
+      "sentiment": "nerf",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Is this damage good? | +17 Thraegar's Stand Brewmaster Monk PoV! Season 3 PTR\" (published 2026-12-25), a key recording after development-notes post 11 (2026-12-22) with commentary between pulls. His 2026-12-04 12.2 PTR both-brackets read, made before the later tuning, stands for raid.",
+      "url": "https://youtu.be/ctsdC5mBwNo?t=870",
+      "claim": "He says Brewmaster needs more buffs: the tank is easy to play, but he finds no answer to why anyone would choose it over another tank, since it brings no extra damage, healing or utility. He adds that even in The War Within Season 3, when it did huge damage, it was not meta, so he finds it hard to imagine it being good now.",
+      "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Protection",
+      "creator": "Sha",
+      "date": "2026-12-25",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"The State of Protection Warrior in Season 3 | Midnight Season 3 PTR\" (published 2026-12-25), his deep dive after development-notes post 11 (2026-12-22) buffed Ravager and Tough as Nails, from Mythic+ keys and his own calibration-chamber tests against three, five and eight targets with every tank on equal item level and defensive trinkets.",
+      "url": "https://youtu.be/Puz6pChWc8s?t=1009",
+      "claim": "In his equal-gear calibration-chamber tests, Colossus dwarfs every other tank at three targets, with Thane second, and at eight targets it is competitive with Annihilator Demon Hunter. In keys he finds the tank very strong: little damage taken, Shield Wall often available, good threat and good AoE and single-target damage. He says Blizzard seem to be shaping a Protection Warrior season, though time will tell. He dislikes how Colossus now plays, with Revenge spam and a lot of passive damage, and prefers Thane even though it does less damage.",
       "superseded": false
     }
   ],

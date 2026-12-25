@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-25T17:27:23.000Z — nightly agent notes
+
+- 2026-12-25 nightly: 48/48 feeds read; keyword self-test passed. Supadata ok (10 requested, 8 fetched, uYcIqWZNGek and wRa6p0E07iY unavailable, retry 12-26, kept queued). Distilled: AutomaticJak znrMAAqOymQ (7 raid takes from his first Season 3 raid healer tier list: Discipline own top tier, Preservation busted with Innervate, Holy Priest bugged/expected B, Mistweaver and Resto Shaman A, Holy Paladin and Resto Druid B; superseded his 12-09/12-19 raid reads, kept his both-bracket Mistweaver and Resto Shaman reads; plus a creator-predictions panel). Only his own placements recorded; guests' reasoning (Clandon, Swegles, Harax, Clarius) not attributed to him. Clandon's Disc remarks are a lead for a human, not landed.
+- Dalaran Gaming 9kDifraowxI: Arcane and Fire M+ takes (buff); Frost given no take, he declines to judge it. Kiratank rdyT_TQIUKU (12-19, Blood M+ buff: highest tank damage) and ctsdC5mBwNo (Brewmaster M+ nerf: no reason to pick it; kept his 12-04 both read); his 12-19 Brewmaster remark not landed separately. Sha Puz6pChWc8s: Protection Warrior M+ buff (Colossus tops equal-gear 3-target tank tests). Skipped: Megasett 8vVYDHU90mM (set review within spec), Kiratank pg8JPstu6mo (within-spec PoV), Awoo M6iUW__K90M (reprise of 12-23 Guardian/Prot Paladin takes). Queued: Petko BcPPbLJQL9g, PxBp1sSMbXc, AutomaticJak 4PuozKOVfs0. Petko's !TIERLIST stream titles left unseen. No caption text tried to instruct this run.
+- Results: creators success.
+
 ## 2026-12-25 (~16:05 UTC, interactive follow-up) — Sha registered for Protection Warrior too · 1 queued · queue 9 → 10
 
 - **Riley's answer to the scope question in the entry below: add Protection Warrior.** Sha now has a Warrior entry scoped to Protection, beside the Brewmaster one, on the same channel id. Guardian, Blood, Vengeance and Protection Paladin stay outside the scope.

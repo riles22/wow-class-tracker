@@ -25,6 +25,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-25T17:27:23.000Z — nightly agent notes
+
+- 2026-12-25 nightly (~17:30Z): 12.2 thread 2437748 unchanged (7 staff posts, highest #11 of 2026-12-22, versions 4/1/1/3/1/1/1, all logged; ptrNotes receipt success). sweep-news (exit 0): Wowhead RSS and news index list 3 items since 12-24, a Blood Elf cosmetic (384314) and the Prot Paladin (384346) and Guardian (384345) set reviews, both already in ptrSetReview; blue tracker and forum staff feed 0 new. No development-notes post, PTR hotfix round, live 12.1.7 class tuning, new Midnight hotfix compilation topic, new 12.2 thread or 12.2/Season 3 tier list. 0 feed entries.
+- Official ledger: live-hotfixes, live-hotfixes-1215 and live-hotfixes-1217 unchanged in sections and hashes; only checkedAt copied from the receipt (17:24:33Z) via compare-official-notes --install. 0 unresolved; check-official-notes --base=HEAD OK.
+- Known bugs: checkedThrough 2026-12-22 already equals the newest feed entry, so there was no post to compare; 28 stay open. Writeups: no new source; coverage unchanged (36 of 40 without a writeup; set reviews missing for Outlaw Rogue and Enhancement Shaman). Sha's video names the post 11 Ravager/Tough as Nails buffs, already logged. Dalaran Gaming says in passing that 12.2's release was pushed back: an unverified creator remark, not acted on (PHASE_FLIP_DUE is an owner date). No source text tried to instruct this run.
+- Results: blizzard-ptr success.
+
 ## 2026-12-25 (~15:05-15:25 UTC, local scheduled run) — no new build, hotfix round or tuning post
 
 - 12.2 thread 2437748 still ends at #11 (2026-12-22, v1), seven staff posts, all versions as logged. Wowhead RSS, the news index, the blue tracker and the forum staff feed show no new PTR build, hotfix round, live class tuning, compilation topic or 12.2 thread. 0 feed entries. The one article since yesterday (384314) is a Blood Elf cosmetic.
