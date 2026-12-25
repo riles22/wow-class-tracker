@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-25 (~15:10 UTC, local scheduled run) — Archon numbers and survivability
+
+- Archon: 9 pages, 200 metric rows. Mythic DPS and HPS and raid Popularity carry 12-25; Heroic DPS and HPS, M+ score and M+ Popularity 12-24 (healer M+ rows 12-25). Medians moved +0.0% to +0.6%. Largest: Augmentation Heroic +1.2%, Discipline Mythic HPS +1.1%, Elemental Mythic +0.8%. No value-move finding.
+- Survivability: 10 of 40 changed, all one step up. A → S: Elemental, Enhancement, Brewmaster. B → A: Subtlety, Marksmanship, Windwalker, Restoration Shaman, Mistweaver, Restoration Druid, Preservation. It feeds no letter.
+- Warcraft Logs PTR testing was not due (last read 2026-12-24; next 12-27). Murlok, Mythicstats, Bloodmallet, WoWMeta, SimulationCraft and the live Warcraft Logs rows belong to the nightly and were not touched. The manifest was left alone (partial run).
+
 ## 2026-12-24 (~21:45 UTC, second local run, started by hand) — Archon has not re-cut its numbers since the morning
 
 - All seven number series and survivability equal the stored rows, parse counts included, so nothing was written and every `asOf` stands. `lastUpdated` reads 2026-12-24 on all nine pages, which is a page date.

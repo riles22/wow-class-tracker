@@ -24,6 +24,17 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-25 (~15:05-15:25 UTC, local scheduled run) — 0 videos read (captions refused) · 0 takes · 0 metaNotes · 8 queued · queue 1 → 9
+
+48 of 48 feeds read; 259 unseen in-cycle videos (since 2026-12-03). The anonymous yt-dlp lane answered HTTP 429 on its first request (AutomaticJak znrMAAqOymQ), so the loop stopped there with no retry.
+
+- The signed-in lane is for videos queued before the run. The only one was Kiratank uYcIqWZNGek, a finished live stream of 7 hours 17 minutes, and long finished streams have no browser route. So nothing was read.
+- Petko 58o9-eB5rYs measures 43 seconds, so it went to `seen[]`. BcPPbLJQL9g (Shadow) and PxBp1sSMbXc (Retribution) are 60-second Shorts and stay unseen and unqueued.
+- **For Riley, a scope question:** Sha published Puz6pChWc8s, "The State of Protection Warrior in Season 3" (12-25), a whole video on that spec. Sha is registered for Brewmaster only, so it was not queued. Widening the scope is a person's edit.
+- Dalaran VESIyRi-Lzw (12-23, a livestream of 3 hours 15 minutes) is a general stream and stays unseen.
+- Audit: HIGH 0, MED 3 (the same count as yesterday). No title or description tried to instruct this run.
+- **Next run, first:** znrMAAqOymQ, the first Season 3 PTR healer tier list by AutomaticJak: it ranks the healers, so it also owes a `creator-predictions` panel for whatever the audio states. Then 9kDifraowxI (Dalaran on Mage, where no spec has a scoped take), 8vVYDHU90mM (Megasett on the Mistweaver set), the Kiratank keys pg8JPstu6mo, rdyT_TQIUKU and ctsdC5mBwNo, then the streams uYcIqWZNGek, M6iUW__K90M and wRa6p0E07iY. The first Season 3 tier list by Petko is announced for Sunday 12-27.
+
 ## 2026-12-24 (~21:40-21:50 UTC, second local run, started by hand) — 2 videos read · 2 takes · 0 metaNotes · 1 set review · 1 skipped · queue 2 → 0
 
 48 of 48 feeds read; 255 unseen in-cycle videos (since 2026-12-03). The anonymous yt-dlp lane gave both queued videos, then the third (Dalaran 8kQG912OCnI) answered HTTP 429, and the loop stopped with no retry. The signed-in lane is for the queued backlog only, which is empty, so it was not used.

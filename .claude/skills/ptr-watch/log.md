@@ -25,6 +25,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-25 (~15:05-15:25 UTC, local scheduled run) — no new build, hotfix round or tuning post
+
+- 12.2 thread 2437748 still ends at #11 (2026-12-22, v1), seven staff posts, all versions as logged. Wowhead RSS, the news index, the blue tracker and the forum staff feed show no new PTR build, hotfix round, live class tuning, compilation topic or 12.2 thread. 0 feed entries. The one article since yesterday (384314) is a Blood Elf cosmetic.
+- Official ledger: the three live hotfix sources are identical, so only `checkedAt` moved (0 unresolved; `check-official-notes.mjs --base=HEAD` passes). Known bugs: `checkedThrough` 2026-12-22 already equals the newest feed entry, so there was no post to compare; 28 stay open.
+- Coverage is unchanged: no writeup 36 of 40, no set review 2 (Outlaw, Enhancement), no raid take 27, no M+ take 21.
+- discord-scan was not due: it is scanned through 2026-12-23 and no feed entry is dated on or after that.
+
 ## 2026-12-24 (~21:40-21:50 UTC, second local run, started by hand) — nothing new to log; one set review
 
 - 12.2 thread 2437748 still ends at #11 (2026-12-22, v1), seven staff posts, all versions as logged. Wowhead RSS, the news index, the blue tracker and the forum staff feed show no new PTR build, hotfix round, live class tuning, compilation topic or 12.2 thread. 0 feed entries.

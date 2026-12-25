@@ -7,6 +7,62 @@
       "title": "PTR PTR PTR, what is meta  !KiraUI Updated. | !site",
       "published": "2026-12-23",
       "queuedAt": "2026-12-24"
+    },
+    {
+      "id": "znrMAAqOymQ",
+      "creator": "AutomaticJak",
+      "title": "We Tested Every Healer. Disc Broke the Meters.",
+      "published": "2026-12-25",
+      "queuedAt": "2026-12-25"
+    },
+    {
+      "id": "9kDifraowxI",
+      "creator": "Dalaran Gaming",
+      "title": "Mage Just Got MASSIVE Damage Buffs! | Patch 12.2 PTR Mage Preview",
+      "published": "2026-12-25",
+      "queuedAt": "2026-12-25"
+    },
+    {
+      "id": "8vVYDHU90mM",
+      "creator": "Megasett",
+      "title": "Mistweaver Season 3 Tier Set Review • #worldofwarcraft #mistweaver #monk",
+      "published": "2026-12-24",
+      "queuedAt": "2026-12-25"
+    },
+    {
+      "id": "pg8JPstu6mo",
+      "creator": "Kiratank",
+      "title": "483K DPS on a Tank?! | +19 Magisters' Terrace Prot Warrior PoV! Season 3 PTR",
+      "published": "2026-12-24",
+      "queuedAt": "2026-12-25"
+    },
+    {
+      "id": "rdyT_TQIUKU",
+      "creator": "Kiratank",
+      "title": "Is Aug Meta Again in Season 3? | +18 Thraegar's Stand Blood DK PoV! 12.2 PTR",
+      "published": "2026-12-19",
+      "queuedAt": "2026-12-25"
+    },
+    {
+      "id": "ctsdC5mBwNo",
+      "creator": "Kiratank",
+      "title": "Is this damage good? | +17 Thraegar's Stand Brewmaster Monk PoV! Season 3 PTR",
+      "published": "2026-12-25",
+      "queuedAt": "2026-12-25"
+    },
+    {
+      "id": "M6iUW__K90M",
+      "creator": "Awoo",
+      "title": "12.2 PTR M+ keys! Testing new Guardian Druid Builds. Maybe Pally later!",
+      "published": "2026-12-24",
+      "queuedAt": "2026-12-25"
+    },
+    {
+      "id": "wRa6p0E07iY",
+      "creator": "Awoo",
+      "title": "12.2 PTR M+ keys! Testing new Guardian Druid Builds. Maybe Pally later!",
+      "published": "2026-12-24",
+      "queuedAt": "2026-12-25"
     }
   ],
   "skipped": [
@@ -4228,7 +4284,8 @@
     "gkIBwihfjRw",
     "KCl6Ule3eDM",
     "aO09qS4XYQs",
-    "4Il5gOsb6PQ"
+    "4Il5gOsb6PQ",
+    "58o9-eB5rYs"
   ],
   "seenNote": "Video ids already considered by an earlier run that carry no richer record — migrated 2026-08-08 from backticked ids in watch-creators/log.md when the seen-set stopped being derived from prose. Distilled videos are cited by their take's url, transcript-verified rejects live in skipped[], and queued ones in videos[]; this lane is only for the remainder. Append here when a run dismisses a video at DISCOVERY (pre-cycle date, already-processed) without fetching a transcript."
 }

@@ -25,6 +25,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-25 (~15:05-15:25 UTC, local scheduled run) — Icy Veins, Wowhead and Archon read; 0 letters changed, 3 Archon raid letters held
+
+- Icy Veins (curl, home connection): 6 pages, 80 rows, 0 changed, page dates still 2026-11-30. Wowhead (Brave): 6 pages, 80 rows, 0 changed, page dates equal to the stored `published`. No challenge on either.
+- **Archon (Brave, nine pages, no challenge): three raid healer letters differ and wait in `pendingRatings`** (seen 2026-12-25): Mistweaver B → A, Discipline C → B, Holy Paladin C → B. Every other letter is unchanged. Tomorrow's read confirms or drops them.
+- Consensus: no change in raid or M+. Our 12.2 forecast, raid: Frost Mage A 73 → A+ 74; two scores moved a point inside their letter. M+: three scores moved a point.
+- Method was not re-read: `source-reliability.mjs` lists nothing to recover. `freeze-season` had nothing to freeze. No list describes Season 3 yet.
+
 ## 2026-12-24 (~21:40-21:50 UTC, second local run, started by hand) — Icy Veins, Wowhead and Archon read again; 0 letters changed
 
 - Icy Veins (six pages, page dates 2026-11-30), Wowhead (six pages, page dates equal to the stored `published`) and Archon (nine pages): 240 letters, 0 changed, no challenge anywhere. All 18 tier-list pages were already dated 2026-12-24.
