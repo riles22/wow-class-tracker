@@ -24,6 +24,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-25 (~16:05 UTC, interactive follow-up) — Sha registered for Protection Warrior too · 1 queued · queue 9 → 10
+
+- **Riley's answer to the scope question in the entry below: add Protection Warrior.** Sha now has a Warrior entry scoped to Protection, beside the Brewmaster one, on the same channel id. Guardian, Blood, Vengeance and Protection Paladin stay outside the scope.
+- Puz6pChWc8s, "The State of Protection Warrior in Season 3" (12-25), is queued. Captions were not asked for again: this morning's run was refused with HTTP 429.
+- Protection Warrior has four specialist voices for 12.2 in M+ and two in raid, and a tank needs three. So a raid read in this video would be the one that counts most. No take was written and no forecast moved.
+- The Protection Warrior remarks in older Sha videos (FSWpneiNX2I of 12-10, r8PE2enGlWU of 12-23) were outside the scope when those were read. No take comes from the log's summary of them, only from a transcript.
+- **Next run, first:** Puz6pChWc8s joins the front of the list below, after znrMAAqOymQ.
+
 ## 2026-12-25 (~15:05-15:25 UTC, local scheduled run) — 0 videos read (captions refused) · 0 takes · 0 metaNotes · 8 queued · queue 1 → 9
 
 48 of 48 feeds read; 259 unseen in-cycle videos (since 2026-12-03). The anonymous yt-dlp lane answered HTTP 429 on its first request (AutomaticJak znrMAAqOymQ), so the loop stopped there with no retry.
