@@ -353,6 +353,23 @@ test("classifyHighlight: a resource DELTA is not a resource LEVEL", () => {
   assert.equal(classifyHighlight("Deathmark increases the damage of your Rupture by 75% (was 100%)."), "nerf");
 });
 
+test("classifyHighlight: the size of a saving is an effect, so less of it is a nerf (audit 2026-12-25, B2)", () => {
+  assert.equal(classifyHighlight("Blood Death Knight — Midnight Season 3 4-Set Bonus: the cooldown granted to Dancing Rune Weapon reduced to 1 second (was 2 seconds); San’layn: fixed an issue with its Haste bonus."), "nerf");
+  assert.equal(classifyHighlight("The cooldown granted to Dancing Rune Weapon increased to 3 seconds (was 2 seconds)."), "buff");
+  assert.equal(classifyHighlight("Cooldown reduction granted by Echo reduced to 1 second (was 2 seconds)."), "nerf");
+  assert.equal(classifyHighlight("Echo's cooldown reduction increased to 3 seconds (was 2 seconds)."), "buff");
+  assert.equal(classifyHighlight("Echo's cooldown reduction reduced by 50%."), "nerf");
+  assert.equal(classifyHighlight("Echo now increases the cooldown recovery rate of Slam by 20%."), "buff");
+  assert.equal(classifyHighlight("Cooldown recovery reduced to 10% (was 20%)."), "nerf");
+  assert.equal(classifyHighlight("Echo now refunds 3 seconds of Slam's cooldown (was 5 seconds)."), "nerf");
+  assert.equal(classifyHighlight("Echo now refunds 50% of Slam's cost (was 30%)."), "buff");
+  assert.equal(classifyHighlight("30% of Slam's cost is refunded (was 50%)."), "nerf");
+  // A saving with nothing said about its size, and a change to the cooldown itself, read as before.
+  assert.equal(classifyHighlight("Slam's cooldown reduced by 5 seconds when refunded."), "buff");
+  assert.equal(classifyHighlight("Echo no longer grants cooldown reduction."), "nerf");
+  assert.equal(classifyHighlight("Slam's cooldown reduced to 10 seconds (was 12 seconds)."), "buff");
+});
+
 test("classifyHighlight: bug-fix notes are not tuning direction (audit 2026-07-24 N4)", () => {
   // Blizzard's fix notes are written with tuning verbs; a bare verb count reads them as
   // buffs. This one line published Brewmaster a full tier up in the 12.1 forecast.

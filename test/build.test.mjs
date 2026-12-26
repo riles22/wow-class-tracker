@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { build, eraTokensFor, forecastSummaryHTML, interactivePayload, stripTemplateNotes, robotsTxt, SITE_URL, staticGridHTML, staticGridRows,
+import { build, eraTokensFor, forecastSummaryHTML, interactivePayload, isLateText, stripTemplateNotes, robotsTxt, SITE_URL, staticGridHTML, staticGridRows,
   STATIC_GRID_TOKEN, SPEC_PAGE_LINKS_TOKEN } from "../src/build.mjs";
 import { buildPayload, buildRealmOf, comparePatchVersions, hasForecast, phasePatch, projectionFor, FORMER_PROJECTION_VERSION, PROJECTION_MODELS, PROJECTION_VERSION, SNAPSHOT_PHASE } from "../src/render.mjs";
 import { consensusFromVotes } from "../src/normalize.mjs";
@@ -813,6 +813,15 @@ test("the page markup names every spec and its consensus letters, ahead of the s
       specPagePlan(published).map(p => [p.name, `${p.spec.spec} ${p.spec.class}`]), "every spec, class then spec, by its full name");
     assert.ok(!/<details class="specpages"[^>]*\bopen\b/.test(fold), "folded by default");
   } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test("every feed line that mentions a tier set stays out of the late text, because Compare all counts it (audit 2026-12-25, B4)", () => {
+  const line = "specs.buildChanges.lines.text";
+  for (const text of ["— Season 9 class set (new design): 2-Set Bonus: A. 4-Set Bonus: B.", "— Midnight Season 9 4-Set Bonus: A.",
+    "— Midnight Season 9 Set Bonuses: A.", "— Midnight Season 9 2-Set and 4-Set Bonuses: A.", "— added a highlight when the 4-set bonus triggers."])
+    assert.equal(isLateText(line, text), false, text);
+  assert.equal(isLateText(line, "— Slam damage increased by 5%."), true);
+  assert.equal(isLateText("creatorTakes.takes.claim", "The 4-set bonus is strong."), true, "a take is never counted");
 });
 
 test("a placeholder's name inside the data is only text (audit 2026-12-21, C4)", async () => {

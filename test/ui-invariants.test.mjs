@@ -3972,6 +3972,72 @@ ui("cycle open: the new tier set has its own open box, the opening line counts t
   assert.deepEqual(opened(seen.live), ["Source ratings"], "live-only view opens only the source ratings");
 });
 
+/* One feed line can change both bonuses, the set as a whole and things outside it. Until
+   2026-12-25 (audit B4) all of it went under the first bonus the line named, and a change that
+   named no single bonus went nowhere. */
+ui("cycle open: the set box puts each change under its own bonus, whole-set changes apart, and leaves other changes out", async page => {
+  await page.evaluate(now => { Date.now = () => Date.parse(now); }, CYCLE_FEED_NOW);
+  const read = label => page.evaluate(label => {
+    PHASE.ptr = { label, marker: "test-ptr", since: "2030-01-01" }; PHASE.ptrSunset = false;
+    const s = SPECS[0];
+    s.ptr = null; state.era = "both";
+    s.tierSet = { set2: "Live two", set4: "Live four", asOf: "2029-12-01", source: "https://www.wowhead.com/item=1" };
+    const entry = (date, ...lines) => ({ kind: "build", realm: "ptr", patch: "12.2", date, forumUrl: `https://example.com/${date}`,
+      lines: lines.map(text => ({ text, classWide: false })) });
+    s.buildChanges = [
+      entry("2030-01-15", "— Slam damage increased by 5%; Midnight Season 9 2-Set Bonus: Fixture Rot damage reduced to 10% (was 20%; a bug); Fixture Rot now spreads; its range is 8 yards; duration increased to 9 seconds; Crash Bolt damage reduced by 35%; Fixture Rot icon changed; Midnight Season 9 4-Set Bonus: Echo now hits at 30% (was 50%); it stores 300% of the healing from the 2-set bonus. Slam costs 5 less."),
+      entry("2030-01-14", "— Midnight Season 9 Set Bonuses: Fixture Rot damage increased by 100%; Hero Tree: fixed Slam."),
+      entry("2030-01-13", "— Midnight Season 9 2-Set and 4-Set Bonuses: fixed an issue with both."),
+      entry("2030-01-12", "— Slam's range increased; added a highlight when the 4-set bonus triggers; Bash renamed."),
+      entry("2030-01-11", "— Slam now stacks (extra stacks from the Season 9 set bonus are not required)."),
+      entry("2030-01-11", "— Midnight Season 8 4-Set Bonus: stores 300% of the healing from the 2-set bonus."),
+      entry("2030-01-10", "— Season 9 class set (new design): 2-Set Bonus: Slam inflicts Fixture Rot and empowers Crash Bolt. 4-Set Bonus: Slam grants an Echo."),
+      entry("2030-01-02", "— Crash Bolt damage increased by 5%."),
+    ];
+    const box = document.createElement("div");
+    box.innerHTML = cycleSetHTML(s);
+    const n = cycleChangeCount(s);
+    return { edits: n.edits, other: n.other, rows: [...box.querySelectorAll(".setrow")].map(r => [r.querySelector(".pc").textContent.replace(/\s/g, " "),
+      ...[...r.querySelectorAll(".mnote")].map(e => e.textContent)]) };
+  }, label);
+  const seen = await read("Test PTR");
+  assert.deepEqual(seen.rows, [
+    ["2 pc", "Changed Jan 15 (notes): Fixture Rot damage reduced to 10% (was 20%; a bug); Fixture Rot now spreads; its range is 8 yards; duration increased to 9 seconds"],
+    ["4 pc", "Changed Jan 12 (notes): added a highlight when the 4-set bonus triggers",
+      "Changed Jan 15 (notes): Echo now hits at 30% (was 50%); it stores 300% of the healing from the 2-set bonus."],
+    ["Set", "Changed Jan 13 (notes): fixed an issue with both.", "Changed Jan 14 (notes): Fixture Rot damage increased by 100%"],
+  ]);
+  assert.deepEqual([seen.edits, seen.other], [4, 4], "four lines edit the set; the one that only mentions it among others counts in both, and last season's set is another change");
+  assert.deepEqual(await read("Test"), seen, "the launch label changes none of it");
+  assert.equal(await page.evaluate(() => { PHASE.ptr = null; return cycleSetHTML(SPECS[0]); }), "", "between cycles there is no such box");
+});
+
+/* A writeup that later tuning overtook no longer sets the arrow, but Compare still printed its
+   verdict: "Negative ↗ improving" (audit 2026-12-25, B3). */
+ui("Compare's outlook prints the writeup's verdict only when the arrow comes from it, and says what the arrow rests on", async page => {
+  const read = (label, outlooks) => page.evaluate(([label, outlooks]) => {
+    PHASE.ptr = { label, marker: "test-ptr", since: "2030-01-01" }; PHASE.ptrSunset = false; state.era = "both";
+    COMPARE.clear();
+    outlooks.forEach((outlook, i) => {
+      Object.assign(SPECS[i], { outlook, ptr: { verdict: "Negative", summary: "s", changes: [], source: "https://www.wowhead.com/news=1", asOf: "2030-01-02" } });
+      toggleCompare(SPECS[i].class + "|" + SPECS[i].spec);
+    });
+    openCompare();
+    const row = [...document.querySelectorAll(".cmp-table tr")].find(r => /outlook$/.test(r.querySelector("th")?.textContent ?? ""));
+    return [...row.querySelectorAll("td")].map(td => td.textContent.replace(/\s+/g, " ").trim());
+  }, [label, outlooks]);
+  const tally = (direction, buffs, nerfs) => ({ direction, source: "tally", buffs, nerfs, basis: "b" });
+  for (const label of ["Test PTR", "Test"]) {
+    assert.deepEqual(await read(label, [tally("up", 3, 1), tally("down", 0, 2)]),
+      ["↗ improving more buffs than nerfs so far", "↘ declining more nerfs than buffs so far"]);
+    assert.deepEqual(await read(label, [{ direction: "down", source: "verdict", buffs: 2, nerfs: 0, basis: "b" }, { direction: "up", source: "expert", buffs: 0, nerfs: 0, basis: "b" }]),
+      ["Negative ↘ declining from the writeup", "↗ improving from class specialists"]);
+    assert.deepEqual(await read(label, [tally("flat", 1, 1), tally("flat", 0, 0)]),
+      ["→ holding as many buffs as nerfs so far", "→ holding no clear direction so far"]);
+    assert.deepEqual(await read(label, [null, tally("up", 1, 0)]), ["—", "↗ improving more buffs than nerfs so far"]);
+  }
+});
+
 /* The tier-set box (owner decisions of 2026-12-05). spec.tierSet is the LIVE season's set,
    so the heading names the live season and reads "live · as of <asOf>" linked to its source,
    in every era view; it read "datamined · may still tune" until then. The writeup's

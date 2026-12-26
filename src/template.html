@@ -2597,9 +2597,10 @@ function cycleSetHTML(s){
   if(!set && !wrote && !review) return "";
   const cycleTag = `${esc(PHASE.ptr.label)}: `;
   const note = t => t ? `<span class="mnote" style="display:block;margin-top:3px">▸ ${cycleTag}${esc(t)}</span>` : "";
+  const edits = n => (set?.edits ?? []).filter(e => e.piece === n).map(edit).join("");
   const edit = e => `<span class="mnote" style="display:block;margin-top:3px">Changed ${esc(fmtDate(e.date))}${e.url ? ` (<a href="${esc(safeHref(e.url))}" target="_blank" rel="noopener">notes</a>)` : ""}: ${esc(e.text)}</span>`;
   const piece = (n, bonus, writeup) => (bonus || writeup)
-    ? `<div class="setrow"><span class="pc">${n}&nbsp;pc</span><span class="pct">${bonus ? esc(bonus) : "—"}${(set?.edits ?? []).filter(e => e.piece === n).map(edit).join("")}${note(writeup)}</span></div>` : "";
+    ? `<div class="setrow"><span class="pc">${n}&nbsp;pc</span><span class="pct">${bonus ? esc(bonus) : "—"}${edits(n)}${note(writeup)}</span></div>` : "";
   /* " · " after the name on purpose: the collapsed summary is cut there and reads
      "Season 3 tier set", while the opened heading says whose notes and that it is not live. */
   const season = set ? `Season ${esc(set.season)}` : esc(PHASE.ptr.label);
@@ -2607,6 +2608,7 @@ function cycleSetHTML(s){
   return `<p class="d-h dopen">${season} tier set <span class="mnote" style="text-transform:none;letter-spacing:0">${from}</span></p><div class="setbox">
     ${piece("2", set?.set2, p?.set2)}
     ${piece("4", set?.set4, p?.set4)}
+    ${edits(null) ? `<div class="setrow"><span class="pc">Set</span><span class="pct">${edits(null)}</span></div>` : ""}
     ${review ? `<div class="set-review"><b>Set review</b> · <a href="${esc(safeHref(review.source))}" target="_blank" rel="noopener">${esc(review.author)}, ${esc(review.asOf)}</a>
       <p>${esc(review.summary)}</p><span class="mnote">Set only · excluded from forecast${s.outlook?.latestTuning > review.asOf ? " · predates later tuning" : ""}</span></div>` : ""}
   </div>${p?.watch?`<div class="watch"><b>Watch</b>${esc(p.watch)}</div>`:""}`;
@@ -2772,9 +2774,14 @@ const cycleEntry = b => !!PHASE.ptr && realmOf(b) === "ptr";
 /* The next season's set as Blizzard's notes describe it. The feed logs a new set after the
    marker "Season N class set (new design):" (render.mjs NEW_SET_DESCRIPTION, which keeps
    that text out of the outlook tally), with "2-Set Bonus: … 4-Set Bonus: …" behind it. A
-   later edit to one bonus names it, "Midnight Season 3 4-Set Bonus: …", with no marker. */
+   later edit names its bonus, "Midnight Season 3 4-Set Bonus: …", or the set as a whole,
+   "Midnight Season 3 Set Bonuses: …". One line can hold several, beside other changes. */
 const NEW_SET_MARK = /\s*\bSeason (\d+) class set \(new design\):\s*/i;
-const SET_EDIT_MARK = /\bSeason (\d+) ([24])-Set Bonus:\s*/i;
+const SET_EDIT_MARK = /\b(?:Midnight )?Season (\d+) (?:([24])-Set(\s*(?:and|&|\/)\s*[24]-Set)?|Set) Bonus(?:es)?:\s*/gi;
+// The words that name a set, the same as SET_KEYWORD in validate.mjs.
+const SET_WORD = /\b(?:tier|class)[ -]sets?\b|\b[24][ -](?:set|piece)\b|\b[24]\s?pc\b|\bset bonus/i;
+// One change of a line: up to a ";" or the end of a sentence, never inside brackets.
+const LINE_CLAUSE = /(?:\([^()]*\)|[^;.(]|\.(?!\s+[A-Z]|\s*$)|\((?![^()]*\)))+\.?/g;
 function splitNewSet(text){
   const m = NEW_SET_MARK.exec(text);
   if(!m) return null;
@@ -2787,9 +2794,55 @@ function splitNewSet(text){
     set4: (/4-Set Bonus:\s*([\s\S]*)$/i.exec(set)?.[1] ?? "").trim() || null,
   };
 }
+/* A test for "this change names something the set itself created", such as Twilight Rot. A set's
+   text also names the class's own spells, and "Lava Lash damage reduced by 15%" behind a set edit
+   is not one, so a name that the live set or the notes use outside any set text does not count. A
+   single word counts only as the first one, or "Shadow damage" would match. */
+function setEffectTest(s, set){
+  const text = `${set.set2 ?? ""} ${set.set4 ?? ""}`;
+  const known = [s.tierSet?.set2, s.tierSet?.set4, ...(s.buildChanges || []).flatMap(b => b.lines.map(l => {
+    const at = l.text.search(SET_WORD); return at < 0 ? l.text : l.text.slice(0, at); }))].join("\n");
+  return clause => (clause.match(/[A-Z][a-z-]+(?: [A-Z][a-z-]+)*/g) || []).some(run => {
+    const w = run.split(" ");
+    if(w.length === 1) return clause.startsWith(run) && !known.includes(run) && new RegExp("[a-z\\d,] " + run).test(text);
+    return w.slice(1).some((x, i) => { const name = `${w[i]} ${x}`.replace(/s$/, ""); return text.includes(name) && !known.includes(name); });
+  });
+}
+/* What one feed line changes about the set (2026-12-25, audit B4). It is split at every bonus it
+   names, as setLines in src/season-sets.mjs does: until then the whole tail of a line went under
+   the first bonus, so Frost Death Knight's 4-set cut read as a 2-set one. piece is "2", "4", or
+   null for the set as a whole. An edit runs on while its next change is about the set ("it" or
+   "its", the set, an effect the set created, or behind a marker no new name at all: "damage
+   reduced by 5%") and stops at the first that is not. */
+function setEditsIn(line, season, ofTheSet){
+  const text = line.replace(/^\s*[—–-]\s*/, ""), marks = [...text.matchAll(SET_EDIT_MARK)], edits = [];
+  for(let i = -1; i < marks.length; i++){
+    const m = marks[i], from = m ? m.index + m[0].length : 0, part = text.slice(from, marks[i+1]?.index);
+    let open = null, start = !!m && m[1] === season;
+    const begin = (piece, c) => edits.push(open = { piece, at:c.index, part });
+    for(const c of part.matchAll(LINE_CLAUSE)){
+      const said = c[0].trim();
+      if(!said) continue;
+      // A mention in ordinary brackets is an aside; one in a developers' note is not.
+      const bare = said.replace(/\((?!dev)[^()]*\)/gi, "");
+      // Behind another season's marker, a mention that names no season means that season's set.
+      const seasons = [...bare.matchAll(/\bSeason (\d+)/gi)].map(x => x[1]);
+      const about = SET_WORD.test(bare) && (seasons.length ? seasons : [m?.[1] ?? season]).every(n => n === season);
+      const named = new Set([...bare.matchAll(/\b([24])[ -]?(?:set|piece|pc)\b/gi)].map(x => x[1]));
+      const piece = named.size === 1 ? [...named][0] : null;
+      const runsOn = open && (/^(?:it|its|they|their|this|these)\b/i.test(said) || (m && /^[a-z]/.test(said)) || ofTheSet(said));
+      if(start) begin(m[2] && !m[3] ? m[2] : null, c);
+      else if(!runsOn && about && !(open && (!piece || piece === open.piece))) begin(piece, c);
+      else if(!runsOn && !about) open = null;
+      if(open) open.end = c.index + c[0].length;
+      start = false;
+    }
+  }
+  return edits.map(e => ({ piece:e.piece, text:e.part.slice(e.at, e.end).trim() }));
+}
 /* The open cycle's set for one spec: the newest new-design description in its drawer, and
-   every later line that edits one of that set's bonuses, oldest first. Null when the
-   cycle's notes give the spec no new set. */
+   every later edit to it, oldest first. Null when the cycle's notes give the spec no new set.
+   `lines` are the feed lines that edit it. */
 function cycleSetOf(s){
   if(!PHASE.ptr) return null;
   const entries = (s.buildChanges || []).filter(cycleEntry);
@@ -2798,30 +2851,32 @@ function cycleSetOf(s){
     for(const l of b.lines){ const n = splitNewSet(l.text); if(n && !set) set = { ...n, date: b.date, url: b.forumUrl || b.wowheadUrl || null }; }
   }
   if(!set) return null;
-  const edits = [];
+  const edits = [], lines = [], ofTheSet = setEffectTest(s, set);
   for(const b of entries){
     if(String(b.date) < String(set.date)) continue;
     for(const l of b.lines){
       if(NEW_SET_MARK.test(l.text)) continue;
-      const m = SET_EDIT_MARK.exec(l.text);
-      if(m && m[1] === set.season) edits.push({ piece: m[2], text: l.text.slice(m.index + m[0].length).trim(), date: b.date, url: b.forumUrl || b.wowheadUrl || null });
+      const found = setEditsIn(l.text, set.season, ofTheSet);
+      if(found.length) lines.push(l);
+      for(const e of found) edits.push({ ...e, date: b.date, url: b.forumUrl || b.wowheadUrl || null });
     }
   }
   edits.sort((x, y) => String(x.date).localeCompare(String(y.date)));
-  return { ...set, edits };
+  return { ...set, edits, lines };
 }
 /* What the open cycle's official notes give one spec, counted for the drawer's opening line:
-   whether it has a new set, how many later edits that set took, and how many other lines. */
+   whether it has a new set, how many later lines edit it, and how many other lines there are. A
+   line that only mentions the set among other changes counts in both. */
 function cycleChangeCount(s){
+  const set = cycleSetOf(s);
   let other = 0;
   for(const b of (s.buildChanges || []).filter(cycleEntry))
     for(const l of b.lines){
       const n = splitNewSet(l.text);
       if(n){ if(n.before) other++; continue; }
-      if(!SET_EDIT_MARK.test(l.text)) other++;
+      if(!set?.lines.includes(l) || (l.text.search(SET_EDIT_MARK) < 0 && l.text.match(LINE_CLAUSE).length > 1)) other++;
     }
-  const set = cycleSetOf(s);
-  return { set, edits: set?.edits.length ?? 0, other };
+  return { set, edits: set?.lines.length ?? 0, other };
 }
 /* Dotted patch versions compared numerically ("12.1" < "12.1.5" < "12.10") — the client
    copy of render.mjs comparePatchVersions, used only to order the Shipped blocks. */
@@ -4518,9 +4573,15 @@ function openCompare(focusId){
     ["Utility", s=>s.playstyle ? `${s.playstyle.utility}/5` : "—"],
     ["Complexity", s=>s.playstyle ? `${s.playstyle.complexity}/5` : "—"],
     ["Survivability", s=>s.survivability ? esc(s.survivability.tier)+seasonChip(s.survivability.asOf) : "—"],
-    ...(state.era !== "live" ? [[`${esc(FC_PATCH)} outlook`, s=>{ const o = s.outlook, v = s.ptr?.verdict;
-      const word = o ? (o.direction==="up"?"↗ improving":o.direction==="down"?"↘ declining":"→ holding") : "";
-      return ((v?esc(v)+" ":"") + word) || "—"; }]] : [])
+    // The verdict only when the arrow comes from it, as in Compare all: a writeup that later tuning
+    // overtook printed "Negative ↗ improving" (2026-12-25, audit B3).
+    ...(state.era !== "live" ? [[`${esc(FC_PATCH)} outlook`, s=>{ const o = s.outlook;
+      if(!o) return "—";
+      const verdict = o.source==="verdict" && s.ptr?.verdict ? esc(s.ptr.verdict)+" " : "";
+      const from = o.source==="verdict" ? "from the writeup" : o.source==="expert" ? "from class specialists"
+        : o.buffs>o.nerfs ? "more buffs than nerfs so far" : o.nerfs>o.buffs ? "more nerfs than buffs so far"
+        : o.buffs ? "as many buffs as nerfs so far" : "no clear direction so far";
+      return `${verdict}${o.direction==="up"?"↗ improving":o.direction==="down"?"↘ declining":"→ holding"} <span class="mnote">${from}</span>`; }]] : [])
   ];
   const renderRows = rows => rows.map(([label,fn])=>`<tr><th scope="row">${label}</th>${list.map(s=>`<td>${fn(s)}</td>`).join("")}</tr>`).join("");
   const summary = [`WoW Midnight · Consensus${filteringLists() ? " excluding outdated lists" : ""} · ${scope}`, ...list.map(s =>

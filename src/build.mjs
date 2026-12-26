@@ -7,7 +7,7 @@ import { readFile, writeFile, mkdir, readdir, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { validateData, loadData } from "./validate.mjs";
+import { SET_KEYWORD, validateData, loadData } from "./validate.mjs";
 import { buildPayload, hasForecast, publicationPayload, shownChance, PHASES, PROJECTION_VERSION } from "./render.mjs";
 import { displayedLivePatch } from "./normalize.mjs";
 import { listScenario, tierListLimits } from "./source-reliability.mjs";
@@ -281,14 +281,14 @@ export function interactivePayload(payload) {
 /* Text the home page can start without (audit 2026-12-23): only the notes column of an opened card
    and the footer's patch feed print these fields. They were about a third of the download, and on a
    slow phone every control waited for them, so they travel in the page's last script. It is still
-   one file with nothing left out. A card's line that announces or edits a tier set stays with the
+   one file with nothing left out. A card's line that says anything about a tier set stays with the
    rest of the data, because Compare all counts those lines. Page code that prints one of these
    fields goes through whenText() in the template. */
 const LATE_TEXT = new Set(["creatorTakes.takes.claim", "creatorTakes.metaNotes.note", "specs.buildChanges.lines.text",
   "specs.ptrSetReview.summary", "ptrBuilds.builds.label", "community.generalCreators.latest",
   "community.classes.creators.latest", "community.classes.creators.credential"]);
-const isSetLine = (path, text) => path === "specs.buildChanges.lines.text" && /class set \(new design\)|-Set Bonus:/i.test(text);
-const isLateText = (path, text) => LATE_TEXT.has(path) && !isSetLine(path, text);
+const isSetLine = (path, text) => path === "specs.buildChanges.lines.text" && SET_KEYWORD.test(text);
+export const isLateText = (path, text) => LATE_TEXT.has(path) && !isSetLine(path, text);
 
 export async function build(root = ROOT) {
   const data = await loadData(root);

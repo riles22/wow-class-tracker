@@ -339,6 +339,11 @@ export function dummyDomeScores(specs, scope = DEFAULT_SCOPE) {
    a nerf). The `s?` is load-bearing: the real 2026-07-14 line "…mana costs reduced by
    10%" classified as a NERF for want of it (audit 2026-07-24, C1). */
 const RESOURCE_TERM = /\b(cooldown|recharge|cost|cast time|penalt(?:y|ie)|falloff)s?\b/i;
+/* Words that make the number the SIZE of a saving on a resource, so a smaller one is a nerf:
+   "the cooldown granted to Dancing Rune Weapon reduced to 1 second (was 2 seconds)" read as a
+   shorter cooldown, a buff, and was Blood's only vote (2026-12-25, audit B2). A refund counts
+   only where it is the refund OF a resource: "cooldown reduced by 5 seconds when refunded" is not. */
+const RESOURCE_SAVING = /\b(?:cooldown|recharge|cost|cast time)s?\s+(?:reductions?|recovery|granted|(?:(?:is|are) )?refund\w*)\b|\brefund\w*\b.*\b(?:cooldown|recharge|cost|cast time)s?\b/i;
 /* Words that make the number right after them a PRICE, so a smaller one is a buff: "requires
    spending 200 Energy (was 225)", "every 4 casts (was 5)" (audit 2026-12-21, A1; F40 before
    it). Anchored to the number: "consumes stacks to cast Putrefy at 50% effectiveness (was
@@ -433,8 +438,14 @@ function tuningDirections(h, { redesigns = false } = {}) {
     if (!redesigns && REDESIGN.test(sentence) && !/\(\s*was\b/i.test(sentence)) continue;
     for (const part of sentence.split(/,|\b(?:and|but)\b/i)) {
       // "now instant rather than increasing its charges": the tail describes the old design.
-      const clause = part.replace(/\b(?:rather than|instead of)\b.*$/i, "")
+      let clause = part.replace(/\b(?:rather than|instead of)\b.*$/i, "")
         .replace(/\bImproved (?=[A-Z])/g, ""); // "Improved Voidform" is a talent name
+      if (RESOURCE_SAVING.test(clause)) {
+        // Read what happened to the saving as an ordinary effect. With no other verb and no old
+        // value the clause only says there is a saving, and it is read as before.
+        const saving = clause.replace(/\b(?:cooldown|recharge|cost|cast time)s?(?:\s+reductions?)?\b/gi, " ");
+        if (TUNING_VERB.test(saving) || /\(\s*was\b/i.test(saving)) clause = saving;
+      }
       const res = RESOURCE_TERM.test(clause);
       // "… 60% chance … (was 100%)": compare the LAST number before the paren to the old
       // value. Both sides may carry a unit and a trailing phrase, but neither trailing
