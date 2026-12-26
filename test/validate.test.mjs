@@ -228,8 +228,10 @@ test("a bracket with no consensus letter for anyone is refused, with the reason 
   assert.match(errors[0], /have rated nobody|no tier list describes/);
   assert.ok(!validateData(blank).some(e => e.startsWith("consensus:")), "small synthetic fixtures are not held to it");
 
-  // One letter from one list that counts is enough, and it clears its own bracket only.
-  const list = blank.sources.find(s => s.kind === "tier-list" && s.pages.some(p => p.bracket === "raid" && p.seasonVerified === PHASES.liveSeason));
+  // One letter from one list that counts is enough, and it clears its own bracket only. A list whose pages
+  // are moving to the next season one at a time counts for nothing.
+  const raid = s => s.pages.filter(p => p.bracket === "raid" && !p.ancillary);
+  const list = blank.sources.find(s => s.kind === "tier-list" && raid(s).length && raid(s).every(p => p.seasonVerified === PHASES.liveSeason));
   if (list) {
     blank.specs[0].ratings.raid[list.id] = blank.scales.scales[list.scale].tiers[0];
     const after = emptyConsensusErrors(blank);

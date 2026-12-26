@@ -4854,23 +4854,17 @@ function renderChanges(){
      CONSENSUS_VERSION bump makes pickBaseline refuse the comparison, every lane comes back
      empty, and the strip used to vanish silently on the one day a reader most needs it
      explained. Three documents already promised this message existed; none of them had
-     built it. `meta.movementScope` is what makes the distinction visible to the client. */
+     built it. `meta.movementScope` is what makes the distinction visible to the client. Until
+     2026-12-26 it still gave way to "0 tier moves" whenever any spec had fresh info. */
   const scope = META.movementScope;
-  const boundary = !!scope && !scope.consensus;
+  const boundary = !onProj && !!scope && !scope.consensus;
   /* The same for the forecast lane alone (2026-12-23): on the day its model changes, the letters
      before and after were worked out differently, so the strip says that instead of "▲0 ▼0". */
   const remade = onProj && !FROZEN_FC && !!scope?.consensus && !scope.projection;
-  if(!moves.length && !dummyMoves.length && !fresh && !remade){
-    if(!boundary){ host.hidden = true; host.innerHTML = ""; return; }
-    host.hidden = false;
-    const era = PHASE.seasonLabels?.[PHASE.liveSeason] ?? PHASE.liveLabel;
-    const season = `Season ${(PHASE.seasonOrder ?? []).indexOf(PHASE.liveSeason) + 1}`;
-    host.innerHTML = `<details class="changes"><summary><b>What changed</b> <span class="mnote">${esc(season)} baseline established</span></summary>
-      <div class="chlist"><span class="mnote">This is the first snapshot of ${esc(season)} (${esc(era)}). Movement is measured against the previous snapshot, and the ones before this point describe a different season on a different scale — so there is nothing to compare yet rather than nothing having moved. Arrows return once a second ${esc(season)} snapshot exists.</span></div>
-      </details>`;
-    return;
-  }
+  if(!moves.length && !dummyMoves.length && !fresh && !remade && !boundary){ host.hidden = true; host.innerHTML = ""; return; }
   host.hidden = false;
+  const era = PHASE.seasonLabels?.[PHASE.liveSeason] ?? PHASE.liveLabel;
+  const season = `Season ${(PHASE.seasonOrder ?? []).indexOf(PHASE.liveSeason) + 1}`;
   const ups = moves.filter(x=>x.m.delta>0).length, downs = moves.filter(x=>x.m.delta<0).length;
   const line = x => {
     // The projection is jittery in a way the consensus is not — a band edge can flip on a
@@ -4880,9 +4874,11 @@ function renderChanges(){
       ? ` <span class="mnote">(${x.m.scoreDelta>0?"+":""}${x.m.scoreDelta} pts)</span>` : "";
     return `<button type="button" class="chjump" data-cls="${esc(x.s.class)}" data-spec="${esc(x.s.spec)}"><b>${esc(x.s.spec)} ${esc(x.s.class)}</b> <span class="mnote">${esc(label)}</span> ${x.b==="raid"?"Raid":"M+"} ${esc(x.m.was)} → ${esc(tierNow(x.s,x.b))} <span class="mv" data-d="${x.m.delta>0?'up':'down'}" title="${esc(label)} ${x.b==="raid"?"raid":"M+"} tier ${x.m.delta>0?'rose':'fell'} since ${esc(fmtDate(x.m.since))}${x.m.scoreDelta!=null?`, score ${x.m.scoreDelta>0?"+":""}${x.m.scoreDelta}`:""}">${x.m.delta>0?'▲':'▼'}</span>${sd} <span class="mnote">since ${esc(fmtDate(x.m.since))}</span></button>`;
   };
-  const lane = remade ? `<span class="mnote">${esc(label)}</span> — new method, no earlier letters to compare with`
+  const lane = boundary ? `<span class="mnote">${esc(season)} baseline established</span>`
+    : remade ? `<span class="mnote">${esc(label)}</span> — new method, no earlier letters to compare with`
     : `<span class="mnote">${esc(label)}${META.movementSince?` · since ${esc(fmtDate(META.movementSince))}`:""}</span> — <span class="mv" data-d="up">▲${ups}</span> <span class="mv" data-d="down">▼${downs}</span> tier moves`;
-  const still = remade ? `We now work this forecast out in a new way, so its letters can't be compared with the ones before. Arrows return once a later update can be compared with this one.`
+  const still = boundary ? `This is the first snapshot of ${esc(season)} (${esc(era)}). Movement is measured against the previous snapshot, and the ones before this point describe a different season on a different scale — so there is nothing to compare yet rather than nothing having moved. Arrows return once a second ${esc(season)} snapshot exists.`
+    : remade ? `We now work this forecast out in a new way, so its letters can't be compared with the ones before. Arrows return once a later update can be compared with this one.`
     : `No ${esc(label)} tier moves since the baseline.`;
   host.innerHTML = `<details class="changes"><summary><b>What changed</b> ${lane}${ptrOk?` · ${dummyMoves.length} Dummy Dome shifts`:""} · ${fresh} specs with fresh info${ptrOk&&META.latestPtrBuild&&META.latestBuildRealm!=="live"?` · latest PTR build ${esc(fmtDate(META.latestPtrBuild))}`:""}</summary>
     <div class="chlist">${moves.map(line).join("") || `<span class='mnote'>${still}</span>`}

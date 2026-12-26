@@ -704,15 +704,15 @@ ui("the What-changed strip agrees with the arrows the grid actually draws", asyn
     }
     return out;
   });
-  const shownLanes = Object.entries(labelled).filter(([, v]) => v);
+  const told = Object.entries(labelled).filter(([, v]) => v);
+  const shownLanes = told.filter(([, label]) => !/baseline established/i.test(label));
   /* The BASELINE-ESTABLISHED state is a third possibility, not a failure (2026-08-15). When
      the movement baseline sits across a version boundary — which the flip's mandatory
      CONSENSUS_VERSION bump guarantees — no lane can be compared, and the strip deliberately
      renders an explanation instead of arrows. It names no lane because it is not narrating
      one, so the lane-name assertion below must not apply to it. Before the strip had that
      message it hid entirely and this test red at the flip state on the sanity line. */
-  const boundaryOnly = shownLanes.length > 0 &&
-    shownLanes.every(([, label]) => /baseline established/i.test(label));
+  const boundaryOnly = told.length > 0 && !shownLanes.length;
   /* A FOURTH honest shape (2026-08-19): the payload really has no movement in EITHER lane,
      so both strips are correctly hidden and there is nothing for either to narrate.
      Demanding movement here asserted the DATASET rather than the code — the same mistake
@@ -774,6 +774,29 @@ ui("on the day the forecast's method changes, its strip says so and never claims
   assert.doesNotMatch(await read("consensus", changed), /new method|new way/, "the live lists are read as before");
   assert.doesNotMatch(await read("projection", { ...changed, projection: true }), /new method|new way/, "one update later the arrows are back");
   assert.doesNotMatch(await read("projection", null), /new method|new way/, "nor without a baseline");
+});
+
+/* The first update of a new season has no earlier letters on its scale. The strip said so only when it
+   had nothing else to tell, and with one new opinion it read "▲0 ▼0 tier moves" instead (2026-12-26). */
+ui("the first update of a season says that its baseline is new, also beside fresh info", async page => {
+  const read = (source, consensus, fresh) => page.evaluate(([source, consensus, fresh]) => {
+    META.movementScope = { consensus, ranks: true, projection: true };
+    for (const s of SPECS) { s.movement = s.projMovement = null; if (s.ptrDummy) s.ptrDummy.rankDelta = 0; }
+    newInfoFor = s => fresh && s === SPECS[0] ? { label: "fixture" } : null;
+    document.querySelector(`#srcseg button[data-source="${source}"]`)?.click();
+    renderChanges();
+    const host = document.getElementById("changes");
+    return host.hidden ? "" : host.textContent.replace(/\s+/g, " ").trim();
+  }, [source, consensus, fresh]);
+  for (const fresh of [false, true]) {
+    const strip = await read("consensus", false, fresh);
+    assert.match(strip, /^What changed Season \d+ baseline established/);
+    assert.match(strip, /nothing to compare yet rather than nothing having moved/);
+    assert.doesNotMatch(strip, /[▲▼]|No Consensus tier moves/);
+    assert.equal(/1 specs with fresh info/.test(strip), fresh);
+  }
+  assert.match(await read("consensus", true, true), /▲0 ▼0 tier moves/, "an ordinary quiet update counts its arrows");
+  assert.doesNotMatch(await read("projection", false, true), /baseline established/, "the forecast's own letters are compared as before");
 });
 
 ui("a deep link restores view state and the named drawer", async page => {
