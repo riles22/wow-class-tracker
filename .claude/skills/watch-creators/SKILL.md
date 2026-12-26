@@ -159,7 +159,8 @@ This file is the whole daily procedure. The long versions are below; open one on
    (c) **`latest` states what is actually KNOWN, never merely the newest upload**: move it only to
    a video this run distilled, or write an explicit non-claim ("queued 2026-08-10, NOT yet
    distilled"). This holds for every creator. The page prints `credential` and `latest` up to "— distilled": remarks
-   about our own scoping or lanes go in `scopeNote` or `laneNote`, or validation refuses them.
+   about our own scoping or lanes stay behind that mark, or a local run puts them in `scopeNote`
+   or `laneNote` (the nightly may not); before it, validation refuses them.
    An entry with `managedBy: "overrides"` is
    owner-pinned and reverts: record that distillation in `log.md` instead.
    (d) Their video ids go in the same lanes as anyone's (step 1).

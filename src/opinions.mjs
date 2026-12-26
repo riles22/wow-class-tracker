@@ -141,7 +141,7 @@ export function pageOpinions(creatorTakes, phases = PHASES, sources = OFFICIAL_N
       const counts = leftOut.get(specOf(t)) ?? leftOut.set(specOf(t), { takes: 0, metaNotes: 0 }).get(specOf(t));
       counts[name]++;
       return false;
-    }).map(t => {
+    }).map(t => ({ ...t, ...(t.claim ? { claim: opinionText(t.claim) } : {}), ...(t.note ? { note: opinionText(t.note) } : {}) })).map(t => {
       if (!t.patchContext) return t;
       const { shown, more } = contextParts(t.patchContext, t.date), patch = previewedPatch(t);
       // The page places an opinion by the cycle's marker in this field, so a split must not move it.
@@ -160,5 +160,13 @@ export function pageOpinions(creatorTakes, phases = PHASES, sources = OFFICIAL_N
 export const entryHeadline = label => clausesOf(String(label ?? "").replace(/\s+/g, " ").replace(/\s*\p{Extended_Pictographic}.*$/u, "").trim()
   .replace(/ \([^()]*\btopic \d+[^()]*\)/g, ""), [". "])[0][0];
 export const latestVideo = latest => String(latest ?? "").replace(/^Distilled \S+ from ("[^"]+"(?: \([^()]*\))?).*$/s, "$1")
-  .split(/(?: — |\. |, )(?=(?:distilled|landed as|transcript read|queued)\b)/i)[0]
+  .split(/(?: — |[.;,] )(?=(?:distilled|landed as|transcript read|queued)\b)/i)[0]
   .replace(/\((?:[\w-]{11}, (\d{4}-\d\d-\d\d)|(\d{4}-\d\d-\d\d), [\w-]{11})\)/g, "($1$2)");
+
+/* An opinion's words without a last sentence that says which entry of ours it replaced ("Supersedes
+   his 2026-08-22 Mythic+ read."). Three saved opinions end so (2026-12-26). */
+export function opinionText(text) {
+  if (!/\bSupersedes (?:his|her|their)\b/.test(text ?? "")) return text;
+  const kept = clausesOf(text, [". "]).map(([sentence]) => sentence).filter(sentence => !/^Supersedes (?:his|her|their)\b/.test(sentence));
+  return kept.length ? kept.join(". ") + "." : text;
+}

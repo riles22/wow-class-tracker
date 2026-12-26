@@ -931,7 +931,7 @@ test("the forecast summary prints a letter only where there is evidence, beside 
   assert.equal(sure(medium, medium), "None of its 2 grades has low confidence.");
 });
 
-/* Audit 2026-12-25. Most searches that reach the page name 12.2, and the section said neither who leads
+/* Audit 2026-12-25. The page's title promises a 12.2 forecast, and the section said neither who leads
    nor how fresh it is, when the patch comes or what is in the season. Every name and number below is
    this test's own. */
 test("the forecast summary names each role's best, dates its data and says what is known of the season", () => {

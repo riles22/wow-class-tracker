@@ -31,6 +31,7 @@ import { esc, scriptTagCount } from "./html-safety.mjs";
 import { staticFontsHTML } from "./fonts.mjs";
 import { PHASES, displayedLivePatch } from "./normalize.mjs";
 import { hasForecast, isTuningLine } from "./render.mjs";
+import { opinionText } from "./opinions.mjs";
 import { VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
 import { siteNoticeLinesHTML } from "./site-notice.mjs";
 import { gameSwitchHTML } from "./sister-site.mjs";
@@ -431,7 +432,7 @@ function liveContext(spec, published, phases) {
   const by = opinions.map(t => {
     const credit = t.via === "discord" ? esc(t.sourceLabel || t.creator) : link(t.url, esc(t.creator));
     const scope = BRACKETS.find(([b]) => b === t.bracket)?.[1];
-    return `<li>${credit} · ${time(t.date)}${scope ? " · " + scope : ""}<br>${esc(t.claim || t.note)}</li>`;
+    return `<li>${credit} · ${time(t.date)}${scope ? " · " + scope : ""}<br>${esc(opinionText(t.claim || t.note))}</li>`;
   });
   const feed = (spec.buildChanges ?? []).filter(b =>
     b.realm === "live" && b.lines?.length && inSeason(b.date, phases)).sort(newest);

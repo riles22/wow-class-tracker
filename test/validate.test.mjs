@@ -1627,6 +1627,8 @@ test("a working note in a printed creator field is refused, and passes in an unp
   for (const [fieldsOf, general] of [[note => ({ credential: `${good}. ${note}` })], [note => ({ latest: note })],
     [note => ({ discordMark: { server: "Hammer of Wrath", role: note, verifiedDate: "2026-12-06" } })],
     [note => ({ credential: `${good}. ${note}` }), true], [note => ({ latest: note }), true]]) assert.deepEqual(refused(fieldsOf, general), notes);
+  // The page stops at "— distilled", and the nightly has no other field for what stands behind it.
+  assert.deepEqual(refused(note => ({ latest: `A video (2026-12-26) — distilled 2026-12-26: ${note}` })), []);
 });
 
 /* A spoken tier (owner decision 2026-12-25): the word follows the place in the creator's own list. */

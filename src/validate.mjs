@@ -11,6 +11,7 @@ import { validateWclCoverage } from "./wcl-coverage.mjs";
 import { LIVE_LEADERBOARDS, firstWeeksProblem, leaderboardNameRegex } from "./wcl-live.mjs";
 import { validateSourcePredictions } from "./source-predictions.mjs";
 import { validateCreatorPredictions } from "./creator-predictions.mjs";
+import { latestVideo } from "./opinions.mjs";
 
 const ROLES = new Set(["DPS", "Healer", "Tank"]);
 const BRACKETS = new Set(["raid", "mplus"]);
@@ -18,10 +19,13 @@ const VERDICTS = new Set(["Positive", "Mixed", "Negative"]);
 
 /* A creator's name, credential, `latest` and server role are printed in the spec cards. Six bios
    carried our own working notes there, four of them naming the owner (audit 2026-12-25). Such a
-   remark goes in `scopeNote` or `laneNote`: publicationPayload drops every field ending in "Note". */
+   remark goes in `scopeNote` or `laneNote`: publicationPayload drops every field ending in "Note".
+   Only the printed part of `latest` is read. The nightly may change no other field but verifiedDate,
+   so a remark it could only move elsewhere would cost the whole night. */
 const WORKING_WORDS = /\bRiley\b|\bowner[- ](?:confirmed|approved|decision|decided)\b|\bscoped?\b|\bdouble-count|\bregistry\b|\bregistered (?:under|in)\b|\bexpert lane\b|\btranscribable\b|\bdistillable\b|\btranscript lane\b|\bverifiedDate\b|\b[\w-]+\.json\b/i;
-const workingWord = creator => ["name", "credential", "latest"].map(k => creator[k]).concat(creator.discordMark?.role)
+const workingWord = creator => [creator.name, creator.credential, latestVideo(creator.latest), creator.discordMark?.role]
   .map(text => WORKING_WORDS.exec(text ?? "")?.[0]).find(Boolean);
+const NOTE_ELSEWHERE = "leave it out, or in a local run move it to scopeNote or laneNote, which no page shows (the nightly may change only latest and verifiedDate)";
 
 /* A spoken tier has no direction of its own, so the word comes from the place in that creator's own
    list (owner decision 2026-12-25; watch-creators, "A spoken tier"). `place` is the spec's place among
@@ -729,7 +733,7 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
         hostOk(creator.url, CREATOR_HOSTS, `community.json: ${entry.class} creator "${creator.name}" url`);
       }
       isoOk(creator.verifiedDate, `community.json: ${entry.class} creator "${creator.name}" verifiedDate`);
-      if (workingWord(creator)) errors.push(`community.json: ${entry.class} creator "${creator.name}" prints the working note "${workingWord(creator)}" — move it to scopeNote or laneNote, which no page shows`);
+      if (workingWord(creator)) errors.push(`community.json: ${entry.class} creator "${creator.name}" prints the working note "${workingWord(creator)}" — ${NOTE_ELSEWHERE}`);
       // Optional spec scoping: a creator credible on only some of a class's specs.
       // Absent = whole class. Each listed spec must be a real spec of that class.
       if (creator.specs != null) {
@@ -760,7 +764,7 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
     urlOk(gc.url, `community.json: general creator "${gc.name}" url`);
     hostOk(gc.url, CREATOR_HOSTS, `community.json: general creator "${gc.name}" url`);
     isoOk(gc.verifiedDate, `community.json: general creator "${gc.name}" verifiedDate`);
-    if (workingWord(gc)) errors.push(`community.json: general creator "${gc.name}" prints the working note "${workingWord(gc)}" — move it to scopeNote or laneNote, which no page shows`);
+    if (workingWord(gc)) errors.push(`community.json: general creator "${gc.name}" prints the working note "${workingWord(gc)}" — ${NOTE_ELSEWHERE}`);
   }
 
   // --- creator takes (qualitative layer) ---

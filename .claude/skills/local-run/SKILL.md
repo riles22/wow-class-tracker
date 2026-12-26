@@ -144,7 +144,7 @@ consensus lists. Its heartbeat key goes red when the stored `snapshot` is over 4
    Either way the stored letters and dates stay, and the report says so.
 3. Run `npm run gates:local -- --read=icyveins` straight after the merge. Its
    `letters changed:` line counts the letters each list changed. A finding that starts
-   `mass-movement anomaly (one source's own list): icyveins:` or
+   `mass-movement anomaly (one source's own list): icyveins:`, `season label advance: icyveins` or
    `tier movement anomaly vs last snapshot` needs an ack: show Riley the counts, the page dates
    and the parse checks. Unattended, restore with
    `git checkout -- data/specs.json data/sources.json`, carry on with the rest of the run, and

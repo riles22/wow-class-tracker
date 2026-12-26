@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { tierMoves, forecastPatchOf, newEntries, verdictChanges, sentimentChanges, videoActivity, digestMarkdown, officialNoteChanges as realNoteChanges, needsYou, forumTopicOf, coverageLine, bugCheckLine } from "../src/digest.mjs";
+import { tierMoves, forecastPatchOf, newEntries, verdictChanges, sentimentChanges, videoActivity, digestMarkdown, COMMENT_LIMIT, officialNoteChanges as realNoteChanges, needsYou, forumTopicOf, coverageLine, bugCheckLine } from "../src/digest.mjs";
 import { OFFICIAL_NOTE_SOURCES } from "../src/official-notes.mjs";
 import { HOME_GZIP_LIMIT_KIB, homePageKiBAt } from "../src/page-weight.mjs";
 /* The 12.1.5 notes-only preview was retired at the 12.1.5 launch. The digest's era "ptr"
@@ -380,8 +380,21 @@ test("digestMarkdown names skill logs past the size line and is silent without t
   const md = digestMarkdown({ oldPayload: p, newPayload: p, manifest, skillLogs: [
     { file: ".claude/skills/ptr-watch/log.md", bytes: 230_034 },
     { file: ".claude/skills/odd_name @x/log.md", bytes: 200_001 }] });
-  assert.ok(md.includes("_Skill logs past the 200 KB warning line: ptr-watch 230 KB, odd\\_name @​x 200 KB. A Read returns nothing over 262 KB, so in a local run (a nightly cannot commit SKILL.md) prune each to its newest ~20 entries after moving any lesson that lives only in old entries into its SKILL.md._"), md);
+  assert.ok(md.includes("_Skill logs past the 200 KB warning line: ptr-watch 230 KB, odd\\_name @​x 200 KB. A Read returns nothing over 262 KB, so in a local run (a nightly cannot commit the skill files) move any lesson that lives only in old entries into reference/ and its rule into SKILL.md in one line, then prune each to its newest ~20 entries._"), md);
   assert.ok(md.includes("Quiet run"), "the size line does not displace the quiet-run line");
+});
+
+/* 2026-12-26: a busy week that no digest reached is longer than GitHub takes in one comment. */
+test("a digest too long for one comment is cut, and still opens with its receipt and what needs a person", () => {
+  const take = i => ({ class: "Mage", spec: "Fire", creator: `Creator ${i}`, sentiment: "buff", date: "2030-01-02", claim: "x".repeat(200), url: `https://youtu.be/${i}` });
+  const digest = (count, over = {}) => digestMarkdown({ oldPayload: payload([]), newPayload: payload([], { creatorTakes: { takes: Array.from({ length: count }, (_, i) => take(i)), metaNotes: [] } }),
+    manifest: { summary: "ok", sources: [] }, daily: { base: "a".repeat(40), head: "b".repeat(40), locals: [], bootstrap: false }, ...over });
+  const cut = digest(500);
+  assert.ok(cut.length <= COMMENT_LIMIT && COMMENT_LIMIT < 65_536, String(cut.length));
+  assert.match(cut, /^<!--[^\n]*b{40}[^\n]*-->\n\n\*\*Needs you: nothing\.\*\*/);
+  assert.match(cut, /— \[watch\]\([^\n]*\)\n\n_Cut here: GitHub takes no longer comment\. All of it: `node src\/digest\.mjs aaaaaaa bbbbbbb`_$/, "cut between two lines");
+  assert.doesNotMatch(digest(20), /Cut here/);
+  assert.ok(digest(500, { daily: null }).length > COMMENT_LIMIT, "in a terminal nothing is cut");
 });
 
 test("the digest warns when the home page passes 90% of its compressed limit, and only then", () => {

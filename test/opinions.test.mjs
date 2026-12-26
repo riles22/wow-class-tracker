@@ -2,7 +2,7 @@
    moves data/creator-takes.json, so nothing below may read it. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { contextParts, entryHeadline, latestVideo, pageOpinions, shippedOn } from "../src/opinions.mjs";
+import { contextParts, entryHeadline, latestVideo, opinionText, pageOpinions, shippedOn } from "../src/opinions.mjs";
 import { interactivePayload } from "../src/build.mjs";
 
 const OPEN = { liveSeason: "s2", liveSince: "2026-08-18", ptr: { marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" } };
@@ -90,6 +90,17 @@ test("the build shortens the home page's opinions only, and never the lists it w
   assert.equal("creatorTakes" in interactivePayload({ specs: [] }, BETWEEN), false);
 });
 
+test("an opinion is printed without the sentence that says which entry it replaced", () => {
+  for (const [stored, shown] of [
+    ["Strong in the 12.1.5 patch, vs. most others. Supersedes his 2026-10-05 12.1.5 PTR preview read, now that the patch is live.", "Strong in the 12.1.5 patch, vs. most others."],
+    ["A new set replaces the old one. Supersedes their two raid takes. Still squishy.", "A new set replaces the old one. Still squishy."],
+    ["This build supersedes the old one.", "This build supersedes the old one."], ["Supersedes his first read.", "Supersedes his first read."], [undefined, undefined], [null, null]]) assert.equal(opinionText(stored), shown);
+  const lane = { class: "Mage", spec: "Fire", date: "2026-12-10", patchContext: "Season 2 live" };
+  const { creatorTakes } = pageOpinions({ takes: [{ ...lane, claim: "Good. Supersedes her old read." }], metaNotes: [{ ...lane, note: "Weak. Supersedes his old read." }] }, OPEN);
+  assert.deepEqual([creatorTakes.takes[0].claim, creatorTakes.metaNotes[0].note], ["Good.", "Weak."]);
+  assert.deepEqual(["claim" in creatorTakes.metaNotes[0], "note" in creatorTakes.takes[0]], [false, false]);
+});
+
 test("a feed entry says what it is, and a creator's newest video is named, without our own log", () => {
   assert.equal(entryHeadline("12.2 PTR Development Notes, post #11 — tuning for 22 specs (+8% for one). Read from the canonical source: A, topic 1. Logged by the nightly."), "12.2 PTR Development Notes, post #11 — tuning for 22 specs (+8% for one)");
   assert.equal(entryHeadline("“Raid Tuning Incoming” (A, us.forums topic 240, post 1, read at version 3) — five bosses.  ⚠️ The configured source had not received it."), "“Raid Tuning Incoming” — five bosses");
@@ -99,6 +110,7 @@ test("a feed entry says what it is, and a creator's newest video is named, witho
     ["The FINAL Tierlist... (P-FidfzJWag, 2026-10-23). Distilled 2026-10-23 into nine takes.", "The FINAL Tierlist... (2026-10-23)"],
     ["Distilled 2026-12-08 from \"Season 3 Overview\" (2026-12-07): calls the set incredible.", "\"Season 3 Overview\" (2026-12-07)"],
     ["General Hpal Stuff — Server #news (2026-12-04), landed as the writeup. Guide updated 2026-10-13.", "General Hpal Stuff — Server #news (2026-12-04)"],
+    ["Weekly recap (2026-11-14), two specs as cases; distilled 2026-11-14 into 2 notes. An older list stands.", "Weekly recap (2026-11-14), two specs as cases"],
     ["Let’s Talk About Void-Scarred... (2026-10-06, GqFmO7zvSTc) — 12.1.5 preview: great tree changes.", "Let’s Talk About Void-Scarred... (2026-10-06) — 12.1.5 preview: great tree changes."],
     ["Icy Veins Blood DK guide, 2026-06-15 (12.0.7)", "Icy Veins Blood DK guide, 2026-06-15 (12.0.7)"]]) assert.equal(latestVideo(stored), shown);
   const out = interactivePayload({ specs: [], ptrBuilds: { builds: [{ label: "Notes — one fix. Logged by hand.", highlights: ["x"] }] }, scales: { _comment: "ours", scales: { a: 1 }, consensus: { b: 2 } },

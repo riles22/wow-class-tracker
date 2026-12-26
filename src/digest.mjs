@@ -444,7 +444,7 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, oldManifest =
   // 2026-09-30 nightly found two logs within 25 KB of the gate), so the owner sees it here
   // every night until it is pruned (audit 2026-10-04, F11).
   const kb = bytes => `${Math.round(bytes / 1000)} KB`;
-  if (skillLogs?.length) lines.push(`_Skill logs past the ${kb(LOG_WARN_BYTES)} warning line: ${skillLogs.map(l => `${md(skillOf(l.file))} ${kb(l.bytes)}`).join(", ")}. A Read returns nothing over ${kb(READ_GATE_BYTES)}, so in a local run (a nightly cannot commit SKILL.md) prune each to its newest ~20 entries after moving any lesson that lives only in old entries into its SKILL.md._`);
+  if (skillLogs?.length) lines.push(`_Skill logs past the ${kb(LOG_WARN_BYTES)} warning line: ${skillLogs.map(l => `${md(skillOf(l.file))} ${kb(l.bytes)}`).join(", ")}. A Read returns nothing over ${kb(READ_GATE_BYTES)}, so in a local run (a nightly cannot commit the skill files) move any lesson that lives only in old entries into reference/ and its rule into SKILL.md in one line, then prune each to its newest ~20 entries._`);
   const weight = pageWeightWarning(homePageKiB);
   if (weight) lines.push("", weight);
   // Commit titles, hashes and the sources that are down every night come last.
@@ -453,8 +453,16 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, oldManifest =
       ? cap(daily.locals, 8, run => `- ${md(run.subject.slice(0, 200))} (\`${run.sha.slice(0, 7)}\`)`)
       : ["No desktop data commits in this interval."]));
   if (degraded.length) lines.push("", `_${daily ? "Nightly health" : "Health"}: ${degraded.length} source${degraded.length === 1 ? "" : "s"} degraded (${degraded.map(r => md(r.source)).join(", ")}) — details in the run manifest._`);
-  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  const text = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return daily ? fitComment(text, daily) : text;
 }
+
+/* GitHub refuses a comment over 65,536 characters. Every opinion is printed since 2026-12-25, and a busy
+   week that no digest reached is longer than that. A refused digest moves no receipt, so the next one
+   would cover more days still, and the mail would stop for good. The receipt and "Needs you" come first. */
+export const COMMENT_LIMIT = 65_000;
+const fitComment = (text, { base, head }) => text.length <= COMMENT_LIMIT ? text
+  : `${text.slice(0, COMMENT_LIMIT - 200).replace(/\n[^\n]*$/, "")}\n\n_Cut here: GitHub takes no longer comment. All of it: \`node src/digest.mjs ${base.slice(0, 7)} ${head.slice(0, 7)}\`_`;
 
 /* ---------- rev loading (main only — git is the data source) ---------- */
 

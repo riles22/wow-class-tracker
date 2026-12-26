@@ -51,6 +51,8 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
    - **Except backwards.** A page that shows an OLDER season than its committed label changes
      nothing: keep that label and the stored letters, apply none of its rows, and record the row
      `partial` with the season the page shows.
+   - **Except forwards while the list stands still.** A page that names the coming season while
+     under a quarter of its letters changed keeps its old label ("When a gate stops the run").
    - **A patch inside the season does not change the season.** A live list retitled "12.1.7" that
      still ranks Season 2 stays `"s2"`. It counts from Blizzard's release date of that patch,
      whatever the page's wording or the tracker's chip says. Before that day it is a preview, even
@@ -107,6 +109,10 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
   season than its committed label, leave the committed value and the stored letters, record the row
   `partial` with the season the page shows, and say so in the run report. Never delete a label.
   Only a person corrects one backwards, and there is no ack.
+- **Season label advance**: a page names the coming season, but under a quarter of its letters
+  changed. Do what the line says: put the committed label back, leave the letters as verified,
+  record the row `partial` with the season the page shows, and say in the report that a person must
+  look at the page. This is the gate's own order, not a way past it.
 
 ## Rules that were learned the hard way
 
