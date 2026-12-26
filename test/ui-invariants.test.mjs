@@ -1899,7 +1899,8 @@ test("a registered next-season list says which season it ranks in the footer, th
     const said = (await rows.textContent()).replace(/\s+/g, " ");
     assert.ok(said.includes("M+ A") && said.includes(`${cycle} · not in consensus`) && said.includes(list.summary), said);
     assert.ok((await head.textContent()).includes(list.name));
-    assert.equal(await head.locator(".seasontag").textContent(), `${cycle} list`);
+    // It was written on the test server, and the column keeps saying so after the launch label.
+    assert.equal(await head.locator(".seasontag").textContent(), `${await page.evaluate(() => ptrName())} list`);
     assert.deepEqual(errors, []);
   } finally {
     await page?.close();
