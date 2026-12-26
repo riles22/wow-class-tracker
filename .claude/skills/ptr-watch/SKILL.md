@@ -1,6 +1,6 @@
 ---
 name: ptr-watch
-description: Watch the open 12.2 "Eclipse" PTR cycle (development-notes builds, PTR hotfix rounds, per-spec writeups) and live 12.1.7 tuning inside Season 2, plus the official live hotfix compilation with revision receipts and a section review ledger. The 12.1 WCL PTR zones stay dormant and 12.2 WCL is probe-only. Use when the user says "check the PTR", "any new builds?", "ptr watch", or on a scheduled/loop run.
+description: Watch the open 12.2 "Eclipse" PTR cycle (development-notes builds, PTR hotfix rounds, per-spec writeups) and live 12.1.7 tuning inside Season 2, plus the official live hotfix compilation with revision receipts and a section review ledger. The 12.1 WCL PTR zones stay dormant and the 12.2 API is probe-only; local-run reads the pages. Use when the user says "check the PTR", "any new builds?", "ptr watch", or on a scheduled/loop run.
 ---
 
 # PTR watch — the constant-updates loop
@@ -164,8 +164,8 @@ notes also record `patch`):
    itself, not the highlights. Then set `checkedThrough` to the date of the newest entry in
    `data/ptr-builds.json`, never later, and add one line to `log.md`: the posts read, the bugs
    compared and what came of it. With no open bug, move the date and say "no open bug".
-   **Then the Discord scan:** a local or interactive run that logged a new build or hotfix runs
-   the `discord-scan` skill afterwards. The nightly never does.
+   **Then the Discord scan**, in a local or interactive run: discord-scan, "When to run", says
+   whether one is due. The nightly never runs it.
 4. **Spec writeups** (`spec.ptr`). They belong to the OPEN cycle only and hold a source's read,
    never yours. Flag per-spec 12.2 reviews and first looks ("12.2 <spec> changes", "Season 3
    <spec> …") while reading the news, and run `npm run coverage` for the specs with no writeup,
@@ -186,7 +186,7 @@ notes also record `patch`):
    - **Read notes with their heading structure INTACT.** The same spell stands under several
      specs with different values; only the section says whose line it is.
 5. to 7b. Dormant (the 12.1 cycle's WCL zones): skip.
-8. `npm run test:quiet && npm run build`. If any `data/` file changed, also run
+8. `npm run build && npm run test:quiet`. If any `data/` file changed, also run
    `node src/snapshot.mjs`, except in a local run whose only change is bookkeeping such as the
    ledger's `checkedAt` stamps. **PREPEND** the log entry, newest first: a local run uses
    `node src/add-log-entry.mjs <dir>/ptr-watch.md`. Record: date · channels swept · ledger state ·

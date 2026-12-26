@@ -2552,7 +2552,7 @@ function communityHTML(s){
   if(!c) return "";
   const creators = (c.creators||[]).map(cr=>{
     const scope = Array.isArray(cr.specs) ? ` <span class="mnote" style="color:var(--accent-2)">[${cr.specs.map(esc).join(" · ")}]</span>` : "";
-    const ref = cr.transcribable === false ? ` <span class="mnote" title="Guide/theorycraft reference — read link, not a transcribed video source">📖</span>` : "";
+    const ref = cr.transcribable === false ? ` <span class="mnote" title="A link to read or watch. We do not follow this creator's videos.">📖</span>` : "";
     return `<div>${cr.url?`<a href="${esc(safeHref(cr.url))}" target="_blank" rel="noopener" title="${esc(cr.latest||"")}">${esc(cr.name)}</a>`:esc(cr.name)}${scope}${ref}${cr.credential?` <span class="mnote">— ${esc(cr.credential)}</span>`:""}</div>`;
   }).join("");
   const discords = [c.discord, ...(c.altDiscords||[])].map(dc=>

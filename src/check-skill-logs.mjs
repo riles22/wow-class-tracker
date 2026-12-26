@@ -26,7 +26,7 @@ export const LOG_WARN_BYTES = 200_000;
 export const checkoutBytes = text => Buffer.byteLength(String(text).replace(/\r?\n/g, "\r\n"));
 export const skillOf = file => file.split("/").at(-2);
 const n = bytes => bytes.toLocaleString("en-US");
-export const sizeWarning = ({ file, bytes }) => `${JSON.stringify(file)} is ${n(bytes)} bytes in a Windows checkout, past the ${n(LOG_WARN_BYTES)}-byte warning line (a Read returns nothing over ${n(READ_GATE_BYTES)}) — in a local or interactive run (a nightly cannot commit SKILL.md), move any lesson that lives only in old entries into SKILL.md, then prune to the newest ~20`;
+export const sizeWarning = ({ file, bytes }) => `${JSON.stringify(file)} is ${n(bytes)} bytes in a Windows checkout, past the ${n(LOG_WARN_BYTES)}-byte warning line (a Read returns nothing over ${n(READ_GATE_BYTES)}) — in a local or interactive run (a nightly cannot commit the skill files), move any lesson that lives only in old entries into reference/ and its rule into SKILL.md in one line, then prune to the newest ~20`;
 
 /* The logs over `limit`, given each log's current text. */
 export function oversizedLogs(files, textOf, limit = LOG_WARN_BYTES) {

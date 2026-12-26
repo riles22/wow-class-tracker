@@ -277,7 +277,7 @@ Preserve the last verified observations and dates when a read fails.
   [access request](docs/archon-access-request-2026-09-05.md) was sent on September 6, 2026.
 - **Icy Veins** — check the registered tier pages first on each desktop run.
   Hosted reads have returned 403 since 2026-09-23. Use the normal home connection
-  and the local curl procedure. No proxies or challenge solving.
+  and `src/tier-pages.mjs` (`fetch`, then `check`). No proxies or challenge solving.
 - **Wowhead and Archon** — use ordinary page loads in Riley's Brave for the
   registered tier pages. For Archon, `src/archon-capture.mjs` checks Mythic
   throughput and M+ score lists, popularity, survivability and numeric metrics.

@@ -111,7 +111,10 @@ This file is the whole daily procedure. The long versions are below; open one on
    - Go by the video's date, never the run's: a queued older video lands already superseded where
      a newer read exists. Never supersede inside one date: those are one video's separate claims.
      When a second video of the same day revises the first, take the final word and say so in
-     `patchContext`.
+     `bookkeeping`.
+   - **`patchContext` is printed, `bookkeeping` (a string) never is.** `patchContext` holds the
+     patch, the video's title and its publication date, plus a caveat a reader needs. What the read
+     replaces or leaves standing, and any registry remark, go in `bookkeeping`.
    - **Framing:** `patchContext` opens with what the video describes, and only the same subject
      replaces the same subject.
 
@@ -129,7 +132,7 @@ This file is the whole daily procedure. The long versions are below; open one on
    - **The next season's PTR: 12.2 "Eclipse".** A read of the PTR, its development notes or
      Blizzard's announcement opens with exactly "12.2 PTR — …" and then names the lens: "12.2 PTR
      — raid outlook", "12.2 PTR — M+ outlook". The forecast matches those characters, so "Eclipse
-     PTR", "Season 3 PTR", "12.2.0 PTR" or "12.2 PTR preview" never count. It is never "Season 2
+     PTR", "Season 3 PTR" or "12.2.0 PTR" never count. It is never "Season 2
      live" and never "Season 3 live". Neither it nor a live read supersedes the other. A wishlist
      or speculation about Season 3 is not a read of Eclipse and yields no 12.2 take. A creator
      video never makes a feed entry, a `spec.ptr` writeup or a `PHASES` change. Keep the actual
@@ -155,14 +158,16 @@ This file is the whole daily procedure. The long versions are below; open one on
    before logging anything. The video is the tip-off, never the source of record.
    (c) **`latest` states what is actually KNOWN, never merely the newest upload**: move it only to
    a video this run distilled, or write an explicit non-claim ("queued 2026-08-10, NOT yet
-   distilled"). This holds for every creator. An entry with `managedBy: "overrides"` is
+   distilled"). This holds for every creator. The page prints `latest` and `credential`: remarks
+   about our own scoping or lanes go in `scopeNote` or `laneNote`, or validation refuses them.
+   An entry with `managedBy: "overrides"` is
    owner-pinned and reverts: record that distillation in `log.md` instead.
    (d) Their video ids go in the same lanes as anyone's (step 1).
    (e) **A general creator may also write a registered list** (Petko writes Icy Veins' three M+
    lists). The page names its writer in `author` (`data/sources.json`), and the forecast drops
    that person's notes where it reads the page. The nightly may not change it: if a list changes
    hands, say so in the run report.
-5. `npm run test:quiet && npm run build`, then `node src/shown-changes.mjs` for what the run
+5. `npm run build && npm run test:quiet`, then `node src/shown-changes.mjs` for what the run
    changed on the page (before the commit). **PREPEND** date · videos processed · takes added ·
    metaNotes added to `log.md`, newest first: a local run uses
    `node src/add-log-entry.mjs <dir>/watch-creators.md`, and ends its entry with
@@ -198,10 +203,19 @@ nothing from another video. The cases are in [distilling.md](reference/distillin
   and then leaning one way is `mixed`. A live take never carries the creator's PTR aside.
 - **Scarcity never lowers the bar.** A spec with no reads is where inventing one is most
   tempting. A targeted sweep that finds nothing reports nothing.
+- **A spoken tier.** When a creator ranks at least half of a role's specs, the word comes from the
+  place in that creator's own list, never from the letter: top third `buff`, middle third `neutral`,
+  bottom third `nerf` (metaNotes: `positive`, `neutral`, `negative`). Give `land-creators` the list
+  under `lists` and leave `sentiment` out: it counts. A letter without such a list is no direction by
+  itself: go by what they say about strength, else `neutral`. New reads only; never relabel a saved
+  one ([distilling.md](reference/distilling.md)).
 - **PvP is out of scope**, including a PvP creator's "top classes next season".
 - **Captions carry no speakers.** With guests, co-streams, chat or a script read aloud, attribute a
   claim to the registered creator only where the transcript ties it to them; otherwise drop it.
   The video's description names guests and chapters (`yt-dlp --print "%(description)s"`).
+- **A guest in someone else's video** is recorded without asking when all three hold: already
+  registered for that spec, named in the video's description or chapters, and addressed by name in
+  the transcript at that passage. Otherwise it stays a lead for a person.
 - **Captions mangle names.** Resolve bosses against the encounter names in `data/specs.json`, or
   write the claim without one. Paraphrase; never quote captions as text.
 - **Write `bracket` on every take and metaNote.** Where an old one lacks it, read the lens from

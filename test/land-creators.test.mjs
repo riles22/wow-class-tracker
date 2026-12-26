@@ -98,6 +98,49 @@ test("two separate claims from one video land together", () => {
   assert.deepEqual([r.errors, r.data.creatorTakes.takes.map(t => t.superseded)], [[], [false, false]]);
 });
 
+/* A spoken tier (owner decision 2026-12-25): the batch gives the list, the script counts. */
+test("a ranked list gives each read its place and its word, ties sharing the mean place", () => {
+  const ranked = (role, sizes, lane = "takes") => {
+    const names = Array.from({ length: sizes.flat().reduce((a, b) => a + b, 0) }, (_, i) => `S${i + 1}`), current = base();
+    current.specs = names.map(spec => ({ class: "Druid", spec, role }));
+    current.community.classes[0].creators[0].specs = undefined;
+    let from = 0;
+    const tiers = sizes.map(size => names.slice(from, from += size).map(n => `${n} Druid`));
+    const creator = lane === "takes" ? "Bear" : "Everyone";
+    const reads = names.map(spec => { const { claim, sentiment, ...rest } = take({ spec, creator }); return lane === "takes" ? { ...rest, claim } : { ...rest, note: claim }; });
+    const r = land(current, { [lane]: reads, lists: [{ creator, date: "2026-12-23", bracket: "mplus", patchContext: "12.2 PTR", role, tiers }] });
+    assert.deepEqual(r.errors, []);
+    return r.data.creatorTakes[lane];
+  };
+  const words = reads => reads.map(t => t.sentiment);
+  const thirds = (...counts) => ["buff", "neutral", "nerf"].flatMap((w, i) => Array(counts[i]).fill(w));
+  const singles = n => Array(n).fill(1);
+  assert.deepEqual(words(ranked("DPS", singles(27))), thirds(9, 9, 9));
+  assert.deepEqual(words(ranked("Healer", singles(7))), thirds(2, 3, 2));
+  assert.deepEqual(words(ranked("Tank", singles(6))), thirds(2, 2, 2));
+  assert.deepEqual(ranked("Healer", [1, 3, 2, 1]).map(t => [t.listPlace.place, t.listPlace.of, t.sentiment]),
+    [[1, 7, "buff"], [3, 7, "neutral"], [3, 7, "neutral"], [3, 7, "neutral"], [5.5, 7, "nerf"], [5.5, 7, "nerf"], [7, 7, "nerf"]]);
+  assert.deepEqual(words(ranked("Tank", [6])), Array(6).fill("neutral"), "one tier for everyone ranks nobody");
+  assert.deepEqual(words(ranked("Tank", singles(6), "metaNotes")), ["positive", "positive", "neutral", "neutral", "negative", "negative"]);
+});
+
+test("a ranked list is refused when it cannot give a place, and touches only its own video day, bracket and patch", () => {
+  const current = base(), specs = ["Guardian", "Balance", "Feral", "Moon", "Sun", "Star", "Sky"];
+  current.specs = specs.map(spec => ({ class: "Druid", spec, role: "Tank" }));
+  const names = specs.map(s => `${s} Druid`), list = (over = {}) => ({ creator: "Bear", date: "2026-12-23", bracket: "mplus", patchContext: "12.2 PTR", role: "Tank", tiers: names.map(n => [n]), ...over });
+  const { sentiment, ...unsaid } = take();
+  assert.deepEqual(land(current, { takes: [unsaid], lists: [list({ tiers: names.slice(0, 4).map(n => [n]) })] }).data.creatorTakes.takes[0].listPlace, { place: 1, of: 4 }, "half of the role is enough");
+  refused(current, { takes: [unsaid], lists: [list({ tiers: names.slice(0, 3).map(n => [n]) })] }, /ranks 3 of 7 Tank specs\. Under half/);
+  refused(current, { takes: [take({ sentiment: "nerf" })], lists: [list()] }, /Guardian Druid is 1 of 7, which reads "buff", not "nerf"/);
+  refused(current, { takes: [unsaid], lists: [list({ tiers: [names, ["Holy Priest"]] })] }, /not a Tank spec: Holy Priest/);
+  refused(current, { takes: [unsaid], lists: [list({ tiers: [names, ["Feral Druid"]] })] }, /stands in it twice/);
+  for (const other of [{ bracket: "raid" }, { date: "2026-12-22" }, { creator: "Cat" }, { patchContext: "Season 2 live" }]) refused(current, { takes: [take()], lists: [list(other)] }, /no read in this batch has the same creator, date, bracket and patchContext opening/);
+  refused(current, { takes: [take()], lists: [list({ patchContext: undefined })] }, /say how its reads' patchContext opens/);
+  const live = take({ sentiment: "nerf", patchContext: "Season 2 live (12.1.7) — M+", claim: "Weak today." }), both = land(current, { takes: [unsaid, live], lists: [list()] });
+  assert.deepEqual([both.errors, both.data.creatorTakes.takes.map(t => [t.sentiment, t.listPlace?.place])], [[], [["buff", 1], ["nerf", undefined]]], "a PTR list says nothing about the live read of the same video");
+  assert.deepEqual(land(current, { takes: [unsaid, { ...live, sentiment: undefined }], lists: [list(), list({ patchContext: "Season 2 live", tiers: [...names].reverse().map(n => [n]) })] }).data.creatorTakes.takes.map(t => t.sentiment), ["buff", "nerf"], "one day can hold a list for each");
+});
+
 test("a set review replaces an older one of this cycle, never a newer one", () => {
   const review = { class: "Druid", spec: "Balance", asOf: "2026-12-20", author: "Owl", source: "https://example.com", summary: "Good." };
   const have = (asOf, marker = "12.2 PTR") => base({ review: { marker, asOf, author: "Hoot", source: "x", summary: "y" } });

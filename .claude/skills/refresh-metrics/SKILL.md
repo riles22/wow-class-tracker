@@ -176,7 +176,7 @@ names in snake_case (`demon_hunter`, `beast_mastery`), DPS specs only → `profi
 
 ## After merging
 
-`npm run test:quiet && npm run build`, then `node src/snapshot.mjs`. **PREPEND** date + row counts to
+`npm run build && npm run test:quiet`, then `node src/snapshot.mjs`. **PREPEND** date + row counts to
 `log.md`, newest first: a local run uses `node src/add-log-entry.mjs <dir>/refresh-metrics.md`. In the
 nightly, put these notes in `data/run-manifest.json` under `runNotes["refresh-metrics"]` instead
 (CLAUDE.md, "Run manifest"): the runner cannot write under `.claude/`, and publish copies them here.

@@ -54,9 +54,9 @@ The long versions are two files. Open the matching part, not the whole file:
    It normally prints "nothing to freeze". Never skip it: an outlet whose `seasonVerified`
    flipped without a freeze drops out of the consensus, and that publishes as spec movement
    nobody wrote. It is append-only and needs real git history; a shallow clone errors.
-5. **Verify like the publish job would:**
+5. **Verify like the publish job would**, build first, because the browser tests read the built page:
    ```
-   npm run test:quiet && npm run build
+   npm run build && npm run test:quiet
    npm run gates:local -- --read=icyveins,wowhead   # the keys THIS run read; must exit 0
    ```
    - `--read` names the requirement keys (`data/required-sources.json`) this run read itself,
@@ -103,15 +103,14 @@ page and the page's own date.
 
 ## Scope — decide this before touching anything
 
-Riley's desktop task `wow-ptr-watch` runs this skill unattended every day at 07:00 local time, as
-a catch-up after the nightly (`.github/workflows/nightly.yml`). **Default scope is residential-only
-catch-up**, the things a datacenter runner cannot do:
+Riley's desktop task `wow-ptr-watch` runs this skill unattended every day at 07:00 local time. The
+nightly (`.github/workflows/nightly.yml`) may run before it or after it, because GitHub starts it hours
+late. **Default scope is residential-only catch-up**, the things a datacenter runner cannot do:
 
 - drain `data/pending-transcripts.json` with yt-dlp, and read every unseen video (watch-creators);
 - refresh Icy Veins, all six registered pages, every run (below);
 - read the browser lane (below) when Claude in Chrome is connected;
-- scan the class Discords (`discord-scan`) when ptr-watch logged a build or hotfix newer than
-  that skill's last scanned-through date (owner decision 2026-12-06; never the nightly);
+- scan the class Discords (`discord-scan`, whose "When to run" says when; never the nightly);
 - verify-and-log what CI already refreshed today rather than rewriting it.
 
 Bloodmallet, Murlok and Mythicstats answer plain HTTP, so CI does them. The WCL rows the nightly
@@ -270,9 +269,8 @@ letters, its numbers and its survivability tiers.
    (`docs/transcript-operations.md`).
 3. **`refresh-tiers` / `refresh-metrics`** — scoped as above: Icy Veins every run, done first,
    then the browser lane. WoWMeta is a metrics source and never gets tier-list rows.
-4. **`discord-scan`** (owner decision 2026-12-06), after ptr-watch, and only when ptr-watch
-   found a feed entry dated on or after the scanned-through date in `discord-scan/log.md`. It needs
-   Brave with Discord signed in; without it, skip and say so. Unattended, it lands takes only
+4. **`discord-scan`** (owner decision 2026-12-06), after ptr-watch, when discord-scan, "When to run",
+   says so. It needs Brave with Discord signed in; without it, skip and say so. Unattended, it lands takes only
    from a role in its table's Counts column, writes no writeup without a stated verdict, and
    lands bugs; everything else goes to the report.
 
@@ -290,7 +288,7 @@ history to search, not to read.
 - Fan-out, if used, is **read-only verification that reports back and never writes**. Cap ~4
   concurrent.
 - **Single-threaded, main agent only:** every `apply-*.mjs` merge and direct `data/*.json`
-  write; `npm run test:quiet && npm run build`; `freeze-season.mjs`; `snapshot.mjs`; the final
+  write; `npm run build && npm run test:quiet`; `freeze-season.mjs`; `snapshot.mjs`; the final
   rebuild; the manifest rewrite; all git staging, commit and push. This list says what may not be
   delegated, not the order: the order is steps 1-8 above.
 - If a verification agent and the main line disagree, **do not push** — report and stop.

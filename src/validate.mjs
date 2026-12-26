@@ -16,6 +16,19 @@ const ROLES = new Set(["DPS", "Healer", "Tank"]);
 const BRACKETS = new Set(["raid", "mplus"]);
 const VERDICTS = new Set(["Positive", "Mixed", "Negative"]);
 
+/* A creator's name, credential, `latest` and server role are printed in the spec cards. Six bios
+   carried our own working notes there, four of them naming the owner (audit 2026-12-25). Such a
+   remark goes in `scopeNote` or `laneNote`: publicationPayload drops every field ending in "Note". */
+const WORKING_WORDS = /\bRiley\b|\bowner[- ](?:confirmed|approved|decision|decided)\b|\bscoped?\b|\bdouble-count|\bregistry\b|\bregistered (?:under|in)\b|\bexpert lane\b|\btranscribable\b|\bdistillable\b|\btranscript lane\b|\bverifiedDate\b|\b[\w-]+\.json\b/i;
+const workingWord = creator => ["name", "credential", "latest"].map(k => creator[k]).concat(creator.discordMark?.role)
+  .map(text => WORKING_WORDS.exec(text ?? "")?.[0]).find(Boolean);
+
+/* A spoken tier has no direction of its own, so the word comes from the place in that creator's own
+   list (owner decision 2026-12-25; watch-creators, "A spoken tier"). `place` is the spec's place among
+   the `of` specs ranked, the mean place where a tier holds several. Top third 1, bottom third -1. */
+export const listThird = ({ place, of }) => (place - 0.5) * 3 < of ? 1 : (place - 0.5) * 3 > 2 * of ? -1 : 0;
+export const LIST_WORDS = { takes: { 1: "buff", 0: "neutral", "-1": "nerf" }, metaNotes: { 1: "positive", 0: "neutral", "-1": "negative" } };
+
 /* Writeups that predate the ptr.asOf requirement (2026-07-26). Every one of these was
    distilled without recording when its source actually said it, and the date is no longer
    recoverable: 14 cite a Wowhead class preview whose article date nobody wrote down, 3 cite
@@ -712,6 +725,7 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
         hostOk(creator.url, CREATOR_HOSTS, `community.json: ${entry.class} creator "${creator.name}" url`);
       }
       isoOk(creator.verifiedDate, `community.json: ${entry.class} creator "${creator.name}" verifiedDate`);
+      if (workingWord(creator)) errors.push(`community.json: ${entry.class} creator "${creator.name}" prints the working note "${workingWord(creator)}" — move it to scopeNote or laneNote, which no page shows`);
       // Optional spec scoping: a creator credible on only some of a class's specs.
       // Absent = whole class. Each listed spec must be a real spec of that class.
       if (creator.specs != null) {
@@ -742,6 +756,7 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
     urlOk(gc.url, `community.json: general creator "${gc.name}" url`);
     hostOk(gc.url, CREATOR_HOSTS, `community.json: general creator "${gc.name}" url`);
     isoOk(gc.verifiedDate, `community.json: general creator "${gc.name}" verifiedDate`);
+    if (workingWord(gc)) errors.push(`community.json: general creator "${gc.name}" prints the working note "${workingWord(gc)}" — move it to scopeNote or laneNote, which no page shows`);
   }
 
   // --- creator takes (qualitative layer) ---
@@ -759,6 +774,15 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
   // the estimator reads are gated like every other model input (2026-08-04 external audit:
   // a single-field sentiment mutation crossed tier boundaries with nothing failing red).
   const TAKE_SENTIMENTS = new Set(["buff", "nerf", "neutral", "mixed"]);
+  const roleOf = new Map(specs.map(s => [`${s.class}|${s.spec}`, s.role]));
+  const checkListPlace = (entry, lane) => {
+    if (entry.listPlace == null) return;
+    const where = `creator-takes.json: ${entry.creator} on ${entry.spec} ${entry.class} (${entry.date}) listPlace`, { place, of } = entry.listPlace;
+    const role = roleOf.get(`${entry.class}|${entry.spec}`), peers = [...roleOf.values()].filter(r => r === role).length;
+    if (!Number.isInteger(of) || typeof place !== "number" || !Number.isInteger(place * 2) || place < 1 || place > of) errors.push(`${where} must be { "place": 1 to of, "of": the number of specs ranked }`);
+    else if (of > peers || of * 2 < peers) errors.push(`${where} ranks ${of} of the ${peers} ${role} specs: a list counts from half of the role on`);
+    else if (LIST_WORDS[lane][listThird(entry.listPlace)] !== entry.sentiment) errors.push(`${where} is ${place} of ${of}, which reads "${LIST_WORDS[lane][listThird(entry.listPlace)]}", not "${entry.sentiment}"`);
+  };
   const TAKE_BRACKETS = new Set(["raid", "mplus", "both"]);
   for (const take of creatorTakes?.takes ?? []) {
     if (!specKeys.has(`${take.class}|${take.spec}`)) errors.push(`creator-takes.json: take references unknown spec ${take.class} / ${take.spec}`);
@@ -783,6 +807,7 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
       else { const scope = creatorScope.get(scopeKey); if (scope && !scope.includes(take.spec)) errors.push(`creator-takes.json: "${take.creator}" take for ${take.class}/${take.spec} is outside their declared specs scope [${scope.join(", ")}]`); }
     }
     if (!TAKE_SENTIMENTS.has(take.sentiment)) errors.push(`creator-takes.json: take for ${take.spec} sentiment "${take.sentiment}" invalid (buff|nerf|neutral|mixed) — it is a model input since v7`);
+    checkListPlace(take, "takes");
     // patchContext carries BOTH the era gate (PHASES.ptr.marker match) and the bracket
     // scope heuristic; a take without one would silently vanish from the expert read.
     if (!take.patchContext || typeof take.patchContext !== "string") errors.push(`creator-takes.json: take for ${take.spec} needs a patchContext string (era-gates and bracket-scopes the expert read)`);
@@ -824,6 +849,7 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
     if (!note.creator || !note.note || !note.url) errors.push(`creator-takes.json: metaNote for ${note.spec} needs creator + note + url`);
     if (note.creator && !generalCreatorNames.has(note.creator)) errors.push(`creator-takes.json: metaNote creator "${note.creator}" must be a generalCreators entry — specialist per-spec takes belong in takes[], not metaNotes[]`);
     if (!META_SENTIMENTS.has(note.sentiment)) errors.push(`creator-takes.json: metaNote for ${note.spec} sentiment "${note.sentiment}" invalid (positive|negative|neutral|mixed)`);
+    checkListPlace(note, "metaNotes");
     // date is MANDATORY, not optional: projectionFor picks the newest-dated metaNote to
     // drive the ±3 nudge, and an undated note would sort above every dated one.
     if (!note.date) errors.push(`creator-takes.json: metaNote for ${note.spec} needs a date (drives the projection's newest-read nudge)`);

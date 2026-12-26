@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { validateData, loadData, BUILD_REALM_REQUIRED_FROM, tierSetUpkeepBuilds, emptyConsensusErrors, missingFreezeProblem } from "../src/validate.mjs";
+import { validateData, loadData, listThird, BUILD_REALM_REQUIRED_FROM, tierSetUpkeepBuilds, emptyConsensusErrors, missingFreezeProblem } from "../src/validate.mjs";
 import { PHASES } from "../src/normalize.mjs";
 import { comparePatchVersions } from "../src/render.mjs";
 import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
@@ -1599,6 +1599,52 @@ test("a discordMark names one of the class's servers, a role and a date", async 
   assert.ok(run(c => { c.discordMark.channel = "x"; }).some(e => e.includes('unknown field "channel"')));
   assert.ok(run(c => { delete c.transcribable; }).some(e => e.includes("must be transcribable: false")));
   assert.ok(run(c => { delete c.discordMark; }).some(e => e.includes("creator needs name + url")), "without a mark the url is required again");
+});
+
+/* The spec cards print these fields as they stand (audit 2026-12-25). */
+test("a working note in a printed creator field is refused, and passes in an unprinted one", async () => {
+  const data = await loadData(ROOT), good = "Raid tank and guide writer";
+  const notes = ["Blood scope added by Riley 2026-08-13", "scope added later", "RAID SCOPE ONLY", "owner-confirmed 2026-07-31", "takes scoped to tank specs", "logging M+ would double-count them", "listed in sources.json", "REGISTRY GAP CLOSED", "code rather than a distillable take", "no transcript lane exists"];
+  // One creator for each note, all in one run: which of them are refused?
+  const refused = (fieldsOf, general) => {
+    const d = structuredClone(data), list = general ? d.community.generalCreators : d.community.classes.find(c => c.class === "Paladin").creators;
+    notes.forEach((note, i) => list.push({ name: `Fixture ${i}`, credential: good, url: "https://www.youtube.com/@fixture", transcribable: false, ...fieldsOf(note) }));
+    return validateData(d).filter(e => e.includes("prints the working note")).map(e => notes[/"Fixture (\d+)"/.exec(e)?.[1]]);
+  };
+  assert.deepEqual(refused(note => ({ scopeNote: note, laneNote: note })), []);
+  for (const [fieldsOf, general] of [[note => ({ credential: `${good}. ${note}` })], [note => ({ latest: note })],
+    [note => ({ discordMark: { server: "Hammer of Wrath", role: note, verifiedDate: "2026-12-06" } })],
+    [note => ({ credential: `${good}. ${note}` }), true], [note => ({ latest: note }), true]]) assert.deepEqual(refused(fieldsOf, general), notes);
+});
+
+/* A spoken tier (owner decision 2026-12-25): the word follows the place in the creator's own list. */
+test("listThird cuts a list of any size in thirds", () => {
+  const cut = of => Array.from({ length: of }, (_, i) => listThird({ place: i + 1, of }));
+  const thirds = (top, middle, bottom) => [...Array(top).fill(1), ...Array(middle).fill(0), ...Array(bottom).fill(-1)];
+  assert.deepEqual(cut(27), thirds(9, 9, 9));
+  assert.deepEqual(cut(7), thirds(2, 3, 2));
+  assert.deepEqual(cut(6), thirds(2, 2, 2));
+  assert.deepEqual([listThird({ place: 2.5, of: 6 }), listThird({ place: 4.5, of: 6 })], [0, 0], "exactly a third from either end is the middle");
+});
+
+test("a read whose word contradicts its listPlace is refused, for takes and general notes alike", async () => {
+  const data = await loadData(ROOT);
+  const clandon = data.community.classes.find(c => c.class === "Priest").creators.find(c => c.name === "Clandon"), general = data.community.generalCreators[0];
+  assert.ok(clandon && general);
+  const shared = { class: "Priest", spec: "Discipline", date: "2026-12-05", bracket: "raid", patchContext: "12.2 PTR — test fixture", url: "https://youtu.be/fixture0001?t=1", superseded: false };
+  const errs = (listPlace, sentiment, lane = "takes") => {
+    const d = structuredClone(data);
+    d.creatorTakes[lane].push(lane === "takes" ? { ...shared, creator: "Clandon", claim: "Fixture.", sentiment, listPlace } : { ...shared, creator: general.name, note: "Fixture.", sentiment, listPlace });
+    return validateData(d).filter(e => e.includes("listPlace")).join("\n");
+  };
+  assert.deepEqual([errs({ place: 1, of: 7 }, "buff"), errs({ place: 4, of: 7 }, "neutral"), errs({ place: 6.5, of: 7 }, "nerf")], ["", "", ""]);
+  assert.deepEqual([errs({ place: 1, of: 7 }, "positive", "metaNotes"), errs({ place: 7, of: 7 }, "negative", "metaNotes")], ["", ""]);
+  assert.match(errs({ place: 4, of: 7 }, "buff"), /is 4 of 7, which reads "neutral", not "buff"/);
+  assert.match(errs({ place: 1, of: 7 }, "mixed"), /reads "buff", not "mixed"/);
+  assert.match(errs({ place: 7, of: 7 }, "positive", "metaNotes"), /reads "negative", not "positive"/);
+  assert.match(errs({ place: 1, of: 3 }, "buff"), /ranks 3 of the 7 Healer specs/);
+  assert.equal(errs({ place: 1, of: 4 }, "buff"), "", "half of seven is four");
+  for (const bad of [{ place: 0, of: 7 }, { place: 8, of: 7 }, { place: 1.25, of: 7 }, { place: "1", of: 7 }, { place: 1 }]) assert.match(errs(bad, "buff"), /must be \{ "place"/, JSON.stringify(bad));
 });
 
 /* Known bugs (owner decision 2026-12-06): display only, but every entry is dated and

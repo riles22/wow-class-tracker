@@ -91,7 +91,7 @@ runs (2026-07-31), which were sound but left drift the next nightly had to absor
    rather than writing an empty record.
 5. **Verify like the publish job would**:
    ```
-   npm run test:quiet && npm run build
+   npm run build && npm run test:quiet
    npm run gates:local -- --read=icyveins,wowhead   # the keys THIS run read; must exit 0
    ```
    It compares this checkout with the newest `origin/master` commit it holds, so it gives the
@@ -137,10 +137,11 @@ but GitHub creates the runs hours later, as the push rule below records). **A sc
 task exists again**: Riley's Claude desktop task `wow-ptr-watch` runs this skill unattended
 daily at 07:00 local time, verified 2026-10-04 and again 2026-12-09 against the machine's
 task list. That reverses the 2026-08-14 note here, which said the local task was
-retired along with the claude.ai cloud routine (`docs/cloud-routine.md` records why). The old
-schedule's ORDERING lesson still holds: run *after* CI has had its go, so this is a catch-up
-rather than a race. The clock no longer delivers that order, because 25 of the last 27
-scheduled nightlies were created after 14:05 UTC; step 1 and the push rule do.
+retired along with the claude.ai cloud routine (`docs/cloud-routine.md` records why). **No order
+holds between the two** (2026-12-25): the scheduled nightly started after the desktop run on 9 of
+the 10 days from 2026-12-16, and before it from 2026-12-10 to 12-15. Both orders work: the desktop
+queues videos that a later nightly reads the same day, and step 1 and the push rule keep the two
+apart. So "after the nightly", which this file said until then, is not a rule.
 **Default scope is residential-only catch-up** —
 the things a datacenter runner physically cannot do:
 
@@ -149,9 +150,8 @@ the things a datacenter runner physically cannot do:
 - read the browser lane (Wowhead letter pages; Archon's letter pages and its three Mythic
   rankings pages, for letters, numbers and survivability; queued captions) when Claude in
   Chrome is connected (below);
-- scan the class Discords (`discord-scan`) when ptr-watch logged a build or hotfix newer than
-  that skill's last scanned-through date, in the same Brave the browser lane uses (owner
-  decision 2026-12-06; the nightly never does this);
+- scan the class Discords (`discord-scan`, "When to run"), in the same Brave the browser lane uses
+  (owner decision 2026-12-06; the nightly never does this);
 - verify-and-log what CI already refreshed today rather than rewriting it.
 
 The WCL rows the nightly records `unreachable` are not in scope: nothing reaches them from
@@ -249,8 +249,8 @@ no-staleness-gate policy still holds *within* whichever scope you pick.
    refresh-metrics' WoWMeta recipe. (Until 2026-10-06 this line said to hold WoWMeta while
    it was under review, citing a refresh-tiers log entry pruned long ago.)
 
-4. **`discord-scan`** (owner decision 2026-12-06), after ptr-watch, and only when ptr-watch
-   found a feed entry dated on or after the scanned-through date in `discord-scan/log.md`. It needs
+4. **`discord-scan`** (owner decision 2026-12-06), after ptr-watch, when its "When to run" says so
+   (the one place that rule is written since 2026-12-25). It needs
    Brave with Discord signed in; without it, skip and say so. Unattended, it lands takes only
    from a role in its table's Counts column, writes no writeup without a stated verdict, and
    lands bugs; everything else goes to the report.
@@ -269,7 +269,7 @@ The gear explorer, and the guide harvest this list carried as its fourth item un
   (parse verification, era-verification, `log.md` precedent lookups, checking a
   distillation against its cited source). Cap ~4 concurrent.
 - **Single-threaded, main agent only:** every `apply-*.mjs` merge and direct `data/*.json`
-  write; `npm run test:quiet && npm run build`; `freeze-season.mjs`; `snapshot.mjs`; the final rebuild; the manifest
+  write; `npm run build && npm run test:quiet`; `freeze-season.mjs`; `snapshot.mjs`; the final rebuild; the manifest
   rewrite; all git staging, commit and push. (This list is a CONCURRENCY policy, not a
   running order — read it as "none of these may be delegated", not as a sequence. The
   order is steps 1-8 above, and step 7's rebuild-AFTER-snapshot is the part this list

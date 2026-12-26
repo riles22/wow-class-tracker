@@ -84,7 +84,7 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
    live-season letters are saved first, the page reports a registry change as spec movement. The
    nightly's publish job does this itself; a LOCAL or standalone run must. It needs full git
    history and normally prints "nothing to freeze".
-6. `npm run test:quiet && npm run build`. If any `data/` file changed this run, finish with
+6. `npm run build && npm run test:quiet`. If any `data/` file changed this run, finish with
    `node src/snapshot.mjs`. **PREPEND** a line to `log.md` (date · sources refreshed · transport ·
    notable tier movements), newest first: a local run uses
    `node src/add-log-entry.mjs <dir>/refresh-tiers.md`. In the nightly, put these notes in

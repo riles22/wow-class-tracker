@@ -1,8 +1,8 @@
 # 12.2 "Eclipse" PTR cycle runbook
 
-**Status:** written 2026-12-01 (Pacific), two days before the PTR opens. A plan, not a
-change: this PR edits no code and no data. `PHASES.ptr` is still null and stays null until
-Phase 2 below. Tick items off in your own copy and do not edit history into it.
+**Status:** the cycle is OPEN since 2026-12-03 (`PHASES.ptr`, set by the open commit of
+2026-12-04), so Phases 1 and 2 are done. The text below was written on 2026-12-01 (Pacific), two
+days before the PTR opened, and still speaks from that day. Do not edit history into it.
 
 Midnight "Eclipse" is patch 12.2 and brings Season 3. Unlike 12.1.5 and 12.1.7 it is a
 new forecast cycle: a new raid, a new Mythic+ pool and new class sets. Opening the cycle is

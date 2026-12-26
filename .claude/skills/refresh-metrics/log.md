@@ -1,9 +1,9 @@
 # refresh-metrics run log
 
-Keep the newest ~20 entries. Prune only in a local or interactive run, and first move into
-SKILL.md any lesson that lives only in the entries being dropped: the nightly publishes data/,
-dist/ and these logs but never SKILL.md, so a nightly prune can delete a rule but cannot save
-it. Pruned 2026-08-15 (these four logs held 64-78 entries each, and none had ever been pruned):
+Keep the newest ~20 entries. Prune only in a local or interactive run, and first move any lesson
+that lives only in the entries being dropped into reference/ and its rule into SKILL.md in one line:
+the nightly publishes data/, dist/ and these logs but never those files, so a nightly prune can
+delete a rule but cannot save it. Pruned 2026-08-15 (these four logs held 64-78 entries each, and none had ever been pruned):
 watch-creators had reached 270KB, over the Read tool's 262,144-byte gate, so a bare Read of it
 returned NOTHING. Pruned again: refresh-metrics and watch-creators by the 2026-09-30
 nightly, ptr-watch and refresh-tiers on 2026-10-06.

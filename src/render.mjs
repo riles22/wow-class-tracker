@@ -2747,7 +2747,13 @@ export function publicationPayload(payload) {
   for (const note of payload.creatorTakes?.metaNotes ?? []) credit(note.creator, note.url);
   // Unpublished by design (v14 to v18 notes): never in the page.
   const unpublished = new Set(Object.keys(UNPUBLISHED_MODELS).map(name => `${name}Projection`));
+  // A creator's scopeNote, laneNote and the like are for maintainers: nothing on the page prints
+  // them, so they stay out of it (2026-12-25).
+  const printed = list => list?.map(cr => Object.fromEntries(Object.entries(cr).filter(([field]) => !field.endsWith("Note"))));
   return { ...payload,
+    ...(payload.community ? { community: { ...payload.community,
+      classes: payload.community.classes?.map(cls => ({ ...cls, creators: printed(cls.creators) })),
+      generalCreators: printed(payload.community.generalCreators) } } : {}),
     specs: (payload.specs ?? []).map(spec => Object.fromEntries(Object.entries(spec).filter(([field]) => !unpublished.has(field)))),
     creatorCredits: [...byName.values()],
     creatorTakes: payload.creatorTakes ? { ...payload.creatorTakes,

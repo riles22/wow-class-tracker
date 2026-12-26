@@ -92,7 +92,7 @@ test("a log past the size line warns as a Windows checkout would measure it, cha
   const warnings = checkSkillLogs(f.root).warnings;
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /^"\.claude\/skills\/ptr-watch\/log\.md" is 200,200 bytes in a Windows checkout, past the 200,000-byte warning line \(a Read returns nothing over 262,144\)/);
-  assert.match(warnings[0], /prune to the newest ~20$/);
+  assert.match(warnings[0], /into reference\/ and its rule into SKILL\.md in one line, then prune to the newest ~20$/);
   assert.deepEqual(oversizedLogsAt("HEAD", f.root), [{ file: f.logs[0], bytes: 200_200 }]);
 
   // This run's own text decides for a log it changed: a prune that keeps the newest 30%

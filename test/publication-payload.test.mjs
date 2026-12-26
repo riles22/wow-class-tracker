@@ -32,12 +32,23 @@ for (const [lane, phases] of [["PHASES as committed", PHASES],
     assert.ok(published.specs.every(s => !unpublished.some(name => name in s)), "the unpublished models never reach the page");
     assert.deepEqual(published.specs, analytical.specs.map(spec => Object.fromEntries(Object.entries(spec).filter(([k]) => !unpublished.includes(k)))),
       "specs must retain every other value, including computed forecasts");
-    for (const key of Object.keys(analytical).filter(k => k !== "creatorTakes" && k !== "specs")) {
+    for (const key of Object.keys(analytical).filter(k => k !== "creatorTakes" && k !== "specs" && k !== "community")) {
       assert.deepEqual(published[key], analytical[key], `${key} must retain every value, including computed forecasts and history`);
     }
     assert.ok(Buffer.byteLength(JSON.stringify(published)) < Buffer.byteLength(before));
   });
 }
+
+test("a creator's maintainer notes stay out of the page, and every other registry value stays in it", () => {
+  const notes = { scopeNote: "PRIVATE", laneNote: "PRIVATE", flagNote: "PRIVATE", channelNote: "PRIVATE" };
+  const creator = { name: "Owl", credential: "Guide writer", url: "https://example.com/owl", specs: ["Balance"], latest: "A video", transcribable: false, discordMark: { server: "Grove", role: "Expert" }, verifiedDate: "2026-12-01" };
+  const discord = { name: "Grove", url: "https://discord.gg/x" }, sites = [{ name: "Site", url: "https://example.com", note: "a printed site note" }];
+  const payload = { community: { indexUrl: "https://example.com", classes: [{ class: "Druid", discord, sites, creators: [{ ...creator, ...notes }] }], generalCreators: [{ ...creator, ...notes }] } };
+  const before = structuredClone(payload);
+  assert.deepEqual(publicationPayload(payload).community, { indexUrl: "https://example.com", classes: [{ class: "Druid", discord, sites, creators: [creator] }], generalCreators: [creator] });
+  assert.deepEqual(payload, before);
+  assert.equal(publicationPayload({ community: null }).community, null);
+});
 
 test("credits preserve superseded-only contributors and original first-URL precedence", () => {
   const payload = { community: { classes: [{ creators: [{ name: "Registered", url: "https://example.com/channel" }] }],

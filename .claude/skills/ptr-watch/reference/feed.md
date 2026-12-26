@@ -167,14 +167,14 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
    The nightly digest prints the receipt ("Known bugs: N open, compared with the patch feed
    through …") and, when an entry that could hold a fix is newer than the check, names the
    entries still owed, so a skipped check reaches the owner's morning email.
-   **Then the Discord scan.** A local or interactive run that logged a new build or hotfix
-   this run runs the `discord-scan` skill afterwards (the owner's daily `wow-ptr-watch`
+   **Then the Discord scan.** A local or interactive run runs the `discord-scan` skill
+   afterwards when its "When to run" says one is due (the owner's daily `wow-ptr-watch`
    task does this on its own). The nightly never does: it has no browser and Discord is
    local-only (hard rule 6).
 
 ## Step 8 as it was
 
-8. `npm run test:quiet && npm run build`. If any `data/` file changed this run, also run
+8. `npm run build && npm run test:quiet`. If any `data/` file changed this run, also run
    `node src/snapshot.mjs` (movement baseline; loadData skips baselines identical to the
    current state, so ordering vs the build is safe), except in a local run whose only data
    change is bookkeeping such as the ledger's `checkedAt` stamps (owner decision 2026-10-06,
