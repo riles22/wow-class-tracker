@@ -277,6 +277,193 @@
     archive "every major tier list". Both words are gone.
   - *Not done here:* the dates of the label alarm (`LABEL_FLIP_DUE`) and of the Season 3 alarm, which are the
     owner's to set, and what the title and the forecast table say in launch week, an open owner decision.
+- **2026-12-25: creators, their bios, and what a spoken tier means** (owner approved, that day's audit).
+  - *Bios.* Six printed our working notes on the home page, four with the owner's name. All 143 were read:
+    the notes moved to `scopeNote` and `laneNote`, `publicationPayload` drops every creator field ending
+    in "Note", and validation refuses such words in a printed one. No letter or score moved.
+  - *A spoken tier.* Two healers with the same letter in one list had landed as `buff` and `neutral`, and
+    that word moves a healer's forecast by 8 to 10 points. When a creator ranks at least half of a role,
+    the word now comes from the place in that list: top, middle or bottom third, ties sharing the mean
+    place. `land-creators` counts it from `lists`, one patch at a time, and validation refuses a
+    contradiction. Saved reads keep theirs.
+  - *Guests.* A registered expert in someone else's video is recorded without asking when the description
+    and the transcript both name them. Until then each one waited for the owner to confirm the voice.
+  - *Registry.* Azortharion is followed on YouTube (written-only since 2026-08-08; the channel posts
+    12.2 videos). Kyrasis and Woxtoxic left, having stopped posting; Psybear and Supatease are not polled.
+  - *Run instructions.* Every skill now builds before it tests: the browser tests read the built page, so
+    the old order checked yesterday's. discord-scan alone says when a scan is due, and the owner step for
+    Warcraft Logs PTR is a new recipe, not the read itself, which a local run has done since 12-17.
+- **2026-12-25: a written Season 3 list joins the forecast the day it appears** (owner decision). It was
+  an owner step, and nothing looked: `src/tier-pages.mjs` refused `icyveins-ptr` as an unknown source.
+  - *The heading rule turns round for a test-server list.* On 12-25 Icy Veins' three PTR pages still said
+    "Patch 12.1 / Season 2", so "PTR" proves nothing. A page passes only when every season and patch in its
+    heading is the coming one, and no option gets past that. Live pages are read as before.
+  - *The entry is reviewed before the list exists.* It waits in code as `preparedSources`, with Petko named
+    on each page. `register` adds it word for word, with the letters of the pages that passed, once. The
+    author matters because without it one person counts twice, and nothing complained; validation now does.
+  - *Age limit 4 days* (`nextSeasonList`), what the live Icy Veins pages have, since the same run reads both.
+  - *Planted lists* moved Mythic+ forecasts only: no live letter, raid forecast or outlook changed.
+- **2026-12-25: PTR M+ logs are asked for over two weeks, not one** (owner decision). The threshold of 85
+  runs was read off 12.1 pages that covered 14 days: their medians were 56 on 07-08, 85 on 07-28 and 118
+  on 08-07. The 12.2 read asked for 7, so it waited for about twice the testing that was measured. Raid
+  stays at one week, because its older logs predate a tuning round. No weight changed, but a spec's own
+  number of runs also sets how much its logs count, and two weeks hold more of them.
+- **2026-12-25: a local push is held to Gate 0, and both gate commands catch three more kinds of wrong
+  data** (audit 2026-12-25, owner go-ahead). Planted, a changed letter in the August forecast, the ±
+  threshold and a source's address passed `gates:local`. It now refuses what the nightly's Gate 0
+  refuses, from one list that a test compares with `nightly.yml`. A freeze, a season archive and the
+  day's snapshot pass only as their scripts write them; a new source only as reviewed code prepared it;
+  a new PTR line only with Blizzard's saved post. A new creator is printed, not refused.
+  - *Both commands* refuse deleted opinions, notes and bugs (400 deleted opinions had moved 13 forecast
+    letters), changed playstyles, and tier-set text with no new live entry for the spec.
+  - *A false season advance* is refused when under a quarter of the page's own letters changed. This
+    replaces "it does not catch a false advance" below. Method raid marked s3 had moved 28 forecast
+    letters. Of the 20 real advances in August 2026, 16 changed 33% to 100%; the other four, Icy Veins on
+    August 11, changed none, and would have waited for a person. A wrong label on a day when the list
+    really moved still passes: 145 of 8,503 ordinary page readings changed that much.
+  - The last 30 nightly and local data commits, replayed through both, gave no finding from a new check.
+- **2026-12-25: the nightly digest says first whether anybody must act** (audit F3 and F4, owner
+  go-ahead). It opened with commit hashes and mixed a new fault into about 14 sources that never
+  answer at night. The first line is now "Needs you: nothing." or the names: a source that
+  succeeded in the manifest of the last delivered digest and did not in this one, and what the
+  run left for a person, read from words such as "for a human", "owner action" or
+  "review-required". Replayed on the 90 runs to 2026-12-25: 51 said nothing, and every note it picked
+  up was a real request. Known limits: Bloodmallet and SimulationCraft go to `partial` when a
+  publisher simply has no newer run, and that is named too; a source still down the next night is
+  only in the last line. Every new take and meta note is printed (the limits were 12 and 8). Hashes,
+  desktop commit titles and the failed sources come last. In `nightly.yml` the deploy start gets three
+  tries and still ends red; the failed-publish comment uses the quiet reporter and prints the failing
+  tests' names before its last 60 lines, because a failed match on a page is longer than that, with
+  lines cut at 600 characters, because one planted failure printed 210 KB and GitHub refuses a comment
+  over 64 KB; the rescue prompt keeps the first pass's `runNotes`; the sentence telling the runner to
+  use yt-dlp is gone.
+- **2026-12-25: how good the forecast was, and how 12.2 will be judged** (owner request, from that day's audit).
+  No weight or letter changed.
+  - *The simplest guess.* A for every spec matched 43 of 80 in 12.1, where our forecast matched 41 and the old
+    tiers 27, and no page said so. The report and the home page now do. Its rule is fixed before the 12.2 grades:
+    the main letter most common among our own live grades on the day of the freeze, and the better one on a tie.
+    Counted with plus grades, B was the most common on 12.1's day. The average miss is folded on
+    the report: ours .69 steps, one letter .81, old tiers 1.23.
+  - *The rule for the 12.2 grades* is in step 26 of `docs/s3-flip-runbook.md`, and the report card applies it. Damage
+    specs decide, order first, then the average miss. A gap under .20 is a tie and keeps v18. The size comes from
+    redrawing the damage specs of 12.1's seven replayed dates 3,000 times: the gap between v18 and each
+    other model moved by ±.20 in order and ±.17 steps on average (±.10 in order on the freeze day). On that day the
+    models stood only .00 to .12 apart, so a tie is likely, and three earlier forecasts are graded as a side check.
+  - *Saved from now on:* `typical`, the chance of S or A with no evidence, beside each printed chance. It never counts as
+    movement and is never added to an older file. The report shows how the chances did once a graded forecast saved them.
+  - *Checked* with a freeze and both grades in a throwaway clone, and with the season switch rehearsal.
+- **2026-12-25: three wrong 12.2 labels** (audit B2 to B4, owner go-ahead).
+  - *A smaller saving is a nerf.* "The cooldown granted to Dancing Rune Weapon reduced to 1 second (was
+    2 seconds)" read as a shorter cooldown, a buff, and it was Blood Death Knight's only vote, so its
+    arrow pointed up. The reader now treats a cooldown or cost reduction, recovery, grant or refund as an
+    effect. 2 of 661 stored lines read differently: that one, and a Survival line of 2026-07-21 (nerf to
+    mixed: it also speeds up a cooldown). No published letter moved. The unpublished v15 and v16 drop
+    Blood from 95 to 87 in raid and from 100 to 94 in Mythic+. `PROJECTION_VERSION` stays 18.
+  - *Compare prints a writeup's verdict only when the arrow comes from it*, as Compare all did, and says
+    what the arrow rests on. It had shown "Negative ↗ improving" where later tuning overtook a writeup.
+  - *The next season's set box splits a line at every bonus it names.* The rest of a line used to go under
+    the first bonus, and "Set Bonuses" lines went nowhere. A change to both, or to the set in general, has
+    its own row. An edit runs on while the next change is about the set ("it", the set, an effect the set
+    created, or no new name, as in "damage reduced by 5%"). A name that the live set or other notes also
+    use is the class's own spell and ends it. 15 specs' boxes changed. Every line that mentions a set now
+    travels with the page's first data.
+- **2026-12-25: a link to one spec lands on it** (audit 2026-12-25, owner go-ahead). The page scrolled smoothly
+  to where the row was, and then the page start, the opening drawer and the fonts moved the row. Every
+  opening of one spec now goes through `landOn`: it waits until the page shows, opens the drawer at once,
+  goes there without sliding, and looks again when the fonts and late text are in and after two seconds.
+  It stops as soon as the reader scrolls, taps or types (`readerActs`, counted from the head script).
+  Measured on local builds, a fresh browser per load, 1440x900 and 375x812 together, name on screen:
+  - Live, forecast and spec page links: Chromium 54 of 54 before and after, Firefox 0 of 54, WebKit 20 of
+    54, now all 54 in both. Jumps out of Compare all: 12 of 18 in Chromium and Firefox, 18 in WebKit, now 18.
+  - A link followed in a tab already scrolled: 1, 0 and 4 of 12, now 12 in all three. The page loads
+    again there, and the browser put its old scroll back over the jump, so that load turns scroll
+    restoration off for two seconds. A reload with a card open therefore goes to that card's top.
+  The row now sits just below what is pinned to the top, not in the middle of the window. A NEW badge
+  still slides, because its card is already on screen.
+- **2026-12-25: creator opinions on the home page** (audit 2026-12-25, owner go-ahead).
+  - *What.* A card lists opinions and meta reads newest first. `src/opinions.mjs` splits the saved
+    `patchContext` at build time: the patch and the video beside the name and date, the rest in a fold.
+    Clauses about our own record (what replaced what, who is registered) are not in the page. New ones go
+    in `bookkeeping`, which `publicationPayload` drops. A preview of a patch now live says "written before
+    12.1.5 shipped", dated by the hotfix threads in `OFFICIAL_NOTE_SOURCES`. The footer says "short
+    summaries" instead of "quoted", and promises a link rather than one to the moment, because six opinions
+    link to a page or a whole video.
+  - *Why.* 35 of 40 cards opened with their oldest opinion, and the notes were often longer than the opinion.
+  - *Trimmed.* Live opinions from before the season opened stay in the data, and the card counts them. Each
+    spec keeps its newest live one in each list. 71 of 290 takes and 42 of 221 meta reads left the page; all
+    133 on 12.2 stay. The home page went from 352.5 to 324.1 KiB compressed. Every other page is unchanged.
+  - *Checked.* All 239 different contexts were read through the rule by eye, twice. A clause goes only when it
+    has the whole form of one of our remarks. A first version matched single words ("recorded", "registered",
+    "out of scope") and would have lost "Recorded only a day after the build". So a remark in new words shows
+    up in the fold: add its whole form to `BOOKKEEPING`, never a bare word.
+  - *Not used:* `PHASES.livePatch` for the release date. It is display only, and a test holds it to that.
+  - *Held by* `test/opinions.test.mjs` and the "creator opinions" invariants.
+- **2026-12-25: movement lines say what caused them, and search knows short names** (owner approved,
+  findings B5, B6 and E1 of that day's audit). Display only: no score, weight or letter changed.
+  - *"Biggest movers" counts what the coming patch's evidence did.* It counted every letter change that
+    evidence pointed the same way as: 29 specs on 12-25, 9 of which had their letter without it. Now a
+    cell is listed only when taking the evidence's points away changes its letter, and those points are
+    printed and sorted: 20 specs. A frozen record still shows the gap to live.
+  - *The lists behind a change are named* (`listsBehind` in `src/grade-context.mjs`), on the role pages
+    and in "What changed". From 12-18 to 12-25 all 14 raid moves among damage specs came from Archon's
+    list. It replays both saved days, so a day it cannot prove is never explained. It never says
+    "regraded": a list that moves its letters may be right about the specs.
+  - *One list of short names* serves the search, the Ladder and Compare all. A short name is a whole
+    word and means exactly its specs, so "demo" alone no longer finds Demon Hunters.
+    Unclear ones ("bear", "cat") were left out.
+- **2026-12-25: four fixes to the spec and role pages** (owner go-ahead on that day's audit).
+  - *Forecast links.* The role pages never named the open patch, and a spec page's words "See the 12.2
+    PTR forecast" were plain text. Both now link to the forecast view (`&role=`, `&spec=`) while a cycle
+    is open, launch label included. A link and no letters: these pages stay about the live season.
+  - *Method's raid list* was described as a race-to-world-first judgement. Its own page is dated August
+    10 and says it was written from raid testing on the PTR. The text says so now, and "Without Method, …"
+    opens with that reason, worked out from the list's own date and `PHASES.liveSince`. The list still
+    counts. The source's `summary` and `methodology` name August 10 by hand, and a nightly may not edit
+    them: when Method dates a newer raid list, change both in a pull request.
+  - *Live updates* showed the newest entry and the newest hotfix, so a small bug fix hid the last real
+    change on 16 of 40 pages. They now show the newest change and the newest hotfix (`isTuningLine`). It
+    asks less than the outlook's reader: "reduced to 30 seconds (was 1 minute)", "absorb +25%" and a
+    redesigned talent give that reader no direction and are still changes. "Damage buff can now be
+    tracked" is not one. It is for display only; no forecast input moved.
+  - *No Compare boxes in the role tables on a phone* (560px and narrower). At 375px the DPS raid table
+    went from 3,111 to 1,681px and its rows from 107–126 to 60–61px. Spec pages keep theirs.
+- **2026-12-25: what is known about 12.2, and the forecast through launch week** (owner order that day).
+  - *The section under the grid* is headed "12.2 tier list: our Season 3 forecast". It names the best three of
+    each role in the forecast view's own order (level scores go by the live score), dates its data, and gives
+    Blizzard's likely release date, the dungeons and the raid. Five patch names and three spreads were empty in
+    the script-free text, and the build now fills them.
+  - *One date.* `NEXT_PATCH` (`src/normalize.mjs`) feeds that sentence and `live-patch-label`, armed for
+    2027-02-16. `PHASE_FLIP_DUE` moved to 2027-02-25: Season 2 opened seven days after its patch, plus two.
+  - *Launch week.* The launch label removed the title's "12.2", the section and the chip's link, and the column
+    kept moving until the switch. All of it now stays, with the letters saved before release and their date.
+    With the live key ratings turned upside down after a freeze, 17 of 80 computed letters moved, and the grid,
+    section, Compare all and cards still showed the 80 saved ones. The era views, the gap to live and the live
+    grades work as on the PTR until the switch (`FC_SWITCHED`).
+  - *The phone chip* says "12.2 forecast". In its old face it wrapped the bar at 390, 380, 350, 340 and 320px,
+    and at 760px in Chromium; the text face keeps it on one line. Page weight: 352.5 to 353.0 KiB gzipped.
+- **2026-12-25: the 40 Season 3 tier sets are written, and none is reviewed** (owner go-ahead on that day's
+  audit). `docs/s3-tier-sets.json` holds each set as the test server stood on December 22. One agent folded
+  Blizzard's later changes into the first text, and a second rebuilt every set from the posts alone.
+  - *`written` is not `reviewed`.* An agent may date `written`; the season switch still refuses a set until a
+    person dates `reviewed`. A new draft keeps the wording and adds only later notes behind it.
+  - *`open` holds a question the notes cannot answer.* Three sets have one (Guardian Druid, Marksmanship
+    Hunter, Elemental Shaman): only the tooltip in the game settles them, and `--check` refuses a review
+    while a question stands.
+  - *Left out:* changes such as "damage increased by 15%" where no note states the amount they start from.
+  - The draft tool dropped what a line says about the set before it names a bonus (Survival, December 22).
+- **2026-12-26: the patch feed and the creator links stop printing our own log** (`src/opinions.mjs`). The page
+  held 98,024 characters of feed labels, and 15,754 of them said what the entries are. The rest was how each
+  post was read and logged, shown as hover text. The page now prints a label's first sentence, and a
+  creator's `latest` up to "— distilled". The stored records are unchanged. The home page fell by another
+  25 KiB gzipped.
+- **2026-12-26: the season switch keeps `data/wcl-coverage.json`.** The runbook deleted it, for the next
+  collection to write again. A nightly's publish takes in only files the repository already holds, so every
+  night after the switch would have been refused. The switch now writes an empty receipt
+  (`node src/wcl-coverage.mjs --start`), the rehearsal does the same, and a test fails if the file is missing.
+- **2026-12-25: where that day's audit went** (`docs/audit-2026-12-25.md`). The owner approved its list, its own
+  pick for every open decision, and doing all of it at once instead of on the dates it proposed. Eleven parts
+  were built apart, and a second agent tried to break each one. The evidence quotes private visit and search
+  figures and stays out of this public repository.
 
 ---
 

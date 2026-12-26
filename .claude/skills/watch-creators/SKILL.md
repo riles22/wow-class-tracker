@@ -158,7 +158,7 @@ This file is the whole daily procedure. The long versions are below; open one on
    before logging anything. The video is the tip-off, never the source of record.
    (c) **`latest` states what is actually KNOWN, never merely the newest upload**: move it only to
    a video this run distilled, or write an explicit non-claim ("queued 2026-08-10, NOT yet
-   distilled"). This holds for every creator. The page prints `latest` and `credential`: remarks
+   distilled"). This holds for every creator. The page prints `credential` and `latest` up to "— distilled": remarks
    about our own scoping or lanes go in `scopeNote` or `laneNote`, or validation refuses them.
    An entry with `managedBy: "overrides"` is
    owner-pinned and reverts: record that distillation in `log.md` instead.

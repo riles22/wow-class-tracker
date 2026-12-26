@@ -131,7 +131,8 @@ notes also record `patch`):
 3. **For each new build** add an entry to `data/ptr-builds.json`, newest first:
    `{date, kind, realm, patch?, label, forumPostNumber, forumUrl, wowheadUrl, icyveinsUrl,
    specsAffected[], highlights[]}`. `patch` has one spelling ("12.1", never "12.1.0").
-   Highlights are verbatim tuning lines that open with "Spec Class — …". Put `version N` in a
+   Highlights are verbatim tuning lines that open with "Spec Class — …". **The page prints only the
+   `label`'s first sentence**: say there what the entry is, and log after its full stop. Put `version N` in a
    PTR build's `label` once the post is past its first, and after re-reading an edited post
    amend the entry in place with the new version.
    **Tier-set changes are NEVER optional highlights.** For a live-realm change ALSO update
