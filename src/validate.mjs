@@ -1305,7 +1305,7 @@ export function missingFreezeProblem(frozenForecast, phase = SNAPSHOT_PHASE) {
   const [, patch] = /^(.+)-live$/.exec(phase) ?? [];
   if (!patch || frozenForecast?.phase === `${patch}-ptr`) return null;
   return `forecast: SNAPSHOT_PHASE is "${phase}" but no forecast of the ${patch} cycle was frozen (newest in data/forecasts/: ${frozenForecast ? `"${frozenForecast.phase}" of ${frozenForecast.date}` : "none"}). ` +
-    `Run "node src/snapshot.mjs --frozen" on the last commit before the launch label and add its two files to the switch (docs/s3-flip-runbook.md)`;
+    `Run "node src/snapshot.mjs <date> --frozen" on the last commit before the launch label, with the date of its newest data/history file, and add its two files to the switch (docs/s3-flip-runbook.md)`;
 }
 
 /* A BRACKET WITH NO LETTER AT ALL (2026-12-21, audit B4). A list counts only when its pages

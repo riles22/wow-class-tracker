@@ -102,6 +102,12 @@ test("role comparisons preserve leaderboard scope, sample, missing data, status,
   assert.match(page, /Collection failed · Older sample.*15 entries · Thin sample.*2026-12-03.*2026-12-06.*#1.*12,345.*<td>B<\/td>/);
   assert.match(page, /Insufficient logs.*<td>—<\/td><td>—<\/td><td>B<\/td>/);
   assert.doesNotMatch(page, /99,999|98,765|<boss>/);
+  // The first day of a season: no board has been collected yet, so none has failed (2026-12-26).
+  const kept = [spec.metrics, wclCoverage.cuts];
+  [spec.metrics, wclCoverage.cuts] = [[], wclCoverage.cuts.map(c => ({ ...c, status: "failed", checkedAt: null }))];
+  assert.match(render(), /Awaiting collection.*Awaiting collection/s);
+  assert.doesNotMatch(render(), /Collection failed/);
+  [spec.metrics, wclCoverage.cuts] = kept;
   wclCoverage.season = "s1";
   assert.doesNotMatch(render(), /href="#bosses"|id="bosses"/);
 });

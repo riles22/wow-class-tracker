@@ -13,7 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { snapshot as writeSnapshot, freezeListBenchmark, predictionSeason } from "../src/snapshot.mjs";
-import { PHASES } from "../src/normalize.mjs";
+import { NEXT_PATCH, PHASES } from "../src/normalize.mjs";
 import { loadData, validateData } from "../src/validate.mjs";
 import { createForecastReport, renderForecastReport } from "../src/render-forecast-report.mjs";
 import { PROJECTION_VERSION, UNPUBLISHED_MODELS } from "../src/render.mjs";
@@ -355,6 +355,10 @@ test("a freeze is refused once the phase is live, before anything is written (au
   try {
     await assert.rejects(() => snapshot(dir, "2026-08-11", { frozen: true, phase: "12.2-live" }), /"12\.2-live", not a PTR phase/);
     await assert.rejects(() => snapshot(dir, "2026-08-11", { frozen: true, refreeze: true, phase: "12.2-live" }), /not a PTR phase/);
+    // The page prints the date with "before release", so a day after the release needs an older commit and its date.
+    const after = new Date(Date.parse(NEXT_PATCH.release) + 864e5).toISOString().slice(0, 10), phases = { ...PHASES, liveLabel: "1.0", livePatch: null, ptr: null };
+    await assert.rejects(() => snapshot(dir, after, { frozen: true, phase: `${NEXT_PATCH.patch}-ptr`, phases }),
+      /is after the .* release date .*with the date of its newest data\/history file: node src\/snapshot\.mjs <date> --frozen/);
     await assert.rejects(() => readSnap(dir, "2026-08-11"), { code: "ENOENT" });
     await snapshot(dir, "2026-08-11", { phase: "12.2-live" });
     assert.equal((await readSnap(dir, "2026-08-11")).phase, "12.2-live", "an ordinary snapshot is untouched by the rule");

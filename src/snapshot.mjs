@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { loadData } from "./validate.mjs";
 import { buildPayload, phasePatch, ptrTierRead, snapshotStateOf, PROJECTION_VERSION, UNPUBLISHED_MODELS, RANK_VERSION, CONSENSUS_VERSION, SNAPSHOT_PHASE } from "./render.mjs";
-import { consensusTier, displayedLivePatch, PHASES } from "./normalize.mjs";
+import { consensusTier, displayedLivePatch, NEXT_PATCH, PHASES } from "./normalize.mjs";
 import { captureSourceReceipts } from "./source-predictions.mjs";
 import { captureCreatorPredictions, validateCreatorPredictions } from "./creator-predictions.mjs";
 import { forecastWindow, launchPair, loadSnapshots, SETTLE_DAYS } from "./report-card.mjs";
@@ -54,16 +54,23 @@ export function freezeListBenchmark(specs, { sources, scales }, targetSeason, da
    answer, and a second freeze silently becomes the graded one, because the report card and
    the page both take the newest. A retry on the same date is not judged here: snapshot()
    compares it with the saved record and keeps the original (docs/source-predictions.md). */
+// A freeze that comes too late. Without the date the record gets today's, and the page would call that day "before release".
+const LATE_FREEZE = "on the last commit before the launch label, with the date of its newest data/history file: " +
+  "node src/snapshot.mjs <date> --frozen (docs/s3-flip-runbook.md)";
 async function assertFreezeAllowed(root, date, phase, refreeze, phases) {
   if (!/-ptr$/.test(phase)) {
     throw new Error(`snapshot --frozen: SNAPSHOT_PHASE is "${phase}", not a PTR phase, so this data is no longer from before the launch. ` +
-      `Freeze before the launch label is set. If it is already set, freeze from the last commit before it (docs/s3-flip-runbook.md)`);
+      `Freeze before the launch label is set. If it is already set, freeze ${LATE_FREEZE}`);
   }
   // The launch label is the first sign that the patch is out; the phase moves a week or more later.
   // From the label on the page also shows the saved letters, so a freeze would only copy that record.
   if (displayedLivePatch(phases) === phasePatch(phase)) {
     throw new Error(`snapshot --frozen: ${phasePatch(phase)} is already live, so this would not be a forecast from before its launch. ` +
-      `Freeze from the last commit before the launch label (docs/s3-flip-runbook.md)`);
+      `Freeze ${LATE_FREEZE}`);
+  }
+  if (NEXT_PATCH.patch === phasePatch(phase) && date > NEXT_PATCH.release) {
+    throw new Error(`snapshot --frozen: ${date} is after the ${NEXT_PATCH.patch} release date (${NEXT_PATCH.release}), and the page would say "saved before release". ` +
+      `Freeze ${LATE_FREEZE}. If the release slipped, move NEXT_PATCH.release first`);
   }
   const dir = path.join(root, "data", "forecasts");
   const files = await readdir(dir).catch(error => { if (error.code === "ENOENT") return []; throw error; });

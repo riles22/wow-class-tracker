@@ -114,12 +114,17 @@ It writes `data/forecasts/frozen-<date>.json` and `data/history/<date>.json`. Co
 This is the forecast that will be graded, so nothing measured after the launch may be in it.
 - The date is a UTC date. The freeze and the switch's snapshot (step 21) must be on **different UTC
   dates**, because a snapshot on the freeze's own date is skipped.
+- A late freeze, made from an older commit, takes that commit's own date, the one of its newest
+  `data/history/` file: `node src/snapshot.mjs <date> --frozen`. Without it the record gets today's date. The
+  page calls that day "before release", so a date after `NEXT_PATCH.release` is refused.
 - Running it again on the same date with the same data is safe and keeps the first record.
 - A second freeze on a later date is refused. If the launch slips and the owner wants a newer one, add
   `--refreeze`. The later one is then graded, and the earlier file stays.
 - It is refused once the launch label says 12.2 (step 8), and once `SNAPSHOT_PHASE` no longer ends in "-ptr".
 
-*Check:* both files are committed, and `"frozen": true` is in the history file.
+*Check:* both files are committed, and `"frozen": true` is in the history file. The home page's line "12.1
+forecast: 41 of 80 right" is now gone, and `forecast-report.html` shows the 12.2 forecast with two checks to
+come. Both are expected, until 14 days after the switch.
 
 **8. Set the launch label** (owner), when Blizzard's own page says 12.2 is live in the US.
 - `src/normalize.mjs`: in `PHASES.ptr`, `label: "12.2 PTR"` becomes `label: "12.2"`. **Do not change
@@ -135,7 +140,7 @@ no longer lists `live-patch-label`.
 grid still say "12.2" and "forecast", and the section no longer gives a release date. The forecast column, the
 section, Compare all and the spec cards show the letters of step 7's file and say it was saved on that date,
 before release. If no date shows, step 7 was missed: the page then keeps the computed forecast. Freeze from the
-last commit before this one.
+last commit before this one, with that commit's own date (step 7).
 
 **9. Merge** (owner). Editing `nightly.yml` starts a nightly by itself. Push nothing else until its
 publish, deploy and Tests have finished.

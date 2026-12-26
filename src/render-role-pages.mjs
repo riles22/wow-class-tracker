@@ -63,12 +63,14 @@ function raidComparisons(role, plan, coverage, phases) {
       m.sample?.kind === "leaderboard-entries" && m.sample.difficulty === 5 && m.sample.metric === unit.toLowerCase());
     return { spec, name, logs };
   });
+  // A new season's boards before their first collection (src/wcl-coverage.mjs --start): nothing was tried, so nothing failed.
+  const untried = (coverage.cuts ?? []).every(c => c.status === "failed") && !peers.some(p => p.logs.length);
   const tables = coverage.encounters.raid.map(({ id, name }, i) => {
     const rows = peers.map(({ spec, name: file, logs }) => ({
       spec, file, cut: cuts.get(key(spec, id)), m: logs.find(m => String(m.sample.encounterId) === String(id))
     })).sort((a, b) => (a.m?.rank ?? Infinity) - (b.m?.rank ?? Infinity));
     const body = rows.map(({ spec, file, cut, m }) => {
-      const status = cut?.status === "failed" ? "Collection failed" : cut?.status === "insufficient" ? "Insufficient logs" :
+      const status = cut?.status === "failed" ? (untried ? "Awaiting collection" : "Collection failed") : cut?.status === "insufficient" ? "Insufficient logs" :
         !cut ? "Collection status unavailable" : !m ? "Awaiting collection" : "";
       const retained = status && m ? " · Older sample" : "";
       const checked = cut?.checkedAt ?? m?.sample.observedAt;
