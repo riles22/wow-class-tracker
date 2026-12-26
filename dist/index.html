@@ -11,7 +11,7 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JH8pGR6p8CgDPfqS/EGTWkQPmO6xcAVtcgcBUDqK6QE=' 'sha256-+rMuW3MqHJHgAuHA6/vQuoRC60kDKGZoqrhUmnlKszA=' 'sha256-I8JyznTVcH4rcuD80o0sHZHEQTRM1F5SadmO1DlWklk=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JH8pGR6p8CgDPfqS/EGTWkQPmO6xcAVtcgcBUDqK6QE=' 'sha256-Fes77l0MWp5G2lTHVcjJseu0LeuNDYsAH48HJ7zG2nE=' 'sha256-I8JyznTVcH4rcuD80o0sHZHEQTRM1F5SadmO1DlWklk=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
 <title>WoW Tier List · Live S2 + 12.2 PTR Forecast — Spec Tracker</title>
@@ -2674,13 +2674,16 @@ function wclMetric(s, bracket, encounterId){
     && m.sample?.kind==="leaderboard-entries" && String(m.sample.encounterId)===String(encounterId));
 }
 const WCL_CUTS = new Map((DATA.wclCoverage?.cuts || []).map(c=>[`${c.class}|${c.spec}|${c.bracket}|${c.encounterId}`,c]));
+
+const WCL_NONE_YET = [...WCL_CUTS.values()].every(c=>c.status==="failed")
+  && !SPECS.some(s=>(s.metrics||[]).some(m=>m.sample?.kind==="leaderboard-entries"));
 function wclCut(s, bracket, encounterId){
   return WCL_CUTS.get(`${s.class}|${s.spec}|${bracket}|${encounterId}`);
 }
 function wclState(s, bracket, encounterId){
   const metric=wclMetric(s,bracket,encounterId), cut=wclCut(s,bracket,encounterId);
   const status=cut?.status;
-  const message=status==="insufficient" ? "Insufficient logs" : status==="failed" ? "Collection failed"
+  const message=status==="insufficient" ? "Insufficient logs" : status==="failed" ? (WCL_NONE_YET ? "Awaiting collection" : "Collection failed")
     : !cut ? "Collection status unavailable" : !metric ? "Awaiting collection" : "";
   return { metric, cut, message, retained:!!metric && status!=="success" };
 }
@@ -2703,7 +2706,7 @@ function wclCoverageHTML(bracket, encounterId, role="All"){
   const gapCounts=["Insufficient logs","Collection failed","Awaiting collection","Collection status unavailable"].map(label=>{const n=gaps.filter(r=>r.message===label).length; return n?`${n} ${label.toLowerCase()}`:"";}).filter(Boolean);
   const dates=rows.map(r=>r.cut?.checkedAt).filter(Boolean).sort();
   const attempted=DATA.wclCoverage?.checkedAt;
-  return `<details class="wcl-coverage"><summary>${current}/${specs.length} ${esc(role==="All"?"specs":role+" specs")} with verified usable samples${gapCounts.length?` · ${esc(gapCounts.join(" · "))}`:""}${dates.length?` · checked ${esc(dates[0].slice(0,10))}${dates.at(-1).slice(0,10)!==dates[0].slice(0,10)?`–${esc(dates.at(-1).slice(0,10))}`:""} UTC`:attempted?` · last collection attempt ${esc(attempted.slice(0,10))} UTC`:""}</summary><p>${leaderboardExplanation()} Raid uses Mythic bosses; M+ uses exactly +10, with mixed affixes and dates.</p>${gaps.length?`<ul class="wcl-gaps">${gaps.map(r=>`<li><b>${esc(r.s.spec)} ${esc(r.s.class)}</b><span class="wcl-status">${esc(wclStatusText(r))}${r.cut?.entries!=null?` (n=${esc(r.cut.entries)})`:""}</span>${wclDatesHTML(r.metric,r.cut)}</li>`).join("")}</ul>`:""}</details>`;
+  return `<details class="wcl-coverage"><summary>${current}/${specs.length} ${esc(role==="All"?"specs":role+" specs")} with verified usable samples${gapCounts.length?` · ${esc(gapCounts.join(" · "))}`:""}${dates.length?` · checked ${esc(dates[0].slice(0,10))}${dates.at(-1).slice(0,10)!==dates[0].slice(0,10)?`–${esc(dates.at(-1).slice(0,10))}`:""} UTC`:attempted&&!WCL_NONE_YET?` · last collection attempt ${esc(attempted.slice(0,10))} UTC`:""}</summary><p>${leaderboardExplanation()} Raid uses Mythic bosses; M+ uses exactly +10, with mixed affixes and dates.</p>${gaps.length?`<ul class="wcl-gaps">${gaps.map(r=>`<li><b>${esc(r.s.spec)} ${esc(r.s.class)}</b><span class="wcl-status">${esc(wclStatusText(r))}${r.cut?.entries!=null?` (n=${esc(r.cut.entries)})`:""}</span>${wclDatesHTML(r.metric,r.cut)}</li>`).join("")}</ul>`:""}</details>`;
 }
 function leaderboardSampleHTML(m){
   const sample = m.sample;
@@ -5610,7 +5613,12 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
     const famIdx = e => FAMS.findIndex(f=>f[0]===familyOf(e));
     entries.sort((a,b)=> famIdx(a)-famIdx(b)); // current supported WCL samples before historical aggregates
     let cur = catalog.get(L.seriesKey);
-    if(!cur || !entries.includes(cur)){ cur = entries[0]; L.seriesKey = cur?cur.key:""; }
+
+    const drawn = e => e.rows.some(r=>typeof r.value==="number");
+    if(!cur || !entries.includes(cur)){
+      cur = entries.find(e=>drawn(e) && familyOf(e)!=="Archive") ?? entries.find(drawn) ?? entries[0];
+      L.seriesKey = cur?cur.key:"";
+    }
     const options = [];
     const groups = FAMS.map(([fam,flabel])=>{
       const es = entries.filter(e=>familyOf(e)===fam);

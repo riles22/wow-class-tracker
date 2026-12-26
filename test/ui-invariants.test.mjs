@@ -42,6 +42,7 @@ import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
 import { preparedSources, registerSource } from "../src/tier-pages.mjs";
 import { loadData } from "../src/validate.mjs";
 import { plantLeaderboards, plantedCoverage } from "./fixtures/leaderboard-rows.mjs";
+import { startingCoverage } from "../src/wcl-coverage.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist", "index.html");
@@ -155,22 +156,30 @@ const ui = (name, fn, hash = "") => test(name, skipOpts, async t => {
    with none (the switch removes the old season's, 2026-12-21), and its first weeks may bring
    only a few. Then these tests run on a copy of the site built from planted rows instead of
    skipping; on every other day they read the published page. */
-let wclRoot = null, wclFile = null;
+let wclFile = null;
+const copies = [];
+/* The site built in a copy from changed data: `change` gets the specs, and returns them with a collection receipt. */
+async function siteWith(change) {
+  const { mkdtemp, cp, readFile, writeFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const root = await mkdtemp(path.join(tmpdir(), "tracker-wcl-"));
+  copies.push(root);
+  for (const dir of ["data", "src"]) await cp(path.join(ROOT, dir), path.join(root, dir), { recursive: true });
+  const at = f => path.join(root, "data", f), { specs, coverage } = change(JSON.parse(await readFile(at("specs.json"), "utf8")));
+  await writeFile(at("specs.json"), JSON.stringify(specs));
+  await writeFile(at("wcl-coverage.json"), JSON.stringify(coverage));
+  const { build } = await import("../src/build.mjs");
+  return (await build(root)).outPath;
+}
 const wclPage = () => wclFile ??= (async () => {
   const data = payload();
   const rows = bracket => data.specs.reduce((n, s) => n + (s.metrics ?? []).filter(m =>
     m.bracket === bracket && m.sample?.kind === "leaderboard-entries").length, 0);
   if (data.wclCoverage && LIVE_LEADERBOARDS.brackets.every(cfg => rows(cfg.bracket) >= cfg.minRows)) return DIST;
-  const { mkdtemp, cp, readFile, writeFile } = await import("node:fs/promises");
-  const { tmpdir } = await import("node:os");
-  wclRoot = await mkdtemp(path.join(tmpdir(), "tracker-wcl-"));
-  for (const dir of ["data", "src"]) await cp(path.join(ROOT, dir), path.join(wclRoot, dir), { recursive: true });
-  const at = f => path.join(wclRoot, "data", f), now = new Date().toISOString();
-  const specs = plantLeaderboards(JSON.parse(await readFile(at("specs.json"), "utf8")), now);
-  await writeFile(at("specs.json"), JSON.stringify(specs));
-  await writeFile(at("wcl-coverage.json"), JSON.stringify(plantedCoverage(specs, now)));
-  const { build } = await import("../src/build.mjs");
-  return (await build(wclRoot)).outPath;
+  return siteWith(stored => {
+    const now = new Date().toISOString(), specs = plantLeaderboards(stored, now);
+    return { specs, coverage: plantedCoverage(specs, now) };
+  });
 })();
 const wclUi = (name, fn) => test(name, skipOpts, async t => {
   const file = await wclPage(), { page, errors } = await newPage("", file);
@@ -184,7 +193,7 @@ const wclUi = (name, fn) => test(name, skipOpts, async t => {
 
 test.after(async () => {
   if (browser) await browser.close();
-  if (wclRoot) await (await import("node:fs/promises")).rm(wclRoot, { recursive: true, force: true });
+  for (const root of copies) await (await import("node:fs/promises")).rm(root, { recursive: true, force: true });
 });
 
 /* Drive the View control for any source id. The rebrand replaced the per-source
@@ -1792,6 +1801,32 @@ wclUi("the Ladder defaults to current WCL and keeps empty encounters selectable"
   }
 });
 
+/* The day of a season switch: the old season's boards are gone and the receipt is the empty one of
+   `wcl-coverage.mjs --start`. The Ladder opened on a board without a bar, which said that the
+   collection of every spec had failed though none had been tried (2026-12-26). */
+test("a new season's empty boards: the Ladder opens on a metric with numbers, and no attempt is called failed", skipOpts, async () => {
+  const file = await siteWith(specs => {
+    for (const s of specs) s.metrics = (s.metrics ?? []).filter(m => m.sample?.kind !== "leaderboard-entries");
+    return { specs, coverage: startingCoverage(specs) };
+  });
+  const { page, errors } = await newPage("", file);
+  try {
+    await page.click("#ladderbtn");
+    for (const role of ["DPS", "Healer", "Tank"]) for (const bracket of ["raid", "mplus"]) {
+      await page.click(`#ladder-role [data-lr="${role}"]`);
+      await page.click(`#ladder-bkt [data-bkt="${bracket}"]`);
+      assert.ok(await page.locator("#ladder-chart .ladderrow").count() > 1, `${role} ${bracket} opens on a metric with bars`);
+      const opened = await page.locator('.lgrp:has(.fopt[aria-pressed="true"]) .d-h').textContent();
+      assert.doesNotMatch(opened, /^(?:Current|Historical) WCL/, `${role} ${bracket} opens on ${opened}`);
+    }
+    await page.locator(".lgrp .fopt").first().click();
+    const text = await page.locator("#ladder-chart").textContent();
+    assert.match(text, /0\/\d+ Tank specs with verified usable samples · \d+ awaiting collection/);
+    assert.doesNotMatch(text, /collection failed|last collection attempt/i);
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
 ui("Compare all distinguishes 'no such measurement' from 'not fetched', and era-gates", async page => {
   await page.click("#allbtn");
   await page.waitForSelector("table.alltab tbody tr");
@@ -2081,7 +2116,8 @@ ui("motion defaults on, marks real entrances, and persists the site reduction co
 
   // A series swap should animate the new chart, never replay the whole open panel.
   await page.waitForTimeout(500);
-  await page.click('.lgrp .fopt[aria-pressed="false"]');
+  // Of the same kind as the open one: a new season's boards can be empty.
+  await page.click('.lgrp:has(.fopt[aria-pressed="true"]) .fopt[aria-pressed="false"]');
   const swapped = await page.evaluate(() => ({
     overlayClass: document.getElementById("ladder-ov").classList.contains("motion-enter"),
     chartClass: document.getElementById("ladder-chart").classList.contains("motion-enter"),
