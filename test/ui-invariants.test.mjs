@@ -1215,10 +1215,11 @@ test("no agent-writable field can inject markup or a handler into the rendered p
     try {
       await page.goto("file://" + hostile);
       await page.waitForFunction(pageStarted, null, { timeout: 15000 });
-      await page.evaluate(spec => {
+      // By class and spec: an opinion about Holy Priest opened Holy Paladin, and the probe saw nothing.
+      await page.evaluate(([cls, spec]) => {
         [...document.querySelectorAll(".row.clickable")]
-          .find(r => r.querySelector(".spec-txt")?.textContent.trim() === spec)?.click();
-      }, s.spec);
+          .find(r => SPECS[r.dataset.idx].class === cls && SPECS[r.dataset.idx].spec === spec)?.click();
+      }, [s.class, s.spec]);
       await page.waitForTimeout(700);
 
       const found = await page.evaluate(mark => ({
