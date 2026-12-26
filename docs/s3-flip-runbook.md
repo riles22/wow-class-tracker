@@ -150,9 +150,15 @@ publish, deploy and Tests have finished.
   text with `docs/s3-tier-sets.json`, correct it, and move `reviewed`.
 
 **11. Add the 12.2 hotfix topic** (agent prepares, owner merges). Blizzard opens a new topic for each
-patch, usually within days, and the collector cannot notice it. One pull request: a `live-hotfixes-122`
-row (`patch` "12.2", `since` = the release date) in `src/official-notes.mjs`, its block in
-`data/official-notes.json`, and its requirement in `data/required-sources.json`.
+patch, usually within days, and the collector cannot notice it. One pull request, on the model of `5c0735fc`
+(12.1.7):
+- a `live-hotfixes-122` row (`patch` "12.2", `since` = the release date) in `src/official-notes.mjs`, and its
+  id in `data/required-sources.json`;
+- its block in `data/official-notes.json`. The collector builds it, the way the ptr-watch skill installs any
+  ledger, and every section in it needs a review. A block without posts is refused;
+- in `test/official-notes.test.mjs`, the fourth compilation: the lists of configured sources and requested
+  topics, its fixture date and its feed entry. Five tests fail until then;
+- the topic number in `CLAUDE.md`, `SOURCES.md` and the ptr-watch skill.
 
 **12. Leave the sims alone** (agent). From the release date nothing from Bloodmallet is merged until
 every stored chart has been re-simmed on or after it (`refresh-metrics` skill).
@@ -440,6 +446,7 @@ the suite passes in all three states. In August 30 tests had to be edited.
 | Commit | File | Test | Edit |
 |---|---|---|---|
 | Launch label (step 8) | `test/normalize.test.mjs` | "PHASES is the single era vocabulary and carries the current cycle" | `label: "12.2"` |
+| Hotfix topic (step 11) | `test/official-notes.test.mjs` | the five that name every configured compilation | add the fourth |
 | Switch (step 13) | `test/ui-invariants.test.mjs` | "no agent-writable field can inject markup or a handler into the rendered page" | add `s2` to the link allowlist |
 | Switch (step 14) | `test/normalize.test.mjs` | "PHASES is the single era vocabulary and carries the current cycle" | the new values |
 | Switch (step 14) | `test/normalize.test.mjs` | "the declared seasons: s3 (12.2) is known ahead of its cycle, and liveSeason has not moved" | s3 is live; rewrite for the next season when one is declared |
