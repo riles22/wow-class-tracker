@@ -339,7 +339,8 @@
   "review-required". Replayed on the 90 runs to 2026-12-25: 51 said nothing, and every note it picked
   up was a real request. Known limits: Bloodmallet and SimulationCraft go to `partial` when a
   publisher simply has no newer run, and that is named too; a source still down the next night is
-  only in the last line. Every new take and meta note is printed (the limits were 12 and 8). Hashes,
+  only in the last line. Warcraft Logs rows that landed with a bad cut or two are not named since 2026-12-26: the
+  first real digest opened with one (318 of 320 landed), and in 95 runs all six such nights asked for nobody. Every new take and meta note is printed (the limits were 12 and 8). Hashes,
   desktop commit titles and the failed sources come last. In `nightly.yml` the deploy start gets three
   tries and still ends red; the failed-publish comment uses the quiet reporter and prints the failing
   tests' names before its last 60 lines, because a failed match on a page is longer than that, with

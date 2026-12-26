@@ -249,6 +249,11 @@ test("the digest opens with nothing to do when only the routine sources are down
   // Still down after an earlier digest named it, and a source that came back: neither is new.
   assert.deepEqual(needsYou({ manifest: run({ ...NIGHTLY, numbers: "partial" }), oldManifest: run({ ...NIGHTLY, numbers: "unreachable", walled: "success" }) }).map(a => a.name), ["walled"]);
   assert.deepEqual(needsYou({ manifest: run({ numbers: "success" }), oldManifest: run({ numbers: "blocked" }) }), []);
+  // Two bad cuts of 320 opened the first real digest with "Needs you" (2026-12-26). A tier page that half fails still does.
+  const night = (source, newAsOf, result = "partial") => needsYou({ oldManifest: run({ [source]: "success" }), manifest: run({ [source]: { result, previousAsOf: "2026-12-25", newAsOf } }) }).map(a => a.name);
+  assert.deepEqual(night("wcl-leaderboard-mplus", "2026-12-26"), []);
+  assert.deepEqual([night("wcl-leaderboard-mplus", "2026-12-25"), night("wcl-leaderboard-mplus", "2026-12-26", "unreachable"), night("method", "2026-12-26")],
+    [["wcl-leaderboard-mplus"], ["wcl-leaderboard-mplus"], ["method"]]);
 });
 
 test("a source that worked in the last run and failed in this one is named first, with one reason", () => {

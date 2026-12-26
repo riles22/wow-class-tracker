@@ -316,7 +316,9 @@ export function needsYou({ manifest, oldManifest = null, skillLogs = [], homePag
   const was = new Map((oldManifest?.sources ?? []).map(r => [r.source, r.result]));
   const failed = rows.filter(r => r.result && r.result !== "success");
   if (!oldManifest && failed.length) items.push({ name: "the source list", why: "there is no earlier run to compare with, so read the health line at the end." });
-  for (const r of failed.filter(r => was.get(r.source) === "success"))
+  // Warcraft Logs is 320 or 360 separate reads. When one or two are bad and the rest landed, nobody can act on it.
+  const fewBadCuts = r => r.result === "partial" && r.source.startsWith("wcl-leaderboard-") && r.newAsOf > r.previousAsOf;
+  for (const r of failed.filter(r => was.get(r.source) === "success" && !fewBadCuts(r)))
     items.push({ name: md(r.source), why: `it worked in the last run and not in this one: ${FAILED[r.result] ?? md(r.result)}.${r.detail ? ` ${brief(String(r.detail).split(/(?<=\.)\s/)[0])}` : ""}` });
   if (manifest?.anomalyAckProposal) items.push({ name: "a large change to check", why: brief(manifest.anomalyAckProposal) });
   // check-refresh has a run put the old label back and record the row partial with the season the page shows.
