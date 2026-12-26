@@ -7,13 +7,6 @@
       "title": "Shadow Priest IS SO FUN WTHHH - Season 3 PTR - Patch 12.2 | Midnight",
       "published": "2026-12-25",
       "queuedAt": "2026-12-25"
-    },
-    {
-      "id": "VESIyRi-Lzw",
-      "creator": "Dalaran Gaming",
-      "title": "PATCH 12.2 PTR! BIG NEW SET UP CLASS CHANGES AND M+ TUNING! - World of Warcraft (Livestream)",
-      "published": "2026-12-23",
-      "queuedAt": "2026-12-26"
     }
   ],
   "skipped": [
@@ -3725,6 +3718,13 @@
       "creator": "Whispyr",
       "title": "[PTR Assassination] We're Raiding? What?",
       "reason": "Almost five hours of 12.2 raid-test voice chat: boss mechanics and positioning, with no verdict on Assassination (searched for the spec, its set, Shiv and tuning words).",
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "VESIyRi-Lzw",
+      "creator": "Dalaran Gaming",
+      "title": "PATCH 12.2 PTR! BIG NEW SET UP CLASS CHANGES AND M+ TUNING! - World of Warcraft (Livestream)",
+      "reason": "3h15m 12.2 PTR Mythic+ key-run livestream with friends: a read-through of the 12-22 tuning list, in-key damage-meter asides (a groupmate's Frost Mage and Survival Hunter in single keys), Outlaw remarks too unclear to attribute to the spec he was playing, and Season 3 speculation; no standing comparative read on a spec in his scope (searched for every Druid, Hunter, Mage, Rogue and Shaman spec).",
       "verifiedAt": "2026-12-26"
     }
   ],

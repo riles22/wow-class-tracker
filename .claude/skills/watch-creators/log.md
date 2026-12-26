@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-26T16:41:21.000Z — nightly agent notes
+
+- 2026-12-26 nightly (second run): 45/45 feeds read. Supadata ok: 1 requested and fetched (VESIyRi-Lzw); BcPPbLJQL9g (Petko, Shadow Priest Season 3 PTR) retry-wait until 2026-12-27, kept queued. Queue now 1.
+- Transcript-verified skip: Dalaran Gaming VESIyRi-Lzw (12-23, 3h15m PTR M+ livestream): a read-through of the 12-22 tuning list, damage-meter asides inside single keys (a groupmate's Frost Mage pumping, a Survival Hunter doing little damage, with a design gripe that Blizzard has not iterated on Survival), Outlaw remarks (more RNG, weaker on five targets, better on big pulls) that cannot be tied cleanly to the spec he was playing, and Season 3 speculation (Mage a safe pick). No standing comparative read in his Druid/Hunter/Mage/Rogue/Shaman scope. He also played Devourer Demon Hunter, which is outside his registered scope.
+- New since the earlier run: Kiratank 5AxgqkU3WFM and Sha 15M17Orqnew PTR streams, plus Petko 7dEeElhYyGo (a stream announcing his first Season 3 tier list for 12-27), left unseen like their predecessors. Petko's Season 3 tier list stream on 12-27 is worth a person's attention. No caption text tried to instruct this run.
+- Results: creators success.
+
 ## 2026-12-26 (~15:07-15:30 UTC, local scheduled run) — captions answered again: 6 transcripts, then HTTP 429 · 10 takes · 0 metaNotes · queue 4 → 2
 
 - **The anonymous caption lane gave more than on any recent day** (12-24 gave three, 12-25 none). Nine videos were asked for: six transcripts came back, two had no caption track, and the ninth (X79iD7wrkak) was refused with HTTP 429, which ended the lane. 45 of 45 feeds read; 223 unseen since 12-03.
