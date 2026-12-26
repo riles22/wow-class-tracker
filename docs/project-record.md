@@ -480,6 +480,12 @@
     Eleven specs hid a real change, "All damage reduced by 10%" for Havoc among them.
   - *Before the new season*, the forecast report says when each check comes. In launch week it would have said
     that the launch had not happened.
+  - *On the first day of a season* the Ladder opens on a metric that has numbers and calls an empty board
+    "Awaiting collection", not "Collection failed". The strip above the grid says that the season's baseline is
+    new. It said "0 tier moves" whenever any spec had fresh info, which on that day is always.
+  - *Two tests would have failed on ordinary nights*: one while a list moves to the next season a page at a time,
+    one as soon as a Restoration Druid had a new opinion (it opened the Shaman's card).
+  - *Step 11 of the switch runbook* now names the tests and texts that the new hotfix topic changes.
 - **2026-12-26: the season switch keeps `data/wcl-coverage.json`.** The runbook deleted it, for the next
   collection to write again. A nightly's publish takes in only files the repository already holds, so every
   night after the switch would have been refused. The switch now writes an empty receipt
