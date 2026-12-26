@@ -596,7 +596,10 @@ jobs:
             publish-side gates and the human ack decide from there. NEVER buy a green
             gate by editing observations (e.g. reverting a seasonVerified value you
             verified tonight): that is the one dishonest lever no gate catches, and it
-            corrupts the season machinery. Before ending, run `git diff --stat -- data/run-manifest.json` and
+            corrupts the season machinery. The one exception is the gate's own order: where
+            its line says "season label regression" or "season label advance", put that page's
+            committed label back and record the row partial with the season the page shows.
+            Before ending, run `git diff --stat -- data/run-manifest.json` and
             confirm it shows a change. If you must stop early for ANY reason — degraded
             sources, nothing new anywhere, errors you cannot fix — write the manifest FIRST,
             with honest rows for exactly what you attempted and what you did not get to,
@@ -727,7 +730,10 @@ jobs:
             record the evidence in "anomalyAckProposal", leave every observation exactly as you
             verified it, and finish; the publish-side gates and the human ack decide from there.
             NEVER buy a green gate by editing observations (e.g. reverting a seasonVerified
-            value you verified tonight) — the one dishonest lever no gate catches.
+            value you verified tonight) — the one dishonest lever no gate catches. The one
+            exception is the gate's own order: where its line says "season label regression" or
+            "season label advance", put that page's committed label back and record the row
+            partial with the season the page shows.
 
             The mass-movement exception above also covers check-refresh's "mass-movement
             anomaly (one source's own list)" failure (one tier-list source+bracket rewriting

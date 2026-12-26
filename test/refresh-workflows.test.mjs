@@ -72,6 +72,8 @@ test("the rescue prompt keeps the first pass's notes, and no prompt tells the ru
   assert.match(rescue, /data\/run-manifest\.json rewritten, the first pass left its notes in that file's runNotes: read them, keep them and add yours\./);
   assert.match(rescue, /from scratch \(only the first pass's runNotes carry over, as above\)/);
   for (const prompt of [primary, rescue]) assert.doesNotMatch(prompt, /yt-dlp|four skill logs/);
+  // The two season-label gates order what the prompts otherwise forbid (2026-12-26).
+  for (const prompt of [primary, rescue]) assert.match(prompt, /NEVER buy a green gate by editing observations.*? The one exception is the gate's own order: where its line says "season label regression" or "season label advance", put that page's committed label back and record the row partial/);
   assert.match(primary, /Never install, upgrade, or replace a package\./);
   assert.match(primary, /Never fetch transcripts from YouTube or any transcript API yourself\./);
   assert.equal(workflow("nightly").match(/show_full_output: "false"/g).length, 2);
