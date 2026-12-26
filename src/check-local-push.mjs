@@ -137,8 +137,7 @@ export async function lockedProblems({ root, git, base, now }) {
       continue;
     }
     if (!LOCKED.some(p => (p.endsWith("/") ? file.startsWith(p) : file === p))) {
-      // The Warcraft Logs collector writes its coverage receipt anew after a season switch deletes it.
-      if (status === "A" && file !== "data/wcl-coverage.json") problems.push(`${file} is a new file under data/. A new data file goes through a reviewed pull request`);
+      if (status === "A") problems.push(`${file} is a new file under data/. A new data file goes through a reviewed pull request`);
       continue;
     }
     const frozen = status === "A" && /^data\/forecasts\/frozen-(\d{4}-\d{2}-\d{2})\.json$/.exec(file)?.[1];

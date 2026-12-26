@@ -2016,6 +2016,8 @@ const FROZEN_SOURCES = (() => {
 // From launch day the label reads "12.2" without PTR, while the cycle stays open until the season switch.
 const cycleShipped = () => !!PHASE.ptr && !/\bPTR\b/i.test(PHASE.ptr.label);
 const ptrName = () => (cycleShipped() ? PHASE.ptr.marker : PHASE.ptr?.label) ?? "PTR";
+// Written before the disclosures copy this notice for phones.
+if(cycleShipped()) document.querySelector("#ptrcaveat .cv-scope").textContent = `what this page read on the ${PHASE.ptr.marker} is from before release:`;
 const metricEra = m => m.era ?? (PHASE.ptr && m.name.includes(PHASE.ptr.marker) ? "ptr" : "live");
 const takeEra = t => (PHASE.ptr && (t.patchContext||"").includes(PHASE.ptr.marker)) ? "ptr" : "live";
 const eraOk = era => state.era === "both" || state.era === era;
@@ -2725,10 +2727,12 @@ function cardNotesHTML(s){
          const review = cycleSetReviewOf(s);
          const coverage = `No theorycrafter has written up ${esc(FC_PATCH)} for this spec as a whole yet.` +
            (review ? ` See ${esc(review.author)}’s review of the set bonuses below.` : "");
+         // The box below may still hold a read from a creator who covers every class.
+         const ranked = new Set(visibleOpinions(META_NOTES, s).filter(n => takeEra(n)==="ptr").map(n => n.creator)).size;
          const takesNote = tk
            ? `${coverage} See ${tk} cited creator take${tk===1?"":"s"} below. Those from before its latest tuning count for less in the forecast.`
            : cycParts.length || review
-             ? `${coverage} No creator take covers it.`
+             ? `${coverage} ${ranked ? `No class specialist has judged it either; ${ranked} creator${ranked===1?"":"s"} who cover${ranked===1?"s":""} every class did, under Meta outlook below.` : "No creator take covers it."}`
              : `No ${esc(FC_PATCH)} analysis has surfaced for this spec yet: no official notes, no writeup, no creator takes.`;
          const official = cycParts.length
            ? `From Blizzard's ${esc(PHASE.ptr.label)} development notes, listed below${cyc.set ? `; the set's bonuses are in the Season ${esc(cyc.set.season)} tier set box` : ""}. `

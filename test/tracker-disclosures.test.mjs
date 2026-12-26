@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
 import { inlineDisclosures } from "../src/build.mjs";
 import { esc } from "../src/html-safety.mjs";
+import { SET_KEYWORD } from "../src/validate.mjs";
 
 const source = await readFile(new URL("../src/tracker-disclosures.js", import.meta.url), "utf8");
 
@@ -112,4 +113,9 @@ test("the frozen column keeps its original baseline and the grade names its own 
   const beside = display({ forecastReport: { comparable: true, forecastPatch: "Older", scorecard: { right: 5, total: 6 }, settleDays: 28,
     actualDate: "2026-09-15", baselineScorecard: { right: 2, total: 6 }, oneLetterScorecard: { letter: "B", right: 6, total: 6 } } }).grade.innerHTML;
   assert.match(beside, /keeping the old tiers: 2 · the same letter, B, for every spec: 6</, "the simplest guess shows even when it beat us");
+});
+
+test("the page and the validation find a tier-set line by the same words", async () => {
+  const template = await readFile(new URL("../src/template.html", import.meta.url), "utf8");
+  assert.ok(template.includes(`const SET_WORD = ${SET_KEYWORD};`), "SET_WORD in template.html must equal SET_KEYWORD in validate.mjs");
 });

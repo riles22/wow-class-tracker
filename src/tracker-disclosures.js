@@ -92,8 +92,6 @@ function forecastButtonTitle(){
 }
 // The static lede and legend carry an empty .fcpatch span for the same label.
 document.querySelectorAll(".fcpatch").forEach(el => { el.textContent = FC_PATCH; });
-// From the launch label on the patch is live, and what the page read on its PTR is older than that.
-if(cycleShipped()) document.querySelector("#ptrcaveat .cv-scope").textContent = `what this page read on the ${FC_PATCH} PTR is from before release:`;
 {
   // The phone chip's body is the full caveat, cloned after .fcpatch is filled, with the
   // explanation open and its own "what that means" summary hidden (see .cv-fold).

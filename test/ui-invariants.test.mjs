@@ -1979,6 +1979,19 @@ ui("a spec with takes but no writeup says what IS known, not 'pending'", async p
     assert.match(text, /cited creator take/, "the slot points at the takes");
     assert.match(text, new RegExp(`written up ${reEsc(fcPatchOf(data.meta))} for this spec`),
       "the slot names the open cycle's patch, never a closed one");
+    // Without a specialist's take, a read from a creator who covers every class is still named.
+    const [none, one] = await page.evaluate(([cls, spec, marker]) => {
+      const s = SPECS.find(x => x.class === cls && x.spec === spec), mine = x => x.class === cls && x.spec === spec;
+      for (const list of [CREATOR_TAKES, META_NOTES]) for (let i = list.length; i--;) if (mine(list[i])) list.splice(i, 1);
+      s.buildChanges = [{ date: "2030-01-01", realm: "ptr", kind: "build", url: "https://us.forums.blizzard.com/x", lines: [{ text: "Fixture change." }] }];
+      const slot = () => { const box = document.createElement("div"); box.innerHTML = drawerHTML(s); return box.querySelector(".d-summary").textContent; };
+      const before = slot();
+      META_NOTES.push({ class: cls, spec, creator: "Fixture", date: "2030-01-01", sentiment: "positive", bracket: "raid",
+        patchContext: `${marker} — ranking`, note: "Fixture read.", url: "https://www.youtube.com/watch?v=aaaaaaaaaaa" });
+      return [before, slot()];
+    }, [bare.class, bare.spec, marker]);
+    assert.match(none, /No creator take covers it\./);
+    assert.match(one, /1 creator who covers every class did, under Meta outlook below\./);
   } else {
     // Post-flip the writeup lane sunsets with the rest of the PTR surfaces (DECISION 3
     // as amended): the drawer shows the live-season baseline slot instead. It must
