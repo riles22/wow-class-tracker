@@ -89,7 +89,7 @@ notes also record `patch`):
 | A live hotfix round with no topic of its own | `kind: "hotfix", realm: "live"`, `wowheadUrl`, no `forumUrl` or `forumPostNumber` |
 | 12.1.7's consolidated notes, only if they carry class changes | once, `kind: "patch-notes", realm: "live", patch: "12.1.7"`, citing a us/eu forum post or Wowhead, never worldofwarcraft.blizzard.com. Never build one from hotfix posts: if the notes are not out, say so in the run report |
 | PTR material for a patch INSIDE the season, any PTR material while `PHASES.ptr` is null, or consolidated notes of a patch not live yet | **not the feed, in any kind or realm**: the run report and `log.md` (URL, date, what it covers) |
-| A new development-notes topic, or an outlet's 12.2 or Season 3 tier list | the run report (URL, date); registering it is an owner edit |
+| A new development-notes topic, or an outlet's 12.2 or Season 3 tier list | the run report (URL, date); registering it is an owner edit. The one exception is Icy Veins' Mythic+ list for Season 3: the local run loads it (local-run, "Icy Veins, every local run") |
 
 - **Read realm and patch off the post itself, never off its kind or a tag.** Validation checks
   labels, not content: a mislabelled entry passes and then votes in the outlook tally.

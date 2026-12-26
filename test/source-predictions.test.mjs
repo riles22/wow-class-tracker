@@ -150,6 +150,20 @@ test('the next checkpoint uses newly captured raw receipts without replacing the
   assert.equal(checkpoint.specs['Death Knight|Blood'].scores.mplus, 98, 'historical fixture remains intact');
 });
 
+test('a test-server list with a page that never turned does not stop a later grade, and a live page still needs its date', () => {
+  const day28 = structuredClone(checkpoint);
+  day28.date = '2026-09-15';
+  day28.sourceReceipts = structuredClone(ledger.outcomes[0].sourceReceipts);
+  for (const [key, cell] of Object.entries(day28.specs)) cell.sourceRatings = structuredClone(ledger.outcomes[0].sourceRatings[key]);
+  day28.sourceReceipts.sources.push({ id: 'icyveins-ptr', kind: 'tier-list', era: 'ptr', scale: 'icyveins-ptr',
+    pages: [{ bracket: 'mplus', role: 'Tank', url: 'https://www.icy-veins.com/wow/mythic-ptr-tank-tier-list' }] });
+  day28.sourceReceipts.scales.scales['icyveins-ptr'] ??= structuredClone(scales.scales['icyveins-ptr']);
+  assert.equal(createSourcePredictionReport({ ...options, checkpoint: day28 }).rawOutcomeAvailable, true);
+  delete day28.sourceReceipts.sources[0].pages[0].snapshot;
+  delete day28.sourceReceipts.sources[0].pages[0].published;
+  assert.throws(() => createSourcePredictionReport({ ...options, checkpoint: day28 }), /invalid page dates/);
+});
+
 test('a checkpoint without raw source receipts still shows honest full consensus and unavailable holdouts', () => {
   const future = structuredClone(checkpoint); future.date = '2026-09-15';
   const r = createSourcePredictionReport({ ...options, checkpoint: future });

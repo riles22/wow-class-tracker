@@ -74,9 +74,10 @@ try {
   window.addEventListener("error", window.__unveil);
   /* How often the reader has scrolled, tapped or typed: landOn never moves the page under
      them. Counted from here, because a linked spec is on its way before the main script runs.
-     A key like Ctrl alone does not count: it may still be held from opening the link. */
+     A screen reader or voice control sends only the click. A key like Ctrl alone does not
+     count: it may still be held from opening the link. */
   window.readerActs = 0;
-  ["wheel", "pointerdown", "keydown"].forEach(function (type) {
+  ["wheel", "pointerdown", "keydown", "click"].forEach(function (type) {
     window.addEventListener(type, function (e) { if (!/^(Control|Shift|Alt|Meta)$/.test(e.key)) window.readerActs++; }, { capture: true, passive: true });
   });
   document.addEventListener("DOMContentLoaded", function () { setTimeout(window.__unveil, 1500); });

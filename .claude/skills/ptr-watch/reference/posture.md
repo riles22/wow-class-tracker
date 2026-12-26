@@ -81,8 +81,10 @@ grotto) are history. Its 39 writeups were archived by the open commit to
   metric row any other way. Another series needs an owner-reviewed recipe commit (runbook
   Phase 3). There are no 12.2 PTR rows in `data/required-sources.json`, so there
   is nothing to mark in the manifest.
-- **No era-gated 12.2 tier list is registered.** If an outlet publishes a 12.2 or Season 3
-  list, report it (URL, date) in the run report; registering it is an owner edit.
+- **One era-gated 12.2 tier list is approved** (owner decision 2026-12-25): Icy Veins' Mythic+
+  list for Season 3, which the local run registers the day it appears (refresh-tiers,
+  `reference/sources.md`). If any other outlet publishes a 12.2 or Season 3 list, report it (URL,
+  date) in the run report; registering that one is an owner edit.
 - **Live lanes (run every time):** the same RSS sweep also filters for LIVE 12.1.7
   tuning ("Class Tuning", "Hotfixes", tuning round-ups, the consolidated 12.1.7 notes),
   plus step 3's feed logging. Live notes never enter `spec.ptr` (step 4). The official

@@ -83,7 +83,7 @@ function writeFixture(root) {
 before(async () => {
   writeFixture(BASE);
   const data = await loadData(BASE);
-  writeFileSync(path.join(BASE, "data/history", `${daysAgo(1)}.json`), JSON.stringify({ date: daysAgo(1), specs: snapshotStateOf(buildPayload(data).specs) }));
+  for (const n of [1, 2]) write(BASE, `history/${daysAgo(n)}`, { date: daysAgo(n), specs: snapshotStateOf(buildPayload(data).specs) });
   git(BASE, "init", "-q");
   git(BASE, "add", "data");
   publish(BASE);
@@ -270,9 +270,11 @@ test("npm run gates:local refuses what Gate 0 refuses, and lets the project's ow
   };
   await Promise.all([
     t.test("locked files, old history and new files, on both sides of the commit", async t => {
-      const changed = [...RECORDS, FROZEN, "community-overrides", "required-sources", "scales"], yesterday = `history/${daysAgo(1)}`;
+      const changed = [...RECORDS, FROZEN, "community-overrides", "required-sources", "scales"];
+      // Two days back: in the first hour of a UTC day, yesterday's snapshot may still be written.
+      const old = `history/${daysAgo(2)}`;
       const root = planted(t, root => {
-        for (const name of [...changed, yesterday]) edit(root, name, value => { value.edited = true; });
+        for (const name of [...changed, old]) edit(root, name, value => { value.edited = true; });
         const { class: className, spec } = read(root, "specs")[0];
         write(root, "season-final", { [PHASES.liveSeason]: { gamma: { raid: { frozenAt: day, fromCommit: "0".repeat(40), letters: { [`${className}|${spec}`]: "S" } } } } });
         for (const name of ["predictions/s9", "notes"]) write(root, name, {});
@@ -280,13 +282,13 @@ test("npm run gates:local refuses what Gate 0 refuses, and lets the project's ow
       });
       const at = name => name.replace(".", "\\.");
       const patterns = [...changed.map(name => new RegExp(`data/${at(name)}\\.json was changed, which no data run may do`)),
-        /season-final\.json is not what `node src\/freeze-season\.mjs` writes/, new RegExp(`${yesterday}\\.json was changed\\. Only the day's own`),
+        /season-final\.json is not what `node src\/freeze-season\.mjs` writes/, new RegExp(`${old}\\.json was changed\\. Only the day's own`),
         /predictions\/s9\.json was added, which no data run may do/, /data\/notes\.json is a new file under data\//, /history\/.* was added\. Only the day's own/];
       await refused(root, patterns);
       git(root, "add", "data");
       commit(root);
       await refused(root, patterns);
-      await refused(planted(t, root => { for (const name of [RECORDS[0], yesterday]) rmSync(file(root, name)); }), [/season-archive.* was deleted, which/, /history\/.* was deleted\./]);
+      await refused(planted(t, root => { for (const name of [RECORDS[0], old]) rmSync(file(root, name)); }), [/season-archive.* was deleted, which/, /history\/.* was deleted\./]);
     }),
     t.test("the snapshot, the freezes and the archive pass as their scripts write them, and not with a letter changed", async t => {
       const root = planted(t, () => {}), alphaRead = "--read=alpha-raid", archive = `season-archive/${PHASES.liveSeason}`;
@@ -311,6 +313,12 @@ test("npm run gates:local refuses what Gate 0 refuses, and lets the project's ow
       await passes(root, alphaRead);
       for (const [name, change] of tampered) edit(root, name, change);
       await refused(root, tampered.map(([, , pattern]) => pattern), alphaRead);
+      if (!beforeLaunch) return;
+      // Once published, the snapshot the forecast is graded from is closed on its own day too.
+      git(root, "checkout", "--", "data");
+      git(root, "update-ref", "refs/remotes/origin/master", "HEAD");
+      edit(root, `history/${readdirSync(path.join(root, "data/history")).sort().at(-1).replace(".json", "")}`, snapshot => { snapshot.edited = true; });
+      await refused(root, [/history\/.* holds the forecast that was saved to be graded/]);
     }),
     t.test("data/sources.json: an address and a new source are refused", async t => {
       await refused(planted(t, root => edit(root, "sources", sources => {

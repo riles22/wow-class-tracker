@@ -14,7 +14,7 @@ The nightly's data passes deterministic gates before it is published. A local ru
 straight to master and deploys immediately, and nothing on GitHub checks its data on the way.
 So **`npm run gates:local` must exit 0 before every push** (audit 2026-12-21, E7; step 5): it
 runs the nightly's value-move, churn, movement, row-drop, season-label and page-date gates
-here. It does not replace all of CI. There is still no Gate 0 boundary guard, no sealed
+here. It does not replace all of CI. There are still no sealed
 collector receipts and no publish-side rebuild, so those guarantees hold only if the run
 does the things they would have checked. This skill is that checklist. It was written after auditing the 07-28 and 07-30 local
 runs (2026-07-31), which were sound but left drift the next nightly had to absorb.
@@ -349,7 +349,8 @@ three lists are empty. Nothing is lost or corrupted; the cost is a wasted agent 
   `data/ptr-writeups/` (the closed 12.1 cycle's writeups, archived by the 12.2 open
   commit), workflows, or gatekeeper code as part of a DATA run. Those are reviewed code edits with their own paper
   trail — a data commit that also moves the goalposts is exactly what Gate 0 exists to catch
-  in CI, and locally nothing will catch it. **That list is Gate 0's immutable set verbatim**
+  in CI. Until 2026-12-25 nothing caught it locally; `npm run gates:local` now does, except in
+  workflows and code. **That list is Gate 0's immutable set verbatim**
   (`nightly.yml`, the `git diff --quiet HEAD --` guard); the last three were missing here
   until 2026-08-14, which meant the one document telling a local run what CI protects
   under-reported it. The frozen lanes are the dangerous omission: `season-final.json` is

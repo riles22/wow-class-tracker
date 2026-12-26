@@ -195,6 +195,10 @@ export function checkPage(parsed, entry, { source, scale, specs, testList = fals
     const unexplained = missing.filter(s => !leavesOut.includes(s));
     if (unexplained.length) problems.push(`${letters.size} of ${wanted.length} specs, missing ${unexplained.join(", ")}. If the page really omits it, add --leaves-out=${unexplained.join(",")}`);
     if (missing.length > unexplained.length) notes.push(`leaves out ${missing.filter(s => leavesOut.includes(s)).join(", ")}: the stored letter stands`);
+    // A test-server list may have no stored letter to keep yet: such a spec is an explicit null.
+    if (testList) for (const s of wanted) if (s.ratings?.[entry.bracket]?.[source] === undefined && !rows.some(r => r.class === s.class && r.spec === s.spec)) {
+      rows.push({ class: s.class, spec: s.spec, bracket: entry.bracket, source, tier: null });
+    }
   }
   const { season: shown, says } = (testList ? testListSeason : headingSeason)(parsed.heading, phases);
   const filed = entry.seasonVerified ?? null, name = pageName(entry.url);
@@ -272,8 +276,7 @@ export function lookLines(id, r, dir, { registered = false, phases = PHASES } = 
 
 /* The registry and the specs with a prepared source added: its entry word for word, and the
    letters and dates of the pages that passed. A page that still ranks the old season waits
-   without a date, and `check` loads it later like any other. A spec that a page holds back has no
-   stored letter to keep yet, so it starts as an explicit null. */
+   without a date, and `check` loads it later like any other. */
 export function registerSource(id, result, data, today = new Date().toISOString().slice(0, 10)) {
   if (data.sources.some(s => s.id === id)) throw new Error(`${id} is already registered: load its pages with \`check\`, apply-ratings and stamp-sources`);
   if (!result.passed) throw new Error("no page passed: nothing written");
@@ -281,9 +284,7 @@ export function registerSource(id, result, data, today = new Date().toISOString(
   // The entry's own words name a season, so a later cycle needs them reviewed again.
   if (season && !entry.name.includes(seasonName(season))) throw new Error(`the prepared entry is called "${entry.name}" and the pages rank ${seasonName(season)}: correct preparedSources in a reviewed pull request. Nothing written`);
   const specs = structuredClone(data.specs), byName = new Map(specs.map(s => [`${s.class}|${s.spec}`, s]));
-  const put = (s, bracket, tier) => { ((s.ratings ??= {})[bracket] ??= {})[id] = tier; };
-  for (const { entry } of result.results.filter(p => !p.problems.length)) for (const s of specs) if (s.role === entry.role) put(s, entry.bracket, null);
-  for (const r of result.ratings) put(byName.get(`${r.class}|${r.spec}`), r.bracket, r.tier);
+  for (const r of result.ratings) ((byName.get(`${r.class}|${r.spec}`).ratings ??= {})[r.bracket] ??= {})[id] = r.tier;
   const { sources } = stampSources([...data.sources, entry], result.stamps, today);
   return { sources, specs };
 }

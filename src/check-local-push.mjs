@@ -131,7 +131,9 @@ export async function lockedProblems({ root, git, base, now }) {
       const day = /^data\/history\/(\d{4}-\d{2}-\d{2})\.json$/.exec(file)?.[1];
       // The day's own snapshot is written over all day. It is dated in UTC, and a run may cross midnight.
       const at = Date.parse(uncommitted.includes(file) ? now : git("log", "-1", "--format=%cI", `${base}..HEAD`, "--", file).trim() || now);
-      if (status === "D" || ![0, 3600000].some(ms => new Date(at - ms).toISOString().slice(0, 10) === day)) {
+      // The report card grades the snapshot a freeze was declared in, so that one stays as it was saved.
+      if (status === "M" && JSON.parse(git("show", `${base}:${file}`)).frozen) problems.push(`${file} holds the forecast that was saved to be graded, and it was changed. Restore the published copy`);
+      else if (status === "D" || ![0, 3600000].some(ms => new Date(at - ms).toISOString().slice(0, 10) === day)) {
         problems.push(`${file} was ${how}. Only the day's own snapshot may be written. Restore the published copy; \`node src/snapshot.mjs\` writes today's`);
       }
       continue;
@@ -193,7 +195,7 @@ export function localFindings({ config, manifest, data, stored, published, read,
   add("season-advance", checkSeasonAdvance(data, published.data, published.sources).errors);
   add("kept", checkKeptRecords(data, published.data).errors);
   const lines = checkPtrLines({ ptrBuilds: data.ptrBuilds, baseBuilds: published.data.ptrBuilds, notes: ptrEvidence?.ptrNotes, specs: data.specs, sources: openPtrNoteSources() });
-  add("ptr-line", lines.errors.map(text => `${text.replace("; leave the build for the next run", "")}. ${ptrEvidence?.checkedAt ? `Blizzard's posts were saved here at ${ptrEvidence.checkedAt}` : "No Blizzard post is saved here"}; \`node src/fetch-official-notes.mjs\` saves them as they are now`));
+  add("ptr-line", lines.errors.map(text => `${text.replace("; leave the build for the next run", "")}. ${ptrEvidence?.checkedAt ? `Blizzard's posts were last read here at ${ptrEvidence.checkedAt}` : "No Blizzard post is saved here"}; \`node src/fetch-official-notes.mjs\` saves them as they are now`));
   // The hold's message speaks of manifest rows, which a partial run does not have.
   add("unread-source", checkDegradedHold(contract, rows, stored, published.data, published.sources).errors.map(text => !read ? text
     : text.replaceAll('" skipped in the manifest', '" not read by this run').replace("record the row as success or partial with what it read", "name it in --read")));

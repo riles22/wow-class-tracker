@@ -70,6 +70,9 @@ not moved since 2026-08-25 when the lane took them on.
      with them. When Archon really has moved, check it on the pages (raid bosses, dungeon
      pool) and run the checker again with `--season=s3`: the stamps then carry the new
      `seasonVerified`. If only M+ or only raid moved, check the two in separate captures.
+     On that day run `stamp-sources` before `apply-ratings` (2026-12-25): the two-read rule stands
+     aside only for a page whose label has already moved. The other way round it holds back every
+     new letter, and `gates:local` refuses a new label on an unchanged list.
    - Its hash covers every line it reads, so it refuses lines mistyped in the copy.
 
    It reports per page and per series, and writes each series whole or not at all: six

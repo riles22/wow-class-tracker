@@ -128,6 +128,10 @@ test("a prepared list is registered once, word for word, with the letters of the
   assert.throws(() => registerSource(LIST.id, later, listData, "2026-12-27"), /called "Icy Veins \(Season 3\)" and the pages rank Season 4/, "next cycle's list never lands under this one's name");
   const twice = checkList(listPages(NEW, row("S", "Protection Warrior", "Brewmaster Monk") + row("B", "Vengeance Demon Hunter", "Brewmaster Monk")));
   assert.equal(registerSource(LIST.id, twice, listData, "2026-12-27").specs[2].ratings.mplus[LIST.id], null, "a spec listed twice has no stored letter to keep yet");
+  // `check` loads a page that turned later, so its rows must say the same without `register`.
+  const held = specs => checkSource(LIST.id, listPages(NEW, row("S", "Protection Warrior", "Brewmaster Monk") + row("B", "Vengeance Demon Hunter", "Brewmaster Monk")), { ...listData, specs, sources }, { phases: PHASES })
+    .ratings.filter(r => r.spec === "Brewmaster").map(r => r.tier);
+  assert.deepEqual([held(listData.specs), held(rated)], [[null], []], "an explicit null, unless something is stored to stand");
 });
 
 test("the prepared entry names its season, its author and only the test-server pages", () => {

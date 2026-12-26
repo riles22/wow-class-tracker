@@ -363,7 +363,7 @@ test("a page that grows late keeps the opened spec in place, and a reader who ha
     document.getElementById("matrix").insertAdjacentHTML("beforebegin", '<div style="height:400px"></div>');
     done();
   }, 500)));
-  for (const act of [null, page => page.mouse.wheel(0, 300), page => page.keyboard.press("a"), page => page.mouse.click(2, 450)]) {
+  for (const act of [null, page => page.mouse.wheel(0, 300), page => page.keyboard.press("a"), page => page.mouse.click(2, 450), page => page.evaluate(() => document.body.click())]) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await page.goto(tracker);
     await page.waitForFunction(started, null, { timeout: 15000 });

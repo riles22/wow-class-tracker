@@ -106,6 +106,8 @@ function receiptErrors(receipt, label) {
     errors.push(...scaleErrors(receipt.scales.scales[source.scale], `${label} ${source.id}`));
     for (const page of source.pages ?? []) {
       if (!safeUrl(page.url, SITE_HOSTS[source.id] ?? [])) errors.push(`${label}: unsafe source URL`);
+      // A test-server list is registered page by page (2026-12-25): one still on the old season has no date and gave no letter.
+      if (source.era === 'ptr' && page.snapshot == null && page.published == null) continue;
       if (!DATE.test(page.snapshot ?? '') || (page.published != null && (!DATE.test(page.published) || page.published > page.snapshot))) {
         errors.push(`${label}: invalid page dates`);
       }

@@ -23,10 +23,13 @@ const STATES = { "cycle on the PTR": OPEN, "launch week": { ...OPEN, ptr: { ...O
 const HEADING = "Mythic+ Rankings: PTR Tier List for Midnight (Patch 12.2 / Season 3)";
 const LETTERS = ["S+", "S", "A+", "A", "B+", "B", "C", null];
 
-/* Today's data without the list, in case it has really been registered by now. */
+/* Today's data without the list, in case it has really been registered by now, and with every live
+   list on the live season. A nightly records by itself that an outlet moved on early, and that
+   outlet would be a second next-season list here. */
 async function unregistered(root = ROOT) {
   const data = await loadData(root);
   data.sources = data.sources.filter(s => s.id !== ID);
+  for (const s of data.sources.filter(s => s.kind === "tier-list")) for (const p of s.pages) if (p.seasonVerified) p.seasonVerified = PHASES.liveSeason;
   for (const s of data.specs) delete s.ratings?.mplus?.[ID];
   return data;
 }
