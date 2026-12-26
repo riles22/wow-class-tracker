@@ -73,7 +73,8 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
   list joins the forecast the day it appears, with its author named). The reviewed entry waits as
   `preparedSources` in `src/tier-pages.mjs`. `look <dir>` reads the three pages, writes nothing, and
   says which season each ranks. On 2026-12-25 all three still said "PTR", "Patch 12.1 / Season 2"
-  and 2026-08-09. Once one names 12.2 or Season 3 and nothing else, `register icyveins-ptr <dir>`
+  and 2026-08-09. Once one names 12.2 or Season 3 and nothing else, and its page date is from this
+  cycle (a new heading over the old letters is refused), `register icyveins-ptr <dir>`
   adds the entry with the letters of the pages that passed, once. A page that is still on Season 2
   waits without a date. From then on `check`, `apply-ratings` and `stamp-sources` read it like any
   list, and the heartbeat warns after `nextSeasonList.maxAgeDays` without a read. Only the local run

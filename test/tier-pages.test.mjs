@@ -85,6 +85,14 @@ test("a test-server list counts only when its heading names the coming season, w
   assert.match(checkList(listPages(NEW), { phases: { ...PHASES, ptr: null } }).results[0].problems.join(), /No test cycle is open/);
 });
 
+test("a new heading over a page dated before the cycle opened gives no letters", () => {
+  const phases = { ...PHASES, ptr: { ...PHASES.ptr, since: "2026-12-03" } };
+  const dated = day => checkList(new Map([...listPages(NEW)].map(([url, page]) => [url, { ...page, published: day }])), { phases });
+  assert.deepEqual(["2026-12-03", null, "2026-12-02"].map(day => dated(day).passed), [3, 3, 0]);
+  assert.match(dated("2026-12-02").results[0].problems.join(), /its page date, 2026-12-02, is from before this test cycle opened \(2026-12-03\)/);
+  assert.match(lookLines(LIST.id, dated("2026-12-02"), "C:/x", { phases }).at(-1), /no page of it can be loaded yet/);
+});
+
 test("a test-server list that ranks half the role, or is a challenge page, gives no letters", () => {
   const half = checkList(listPages(NEW, row("S", "Protection Warrior")));
   assert.deepEqual([half.passed, half.ratings.map(r => r.spec)], [2, ["Fire", "Holy"]]);

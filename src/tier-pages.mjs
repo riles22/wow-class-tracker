@@ -207,6 +207,8 @@ export function checkPage(parsed, entry, { source, scale, specs, testList = fals
     const coming = phases.ptr ? nextSeason(phases) : null;
     if (coming && shown === coming) seasonVerified = coming;
     else problems.push(`the heading ${says}. ` + (coming ? `This list counts once its heading names ${seasonName(coming)} or patch ${cyclePatch(phases)}, and no other` : "No test cycle is open, so there is no coming season for it to rank"));
+    // A new heading over last cycle's letters: the page's own date gives it away.
+    if (coming && parsed.published && parsed.published < phases.ptr.since) problems.push(`its page date, ${parsed.published}, is from before this test cycle opened (${phases.ptr.since}), so its letters are the last cycle's`);
   } else {
     if (eraChecked.includes(name)) notes.push(`the heading ${says}; the run read the ranking and says it is ${season ?? filed}`);
     if (eraChecked.includes(name) ? season : shown && shown === season) seasonVerified = season;
