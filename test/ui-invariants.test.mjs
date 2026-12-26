@@ -581,7 +581,7 @@ ui("cycle open: the closed cycle's PTR numbers say they predate it (drawer and L
   const preMetric = m => m.era === "ptr" && !m.name.includes(cyc.marker);
   const index = data.specs.findIndex(s => s.role === "DPS" && (s.metrics ?? []).some(m => m.bracket === "raid" && preMetric(m)));
   if (index < 0) { t.skip("no closed cycle's DPS raid PTR series on file"); return; }
-  const s = data.specs[index], cyclePatch = cyc.label.replace(/\s+PTR$/i, ""), note = `measured before the ${cyc.label} opened`;
+  const s = data.specs[index], cyclePatch = cyc.label.replace(/\s+PTR$/i, ""), note = `measured before the ${cyc.marker} opened`;
   /* Read in Both: the PTR view keeps to the open cycle (owner decision 2026-12-05), so a
      closed cycle's numbers leave it, which is checked first. */
   const ptrHeads = async era => {
@@ -614,7 +614,7 @@ ui("cycle open: the closed cycle's PTR numbers say they predate it (drawer and L
   assert.ok(!fams.some(f => f.startsWith("PTR · directional") && !f.includes(`(${cyclePatch})`)),
     `the open cycle's PTR family may hold only its own series, got ${JSON.stringify(fams)}`);
   const prior = fams.find(f => f.startsWith("Earlier PTR"));
-  assert.ok(prior?.includes(`before the ${cyc.label} opened`), `expected an "Earlier PTR" family for the closed cycle, got ${JSON.stringify(fams)}`);
+  assert.ok(prior?.includes(`before the ${cyc.marker} opened`), `expected an "Earlier PTR" family for the closed cycle, got ${JSON.stringify(fams)}`);
   await page.locator(".lgrp").filter({ has: page.locator(".d-h", { hasText: "Earlier PTR" }) }).locator(".fopt").first().click();
   const cap = await page.locator(".ladder-cap").first().textContent();
   assert.ok(cap.includes(note) && cap.includes(`not part of the ${cyclePatch} forecast`), `the closed cycle's series caption must say it predates the cycle: "${cap}"`);
@@ -3888,6 +3888,29 @@ ui("cycle open: Both keeps the whole feed and the PTR view only the cycle's, its
     assert.equal(v.b?.target, v.bPtr, `${era} view: a PTR-only spec keeps its badge`);
     assert.match(v.strip, /\b2 specs with fresh info/, `${era} view: "${v.strip}"`);
   }
+});
+
+/* On launch day the label loses its " PTR" and the cycle stays open until the season switch, a
+   week or more. Every card kept saying "on the PTR, not live" through that window. */
+ui("after the launch label no card calls the patch unreleased, and before it every card does", async page => {
+  await page.evaluate(openCycleFeedFixture, CYCLE_FEED_NOW);
+  const read = label => page.evaluate(label => {
+    PHASE.ptr.label = label; META.latestBuildRealm = label.endsWith("PTR") ? "ptr" : "live";
+    SPECS[0].buildChanges[0].lines[0].text = "— Fixture. Season 9 class set (new design): 2-Set Bonus: Fixture two. 4-Set Bonus: Fixture four.";
+    const text = era => { state.era = era; const box = document.createElement("div"); box.innerHTML = drawerHTML(SPECS[0]); return box.textContent.replace(/\s+/g, " "); };
+    const out = { both: text("both"), ptr: text("ptr") };
+    state.era = "both"; renderChanges();
+    return { ...out, strip: document.querySelector("#changes summary")?.textContent ?? "" };
+  }, label);
+  const before = await read("Test PTR"), after = await read("Test");
+  for (const era of ["both", "ptr"]) {
+    assert.match(before[era], /on the PTR, not live.*They can change again before .* ships/, `${era} view, on the PTR`);
+    assert.match(before[era], /Season 9 tier set · Test PTR, not live/, `${era} view, on the PTR`);
+    assert.doesNotMatch(after[era], /on the PTR, not live|can change again before|Test, not live/, `${era} view, launched`);
+    assert.match(after[era], /from the PTR, before .* went live.*What went live can differ/, `${era} view, launched`);
+    assert.match(after[era], /Season 9 tier set · not live until the season opens/, `${era} view, launched`);
+  }
+  assert.doesNotMatch(after.strip, /latest PTR build/, "a live entry is no PTR build");
 });
 
 /* The cycle's new tier set gets a box of its own (owner decision 2026-12-05). Blizzard's notes

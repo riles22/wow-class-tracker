@@ -61,6 +61,38 @@ test("no workflow finds an issue by its title alone (audit 2026-12-21, C3)", () 
   assert.deepEqual(found, ["freshness.yml", "freshness.yml"], "both heartbeat lookups are read by this test");
 });
 
+test("the heartbeat's comment says what it found before it names keys", async t => {
+  if (spawnSync("bash", ["-c", "printf ok"], { encoding: "utf8" }).stdout !== "ok") return t.skip("bash is not on PATH");
+  const { mkdtemp, readFile, rm, writeFile } = await import("node:fs/promises"), { tmpdir } = await import("node:os"), path = await import("node:path");
+  const text = workflow("freshness"), from = text.indexOf("- name: Open or update the alert issue");
+  const script = runBlocks(text.slice(from, text.indexOf("- name: Close the alert issue on recovery")))[0].replace(/^ \|\n/, "");
+  const stubs = `gh() { case "$1 $2" in "issue list") echo 53;; "issue view") echo "<!-- freshness-fingerprint: $WAS -->";; "issue comment") echo "comment $3 $4 $5";; esac; }\nexport GITHUB_OUTPUT=out.txt\n`;
+  const dir = await mkdtemp(path.join(tmpdir(), "heartbeat-"));
+  try {
+    const comment = async (was, fp, ...found) => {
+      await writeFile(path.join(dir, "freshness-report.txt"), ["  murlok: 2026-11-08 (1d, max 5d)", `fingerprint=${fp}`, `✗ check-refresh age: ${found.length} failure(s):`, ...found.map(f => "  - " + f), ""].join("\n"));
+      const r = spawnSync("bash", ["-eo", "pipefail", "-s"], { cwd: dir, encoding: "utf8", input: stubs + script, env: { ...process.env, WAS: was, FP: fp } });
+      assert.deepEqual([r.status, r.stdout.trim()], [0, was === fp ? "" : "comment 53 --body-file freshness-comment.md"], r.stderr);
+      return was === fp ? null : readFile(path.join(dir, "freshness-comment.md"), "utf8");
+    };
+    const age = "run-age: nightly manifest startedAt 2026-11-06T17:50:11Z is 53h old (max 26h)";
+    const frozen = end => `wowmeta (WoWMeta rating (metrics). OWNER-ACCEPTED STANDING RED.) is 156 days stale — max 8d [${end}]`;
+    const accepted = frozen("ACCEPTED until 2027-02-16, since 2026-12-15: frozen"), lapsed = frozen("its acceptance LAPSED after 2027-02-16");
+    const missed = await comment("wowmeta.accepted", "run-age,wowmeta.accepted", age, accepted);
+    assert.match(missed, /^\*\*No nightly has been published for more than a day\.\*\*/);
+    assert.ok(missed.includes(`\n\`\`\`\n${age}\n\`\`\`\n`), missed);
+    assert.ok(missed.endsWith("Keys before and now: `wowmeta.accepted` → `run-age,wowmeta.accepted`\n"), missed);
+    // An acceptance that ended is news again, although the source's description still says ACCEPTED.
+    const ended = await comment("wowmeta.accepted", "murlok,wowmeta", "murlok page self-date is 9 days old ``` @someone", lapsed);
+    assert.ok(ended.includes("\nwowmeta is 156 days stale — max 8d [its acceptance LAPSED after 2027-02-16]\n") && !ended.includes("No nightly"), ended);
+    assert.equal(ended.match(/```/g).length, 2, "the report's text cannot close the fence");
+    assert.match(await comment("murlok,wowmeta.accepted", "wowmeta.accepted", accepted), /^Nothing is open except findings that were accepted until a date\.\n/);
+    // A check that crashed prints no fingerprint and no finding. That is no all-clear.
+    for (const fp of ["", "clean"]) assert.match(await comment("murlok", fp), /^\*\*The daily check itself failed\*\*/);
+    assert.equal(await comment("wowmeta.accepted", "wowmeta.accepted", accepted), null, "no comment while nothing changes");
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
 test("every job pins one explicit Ubuntu image, so the runner OS changes only by a reviewed commit", () => {
   /* GitHub moves ubuntu-latest to Ubuntu 26.04 in a rollout from 2026-10-19 to 11-19
      (actions/runner-images issue 14748), inside 12.1.5's first post-launch weeks. A job on

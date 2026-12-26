@@ -260,6 +260,23 @@
     log script prints any video named for the next run that no lane holds. The sweep lists the specs that
     count for a creator with more than two classes, where it printed only "5 classes".
   - *Not done:* reading the names out of the log. That once took in 231 ordinary words as video ids.
+- **2026-12-25: what 12.2's launch week would have shown and allowed** (owner asked for an audit). Found by
+  building that week in a clone: forecast saved, label "12.2", one live note, the clock on February 17.
+  - *Cards.* Between the launch label and the season switch all 40 opened cards said 12.2 was "on the PTR,
+    not live" and could still change. The wording now follows the label (`cycleShipped`). The Ladder and
+    Compare all call the test realm "12.2 PTR" in that window (`ptrName`), and so do 18 spec pages, above the
+    bugs reported there. Before the launch the page reads as before, with one exception: "What changed" no
+    longer gives a live hotfix's date as the latest PTR build.
+  - *The graded forecast.* `--frozen` refused only once the phase had changed, a week or more after the
+    launch, so a forecast saved on February 18 would have counted as one from before it. The launch label
+    now refuses it too, and every instruction to freeze names the label. The rehearsal takes a forecast
+    already on file, which it used to report as two failures.
+  - *The heartbeat's comment* on its issue gave only code names, and that comment is all the mail shows.
+    It now opens with what was found, in the report's own sentences, or says that the check itself failed.
+  - *The link picture* said "Every major WoW tier list" for a site that averages four, and the Season 1
+    archive "every major tier list". Both words are gone.
+  - *Not done here:* the dates of the label alarm (`LABEL_FLIP_DUE`) and of the Season 3 alarm, which are the
+    owner's to set, and what the title and the forecast table say in launch week, an open owner decision.
 
 ---
 

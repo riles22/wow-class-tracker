@@ -43,9 +43,10 @@ node src/season-sets.mjs --check docs/s3-tier-sets.json
 The draft copies the patch feed word for word, adds each later change behind the text, and lists the
 feed entries it came from. For each spec: fold the changes into `set2` and `set4`, place or drop the
 entries marked "not placed", then write the date in `reviewed`. Run `--draft` again after new builds:
-it keeps reviewed wording and adds only what is newer. On 2026-12-21 all 40 had a full design to draft
-from, and seven had a line for a person to place: Preservation Evoker, Discipline Priest,
-Assassination Rogue, Elemental Shaman, Arcane Mage, Enhancement Shaman and Brewmaster Monk.
+it keeps reviewed wording and adds only what is newer. On 2026-12-25 all 40 had a full design to draft
+from, and eight had a line for a person to place: Preservation Evoker, Discipline Priest,
+Assassination Rogue, Elemental Shaman, Arcane Mage, Enhancement Shaman, Brewmaster Monk and
+Demonology Warlock.
 *Check:* `--check` says `40 of 40 ready`.
 
 **2. Rehearse** (agent), monthly and in the week before each of the two days:
@@ -89,8 +90,9 @@ In August, Wowhead moved nine days before the season.
 
 ## B. The 12.2 launch
 
-Do 7 before 8, and both before the launch day's nightly run (10:37 UTC, often hours later). That night
-may log live 12.2 notes, and validation refuses them until the label says 12.2. Follow the push rule in
+Do 7 before 8: the freeze before the maintenance starts, the label once 12.2 is live (step 8) and before
+the next nightly run (planned 10:37 UTC, 2:37 am Pacific, often hours later). That run may log live 12.2
+notes, and validation refuses them until the label says 12.2. Follow the push rule in
 `docs/1215-launch-runbook.md`, and keep the `wow-ptr-watch` desktop task off master while you work.
 
 **7. Freeze the forecast** (owner), on the last refresh before the patch is live:
@@ -108,7 +110,7 @@ This is the forecast that will be graded, so nothing measured after the launch m
 - Running it again on the same date with the same data is safe and keeps the first record.
 - A second freeze on a later date is refused. If the launch slips and the owner wants a newer one, add
   `--refreeze`. The later one is then graded, and the earlier file stays.
-- It is refused once `SNAPSHOT_PHASE` no longer ends in "-ptr".
+- It is refused once the launch label says 12.2 (step 8), and once `SNAPSHOT_PHASE` no longer ends in "-ptr".
 
 *Check:* both files are committed, and `"frozen": true` is in the history file.
 
@@ -119,7 +121,8 @@ This is the forecast that will be graded, so nothing measured after the launch m
 - The launch wording in the prompts and skills ("Text that names the season", launch column).
 
 *Check:* `npm run validate`, `npm run build`, `npm run test:quiet`; the page's patch chip and stamp say
-12.2 without "PTR"; `node src/check-refresh.mjs --age` no longer lists `live-patch-label`.
+12.2 without "PTR"; an opened spec card nowhere calls 12.2 "not live"; `node src/check-refresh.mjs --age`
+no longer lists `live-patch-label`.
 
 **9. Merge** (owner). Editing `nightly.yml` starts a nightly by itself. Push nothing else until its
 publish, deploy and Tests have finished.
@@ -318,7 +321,7 @@ checkpoints are done.
 | The launch label, after one | Fix forward. Validation refuses live 12.2 entries under the old label. |
 | The switch, **before the next nightly** | `git revert` the switch commit only. Rehearsed 2026-12-21: validation and the build pass on the reverted tree. |
 | The switch, after a night has saved a "12.2-live" snapshot | Fix forward. The report card starts its 14 and 28 days from the first such snapshot, and history files are not deleted without the owner's decision. |
-| The freeze | Never delete it. Replace it only with `--frozen --refreeze` on a later date, before the switch. |
+| The freeze | Never delete it. Replace it only with `--frozen --refreeze` on a later date, before the launch label. |
 
 Keep `data/season-final.json` and the frozen forecast through any revert. The Season 2 archive may be reverted with
 the switch: step 13 writes it again.
