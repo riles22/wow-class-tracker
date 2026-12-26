@@ -280,3 +280,110 @@ test("320px landing links, keyboard comparison and first role filter", { skip },
   }
   assert.deepEqual(errors, []);
 });
+
+/* Audit 2026-12-25: a link to one spec, and a jump out of Compare all, often stopped at another
+   spec. The page scrolled smoothly to where the row was, and then the page moved. */
+const tracker = new URL("../dist/index.html", import.meta.url).href;
+const started = () => document.documentElement.classList.contains("booted") && document.querySelectorAll(".row").length > 0 && !textWaiting;
+// Once nothing has moved for 600ms: how far the open card is from its place, and whether its name is uncovered.
+const settledOn = page => page.evaluate(() => new Promise(done => {
+  const row = document.querySelector(".row.open"), name = row.querySelector(".spec-txt");
+  let last, since = performance.now();
+  (function look(){
+    const now = performance.now(), at = Math.round(name.getBoundingClientRect().top);
+    if (at !== last) { last = at; since = now; }
+    if (now - since < 600) return requestAnimationFrame(look);
+    const box = name.getBoundingClientRect(), s = SPECS[Number(row.dataset.idx)];
+    done({ spec: s.spec + " " + s.class,
+      off: Math.round(row.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)),
+      shown: [box.top + 3, box.bottom - 3].every(y => name.contains(document.elementFromPoint(box.left + 4, y))) });
+  })();
+}));
+const landed = async (page, s, how) => {
+  await page.locator(".row.open").first().waitFor();
+  const { spec, off, shown } = await settledOn(page);
+  return spec === s.spec + " " + s.class && shown && Math.abs(off) <= 2 ? [] : [`${how}, ${s.spec} ${s.class}: ${spec} is open, ${off}px from its place, name ${shown ? "shown" : "covered"}`];
+};
+
+for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
+  test(`an opened spec is the one on screen, ${viewport.width}px wide`, { skip }, async t => {
+    const browser = await launch(t), missed = [], errors = [];
+    const visit = async (hash, use) => {
+      const page = await browser.newPage({ viewport });
+      page.on("pageerror", error => errors.push(error.message));
+      try {
+        await page.goto(tracker + hash);
+        await page.waitForFunction(started, null, { timeout: 15000 });
+        return await use(page);
+      } finally { await page.close(); }
+    };
+    // The first, a middle and the last spec of each role, in the order this view shows them.
+    const picks = page => page.evaluate(() => {
+      const roles = {};
+      for (const row of document.querySelectorAll(".row")) {
+        const s = SPECS[Number(row.dataset.idx)];
+        (roles[s.role] ??= []).push({ class: s.class, spec: s.spec, slug: slugOf(s) });
+      }
+      return Object.values(roles).flatMap(list => [list[0], list[list.length >> 1], list.at(-1)]);
+    });
+    for (const [how, view] of [["live link", ""], ["forecast link", "src=projection&era=ptr&"]]) {
+      const todo = await visit("#" + view, picks);
+      assert.equal(todo.length, 9);
+      const work = async () => {
+        for (let s; (s = todo.shift());) missed.push(...await visit("#" + view + "spec=" + s.slug, page => landed(page, s, how)));
+      };
+      await Promise.all([work(), work(), work()]);
+    }
+    await visit("", async page => {
+      const todo = await picks(page);
+      // A link followed in this tab after scrolling: the page loads again, and may not take its old scroll back.
+      for (const s of todo.slice(3, 6)) {
+        await page.evaluate(slug => { window.scrollTo(0, 1700); window.old = true; location.hash = "spec=" + slug; }, s.slug);
+        await page.waitForFunction(() => !window.old && document.querySelector("html.booted .row.open"));
+        missed.push(...await landed(page, s, "link in an open tab"));
+      }
+      await page.evaluate(() => closeAllDrawers());
+      for (const s of todo) {
+        await page.locator("#allbtn").click();
+        await page.locator(`table.alltab tr[data-cls="${s.class}"][data-spec="${s.spec}"]`).first().click();
+        missed.push(...await landed(page, s, "Compare all"));
+        assert.equal(await page.evaluate(() => document.activeElement.textContent), s.spec, "the keyboard goes there too");
+        await page.evaluate(() => closeAllDrawers());
+      }
+    });
+    assert.deepEqual(missed, []);
+    assert.deepEqual(errors, []);
+  });
+}
+
+test("a page that grows late keeps the opened spec in place, and a reader who has moved on is left alone", { skip }, async t => {
+  const browser = await launch(t);
+  // Something 400px tall appears above the grid half a second after the jump, as late fonts can do.
+  const grow = page => page.evaluate(() => new Promise(done => setTimeout(() => {
+    document.getElementById("matrix").insertAdjacentHTML("beforebegin", '<div style="height:400px"></div>');
+    done();
+  }, 500)));
+  for (const act of [null, page => page.mouse.wheel(0, 300), page => page.keyboard.press("a"), page => page.mouse.click(2, 450)]) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(tracker);
+    await page.waitForFunction(started, null, { timeout: 15000 });
+    // Some browsers hold the reader's place by themselves. Not every one does, nor every time.
+    await page.evaluate(() => { document.documentElement.style.overflowAnchor = "none"; });
+    const s = await page.evaluate(() => { const { class: cls, spec } = SPECS[Number(document.querySelectorAll(".row")[20].dataset.idx)]; openRowFor(cls, spec, true); return { class: cls, spec }; });
+    const at = () => page.evaluate(() => Math.round(window.scrollY));
+    if (act) await act(page);
+    await grow(page);
+    const before = await at();
+    await page.waitForTimeout(2200);
+    if (act) assert.equal(await at(), before, `${act}: the page does not move under the reader`);
+    else assert.deepEqual(await landed(page, s, "after the page grew"), []);
+    await page.close();
+  }
+  // The same while a linked spec is still on its way. The card opens, and the page stays.
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.addInitScript(() => window.addEventListener("rankings-ready", () => window.dispatchEvent(new WheelEvent("wheel")), { once: true }));
+  await page.goto(tracker + "#spec=mage-frost");
+  await page.waitForFunction(started, null, { timeout: 15000 });
+  await page.waitForTimeout(2200);
+  assert.deepEqual(await page.evaluate(() => [document.querySelectorAll(".row.open").length, window.scrollY]), [1, 0]);
+});

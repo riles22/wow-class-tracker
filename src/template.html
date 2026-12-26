@@ -72,6 +72,13 @@ try {
     window.dispatchEvent(new Event("rankings-ready"));
   };
   window.addEventListener("error", window.__unveil);
+  /* How often the reader has scrolled, tapped or typed: landOn never moves the page under
+     them. Counted from here, because a linked spec is on its way before the main script runs.
+     A key like Ctrl alone does not count: it may still be held from opening the link. */
+  window.readerActs = 0;
+  ["wheel", "pointerdown", "keydown"].forEach(function (type) {
+    window.addEventListener(type, function (e) { if (!/^(Control|Shift|Alt|Meta)$/.test(e.key)) window.readerActs++; }, { capture: true, passive: true });
+  });
   document.addEventListener("DOMContentLoaded", function () { setTimeout(window.__unveil, 1500); });
   /* Visit counter (GoatCounter; src/analytics.mjs holds the three values and the reasons).
      Injected here, not written as a tag, so the build's count of authored script tags is
@@ -3756,7 +3763,38 @@ function openFreshInfo(button){
     if(!from || from === document.activeElement) revealDrawerSection(row, document.getElementById(button.dataset.freshTarget));
   });
 }
-function revealDrawerSection(row, target){
+/* THE ONE JUMP for every opening of one spec (audit 2026-12-25): a link, Compare all, the
+   Ladder, What changed, Live trends. A smooth scroll aimed at where the row was, and the page
+   start, the opening drawer and the fonts then moved it: Safari's engine stopped at another spec.
+   So it waits until the page shows, goes there at once, below whatever is pinned to the top
+   (scroll-padding), and looks again when the fonts and the late text are in and after two
+   seconds. It gives way as soon as the reader has done anything (readerActs). */
+let landing = null;
+function landOn(target){
+  const started = document.documentElement.classList.contains('booted'), acts = started ? readerActs : 0;
+  const place = () => target.getBoundingClientRect().top + scrollY;
+  let y, was;
+  const land = landing = () => {
+    if(landing !== land || readerActs !== acts) return;
+    // A browser may itself hold the place while the page above grows. Any other scroll is the reader's.
+    const scrolled = scrollY - y;
+    if(Math.abs(scrolled) > 1 && Math.abs(scrolled - (place() - was)) > 1) return;
+    setStickyOffsets();
+    target.scrollIntoView();
+    y = scrollY; was = place();
+  };
+  const go = () => {
+    land();
+    whenText(land);
+    document.fonts?.ready.then(land);
+    setTimeout(() => { land(); history.scrollRestoration = 'auto'; }, 2000);
+  };
+  if(started) return go();
+  // A link followed in an open tab reloads the page, and the browser would put its old scroll back over the jump.
+  history.scrollRestoration = 'manual';
+  window.addEventListener('rankings-ready', go, { once:true });
+}
+function revealDrawerSection(row, target, land=false){
   const drawer = row.querySelector('.drawer');
   if(!target || !drawer.contains(target) || !row.classList.contains('open')) return;
   for(let parent=target.parentElement;parent && parent!==drawer;parent=parent.parentElement)
@@ -3766,7 +3804,8 @@ function revealDrawerSection(row, target){
   drawer.style.maxHeight='none';
   row.classList.remove('motion-enter');
   target.focus({preventScroll:true});
-  target.scrollIntoView({behavior:motionScrollBehavior(),block:'start'});
+  if(land) landOn(target);
+  else target.scrollIntoView({behavior:motionScrollBehavior(),block:'start'});
 }
 matrix.addEventListener('click', e=>{
   if(e.target.id === 'clearfilters'){
@@ -4912,7 +4951,7 @@ document.addEventListener("click", e => {
   if(!openRowFor(cls, spec, true)) openSpecFromOverlay(cls, spec, fromTrends);
   if(fromTrends){
     const row = document.activeElement.closest(".row");
-    if(row) revealDrawerSection(row, row.querySelector(".trend-detail"));
+    if(row) revealDrawerSection(row, row.querySelector(".trend-detail"), true);
   }
 });
 
@@ -4969,9 +5008,9 @@ function openRowFor(cls, spec, focus=false){
     r.querySelector('.spec-txt')?.textContent===spec && r.querySelector('.cls')?.textContent===cls);
   if(row){
     if(!row.classList.contains('open')) toggleRow(row);
-    const trigger = row.querySelector('.spec-txt');
-    if(focus) trigger.focus({preventScroll:true});
-    trigger.scrollIntoView({ behavior:motionScrollBehavior(), block:"center" });
+    row.querySelector('.drawer').style.maxHeight = 'none'; // open at once: the page may not grow after the jump
+    if(focus) row.querySelector('.spec-txt').focus({preventScroll:true});
+    landOn(row);
   }
   return !!row;
 }
