@@ -499,10 +499,9 @@ jobs:
             hotfix, realm ptr, patch 12.2; write 12.2 spec ptr writeups only from a cited
             source, with asOf on or after since; a 12.2 PTR set-bonus line never touches
             the live spec.tierSet; write no 12.2 WCL metric rows. Creator watch must
-            poll every configured YouTube feed; use the already-installed yt-dlp (never
-            install, upgrade, or replace it or any other package), back off from datacenter
-            blocking, and record pending videos rather than hammering. Creator opinions never
-            move tiers.
+            poll every configured YouTube feed, back off from datacenter blocking, and record
+            pending videos rather than hammering. Never install, upgrade, or replace a
+            package. Creator opinions never move tiers.
 
             CREATOR FRAMING (watch-creators step 4): a take or metaNote that reads the
             next season's PTR, Midnight "Eclipse" (patch 12.2, Season 3; PTR open since
@@ -597,7 +596,10 @@ jobs:
             publish-side gates and the human ack decide from there. NEVER buy a green
             gate by editing observations (e.g. reverting a seasonVerified value you
             verified tonight): that is the one dishonest lever no gate catches, and it
-            corrupts the season machinery. Before ending, run `git diff --stat -- data/run-manifest.json` and
+            corrupts the season machinery. The one exception is the gate's own order: where
+            its line says "season label regression" or "season label advance", put that page's
+            committed label back and record the row partial with the season the page shows.
+            Before ending, run `git diff --stat -- data/run-manifest.json` and
             confirm it shows a change. If you must stop early for ANY reason — degraded
             sources, nothing new anywhere, errors you cannot fix — write the manifest FIRST,
             with honest rows for exactly what you attempted and what you did not get to,
@@ -644,7 +646,9 @@ jobs:
           prompt: |
             The primary nightly agent exited without satisfying the deterministic refresh
             contract. Resume from the CURRENT working tree; preserve valid completed work and
-            inspect git diff plus all four skill logs to identify what is missing.
+            inspect git diff to identify what is missing. When it shows data/run-manifest.json
+            rewritten, the first pass left its notes in that file's runNotes: read them, keep
+            them and add yours. When it does not, those are the previous run's notes.
 
             CLAUDE.md is ALREADY LOADED — do not Read it. Read the ptr-watch, watch-creators,
             refresh-tiers, and refresh-metrics
@@ -714,9 +718,9 @@ jobs:
             not a success, or a post is newer than the saved copy, add no PTR build line this
             run and say so in runNotes.
 
-            Rebuild data/run-manifest.json from scratch with a current UTC startedAt and one
-            honest row per required source, each with previousAsOf/newAsOf copied from the real
-            stored data. NEVER write an "anomalyAck" field (the gate rejects it); a real mass
+            Rebuild data/run-manifest.json from scratch (only the first pass's runNotes carry
+            over, as above) with a current UTC startedAt and one honest row per required source,
+            each with previousAsOf/newAsOf copied from the real stored data. NEVER write an "anomalyAck" field (the gate rejects it); a real mass
             retune goes in "anomalyAckProposal" with a citation, for human review. Run
             `npm run test:quiet` (same suite, compact reporter — counts plus full diagnostics
             on red) and npm run build, repair or narrowly revert invalid source edits, and do not finish
@@ -726,7 +730,10 @@ jobs:
             record the evidence in "anomalyAckProposal", leave every observation exactly as you
             verified it, and finish; the publish-side gates and the human ack decide from there.
             NEVER buy a green gate by editing observations (e.g. reverting a seasonVerified
-            value you verified tonight) — the one dishonest lever no gate catches.
+            value you verified tonight) — the one dishonest lever no gate catches. The one
+            exception is the gate's own order: where its line says "season label regression" or
+            "season label advance", put that page's committed label back and record the row
+            partial with the season the page shows.
 
             The mass-movement exception above also covers check-refresh's "mass-movement
             anomaly (one source's own list)" failure (one tier-list source+bracket rewriting
@@ -1150,11 +1157,35 @@ jobs:
 
       # GITHUB_TOKEN pushes don't auto-trigger `on: push` workflows (GitHub loop
       # protection), so dispatch the deploy explicitly when site inputs changed.
+      # Three tries since 2026-12-25 (audit 2026-12-21, D3), like the Tests step below: with
+      # one, a single GitHub error would leave readers on yesterday's letters. A failed call can
+      # still have created the run, so it looks for one before it tries again. Unlike that
+      # step, three failures end this one red, because the page is then not updated.
       - name: Trigger Pages deploy when site inputs changed
+        id: deploy
         if: steps.commit.outputs.pushed == 'true' && steps.commit.outputs.deploy == 'true'
+        timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run deploy.yml --ref master -f commit_sha="$(git rev-parse HEAD)"
+        run: |
+          set -uo pipefail
+          sha="$(git rev-parse HEAD)"
+          for attempt in 1 2 3; do
+            if timeout 20 gh workflow run deploy.yml --ref master -f commit_sha="$(git rev-parse HEAD)"; then
+              exit 0
+            fi
+            for wait in 5 10 15; do
+              sleep "$wait"
+              url="$(timeout 10 gh run list --workflow deploy.yml --commit "$sha" --limit 1 --json url --jq '.[0].url // empty' 2>/dev/null || true)"
+              if [ -n "$url" ]; then
+                echo "::notice::Deploy run for ${sha:0:7}: $url"
+                exit 0
+              fi
+            done
+            echo "::notice::Deploy dispatch attempt $attempt failed and no deploy run exists at ${sha:0:7} after 30s"
+          done
+          echo "::error::The site was not deployed: three deploy dispatches failed for ${sha:0:7}. Start one with: gh workflow run deploy.yml --ref master -f commit_sha=$sha"
+          exit 1
 
       # Same reason, different gap: the 26 UI invariants in test/ui-invariants.test.mjs are
       # the only tests that execute template.html's client JS, and they need Playwright,
@@ -1308,16 +1339,39 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ALERT_ISSUE: "15"
+          DEPLOY: ${{ steps.deploy.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -uo pipefail
+          # After the push every gate below is green again, so a night whose deploy never started
+          # would be reported without a reason (2026-12-26).
+          if [ "$DEPLOY" = failure ]; then
+            {
+              echo "### ❌ The night's data is published, but the site was not updated"
+              echo
+              echo "Three tries to start the deploy failed, so readers still see the day before. Start it with:"
+              echo
+              echo "\`gh workflow run deploy.yml --ref master -f commit_sha=$(git rev-parse HEAD)\`"
+              echo
+              echo "[Full job log]($RUN_URL)"
+            } > "$RUNNER_TEMP/not-deployed.md"
+            gh issue comment "$ALERT_ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/not-deployed.md" ||
+              echo "::warning::Could not comment on issue $ALERT_ISSUE; the deploy step's log says what to do."
+            exit 0
+          fi
           gates="$RUNNER_TEMP/failure-gates.txt"
           {
             echo "--- Gate 0 (boundary): files the artifact changed ---"
             git status --porcelain -- data/ 2>&1 | head -40 || true
             echo
             echo "--- Gate 1 (validate + tests) ---"
-            npm test 2>&1 | tail -25 || true
+            # The quiet reporter prints each failure by name; the plain run's last lines were
+            # passing tests (2026-12-08). The names come first: a failed match on a page prints
+            # hundreds of lines of it, so the last 60 alone can miss the name. Long lines are
+            # cut, because one can hold a whole page and GitHub limits a comment's length.
+            npm run test:quiet > "$RUNNER_TEMP/failure-tests.txt" 2>&1 || true
+            grep '^✖' "$RUNNER_TEMP/failure-tests.txt" | head -20 | cut -c1-600 || true
+            tail -60 "$RUNNER_TEMP/failure-tests.txt" | cut -c1-600 || true
             echo
             echo "--- Gate 2 (build) ---"
             npm run build 2>&1 | tail -8 || true

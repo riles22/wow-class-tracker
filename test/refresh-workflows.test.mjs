@@ -45,6 +45,60 @@ test("the failed-publish report fences gate output with a fence the output canno
   ]) assert.equal(fenceFor(body), "`".repeat(length), JSON.stringify(body));
 });
 
+test("the failed-publish report names the failing test, and only the report uses the quiet run (2026-12-25)", t => {
+  const publish = job(workflow("nightly"), "publish"), at = publish.indexOf("- name: Report a failed publish to the pinned issue");
+  const report = publish.slice(at), before = publish.slice(0, at);
+  assert.match(report, /npm run test:quiet > /);
+  assert.doesNotMatch(report, /\bnpm test\b/);
+  // The real gate still runs the whole suite and keeps its full log.
+  assert.match(before, /\bnpm test\b/);
+  assert.doesNotMatch(before.replace(/^\s*#.*$/gm, ""), /test:quiet/);
+  // The real lines, run on a failure whose message is longer than the tail, as a failed match on a page is.
+  const lines = report.match(/\n( +npm run test:quiet [\s\S]*?)\n +echo\n/)[1].replace(/^ +/gm, "");
+  const stub = `set -uo pipefail
+RUNNER_TEMP="$(mktemp -d)"; trap 'rm -rf "$RUNNER_TEMP"' EXIT
+npm() { for n in one two; do echo "✖ planted $n  (test/x.test.mjs)"; for i in $(seq 90); do echo "  page line $i"; done; done; printf '    actual: %09000d\n# fail 2\n' 0; return 1; }
+`;
+  const r = spawnSync("bash", ["-e", "-s"], { input: stub + lines, encoding: "utf8" });
+  if (r.error) return t.skip("bash is not on PATH");
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^✖ planted one  \(test\/x\.test\.mjs\)\n✖ planted two  \(test\/x\.test\.mjs\)\n  page line/);
+  assert.match(r.stdout, /# fail 2\n$/);
+  assert.ok(Math.max(...r.stdout.split("\n").map(l => l.length)) <= 600);
+});
+
+test("a night whose deploy never started says so, instead of a list of green gates (2026-12-26)", t => {
+  const publish = job(workflow("nightly"), "publish"), at = publish.indexOf("- name: Report a failed publish to the pinned issue");
+  assert.match(publish, /- name: Trigger Pages deploy when site inputs changed\n +id: deploy\n/);
+  assert.match(publish.slice(at), /\n +DEPLOY: \$\{\{ steps\.deploy\.outcome \}\}\n/);
+  const script = runBlocks(publish.slice(at))[0].split("\n").slice(1).map(line => line.replace(/^ {10}/, "")).join("\n");
+  const report = outcome => spawnSync("bash", ["-e", "-s"], { encoding: "utf8", input: `
+export DEPLOY=${outcome} ALERT_ISSUE=15 GITHUB_REPOSITORY=owner/repo RUN_URL=https://example.com/run
+RUNNER_TEMP="$(mktemp -d)"; trap 'rm -rf "$RUNNER_TEMP"' EXIT
+npm() { echo "gate npm"; }; node() { echo "gate node"; }
+git() { if [ "$1" = rev-parse ]; then echo 0123456789abcdef0123456789abcdef01234567; fi; }
+gh() { [ "$1 $2 $3 $4 $5 $6" = "issue comment 15 --repo owner/repo --body-file" ] && cat "$7"; }
+` + script });
+  const [down, other] = ["failure", "success"].map(report);
+  if (down.error) return t.skip("bash is not on PATH");
+  assert.deepEqual([down.status, other.status], [0, 0], down.stderr + other.stderr);
+  assert.match(down.stdout, /^### ❌ The night's data is published, but the site was not updated\n[\s\S]*`gh workflow run deploy\.yml --ref master -f commit_sha=0123456789abcdef0123456789abcdef01234567`/);
+  assert.doesNotMatch(down.stdout, /gate/);
+  assert.match(other.stdout, /^### ❌ Nightly publish failed\n[\s\S]*gate npm[\s\S]*gate node/);
+});
+
+test("the rescue prompt keeps the first pass's notes, and no prompt tells the runner to use yt-dlp (2026-12-25)", () => {
+  const [, primary, rescue] = job(workflow("nightly"), "refresh").replace(/[ \n]+/g, " ").split(" prompt: | ").map(p => p.split(" - name: ")[0]);
+  assert.match(rescue, /data\/run-manifest\.json rewritten, the first pass left its notes in that file's runNotes: read them, keep them and add yours\./);
+  assert.match(rescue, /from scratch \(only the first pass's runNotes carry over, as above\)/);
+  for (const prompt of [primary, rescue]) assert.doesNotMatch(prompt, /yt-dlp|four skill logs/);
+  // The two season-label gates order what the prompts otherwise forbid (2026-12-26).
+  for (const prompt of [primary, rescue]) assert.match(prompt, /NEVER buy a green gate by editing observations.*? The one exception is the gate's own order: where its line says "season label regression" or "season label advance", put that page's committed label back and record the row partial/);
+  assert.match(primary, /Never install, upgrade, or replace a package\./);
+  assert.match(primary, /Never fetch transcripts from YouTube or any transcript API yourself\./);
+  assert.equal(workflow("nightly").match(/show_full_output: "false"/g).length, 2);
+});
+
 test("no workflow finds an issue by its title alone (audit 2026-12-21, C3)", () => {
   // Anyone can open an issue here, so a title says nothing about who wrote it.
   const dir = new URL("../.github/workflows/", import.meta.url), found = [];
@@ -404,6 +458,60 @@ gh() {
   assert.doesNotMatch(failed.body, /@|#\d/);
   assert.doesNotMatch(failed.trace.join("\n"), /^(unbounded|bad|unexpected) /m, `${failed.trace}`);
   // Every gh call is bounded, so the worst case is the sum of the bounds and the waits.
+  const budget = Number(/\n        timeout-minutes: (\d+)\n/.exec(step)?.[1]) * 60;
+  assert.ok(failed.seconds < budget, `worst case ${failed.seconds}s must fit timeout-minutes (${budget}s)`);
+});
+
+test("the deploy dispatch is tried three times, never repeats one a failed call created, and ends red when none starts (2026-12-25)", t => {
+  const probe = spawnSync("bash", ["-c", "printf ok"], { encoding: "utf8" });
+  if (probe.error || probe.stdout !== "ok") return t.skip("bash is not on PATH");
+  const publish = job(workflow("nightly"), "publish");
+  const start = publish.indexOf("      - name: Trigger Pages deploy when site inputs changed\n");
+  const step = publish.slice(start, publish.indexOf("\n      - name: ", start + 1));
+  assert.doesNotMatch(step, /^\s+continue-on-error:/m, "a night that cannot deploy is a red night");
+  const lines = runBlocks(step)[0].split("\n").slice(1), indent = lines[0].search(/\S/);
+  const script = lines.map(line => line.slice(indent)).join("\n");
+  assert.doesNotMatch(script, /\$\{\{/);
+  const sha = "0123456789abcdef0123456789abcdef01234567";
+  // ok = accepted; 500 = refused; 500+run = refused although GitHub created the run; hang = killed by timeout.
+  const run = (...plan) => {
+    const stubs = `
+plan=(${plan.join(" ")}) n=0 runs=0 bounded=0
+trace="$(mktemp)"; trap 'cat "$trace"; rm -f "$trace"' EXIT
+git() { echo ${sha}; }
+sleep() { echo "sleep $1" >> "$trace"; }
+timeout() { echo "limit $1" >> "$trace"; shift; bounded=1 "$@"; }
+gh() {
+  [ "$bounded" = 1 ] || echo "bad unbounded $*" >> "$trace"
+  case "$*" in
+    "workflow run deploy.yml --ref master -f commit_sha=${sha}")
+      n=$((n + 1)); echo "dispatch" >> "$trace"
+      case "\${plan[n-1]:-extra}" in
+        ok) ;;
+        500+run) runs=1; echo "HTTP 500" >&2; return 1;;
+        500) echo "HTTP 500" >&2; return 1;;
+        hang) return 124;;
+        *) echo "bad plan" >> "$trace"; return 2;;
+      esac;;
+    "run list --workflow deploy.yml --commit ${sha} "*)
+      echo "lookup" >> "$trace"; if [ "$runs" = 1 ]; then echo "https://github.com/owner/repo/actions/runs/9"; fi;;
+    *) echo "bad $*" >> "$trace"; return 2;;
+  esac
+}
+`;
+    const r = spawnSync("bash", ["-e", "-s"], { input: stubs + script, encoding: "utf8" });
+    const count = re => (r.stdout.match(re) ?? []).length;
+    assert.doesNotMatch(r.stdout, /^bad /m, r.stdout);
+    return { status: r.status, stdout: r.stdout, tries: count(/^dispatch$/gm), lookups: count(/^lookup$/gm),
+      seconds: [...r.stdout.matchAll(/^(?:sleep|limit) (\d+)$/gm)].reduce((sum, m) => sum + Number(m[1]), 0) };
+  };
+  const outcome = (...plan) => { const { status, tries, lookups } = run(...plan); return [status, tries, lookups]; };
+  assert.deepEqual(outcome("ok"), [0, 1, 0]);
+  assert.deepEqual(outcome("500", "hang", "ok"), [0, 3, 6], "a late success is a success");
+  assert.deepEqual(outcome("500+run"), [0, 1, 1], "the run exists, so there is no second dispatch");
+  const failed = run("500", "hang", "500");
+  assert.deepEqual([failed.status, failed.tries, failed.lookups], [1, 3, 9]);
+  assert.match(failed.stdout, /::error::The site was not deployed: three deploy dispatches failed for 0123456\./);
   const budget = Number(/\n        timeout-minutes: (\d+)\n/.exec(step)?.[1]) * 60;
   assert.ok(failed.seconds < budget, `worst case ${failed.seconds}s must fit timeout-minutes (${budget}s)`);
 });
