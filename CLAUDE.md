@@ -25,12 +25,12 @@ commands) and `npm run instructions:sync` regenerates them after a skill's metad
 - **PTR:** the 12.2 "Eclipse" forecast cycle has been open since 2026-12-03. `PHASES.ptr` is
   `{ marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" }`; Blizzard's notes topic is
   2437748. `SNAPSHOT_PHASE` is "12.2-ptr". The steps are in `docs/122-ptr-cycle-runbook.md`.
-- **Next:** 12.2 is planned for mid-February 2027 and may move; Season 3 has no date. `PHASE_FLIP_DUE`
-  is "2027-02-16" (owner decision 2026-12-15), so from February 17 the heartbeat asks for the
+- **Next:** 12.2 is likely on 2027-02-16 and may move; Season 3 has no date. `PHASE_FLIP_DUE`
+  is "2027-02-25" (owner order 2026-12-25), so from February 26 the heartbeat asks for the
   flip or a new date. Every step of the freeze, the launch label and the switch is in
   `docs/s3-flip-runbook.md`.
-- **Owner steps, never agent work:** the forecast freeze, the launch label, the Season 3 flip,
-  WCL PTR collection, an era-gated 12.2 tier list, and any `PHASES` or due-date edit.
+- **Owner steps, never agent work:** the forecast freeze, the launch label, the Season 3 flip, a new
+  WCL PTR recipe, a PTR list outside `preparedSources`, and any `PHASES` or due-date edit.
 - **Logging:** PTR builds and hotfix rounds take `realm: "ptr", patch: "12.2"`; live tuning takes
   `realm: "live"`. Live hotfix compilations are topics 2336376, 2382684 and 2437078.
 - The closed 12.1 cycle's writeups are in `data/ptr-writeups/12.1.json`, its frozen forecast and
@@ -70,12 +70,12 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 - `npm run report-card` grades the frozen forecast, first settled day 14, or `-- --settled DATE`.
   Output marked DRIFT is a preview, not a grade.
 - `node src/check-refresh.mjs --manifest | --age` runs the refresh gates and the heartbeat check.
-- `npm run gates:local -- --read=KEY,KEY` runs the publish gates on a local data run. It must exit 0
+- `npm run gates:local -- --read=KEY,KEY` runs the publish gates and Gate 0's locks. It must exit 0
   before every push. `--approve=<id>` records a person's decision about one finding; an agent never
   adds it.
 - `node src/rehearse-season-flip.mjs --tests` makes the whole Season 3 switch in a throwaway clone and
-  names what would fail. `node src/season-sets.mjs --draft|--check FILE` prepares its 40 tier sets,
-  outside `data/`.
+  names what would fail. `node src/season-sets.mjs --draft|--check FILE` prepares its 40 tier sets
+  in `docs/s3-tier-sets.json`: an agent folds the notes (`written`), only a person dates `reviewed`.
 - `npm run sources:check` lists tier pages waiting for a desktop retry; `-- --live` compares saved
   WoWMeta and Bloodmallet data with their publishers. Both are read-only.
 - **The daily run's repeated work is scripted**, with the usage in each header: `src/tier-pages.mjs`,
@@ -157,7 +157,7 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 - `ancillary: true` marks Archon pages that feed numbers (survivability, Heroic rankings), outside
   the season gate. Only a reviewed human edit adds or removes it.
 - `author` names the registered creator who writes a page. Where the forecast reads it as a next-season
-  list, that creator's own reads stand aside. A reviewed edit too.
+  list, that creator's own reads stand aside. A PTR list without one fails validation. A reviewed edit too.
 - `era: "ptr"` keeps a list out of the consensus. Do not retype a live source to it: that empties
   the consensus at the flip.
 - Every URL is https and on an approved host (`src/validate.mjs`). A new host is a reviewed edit.
@@ -174,7 +174,7 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 - The bands are also written in two places in `template.html`: "S from 88 up" above the grid, and
   the legend's band line. Change all of them together.
 - Adding a source is a config edit (scale, registry, backfill). The retired `icyveins-ptr`
-  scale deliberately REMAINS in `data/scales.json` as the template for an era-gated list.
+  scale deliberately REMAINS in `data/scales.json` for its Season 3 list (`tier-pages.mjs look`).
 
 ### `data/ptr-builds.json` (the patch feed, newest first)
 - Entry: `{ date, kind, realm, patch?, label, forumPostNumber, forumUrl, wowheadUrl, icyveinsUrl,
@@ -185,6 +185,7 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
   entries, and is never newer than the live patch except on a PTR entry while a cycle is open.
 - **Validation checks labels, not content.** Read realm and patch off the post itself. Material for
   a patch that is not live yet goes in the run report when no cycle is open.
+- The page prints a `label`'s first sentence only: say what the entry is there, and log after it.
 - Every spec in `specsAffected` needs a line in `highlights`. Dense builds use one line per spec. A
   line holding both a buff and a nerf does not vote, and neither does a new set's description.
 - `patch-notes` are what shipped and win over PTR lines. They are left out of the outlook tally on
@@ -192,15 +193,19 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 
 ### `data/community.json` and `data/creator-takes.json`
 - Creators are verified `classes[].creators` entries, scoped by `specs` where they specialize.
-  `transcribable: false` marks people read in writing only. `data/community-overrides.json` is
-  edited by Riley only.
+  `transcribable: false` marks people read in writing only, or no longer polled. The page prints
+  `credential`, and `latest` up to "— distilled"; our own remarks go in `scopeNote` or `laneNote`.
+  `data/community-overrides.json` is edited by Riley only.
 - `takes[]` need `sentiment` (buff, nerf, neutral, mixed), `patchContext` and `date`. Discord takes
   carry `via: "discord"`, a `sourceLabel` and no `url`, and need the author's `discordMark`.
+  Supersede and registry remarks go in `bookkeeping`, which is never published.
 - `metaNotes[]` come only from `generalCreators[]`.
 - Invariants (`npm run audit:creators`): (1) a transcribable creator has a `channelId`; (2) nobody
   is in both lanes, in either direction; (3) **supersede only across different dates**: same-date
   takes are one video's separate claims, while an older take in the same lens must be superseded;
   (4) an unscoped entry is fine when the person really covers the class.
+- A spoken tier takes its word from the place in that creator's own list (`listPlace`), never
+  from the letter (watch-creators, "A spoken tier").
 - Twitch serves no captions, so it can only give leads.
 
 ### `data/known-bugs.json`
@@ -230,8 +235,8 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
   an order; the chance of ending up S or A comes from the unspread one, to the nearest 5%. Most specs do
   end up there, so a B can show 50% or more: every place that explains the chance says so.
 - Four others run unpublished: v17 (`former`), v15 (`rival`), v16 (`trial`) and v13 (`shadow`). The
-  12.2 report card grades all five. v18 was the owner's second exception (2026-12-23). **Do not retune
-  before both 12.2 checkpoints are graded.**
+  12.2 report card grades all five and judges them by step 26 of `docs/s3-flip-runbook.md`. v18 was
+  the owner's second exception (2026-12-23). **Do not retune before both 12.2 checkpoints are graded.**
 - **Live standing aside, a cycle reads only its own evidence.** Writeups, Dummy Dome rows, meta reads
   and feed lines must be dated on or after `PHASES.ptr.since`, and meta reads must name the cycle's
   marker. Takes are matched by their marker. An opinion older than a spec's latest tuning counts as
@@ -241,11 +246,11 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 - At launch the owner runs `node src/snapshot.mjs --frozen` on the last pre-launch refresh. It refuses
   after the launch label, and refuses a second freeze in a cycle without `--refreeze`. That
   writes `data/forecasts/frozen-<date>.json`, which is never regenerated, and the column shows that
-  record until the next cycle opens. Grades come 14 and 28 days after the flip.
+  record from the launch label until the next cycle opens. Grades come 14 and 28 days after the flip.
 - Never rewrite old forecasts, histories or prediction ledgers. Rules for source and creator
   predictions are in `docs/source-predictions.md`.
 - The public count matches main letters (A−, A and A+ count as A) and shows what it is measured
-  against. Technical statistics stay folded below it.
+  against, one letter for every spec included. Technical statistics stay folded below it.
 
 **Between cycles** (`PHASES.ptr` null) the take and writeup lane is dormant, not missing.
 
@@ -276,10 +281,10 @@ The UI invariants pin most of this. Read the record before you restyle anything 
 
 **Reading order**
 - The bar carries the name, patch chip, search, Ladder, Compare all and the legend button. Anything
-  added there must not cost it a second row at 1440, 1024 or 375px.
-- While a cycle's label says PTR, the patch chip opens the forecast view, and a folded forecast table
-  under the grid (`forecastSummaryHTML`) puts its letters into the served page. Otherwise neither shows.
-  Without scripts the chip leads to that table, where a grade resting on live results alone says so.
+  added there must not cost it a second row at 1440, 1024, 375 or 320px.
+- While a cycle is open, launch week included, the patch chip opens the forecast view, and a section
+  under the grid (`forecastSummaryHTML`) serves its letters and Blizzard's dates. Otherwise neither shows.
+  Without scripts the chip leads to that section, where a grade resting on live results alone says so.
 - Caveats, the 0–100 note and the source warnings stay above the grid. On a phone the first card
   fits the 375×812 opening screen.
 - The footer starts with sources and dates, then the feed, past seasons and credits. Do not bring
@@ -288,6 +293,8 @@ The UI invariants pin most of this. Read the record before you restyle anything 
 **Drawer**
 - Sections are folded but present in the page, so find-in-page reaches them. Source ratings opens by
   default; with a cycle open, so do its changes and new tier set.
+- Opinions run newest first. The build (`src/opinions.mjs`) leaves out live ones from before the season,
+  but a spec keeps its newest, and cuts our own remarks from the rest.
 - Era views place feed entries and bugs by realm (`feedEntryShown`). The live view hides PTR
   entries, Both shows everything, and the PTR view shows the cycle only, with our forecast as the
   columns. A closed cycle's PTR numbers say they were measured before this one.
@@ -295,7 +302,7 @@ The UI invariants pin most of this. Read the record before you restyle anything 
 
 **State**
 - Deep links use the hash: `#spec=`, `cmp=`, `view=`, `era=`, `src=`, `fresh=`. An unknown value, or
-  an old `fight=`, is ignored and the rest still applies.
+  an old `fight=`, is ignored and the rest still applies. Only `landOn` scrolls to an opened spec.
 - The three overlays are correct dialogs, and ignoring `prefers-reduced-motion` is deliberate (the
   page has its own switch). Both were reported as bugs once; do not "fix" them.
 - Top, Close all and the compare tray float over the page. `clearFloats` scrolls a focused control
@@ -317,7 +324,8 @@ The UI invariants pin most of this. Read the record before you restyle anything 
 - Links home use the site root (`../`, `./`), never `index.html`, so search engines see one address.
   Every page has one canonical link, and the build writes the sitemap.
 - `staticGridRows` must follow the page's default sort and view.
-- Spec pages name the season and show the live season's numbers only. A spec's address is
+- Spec pages name the season and show the live season's numbers only. While a cycle is open they and the
+  role pages link to the forecast, but print none of its letters. A spec's address is
   `specs/<spec>-<class>.html`.
 - `FOREVER_SPEC_SLUGS` in `src/sister-site.mjs` must match the Forever tracker's pages.
 - Size limits: home page 1800 KiB raw and 416 KiB gzipped; spec and role pages 160 and 24 KiB. The
@@ -372,7 +380,8 @@ age limit, row floor and anomaly limits. `data/run-manifest.json` is the record 
 - **The nightly's run notes go in `runNotes`**: one optional list of plain strings per skill
   (`ptr-watch`, `watch-creators`, `refresh-tiers`, `refresh-metrics`), at most 20 of 1,500
   characters, because the runner cannot write under `.claude/`. Publish copies them into each
-  `log.md`. Local runs edit `log.md` directly, newest first, and leave the field out.
+  `log.md`. A sentence saying "for a person" opens the next digest. Local runs edit `log.md`
+  directly, newest first, and leave the field out.
 
 ### Gates (`check-refresh --manifest`)
 An agent never waives a gate. It writes its evidence in `anomalyAckProposal`, and only a person's
@@ -383,12 +392,14 @@ workflow input counts: `anomaly_ack`, `value_move_ack` or `source_churn_ack`.
   `snapshot` on or after the UTC day of `startedAt`.
 - **PTR numbers:** every number in a new or changed PTR line must be in the cited official post
   (`src/ptr-note-numbers.mjs`). A new cycle adds its topic to `PTR_NOTE_SOURCES`.
+- **Lost takes, notes or bugs, changed playstyles, and tier-set text with no new live entry** fail.
 - **Row drops, value moves and mass movement** are limited. A thin Warcraft Logs board is noted, not
   failed.
 - **Source churn:** a source's bracket fails when more than 25 of its letters changed
   or more than 10 of them moved two or more places on its own scale, unless its season advanced that
   night.
-- **Season labels** never go back or disappear. There is no waiver: restore the label, record the
+- **Season labels** never go back or disappear, nor advance on a page where under a quarter of the
+  letters changed. There is no waiver: restore the label, record the
   row `partial` with the season the page shows, and let a person correct it.
 - **Degraded sources are held.** A source recorded unreachable, blocked, parse_error or skipped must
   match the last commit exactly, dates included. If you read some of it, the row is `partial`.
@@ -409,8 +420,8 @@ workflow input counts: `anomaly_ack`, `value_move_ack` or `source_churn_ack`.
   `wcl-live-mplus` stay honestly unreachable. The whole live recipe (season, zones, bosses, row minimums) is
   `LIVE_LEADERBOARDS` in `src/wcl-live.mjs`, and changing it is a reviewed commit. The
   one exception is PTR testing for DPS specs: a local run reads four statistics pages, and
-  `src/wcl-ptr-capture.mjs` combines the raid difficulties. The forecast reads M+ only, held until the median spec has 85 runs. See
-  `docs/wcl-supported-collection.md`.
+  `src/wcl-ptr-capture.mjs` combines the raid difficulties. The forecast reads M+ only, held until
+  the median spec has 85 runs in two weeks. See `docs/wcl-supported-collection.md`.
 - **Murlok and Mythicstats** come only from the collector's receipt.
 - **PTR notes:** the official forum thread is the source. A new patch means a new thread.
 - **Transcripts:** a local run fetches every unseen video published since the cycle opened and lets
@@ -463,9 +474,10 @@ since October 28, so **do not move its cron later**: that only pushes more runs 
   comes back as new. Two are in force through 2027-02-16 (owner decision 2026-12-15):
   `method-published` and `wowmeta`. Method's raid page stays in the consensus.
 - **PTR testing has its own limit** (`ptrTesting` in the contract, key `wcl-ptr-testing`), because only
-  the local run reads it. A read held for too little data counts as a read. It ends at the launch label.
-- `LABEL_FLIP_DUE` and `LABEL_FLIP_EXPECTED` (`src/normalize.mjs`) do the same job for an in-season
-  patch label. The owner sets both when the next patch's date is announced.
+  the local run reads it. A held read counts as a read. `nextSeasonList` limits the Season 3 list the same
+  way. Both end at the launch label.
+- `LABEL_FLIP_DUE` and `LABEL_FLIP_EXPECTED` (`src/normalize.mjs`) do the same job for the next
+  patch's label. Both read `NEXT_PATCH`, as the page's release sentence does. The owner sets it.
 
 **Deploy** checks the live index, report, spec and role pages against the build, then tells IndexNow.
 Check the archive pages, `sitemap.xml` and `robots.txt` yourself when they change.

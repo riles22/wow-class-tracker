@@ -9,10 +9,13 @@ import { decorateSpecs } from "./render.mjs";
 import { loadData } from "./validate.mjs";
 
 /* Each outlet's own age limits in days, from the contract's row for its letter pages:
-   `published` is the list's own date, `checked` the day we last read it. */
+   `published` is the list's own date, `checked` the day we last read it. The next-season list
+   has a block of its own instead of a row (2026-12-25). */
 export function tierListLimits(config) {
-  return new Map(config.requirements.filter(r => r.date?.type === "pages" && !r.date.labelIncludes)
-    .map(r => [r.date.sourceId, { published: r.published?.maxAgeDays ?? null, checked: r.maxAgeDays ?? null }]));
+  const next = config.nextSeasonList;
+  return new Map([...config.requirements.filter(r => r.date?.type === "pages" && !r.date.labelIncludes)
+    .map(r => [r.date.sourceId, r]), ...(next ? [[next.sourceId, next]] : [])]
+    .map(([id, r]) => [id, { published: r.published?.maxAgeDays ?? null, checked: r.maxAgeDays ?? null }]));
 }
 
 // The interactive comparison removes all overdue pages together. Work only from

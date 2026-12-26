@@ -207,7 +207,7 @@
     .rolelinks a,.rankings a,summary{min-height:44px}
     .readings a{display:inline-block; min-height:26px; line-height:26px}
     .brand{min-height:44px}
-    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
+    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a, .cta span a{display:inline-block; min-height:26px; line-height:26px}
   }
   @media(max-width:560px){
     .bar-in{gap:6px; padding-block:8px}
@@ -215,6 +215,9 @@
     .brand{font-size:15px; gap:5px}
     .gameswitch{font-size:12px}
     .gameswitch > *{padding-inline:8px}
+    /* Role pages on a phone: the Compare box doubled every row, so it waits for a wider screen
+       (owner decision 2026-12-25). Each spec's own page keeps its Compare links. */
+    .rank-spec .pair-link,.pair-hint{display:none}
     .pairs > span{display:grid; grid-template-columns:56px minmax(0,1fr); width:100%}
     table{font-size:12.5px}
     th,td{padding:8px 8px}
@@ -257,8 +260,8 @@
   <p class="kicker">DPS · WoW Midnight Season 2 (12.1)</p>
 
   <p class="lede">On the Season 2 consensus, Feral Druid is <span class="tier t-b" data-letter="lede-raid">B</span> in raid (tied for #24 of 27) and <span class="tier t-a" data-letter="lede-mplus">A</span> in Mythic+ (tied for #12 of 27), among DPS specs. Latest snapshot <time datetime="2026-12-25">2026-12-25</time>.<span class="recent"><time datetime="2026-12-18">2026-12-18</time> – <time datetime="2026-12-25">2026-12-25</time> · Raid rose from 39 to 45 and Mythic+ scored 65 on both dates.</span></p>
-<p class="note" data-list-impact>Without Method, raid would stay <b>B (51/100)</b> and Mythic+ would stay <b>A (70/100)</b>.<br><a href="../#spec=druid-feral&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
-<p class="cta"><a class="open" href="../#spec=druid-feral">Open Feral Druid in the tracker</a><span>See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports.</span></p>
+<p class="note" data-list-impact>Method's raid list is from <time datetime="2026-08-10">August 10</time>, before Season 2 opened. Without Method, raid would stay <b>B (51/100)</b> and Mythic+ would stay <b>A (70/100)</b>.<br><a href="../#spec=druid-feral&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
+<p class="cta"><a class="open" href="../#spec=druid-feral">Open Feral Druid in the tracker</a><span><a href="../#src=projection&amp;era=ptr&amp;spec=druid-feral">See the 12.2 PTR forecast</a> and check for patch notes, expert takes and bug reports.</span></p>
 
 <nav class="pairs" aria-label="Compare specs"><b>Closest scores among DPS specs</b><span>Raid and Mythic+ <a class="pair-link" href="../#cmp=druid-feral,rogue-outlaw" aria-label="Compare with Outlaw Rogue · Raid and Mythic+ · Feral Druid" title="Compare Feral Druid with Outlaw Rogue · Raid and Mythic+">Compare with Outlaw Rogue</a></span></nav>
 
@@ -280,7 +283,7 @@
 <p class="note">Consensus letter by mean score: <b>S</b> from 88 · <b>A+</b> from 74 · <b>A</b> from 58 · <b>B</b> from 40 · <b>C</b> from 0. <b>±</b> marks lists 40 or more points apart. A dash means the list does not rank this spec there, or its page does not describe Season 2 and is not counted.</p>
 <ul class="about">
 <li><b>Icy Veins</b>: A guide site&#39;s own letter grades for the live patch, written by its spec authors. Editorial judgement, not measured play.</li>
-<li><b>Method</b>: Method raiders assess race-to-world-first performance. Tactyks ranks Mythic+ specs separately.</li>
+<li><b>Method</b>: Raid list published August 10 from test-realm raids, before Season 2 opened. Tactyks ranks Mythic+ separately.</li>
 <li><b>Wowhead</b>: Letter grades from a large guide site, written per role and bracket by its guide authors.</li>
 <li><b>Archon</b>: Archon ranks logged play. Raid grades use Mythic throughput, and Mythic+ grades use score. Popularity is shown separately.</li>
 </ul>
@@ -291,7 +294,7 @@
 
 <section aria-labelledby="h-opinions"><h2 id="h-opinions">Expert commentary</h2><p class="note">Selected opinions from this season. Only tier lists count toward the consensus.</p><ul class="readings"><li><a href="https://youtu.be/CmN6itxLO_Y?t=644" rel="noopener">izen (Izenhart)</a> · <time datetime="2026-10-29">2026-10-29</time> · Mythic+<br>He calls Feral the main beneficiary of the October 27 buffs as the only buffed spec visible in high keys, mostly in physical melee groups, while noting its high average score comes partly from a small base of dedicated high-key players at a low play rate.</li><li><a href="https://youtu.be/ZlqJuSOXVPc?t=60" rel="noopener">Dalaran Gaming</a> · <time datetime="2026-10-24">2026-10-24</time><br>He reads Feral&#39;s 5% PvE damage increase as simple and not transformative, just more damage to help it stay competitive for the rest of the season.</li></ul></section>
 
-<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><ul class="readings"><li><a href="https://us.forums.blizzard.com/en/wow/t/class-tuning-incoming-october-27/2390748" rel="noopener">Tuning notes</a> · <time datetime="2026-10-23">2026-10-23</time><br>— All damage done increased by 5% (PvE only).</li><li><a href="https://www.wowhead.com/news=383227/ulateks-heart-no-longer-melees-players-patch-12-1-hotfixes-for-october-1st" rel="noopener">Hotfix</a> · <time datetime="2026-10-01">2026-10-01</time><br>— Fixed an issue that could cause Rampant Ferocity to trigger incorrectly against a single target.</li></ul></section>
+<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><p class="note">Newest changes only. The full list is in the tracker.</p><ul class="readings"><li><a href="https://us.forums.blizzard.com/en/wow/t/class-tuning-incoming-october-27/2390748" rel="noopener">Tuning notes</a> · <time datetime="2026-10-23">2026-10-23</time><br>All damage done increased by 5% (PvE only).</li><li><a href="https://www.wowhead.com/news=383227/ulateks-heart-no-longer-melees-players-patch-12-1-hotfixes-for-october-1st" rel="noopener">Hotfix</a> · <time datetime="2026-10-01">2026-10-01</time><br>Fixed an issue that could cause Rampant Ferocity to trigger incorrectly against a single target.</li></ul></section>
 
 <section aria-labelledby="h-bugs"><h2 id="h-bugs">Known bugs and fixes</h2><p class="note">These reports do not affect rankings. Patch notes checked through <time datetime="2026-12-22">2026-12-22</time>.</p><h3>12.2 PTR · Test realm only</h3><ul class="readings"><li data-bug="open"><b>Open · Shifting into Bear Form loses a readied Void Slash</b><small>Patch 12.2 · Reported <time datetime="2026-12-19">2026-12-19</time> · Crazymeow 4 (Dreamgrove #feral) — Discord</small></li><li data-bug="open"><b>Open · Logging in as Feral crashes the game</b><br>Workaround: choose to ignore future errors when prompted. Reported fixed in Dreamgrove #feral on 2026-12-10 (Crazymeow 4); no official note says so yet.<small>Patch 12.2 · Reported <time datetime="2026-12-03">2026-12-03</time> · Crazymeow 4 (Dreamgrove #feral-tc) — Discord</small></li><li data-bug="open"><b>Open · A Swipe that reaches the Void Slash energy threshold fires its shadow damage at once, and neither that Swipe nor the next is empowered</b><br>Reported fixed in Dreamgrove #feral on 2026-12-19 (Crazymeow 4); no official note says so yet.<small>Patch 12.2 · Reported <time datetime="2026-12-03">2026-12-03</time> · Crazymeow 4 (Dreamgrove #feral-tc) — Discord</small></li><li data-bug="open"><b>Open · Season 3 4-set buff (Void Shrouded Claws) adds its previous duration on each application, so it can be stretched to days</b><br>It drops past a threshold of roughly 25 to 34 days, or on a talent change.<small>Patch 12.2 · Reported <time datetime="2026-12-03">2026-12-03</time> · Crazymeow 4 (Dreamgrove #feral-tc) — Discord</small></li></ul></section>
 

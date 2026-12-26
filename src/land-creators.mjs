@@ -6,12 +6,17 @@
    {
      "takes":      [{ "class", "spec", "creator", "date", "sentiment", "bracket", "patchContext", "url", "claim" }],
      "metaNotes":  [{ ...the same, with "note" in place of "claim" }],
+     "lists":      [{ "creator", "date", "bracket", "patchContext", "role", "tiers": [["Restoration Shaman"], ["Holy Paladin", …], …] }],
      "setReviews": [{ "class", "spec", "asOf", "author", "source", "summary" }],
      "videos": { "queue":   [{ "id", "creator", "title", "published" }],
                  "skipped": [{ "id", "creator", "title", "reason" }],
                  "seen":    ["id"] },
      "latest": { "<creator name>": "<what is known, with the video id and dates>" }
    }
+
+   A read may also carry "bookkeeping": what it replaces and why it is recorded as it is. That
+   text is saved and never published, so "patchContext" keeps to the patch, the video's title and
+   date, and what a reader has to know about the claim.
 
    The judgement stays with the run; the bookkeeping is done here (watch-creators, step 4):
    - a new read replaces that creator's older ones on the same spec, for the same patch and
@@ -22,6 +27,11 @@
    - a video older than what is on file lands already superseded;
    - an older read that only partly shares the bracket ("both" against "mplus") is a
      judgement, so the batch must say: "supersedes": ["<date>"] or "keeps": ["<date>"];
+   - a creator who ranks at least half of a role (DPS, Healer or Tank) gives the words in "lists",
+     best tier first, every spec the list places. "patchContext" is how its reads open ("12.2 PTR",
+     "Season 2 live"), because one video can speak of both patches. The reads that creator made that
+     day, in that bracket and on that patch, then get their `listPlace` and their sentiment from it,
+     so leave "sentiment" out;
    - "keeps" also spares an older read of the very same bracket. A metaNote needs that when it
      is another kind of read (a weekly score recap beside a pre-launch prediction), because the
      kind is in the words, where this script cannot see it. Both keys go by date, so they
@@ -35,15 +45,15 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { loadData, validateData } from "./validate.mjs";
+import { LIST_WORDS, listThird, loadData, validateData } from "./validate.mjs";
 import { comparePatchVersions, takeInBracket } from "./render.mjs";
 import { PHASES } from "./normalize.mjs";
+import { previewedPatch as previewed } from "./opinions.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const videoId = url => /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|live\/|shorts\/))([\w-]{11})/.exec(url ?? "")?.[1] ?? null;
 const bracketsOf = t => ["raid", "mplus"].filter(b => takeInBracket(t, b)).join("+");
 const share = (a, b) => ["raid", "mplus"].some(x => takeInBracket(a, x) && takeInBracket(b, x));
-const previewed = t => /^(\d+(?:\.\d+)+) PTR preview/.exec(t.patchContext ?? "")?.[1] ?? null;
 const madeOn = t => /\blive \((\d+(?:\.\d+)+)\)/.exec(t.patchContext ?? "")?.[1] ?? null;
 const TEXT = { takes: "claim", metaNotes: "note" };
 const FILES = { creatorTakes: "creator-takes.json", specs: "specs.json", pendingTranscripts: "pending-transcripts.json", community: "community.json" };
@@ -63,12 +73,37 @@ export function landCreators(current, batch, { today = new Date().toISOString().
   const data = { ...current, ...structuredClone(Object.fromEntries(Object.keys(FILES).map(k => [k, current[k]]))) };
   const errors = [], lines = [], changed = new Set(), { creatorTakes, specs, pendingTranscripts: lanes, community } = data;
   const marker = phases.ptr?.marker ?? null;
-  const unknown = Object.keys(batch).filter(k => !["takes", "metaNotes", "setReviews", "videos", "latest"].includes(k));
+  const unknown = Object.keys(batch).filter(k => !["takes", "metaNotes", "lists", "setReviews", "videos", "latest"].includes(k));
   if (unknown.length) errors.push(`unknown batch key ${unknown.join(", ")}`);
+
+  /* Specs on one tier share the tier's mean place. */
+  const lists = (batch.lists ?? []).map(list => {
+    const who = `list of ${list.creator} (${list.date})`, names = (list.tiers ?? []).flat(), places = new Map();
+    const peers = specs.filter(s => s.role === list.role).map(s => `${s.spec} ${s.class}`), strangers = names.filter(name => !peers.includes(name));
+    let above = 0;
+    for (const tier of list.tiers ?? []) {
+      for (const name of tier) places.set(name, { place: above + (tier.length + 1) / 2, of: names.length });
+      above += tier.length;
+    }
+    if (!list.patchContext) errors.push(`${who}: say how its reads' patchContext opens ("12.2 PTR", "Season 2 live")`);
+    if (strangers.length) errors.push(`${who}: not a ${list.role} spec: ${strangers.join(", ")}`);
+    if (places.size !== names.length) errors.push(`${who}: a spec stands in it twice`);
+    if (names.length * 2 < peers.length) errors.push(`${who}: ranks ${names.length} of ${peers.length} ${list.role} specs. Under half, a place says nothing: leave the list out and go by what the creator says about strength`);
+    return { ...list, who, places, used: false };
+  });
 
   for (const lane of ["takes", "metaNotes"]) {
     const onFile = creatorTakes[lane], added = [];
     const incoming = (batch[lane] ?? []).map(({ supersedes = [], keeps = [], ...given }) => ({ supersedes, keeps, entry: { ...given, superseded: false } }));
+    for (const { entry } of incoming) {
+      const name = `${entry.spec} ${entry.class}`, list = lists.find(l => l.creator === entry.creator && l.date === entry.date && l.bracket === entry.bracket
+        && l.patchContext && String(entry.patchContext ?? "").startsWith(l.patchContext) && l.places.has(name));
+      if (!list) continue;
+      const { place, of } = entry.listPlace = list.places.get(name), word = LIST_WORDS[lane][listThird(entry.listPlace)];
+      if ((entry.sentiment ??= word) !== word) errors.push(`${list.who}: ${name} is ${place} of ${of}, which reads "${word}", not "${entry.sentiment}"`);
+      list.used = true;
+      lines.push(`  from the list: ${name} is ${place} of ${of}, so ${word}`);
+    }
     // Oldest first: inside one batch too, the newer read is the one that replaces.
     for (const { supersedes, keeps, entry } of [...incoming].sort((a, b) => String(a.entry.date).localeCompare(String(b.entry.date)))) {
       const who = `${entry.creator} on ${entry.spec} ${entry.class} (${entry.date})`;
@@ -101,6 +136,8 @@ export function landCreators(current, batch, { today = new Date().toISOString().
     onFile.push(...incoming.map(i => i.entry));
     if (added.length) { changed.add("creatorTakes"); lines.unshift(`${lane}: ${added.length} added`); }
   }
+
+  for (const list of lists) if (!list.used) errors.push(`${list.who}: no read in this batch has the same creator, date, bracket and patchContext opening`);
 
   for (const r of batch.setReviews ?? []) {
     const spec = specs.find(s => s.class === r.class && s.spec === r.spec), who = `set review of ${r.spec} ${r.class}`, was = spec?.ptrSetReview;

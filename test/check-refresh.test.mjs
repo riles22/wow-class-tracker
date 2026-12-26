@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { checkManifest, checkFreshness, checkAnomaly, checkRowDrop, checkValueMove, checkPublished, checkSourceChurn, checkSeasonRatchet, parseChurnAck, seasonAdvanceFor, probeDate, probeRows, ageDays, FLOOR_RESTORE_DUE, labelFlipViolation } from "../src/check-refresh.mjs";
-import { LABEL_FLIP_DUE, LABEL_FLIP_EXPECTED } from "../src/normalize.mjs";
+import { checkManifest, checkFreshness, checkAnomaly, checkRowDrop, checkValueMove, checkPublished, checkSourceChurn, checkSeasonRatchet, checkSeasonAdvance, checkKeptRecords, parseChurnAck, seasonAdvanceFor, probeDate, probeRows, ageDays, FLOOR_RESTORE_DUE, labelFlipViolation } from "../src/check-refresh.mjs";
+import { LABEL_FLIP_DUE, LABEL_FLIP_EXPECTED, NEXT_PATCH } from "../src/normalize.mjs";
 import { PIPELINE_KEYS, ACCEPTED_SUFFIX, acceptanceProblem, misplacedAcceptances } from "../src/check-refresh.mjs";
 import { phaseFlipViolation } from "../src/check-refresh.mjs";
 import { checkDegradedHold, heldData, STRICTLY_DEGRADED } from "../src/check-refresh.mjs";
@@ -907,8 +907,8 @@ test("season ratchet: an exemption bought with a false advance cannot be returne
   /* The route, replayed on real data on 2026-12-01 with "s3" in the order (0 errors on both
      nights then): night 1 rewrites a whole list and marks one page s3, which the churn gate
      exempts as a season advance; night 2 sets the label back, and the rewritten list is in
-     the live consensus. The ratchet fails night 2. Night 1 still passes, as it must: nothing
-     here can tell a false advance from a real one. */
+     the live consensus. The ratchet fails night 2. Night 1 still passes: a whole list changed,
+     as it does when an outlet really moves. */
   const order = ["s1", "s2", "s3"];
   const head = churnWorld();
   const night1 = relist(churnWorld({ method: { raid: "s3" } }), "method", "raid", () => "S");
@@ -921,6 +921,96 @@ test("season ratchet: an exemption bought with a false advance cannot be returne
   const returned = ratchetOf(night2, night1, order);
   assert.equal(returned.length, 1);
   assert.match(returned[0], /method page raid .* went back from "s3" to "s2"/);
+});
+
+/* --- false season advance (audit 2026-12-25) ---------------------------------------- */
+
+test("season advance: a page may move to a later season only with a quarter of its own letters", () => {
+  // Real page sizes: 27 damage specs, 7 healers, 6 tanks, each on its own page.
+  const roles = [["DPS", 27], ["Healer", 7], ["Tank", 6]];
+  const world = (seasons = {}, changed = {}) => ({
+    sources: [{ id: "method", kind: "tier-list", pages: [...roles.map(([role]) => ({ bracket: "raid", role, url: "https://example.test/" + role, seasonVerified: seasons[role] ?? "s2" })),
+      { bracket: "raid", role: "All", label: "numbers", url: "https://example.test/", ancillary: true, seasonVerified: seasons.ancillary ?? "s2" }] }],
+    specs: roles.flatMap(([role, n]) => Array.from({ length: n }, (_, i) => ({ class: role, spec: "S" + i, role,
+      ratings: { raid: { method: i < (changed[role] ?? 0) ? "S" : "B" }, mplus: { method: i < (changed.mplus ?? 0) ? "S" : "B" } } })))
+  });
+  const order = ["s1", "s2", "s3"], head = world();
+  const errors = (now, before = head) => checkSeasonAdvance(now, { specs: before.specs }, before.sources, order).errors;
+
+  // The August 11 shape: labels advance, no letter does. Each page is named for itself.
+  const false3 = errors(world({ DPS: "s3", Healer: "s3", Tank: "s3" }));
+  assert.equal(false3.length, 3);
+  assert.match(false3[0], /^season label advance: method page raid \/ DPS .* moved from "s2" to "s3" while 0 of its 27 letters changed/);
+  // The message is the agent's whole instruction.
+  assert.match(false3[0], /Keep "s2" on that page.*record the source's row as partial.*a person corrects data\/sources\.json/);
+  assert.doesNotMatch(false3[0], /mass-movement anomaly/, "the prompts let a run finish on that wording");
+
+  // Either side of a quarter, per page. A tank-only or healer-only move counts its own letters.
+  for (const [role, few, enough] of [["DPS", 6, 7], ["Healer", 1, 2], ["Tank", 1, 2]]) {
+    assert.equal(errors(world({ [role]: "s3" }, { [role]: few })).length, 1, role + " " + few);
+    assert.deepEqual(errors(world({ [role]: "s3" }, { [role]: enough })), [], role + " " + enough);
+  }
+  assert.equal(errors(world({ Tank: "s3" }, { DPS: 27, Healer: 7, mplus: 6 })).length, 1, "another page's letters and the other bracket's prove nothing");
+  assert.equal(errors(world({ DPS: "s2" }), world({ DPS: "s1" })).length, 1, "a list catching up with the live season is judged the same way");
+
+  // Letters that go or arrive are a changed list; a page with no letters has nothing to judge.
+  const without = (w, role) => { for (const s of w.specs) if (s.role === role) s.ratings.raid.method = null; return w; };
+  assert.deepEqual(errors(without(world({ Tank: "s3" }), "Tank")), []);
+  assert.deepEqual(errors(without(world({ Tank: "s3" }), "Tank"), without(world(), "Tank")), []);
+
+  // Only a move forward between known seasons of a page that feeds letters is an advance.
+  assert.deepEqual(errors(world()), []);
+  assert.deepEqual(errors(world({ DPS: "s1" })), [], "the ratchet owns the way back");
+  const unlabelled = world(); delete unlabelled.sources[0].pages[0].seasonVerified;
+  assert.deepEqual(errors(world(), unlabelled), [], "a first label is not an advance");
+  assert.deepEqual(errors(world({ ancillary: "s3" })), []);
+  assert.deepEqual(checkSeasonAdvance(world({ DPS: "s3" }), null, null).errors, [], "no HEAD, no baseline");
+});
+
+/* --- records a refresh never rewrites (audit 2026-12-25) ----------------------------- */
+
+test("kept records: a lost opinion, note, bug, playstyle or set text is refused; the normal edits pass", () => {
+  const phases = { ptr: { marker: "99.2 PTR", label: "99.2 PTR", since: "2098-01-01" } };
+  const take = (n, more = {}) => ({ creator: "Ada", class: "Rogue", spec: "Outlaw", date: "2098-01-0" + n, sentiment: "buff", claim: "claim " + n, url: "https://youtu.be/v" + n, ...more });
+  const world = () => ({
+    specs: ["Outlaw", "Subtlety"].map(spec => ({ class: "Rogue", spec, playstyle: { range: "Melee", mobility: 2 }, tierSet: { set2: "two", set4: "four", asOf: "2098-01-01", source: "a" } })),
+    creatorTakes: { takes: [1, 2, 3, 4, 5].map(n => take(n)), metaNotes: [{ ...take(6), claim: undefined, note: "a note" }] },
+    knownBugs: { bugs: [{ id: "one", status: "open" }, { id: "two", status: "open" }] },
+    ptrBuilds: { builds: [{ date: "2098-01-02", kind: "hotfix", realm: "live", highlights: ["Outlaw Rogue — Set 2-piece bonus changed."], specsAffected: ["Outlaw Rogue"] }] }
+  });
+  const errors = change => { const now = world(); change(now); return checkKeptRecords(now, world(), phases).errors; };
+  const one = (change, pattern) => { const found = errors(change); assert.equal(found.length, 1, found.join("\n")); assert.match(found[0], pattern); };
+
+  assert.deepEqual(errors(() => {}), []);
+  one(w => { w.creatorTakes.takes.length = 1; }, /^removed records: 4 saved creator takes are gone: Ada on Outlaw Rogue, 2098-01-02; .*; and 1 more\. .*marked superseded, never deleted/);
+  one(w => { w.creatorTakes.metaNotes = []; }, /^removed records: 1 saved meta notes are gone/);
+  one(w => { w.knownBugs.bugs.pop(); }, /^removed records: 1 known bugs are gone: two\./);
+  one(w => { w.knownBugs = null; }, /2 known bugs are gone/);
+  one(w => { w.specs[1].playstyle.mobility = 3; }, /^playstyle changed: Subtlety Rogue\./);
+  // One video can hold two claims about a spec: losing one of them is a loss.
+  const twice = world(); twice.creatorTakes.takes.push(take(1, { claim: "a second claim" }));
+  assert.equal(checkKeptRecords(world(), twice, phases).errors.length, 1);
+
+  // Replacing an opinion, correcting it, and closing a bug are how these files normally change.
+  assert.deepEqual(errors(w => {
+    Object.assign(w.creatorTakes.takes[0], { superseded: true });
+    Object.assign(w.creatorTakes.takes[1], { sentiment: "nerf", claim: "corrected", bracket: "raid" });
+    w.creatorTakes.takes.push(take(7));
+    w.knownBugs.bugs[0].status = "fixed";
+    w.specs[0].playstyle = { mobility: 2, range: "Melee" };
+  }), []);
+
+  // The live set's text follows a new live line for that spec, and nothing else.
+  const line = (spec, more = {}) => ({ date: "2098-01-03", kind: "hotfix", realm: "live", highlights: [spec + " — Something changed."], specsAffected: [spec], ...more });
+  const newText = (w, ...builds) => { w.specs[0].tierSet.set2 = "other"; w.ptrBuilds.builds.unshift(...builds); };
+  one(w => newText(w), /^tier set changed: the text of Outlaw Rogue differs with no new live feed entry/);
+  one(w => newText(w, line("Subtlety Rogue")), /Outlaw Rogue differs/);
+  one(w => newText(w, line("Outlaw Rogue", { kind: "build", realm: "ptr", patch: "99.2" })), /Outlaw Rogue differs/);
+  assert.deepEqual(errors(w => newText(w, line("Outlaw Rogue"))), []);
+  assert.deepEqual(errors(w => newText(w, line("Rogue (class-wide)"))), []);
+  assert.deepEqual(errors(w => { w.ptrBuilds.builds[0].highlights.push("Outlaw Rogue — a line added to an entry on file."); newText(w); }), []);
+  assert.deepEqual(errors(w => { Object.assign(w.specs[0].tierSet, { asOf: "2098-01-03", source: "b" }); }), [], "the same text, checked again");
+  assert.deepEqual(checkKeptRecords(world(), null, phases).errors, []);
 });
 
 test("the season ratchet runs in the manifest gate against HEAD's registry, with no ack and no agent-facing waiver", async () => {
@@ -1350,6 +1440,23 @@ test("label-flip gate: the real constants are well-formed and today's state is i
     const r = checkFreshness(config, goodManifest(), freshData(), "2027-06-01");
     assert.ok(!r.fingerprint.includes(LABEL_KEY), r.violations.join("\n"));
   }
+});
+
+/* Owner order 2026-12-25: the page gives the date the alarm keeps, and the season alarm comes after it. */
+test("the launch alarm and the page share one date, and both alarms start on their own day", async () => {
+  assert.deepEqual([LABEL_FLIP_EXPECTED, LABEL_FLIP_DUE], [NEXT_PATCH.patch, NEXT_PATCH.release], "one date feeds the page's sentence and the alarm");
+  const { PHASE_FLIP_DUE, SNAPSHOT_PHASE } = await import("../src/render.mjs");
+  // Once the season has switched, its alarm keeps the past date, and the next patch's release is later than that.
+  if (LABEL_FLIP_DUE === null || PHASE_FLIP_DUE === null || SNAPSHOT_PHASE !== `${LABEL_FLIP_EXPECTED}-ptr`) return;
+  assert.ok(PHASE_FLIP_DUE > LABEL_FLIP_DUE, "the season never switches before its patch is out");
+  const patch = LABEL_FLIP_EXPECTED, day = (date, n) => new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
+  const alarms = (now, label, phase = `${patch}-ptr`) => [labelFlipViolation(now, { ptr: { marker: `${patch} PTR`, label }, livePatch: null, liveLabel: "0.1" }),
+    phaseFlipViolation(now, { phase })].map(Boolean);
+  assert.deepEqual(alarms(day(LABEL_FLIP_DUE, -1), `${patch} PTR`), [false, false], "silent the day before the release");
+  assert.deepEqual(alarms(LABEL_FLIP_DUE, `${patch} PTR`), [true, false], "release day asks for the launch label");
+  assert.deepEqual(alarms(PHASE_FLIP_DUE, patch), [false, false], "with the label set, launch week is quiet");
+  assert.deepEqual(alarms(day(PHASE_FLIP_DUE, 1), patch), [false, true], "then the season switch is asked for");
+  assert.deepEqual(alarms(day(PHASE_FLIP_DUE, 1), patch, `${patch}-live`), [false, false], "and the switch quiets it");
 });
 
 test("heartbeat: every pipeline and owner-deadline key reds the run every day it persists", async () => {

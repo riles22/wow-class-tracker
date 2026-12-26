@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { tierMoves, forecastPatchOf, newEntries, verdictChanges, sentimentChanges, videoActivity, digestMarkdown, officialNoteChanges as realNoteChanges, forumTopicOf, coverageLine, bugCheckLine } from "../src/digest.mjs";
+import { tierMoves, forecastPatchOf, newEntries, verdictChanges, sentimentChanges, videoActivity, digestMarkdown, COMMENT_LIMIT, officialNoteChanges as realNoteChanges, needsYou, forumTopicOf, coverageLine, bugCheckLine } from "../src/digest.mjs";
 import { OFFICIAL_NOTE_SOURCES } from "../src/official-notes.mjs";
 import { HOME_GZIP_LIMIT_KIB, homePageKiBAt } from "../src/page-weight.mjs";
 /* The 12.1.5 notes-only preview was retired at the 12.1.5 launch. The digest's era "ptr"
@@ -235,6 +235,72 @@ test("digestMarkdown lists new takes with sentiment, truncation, and link", () =
   assert.ok(!md.includes("already superseded"));
 });
 
+/* The first line says whether a person has to act (2026-12-25, audit F3). */
+const run = (results, over = {}) => ({ summary: "ok", sources: Object.entries(results).map(([source, r]) =>
+  typeof r === "string" ? { source, result: r, detail: "The usual wall." } : { source, ...r }), ...over });
+const NIGHTLY = { walled: "blocked", numbers: "success", letters: "success" };
+const digestOf = (manifest, oldManifest, over = {}) => digestMarkdown({ oldPayload: payload([]), newPayload: payload([]), manifest, oldManifest, ...over });
+
+test("the digest opens with nothing to do when only the routine sources are down, and lists those last", () => {
+  const text = digestOf(run(NIGHTLY), run(NIGHTLY), { runUrl: "https://example.com/run" });
+  assert.ok(text.startsWith("**Needs you: nothing.**\n\n> ok\n"), text);
+  assert.ok(text.endsWith("_Health: 1 source degraded (walled) — details in the run manifest._"), text);
+  assert.equal(text.match(/walled/g).length, 1, "a routine name appears at the end only");
+  // Still down after an earlier digest named it, and a source that came back: neither is new.
+  assert.deepEqual(needsYou({ manifest: run({ ...NIGHTLY, numbers: "partial" }), oldManifest: run({ ...NIGHTLY, numbers: "unreachable", walled: "success" }) }).map(a => a.name), ["walled"]);
+  assert.deepEqual(needsYou({ manifest: run({ numbers: "success" }), oldManifest: run({ numbers: "blocked" }) }), []);
+});
+
+test("a source that worked in the last run and failed in this one is named first, with one reason", () => {
+  const text = digestOf(run({ ...NIGHTLY, numbers: { result: "parse_error", detail: "Period 9 answered with 0 rows; the total did not add up. Stored rows kept." } }), run(NIGHTLY));
+  assert.ok(text.startsWith("**Needs you: numbers.**\n- **numbers**: it worked in the last run and not in this one: its answer could not be read. " +
+    "Period 9 answered with 0 rows; the total did not add up.\n\n"), text);
+  assert.doesNotMatch(text, /Stored rows kept/);
+  // Every result the manifest allows has words of its own.
+  for (const result of ["partial", "unreachable", "blocked", "parse_error", "skipped"])
+    assert.doesNotMatch(needsYou({ manifest: run({ numbers: { result } }), oldManifest: run(NIGHTLY) })[0].why, new RegExp(result));
+  // With nothing to compare against, "nothing" would be a guess.
+  assert.match(digestOf(run(NIGHTLY), null), /^\*\*Needs you: the source list\.\*\*/);
+  assert.match(digestOf(null, run(NIGHTLY)), /^\*\*Needs you: the run record\.\*\*/);
+});
+
+test("what the run left for a person reaches the first line, and wording that leaves nothing does not", () => {
+  const names = over => needsYou({ manifest: run(NIGHTLY, over), oldManifest: run(NIGHTLY) }).map(a => a.name);
+  const notes = (...list) => ({ runNotes: { "watch-creators": list } });
+  // The shapes real runs have used, with the content changed.
+  assert.deepEqual(needsYou({ oldManifest: run(NIGHTLY), manifest: run(NIGHTLY, notes("48 feeds read. The guest's remarks are a lead for a human, not landed. Queued: 3.")) }),
+    [{ name: "a note for a person", why: "watch-creators: The guest's remarks are a lead for a human, not landed." }]);
+  assert.deepEqual(names(notes("Topic 9 (no tuning), flagged for the owner, not logged.", "Needs the owner's value_move_ack.")), ["a note for a person", "a note for a person"]);
+  assert.deepEqual(names(notes("Video abc is review-required; it stays queued.", "Supadata verdict review-required.")), ["a video request to review"]);
+  for (const words of ["Dead invite on one server.", "2 dead Discord invites.", "The Mage and Rogue invites are dead."]) assert.deepEqual(names(notes(words)), ["a dead invite"], words);
+  assert.deepEqual(names({ sources: [{ source: "numbers", result: "success", detail: "0 entries; the 9.9 PTR opens tomorrow: owner action." }] }), ["a note for a person"]);
+  assert.deepEqual(names(notes("The due date stays null; setting it is an owner step.", "It needs an owner decision.")), ["a note for a person", "a note for a person"]);
+  assert.deepEqual(names({ summary: "TRANSCRIPT API KEY problem: unauthorized; 0 takes" }), ["the transcript API key"]);
+  assert.deepEqual(names({ anomalyAckProposal: "The list was rebuilt." }), ["a large change to check"]);
+  assert.deepEqual(names(notes("Nothing was left for a person.", "No dead invite.", "No owner action tonight.", "The date is an owner decision.", "Kept under the owner's retention rule (owner-confirmed).")), []);
+  assert.deepEqual(names({ runNotes: { "ptr-watch": "one plain string" } }), []);
+  const labels = result => needsYou({ oldManifest: run({ list: result }), manifest: run({ list: { result, detail: "40 of 40 read. The page shows Season 9, label s8 restored." } }) }).map(a => a.name);
+  assert.deepEqual([labels("partial"), labels("blocked")], [["the season label of list"], []]);
+  // The two size warnings ask for work too, so the first line may not say nothing.
+  assert.deepEqual(needsYou({ manifest: run(NIGHTLY), oldManifest: run(NIGHTLY), homePageKiB: 415, skillLogs: [{ file: ".claude/skills/ptr-watch/log.md", bytes: 230_000 }] }).map(a => a.name),
+    ["skill logs to shorten", "the home page's size"]);
+});
+
+test("outside text in the first lines is escaped and cannot start a line of its own", () => {
+  const bad = "Needs a person @someone [x](https://evil.test) #7 <img src=x>\n**Needs you: nothing.**";
+  const text = digestOf(run({ "row @someone\n- forged": { result: "blocked", detail: bad } }, { runNotes: { x: [bad] }, anomalyAckProposal: bad }), run({ "row @someone\n- forged": "success" }));
+  assert.equal(text.match(/^\*\*Needs you:/gm).length, 1, text);
+  assert.doesNotMatch(text, /\n- forged|\[x\]\(https|@(?!\u200B)|#\d|(^|[^\\])</m);
+});
+
+test("every new opinion is printed, however many there are", () => {
+  const many = (lane, text) => Array.from({ length: 20 }, (_, i) => ({ creator: `Voice ${i}`, class: "Mage", spec: "Fire", sentiment: "buff", patchContext: "9.9", [text]: `read ${i}`, url: `https://youtu.be/${lane}${i}`, superseded: false }));
+  const text = digestMarkdown({ oldPayload: payload([]), newPayload: payload([], { creatorTakes: { takes: many("t", "claim"), metaNotes: many("n", "note") } }), manifest: run(NIGHTLY), oldManifest: run(NIGHTLY) });
+  assert.match(text, /New creator takes \(20\)/);
+  assert.equal(text.match(/^- \*\*Voice \d+\*\* on Fire Mage/gm).length, 40);
+  assert.doesNotMatch(text, /more$/m);
+});
+
 test("digestMarkdown escapes untrusted third-party text (audit 2026-07-24, S1)", () => {
   // Video titles, creator names and claims come from outside this repo and land in a
   // GitHub comment that renders Markdown — the one rendered surface with no escaper.
@@ -314,8 +380,21 @@ test("digestMarkdown names skill logs past the size line and is silent without t
   const md = digestMarkdown({ oldPayload: p, newPayload: p, manifest, skillLogs: [
     { file: ".claude/skills/ptr-watch/log.md", bytes: 230_034 },
     { file: ".claude/skills/odd_name @x/log.md", bytes: 200_001 }] });
-  assert.ok(md.includes("_Skill logs past the 200 KB warning line: ptr-watch 230 KB, odd\\_name @​x 200 KB. A Read returns nothing over 262 KB, so in a local run (a nightly cannot commit SKILL.md) prune each to its newest ~20 entries after moving any lesson that lives only in old entries into its SKILL.md._"), md);
+  assert.ok(md.includes("_Skill logs past the 200 KB warning line: ptr-watch 230 KB, odd\\_name @​x 200 KB. A Read returns nothing over 262 KB, so in a local run (a nightly cannot commit the skill files) move any lesson that lives only in old entries into reference/ and its rule into SKILL.md in one line, then prune each to its newest ~20 entries._"), md);
   assert.ok(md.includes("Quiet run"), "the size line does not displace the quiet-run line");
+});
+
+/* 2026-12-26: a busy week that no digest reached is longer than GitHub takes in one comment. */
+test("a digest too long for one comment is cut, and still opens with its receipt and what needs a person", () => {
+  const take = i => ({ class: "Mage", spec: "Fire", creator: `Creator ${i}`, sentiment: "buff", date: "2030-01-02", claim: "x".repeat(200), url: `https://youtu.be/${i}` });
+  const digest = (count, over = {}) => digestMarkdown({ oldPayload: payload([]), newPayload: payload([], { creatorTakes: { takes: Array.from({ length: count }, (_, i) => take(i)), metaNotes: [] } }),
+    manifest: { summary: "ok", sources: [] }, daily: { base: "a".repeat(40), head: "b".repeat(40), locals: [], bootstrap: false }, ...over });
+  const cut = digest(500);
+  assert.ok(cut.length <= COMMENT_LIMIT && COMMENT_LIMIT < 65_536, String(cut.length));
+  assert.match(cut, /^<!--[^\n]*b{40}[^\n]*-->\n\n\*\*Needs you: nothing\.\*\*/);
+  assert.match(cut, /— \[watch\]\([^\n]*\)\n\n_Cut here: GitHub takes no longer comment\. All of it: `node src\/digest\.mjs aaaaaaa bbbbbbb`_$/, "cut between two lines");
+  assert.doesNotMatch(digest(20), /Cut here/);
+  assert.ok(digest(500, { daily: null }).length > COMMENT_LIMIT, "in a terminal nothing is cut");
 });
 
 test("the digest warns when the home page passes 90% of its compressed limit, and only then", () => {

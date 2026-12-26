@@ -14,7 +14,7 @@ const specs = ROLES.flatMap(role => ["Alpha", "Bravo", "Cobra", "Delta", "Echo",
 
 const page = (want, n = want.difficulty === "M+" ? 100 : 20) => {
   const mine = specs.filter(s => s.role === want.role);
-  return { url: want.url, title: want.title, percentile: "50th Percentile", window: "Over a Range of 1 Week",
+  return { url: want.url, title: want.title, percentile: "50th Percentile", window: want.difficulty === "M+" ? "Over a Range of 2 Weeks" : "Over a Range of 1 Week",
     aggregate: want.difficulty === "M+" ? "Aggregate Using Per Second Amounts" : "Aggregate Using Normalized Scores",
     ...(want.difficulty === "M+" ? { keys: "All Keystone Levels" } : {}),
     chart: mine.map(s => `${s.spec} ${s.class}`), rows: mine.map((s, i) => `${s.class}|${s.spec}|${80 - i * 5}.5|90|${n}`) };
@@ -28,11 +28,12 @@ const check = (c, over = {}) => checkPtrCapture(c, { specs: over.specs ?? specs 
 const cut = (difficulty, rows) => ({ difficulty, rows: rows.map(([spec, score, n]) => ({ class: "C", spec, score, n })) });
 const value = (cuts, spec) => combineDifficulties(cuts).values.find(v => v.spec === spec);
 
-test("three raid difficulties and M+ for DPS alone, each asking for the median of one week", () => {
+test("three raid difficulties over one week and M+ over two, for DPS alone, each asking for the median", () => {
   assert.deepEqual(READ_ROLES, ["DPS"], "tank damage and healing done are not read as strength; adding a role is an owner decision");
   assert.deepEqual(PAGES.map(p => p.difficulty), ["Normal", "Heroic", "Mythic", "M+"]);
   assert.equal(new Set(PAGES.map(p => p.url)).size, 4);
-  assert.match(PAGES[3].url, /zone\/statistics\/64\?metric=dps&class=DPS&dataset=50&sample=7&aggregate=amount$/);
+  // Two weeks, because the 85-run limit was read off two-week counts (2026-12-25).
+  assert.match(PAGES[3].url, /zone\/statistics\/64\?metric=dps&class=DPS&dataset=50&sample=14&aggregate=amount$/);
   for (const p of PAGES.slice(0, 3)) assert.match(p.url, /^https:\/\/www\.warcraftlogs\.com\/zone\/statistics\/60\?difficulty=[345]&dataset=50&sample=7$/);
 });
 
@@ -96,7 +97,8 @@ test("an empty difficulty page is allowed", () => {
 test("a wrong view or a miscopied page refuses the whole capture", () => {
   const cases = [
     [c => { c.pages[0].percentile = "All Percentiles"; }, /percentile filter/],
-    [c => { c.pages[0].window = "Over a Range of 2 Weeks"; }, /range filter/],
+    [c => { c.pages[0].window = "Over a Range of 2 Weeks"; }, /DPS Normal: range filter is .*2 Weeks", expected "Over a Range of 1 Week"/],
+    [c => { c.pages[3].window = "Over a Range of 1 Week"; }, /DPS M\+: range filter is .*1 Week", expected "Over a Range of 2 Weeks"/],
     [c => { c.pages[0].aggregate = "Aggregate Using Per Second Amounts"; }, /aggregate filter/],
     [c => { c.pages[0].title = c.pages[1].title; }, /title is/],
     [c => { c.pages[3].keys = "10"; }, /keystone filter/],
@@ -136,7 +138,7 @@ test("a week too thin to rank half the role holds that series and lands the othe
   const thin = capture(c => { for (const p of c.pages.slice(0, 3)) p.rows = p.rows.map(r => r.replace(/\|20$/, "|2")); });
   const { errors, metrics, retire, held } = check(thin);
   assert.deepEqual(errors, []);
-  assert.match(held.join(), /^raid DPS: only 0 of 6 specs have 10 or more parses this week; the stored numbers stand$/);
+  assert.match(held.join(), /^raid DPS: only 0 of 6 specs have 10 or more parses in one week; the stored numbers stand$/);
   assert.deepEqual(new Set(metrics.map(m => m.bracket)), new Set(["mplus"]));
   assert.deepEqual(retire, []);
 });
@@ -145,7 +147,7 @@ test("M+ testing waits until the median spec has enough runs, because the foreca
   const runs = list => capture(c => { c.pages[3].rows = c.pages[3].rows.map((r, i) => r.replace(/\|100$/, `|${list[i]}`)); });
   const few = check(runs([900, 900, 900, 84, 84, 84].map((n, i) => (i < 2 ? 900 : 84))));
   assert.deepEqual(few.errors, []);
-  assert.match(few.held.join(), /^M\+ DPS: the median spec has 84 runs this week and needs 85; the stored numbers stand$/);
+  assert.match(few.held.join(), /^M\+ DPS: the median spec has 84 runs in two weeks and needs 85; the stored numbers stand$/);
   assert.deepEqual(new Set(few.metrics.map(m => m.bracket)), new Set(["raid"]), "two heavily tested specs cannot carry the field, and raid still lands");
   assert.equal(MPLUS_MIN_MEDIAN, 85);
   assert.equal(check(runs([900, 85, 85, 85, 12, 12])).metrics.filter(m => m.bracket === "mplus").length, 6);

@@ -83,10 +83,12 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
    announcement) is a different subject from a live read. Its `patchContext` opens with
    exactly **"12.2 PTR — …"** and then names the lens, as in "12.2 PTR — raid outlook" or
    "12.2 PTR — M+ outlook". Write those eight characters as they are, not "Eclipse PTR",
-   "Season 3 PTR", "12.2.0 PTR" or "12.2 PTR preview — NOT LIVE": "12.2 PTR" is the marker
+   "Season 3 PTR" or "12.2.0 PTR": "12.2 PTR" is the marker
    `expertRead` (src/render.mjs) matches, now that `PHASES.ptr.marker` is set to it, so a
    take written this way joins the 12.2 forecast's expert panel, and one written any other
-   way never does. A metaNote joins the forecast's whole-role creators only when it is
+   way never does. (Any text that holds those characters matches, so "12.2 PTR preview — NOT
+   LIVE" counts too. This file and SKILL.md said it never did until 2026-12-25; write the
+   form above, and never use the other to keep a read out of the forecast.) A metaNote joins the forecast's whole-role creators only when it is
    also dated on or after `PHASES.ptr.since`. Since v18 (2026-12-23) a creator's newest read
    replaces that creator's older one, and a read from before the spec's latest tuning counts
    as half a voice. So keep the actual dates, and prioritize new reads for the gaps in
@@ -129,4 +131,4 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
 
 ## Step 5 as it was
 
-5. `npm run test:quiet && npm run build`; **PREPEND** date · videos processed · takes added · metaNotes added to `log.md` — insert directly under the header block, never `cat >>` at the end. The log is NEWEST-FIRST and says so in its own header; this said "append" until 2026-08-15 and the next nightly re-scrambled three of the four logs by obeying it. A local run uses `node src/add-log-entry.mjs <dir>/watch-creators.md`, which puts it there. In the nightly, put these notes in `data/run-manifest.json` under `runNotes["watch-creators"]` instead (CLAUDE.md, "Run manifest"): the runner cannot write under `.claude/`, and publish copies them here. That covers everything else this file says to record in `log.md`. If any data/ file changed this run, finish with `node src/snapshot.mjs` (movement baseline; loadData skips baselines identical to the current state, so ordering vs the build is safe).
+5. `npm run build && npm run test:quiet`; **PREPEND** date · videos processed · takes added · metaNotes added to `log.md` — insert directly under the header block, never `cat >>` at the end. The log is NEWEST-FIRST and says so in its own header; this said "append" until 2026-08-15 and the next nightly re-scrambled three of the four logs by obeying it. A local run uses `node src/add-log-entry.mjs <dir>/watch-creators.md`, which puts it there. In the nightly, put these notes in `data/run-manifest.json` under `runNotes["watch-creators"]` instead (CLAUDE.md, "Run manifest"): the runner cannot write under `.claude/`, and publish copies them here. That covers everything else this file says to record in `log.md`. If any data/ file changed this run, finish with `node src/snapshot.mjs` (movement baseline; loadData skips baselines identical to the current state, so ordering vs the build is safe).

@@ -13,7 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { snapshot as writeSnapshot, freezeListBenchmark, predictionSeason } from "../src/snapshot.mjs";
-import { PHASES } from "../src/normalize.mjs";
+import { NEXT_PATCH, PHASES } from "../src/normalize.mjs";
 import { loadData, validateData } from "../src/validate.mjs";
 import { createForecastReport, renderForecastReport } from "../src/render-forecast-report.mjs";
 import { PROJECTION_VERSION, UNPUBLISHED_MODELS } from "../src/render.mjs";
@@ -355,6 +355,10 @@ test("a freeze is refused once the phase is live, before anything is written (au
   try {
     await assert.rejects(() => snapshot(dir, "2026-08-11", { frozen: true, phase: "12.2-live" }), /"12\.2-live", not a PTR phase/);
     await assert.rejects(() => snapshot(dir, "2026-08-11", { frozen: true, refreeze: true, phase: "12.2-live" }), /not a PTR phase/);
+    // The page prints the date with "before release", so a day after the release needs an older commit and its date.
+    const after = new Date(Date.parse(NEXT_PATCH.release) + 864e5).toISOString().slice(0, 10), phases = { ...PHASES, liveLabel: "1.0", livePatch: null, ptr: null };
+    await assert.rejects(() => snapshot(dir, after, { frozen: true, phase: `${NEXT_PATCH.patch}-ptr`, phases }),
+      /is after the .* release date .*with the date of its newest data\/history file: node src\/snapshot\.mjs <date> --frozen/);
     await assert.rejects(() => readSnap(dir, "2026-08-11"), { code: "ENOENT" });
     await snapshot(dir, "2026-08-11", { phase: "12.2-live" });
     assert.equal((await readSnap(dir, "2026-08-11")).phase, "12.2-live", "an ordinary snapshot is untouched by the rule");
@@ -375,8 +379,9 @@ test("a freeze is refused once the launch label says the patch is live, before a
 test("a second freeze in one cycle needs --refreeze, and never rewrites the first (audit B5)", async () => {
   const dir = await sandbox(), at = date => path.join(dir, "data", "forecasts", `frozen-${date}.json`);
   try {
-    // An earlier cycle's record (the real 12.1 one) does not count as this cycle's.
-    await cp(path.join(ROOT, "data", "forecasts"), path.join(dir, "data", "forecasts"), { recursive: true });
+    // An earlier cycle's record (the real 12.1 one) does not count as this cycle's. It is copied alone:
+    // in launch week the newest real record is the page's own forecast, which nothing here could move.
+    await cp(path.join(ROOT, "data", "forecasts", "frozen-2026-08-11.json"), at("2026-08-11"));
     const old = await readFile(at("2026-08-11"), "utf8"), phase = "77.1-ptr";
     await snapshot(dir, "2026-12-10", { frozen: true, phase });
     const first = await readFile(at("2026-12-10"), "utf8");
@@ -488,5 +493,28 @@ test('first completed checkpoint remains byte-identical through same-day refresh
     assert.notEqual((await readSnap(dir, '2026-09-16')).specs['Death Knight|Blood'].sourceRatings.mplus.wowhead,
       JSON.parse(before).specs['Death Knight|Blood'].sourceRatings.mplus.wowhead);
     assert.ok(following.outPath);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test("the no-evidence chance is saved in both files, and a freeze without it is still the same forecast (2026-12-25)", async () => {
+  const dir = await sandbox();
+  try {
+    const { frozenPath, outPath } = await snapshot(dir, "2026-08-11", { frozen: true });
+    const art = JSON.parse(await readFile(frozenPath, "utf8")), snap = await readSnap(dir, "2026-08-11");
+    let removed = 0;
+    for (const [key, spec] of Object.entries(snap.specs)) for (const bracket of ["raid", "mplus"]) {
+      const cell = spec.projection?.[bracket];
+      if (cell?.chance == null) continue;
+      assert.equal(typeof cell.typical, "number", key);
+      assert.equal(cell.typical, art.cells[key][bracket].parts.typical, key);
+      delete cell.typical; removed++;
+    }
+    assert.ok(removed > 0, "the forecast prints chances");
+    // As if the code from before the field had made the declaration.
+    const before = JSON.stringify(snap);
+    await writeFile(outPath, before);
+    assert.equal((await snapshot(dir, "2026-08-11")).preservedFrozenDate, true, "the nightly sees no move");
+    await snapshot(dir, "2026-08-11", { frozen: true });
+    assert.equal(await readFile(outPath, "utf8"), before, "and nothing is added to a file already saved");
   } finally { await rm(dir, { recursive: true, force: true }); }
 });

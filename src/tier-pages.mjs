@@ -9,6 +9,11 @@
             checks every registered page and writes the rows of the pages that pass, for
             apply-ratings, and their dates, for stamp-sources. The Wowhead capture is
             { capturedAt, transport, pages: [<the snippet's output>, ...] }
+          node src/tier-pages.mjs look <dir>
+            opens Icy Veins' test-server lists (icyveins-ptr), says which season each one ranks
+            and what to run next. It writes nothing but the saved pages
+          node src/tier-pages.mjs register icyveins-ptr <dir>
+            adds that list to the registry, with the letters of the pages that pass. Works once
    Options, each a claim the run makes after reading the page itself:
           --season=s3              the outlet has moved to that season
           --era-checked=<page,..>  this page's ranking is the registered season although its
@@ -26,7 +31,8 @@
      explicit null;
    - a spec listed twice is held: its stored letter stands until the page lists it once;
    - a page whose heading names another season, another patch or a PTR is refused, because
-     its letters would land under the wrong season;
+     its letters would land under the wrong season. A test-server list (`era: "ptr"`) is read
+     the other way round: its heading must name the coming season, and no option gets past that;
    - `snapshot` is the day the page was read, so a saved page or a capture over a day old is
      refused. `published` is the page's own date (src/fetch-published.mjs), never the run's. */
 
@@ -34,14 +40,36 @@ import { readFile, writeFile, mkdir, stat } from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { loadData } from "./validate.mjs";
-import { PHASES } from "./normalize.mjs";
+import { loadData, validateData } from "./validate.mjs";
+import { isLiveEra, PHASES } from "./normalize.mjs";
 import { HEADERS, resolvePage } from "./fetch-published.mjs";
 import { fnv1a, NOT_TODAY, readDay } from "./archon-capture.mjs";
+import { stampSources } from "./stamp-sources.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-export const FETCHED = ["icyveins", "method"];
+export const FETCHED = ["icyveins", "method", "icyveins-ptr"];
 export const SOURCES = [...FETCHED, "wowhead"];
+
+/* Reviewed registry entries that wait for their list to exist (owner decision 2026-12-25: a
+   written Season 3 list joins the forecast the day it appears, with its author named). `register`
+   adds one word for word, and the check before a push accepts a new source only when it equals an
+   entry here, dates and season labels aside. A page's `author` keeps the forecast from counting
+   Petko's list and Petko's own videos as two people. Icy Veins has no test-server raid list. */
+const petkoPage = (role, name) => ({ bracket: "mplus", role, url: `https://www.icy-veins.com/wow/${name}`, author: "Petko" });
+export const preparedSources = [{
+  id: "icyveins-ptr",
+  name: "Icy Veins (Season 3)",
+  kind: "tier-list",
+  era: "ptr",
+  scale: "icyveins-ptr",
+  author: "Petko",
+  methodology: "Icy Veins' Mythic+ lists for the coming season, written from the test server. Era-gated: never in the live consensus, one input to the forecast. A spec its author has not placed (TBD) is stored as null. Only the local run reads it (node src/tier-pages.mjs look).",
+  pages: [petkoPage("DPS", "mythic-ptr-dps-tier-list"), petkoPage("Healer", "mythic-ptr-healer-tier-list"), petkoPage("Tank", "mythic-ptr-tank-tier-list")],
+  summary: "Petko's Mythic+ lists for Season 3, written from the test server before the season opens. One person's opinion: it feeds our forecast and never the live consensus."
+}];
+/* The data with the prepared entries the registry does not hold yet, so that their pages can be
+   read and checked before they are registered. */
+export const withPrepared = data => ({ ...data, sources: [...data.sources, ...preparedSources.filter(p => !data.sources.some(s => s.id === p.id))] });
 
 export const slugOf = s => `${s.spec} ${s.class}`.toLowerCase().replace(/\s+/g, "-");
 export const pageName = url => new URL(url).pathname.split("/").filter(Boolean).at(-1);
@@ -109,6 +137,12 @@ export function parseCapture(page) {
   return { heading: String(page.heading ?? ""), lists: [rows], published: page.published ?? null };
 }
 
+const PATCH = /\b(\d{2}\.\d+)(?:\.\d+)?\b/;
+const seasonName = id => `Season ${id.slice(1)}`;
+const nextSeason = phases => phases.seasonOrder[phases.seasonOrder.indexOf(phases.liveSeason) + 1] ?? null;
+const cyclePatch = phases => /^\d+\.\d+/.exec(phases.ptr?.marker ?? "")?.[0] ?? null;
+const patchSeason = (patch, phases) => patch === phases.liveLabel ? phases.liveSeason : patch === cyclePatch(phases) ? nextSeason(phases) : null;
+
 /* Which season a heading describes: "Season N" when printed, else its patch. A PTR
    heading describes no live season, whatever number it carries. */
 export function headingSeason(heading, phases = PHASES) {
@@ -116,17 +150,27 @@ export function headingSeason(heading, phases = PHASES) {
   if (/\bPTR\b/i.test(heading)) return { season: null, says: "says PTR" };
   const n = /Season\s+(\d+)/i.exec(heading)?.[1];
   if (n) return { season: `s${n}`, says: `says Season ${n}` };
-  const patch = /\b(\d{2}\.\d+)(?:\.\d+)?\b/.exec(heading);
+  const patch = PATCH.exec(heading);
   if (!patch) return { season: null, says: "names no season or patch" };
-  const next = phases.seasonOrder[phases.seasonOrder.indexOf(phases.liveSeason) + 1] ?? null;
-  const cycle = /^\d+\.\d+/.exec(phases.ptr?.marker ?? "")?.[0];
-  const season = patch[1] === phases.liveLabel ? phases.liveSeason : patch[1] === cycle ? next : null;
-  return { season, says: `names patch ${patch[0]}` };
+  return { season: patchSeason(patch[1], phases), says: `names patch ${patch[0]}` };
+}
+
+/* The same question for a test-server list. "PTR" is expected there and proves nothing: a closed
+   cycle's list keeps the word for months. So every season and patch the heading prints must
+   agree, and a half-updated one ("Patch 12.2 / Season 2") describes no season. */
+export function testListSeason(heading, phases = PHASES) {
+  if (!/midnight/i.test(heading)) return { season: null, says: "does not say Midnight" };
+  const named = new Map([
+    ...[...heading.matchAll(new RegExp(PATCH, "g"))].map(m => [`patch ${m[0]}`, patchSeason(m[1], phases)]),
+    ...[...heading.matchAll(/Season\s+(\d+)/gi)].map(m => [`Season ${m[1]}`, `s${m[1]}`])]);
+  if (!named.size) return { season: null, says: "names no season or patch" };
+  const seasons = [...new Set(named.values())];
+  return { season: seasons.length === 1 ? seasons[0] : null, says: `names ${[...named.keys()].join(" and ")}` };
 }
 
 /* Check one parsed page against its registry entry. Returns { rows, notes, problems, ... };
    a page with a problem gives no rows. */
-export function checkPage(parsed, entry, { source, scale, specs, season = null, eraChecked = [], leavesOut = [], phases = PHASES }) {
+export function checkPage(parsed, entry, { source, scale, specs, testList = false, season = null, eraChecked = [], leavesOut = [], phases = PHASES }) {
   const problems = [], notes = [], rows = [];
   const byName = new Map(specs.flatMap(s => [[`${s.spec} ${s.class}`, s], [slugOf(s), s]]));
   const known = list => list.filter(r => byName.has(r.name)).length;
@@ -134,7 +178,7 @@ export function checkPage(parsed, entry, { source, scale, specs, season = null, 
   const wanted = specs.filter(s => entry.role === "All" || s.role === entry.role);
   if (!known(list)) problems.push("no ranking with a roster spec was found: the page's shape changed, or this is a challenge page");
   else {
-    if (source === "icyveins" && parsed.lists.length !== 1) problems.push(`expected one tier-list table, found ${parsed.lists.length}`);
+    if (source.startsWith("icyveins") && parsed.lists.length !== 1) problems.push(`expected one tier-list table, found ${parsed.lists.length}`);
     const letters = new Map(), scaleSet = new Set(scale.tiers);
     for (const { name, letter } of list) {
       const spec = byName.get(name);
@@ -151,18 +195,30 @@ export function checkPage(parsed, entry, { source, scale, specs, season = null, 
     const unexplained = missing.filter(s => !leavesOut.includes(s));
     if (unexplained.length) problems.push(`${letters.size} of ${wanted.length} specs, missing ${unexplained.join(", ")}. If the page really omits it, add --leaves-out=${unexplained.join(",")}`);
     if (missing.length > unexplained.length) notes.push(`leaves out ${missing.filter(s => leavesOut.includes(s)).join(", ")}: the stored letter stands`);
+    // A test-server list may have no stored letter to keep yet: such a spec is an explicit null.
+    if (testList) for (const s of wanted) if (s.ratings?.[entry.bracket]?.[source] === undefined && !rows.some(r => r.class === s.class && r.spec === s.spec)) {
+      rows.push({ class: s.class, spec: s.spec, bracket: entry.bracket, source, tier: null });
+    }
   }
-  const { season: shown, says } = headingSeason(parsed.heading, phases);
+  const { season: shown, says } = (testList ? testListSeason : headingSeason)(parsed.heading, phases);
   const filed = entry.seasonVerified ?? null, name = pageName(entry.url);
   let seasonVerified = filed;
-  if (eraChecked.includes(name)) notes.push(`the heading ${says}; the run read the ranking and says it is ${season ?? filed}`);
-  if (eraChecked.includes(name) ? season : shown && shown === season) seasonVerified = season;
-  else if (!eraChecked.includes(name) && shown !== filed) {
-    problems.push(`the heading ${says}, and the page is filed under ${filed}. Read the ranking itself: --era-checked=${name} if it is still ${filed}, --season=${shown ?? "sN"} if the outlet has moved`);
+  if (testList) {
+    const coming = phases.ptr ? nextSeason(phases) : null;
+    if (coming && shown === coming) seasonVerified = coming;
+    else problems.push(`the heading ${says}. ` + (coming ? `This list counts once its heading names ${seasonName(coming)} or patch ${cyclePatch(phases)}, and no other` : "No test cycle is open, so there is no coming season for it to rank"));
+    // A new heading over last cycle's letters: the page's own date gives it away.
+    if (coming && parsed.published && parsed.published < phases.ptr.since) problems.push(`its page date, ${parsed.published}, is from before this test cycle opened (${phases.ptr.since}), so its letters are the last cycle's`);
+  } else {
+    if (eraChecked.includes(name)) notes.push(`the heading ${says}; the run read the ranking and says it is ${season ?? filed}`);
+    if (eraChecked.includes(name) ? season : shown && shown === season) seasonVerified = season;
+    else if (!eraChecked.includes(name) && shown !== filed) {
+      problems.push(`the heading ${says}, and the page is filed under ${filed}. Read the ranking itself: --era-checked=${name} if it is still ${filed}, --season=${shown ?? "sN"} if the outlet has moved`);
+    }
   }
   if (!parsed.published) notes.push("no page date found: published keeps its stored date");
   return {
-    entry, name, heading: parsed.heading, readOn: parsed.readOn, published: parsed.published ?? null, seasonVerified, notes, problems, wanted: wanted.length,
+    entry, name, heading: parsed.heading, shown, readOn: parsed.readOn, published: parsed.published ?? null, seasonVerified, notes, problems, wanted: wanted.length,
     listed: known(list), rated: rows.filter(r => r.tier !== null).length, rows: problems.length ? [] : rows
   };
 }
@@ -174,7 +230,7 @@ export function checkSource(id, pages, data, options = {}) {
     const parsed = pages.get(entry.url);
     if (!parsed) return { entry, name: pageName(entry.url), notes: [], problems: ["not read"], rows: [], missing: true };
     if (parsed.problem) return { entry, name: pageName(entry.url), notes: [], problems: [parsed.problem], rows: [] };
-    return checkPage(parsed, entry, { source: id, scale, specs: data.specs, ...options });
+    return checkPage(parsed, entry, { source: id, scale, specs: data.specs, testList: !isLiveEra(src), ...options });
   });
   const passed = results.filter(r => !r.problems.length), stored = new Map(data.specs.map(s => [`${s.class}|${s.spec}`, s]));
   const ratings = passed.flatMap(r => r.rows);
@@ -196,8 +252,43 @@ export function reportLines(id, r) {
   }
   out.push(`${id}: ${r.passed} of ${r.results.length} pages passed, ${r.ratings.length} rows, ${r.moves.length} letters differ from the stored ones`);
   for (const m of r.moves) out.push(`    ${m.bracket} ${m.spec} ${m.class}: ${m.was ?? "none"} -> ${m.tier ?? "none"}`);
-  if (r.stamps.some(s => s.seasonVerified)) out.push("a page moved to another season: run `node src/freeze-season.mjs` after stamping, before the tests");
+  if (r.results.some(p => p.entry.seasonVerified && p.seasonVerified && p.seasonVerified !== p.entry.seasonVerified && !p.problems.length)) out.push("a page moved to another season: outside the nightly, run `node src/freeze-season.mjs` after stamping, before the gates and the tests");
   return out;
+}
+
+/* What the test-server lists rank today, and the one thing to do about it. */
+export function lookLines(id, r, dir, { registered = false, phases = PHASES } = {}) {
+  const out = [], coming = seasonName(nextSeason(phases)), isNew = p => p.shown === nextSeason(phases);
+  for (const p of r.results) {
+    out.push(`${p.entry.role}: "${(p.heading ?? "").split(" | ")[0]}", page date ${p.published ?? "not shown"}: `
+      + (!p.problems.length ? `${coming}, ${p.listed} of ${p.wanted} specs, ${p.rated} with a letter`
+        : p.shown === phases.liveSeason ? `still ${seasonName(p.shown)}`
+        : `${isNew(p) ? `${coming}, but it cannot be loaded` : "not clear"}: ${p.problems.join("; ")}`));
+  }
+  const ready = r.results.filter(p => !p.problems.length).map(p => p.entry.role);
+  if (ready.length) {
+    out.push(`a ${coming} list is here (${ready.join(", ")}). Next:`, ...(registered
+      ? [`  node src/tier-pages.mjs check ${id} "${dir}" <ratings.json> <stamps.json>`, "  node src/apply-ratings.mjs <ratings.json>", "  node src/stamp-sources.mjs <stamps.json>"]
+      : [`  node src/tier-pages.mjs register ${id} "${dir}"`, "  and put it at the top of the report"]));
+  } else if (r.results.some(isNew)) out.push(`a ${coming} list is here, but no page of it can be loaded yet. Report what it says above, and look again on the next run`);
+  else if (r.results.every(p => p.shown === phases.liveSeason)) out.push(`still ${seasonName(phases.liveSeason)}: nothing to load. Look again on the next run`);
+  else out.push(`no page names ${coming}. Report the headings above, and look again on the next run`);
+  return out;
+}
+
+/* The registry and the specs with a prepared source added: its entry word for word, and the
+   letters and dates of the pages that passed. A page that still ranks the old season waits
+   without a date, and `check` loads it later like any other. */
+export function registerSource(id, result, data, today = new Date().toISOString().slice(0, 10)) {
+  if (data.sources.some(s => s.id === id)) throw new Error(`${id} is already registered: load its pages with \`check\`, apply-ratings and stamp-sources`);
+  if (!result.passed) throw new Error("no page passed: nothing written");
+  const entry = preparedSources.find(s => s.id === id), season = result.stamps.find(s => s.seasonVerified)?.seasonVerified;
+  // The entry's own words name a season, so a later cycle needs them reviewed again.
+  if (season && !entry.name.includes(seasonName(season))) throw new Error(`the prepared entry is called "${entry.name}" and the pages rank ${seasonName(season)}: correct preparedSources in a reviewed pull request. Nothing written`);
+  const specs = structuredClone(data.specs), byName = new Map(specs.map(s => [`${s.class}|${s.spec}`, s]));
+  for (const r of result.ratings) ((byName.get(`${r.class}|${r.spec}`).ratings ??= {})[r.bracket] ??= {})[id] = r.tier;
+  const { sources } = stampSources([...data.sources, entry], result.stamps, today);
+  return { sources, specs };
 }
 
 /* Read a folder of saved pages, or the browser capture, into parsed pages by url. */
@@ -251,14 +342,33 @@ if (isMain) {
   const listFlag = name => (flag(name) ?? "").split(",").filter(Boolean);
   const [command, id, from, ratingsOut, stampsOut] = args;
   const unknown = flags.filter(f => f !== "--snippet" && !/^--(season|era-checked|leaves-out)=./.test(f));
+  const usable = { fetch: FETCHED.includes(id) && from, check: SOURCES.includes(id) && stampsOut,
+    look: id && !from, register: preparedSources.some(s => s.id === id) && from }[command];
+  const refused = site => `${site} did not serve a ranking: the read of this site ends here. Its stored letters and dates stand`;
   try {
     if (flags.includes("--snippet")) console.log(SNIPPET);
-    else if (unknown.length || !(command === "fetch" ? FETCHED.includes(id) && from : command === "check" && SOURCES.includes(id) && stampsOut)) {
-      throw new Error((unknown.length ? `unknown option ${unknown.join(" ")}\n` : "") + "Usage: node src/tier-pages.mjs fetch <icyveins|method> <dir> | --snippet | check <source> <dir or capture.json> <ratings.json> <stamps.json>");
+    else if (unknown.length || !usable) {
+      throw new Error((unknown.length ? `unknown option ${unknown.join(" ")}\n` : "") + "Usage: node src/tier-pages.mjs fetch <icyveins|method> <dir> | --snippet | check <source> <dir or capture.json> <ratings.json> <stamps.json> | look <dir> | register icyveins-ptr <dir>");
     } else if (command === "fetch") {
-      if (!await fetchPages(id, path.resolve(from), await loadData(ROOT))) throw new Error(`${id} did not serve a ranking: the read of this site ends here. Its stored letters and dates stand`);
+      if (!await fetchPages(id, path.resolve(from), withPrepared(await loadData(ROOT)))) throw new Error(refused(id));
+    } else if (command === "look") {
+      const stored = await loadData(ROOT), data = withPrepared(stored), dir = path.resolve(id);
+      if (!PHASES.ptr) console.log("no test cycle is open, so there is no list for a coming season to look for");
+      else for (const { id: list } of preparedSources) {
+        if (!await fetchPages(list, dir, data)) throw new Error(refused(list));
+        console.log(lookLines(list, checkSource(list, await readPages(list, dir, data), data), dir, { registered: stored.sources.some(s => s.id === list) }).join("\n"));
+      }
+    } else if (command === "register") {
+      const stored = await loadData(ROOT), data = withPrepared(stored);
+      const result = checkSource(id, await readPages(id, path.resolve(from), data), data, { leavesOut: listFlag("leaves-out") });
+      console.log(reportLines(id, result).join("\n"));
+      const next = registerSource(id, result, stored), errors = validateData({ ...stored, ...next }, { fullRoster: true });
+      if (errors.length) throw new Error("the data would not validate, nothing written:\n" + errors.map(e => "  - " + e).join("\n"));
+      // The entry first: without letters it is still valid, and `check` can load them.
+      for (const file of ["sources", "specs"]) await writeFile(path.join(ROOT, "data", `${file}.json`), JSON.stringify(next[file], null, 2) + "\n");
+      console.log(`✓ ${id} is registered, with ${result.ratings.filter(r => r.tier !== null).length} letters from ${result.passed} of ${result.results.length} pages → data/sources.json, data/specs.json. Put it at the top of the report`);
     } else {
-      const data = await loadData(ROOT), season = flag("season") ?? null;
+      const data = withPrepared(await loadData(ROOT)), season = flag("season") ?? null;
       if (season && !PHASES.seasonOrder.includes(season)) throw new Error(`--season must be one of ${PHASES.seasonOrder.join(", ")}`);
       const result = checkSource(id, await readPages(id, path.resolve(from), data), data, { season, eraChecked: listFlag("era-checked"), leavesOut: listFlag("leaves-out") });
       console.log(reportLines(id, result).join("\n"));

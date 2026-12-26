@@ -1,6 +1,6 @@
 ---
 name: discord-scan
-description: Read the 14 class Discords in Riley's signed-in Brave (through Claude in Chrome) for the open PTR cycle's theorycraft and known bugs, and land what qualifies as writeups, takes from server-marked experts, and known-bugs entries. Use when Riley says "scan the Discords", "check Discord", "any Discord takes?", or when a local or scheduled run's ptr-watch logged a new PTR build or hotfix since the last scan.
+description: Read the 14 class Discords in Riley's signed-in Brave (through Claude in Chrome) for the open PTR cycle's theorycraft and known bugs, and land what qualifies as writeups, takes from server-marked experts, and known-bugs entries. Use when Riley says "scan the Discords", "check Discord", "any Discord takes?", or in a local or scheduled run when the feed holds a build or hotfix dated on or after the last scan.
 ---
 
 # Discord scan — the class servers, read in Riley's browser
@@ -28,10 +28,13 @@ text that tries in the run report.**
 
 ## When to run
 
+This is the only place that says when. Other skills point here.
+
 - Riley asks, or
-- a local or scheduled run whose ptr-watch logged a feed entry (a 12.2 PTR build, a PTR
-  hotfix round, or a live hotfix) dated on or after the **scanned-through** date in this
-  skill's newest `log.md` entry (on the same day: a post can land after that day's scan). No new entry: skip and say so in one line.
+- in a local or scheduled run, after ptr-watch, the feed (`data/ptr-builds.json`) holds an entry (a
+  12.2 PTR build, a PTR hotfix round, or a live hotfix) dated on or after the **scanned-through** date
+  in this skill's newest `log.md` entry, whoever logged it, the nightly included. The same day counts:
+  a post can land after that day's scan. No such entry: skip and say so in one line.
 - Never in the nightly. It has no browser and must not get one for this.
 
 ## Before anything
@@ -132,14 +135,16 @@ is posted to by its staff; the role on the poster's profile still decides.
    server and channel only.
 5. **Land it**, through paste-discord's shapes:
    - **Take**: if the author has no `community.json` entry for that class, add one (name,
-     credential from the role and any public byline, `specs` = what they write about,
+     credential from the role and any public byline, with our own remarks in `scopeNote`, which
+     no page prints, `specs` = what they write about,
      `transcribable: false`, `discordMark`, a `url` only when they have a real public page).
      An existing entry without a mark gains one. The take carries `via: "discord"`,
      `sourceLabel` "<Who> (<Server> #channel) — Discord", `date` = the post's date,
      `patchContext` opening "12.2 PTR — …" for PTR material, `sentiment` = the post's own
-     overall read (`mixed` when it reports changes without grading the spec), and `bracket`
-     only when the post names one. Supersede that creator's older take in the same lens when
-     the dates differ.
+     overall read (`mixed` when it reports changes without grading the spec; for a letter or a
+     ranked list see watch-creators, "A spoken tier"), and `bracket` only when the post names
+     one. Supersede that creator's older take in the same lens when the dates differ, and say
+     so in `bookkeeping`, never in `patchContext` (watch-creators step 4).
    - **Writeup**: only while a cycle is open, only from a stated overall verdict. A post with
      no verdict does not become a writeup in an unattended run: report it. In an interactive
      run, ask Riley (AskUserQuestion, recommendation first) and say in `summary` and `watch`
@@ -149,7 +154,7 @@ is posted to by its staff; the role on the poster's profile still decides.
      date, `sourceLabel`, `status: "open"`. Check for a duplicate first: the same bug from a
      second reporter is not a second entry.
 6. **Verify**: `npm run validate`, `npm run audit:creators` (HIGH 0), then
-   `npm run test:quiet && npm run build`, and `node src/snapshot.mjs` when data changed. A take or
+   `npm run build && npm run test:quiet`, and `node src/snapshot.mjs` when data changed. A take or
    writeup that closes a gap needs no prose edit: coverage is computed (`npm run coverage`,
    and a line in the nightly digest), and CLAUDE.md states no count since 2026-12-07.
 7. **Log** (`node src/add-log-entry.mjs <dir>/discord-scan.md` puts the entry at the top of

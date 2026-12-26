@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { build, eraTokensFor, forecastSummaryHTML, interactivePayload, stripTemplateNotes, robotsTxt, SITE_URL, staticGridHTML, staticGridRows,
+import { build, eraTokensFor, forecastSummaryHTML, interactivePayload, isLateText, stripTemplateNotes, robotsTxt, SITE_URL, staticGridHTML, staticGridRows,
   STATIC_GRID_TOKEN, SPEC_PAGE_LINKS_TOKEN } from "../src/build.mjs";
 import { buildPayload, buildRealmOf, comparePatchVersions, hasForecast, phasePatch, projectionFor, FORMER_PROJECTION_VERSION, PROJECTION_MODELS, PROJECTION_VERSION, SNAPSHOT_PHASE } from "../src/render.mjs";
-import { consensusFromVotes } from "../src/normalize.mjs";
+import { consensusFromVotes, LABEL_FLIP_DUE, LABEL_FLIP_EXPECTED, NEXT_PATCH } from "../src/normalize.mjs";
 import { inlineScripts } from "../src/html-safety.mjs";
 import { specPageLinksHTML, specPageName, specPagePlan, SPEC_PAGE_DIR } from "../src/render-spec-page.mjs";
 import { loadData } from "../src/validate.mjs";
@@ -16,6 +16,7 @@ import { HOME_GZIP_LIMIT_KIB, gzipKiB } from "../src/page-weight.mjs";
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "../src/indexnow.mjs";
 import { FONT_ASSETS, FONT_FILES } from "../src/fonts.mjs";
 import { readPageData } from "../src/payload-pack.mjs";
+import { entryHeadline } from "../src/opinions.mjs";
 import { ISSUES_URL, SITE_NOTICE_TOKEN, TRADEMARK_NOTICE, contactNoticeHTML, siteNoticeLinesHTML } from "../src/site-notice.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -100,8 +101,9 @@ test("build produces the tracker and fetchable launcher icons", async () => {
     const published = readPageData(html);
     assert.ok(Array.isArray(published.creatorCredits), "publication must carry credits from the complete archive");
     const full = buildPayload(await loadData(root));
-    assert.deepEqual(published.ptrBuilds.builds, full.ptrBuilds.builds.map(({ highlights, ...entry }) => entry),
-      "the home page avoids shipping a second copy of the patch notes");
+    assert.deepEqual(published.ptrBuilds.builds, full.ptrBuilds.builds.map(({ highlights, ...entry }) => ({ ...entry, label: entryHeadline(entry.label) })),
+      "the home page avoids shipping a second copy of the patch notes, and says of each entry only what it is");
+    assert.ok(published.ptrBuilds.builds.every(b => b.label), "every entry keeps a headline");
     assert.deepEqual(published.specs.map(s => s.buildChanges), full.specs.map(s => s.buildChanges),
       "every scoped patch line stays in the corresponding drawer");
     assert.ok(published.creatorTakes.takes.every(t => !t.superseded) && published.creatorTakes.metaNotes.every(n => !n.superseded),
@@ -188,12 +190,18 @@ test("build produces the tracker and fetchable launcher icons", async () => {
     // the chip carries a full and a short form since the 2026-08-22 bar compression
     assert.ok(html.includes(`<span class="pc-full">${eraDisplay} — ${PHASES.patchName.toUpperCase()}</span>`),
       "masthead chip must carry the PHASES-derived era");
-    assert.ok(html.includes(`<span class="pc-short">${eraDisplay}</span>`),
-      "…and its phone form must carry the era too, so attribution survives a mobile screenshot");
-    // While a cycle is open the chip opens its forecast, and one summary of it is in the page (2026-12-23).
-    const cycleOpen = !PHASES.ptrSunset && /\bPTR\b/i.test(PHASES.ptr?.label ?? "");
+    /* While a cycle is open, from its first day on the PTR until the season switch, the chip opens its
+       forecast and its phone form says so, and one summary of it is in the page (2026-12-23, 2026-12-25). */
+    const cycleOpen = !PHASES.ptrSunset && !!PHASES.ptr;
+    assert.ok(html.includes(`<span class="pc-short">${cycleOpen ? eraDisplay.replace(/ PTR$/, "") + " forecast" : eraDisplay}</span>`),
+      "…and its phone form must carry the patch too, so attribution survives a mobile screenshot");
     assert.equal(html.split('<a class="patchchip" href="#forecast-summary"').length - 1, cycleOpen ? 1 : 0, "the chip is a link only while there is a forecast to open, and works without scripts");
     assert.equal(html.split('id="forecast-summary"').length - 1, cycleOpen ? 1 : 0);
+    // The release date the page gives is the one the heartbeat waits for (owner order 2026-12-25).
+    if (cycleOpen && PHASES.ptr.label === `${LABEL_FLIP_EXPECTED} PTR` && LABEL_FLIP_DUE)
+      assert.ok(html.includes(` ${LABEL_FLIP_EXPECTED} ${NEXT_PATCH.mayMove ? "around" : "on"} <time datetime="${LABEL_FLIP_DUE}">`));
+    // Texts the page's script fills are already in the served page (audit 2026-12-25).
+    assert.doesNotMatch(html, /<span class="(?:fcpatch|spreadnote)"><\/span>/);
     assert.ok(html.includes(`${PHASES.liveLabel} / ${seasonName(PHASES.liveSeason)}`), "baseline line must carry liveLabel + season");
     /* The feed heading: an open PTR cycle's build feed carries its patch label; between
        cycles it is named for the SEASON (2026-09-25), because the list is the season's feed
@@ -239,9 +247,16 @@ test("a mid-season livePatch moves the comparison date label and live display to
   const preview = eraTokensFor({ ...between, ptr, ptrSunset: false });
   assert.match(preview.__ERA_TITLE__, /Live S\d+ \+ 12\.2 PTR Forecast/);
   assert.match(preview.__ERA_DESCRIPTION__, /live WoW Midnight Season \d+.*12\.2 PTR forecast/);
-  for (const closed of [dormant, eraTokensFor({ ...between, ptr: { ...ptr, label: "12.2" } }),
-    eraTokensFor({ ...between, ptr, ptrSunset: true })]) {
-    assert.doesNotMatch(closed.__ERA_TITLE__ + closed.__ERA_DESCRIPTION__, /PTR/);
+  assert.deepEqual([preview.__ERA_CHIP__.split(" — ")[0], preview.__ERA_SHORT__], ["12.2 PTR", "12.2 forecast"], "the phone chip says what it opens");
+  // Launch week (owner decision 2026-12-25): the words people search for stay until the season switch.
+  const launch = eraTokensFor({ ...between, ptr: { ...ptr, label: "12.2" } });
+  assert.match(launch.__ERA_TITLE__, /Live S\d+ \+ 12\.2 Forecast/);
+  assert.match(launch.__ERA_DESCRIPTION__, /live WoW Midnight Season \d+.*12\.2 forecast/);
+  assert.match(launch.__ERA_CHIP_OPEN__, /<a class="patchchip" href="#forecast-summary"/);
+  assert.deepEqual([launch.__ERA_CHIP__.split(" — ")[0], launch.__ERA_SHORT__], ["12.2", "12.2 forecast"]);
+  assert.doesNotMatch(Object.values(launch).join(), /PTR/);
+  for (const closed of [dormant, eraTokensFor({ ...between, ptr, ptrSunset: true })]) {
+    assert.doesNotMatch(closed.__ERA_TITLE__ + closed.__ERA_DESCRIPTION__, /PTR|forecast/i);
   }
   assert.deepEqual(eraTokensFor({ ...between, ptr, livePatch }), eraTokensFor({ ...between, ptr }));
 
@@ -252,7 +267,7 @@ test("a mid-season livePatch moves the comparison date label and live display to
      all while a PTR cycle is open. The live comparison patch is independent of the PTR chip. With
      those swapped back, the page must be byte-identical to the dormant build: same
      payload, so the same column qualifiers, drawer headings and frozen-forecast qualifier
-     ("<patch> forecast — frozen <date>", computed client-side from the payload), and the same
+     ("<patch> forecast — saved <date>", computed client-side from the payload), and the same
      CSP hashes. */
   const pageDormant = eraTokensFor({ ...PHASES, livePatch: null });
   const pageLaunched = eraTokensFor({ ...PHASES, livePatch });
@@ -365,23 +380,40 @@ test("the frozen forecast artifact loads, and a phase-MATCHED artifact is INERT"
   assert.ok(data.frozenForecast, "the latest frozen artifact should load (data/forecasts/)");
   assert.equal(data.frozenForecast.kind, "frozen-forecast");
 
+  const { PHASES } = await import("../src/normalize.mjs");
+  const patch = phasePatch(SNAPSHOT_PHASE), cycle = { marker: `${patch} PTR`, since: "2026-12-03" };
+  const onPtr = { ...PHASES, ptr: PHASES.ptr && { ...cycle, label: cycle.marker } };   // the label before launch day
   const matched = { ...data.frozenForecast, phase: SNAPSHOT_PHASE };   // "pre-flip", whatever today is
-  const withArtifact = buildPayload({ ...data, frozenForecast: matched });
-  const without = buildPayload({ ...data, frozenForecast: null });
+  const withArtifact = buildPayload({ ...data, frozenForecast: matched, phases: onPtr });
+  const without = buildPayload({ ...data, frozenForecast: null, phases: onPtr });
   assert.equal(withArtifact.meta.frozenForecast, null, "a phase-matched artifact must send no frozen-mode signal to the page");
   assert.equal(JSON.stringify(withArtifact.specs), JSON.stringify(without.specs),
     "a phase-matched artifact must not alter a single spec");
 
+  /* Launch week (owner decision 2026-12-25): from the launch label on, every published letter is the
+     saved one. Without a saved file of this patch the computed forecast stays as it was. */
+  const launched = { ...PHASES, ptr: { ...cycle, label: patch } };
+  const saved = buildPayload({ ...data, frozenForecast: matched, phases: launched });
+  assert.equal(saved.meta.frozenForecast.date, matched.date);
+  for (const s of saved.specs) for (const b of ["raid", "mplus"]) {
+    const cell = matched.cells[`${s.class}|${s.spec}`]?.[b] ?? null;
+    assert.deepEqual([s.projection?.[b]?.tier, s.projection?.[b]?.score], [cell?.tier, cell?.score], `${s.spec} ${s.class} ${b}`);
+  }
+  const letters = specs => JSON.stringify(specs.map(s => s.projection));
+  const unsaved = frozenForecast => buildPayload({ ...data, frozenForecast, phases: launched });
+  assert.equal(unsaved({ ...matched, phase: "0.0-ptr" }).meta.frozenForecast, null, "another patch's file is not this forecast");
+  assert.equal(letters(unsaved({ ...matched, phase: "0.0-ptr" }).specs), letters(unsaved(null).specs));
+  if (PHASES.ptr) assert.equal(letters(unsaved(null).specs), letters(without.specs), "the label alone moves no letter");
+
   /* And the activation side, same synthesis: a phase-MISMATCHED artifact (with no PTR
      cycle open) substitutes every covered cell. Guarded on PHASES.ptr because activation
      requires no open cycle — pre-flip (ptr non-null) this leg would be vacuously inert. */
-  const { PHASES } = await import("../src/normalize.mjs");
   if (!PHASES.ptr) {
     const moved = { ...data.frozenForecast, phase: `${SNAPSHOT_PHASE}-ended` };
     const active = buildPayload({ ...data, frozenForecast: moved });
     assert.ok(active.meta.frozenForecast, "a phase-mismatched artifact must activate the frozen lane");
     const covered = active.specs.find(s => moved.cells[`${s.class}|${s.spec}`]?.raid);
-    assert.match(covered.projection.raid.basis, /^Frozen pre-launch forecast/);
+    assert.match(covered.projection.raid.basis, /^Saved on \d{4}-\d{2}-\d{2}, before release — /);
   }
 });
 
@@ -815,6 +847,15 @@ test("the page markup names every spec and its consensus letters, ahead of the s
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
+test("every feed line that mentions a tier set stays out of the late text, because Compare all counts it (audit 2026-12-25, B4)", () => {
+  const line = "specs.buildChanges.lines.text";
+  for (const text of ["— Season 9 class set (new design): 2-Set Bonus: A. 4-Set Bonus: B.", "— Midnight Season 9 4-Set Bonus: A.",
+    "— Midnight Season 9 Set Bonuses: A.", "— Midnight Season 9 2-Set and 4-Set Bonuses: A.", "— added a highlight when the 4-set bonus triggers."])
+    assert.equal(isLateText(line, text), false, text);
+  assert.equal(isLateText(line, "— Slam damage increased by 5%."), true);
+  assert.equal(isLateText("creatorTakes.takes.claim", "The 4-set bonus is strong."), true, "a take is never counted");
+});
+
 test("a placeholder's name inside the data is only text (audit 2026-12-21, C4)", async () => {
   const { mkdtemp, cp, rm, writeFile } = await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
@@ -828,7 +869,7 @@ test("a placeholder's name inside the data is only text (audit 2026-12-21, C4)",
     await cp(path.join(ROOT, "src"), path.join(root, "src"), { recursive: true });
     const feedPath = path.join(root, "data", "ptr-builds.json");
     const feed = JSON.parse(await readFile(feedPath, "utf8"));
-    const line = feed.builds[0].label += ` ${words.join(" ")} $& $1`;
+    const line = feed.builds[0].label = `${words.join(" ")} $& $1`; // one sentence: the page prints no more
     await writeFile(feedPath, JSON.stringify(feed, null, 2) + "\n");
     const html = await readFile((await build(root)).outPath, "utf8");
     const [data, late] = ["const DATA = ", "landText(["].map(start => html.split("\n").find(l => l.startsWith(start)));
@@ -840,6 +881,8 @@ test("a placeholder's name inside the data is only text (audit 2026-12-21, C4)",
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
+const SUMMARY_PHASES = { seasonOrder: ["s1", "s2", "s3"], seasonLabels: { s1: "12.0.7", s2: "12.1", s3: "12.2" }, liveSeason: "s2", liveLabel: "12.1",
+  ptr: { marker: "12.2-PTR", label: "12.2 PTR" } };
 test("the forecast summary prints a letter only where there is evidence, beside the live one, and only while a cycle is open", () => {
   const guess = (tier, score, confidence, evidenceWeight = 1) => ({ tier, score, confidence, parts: { evidenceWeight } });
   const none = guess("C", 50, "prior-only", 0);
@@ -850,7 +893,7 @@ test("the forecast summary prints a letter only where there is evidence, beside 
     spec("Mage", "Frost", "DPS", [guess("A", 80, "low"), guess("B", 60, "medium")], ["B", "C"]),
     spec("Rogue", "Out<law>", "DPS", [none, guess("S", 95, "medium")], [null, "B"]),
   ] };
-  const phases = { seasonOrder: ["s1", "s2"], liveSeason: "s2", liveLabel: "12.1", ptr: { marker: "12.2-PTR", label: "12.2 PTR" } };
+  const phases = SUMMARY_PHASES;
   const html = forecastSummaryHTML(published, phases);
   assert.ok(html.includes("So far it covers 2 of 3 specs. Confidence is low for 1 of its 3 grades. Specs with too little 12.2 evidence for a grade (1) show their live grade."), html.slice(0, 700));
   assert.deepEqual([...html.matchAll(/<tr><th scope="row">(.*?)<\/th><td>(.*?)<\/td><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)].map(m => m.slice(1)), [
@@ -859,12 +902,12 @@ test("the forecast summary prints a letter only where there is evidence, beside 
   ], "best forecast first, escaped, and a spec with nothing to go on is counted instead of listed");
   assert.ok(html.includes('href="#src=projection&amp;era=ptr"') && html.includes("not a published tier list"));
 
-  for (const closed of [{ ...phases, ptr: null }, { ...phases, ptrSunset: true }, { ...phases, ptr: { ...phases.ptr, label: "12.2" } }])
+  for (const closed of [{ ...phases, ptr: null }, { ...phases, ptrSunset: true }])
     assert.equal(forecastSummaryHTML(published, closed), "", "no cycle, no section");
   const early = forecastSummaryHTML({ ...published, specs: published.specs.slice(0, 1) }, phases);
   assert.ok(early.includes("No spec has enough 12.2 evidence for a grade yet") && !early.includes("<table"), "a cycle's first days");
   const frozen = forecastSummaryHTML({ ...published, meta: { frozenForecast: { date: "2030-02-01", projectionVersion: PROJECTION_VERSION } } }, phases);
-  assert.ok(frozen.includes("Our forecast for 12.2, saved on 2030-02-01, before release. It covers 2 of 3 specs."));
+  assert.ok(frozen.includes('Our forecast for 12.2, saved on <time datetime="2030-02-01">February 1, 2030</time>, before release. It covers 2 of 3 specs.'));
   assert.ok(!html.includes("%"), "grades without a chance print none, and no line explains one");
 
   // v18: a chance beside each letter, and a count of the grades that rest on live results alone.
@@ -886,6 +929,59 @@ test("the forecast summary prints a letter only where there is evidence, beside 
   assert.equal(sure(standing, standing), "All 2 of its grades rest on live results alone.");
   assert.equal(sure(standing, medium), "1 of its 2 grades rests on live results alone, and none of the others has low confidence.");
   assert.equal(sure(medium, medium), "None of its 2 grades has low confidence.");
+});
+
+/* Audit 2026-12-25. The page's title promises a 12.2 forecast, and the section said neither who leads
+   nor how fresh it is, when the patch comes or what is in the season. Every name and number below is
+   this test's own. */
+test("the forecast summary names each role's best, dates its data and says what is known of the season", () => {
+  const grade = (tier, score, confidence = "low") => ({ tier, score, confidence, parts: { points: {}, chance: 0.5, evidenceWeight: 0.1 } });
+  const none = { ...grade("B", 50, "prior-only"), parts: { points: {}, evidenceWeight: 0 } };
+  const spec = (cls, name, role, raid, mplus = raid, live = 30) => ({ class: cls, spec: name, role, projection: { raid, mplus },
+    consensus: { raid: { tier: "C", score: live }, mplus: { tier: "C", score: live } } });
+  const level = n => Array.from({ length: n }, (_, i) => spec("Class", "ABCDEFG"[i], "DPS", grade("A", 60)));
+  const build = (date, realm = "ptr", patch = "12.2") => ({ date, realm, patch, kind: "build" });
+  const published = { meta: { latestSnapshot: "2030-01-09" }, ptrBuilds: { builds: [build("2030-01-08", "live", "12.1.7"), build("2030-01-05"), build("2030-01-02"), build("2030-01-07", "ptr", "12.3")] },
+    specs: [spec("Mage", "Frost", "DPS", grade("S", 90), grade("A", 70)), spec("Druid", "Feral", "DPS", grade("A", 60)), spec("Mage", "Fire", "DPS", grade("A", 60)),
+      spec("Hunter", "Pack<x>", "DPS", grade("A", 60), grade("B", 40)), spec("Rogue", "Outlaw", "DPS", none, grade("A", 60), 35),
+      spec("Priest", "Holy", "Healer", grade("A", 65, "prior-only"), none)] };
+  const facts = { patch: "12.2", release: "2030-02-16", mayMove: true, said: "2029-12-14", source: "https://example.com/post?a=1&b=2", seasonStart: null,
+    dungeons: ["One", "Two’s Keep", "Three"], raid: { name: "The Raid", bosses: 5 }, contentSource: "https://example.com/notes" };
+  const phases = SUMMARY_PHASES, launch = { ...phases, ptr: { ...phases.ptr, label: "12.2" } };
+  const html = (given = published, at = phases, known = facts) => forecastSummaryHTML(given, at, known);
+  const plain = text => text.split(/<[^>]*>/).join("");
+  const lines = text => [...text.matchAll(/<li>(.*?)<\/li>/g)].map(m => plain(m[1]));
+
+  assert.ok(html().includes('<h2 id="forecast-summary-h">12.2 tier list: our Season 3 forecast</h2>'));
+  assert.deepEqual(lines(html()), [
+    "Top DPS in raid: Frost Mage S, Feral Druid A, Pack&lt;x&gt; Hunter A and Fire Mage A.",
+    "Top DPS in Mythic+: Frost Mage A, Outlaw Rogue A, Feral Druid A and Fire Mage A.",
+    "Top healers in raid: Holy Priest A (live data only).",
+  ], "best first, then by live score and class, as in the forecast view; four names for a tie at third place; no line for a bracket or a role without a forecast");
+  assert.ok(html().includes('<a href="specs/feral-druid.html">Feral Druid</a>'), "each name leads to its page");
+  assert.deepEqual([5, 6].map(n => lines(html({ ...published, specs: level(n) }))[0]), ["Top DPS in raid: A Class A, B Class A, C Class A, D Class A and E Class A.",
+    "Top DPS in raid: A Class A, B Class A and C Class A, with 3 more tied with the third."], "five names at most");
+  assert.deepEqual(lines(html({ ...published, specs: published.specs.map(s => ({ ...s, projection: null })) })), [], "no forecast, no names");
+
+  const text = plain(html());
+  assert.ok(text.includes("not a published tier list. Data as of January 9, 2030. Newest 12.2 test build read: January 5, 2030."), text.slice(0, 500));
+  assert.ok(text.includes("Blizzard expects 12.2 around February 16, 2030 (said on December 14; it may move). Season 3 has no date yet."));
+  assert.ok(html().includes('href="https://example.com/post?a=1&amp;b=2"'));
+  assert.ok(text.includes("Season 3 dungeons: One, Two’s Keep and Three. Raid: The Raid, with 5 bosses. From Blizzard's development notes."));
+  const dated = plain(html(published, phases, { ...facts, mayMove: false, seasonStart: "2030-02-23" }));
+  assert.ok(dated.includes("Blizzard releases 12.2 on February 16, 2030. Season 3 start date: February 23, 2030.") && !/may move|no date/.test(dated));
+  assert.ok(plain(html(published, phases, { ...facts, release: null })).includes("\nSeason 3 has no date yet."), "a withdrawn date is not printed");
+  assert.doesNotMatch(plain(html(published, phases, { ...facts, patch: "12.3" })), /Blizzard|dungeons/, "another patch's facts are never this one's");
+
+  // Launch week: the saved forecast with its date, no release date, the rest as before.
+  const saved = html({ ...published, meta: { ...published.meta, frozenForecast: { date: "2030-01-04", projectionVersion: PROJECTION_VERSION } } }, launch);
+  assert.ok(plain(saved).includes("Our forecast for 12.2, saved on January 4, 2030, before release. It covers 6 of 6 specs."), plain(saved).slice(0, 300));
+  assert.ok(plain(saved).includes("Newest 12.2 test build read: January 2, 2030.") && !saved.includes("Data as of"), "nothing newer than the saved forecast");
+  assert.deepEqual(lines(saved), lines(html()));
+  assert.ok(plain(saved).includes("\nSeason 3 has no date yet.\nSeason 3 dungeons: One") && !/expects|releases/.test(saved));
+  assert.ok(saved.includes('<table class="fctable">') && !saved.includes("PTR"));
+  assert.ok(plain(html(published, launch)).includes("Our early estimate of the 12.2 tiers. So far it covers 6 of 6 specs."), "with nothing saved the computed forecast stays");
+  assert.equal(html(published, { ...phases, ptr: null }), "", "no cycle, no section");
 });
 
 test("the static grid follows the page's default order, dashes an unrated bracket and escapes its text", () => {

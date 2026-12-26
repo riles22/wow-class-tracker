@@ -11,8 +11,16 @@
     ]
   },
   "ptrTesting": {
-    "comment": "Age limit for the local run's read of the open cycle's PTR testing on Warcraft Logs (browser-lane step 9 of the local-run skill; ptrTestingFreshness in src/check-refresh.mjs). It is not in requirements[] because the nightly never reads it and would owe it a manifest row. The clock is the pages' own snapshot, which moves on every read, landed or held, so a held week never alerts. Why 6: the daily local run reads at most every third day, so 3 days is the oldest a healthy read gets, and a failed read is tried again the next day. Six days means the tries on days 3, 4, 5 and 6 all failed, the same four misses that maxAgeDays 4 allows the lists the same run reads daily (icyveins, wowhead, archon-tiers). The alert then comes on day 7, the last day a new read still covers every log since the old one, because the pages show one week. It stops by itself when the launch label is set or the cycle closes.",
+    "comment": "Age limit for the local run's read of the open cycle's PTR testing on Warcraft Logs (browser-lane step 9 of the local-run skill; ptrTestingFreshness in src/check-refresh.mjs). It is not in requirements[] because the nightly never reads it and would owe it a manifest row. The clock is the pages' own snapshot, which moves on every read, landed or held, so a held week never alerts. Why 6: the daily local run reads at most every third day, so 3 days is the oldest a healthy read gets, and a failed read is tried again the next day. Six days means the tries on days 3, 4, 5 and 6 all failed, the same four misses that maxAgeDays 4 allows the lists the same run reads daily (icyveins, wowhead, archon-tiers). The alert then comes on day 7, the last day a new read still covers every log since the old one, because the raid pages show one week. It stops by itself when the launch label is set or the cycle closes.",
     "maxAgeDays": 6
+  },
+  "nextSeasonList": {
+    "comment": "Age limit for the local run's read of the written list for the coming season (src/tier-pages.mjs look; nextSeasonListFreshness in src/check-refresh.mjs), added 2026-12-25. It is not in requirements[] because the nightly never reads it and would owe it a manifest row, as with ptrTesting above. Silent until the source is registered, which node src/tier-pages.mjs register does on the day the list appears. The clock is the page's snapshot, which moves only on a read that passed the check. Why 4: the same run reads the live Icy Veins pages daily under the same limit. It stops by itself when the launch label is set or the cycle closes. published is the age at which the page calls the list old, again as for the live pages.",
+    "sourceId": "icyveins-ptr",
+    "maxAgeDays": 4,
+    "published": {
+      "maxAgeDays": 45
+    }
   },
   "minSuccessfulSources": 5,
   "maxRowDropPct": 0.25,

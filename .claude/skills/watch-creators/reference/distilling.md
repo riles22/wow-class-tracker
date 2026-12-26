@@ -228,4 +228,35 @@ Each was learned by a run that got it wrong or nearly did.
   than takes already on file: record its takes `superseded: true` on arrival in any lens
   where a newer one exists. When a creator posts two videos the same day and the second
   revises the first, take each spec's read from the video that holds the final word and
-  note the revised first reaction in `patchContext`; same-date supersession stays forbidden.
+  note the revised first reaction in `patchContext` (in `bookkeeping` since 2026-12-25);
+  same-date supersession stays forbidden.
+
+### Owner decisions of 2026-12-25
+
+- **A spoken tier becomes a word by its place, not by its letter.** On 2026-12-25 one healer list
+  gave Restoration Shaman and Mistweaver the same letter, one landed as `buff` and one as
+  `neutral`, and swapping the word moved either forecast by 8 to 10 points. A letter means what its
+  author wants it to mean: in some lists nothing stands below B. So the word now follows the place.
+  - It applies when the creator ranks at least half of a role's specs in that bracket: 14 of 27
+    damage specs, 4 of 7 healers, 3 of 6 tanks.
+  - Specs on one tier share the tier's mean place p among the n specs ranked. With (p − 0.5) / n
+    below 1/3 the read is `buff`, above 2/3 `nerf`, in between `neutral`. Healers 1 to 7 on seven
+    separate tiers give 2 buff, 3 neutral, 2 nerf. One tier holding everyone gives `neutral` for all.
+  - **Nobody counts by hand.** Put every spec the list places in the batch, best tier first:
+    `"lists": [{ "creator": "Bear", "date": "2026-12-23", "bracket": "raid", "patchContext": "12.2 PTR",
+    "role": "Healer", "tiers": [["Restoration Shaman"], ["Mistweaver Monk", "Holy Paladin"], …] }]`.
+    Every take or metaNote of the same creator, date and bracket whose `patchContext` opens with those
+    words then gets `listPlace: { "place", "of" }` and its `sentiment`; a live read from the same video
+    does not. The list holds the specs the audio places, also those you write no read for: leaving one
+    out moves all the others.
+  - `listPlace` is stored and never printed. Validation refuses a read whose `sentiment` contradicts
+    it. A Discord take has no batch: work its place out by the rule above and store it the same way.
+  - A letter with no such list ("I'd put it in A") says nothing by itself. Go by what the person says
+    about strength; when they say nothing, it is `neutral`.
+  - **New reads only.** What was saved before keeps its word, because an old take is never edited.
+- **A registered guest needs no question any more.** Until 2026-12-25 every guest's read waited for
+  Riley to confirm the voice (five takes landed that way in December), and another stayed a lead. A guest's read
+  now lands when all three hold: the guest is registered for that spec, the description or a chapter
+  names them, and someone addresses them by name in the transcript at that very passage. The
+  take is the guest's, with the host's video as its link. Two out of three is a lead for the report.
+  Captions still carry no speakers, so a passage where the host may be talking is not the guest's.

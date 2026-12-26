@@ -207,7 +207,7 @@
     .rolelinks a,.rankings a,summary{min-height:44px}
     .readings a{display:inline-block; min-height:26px; line-height:26px}
     .brand{min-height:44px}
-    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
+    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a, .cta span a{display:inline-block; min-height:26px; line-height:26px}
   }
   @media(max-width:560px){
     .bar-in{gap:6px; padding-block:8px}
@@ -215,6 +215,9 @@
     .brand{font-size:15px; gap:5px}
     .gameswitch{font-size:12px}
     .gameswitch > *{padding-inline:8px}
+    /* Role pages on a phone: the Compare box doubled every row, so it waits for a wider screen
+       (owner decision 2026-12-25). Each spec's own page keeps its Compare links. */
+    .rank-spec .pair-link,.pair-hint{display:none}
     .pairs > span{display:grid; grid-template-columns:56px minmax(0,1fr); width:100%}
     table{font-size:12.5px}
     th,td{padding:8px 8px}
@@ -257,8 +260,8 @@
   <p class="kicker">DPS · WoW Midnight Season 2 (12.1)</p>
 
   <p class="lede">On the Season 2 consensus, Destruction Warlock is <span class="tier t-b" data-letter="lede-raid">B</span> in raid (tied for #21 of 27) and <span class="tier t-b" data-letter="lede-mplus">B</span> in Mythic+ (tied for #21 of 27), among DPS specs. Latest snapshot <time datetime="2026-12-25">2026-12-25</time>.<span class="recent"><time datetime="2026-12-18">2026-12-18</time> – <time datetime="2026-12-25">2026-12-25</time> · Raid scored 55 on both dates and Mythic+ scored 43 on both dates.</span></p>
-<p class="note" data-list-impact>Without Method, raid would stay <b>B (49/100)</b> and Mythic+ would stay <b>B (41/100)</b>.<br><a href="../#spec=warlock-destruction&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
-<p class="cta"><a class="open" href="../#spec=warlock-destruction">Open Destruction Warlock in the tracker</a><span>See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports.</span></p>
+<p class="note" data-list-impact>Method's raid list is from <time datetime="2026-08-10">August 10</time>, before Season 2 opened. Without Method, raid would stay <b>B (49/100)</b> and Mythic+ would stay <b>B (41/100)</b>.<br><a href="../#spec=warlock-destruction&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
+<p class="cta"><a class="open" href="../#spec=warlock-destruction">Open Destruction Warlock in the tracker</a><span><a href="../#src=projection&amp;era=ptr&amp;spec=warlock-destruction">See the 12.2 PTR forecast</a> and check for patch notes, expert takes and bug reports.</span></p>
 
 <nav class="pairs" aria-label="Compare specs"><b>Closest scores among DPS specs</b><span>Raid <a class="pair-link" href="../#cmp=warlock-destruction,shaman-elemental" aria-label="Compare with Elemental Shaman · Raid · Destruction Warlock" title="Compare Destruction Warlock with Elemental Shaman · Raid">Compare with Elemental Shaman</a></span><span>Mythic+ <a class="pair-link" href="../#cmp=warlock-destruction,priest-shadow" aria-label="Compare with Shadow Priest · Mythic+ · Destruction Warlock" title="Compare Destruction Warlock with Shadow Priest · Mythic+">Compare with Shadow Priest</a></span></nav>
 
@@ -280,7 +283,7 @@
 <p class="note">Consensus letter by mean score: <b>S</b> from 88 · <b>A+</b> from 74 · <b>A</b> from 58 · <b>B</b> from 40 · <b>C</b> from 0. <b>±</b> marks lists 40 or more points apart. A dash means the list does not rank this spec there, or its page does not describe Season 2 and is not counted.</p>
 <ul class="about">
 <li><b>Icy Veins</b>: A guide site&#39;s own letter grades for the live patch, written by its spec authors. Editorial judgement, not measured play.</li>
-<li><b>Method</b>: Method raiders assess race-to-world-first performance. Tactyks ranks Mythic+ specs separately.</li>
+<li><b>Method</b>: Raid list published August 10 from test-realm raids, before Season 2 opened. Tactyks ranks Mythic+ separately.</li>
 <li><b>Wowhead</b>: Letter grades from a large guide site, written per role and bracket by its guide authors.</li>
 <li><b>Archon</b>: Archon ranks logged play. Raid grades use Mythic throughput, and Mythic+ grades use score. Popularity is shown separately.</li>
 </ul>
@@ -291,7 +294,7 @@
 
 <section aria-labelledby="h-opinions"><h2 id="h-opinions">Expert commentary</h2><p class="note">Selected opinions from this season. Only tier lists count toward the consensus.</p><ul class="readings"><li><a href="https://youtu.be/GDCit6vtR1c?t=754" rel="noopener">Kalamazi</a> · <time datetime="2026-10-24">2026-10-24</time> · Mythic+<br>He calls the 20% Rain of Fire buff substantial, about a 4% overall gain where Rain of Fire is roughly a fifth of Destruction&#39;s damage in heavy-AoE keys, and notes Destruction is already very strong in AoE as Diabolist with a few top players running it. He does not expect it to move the Mythic+ pick away from Demonology, beyond perhaps a little more Destruction in the heaviest AoE dungeons.</li><li><a href="https://youtu.be/YUpQ1W71a9Y?t=831" rel="noopener">izen (Izenhart)</a> · <time datetime="2026-10-24">2026-10-24</time> · Mythic+<br>He says Destruction is nearly absent from Mythic+ (about 21 of 85,000 DPS in his sample, against Demonology&#39;s roughly 1,000) and calls the 20% Rain of Fire buff okay but not at all impressive.</li></ul></section>
 
-<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><ul class="readings"><li><a href="https://us.forums.blizzard.com/en/wow/t/class-tuning-incoming-october-27/2390748" rel="noopener">Tuning notes</a> · <time datetime="2026-10-23">2026-10-23</time><br>— Rain of Fire damage increased by 20%.</li><li><a href="https://www.wowhead.com/news=383570/den-of-nalorakk-and-murder-row-bug-fixes-patch-12-1-5-hotfixes" rel="noopener">Hotfix</a> · <time datetime="2026-10-23">2026-10-23</time><br>Warlock (class-wide) — Fixed issues that caused some warlock summons and Diabolic Occuli to sometimes incorrectly target enemies outside of combat. This corrects summons from Affliction’s Shadows of Nath’reza, Demonology’s Dominion of Argus, as well as Diabolist summons.</li></ul></section>
+<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><p class="note">Newest changes only. The full list is in the tracker.</p><ul class="readings"><li><a href="https://us.forums.blizzard.com/en/wow/t/class-tuning-incoming-october-27/2390748" rel="noopener">Tuning notes</a> · <time datetime="2026-10-23">2026-10-23</time><br>Rain of Fire damage increased by 20%.</li><li><a href="https://www.wowhead.com/news=383570/den-of-nalorakk-and-murder-row-bug-fixes-patch-12-1-5-hotfixes" rel="noopener">Hotfix</a> · <time datetime="2026-10-23">2026-10-23</time><br>Warlock (class-wide) — Fixed issues that caused some warlock summons and Diabolic Occuli to sometimes incorrectly target enemies outside of combat. This corrects summons from Affliction’s Shadows of Nath’reza, Demonology’s Dominion of Argus, as well as Diabolist summons.</li></ul></section>
 
 <section aria-labelledby="h-bugs"><h2 id="h-bugs">Known bugs and fixes</h2><p class="note">These reports do not affect rankings. Patch notes checked through <time datetime="2026-12-22">2026-12-22</time>.</p><h3>12.2 PTR · Test realm only</h3><ul class="readings"><li data-bug="open"><b>Open · Season 3 4-set: the Rain of Fire bonus can apply twice, on the cast and again on each tick</b><br>Reported before development-notes post 11, which changed how the 4-set picks the empowered spell and does not mention this.<small>Patch 12.2 · Reported <time datetime="2026-12-16">2026-12-16</time> · Council of the Black Harvest #theorycrafting — Discord</small></li><li data-bug="open"><b>Open · The four-piece can empower Shadowburn without the talent selected</b><br>Cherry reported rolling two Shadowburn bonuses in a build that could not cast the spell.<small>Patch 12.2 · Reported <time datetime="2026-12-08">2026-12-08</time> · <a href="https://eu.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/647937/15" rel="noopener">Source report</a></small></li></ul></section>
 

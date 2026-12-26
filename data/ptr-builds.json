@@ -1692,7 +1692,7 @@
     },
     {
       "date": "2026-07-08",
-      "label": "Weekly PTR build (Build 68569): post-Heroic-testing tuning — over-performers nerfed (Frost DK, Unholy DK, Havoc DH, Subtlety Rogue, Retribution Paladin) and under-performers buffed (Marksmanship Hunter, Fire Mage, Destruction Warlock, Devourer DH, Balance Druid, Arms Warrior); Blood DK tier set implemented, Scalecommander Wingleader CDR reworked, Discipline Void Shield power redistributed, Mythic raid + Season 2 dungeon testing opens Per-spec and class-wide lines backfilled 2026-08-01 from the original forum post (the entry was under-distilled at seeding). Tier-set lines are deliberately excluded from this backfill: spec.tierSet already carries each set's current state with its own date and source, and backfilling historical set lines would fire the upkeep gate on specs whose sets are already current.",
+      "label": "Weekly PTR build (Build 68569): post-Heroic-testing tuning — over-performers nerfed (Frost DK, Unholy DK, Havoc DH, Subtlety Rogue, Retribution Paladin) and under-performers buffed (Marksmanship Hunter, Fire Mage, Destruction Warlock, Devourer DH, Balance Druid, Arms Warrior); Blood DK tier set implemented, Scalecommander Wingleader CDR reworked, Discipline Void Shield power redistributed, Mythic raid + Season 2 dungeon testing opens. Per-spec and class-wide lines backfilled 2026-08-01 from the original forum post (the entry was under-distilled at seeding). Tier-set lines are deliberately excluded from this backfill: spec.tierSet already carries each set's current state with its own date and source, and backfilling historical set lines would fire the upkeep gate on specs whose sets are already current.",
       "forumPostNumber": 11,
       "forumUrl": "https://us.forums.blizzard.com/en/wow/t/midnight-curse-of-ulatek-ptr-development-notes/2317811/11",
       "wowheadUrl": "https://www.wowhead.com/news=382118/patch-12-1-ptr-official-development-notes-protection-paladin-talent-adjustments",
@@ -1787,7 +1787,7 @@
     },
     {
       "date": "2026-06-30",
-      "label": "Weekly PTR build: class tuning and tier set redesigns (Blood DK tier preview, Mage defensives, Holy Paladin buffs), PvP diminishing-returns reset 16s to 20s, Season 2 M+ dungeon testing announced Per-spec and class-wide lines backfilled 2026-08-01 from the original forum post (the entry was under-distilled at seeding). Tier-set lines are deliberately excluded from this backfill: spec.tierSet already carries each set's current state with its own date and source, and backfilling historical set lines would fire the upkeep gate on specs whose sets are already current.",
+      "label": "Weekly PTR build: class tuning and tier set redesigns (Blood DK tier preview, Mage defensives, Holy Paladin buffs), PvP diminishing-returns reset 16s to 20s, Season 2 M+ dungeon testing announced. Per-spec and class-wide lines backfilled 2026-08-01 from the original forum post (the entry was under-distilled at seeding). Tier-set lines are deliberately excluded from this backfill: spec.tierSet already carries each set's current state with its own date and source, and backfilling historical set lines would fire the upkeep gate on specs whose sets are already current.",
       "forumPostNumber": 10,
       "forumUrl": "https://us.forums.blizzard.com/en/wow/t/midnight-curse-of-ulatek-ptr-development-notes/2317811/10",
       "wowheadUrl": "https://www.wowhead.com/news/patch-12-1-ptr-development-notes-and-class-changes-reworked-blood-dk-tier-set-382050",
@@ -1864,7 +1864,7 @@
     },
     {
       "date": "2026-06-23",
-      "label": "Weekly PTR build: class tuning wave (Frost/Unholy DK rebalance, Enhancement Shaman steady-state buffs), Earthen exploration XP nerf, Heroic raid/Lair/Altar of Fangs testing, Housing enabled Per-spec and class-wide lines backfilled 2026-08-01 from the original forum post (the entry was under-distilled at seeding). Tier-set lines are deliberately excluded from this backfill: spec.tierSet already carries each set's current state with its own date and source, and backfilling historical set lines would fire the upkeep gate on specs whose sets are already current.",
+      "label": "Weekly PTR build: class tuning wave (Frost/Unholy DK rebalance, Enhancement Shaman steady-state buffs), Earthen exploration XP nerf, Heroic raid/Lair/Altar of Fangs testing, Housing enabled. Per-spec and class-wide lines backfilled 2026-08-01 from the original forum post (the entry was under-distilled at seeding). Tier-set lines are deliberately excluded from this backfill: spec.tierSet already carries each set's current state with its own date and source, and backfilling historical set lines would fire the upkeep gate on specs whose sets are already current.",
       "forumPostNumber": 6,
       "forumUrl": "https://us.forums.blizzard.com/en/wow/t/midnight-curse-of-ulatek-ptr-development-notes/2317811/6",
       "wowheadUrl": "https://www.wowhead.com/news/earthen-racial-experience-nerfs-and-class-tuning-weekly-patch-12-1-ptr-381979",
@@ -1914,7 +1914,7 @@
     },
     {
       "date": "2026-06-18",
-      "label": "Initial 12.1 Curse of Ula'tek PTR development notes: full patch notes covering all 13 classes, +25% player health/creature damage, DPS cooldown throughput reductions, new raid/dungeon/Lairs/Housing/Discord features Per-spec and class-wide lines for all 13 classes were backfilled 2026-08-01 from the original forum post: the entry originally carried only 6 marquee lines against 39 specsAffected, so 30 specs' 12.1 changes reached no drawer. Backfill follows the consolidated one-line-per-spec style of later builds; the blanket self-sustain rescaling that accompanied the +25% player-health change is labelled as such rather than presented as tuning.",
+      "label": "Initial 12.1 Curse of Ula'tek PTR development notes: full patch notes covering all 13 classes, +25% player health/creature damage, DPS cooldown throughput reductions, new raid/dungeon/Lairs/Housing/Discord features. Per-spec and class-wide lines for all 13 classes were backfilled 2026-08-01 from the original forum post: the entry originally carried only 6 marquee lines against 39 specsAffected, so 30 specs' 12.1 changes reached no drawer. Backfill follows the consolidated one-line-per-spec style of later builds; the blanket self-sustain rescaling that accompanied the +25% player-health change is labelled as such rather than presented as tuning.",
       "forumPostNumber": 1,
       "forumUrl": "https://us.forums.blizzard.com/en/wow/t/midnight-curse-of-ulatek-ptr-development-notes/2317811",
       "wowheadUrl": "https://www.wowhead.com/news/full-patch-12-1-curse-of-ulatek-ptr-development-notes-381914",

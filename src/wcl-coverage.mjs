@@ -1,5 +1,14 @@
 /* Public collection status derived only from the credential-scoped WCL receipt.
-   No provider errors, player identities, report IDs or numeric rankings are copied. */
+   No provider errors, player identities, report IDs or numeric rankings are copied.
+
+     node src/wcl-coverage.mjs --start    the season switch: a receipt with nothing collected yet
+
+   The switch changes every boss, so the old season's receipt no longer fits the recipe. Never
+   delete the file instead: the publish step admits only data files the repository already holds
+   (src/install-refresh-output.mjs), so the collector's new one would stop every night after. */
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { LIVE_LEADERBOARDS } from "./wcl-live.mjs";
 
@@ -70,4 +79,20 @@ export function validateWclCoverage(coverage, { specs, now = Date.now() } = {}) 
     }
     return [];
   } catch (error) { return [error.message]; }
+}
+
+// Every cut "not completed", for the recipe wcl-live.mjs holds now. The first collection replaces it.
+export const startingCoverage = (specs, now = new Date().toISOString()) => createWclCoverage(
+  { schemaVersion: 2, liveSeason: LIVE_LEADERBOARDS.season, attemptedAt: now, verdict: "no-credentials", brackets: {} }, specs);
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv.length !== 3 || process.argv[2] !== "--start") {
+    console.error("Usage: node src/wcl-coverage.mjs --start");
+    process.exitCode = 2;
+  } else {
+    const data = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../data");
+    const coverage = startingCoverage(JSON.parse(await readFile(path.join(data, "specs.json"), "utf8")));
+    await writeFile(path.join(data, "wcl-coverage.json"), JSON.stringify(coverage, null, 2) + "\n");
+    console.log(`✓ data/wcl-coverage.json: season ${coverage.season}, ${coverage.cuts.length} samples, none collected yet`);
+  }
 }

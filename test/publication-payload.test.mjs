@@ -21,8 +21,9 @@ for (const [lane, phases] of [["PHASES as committed", PHASES],
     const published = publicationPayload(analytical);
     assert.equal(JSON.stringify(data.creatorTakes), archiveBefore);
     assert.equal(JSON.stringify(analytical), before, "publication must not mutate its analytical input");
-    assert.deepEqual(published.creatorTakes.takes, data.creatorTakes.takes.filter(t => !t.superseded));
-    assert.deepEqual(published.creatorTakes.metaNotes, data.creatorTakes.metaNotes.filter(t => !t.superseded));
+    const current = list => list.filter(t => !t.superseded).map(({ bookkeeping, ...t }) => t);
+    assert.deepEqual(published.creatorTakes.takes, current(data.creatorTakes.takes));
+    assert.deepEqual(published.creatorTakes.metaNotes, current(data.creatorTakes.metaNotes));
     for (const spec of analytical.specs) {
       const key = `${spec.class}|${spec.spec}`;
       const expected = analytical.meta.frozenForecast ? !!data.frozenForecast.cells[key]?.shadow : true;
@@ -32,12 +33,23 @@ for (const [lane, phases] of [["PHASES as committed", PHASES],
     assert.ok(published.specs.every(s => !unpublished.some(name => name in s)), "the unpublished models never reach the page");
     assert.deepEqual(published.specs, analytical.specs.map(spec => Object.fromEntries(Object.entries(spec).filter(([k]) => !unpublished.includes(k)))),
       "specs must retain every other value, including computed forecasts");
-    for (const key of Object.keys(analytical).filter(k => k !== "creatorTakes" && k !== "specs")) {
+    for (const key of Object.keys(analytical).filter(k => k !== "creatorTakes" && k !== "specs" && k !== "community")) {
       assert.deepEqual(published[key], analytical[key], `${key} must retain every value, including computed forecasts and history`);
     }
     assert.ok(Buffer.byteLength(JSON.stringify(published)) < Buffer.byteLength(before));
   });
 }
+
+test("a creator's maintainer notes stay out of the page, and every other registry value stays in it", () => {
+  const notes = { scopeNote: "PRIVATE", laneNote: "PRIVATE", flagNote: "PRIVATE", channelNote: "PRIVATE" };
+  const creator = { name: "Owl", credential: "Guide writer", url: "https://example.com/owl", specs: ["Balance"], latest: "A video", transcribable: false, discordMark: { server: "Grove", role: "Expert" }, verifiedDate: "2026-12-01" };
+  const discord = { name: "Grove", url: "https://discord.gg/x" }, sites = [{ name: "Site", url: "https://example.com", note: "a printed site note" }];
+  const payload = { community: { indexUrl: "https://example.com", classes: [{ class: "Druid", discord, sites, creators: [{ ...creator, ...notes }] }], generalCreators: [{ ...creator, ...notes }] } };
+  const before = structuredClone(payload);
+  assert.deepEqual(publicationPayload(payload).community, { indexUrl: "https://example.com", classes: [{ class: "Druid", discord, sites, creators: [creator] }], generalCreators: [creator] });
+  assert.deepEqual(payload, before);
+  assert.equal(publicationPayload({ community: null }).community, null);
+});
 
 test("credits preserve superseded-only contributors and original first-URL precedence", () => {
   const payload = { community: { classes: [{ creators: [{ name: "Registered", url: "https://example.com/channel" }] }],
@@ -45,11 +57,12 @@ test("credits preserve superseded-only contributors and original first-URL prece
     creatorTakes: { takes: [
       { creator: "Registered", url: "https://youtu.be/registered", superseded: true, claim: "ARCHIVE ONLY" },
       { creator: "Take only", url: "https://youtu.be/old", superseded: true, claim: "ARCHIVE ONLY" },
-      { creator: "Take only", url: "https://youtu.be/current", claim: "VISIBLE" },
+      { creator: "Take only", url: "https://youtu.be/current", claim: "VISIBLE", bookkeeping: "ARCHIVE ONLY" },
       { creator: "Archived author", url: "https://youtu.be/archive", superseded: true, claim: "ARCHIVE ONLY" },
     ], metaNotes: [
       { creator: "General", url: "https://youtu.be/general", superseded: true, note: "ARCHIVE ONLY" },
       { creator: "Meta only", url: "https://youtu.be/meta", superseded: true, note: "ARCHIVE ONLY" },
+      { creator: "General", url: "https://youtu.be/newer", note: "VISIBLE", bookkeeping: "ARCHIVE ONLY" },
     ] } };
   const result = publicationPayload(payload);
   assert.deepEqual(result.creatorCredits, [

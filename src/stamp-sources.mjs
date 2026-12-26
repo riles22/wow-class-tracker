@@ -68,7 +68,7 @@ if (isMain) {
     const { sources, lines, seasonMoved } = stampSources(await read(file), stamps);
     await writeFile(file, JSON.stringify(sources, null, 2) + "\n");
     console.log(`✓ stamped ${lines.length} registry entries → data/sources.json\n` + lines.map(l => "  " + l).join("\n"));
-    if (seasonMoved) console.log("  A season label moved: run `node src/freeze-season.mjs` now, before the tests and the build.");
+    if (seasonMoved) console.log("  A season label moved. Outside the nightly, run `node src/freeze-season.mjs` now, before the gates, the build and the tests. In the nightly leave it: publish runs it, and refuses a night whose agent did.");
   } catch (error) {
     console.error("✗ " + error.message);
     process.exit(1);

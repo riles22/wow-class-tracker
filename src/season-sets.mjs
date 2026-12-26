@@ -15,6 +15,12 @@
    ...)", the form data/specs.json already uses. Every record lists the feed entries it was
    made from. A person then folds the changes into plain wording and dates the record in
    `reviewed`: a script cannot decide what "reverted" or "redesigned" leaves standing.
+   An agent may do the folding first (2026-12-25). It writes the date of the newest note its
+   wording holds in `written`, and what the notes leave unclear in `open`. A redraft keeps such
+   wording and adds only newer notes, but it is not a review: --check counts the record as
+   waiting for a person, and a reviewed record may hold no open question.
+   A tuning change to an amount the notes never state ("Void Wave damage increased by 20%") stays
+   out of the wording, where it would read as part of the bonus. `from` keeps it.
 
    The file stays out of data/ on purpose. Nothing on the page reads it, and the nightly's
    agent may write data/. --apply works only once PHASES.liveSeason names the file's season,
@@ -62,10 +68,13 @@ export function setLines(spec, builds, target, phases = PHASES) {
         continue;
       }
       const marks = [...text.matchAll(change)];
+      /* What a line says before it names a bonus counts too: "Set Bonuses: Rot damage doubled; 4-Set
+         Bonus: ..." (Survival, 2026-12-22). A live entry of another patch tunes the set being played
+         now, not the next one. */
+      const before = text.slice(0, marks[0]?.index).replace(/[;\s]+$/, "");
+      if (SET_KEYWORD.test(before) && entry.patch === target.patch) after.push({ ...cite, piece: null, text: before });
       marks.forEach((m, i) => after.push({ ...cite, piece: Number(m[1]),
         text: text.slice(m.index + m[0].length, marks[i + 1]?.index).replace(/[;\s]+$/, "").trim() }));
-      // A live entry of another patch tunes the set being played now, not the next one.
-      if (!marks.length && SET_KEYWORD.test(text) && entry.patch === target.patch) after.push({ ...cite, piece: null, text });
     }
   }
   return { design: found, after };
@@ -78,31 +87,34 @@ export function draftSets({ specs, builds, previous = null, phases = PHASES }) {
   const kept = new Map((previous?.season === target.season ? previous.sets : []).map(r => [`${r.class}|${r.spec}`, r]));
   const sets = specs.map(spec => {
     const { design, after } = setLines(spec, builds, target, phases), old = kept.get(`${spec.class}|${spec.spec}`);
-    // A reviewed record is a person's wording: keep it, and add only what came after the review.
-    const base = old?.reviewed ? { set2: old.set2, set4: old.set4, from: old.from ?? [] }
+    // Reviewed or written wording is kept, and only what came after it is added.
+    const held = old?.reviewed ?? old?.written ?? null;
+    const base = held ? { set2: old.set2, set4: old.set4, from: old.from ?? [] }
       : design && { set2: design.set2, set4: design.set4,
         from: [{ what: "new design", date: design.date, post: design.post, url: design.url }] };
-    const later = old?.reviewed ? after.filter(c => c.date > old.reviewed) : after;
-    if (old?.reviewed && !later.length) return old;
+    const later = held ? after.filter(c => c.date > held) : after;
+    if (held && !later.length) return old;
     if (!base) return { class: spec.class, spec: spec.spec, set2: null, set4: null, asOf: null, source: null, reviewed: null, from: [] };
     const text = piece => later.filter(c => c.piece === piece).reduce(withChange, base[`set${piece}`]);
     const from = [...base.from, ...later.map(c => ({ what: c.piece ? `${c.piece}-set change` : "mentions a set, not placed",
       date: c.date, post: c.post, url: c.url, text: c.text }))];
     const newest = from.reduce((a, b) => (b.date >= a.date ? b : a));
-    return { class: spec.class, spec: spec.spec, set2: text(2), set4: text(4), asOf: newest.date, source: newest.url, reviewed: null, from };
+    // With `written` moved to the newest note, the next redraft neither drops the wording nor adds a note twice.
+    return { class: spec.class, spec: spec.spec, set2: text(2), set4: text(4), asOf: newest.date, source: newest.url, reviewed: null,
+      ...(held ? { written: newest.date, ...(old.open?.length ? { open: old.open } : {}) } : {}), from };
   });
   return { ...target,
-    note: "Draft from data/ptr-builds.json by src/season-sets.mjs. For each spec: fold the dated changes into set2 and set4, deal with any entry marked 'not placed', then put the review date in `reviewed`. The next --draft rewrites a record that has no review date.",
+    note: "Drafted from data/ptr-builds.json by src/season-sets.mjs. A record with a `written` date holds plain wording as of the notes of that day. Without one, fold the dated changes into set2 and set4 and deal with any entry marked 'not placed'. A person then reads each set, settles what `open` asks and puts the review date in `reviewed`. The next --draft keeps written and reviewed wording and rewrites the rest.",
     sets };
 }
 
 /* What still stands between the file and the switch. With no file it answers from the feed
    alone: which specs have a full design to draft from. */
 export function checkSets(file, { specs, builds, phases = PHASES, today = new Date().toISOString().slice(0, 10) }) {
-  const target = setTarget(file, phases), missing = [], unreviewed = [], behind = [], invalid = [];
+  const target = setTarget(file, phases), missing = [], unreviewed = [], waiting = [], unclear = [], behind = [], invalid = [];
   if (!file) {
     for (const s of specs) if (!setLines(s, builds, target, phases).design) missing.push(nameOf(s));
-    return { target, ready: 0, total: specs.length, missing, unreviewed: specs.map(nameOf).filter(n => !missing.includes(n)), behind, invalid };
+    return { target, ready: 0, total: specs.length, missing, unreviewed: specs.map(nameOf).filter(n => !missing.includes(n)), waiting, unclear, behind, invalid };
   }
   if (file.season !== target.season) invalid.push(`the file is for season "${file.season}", the next season is "${target.season}"`);
   const records = new Map();
@@ -119,13 +131,16 @@ export function checkSets(file, { specs, builds, phases = PHASES, today = new Da
     const r = records.get(`${s.class}|${s.spec}`), name = nameOf(s);
     if (![r?.set2, r?.set4].every(t => typeof t === "string" && t.trim())) { missing.push(name); continue; }
     if (!r.source || !ISO.test(r.asOf ?? "")) { invalid.push(`${name} has no source or asOf date`); continue; }
-    if (!r.reviewed) { unreviewed.push(name); continue; }
+    if (r.open?.length) unclear.push(name);
+    // A change still standing behind the text in brackets has not been folded in.
+    if (!r.reviewed) { (r.written && !/\(\d{4}-\d{2}-\d{2} [a-z ]+: /.test(`${r.set2} ${r.set4}`) ? waiting : unreviewed).push(name); continue; }
+    if (r.open?.length) { invalid.push(`${name} is reviewed but still has an open question: settle it and empty "open"`); continue; }
     if (!ISO.test(r.reviewed) || r.reviewed < r.asOf || r.reviewed > today) { invalid.push(`${name} reviewed "${r.reviewed}" must be a date from ${r.asOf} to ${today}`); continue; }
     const newest = [newestSetLineDate(s, closed), ...setLines(s, builds, target, phases).after.map(c => c.date)].reduce((a, b) => (b > a ? b : a), "");
     if (newest > r.reviewed) { behind.push(`${name} (reviewed ${r.reviewed}, set line of ${newest})`); continue; }
     ready++;
   }
-  return { target, ready, total: specs.length, missing, unreviewed, behind, invalid };
+  return { target, ready, total: specs.length, missing, unreviewed, waiting, unclear, behind, invalid };
 }
 
 /* spec.tierSet from a finished file. asOf is the review date: the day the text was last read
@@ -148,6 +163,7 @@ export function describeCheck(r) {
   const list = (label, names) => names.length ? [`  ${label} (${names.length}): ${names.join(", ")}`] : [];
   return [`${r.ready === r.total && !r.invalid.length ? "✓" : "✗"} ${r.target.season} tier sets: ${r.ready} of ${r.total} ready`,
     ...list("no set text", r.missing), ...list("not reviewed", r.unreviewed),
+    ...list("written, waiting for a person to read", r.waiting), ...list("with an open question", r.unclear),
     ...list("changed since the review", r.behind), ...list("wrong", r.invalid)].join("\n");
 }
 

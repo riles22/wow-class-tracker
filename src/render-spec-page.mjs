@@ -18,7 +18,8 @@
      test). PTR test numbers, Warcraft Logs' retained pre-season aggregates and anything
      older are counted in one sentence and left on the tracker, where each has its caveat;
    - current-season expert opinions and live game changes get their own dated sections.
-     The forecast and PTR notes stay in the interactive tracker.
+     The forecast and PTR notes stay in the interactive tracker; while a cycle is open the
+     page links to them (2026-12-25), and still prints no forecast letter.
 
    src/spec-page-template.html is presentation only (rule 4): every name, letter, number and
    date on a page is injected here, and everything data-driven passes through esc(). */
@@ -29,7 +30,8 @@ import { fileURLToPath } from "node:url";
 import { esc, scriptTagCount } from "./html-safety.mjs";
 import { staticFontsHTML } from "./fonts.mjs";
 import { PHASES, displayedLivePatch } from "./normalize.mjs";
-import { hasForecast } from "./render.mjs";
+import { hasForecast, isTuningLine } from "./render.mjs";
+import { opinionText } from "./opinions.mjs";
 import { VISIT_PIXEL_IMG_SRC, visitPixelHTML } from "./analytics.mjs";
 import { siteNoticeLinesHTML } from "./site-notice.mjs";
 import { gameSwitchHTML } from "./sister-site.mjs";
@@ -90,6 +92,9 @@ export const seasonNameOf = (phases, season = phases.liveSeason) => {
   const i = (phases.seasonOrder ?? []).indexOf(season);
   return i < 0 ? "the live season" : `Season ${i + 1}`;
 };
+/** The open cycle's label, before and after launch, when these specs have a forecast to link to. */
+export const forecastLabel = (specs, phases) => !phases.ptrSunset &&
+  specs.some(s => BRACKETS.some(([b]) => hasForecast(s.projection?.[b]))) && phases.ptr?.label;
 const joinWords = list => list.length <= 1 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`;
 
 // Use the published score visitors see. For an equal gap prefer the higher score,
@@ -175,21 +180,29 @@ function listPage(source, bracket, role) {
 }
 
 // Only the build decides which votes to omit. Group brackets only when they lose the same lists.
-function listImpact(spec, published) {
+function listImpact(spec, published, phases) {
   const scenario = published.listScenario?.rows[`${spec.class}|${spec.spec}`];
   if (!scenario) return "";
   const byLists = new Map();
+  const reasons = [];
   for (const [b, , word] of BRACKETS) {
     if (!Object.hasOwn(scenario, b)) continue;
     const before = spec.consensus[b];
     const after = scenario[b];
     const omitted = published.sources.filter(s => before.perSource.some(p => p.source === s.id) && !after?.perSource.includes(s.id));
     const names = joinWords(omitted.map(s => esc(s.name)));
+    // Say why a list from before the season is left out (2026-12-25): its own date is the reason.
+    for (const s of omitted) {
+      const written = day(listPage(s, b, spec.role)?.published);
+      if (!written || !phases.liveSince || written >= phases.liveSince) continue;
+      const date = new Date(written).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+      reasons.push(`${esc(s.name)}'s ${word} list is from <time datetime="${written}">${date}</time>, before ${esc(seasonNameOf(phases))} opened.`);
+    }
     const label = after ? `${esc(after.tier)} (${esc(after.score)}/100)` : "unrated";
     if (!byLists.has(names)) byLists.set(names, []);
     byLists.get(names).push(`${word} would ${after?.tier === before.tier ? "stay" : "be"} <b>${label}</b>`);
   }
-  const summary = [...byLists].map(([names, results]) => `Without ${names}, ${joinWords(results)}.`).join(" ");
+  const summary = [...reasons, ...[...byLists].map(([names, results]) => `Without ${names}, ${joinWords(results)}.`)].join(" ");
   return `<p class="note" data-list-impact>${summary}<br>` +
     `<a href="../#spec=${esc(specHashSlug(spec))}&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>`;
 }
@@ -419,20 +432,25 @@ function liveContext(spec, published, phases) {
   const by = opinions.map(t => {
     const credit = t.via === "discord" ? esc(t.sourceLabel || t.creator) : link(t.url, esc(t.creator));
     const scope = BRACKETS.find(([b]) => b === t.bracket)?.[1];
-    return `<li>${credit} · ${time(t.date)}${scope ? " · " + scope : ""}<br>${esc(t.claim || t.note)}</li>`;
+    return `<li>${credit} · ${time(t.date)}${scope ? " · " + scope : ""}<br>${esc(opinionText(t.claim || t.note))}</li>`;
   });
   const feed = (spec.buildChanges ?? []).filter(b =>
     b.realm === "live" && b.lines?.length && inSeason(b.date, phases)).sort(newest);
-  const updates = [feed[0], feed.find(b => b.kind === "hotfix")].filter((b, i, all) => b && all.indexOf(b) === i);
+  /* The newest entry that changes the spec, plus the newest hotfix. A small bug fix is often the
+     newest of all and used to hide the last buff or nerf on 16 pages (2026-12-25). A spec with
+     no tuning this season keeps its newest entry of any kind. */
+  const tuned = feed.find(b => b.lines.some(line => isTuningLine(line.text))) ?? feed[0];
+  const updates = [tuned, feed.find(b => b.kind === "hotfix")].filter((b, i, all) => b && all.indexOf(b) === i).sort(newest);
   const news = updates.map(b => {
     const kind = b.kind === "hotfix" ? "Hotfix" : b.kind === "patch-notes" ? "Patch notes" : "Tuning notes";
     const source = link(b.forumUrl || b.wowheadUrl, kind);
-    return `<li>${source} · ${time(b.date)}<br>${b.lines.map(line => esc(line.text)).join("<br>")}</li>`;
+    return `<li>${source} · ${time(b.date)}<br>${b.lines.map(line => esc(line.text.replace(/^[—–-]\s*/, ""))).join("<br>")}</li>`;
   });
   return {
     opinions: by.length ? `<section aria-labelledby="h-opinions"><h2 id="h-opinions">Expert commentary</h2>` +
       `<p class="note">Selected opinions from this season. Only tier lists count toward the consensus.</p><ul class="readings">${by.join("")}</ul></section>` : "",
-    news: news.length ? `<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><ul class="readings">${news.join("")}</ul></section>` : "",
+    news: news.length ? `<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2>` +
+      `<p class="note">Newest changes only. The full list is in the tracker.</p><ul class="readings">${news.join("")}</ul></section>` : "",
   };
 }
 
@@ -504,12 +522,13 @@ export function renderSpecPage(spec, published, { template, phases = PHASES, sit
     const place = Number.isFinite(score) && peers.length > 1 ? ` (${tied ? "tied for " : ""}#${rank} of ${peers.length})` : "";
     return `${letterChip(tier, `lede-${bracket}`)} in ${word}${place}`;
   }).join(" and ");
-  const cycle = !phases.ptrSunset && ["raid", "mplus"].some(b => hasForecast(spec.projection?.[b])) && phases.ptr?.label;
+  const cycle = forecastLabel([spec], phases);
+  const see = cycle ? `<a href="../#src=projection&amp;era=ptr&amp;spec=${esc(specHashSlug(spec))}">See the ${esc(cycle)} forecast</a> and check` : "Check";
   const lede = `<p class="lede">On the ${esc(meta.season)} consensus, ${esc(meta.name)} is ${summary}, among ${esc(roleGroup(spec.role))}.` +
     `${snapshot ? ` Latest snapshot ${time(snapshot)}.` : ""}${recentScores(spec, published)}</p>
-${listImpact(spec, published)}
+${listImpact(spec, published, phases)}
 <p class="cta"><a class="open" href="${esc(meta.trackerHref)}">Open ${esc(meta.name)} in the tracker</a>` +
-    `<span>${cycle ? `See the ${esc(cycle)} forecast and check` : "Check"} for patch notes, expert takes and bug reports.</span></p>`;
+    `<span>${see} for patch notes, expert takes and bug reports.</span></p>`;
 
   const history = historySection(spec, published);
   const { opinions, news } = liveContext(spec, published, phases);

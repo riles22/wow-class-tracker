@@ -69,6 +69,16 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
   **transport-induced view flips, not upstream movement** — they nonetheless fed
   consensus, the ▲▼ engine and `data/history/`, so the movement narrative for those
   dates is not trustworthy. Record which transport you used, every run.
+- **`icyveins-ptr` is ready to return for 12.2** (owner decision 2026-12-25: a written Season 3
+  list joins the forecast the day it appears, with its author named). The reviewed entry waits as
+  `preparedSources` in `src/tier-pages.mjs`. `look <dir>` reads the three pages, writes nothing, and
+  says which season each ranks. On 2026-12-25 all three still said "PTR", "Patch 12.1 / Season 2"
+  and 2026-08-09. Once one names 12.2 or Season 3 and nothing else, and its page date is from this
+  cycle (a new heading over the old letters is refused), `register icyveins-ptr <dir>`
+  adds the entry with the letters of the pages that passed, once. A page that is still on Season 2
+  waits without a date. From then on `check`, `apply-ratings` and `stamp-sources` read it like any
+  list, and the heartbeat warns after `nextSeasonList.maxAgeDays` without a read. Only the local run
+  can read it. No other test-server list may be added this way: that is a reviewed edit.
 - **`icyveins-ptr` — RETIRED at the 2026-08-18 flip** (history, kept for the next PTR
   cycle's source): it was the era-gated (`era: "ptr"`) M+-only PTR list, never in the
   consensus, feeding only the 12.1 forecast. At the flip it left the registry, the

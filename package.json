@@ -11,7 +11,7 @@
     "pretest:quiet": "npm run instructions:check",
     "prebuild": "node src/apply-community-overrides.mjs",
     "build": "node src/build.mjs",
-    "check": "npm test && npm run build",
+    "check": "npm run build && npm test",
     "test": "node --test",
     "test:quiet": "node --test --test-reporter=./src/quiet-reporter.mjs",
     "prevalidate": "node src/apply-community-overrides.mjs",

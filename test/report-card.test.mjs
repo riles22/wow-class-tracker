@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { gradeSnapshot, bandIndexer, launchPair, loadSnapshots, spearman, ndcgAtK, rankingFor, carryForward, reportWarnings,
-  GRADING_VERSION, parseReportArgs, selectReportPair, shadowOf, trialOf, rivalOf, formerOf, chanceGrade, compareListBenchmark } from "../src/report-card.mjs";
+  GRADING_VERSION, parseReportArgs, selectReportPair, shadowOf, trialOf, rivalOf, formerOf, chanceGrade, compareListBenchmark,
+  oneLetterForAll, savedModels, compareGrades, judgeModels, sideForecasts, CLEAR_GAP } from "../src/report-card.mjs";
 import { readFile, mkdtemp, mkdir, writeFile, copyFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -500,6 +501,12 @@ test("chanceGrade sets the chances a forecast gave beside how often S or A came"
   assert.deepEqual(graded.thirds, [{ n: 1, said: 0.3, happened: 1 }, { n: 1, said: 0.6, happened: 1 }, { n: 1, said: 0.9, happened: 0 }], "A−, A and A+ all count as A");
   assert.ok(Math.abs(graded.error - (0.49 + 0.16 + 0.81) / 3) < 1e-12);
   assert.ok(Math.abs(graded.flat - 2 / 9) < 1e-12, "one flat chance of two in three");
+  assert.equal(graded.typical, null, "a forecast saved without the no-evidence chances is graded and says they are missing");
+  for (const spec of Object.values(forecast.specs)) for (const cell of Object.values(spec.projection)) if (cell?.chance != null) cell.typical = 0.6;
+  assert.ok(Math.abs(chanceGrade(forecast, actual).typical - (0.16 + 0.16 + 0.36) / 3) < 1e-12);
+  assert.equal(chanceGrade(forecast, actual).error, graded.error);
+  delete forecast.specs["Mage|Fire"].projection.raid.typical;
+  assert.equal(chanceGrade(forecast, actual).typical, null, "one missing cell would compare different specs");
   for (const model of [{}, { "Mage|Fire": { projection: { raid: { tier: "A", score: 60 } } } }]) {
     assert.equal(chanceGrade(snap("2026-08-11", model), actual), null, "a forecast from before v18 printed no chance");
   }
@@ -536,23 +543,25 @@ test("only gradeable common pairs count toward either side of the list benchmark
   assert.equal(compare(), null, "a historical freeze never gains a benchmark after settlement");
 });
 
+// A throwaway checkout holding only what the command reads. Returns the writer of its history.
+async function cliRoot(dir, keys) {
+  await mkdir(path.join(dir, "src"));
+  await mkdir(path.join(dir, "data", "history"), { recursive: true });
+  for (const file of ["report-card.mjs", "prediction-scorecard.mjs"]) await copyFile(path.join(ROOT, "src", file), path.join(dir, "src", file));
+  await writeFile(path.join(dir, "data", "scales.json"), JSON.stringify(SCALES));
+  await writeFile(path.join(dir, "data", "specs.json"), JSON.stringify(keys.map(key => ({ class: key.split("|")[0], spec: key.split("|")[1], role: "DPS" }))));
+  return s => writeFile(path.join(dir, "data", "history", `${s.date}.json`), JSON.stringify(s));
+}
+
 test("CLI prints the shadow beside the published grade when the frozen snapshot carries one", async () => {
   const dir = await mkdtemp(path.join(tmpdir(), "report-card-shadow-"));
   try {
-    await mkdir(path.join(dir, "src"));
-    await mkdir(path.join(dir, "data", "history"), { recursive: true });
-    await copyFile(path.join(ROOT, "src", "report-card.mjs"), path.join(dir, "src", "report-card.mjs"));
-    await copyFile(path.join(ROOT, "src", "prediction-scorecard.mjs"), path.join(dir, "src", "prediction-scorecard.mjs"));
-    await writeFile(path.join(dir, "data", "scales.json"), JSON.stringify(SCALES));
-    await writeFile(path.join(dir, "data", "specs.json"), JSON.stringify([
-      { class: "Druid", spec: "Balance", role: "DPS" }, { class: "Mage", spec: "Fire", role: "DPS" },
-      { class: "Rogue", spec: "Outlaw", role: "DPS" }]));
+    const write = await cliRoot(dir, ["Druid|Balance", "Mage|Fire", "Rogue|Outlaw"]);
     // Three DPS cells: rankingFor needs a cohort of three before it prints a ranking line.
     const live = { "Druid|Balance": { consensus: { raid: "B" }, scores: { raid: 45 } },
       "Mage|Fire": { consensus: { raid: "A" }, scores: { raid: 60 } },
       "Rogue|Outlaw": { consensus: { raid: "S" }, scores: { raid: 90 } } };
     const cell = (key, p, s) => ({ ...live[key], projection: { raid: p }, shadowProjection: { raid: s }, trialProjection: { raid: s }, rivalProjection: { raid: s }, formerProjection: { raid: s } });
-    const write = s => writeFile(path.join(dir, "data", "history", `${s.date}.json`), JSON.stringify(s));
     await write(snap("2027-01-01", {
       "Druid|Balance": cell("Druid|Balance", { tier: "S", score: 90, chance: 0.9 }, { tier: "B", score: 45 }),
       "Mage|Fire": cell("Mage|Fire", { tier: "A", score: 60, chance: 0.6 }, { tier: "A", score: 62 }),
@@ -568,8 +577,113 @@ test("CLI prints the shadow beside the published grade when the frozen snapshot 
     assert.match(out, /trial v16 .*v15 raid .*the same model plus raid testing, unpublished/, "set beside the model it extends, not the published one");
     assert.match(out, /rival v15 .*the other design, frozen beside v18/);
     assert.match(out, /former v17 .*published before v18, frozen beside it/);
-    assert.match(out, /chance of S or A: said 30%, happened 100% \(1\) · said 60%, happened 100% \(1\) · said 90%, happened 0% \(1\) · squared error 0\.487 \(one flat chance for all: 0\.222\)/);
+    assert.match(out, /chance of S or A: said 30%, happened 100% \(1\) · said 60%, happened 100% \(1\) · said 90%, happened 0% \(1\) · squared error 0\.487 \(lower is better; the chance with no evidence: not saved with this forecast; one flat chance for all, known only afterwards: 0\.222\)/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+/* The simplest guess (2026-12-25): one letter for every spec, fixed by rule before the 12.2 grades. */
+test("oneLetterForAll gives every spec the most common live main letter, and a tie takes the better one", () => {
+  const live = letters => snap("2027-01-01", Object.fromEntries(letters.map((pair, i) => [`C|${i}`,
+    { consensus: { raid: pair[0], mplus: pair[1] }, scores: { raid: 50, mplus: 50 }, projection: { raid: { tier: "S", score: 90 } } }])));
+  const forecast = live([["A+", "A"], ["A-", "B"], ["B", "C"]]), original = structuredClone(forecast);
+  const guess = oneLetterForAll(forecast);
+  assert.equal(guess.letter, "A", "A−, A and A+ count as A: three, against two B and one C");
+  assert.deepEqual(guess.specs["C|2"].projection, { raid: { tier: "A", score: null }, mplus: { tier: "A", score: null } }, "both brackets of every spec");
+  assert.deepEqual(forecast, original, "the saved forecast is not changed");
+  assert.equal(oneLetterForAll(live([["B", "B"], ["A", "A"], ["C", null]])).letter, "A", "two each: the better letter");
+  assert.equal(oneLetterForAll(live([["C", "C"], ["B", "B"], ["S", null]])).letter, "B", "whichever came first in the file");
+  assert.equal(oneLetterForAll(live([[null, null]])), null, "no live letters, no guess");
+  const settled = snap("2027-01-16", { "C|0": { consensus: { raid: "A", mplus: "S" }, scores: { raid: 60, mplus: 90 } },
+    "C|1": { consensus: { raid: "C", mplus: "A+" }, scores: { raid: 20, mplus: 80 } } });
+  const grade = gradeSnapshot(guess, settled, SCALES, { specs: [] });
+  assert.deepEqual([grade.overall.exact, grade.overall.n, grade.overall.meanAbsBands], [1, 4, 1.25], "0, 2, 2 and 1 steps off");
+  assert.deepEqual(Object.keys(rankingFor(gradeSnapshot(guess, settled, SCALES, { specs: ["0", "1", "2"].map(spec => ({ class: "C", spec, role: "DPS" })) }).rows))
+    .filter(k => !k.endsWith("top-tier")), [], "one letter for all has no order to grade");
+});
+
+/* The rule for the 12.2 grades (docs/s3-flip-runbook.md, step 26), written before the freeze. */
+test("the models are judged on damage specs: order first, then the average miss, and a small gap is a tie", () => {
+  assert.equal(CLEAR_GAP, 0.2, "the runbook, the report card and this rule say the same number");
+  const grade = (raid, mplus, miss, healers = 0) => ({ ranking: { "raid/DPS": { spearman: raid }, "mplus/DPS": { spearman: mplus },
+    "raid/Healer": { spearman: healers } }, byRole: { DPS: { meanAbsBands: miss }, Healer: { meanAbsBands: 1 - healers } } });
+  const read = (a, b) => { const c = compareGrades(a, b); return c && [c.result, c.by]; };
+  assert.deepEqual(read(grade(0.7, 0.5, 0.8), grade(0.5, 0.3, 0.8)), ["ahead", "order"], ".20 is a clear gap, as written");
+  assert.deepEqual(read(grade(0.7, 0.5, 0.8), grade(0.5, 0.32, 0.8)), ["tie", null], ".19 is not");
+  assert.deepEqual(read(grade(0.7, 0.5, 0.8), grade(0.5, 0.306, 0.8)), ["tie", null], "nor is .197: the rule says under .20");
+  assert.deepEqual(read(grade(0.7, 0.5, 0.8), grade(0.6, 0.5, 0.6)), ["behind", "miss"], "order ties, so the miss decides");
+  assert.deepEqual(read(grade(0.7, 0.5, 0.8), grade(0.2, 0.2, 0.3)), ["ahead", "order"], "a clear order settles it, whatever the miss");
+  assert.deepEqual(read(grade(0.5, 0.5, 0.8, -1), grade(0.5, 0.5, 0.8, 1)), ["tie", null], "healers never decide");
+  assert.equal(read(grade(0.5, 0.5, 0.8), grade(null, 0.5, 0.8)), null, "an order that could not be measured is not a loss");
+  const fewer = grade(0.1, 0.1, 0.8); fewer.byRole.DPS.n = 53;
+  assert.equal(read(grade(0.5, 0.5, 0.8), fewer), null, "nor is a grade over fewer specs a win");
+
+  const good = grade(0.8, 0.8, 0.5), better = grade(0.9, 0.9, 0.4), bad = grade(0.4, 0.4, 0.9);
+  const at = (published, ...others) => [{ version: 18, grade: published }, ...others.map(([version, g]) => ({ version, grade: g }))];
+  const judge = (...checkpoints) => { const j = judgeModels(checkpoints); return [j.state, j.candidates]; };
+  assert.deepEqual(judge(at(bad, [17, good])), ["waiting", []], "one checkpoint decides nothing");
+  assert.deepEqual(judge(at(bad, [17, good]), at(good, [17, good])), ["keep", []], "a clear loss once is not enough");
+  assert.deepEqual(judge(at(bad, [17, good], [15, bad]), at(bad, [17, bad], [15, good])), ["keep", []], "nor to two different models");
+  assert.deepEqual(judge(at(bad, [17, good], [15, better], [13, bad]), at(bad, [17, good], [15, better], [13, bad])), ["candidate", [15, 17]], "the best order first");
+  assert.deepEqual(judge(at(good), at(good)), ["unknown", []], "nothing to compare with");
+});
+
+test("the side check takes the first forecast saved from each date, before the freeze, and only in its own cycle", () => {
+  const day = (date, phase = "12.2-ptr") => ({ date, phase, specs: {} });
+  const saved = [day("2027-02-03"), day("2026-12-23"), day("2027-01-16"), day("2026-12-24"), day("2027-01-17"), day("2027-02-15"), day("2027-02-25", "12.2-live")];
+  const picked = (list, freeze = day("2027-02-15")) => sideForecasts(list, freeze).map(s => s.forecast?.date ?? null);
+  assert.deepEqual(picked(saved), ["2026-12-24", "2027-01-16", "2027-02-03"]);
+  assert.deepEqual(picked(saved.filter(s => !s.date.startsWith("2027-01"))), ["2026-12-24", null, "2027-02-03"], "a missed date never borrows the next one's");
+  assert.deepEqual(picked(saved, day("2027-02-03")), ["2026-12-24", "2027-01-16", null], "the freeze is not its own side check");
+  assert.deepEqual(picked(saved, day("2027-02-15", "12.1-ptr")), []);
+});
+
+test("CLI sets five models and two baselines side by side, applies the rule and adds the side check", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "report-card-rule-"));
+  try {
+    const keys = ["A|1", "B|2", "C|3", "D|4", "E|5", "F|6"], letters = ["S", "A+", "A", "B", "B", "C"], points = [95, 80, 65, 50, 45, 20];
+    const write = await cliRoot(dir, keys);
+    // Spec i settles at letters[i] and points[i]. A model that is right says so; a reversed one gives it the last spec's.
+    const both = f => ({ raid: f(), mplus: f() });
+    const right = [0, 1, 2, 3, 4, 5], reversed = [5, 4, 3, 2, 1, 0];
+    const cell = (order, i, chance) => both(() => ({ tier: letters[order[i]], score: points[order[i]], confidence: "low", ...chance }));
+    const state = (published, chance) => Object.fromEntries(keys.map((key, i) => [key, {
+      consensus: both(() => "B"), scores: both(() => 50),
+      projection: cell(published, i, chance), formerProjection: cell(right, i), rivalProjection: cell(reversed, i),
+      trialProjection: cell(reversed, i), shadowProjection: cell(reversed, i) }]));
+    const versions = { consensusVersion: 2, projectionVersion: 18, shadowProjectionVersion: 13, trialProjectionVersion: 16, rivalProjectionVersion: 15, formerProjectionVersion: 17 };
+    await write(snap("2026-12-24", state(right), { phase: "12.2-ptr", ...versions }));
+    await write(snap("2027-02-15", state(reversed, { chance: 0.9, typical: 0.5 }), { phase: "12.2-ptr", frozen: true, ...versions }));
+    const outcome = Object.fromEntries(keys.map((key, i) => [key, { consensus: both(() => letters[i]), scores: both(() => points[i]) }]));
+    const live = date => write(snap(date, outcome, { phase: "12.2-live", consensusVersion: 2 }));
+    await live("2027-02-25"); await live("2027-03-11");
+    const run = (...args) => execFileSync(process.execPath, [path.join(dir, "src", "report-card.mjs"), ...args], { cwd: dir, encoding: "utf8" });
+    const first = run();
+    assert.match(first, /mode: GRADE/);
+    assert.match(first, /v18 published +-1\.00 +2\.33 +-1\.00 4\/5 +-1\.00 4\/5 .* 2\.33 +0\/12/);
+    assert.match(first, /v17 former +1\.00 +0\.00 +1\.00 5\/5 +1\.00 5\/5 .* 0\.00 +12\/12/);
+    for (const row of [/v15 rival +-1\.00/, /v16 trial +-1\.00/, /v13 shadow +-1\.00/, /old tiers +—/]) assert.match(first, row);
+    assert.match(first, /B for all +— +1\.17 .* 4\/12/, "a letter for all has a miss and a count, never an order");
+    assert.match(first, /the chance with no evidence: 0\.250;/);
+    assert.match(first, /A gap under 0\.20 is a tie\. A tie keeps v18\./);
+    assert.match(first, /\+14 days: v18 against v17: behind on order by 2\.00 · v15: tie · v16: tie · v13: tie/);
+    assert.match(first, /both checkpoints: one is still to come/);
+    assert.match(first, /SIDE CHECK, not a grade: the forecast as saved on 2026-12-24[\s\S]*v18 published +1\.00[\s\S]*v17: tie · v15: ahead on order/);
+    assert.match(first, /SIDE CHECK, not a grade: no forecast was saved for 2027-01-15/);
+    await live("2027-03-25");
+    assert.match(run("--settled", "2027-03-25"), /\+28 days: [\s\S]*both checkpoints: v17 did clearly better at both\. Nothing changes until the owner decides/);
+    const drift = run("--settled", "2027-02-25");
+    assert.match(drift, /No verdict here/);
+    assert.doesNotMatch(drift, /both checkpoints:|SIDE CHECK|for all  /);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("savedModels names every model a snapshot holds, the published one first", () => {
+  const older = snap("2026-08-11", {});
+  assert.deepEqual(savedModels(older).map(m => [m.name, m.version]), [["published", 4]], "an older forecast holds only itself");
+  const five = snap("2027-01-01", {}, { projectionVersion: 18, shadowProjectionVersion: 13, trialProjectionVersion: 16, rivalProjectionVersion: 15, formerProjectionVersion: 17 });
+  assert.deepEqual(savedModels(five).map(m => m.version), [18, 17, 15, 16, 13]);
 });

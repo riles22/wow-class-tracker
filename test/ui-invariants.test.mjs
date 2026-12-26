@@ -33,13 +33,16 @@ import { createServer } from "node:http";
 import { once } from "node:events";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { specHashSlug, specPageName } from "../src/render-spec-page.mjs";
+import { forecastLabel, specHashSlug, specPageName } from "../src/render-spec-page.mjs";
 import { fileFor } from "../src/serve.mjs";
 import { displayedLivePatch } from "../src/normalize.mjs";
 import { readPageData } from "../src/payload-pack.mjs";
 import { VISIT_COUNTER, VISIT_COUNTER_HOSTS, withoutVisitCounting } from "../src/analytics.mjs";
 import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
+import { preparedSources, registerSource } from "../src/tier-pages.mjs";
+import { loadData } from "../src/validate.mjs";
 import { plantLeaderboards, plantedCoverage } from "./fixtures/leaderboard-rows.mjs";
+import { startingCoverage } from "../src/wcl-coverage.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist", "index.html");
@@ -126,6 +129,9 @@ const fcPatchOf = meta => {
   if (ph.ptr) return String(ph.ptr.label ?? ph.ptr.marker ?? "").replace(/\s+PTR$/i, "");
   return ph.seasonLabels?.[ph.seasonOrder?.[ph.seasonOrder.indexOf(ph.liveSeason) + 1]] ?? ph.liveLabel;
 };
+/* The season switch has closed the cycle the saved forecast is from. In launch week the saved letters
+   are on the page too, but its views still work as they did on the PTR (FC_SWITCHED, 2026-12-25). */
+const switched = meta => !!meta.frozenForecast && !meta.phases.ptr;
 /* A forecast cell with nothing to go on prints no letter. In v17 that was every cell without
    evidence from the coming patch; since v18 (2026-12-23) only a cell that lacks live results too.
    How many cells that is moves nightly, so tests ask these two instead of counting on one. */
@@ -150,22 +156,30 @@ const ui = (name, fn, hash = "") => test(name, skipOpts, async t => {
    with none (the switch removes the old season's, 2026-12-21), and its first weeks may bring
    only a few. Then these tests run on a copy of the site built from planted rows instead of
    skipping; on every other day they read the published page. */
-let wclRoot = null, wclFile = null;
+let wclFile = null;
+const copies = [];
+/* The site built in a copy from changed data: `change` gets the specs, and returns them with a collection receipt. */
+async function siteWith(change) {
+  const { mkdtemp, cp, readFile, writeFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const root = await mkdtemp(path.join(tmpdir(), "tracker-wcl-"));
+  copies.push(root);
+  for (const dir of ["data", "src"]) await cp(path.join(ROOT, dir), path.join(root, dir), { recursive: true });
+  const at = f => path.join(root, "data", f), { specs, coverage } = change(JSON.parse(await readFile(at("specs.json"), "utf8")));
+  await writeFile(at("specs.json"), JSON.stringify(specs));
+  await writeFile(at("wcl-coverage.json"), JSON.stringify(coverage));
+  const { build } = await import("../src/build.mjs");
+  return (await build(root)).outPath;
+}
 const wclPage = () => wclFile ??= (async () => {
   const data = payload();
   const rows = bracket => data.specs.reduce((n, s) => n + (s.metrics ?? []).filter(m =>
     m.bracket === bracket && m.sample?.kind === "leaderboard-entries").length, 0);
   if (data.wclCoverage && LIVE_LEADERBOARDS.brackets.every(cfg => rows(cfg.bracket) >= cfg.minRows)) return DIST;
-  const { mkdtemp, cp, readFile, writeFile } = await import("node:fs/promises");
-  const { tmpdir } = await import("node:os");
-  wclRoot = await mkdtemp(path.join(tmpdir(), "tracker-wcl-"));
-  for (const dir of ["data", "src"]) await cp(path.join(ROOT, dir), path.join(wclRoot, dir), { recursive: true });
-  const at = f => path.join(wclRoot, "data", f), now = new Date().toISOString();
-  const specs = plantLeaderboards(JSON.parse(await readFile(at("specs.json"), "utf8")), now);
-  await writeFile(at("specs.json"), JSON.stringify(specs));
-  await writeFile(at("wcl-coverage.json"), JSON.stringify(plantedCoverage(specs, now)));
-  const { build } = await import("../src/build.mjs");
-  return (await build(wclRoot)).outPath;
+  return siteWith(stored => {
+    const now = new Date().toISOString(), specs = plantLeaderboards(stored, now);
+    return { specs, coverage: plantedCoverage(specs, now) };
+  });
 })();
 const wclUi = (name, fn) => test(name, skipOpts, async t => {
   const file = await wclPage(), { page, errors } = await newPage("", file);
@@ -179,7 +193,7 @@ const wclUi = (name, fn) => test(name, skipOpts, async t => {
 
 test.after(async () => {
   if (browser) await browser.close();
-  if (wclRoot) await (await import("node:fs/promises")).rm(wclRoot, { recursive: true, force: true });
+  for (const root of copies) await (await import("node:fs/promises")).rm(root, { recursive: true, force: true });
 });
 
 /* Drive the View control for any source id. The rebrand replaced the per-source
@@ -310,17 +324,17 @@ ui("ratings summary and baseline labels follow the selected view on desktop and 
     if (grades.length) assert.ok((await page.locator("#active-key").innerText()).includes(`${low} of ${grades.length}`));
     const live = grades.filter(x => x.p.confidence === "prior-only" && x.p.parts?.points).length;
     if (live) assert.ok((await page.locator("#active-key").innerText()).includes(`${live} ${live === 1 ? "rests" : "rest"} on live results alone`));
-    if (!data.meta.frozenForecast)
+    if (!switched(data.meta))
       assert.equal(await page.locator(".row .fc-none:visible").count(), cells.filter(x => !hasRead(x.p) && x.c).length);
     const labelled = await page.locator(".row").evaluateAll(rows=>rows.map(row=>[Number(row.dataset.idx),
       ...[...row.querySelectorAll(".tiercell")].map(c=>c.querySelector(".fc-live")?.lastChild.textContent ?? null)]));
     for(const [idx,...labels] of labelled){
       const spec = data.specs[idx];
-      assert.deepEqual(labels,["raid","mplus"].map(b=>!data.meta.frozenForecast && spec.projection?.[b] && spec.consensus?.[b]
+      assert.deepEqual(labels,["raid","mplus"].map(b=>!switched(data.meta) && spec.projection?.[b] && spec.consensus?.[b]
         ? "Live " + spec.consensus[b].tier : null));
     }
-    if (unread && !data.meta.frozenForecast) {
-      assert.ok((await page.locator("#active-key").innerText()).includes(`to go on yet (${unread})`));
+    if (unread && !switched(data.meta)) {
+      assert.ok((await page.locator("#active-key").innerText()).includes(`to go on${data.meta.frozenForecast ? "" : " yet"} (${unread})`));
       const row = page.locator(".row:has(.fc-none)").first();
       assert.match(await row.locator(".spec-txt").getAttribute("aria-label"), /no read yet, live consensus/);
       assert.equal(await row.locator(".tiercell:has(.fc-none) .tier").first().isVisible(), false, "the label stands in for the letter");
@@ -535,7 +549,7 @@ ui("consensus and projection views render their own computed tiers", async page 
   if (bare) assert.equal((await tiersOf(page, bare.class, bare.spec))[0], "—", "a cell with nothing from the coming patch prints no letter");
 
   // Unread specs follow the read ones, in the order of the live grades their cells show.
-  if (!data.meta.frozenForecast) {
+  if (!switched(data.meta)) {
     const order = await page.evaluate(() => {
       const mean = (s, of) => { const xs = ["raid", "mplus"].map(b => of(s, b)?.score).filter(Number.isFinite); return xs.length ? xs.reduce((a, c) => a + c) / xs.length : null; };
       return ["DPS", "Healer", "Tank"].map(role => [...document.querySelectorAll(".row.clickable")].map(r => SPECS[r.dataset.idx]).filter(s => s.role === role)
@@ -690,15 +704,15 @@ ui("the What-changed strip agrees with the arrows the grid actually draws", asyn
     }
     return out;
   });
-  const shownLanes = Object.entries(labelled).filter(([, v]) => v);
+  const told = Object.entries(labelled).filter(([, v]) => v);
+  const shownLanes = told.filter(([, label]) => !/baseline established/i.test(label));
   /* The BASELINE-ESTABLISHED state is a third possibility, not a failure (2026-08-15). When
      the movement baseline sits across a version boundary — which the flip's mandatory
      CONSENSUS_VERSION bump guarantees — no lane can be compared, and the strip deliberately
      renders an explanation instead of arrows. It names no lane because it is not narrating
      one, so the lane-name assertion below must not apply to it. Before the strip had that
      message it hid entirely and this test red at the flip state on the sanity line. */
-  const boundaryOnly = shownLanes.length > 0 &&
-    shownLanes.every(([, label]) => /baseline established/i.test(label));
+  const boundaryOnly = told.length > 0 && !shownLanes.length;
   /* A FOURTH honest shape (2026-08-19): the payload really has no movement in EITHER lane,
      so both strips are correctly hidden and there is nothing for either to narrate.
      Demanding movement here asserted the DATASET rather than the code — the same mistake
@@ -760,6 +774,29 @@ ui("on the day the forecast's method changes, its strip says so and never claims
   assert.doesNotMatch(await read("consensus", changed), /new method|new way/, "the live lists are read as before");
   assert.doesNotMatch(await read("projection", { ...changed, projection: true }), /new method|new way/, "one update later the arrows are back");
   assert.doesNotMatch(await read("projection", null), /new method|new way/, "nor without a baseline");
+});
+
+/* The first update of a new season has no earlier letters on its scale. The strip said so only when it
+   had nothing else to tell, and with one new opinion it read "▲0 ▼0 tier moves" instead (2026-12-26). */
+ui("the first update of a season says that its baseline is new, also beside fresh info", async page => {
+  const read = (source, consensus, fresh) => page.evaluate(([source, consensus, fresh]) => {
+    META.movementScope = { consensus, ranks: true, projection: true };
+    for (const s of SPECS) { s.movement = s.projMovement = null; if (s.ptrDummy) s.ptrDummy.rankDelta = 0; }
+    newInfoFor = s => fresh && s === SPECS[0] ? { label: "fixture" } : null;
+    document.querySelector(`#srcseg button[data-source="${source}"]`)?.click();
+    renderChanges();
+    const host = document.getElementById("changes");
+    return host.hidden ? "" : host.textContent.replace(/\s+/g, " ").trim();
+  }, [source, consensus, fresh]);
+  for (const fresh of [false, true]) {
+    const strip = await read("consensus", false, fresh);
+    assert.match(strip, /^What changed Season \d+ baseline established/);
+    assert.match(strip, /nothing to compare yet rather than nothing having moved/);
+    assert.doesNotMatch(strip, /[▲▼]|No Consensus tier moves/);
+    assert.equal(/1 specs with fresh info/.test(strip), fresh);
+  }
+  assert.match(await read("consensus", true, true), /▲0 ▼0 tier moves/, "an ordinary quiet update counts its arrows");
+  assert.doesNotMatch(await read("projection", false, true), /baseline established/, "the forecast's own letters are compared as before");
 });
 
 ui("a deep link restores view state and the named drawer", async page => {
@@ -838,14 +875,18 @@ ui("the movers strip uses the displayed forecast and its actual inputs", async (
   const data = payload();
   const expected = [];
   /* Part of the gap to live is only the pull toward the role's average, which is not news from the
-     patch. While the forecast is live a spec is listed when the patch's own evidence, everything but
-     how it does today, points the same way (2026-12-23). A frozen record lists every letter change. */
+     patch. Until the season switch a spec is listed only when the points from the patch's own
+     evidence, everything but how it does today, change its letter and point the way it moved
+     (2026-12-25), and those points are what it prints. After it the saved record lists every
+     letter change. */
+  const letterAt = score => data.scales.consensus.bands.find(b => score >= b.min)?.tier;
   const fromPatch = p => Object.entries(p.parts?.points ?? {}).reduce((sum, [k, n]) => k === "standing" || k === "keys" ? sum : sum + n, 0);
   for (const s of data.specs) for (const b of ["raid", "mplus"]) {
     const p = s.projection?.[b], c = s.consensus?.[b];
     if (hasRead(p) && p.score != null && c?.score != null && p.tier && c.tier && p.tier !== c.tier) {
       const delta = p.score - c.score;
-      if (data.meta.frozenForecast || Math.sign(fromPatch(p)) === Math.sign(delta)) expected.push({ cls: s.class, spec: s.spec, delta });
+      if (switched(data.meta)) expected.push({ cls: s.class, spec: s.spec, delta });
+      else if (Math.sign(fromPatch(p)) === Math.sign(delta) && letterAt(p.score - fromPatch(p)) !== p.tier) expected.push({ cls: s.class, spec: s.spec, delta: fromPatch(p) });
     }
   }
   /* A cycle that has just opened reads only its own evidence (2026-12-01, audit F8), and
@@ -866,18 +907,20 @@ ui("the movers strip uses the displayed forecast and its actual inputs", async (
     const patch = fcPatchOf(data.meta);
     assert.deepEqual(await page.locator("#movers .d-h").allTextContents(), [`Rising into ${patch}`, `Falling into ${patch}`]);
     const note = await page.locator("#movers .mvr-note").textContent();
-    assert.ok(note.includes(await page.evaluate(() => forecastBasisSentence())));
+    const saved = data.meta.frozenForecast;
+    assert.ok(note.includes(saved ? `saved on ${saved.date}, before release` : await page.evaluate(() => forecastBasisSentence())), note);
     const [now, missing = ""] = note.split("Not in it yet:");
-    for (const [key, name] of [["ptrList", `outside ${patch} tier lists`], ["testing", "PTR M+ test logs"], ["panel", "class specialists"]]) {
+    if (!saved) for (const [key, name] of [["ptrList", `outside ${patch} tier lists`], ["testing", "PTR M+ test logs"], ["panel", "class specialists"]]) {
       const read = data.specs.some(s => ["raid", "mplus"].some(b => s.projection?.[b]?.parts?.points?.[key] != null));
       assert.ok((read ? now : missing).includes(name), `${name} must be named as ${read ? "in" : "missing from"} the forecast: ${note}`);
     }
-    assert.ok(note.includes(`A spec is listed only when its ${patch} evidence points the same way.`));
+    assert.ok(note.includes(`Points show how far ${patch} evidence alone moves our score. A spec is listed only when those points change its letter and point the same way as its move from live.`), note);
+    assert.match(await page.locator("#movers summary").textContent(), new RegExp(`specs change tier because of ${reEsc(patch)} evidence`));
   }
   await page.waitForTimeout(150);
   const shown = await page.evaluate(() => [...document.querySelectorAll("#movers .mvr")].map(b => ({
     cls: b.dataset.cls, spec: b.dataset.spec,
-    delta: +(/(-?\d+) pts/.exec(b.textContent)?.[1] ?? NaN),
+    delta: +(/(-?\d+) pts?/.exec(b.textContent)?.[1] ?? NaN),
   })));
   assert.ok(shown.length > 0, "expected movers rows");
 
@@ -913,7 +956,7 @@ ui("the movers strip uses the displayed forecast and its actual inputs", async (
   assert.equal(claimed, realSpecs, `summary says ${claimed} specs, real count is ${realSpecs}: "${summary.trim()}"`);
   assert.ok(claimed <= data.specs.length, "a spec count can never exceed the roster");
 
-  if (data.meta.frozenForecast) {
+  if (switched(data.meta)) {
     // B6: post-flip everything IS the live view and the frozen record renders in it —
     // hiding the strip would hide exactly the record the report card grades.
     assert.equal(await page.evaluate(() => document.getElementById("movers").hidden), false,
@@ -925,6 +968,53 @@ ui("the movers strip uses the displayed forecast and its actual inputs", async (
     assert.equal(await page.evaluate(() => document.getElementById("movers").hidden), true,
       "the movers strip must be era-gated out of a 12.0.7-only view");
   }
+});
+
+/* Planted, so each rule of the strip is met on every night's data: a spec that only drifted toward
+   its role's average, one whose evidence was too weak to change the letter, one it pulled the other
+   way, and four that count, whose order by evidence is not their order by gap. */
+ui("the movers strip lists and ranks specs by the points the coming patch's evidence adds", async (page, t) => {
+  const { phases, frozenForecast } = payload().meta;
+  if (!phases.ptr || frozenForecast) return t.skip("the forecast column is not a live computation");
+  const result = await page.evaluate(() => {
+    SCALES.consensus.bands = [{ min: 80, tier: "S" }, { min: 60, tier: "A" }, { min: 40, tier: "B" }, { min: 0, tier: "C" }];
+    const letter = n => SCALES.consensus.bands.find(b => n >= b.min).tier;
+    // [name, live score, forecast score, live standing's points, evidence's points]
+    const plan = [["Drift", 20, 62, 0, 0], ["Weak", 20, 75, 5, 10], ["Against", 90, 70, -5, 15],
+      ["Big", 55, 85, 2, 30], ["Bigger gap", 10, 82, 1, 5], ["Down", 85, 58, 0, -9], ["One", 85, 79, 0, -1]];
+    SPECS.forEach((s, i) => {
+      const [, live, score, standing, panel] = plan[i] ?? [];
+      s.projection = s.consensus = null;
+      if (live == null) return;
+      s.spec = plan[i][0];
+      s.consensus = { raid: { tier: letter(live), score: live, perSource: [] }, mplus: null };
+      s.projection = { raid: { tier: letter(score), score, confidence: "low", basis: "", parts: { evidenceWeight: .5, points: { standing, panel } } }, mplus: null };
+    });
+    renderMovers();
+    const cols = [...document.querySelectorAll("#movers .chlist")];
+    return { summary: document.querySelector("#movers summary").textContent, rows: cols.map(col => [...col.querySelectorAll(".mvr")].map(b =>
+      [b.dataset.spec, b.querySelector(".mvr-t").textContent, b.querySelector(".mvr-d").textContent])) };
+  });
+  assert.deepEqual(result.rows, [[["Big", "B → S", "+30 pts"], ["Bigger gap", "C → S", "+5 pts"]],
+    [["Down", "S → B", "-9 pts"], ["One", "S → A", "-1 pt"]]]);
+  assert.match(result.summary, new RegExp(`4 of ${payload().specs.length} specs change tier because of`));
+});
+
+/* One list can move many specs at once, and the strip then reads as if the specs had changed
+   (2026-12-25). The build names the lists; the forecast's own strip has other inputs. */
+ui("What changed names the lists behind the consensus moves, and never the forecast's", async page => {
+  assert.equal(typeof payload().meta.movesFrom, "string", "the build writes the sentence, empty when nothing moved");
+  const read = (source, from) => page.evaluate(([source, from]) => {
+    META.movesFrom = from;
+    META.movementScope = { consensus: true, ranks: true, projection: true };
+    SPECS.forEach((s, i) => { s.movement = s.projMovement = i ? null : { raid: { delta: 1, was: "C", since: "2030-01-14" } }; });
+    state.source = source;
+    renderChanges();
+    return document.getElementById("changes").textContent;
+  }, [source, from]);
+  assert.match(await read("consensus", "All 3 changes come from <i>One</i>'s list."), /All 3 changes come from <i>One<\/i>'s list\./);
+  assert.doesNotMatch(await read("projection", "All 3 changes come from One's list."), /changes come from/);
+  assert.doesNotMatch(await read("consensus", ""), /undefined|changes come from/);
 });
 
 ui("a change-strip row drills through even when a filter is hiding that spec", async page => {
@@ -1073,7 +1163,9 @@ test("no agent-writable field can inject markup or a handler into the rendered p
     // Poison the prose of a spec that already HAS a creator take, so every sink in one
     // drawer renders at once.
     const takes = await load("creator-takes.json");
-    const victim = takes.takes.find(x => !x.superseded) ?? takes.takes[0];
+    // The newest one: the page leaves out opinions from before the live season (2026-12-25).
+    const newest = list => list.filter(x => !x.superseded).sort((a, b) => b.date.localeCompare(a.date))[0];
+    const victim = newest(takes.takes) ?? takes.takes[0];
     const specs = await load("specs.json");
     const s = specs.find(x => x.class === victim.class && x.spec === victim.spec) ?? specs[0];
 
@@ -1102,7 +1194,10 @@ test("no agent-writable field can inject markup or a handler into the rendered p
     await save("specs.json", specs);
 
     victim.claim = TEXT_BREAK;                 // creator/class/spec left intact on purpose
-    const note = takes.metaNotes?.[0];
+    // Both halves of its context: the part beside the date, and the part behind the fold.
+    victim.patchContext += ` ${TEXT_BREAK}`;
+    victim.patchContext = victim.patchContext.replace(/^(.*?(?: — |$))/, `$1${MARK}<img src=x onerror=window.__pwned=1>. `);
+    const note = newest(takes.metaNotes ?? []);
     if (note) note.note = ATTR_BREAK;
     await save("creator-takes.json", takes);
 
@@ -1143,10 +1238,11 @@ test("no agent-writable field can inject markup or a handler into the rendered p
     try {
       await page.goto("file://" + hostile);
       await page.waitForFunction(pageStarted, null, { timeout: 15000 });
-      await page.evaluate(spec => {
+      // By class and spec: an opinion about Holy Priest opened Holy Paladin, and the probe saw nothing.
+      await page.evaluate(([cls, spec]) => {
         [...document.querySelectorAll(".row.clickable")]
-          .find(r => r.querySelector(".spec-txt")?.textContent.trim() === spec)?.click();
-      }, s.spec);
+          .find(r => SPECS[r.dataset.idx].class === cls && SPECS[r.dataset.idx].spec === spec)?.click();
+      }, [s.class, s.spec]);
       await page.waitForTimeout(700);
 
       const found = await page.evaluate(mark => ({
@@ -1178,7 +1274,7 @@ test("no agent-writable field can inject markup or a handler into the rendered p
           .filter(e => !/^specs\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/.test(e.getAttribute("href") ?? ""))
           .filter(e => !/^roles\/(?:tank|healer|dps)\.html$/.test(e.getAttribute("href") ?? ""))
           .filter(e => !/^(https:|#|$)/.test(e.getAttribute("href") ?? "")).length,
-        specPageLinks: [...document.querySelectorAll("[href^='specs/']")].map(e => [e.tagName, e.closest(".specpages") ? "footer" : e.closest(".drawer") ? e.getAttribute("href") : "elsewhere"].join(":")),
+        specPageLinks: [...document.querySelectorAll("[href^='specs/']")].map(e => [e.tagName, e.closest(".specpages") ? "footer" : e.closest("#forecast-summary li") ? "summary" : e.closest(".drawer") ? e.getAttribute("href") : "elsewhere"].join(":")),
         markVisible: document.body.innerText.includes(mark),
         // Count the sinks the probe actually reached. A poisoned field whose section never
         // renders proves nothing, and this fixture has already shipped one of those.
@@ -1193,7 +1289,8 @@ test("no agent-writable field can inject markup or a handler into the rendered p
       assert.equal(found.markVisible, true, "sanity: the probe must render as inert TEXT");
       assert.ok(found.markedSinks >= 4,
         `sanity: the probe must reach several drawer sinks, saw ${found.markedSinks} — a fixture that renders nothing cannot detect anything`);
-      assert.deepEqual(found.specPageLinks, ["A:"+specPageName(s), ...Array(specs.length).fill("A:footer")], "one matching drawer link and one footer link per spec");
+      // The forecast section's own links (2026-12-25) are counted with it, in the patch chip's test.
+      assert.deepEqual(found.specPageLinks.filter(l => l !== "A:summary"), ["A:"+specPageName(s), ...Array(specs.length).fill("A:footer")], "one matching drawer link and one footer link per spec");
     } finally {
       await page.close();
     }
@@ -1224,6 +1321,7 @@ test("no agent-writable field can inject markup or a handler into the rendered p
           if (tag === "LINK") return !(/^https:\/\//.test(href) || (rel === "preload" && /^\.\.\/fonts\/[a-z-]+\.woff2$/.test(href)) || (rel === "icon" && /^data:image\/svg\+xml,/.test(href)) ||
             (rel === "icon" && href === "/favicon-192.png") || (rel === "apple-touch-icon" && href === "/apple-touch-icon.png"));
           if (href === "../" || href === `../#spec=${hash}` || href === "#main") return false;
+          if (tag === "A" && href === `../#src=projection&era=ptr&spec=${hash}`) return false;
           if (pair && pairs.includes(href)) return false;
           if (tag === "A" && href === `../#spec=${hash}&fresh=1` &&
               document.querySelector("[data-list-impact] a")?.getAttribute("href") === href) return false;
@@ -1727,6 +1825,32 @@ wclUi("the Ladder defaults to current WCL and keeps empty encounters selectable"
   }
 });
 
+/* The day of a season switch: the old season's boards are gone and the receipt is the empty one of
+   `wcl-coverage.mjs --start`. The Ladder opened on a board without a bar, which said that the
+   collection of every spec had failed though none had been tried (2026-12-26). */
+test("a new season's empty boards: the Ladder opens on a metric with numbers, and no attempt is called failed", skipOpts, async () => {
+  const file = await siteWith(specs => {
+    for (const s of specs) s.metrics = (s.metrics ?? []).filter(m => m.sample?.kind !== "leaderboard-entries");
+    return { specs, coverage: startingCoverage(specs) };
+  });
+  const { page, errors } = await newPage("", file);
+  try {
+    await page.click("#ladderbtn");
+    for (const role of ["DPS", "Healer", "Tank"]) for (const bracket of ["raid", "mplus"]) {
+      await page.click(`#ladder-role [data-lr="${role}"]`);
+      await page.click(`#ladder-bkt [data-bkt="${bracket}"]`);
+      assert.ok(await page.locator("#ladder-chart .ladderrow").count() > 1, `${role} ${bracket} opens on a metric with bars`);
+      const opened = await page.locator('.lgrp:has(.fopt[aria-pressed="true"]) .d-h').textContent();
+      assert.doesNotMatch(opened, /^(?:Current|Historical) WCL/, `${role} ${bracket} opens on ${opened}`);
+    }
+    await page.locator(".lgrp .fopt").first().click();
+    const text = await page.locator("#ladder-chart").textContent();
+    assert.match(text, /0\/\d+ Tank specs with verified usable samples · \d+ awaiting collection/);
+    assert.doesNotMatch(text, /collection failed|last collection attempt/i);
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+});
+
 ui("Compare all distinguishes 'no such measurement' from 'not fetched', and era-gates", async page => {
   await page.click("#allbtn");
   await page.waitForSelector("table.alltab tbody tr");
@@ -1749,7 +1873,7 @@ ui("Compare all distinguishes 'no such measurement' from 'not fetched', and era-
   const cols = () => page.$$eval("table.alltab thead tr:first-child th", th => th.map(x => x.dataset.k || "nm"));
   assert.ok((await cols()).includes("projection"), "the forecast column shows in the default (both) era");
   const meta = payload().meta;
-  if (meta.frozenForecast) {
+  if (switched(meta)) {
     // B6: post-flip the default (and only) view IS live. The frozen forecast is the one
     // projection surface exempt from the era gate — the PTR receipts still sunset with
     // the flip (DECISION 3 as amended), so their columns must stay absent.
@@ -1793,6 +1917,53 @@ ui("Compare all sorts tiers by scale score, not alphabetically", async page => {
   // Asserting monotonic band order catches either mistake.
   for (let i = 1; i < seen.length; i++) {
     assert.ok(seen[i] >= seen[i - 1], `tier order must follow the scale, not the alphabet (position ${i})`);
+  }
+});
+
+/* The day a written list for the coming season is registered (owner decision 2026-12-25), a reader
+   must be able to tell it from the live lists wherever its letters stand. The page is built from a
+   copy of the data with the prepared entry added and one letter for every spec. */
+test("a registered next-season list says which season it ranks in the footer, the drawer and Compare all", skipOpts, async t => {
+  const { mkdtemp, cp, rm, writeFile } = await import("node:fs/promises"), { tmpdir } = await import("node:os");
+  const root = await mkdtemp(path.join(tmpdir(), "tracker-list-")), [list] = preparedSources;
+  let page, errors;
+  try {
+    for (const dir of ["data", "src"]) await cp(path.join(ROOT, dir), path.join(root, dir), { recursive: true });
+    const data = await loadData(root), today = new Date().toISOString().slice(0, 10);
+    data.sources = data.sources.filter(s => s.id !== list.id);
+    const next = registerSource(list.id, {
+      passed: 3, results: list.pages.map(entry => ({ entry, problems: [] })),
+      stamps: list.pages.map(({ url }) => ({ source: list.id, url, snapshot: today })),
+      ratings: data.specs.map(s => ({ class: s.class, spec: s.spec, bracket: "mplus", source: list.id, tier: "A" }))
+    }, data, today);
+    for (const file of ["sources", "specs"]) await writeFile(path.join(root, "data", `${file}.json`), JSON.stringify(next[file]));
+    const { build } = await import("../src/build.mjs");
+    ({ page, errors } = await newPage("", (await build(root)).outPath));
+
+    const fold = page.locator(`.srcfold[data-source="${list.id}"]`);
+    assert.equal(await fold.locator(".srcname").evaluate(el => el.firstChild.textContent), list.name);
+    assert.equal(await fold.locator(".srccredit").textContent(), list.author, "with its author");
+
+    const cycle = await page.evaluate(() => PHASE.ptr?.label ?? null);
+    await page.locator(".row.clickable .spec-txt").first().click();
+    await waitForOpenDrawer(page);
+    const rows = page.locator(".row.open .srcratings .setrow").filter({ hasText: list.name });
+    await page.click("#allbtn");
+    await page.click('#all-bkt button[data-bkt="mplus"]');
+    const head = page.locator(`table.alltab thead th[data-k="${list.id}"]`);
+    if (!cycle) {
+      assert.deepEqual([await rows.count(), await head.count()], [0, 0], "with no cycle open its letters stand nowhere beside the live ones");
+      return t.diagnostic("no PTR cycle is open: only the footer names the list");
+    }
+    const said = (await rows.textContent()).replace(/\s+/g, " ");
+    assert.ok(said.includes("M+ A") && said.includes(`${cycle} · not in consensus`) && said.includes(list.summary), said);
+    assert.ok((await head.textContent()).includes(list.name));
+    // It was written on the test server, and the column keeps saying so after the launch label.
+    assert.equal(await head.locator(".seasontag").textContent(), `${await page.evaluate(() => ptrName())} list`);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page?.close();
+    await rm(root, { recursive: true, force: true });
   }
 });
 
@@ -1848,9 +2019,10 @@ ui("a spec with takes but no writeup says what IS known, not 'pending'", async p
      one cycle-framed take in the page for a writeup-less spec (the drawer is filled lazily on
      click, so it reads the planted take), and the slot's open-cycle wording still runs. */
   if (!bare && marker) {
-    bare = data.specs.find(s => !s.ptr);
-    assert.ok(bare, "an open cycle with every spec written up leaves nothing to check here");
+    // Late in a cycle every spec may have its writeup (39 of 40 did in 12.1), so one is taken away.
+    bare = data.specs.find(s => !s.ptr) ?? data.specs[0];
     await page.evaluate(([cls, spec, marker]) => {
+      SPECS.find(s => s.class === cls && s.spec === spec).ptr = null;
       CREATOR_TAKES.push({ class: cls, spec, creator: "Fixture", date: "2030-01-01", sentiment: "neutral",
         bracket: "raid", patchContext: `${marker} — raid outlook`, take: "Fixture take.",
         url: "https://www.youtube.com/watch?v=aaaaaaaaaaa" });
@@ -1868,6 +2040,19 @@ ui("a spec with takes but no writeup says what IS known, not 'pending'", async p
     assert.match(text, /cited creator take/, "the slot points at the takes");
     assert.match(text, new RegExp(`written up ${reEsc(fcPatchOf(data.meta))} for this spec`),
       "the slot names the open cycle's patch, never a closed one");
+    // Without a specialist's take, a read from a creator who covers every class is still named.
+    const [none, one] = await page.evaluate(([cls, spec, marker]) => {
+      const s = SPECS.find(x => x.class === cls && x.spec === spec), mine = x => x.class === cls && x.spec === spec;
+      for (const list of [CREATOR_TAKES, META_NOTES]) for (let i = list.length; i--;) if (mine(list[i])) list.splice(i, 1);
+      s.buildChanges = [{ date: "2030-01-01", realm: "ptr", kind: "build", url: "https://us.forums.blizzard.com/x", lines: [{ text: "Fixture change." }] }];
+      const slot = () => { const box = document.createElement("div"); box.innerHTML = drawerHTML(s); return box.querySelector(".d-summary").textContent; };
+      const before = slot();
+      META_NOTES.push({ class: cls, spec, creator: "Fixture", date: "2030-01-01", sentiment: "positive", bracket: "raid",
+        patchContext: `${marker} — ranking`, note: "Fixture read.", url: "https://www.youtube.com/watch?v=aaaaaaaaaaa" });
+      return [before, slot()];
+    }, [bare.class, bare.spec, marker]);
+    assert.match(none, /No creator take covers it\./);
+    assert.match(one, /1 creator who covers every class did, under Meta outlook below\./);
   } else {
     // Post-flip the writeup lane sunsets with the rest of the PTR surfaces (DECISION 3
     // as amended): the drawer shows the live-season baseline slot instead. It must
@@ -1956,7 +2141,8 @@ ui("motion defaults on, marks real entrances, and persists the site reduction co
 
   // A series swap should animate the new chart, never replay the whole open panel.
   await page.waitForTimeout(500);
-  await page.click('.lgrp .fopt[aria-pressed="false"]');
+  // Of the same kind as the open one: a new season's boards can be empty.
+  await page.click('.lgrp:has(.fopt[aria-pressed="true"]) .fopt[aria-pressed="false"]');
   const swapped = await page.evaluate(() => ({
     overlayClass: document.getElementById("ladder-ov").classList.contains("motion-enter"),
     chartClass: document.getElementById("ladder-chart").classList.contains("motion-enter"),
@@ -2204,7 +2390,7 @@ ui("a source's column qualifier names the season that source's letters describe"
     if (ff) {
       // B6: the column is a RECORD, and the qualifier — the anti-misattribution
       // surface — must date the freeze so a screenshot cannot read it as a live opinion.
-      assert.equal(q, `${patch} forecast — frozen ${ff.date}`,
+      assert.equal(q, `${patch} forecast — saved ${ff.date}`,
         `the frozen forecast column must be dated, got "${q}"`);
     } else {
       assert.equal(q, `${patch} forecast`);
@@ -2297,11 +2483,14 @@ for (const used of [false, true]) test(`the source warning ${used ? "names" : "n
    doctors the built page's payload into the post-flip state (META.frozenForecast set,
    phases.ptr null) and asserts the frozen record renders, labelled as a record. The CSP
    meta is stripped from the fixture: the doctored inline script no longer matches the
-   built hash, and a page whose script cannot run would assert nothing. */
-for (const [patch, liveSeason, date, projectionVersion] of [
+   built hash, and a page whose script cannot run would assert nothing.
+   Launch week is the third case (owner decision 2026-12-25): the same record and its date,
+   while the cycle is still open under its launch label, so the era views stay. */
+for (const [patch, liveSeason, date, projectionVersion, ptr = null] of [
   ["12.1", "s2", "2026-08-11", 13],
-  ["12.2", "s3", "2027-01-01", 18] // synthetic date, independent of the release calendar
-]) test(`the FROZEN forecast column renders in the post-flip live view, labelled as a record (${patch})`, skipOpts, async () => {
+  ["12.2", "s3", "2027-01-01", 18], // synthetic date, independent of the release calendar
+  ["12.2", "s2", "2027-01-01", 18, { marker: "12.2 PTR", label: "12.2", since: "2026-12-03" }]
+]) test(`the FROZEN forecast column renders in ${ptr ? "launch week" : "the post-flip live view"}, labelled as a record (${patch})`, skipOpts, async () => {
   const { mkdtemp, rm, writeFile } = await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
   const dir = await mkdtemp(path.join(tmpdir(), "tracker-frozen-"));
@@ -2312,7 +2501,7 @@ for (const [patch, liveSeason, date, projectionVersion] of [
     const data = readPageData(html);
 
     data.meta.frozenForecast = { date, declaredPhase: `${patch}-ptr`, projectionVersion, gitSha: null };
-    data.meta.phases = { ...data.meta.phases, liveSeason, liveLabel: patch, ptr: null };
+    data.meta.phases = { ...data.meta.phases, liveSeason, liveLabel: ptr ? "12.1" : patch, ptr };
     // On the first live day the new record has no settled grade.
     delete data.meta.forecastReport;
 
@@ -2333,8 +2522,16 @@ for (const [patch, liveSeason, date, projectionVersion] of [
       await page.waitForFunction(pageStarted, null, { timeout: 15000 });
 
       // the era toggle is gone and the view pinned live — the post-flip reality
-      assert.equal(await page.evaluate(() => document.getElementById("eraseg")?.hidden ?? true), true,
+      assert.equal(await page.evaluate(() => document.getElementById("eraseg")?.hidden ?? true), !ptr,
         "post-flip there is no era toggle");
+      if (ptr) {
+        assert.match(await page.locator("#ptrcaveat .cv-wide").textContent(), /^PTR read — what this page read on the 12\.2 PTR is from before release: early evidence, not settled fact\./);
+        // In launch week the live view is still the season the forecast is not about.
+        await clickEra(page, "live");
+        assert.deepEqual(await page.evaluate(() => { const b = document.querySelector(".projbtn"); return [b.disabled, /needs/.test(b.title)]; }), [true, true]);
+        await clickEra(page, "ptr");
+        assert.equal((await lensOf(page)).source, "projection", "the 12.2 tab opens on the forecast");
+      }
 
       // the forecast button is USABLE in the live view — the whole point of the lane —
       // and says it is a record, not a computation
@@ -2343,14 +2540,14 @@ for (const [patch, liveSeason, date, projectionVersion] of [
         return { disabled: b?.disabled, title: b?.title ?? "", label: b?.textContent };
       });
       assert.equal(pb.disabled, false, "the frozen forecast must be viewable in the live view");
-      assert.ok(pb.title.includes(`FROZEN pre-launch ${patch} forecast, declared ${date}`));
+      assert.ok(pb.title.includes(`Our ${patch} forecast, saved on ${date}, before release.`), pb.title);
       assert.ok(pb.label.includes(`${patch} Forecast`));
       assert.equal(await page.locator("#forecast-grade").isVisible(), false);
 
       // select it: the column qualifier (.hqual — the anti-misattribution surface) must
       // date the freeze, so a screenshot cannot read the record as a live opinion
       await page.evaluate(() => { document.querySelector(".projbtn").click(); });
-      const qualifier = `${patch} forecast — frozen ${date}`;
+      const qualifier = `${patch} forecast — saved ${date}`;
       assert.deepEqual(await page.locator(".head .hqual").allTextContents(), [qualifier, qualifier]);
 
       // the movers strip — a projection surface — is visible in the live view under FROZEN_FC
@@ -2370,14 +2567,30 @@ for (const [patch, liveSeason, date, projectionVersion] of [
       // computation. This was the review's finding #2: every other relabel landed, and
       // the one surface everyone can see still said "live consensus blended with…".
       const viewnote = await page.evaluate(() => document.getElementById("viewnote")?.textContent ?? "");
-      assert.ok(viewnote.includes(`FROZEN pre-launch ${patch} forecast, declared ${date}`));
+      assert.ok(viewnote.includes(`Our ${patch} forecast, saved on ${date}, before release.`), viewnote);
       assert.doesNotMatch(viewnote, /live consensus blended/, "the visible caption must not describe a live computation");
 
       // a drawer shows the frozen provenance line
       await page.evaluate(() => document.querySelectorAll(".row.clickable")[0].click());
       const drawer = await page.locator(".row.open .projbreak").textContent({ timeout: 5000 });
       assert.ok(drawer.includes(`Our ${patch} forecast`));
-      assert.ok(drawer.includes(`FROZEN pre-launch record, declared ${date}`));
+      assert.ok(drawer.includes(`saved on ${date}, before release`), drawer.slice(0, 200));
+      // A read dated after the save is on the card and not in the forecast, so the card says up to when reads count.
+      const reads = await page.evaluate(() => {
+        const s = SPECS[0];
+        META_NOTES.push({ class: s.class, spec: s.spec, creator: "Fixture", note: "Late read", date: "2030-01-01", patchContext: PHASE.ptr?.marker ?? "" });
+        return metaNotesHTML(s);
+      });
+      assert.ok(reads.includes(`Each creator's newest read as of ${date} is one input to our ${patch} forecast`), reads.slice(0, 300));
+
+      // Compare all: the letters are the page's own, under the date, with the gap to live until the switch
+      await page.locator("#allbtn").click();
+      const table = await page.$$eval("table.alltab thead tr:first-child th[data-k]", ths => Object.fromEntries(ths.map(th => [th.dataset.k, th.querySelector(".seasontag")?.textContent])));
+      assert.equal(table.projection, `saved ${date}`);
+      assert.equal("c:delta" in table, !!ptr);
+      const row = data.specs.find(s => hasRead(s.projection?.raid));
+      assert.ok((await allCells(page, row.class, row.spec)).projection.startsWith(row.projection.raid.tier));
+      assert.doesNotMatch(await page.evaluate(() => document.body.innerText), /FROZEN|declared 20/, "the record is named in plain words");
 
       assert.deepEqual(errors, [], `page errors: ${errors.join(" | ")}`);
     } finally { await page.close(); }
@@ -3063,9 +3276,11 @@ ui("a short screen shows whole Compare all rows, and a scrolled dialog keeps its
     return box.top >= 0 && box.bottom <= innerHeight && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === x;
   }, id);
   let taller = 0; // sizes the Legend does not fit: it is shorter between cycles, when it explains no forecast
-  for (const [width, height] of [[568, 320], [844, 390], [320, 568]]) {
+  // The last round is a day without Warcraft Logs, whose cells say so and give a longer date (2026-12-26).
+  for (const [width, height, failed] of [false, true].flatMap(down => [[568, 320, down], [844, 390, down], [320, 568, down]])) {
     await page.setViewportSize({ width, height });
-    const size = `${width}×${height}`;
+    const size = `${width}×${height}${failed ? ", every collection failed" : ""}`;
+    if (failed) await page.evaluate(setWclStatus, [{}, "failed"]);
     await page.evaluate(() => document.getElementById("allbtn").click());
     const whole = await page.evaluate(() => {
       const wrap = document.querySelector("#all-ov .all-wrap"), table = wrap.querySelector("table");
@@ -3148,6 +3363,66 @@ ui("tracker search matches role names and displayed role abbreviations", async p
     const roles = await page.locator('.row .rolecell').evaluateAll(elements=>elements.map(el=>el.title));
     assert.equal(roles.length, expected, query);
     assert.ok(roles.every(value=>value===role), query);
+  }
+});
+
+/* What players type, and exactly which specs it finds (2026-12-25). Before, the first block found
+   nothing, or for "demo" every Demon Hunter as well. The second worked and must go on finding the same. Read in all three boxes. */
+const DK = "Death Knight", DH = "Demon Hunter";
+const SHORT_NAMES = {
+  dk: [`Blood ${DK}`, `Frost ${DK}`, `Unholy ${DK}`], bdk: [`Blood ${DK}`], fdk: [`Frost ${DK}`], udk: [`Unholy ${DK}`], uhdk: [`Unholy ${DK}`],
+  dh: [`Havoc ${DH}`, `Vengeance ${DH}`, `Devourer ${DH}`], hdh: [`Havoc ${DH}`], vdh: [`Vengeance ${DH}`],
+  bm: ["Beast Mastery Hunter", "Brewmaster Monk"], mm: ["Marksmanship Hunter"], sv: ["Survival Hunter"], mw: ["Mistweaver Monk"], ww: ["Windwalker Monk"],
+  pally: ["Holy Paladin", "Protection Paladin", "Retribution Paladin"], hpal: ["Holy Paladin"], hpally: ["Holy Paladin"], ppal: ["Protection Paladin"],
+  ppally: ["Protection Paladin"], rpal: ["Retribution Paladin"], rpally: ["Retribution Paladin"],
+  sp: ["Shadow Priest"], spriest: ["Shadow Priest"], hpriest: ["Holy Priest"],
+  shammy: ["Elemental Shaman", "Enhancement Shaman", "Restoration Shaman"], rsham: ["Restoration Shaman"],
+  rdruid: ["Restoration Druid"], boomkin: ["Balance Druid"], boomy: ["Balance Druid"], demo: ["Demonology Warlock"], destro: ["Destruction Warlock"],
+  tanks: "Tank", healers: "Healer", heals: "Healer",
+  "frost dk": [`Frost ${DK}`], "DK frost": [`Frost ${DK}`], "bm hunter": ["Beast Mastery Hunter"], "bm monk": ["Brewmaster Monk"], "sp priest": ["Shadow Priest"],
+  "pally tanks": ["Protection Paladin"], "dh tank": [`Vengeance ${DH}`], "dk mage": []
+};
+const WORKED_BEFORE = {
+  ret: ["Retribution Paladin"], disc: ["Discipline Priest"], sub: ["Subtlety Rogue"], resto: ["Restoration Druid", "Restoration Shaman"],
+  ele: ["Elemental Shaman"], hlr: "Healer", tnk: "Tank", tank: "Tank", healer: "Healer", dps: "DPS", brew: ["Brewmaster Monk"],
+  lock: ["Affliction Warlock", "Demonology Warlock", "Destruction Warlock"], aff: ["Affliction Warlock"], "havoc demo": [`Havoc ${DH}`], "demo warlock": ["Demonology Warlock"],
+  "holy pal": ["Holy Paladin"], "death knight blood": [`Blood ${DK}`], "demon hunter": [`Havoc ${DH}`, `Vengeance ${DH}`, `Devourer ${DH}`],
+  arms: ["Arms Warrior"], prot: ["Protection Paladin", "Protection Warrior"], constructor: [], zzz: []
+};
+ui("every short name finds exactly its specs in the search, the Ladder and Compare all", async page => {
+  const roster = payload().specs.map(s => ({ name: `${s.spec} ${s.class}`, role: s.role }));
+  const table = { ...SHORT_NAMES, ...WORKED_BEFORE };
+  const want = Object.fromEntries(Object.entries(table).map(([query, specs]) =>
+    [query, (typeof specs === "string" ? roster.filter(s => s.role === specs).map(s => s.name) : specs).slice().sort()]));
+  for (const name of Object.values(want).flat()) assert.ok(roster.some(s => s.name === name), `${name} is on the roster`);
+  // Each box is driven by its own input event. Enter makes the page's search draw at once.
+  const search = (box, rows) => page.evaluate(({ queries, box, rows }) => {
+    const found = {};
+    for (const query of queries) {
+      const input = document.querySelector(box);
+      input.value = query;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+      found[query] = [...document.querySelectorAll(rows)].map(({ dataset: d }) =>
+        d.idx ? `${SPECS[d.idx].spec} ${SPECS[d.idx].class}` : `${d.spec} ${d.cls}`).sort();
+    }
+    return found;
+  }, { queries: Object.keys(want), box, rows });
+
+  assert.deepEqual(await search("#search", "#matrix .row.clickable"), want, "the page's search");
+  await page.evaluate(() => { document.getElementById("search").value = ""; state.q = ""; render(); });
+
+  await page.locator("#allbtn").click();
+  assert.deepEqual(await search("#all-q", "#all-ov tbody tr"), want, "Compare all");
+  await page.keyboard.press("Escape");
+
+  // The Ladder draws one role at a time and marks what it finds, among the specs that have a bar.
+  await page.locator("#ladderbtn").click();
+  for (const role of ["DPS", "Tank", "Healer"]) {
+    await page.locator(`#ladder-role button[data-lr="${role}"]`).click();
+    const drawn = await page.locator(".ladderrow").evaluateAll(rows => rows.map(g => `${g.dataset.spec} ${g.dataset.cls}`));
+    assert.deepEqual(await search("#ladder-search", ".ladderrow.hit"),
+      Object.fromEntries(Object.entries(want).map(([query, names]) => [query, names.filter(name => drawn.includes(name))])), `the Ladder, ${role}`);
   }
 });
 
@@ -3972,6 +4247,72 @@ ui("cycle open: the new tier set has its own open box, the opening line counts t
   assert.deepEqual(opened(seen.live), ["Source ratings"], "live-only view opens only the source ratings");
 });
 
+/* One feed line can change both bonuses, the set as a whole and things outside it. Until
+   2026-12-25 (audit B4) all of it went under the first bonus the line named, and a change that
+   named no single bonus went nowhere. */
+ui("cycle open: the set box puts each change under its own bonus, whole-set changes apart, and leaves other changes out", async page => {
+  await page.evaluate(now => { Date.now = () => Date.parse(now); }, CYCLE_FEED_NOW);
+  const read = label => page.evaluate(label => {
+    PHASE.ptr = { label, marker: "test-ptr", since: "2030-01-01" }; PHASE.ptrSunset = false;
+    const s = SPECS[0];
+    s.ptr = null; state.era = "both";
+    s.tierSet = { set2: "Live two", set4: "Live four", asOf: "2029-12-01", source: "https://www.wowhead.com/item=1" };
+    const entry = (date, ...lines) => ({ kind: "build", realm: "ptr", patch: "12.2", date, forumUrl: `https://example.com/${date}`,
+      lines: lines.map(text => ({ text, classWide: false })) });
+    s.buildChanges = [
+      entry("2030-01-15", "— Slam damage increased by 5%; Midnight Season 9 2-Set Bonus: Fixture Rot damage reduced to 10% (was 20%; a bug); Fixture Rot now spreads; its range is 8 yards; duration increased to 9 seconds; Crash Bolt damage reduced by 35%; Fixture Rot icon changed; Midnight Season 9 4-Set Bonus: Echo now hits at 30% (was 50%); it stores 300% of the healing from the 2-set bonus. Slam costs 5 less."),
+      entry("2030-01-14", "— Midnight Season 9 Set Bonuses: Fixture Rot damage increased by 100%; Hero Tree: fixed Slam."),
+      entry("2030-01-13", "— Midnight Season 9 2-Set and 4-Set Bonuses: fixed an issue with both."),
+      entry("2030-01-12", "— Slam's range increased; added a highlight when the 4-set bonus triggers; Bash renamed."),
+      entry("2030-01-11", "— Slam now stacks (extra stacks from the Season 9 set bonus are not required)."),
+      entry("2030-01-11", "— Midnight Season 8 4-Set Bonus: stores 300% of the healing from the 2-set bonus."),
+      entry("2030-01-10", "— Season 9 class set (new design): 2-Set Bonus: Slam inflicts Fixture Rot and empowers Crash Bolt. 4-Set Bonus: Slam grants an Echo."),
+      entry("2030-01-02", "— Crash Bolt damage increased by 5%."),
+    ];
+    const box = document.createElement("div");
+    box.innerHTML = cycleSetHTML(s);
+    const n = cycleChangeCount(s);
+    return { edits: n.edits, other: n.other, rows: [...box.querySelectorAll(".setrow")].map(r => [r.querySelector(".pc").textContent.replace(/\s/g, " "),
+      ...[...r.querySelectorAll(".mnote")].map(e => e.textContent)]) };
+  }, label);
+  const seen = await read("Test PTR");
+  assert.deepEqual(seen.rows, [
+    ["2 pc", "Changed Jan 15 (notes): Fixture Rot damage reduced to 10% (was 20%; a bug); Fixture Rot now spreads; its range is 8 yards; duration increased to 9 seconds"],
+    ["4 pc", "Changed Jan 12 (notes): added a highlight when the 4-set bonus triggers",
+      "Changed Jan 15 (notes): Echo now hits at 30% (was 50%); it stores 300% of the healing from the 2-set bonus."],
+    ["Set", "Changed Jan 13 (notes): fixed an issue with both.", "Changed Jan 14 (notes): Fixture Rot damage increased by 100%"],
+  ]);
+  assert.deepEqual([seen.edits, seen.other], [4, 6], "four lines edit the set; the three that hold another change too count in both, and last season's set is another change");
+  assert.deepEqual(await read("Test"), seen, "the launch label changes none of it");
+  assert.equal(await page.evaluate(() => { PHASE.ptr = null; return cycleSetHTML(SPECS[0]); }), "", "between cycles there is no such box");
+});
+
+/* A writeup that later tuning overtook no longer sets the arrow, but Compare still printed its
+   verdict: "Negative ↗ improving" (audit 2026-12-25, B3). */
+ui("Compare's outlook prints the writeup's verdict only when the arrow comes from it, and says what the arrow rests on", async page => {
+  const read = (label, outlooks) => page.evaluate(([label, outlooks]) => {
+    PHASE.ptr = { label, marker: "test-ptr", since: "2030-01-01" }; PHASE.ptrSunset = false; state.era = "both";
+    COMPARE.clear();
+    outlooks.forEach((outlook, i) => {
+      Object.assign(SPECS[i], { outlook, ptr: { verdict: "Negative", summary: "s", changes: [], source: "https://www.wowhead.com/news=1", asOf: "2030-01-02" } });
+      toggleCompare(SPECS[i].class + "|" + SPECS[i].spec);
+    });
+    openCompare();
+    const row = [...document.querySelectorAll(".cmp-table tr")].find(r => /outlook$/.test(r.querySelector("th")?.textContent ?? ""));
+    return [...row.querySelectorAll("td")].map(td => td.textContent.replace(/\s+/g, " ").trim());
+  }, [label, outlooks]);
+  const tally = (direction, buffs, nerfs) => ({ direction, source: "tally", buffs, nerfs, basis: "b" });
+  for (const label of ["Test PTR", "Test"]) {
+    assert.deepEqual(await read(label, [tally("up", 3, 1), tally("down", 0, 2)]),
+      ["↗ improving more buffs than nerfs so far", "↘ declining more nerfs than buffs so far"]);
+    assert.deepEqual(await read(label, [{ direction: "down", source: "verdict", buffs: 2, nerfs: 0, basis: "b" }, { direction: "up", source: "expert", buffs: 0, nerfs: 0, basis: "b" }]),
+      ["Negative ↘ declining from the writeup", "↗ improving from class specialists"]);
+    assert.deepEqual(await read(label, [tally("flat", 1, 1), tally("flat", 0, 0)]),
+      ["→ holding as many buffs as nerfs so far", "→ holding no clear direction so far"]);
+    assert.deepEqual(await read(label, [null, tally("up", 1, 0)]), ["—", "↗ improving more buffs than nerfs so far"]);
+  }
+});
+
 /* The tier-set box (owner decisions of 2026-12-05). spec.tierSet is the LIVE season's set,
    so the heading names the live season and reads "live · as of <asOf>" linked to its source,
    in every era view; it read "datamined · may still tune" until then. The writeup's
@@ -4041,7 +4382,7 @@ ui("cycle open: the live set box shows where live content does, and the cycle's 
    under 12.1 letters. Entering the tab moves the lens to the forecast; leaving it restores the
    lens the reader had, unless they picked another one inside the tab, which then stays. A deep
    link with era=ptr and no src opens on the forecast too. */
-const PTR_LENS_SKIP = "no live cycle forecast: the PTR tab has no letters of its own";
+const PTR_LENS_SKIP = "no open cycle: there is no PTR tab";
 const lensOf = page => page.evaluate(() => ({
   source: state.source,
   pressed: document.querySelector('#srcseg button[aria-pressed="true"]')?.dataset.source ?? null,
@@ -4052,7 +4393,7 @@ const clickEra = (page, era) => page.evaluate(era => document.querySelector(`#er
 
 ui("cycle open: the PTR tab shows the forecast letters, and leaving it restores the reader's lens", async (page, t) => {
   const data = payload();
-  if (!data.meta.phases.ptr || data.meta.frozenForecast) { t.skip(PTR_LENS_SKIP); return; }
+  if (!data.meta.phases.ptr) { t.skip(PTR_LENS_SKIP); return; }
   const spec = data.specs.find(s => s.consensus?.raid?.tier && s.projection?.raid?.tier);
   assert.ok(spec, "expected a spec with both a consensus and a forecast");
   const consensus = [spec.consensus.raid.tier, spec.consensus.mplus.tier];
@@ -4098,7 +4439,7 @@ ui("cycle open: the PTR tab shows the forecast letters, and leaving it restores 
 
 ui("cycle open: an era=ptr deep link with no src opens on the forecast letters", async (page, t) => {
   const data = payload();
-  if (!data.meta.phases.ptr || data.meta.frozenForecast) { t.skip(PTR_LENS_SKIP); return; }
+  if (!data.meta.phases.ptr) { t.skip(PTR_LENS_SKIP); return; }
   const spec = data.specs.find(s => s.consensus?.raid?.tier && s.projection?.raid?.tier);
   const v = await lensOf(page);
   assert.equal(v.source, "projection", "era=ptr alone reads as the tab's own letters");
@@ -4164,9 +4505,11 @@ ui("known bugs: the BUG mark counts the view's open bugs and opens the drawer's 
 /* The Retail / Forever switch (2026-12-07). Its two-word form wrapped the bar at 1000px and
    took a row of its own at 375px when first measured, which on the phone pushes the first
    card towards the fold. So: one link, to the Forever tracker's own site; this page as plain
-   text; and the switch on the same line as the name at desktop, tablet and phone widths. */
+   text; and the switch on the same line as the name at desktop, tablet and phone widths.
+   Since 2026-12-25 the phone chip says "12.2 forecast", which is longer: it wrapped the bar at
+   390, 350 and 320px before it was set in a narrower face, so those widths are checked too. */
 ui("the tracker switch links the Forever site once and stays on the identity line", async page => {
-  for (const width of [1440, 1024, 375]) {
+  for (const width of [1440, 1024, 760, 390, 380, 375, 350, 340, 320]) {
     await page.setViewportSize({ width, height: 812 });
     const s = await page.evaluate(() => {
       const nav = document.querySelector(".gameswitch");
@@ -4180,8 +4523,10 @@ ui("the tracker switch links the Forever site once and stays on the identity lin
         hereShown: getComputedStyle(here).display !== "none",
         offLine: Math.abs(mid(nav) - mid(document.querySelector(".brandname"))),
         overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        bar: document.querySelector(".topbar").offsetHeight,
       };
     });
+    assert.ok(s.bar <= (width < 760 ? 100 : 66), `${width}px: the bar took another row (${s.bar}px)`);
     assert.deepEqual(s.hrefs, ["https://forever.wowspectracker.com/"], `${width}px: the switch's only link`);
     assert.match(s.linkText, /^Forever/, `${width}px: the link is labelled in visible text`);
     assert.equal(s.here, "Retail");
@@ -4209,7 +4554,7 @@ const allCells = (page, cls, spec) => page.evaluate(([cls, spec]) => {
 
 ui("Compare all: its Era switch moves the page's era, and each view draws its own columns", async page => {
   const data = payload();
-  const frozen = !!data.meta.frozenForecast;
+  const frozen = switched(data.meta);
   const liveIds = data.sources.filter(s => s.kind === "tier-list" && (s.era ?? "live") === "live").map(s => s.id);
   await page.evaluate(cycle => { PHASE.ptr = cycle; PHASE.ptrSunset = false; state.era = "both"; }, ALL_CYCLE);
   await page.click("#allbtn");
@@ -4233,10 +4578,10 @@ ui("Compare all: its Era switch moves the page's era, and each view draws its ow
   const ptr = await allCols(page);
   assert.equal(await pressed(), "ptr");
   assert.equal(await page.evaluate(() => document.activeElement?.dataset?.aera), "ptr", "the switch keeps keyboard focus through the redraw");
-  // Over a frozen record the PTR view has no lens of its own (ptrTabLens), so the page's current one leads.
+  // Over the record of a closed cycle the PTR view has no lens of its own (ptrTabLens), so the page's current one leads.
   assert.deepEqual(ptr.slice(0, 3), ["nm", ...(frozen ? ["consensus", "projection"] : ["projection", "consensus"])],
     "the PTR view leads with the forecast, then the live consensus");
-  assert.equal(ptr.includes("c:delta"), !frozen, "the gap to the live consensus shows while the forecast is a live computation");
+  assert.equal(ptr.includes("c:delta"), !frozen, "the gap to the live consensus shows until the season switch");
   for (const k of ["c:outlook", "c:takes", "c:notes", "c:bugs"]) assert.ok(ptr.includes(k), `the PTR view draws ${k}`);
   assert.ok(!ptr.includes("m:wcl") && !ptr.some(k => liveIds.includes(k)), `no live column in the PTR view: ${ptr.join(" ")}`);
   assert.equal(await page.locator("#all-encounter").count(), 0, "the WCL encounter picker leaves with its column");
@@ -4292,7 +4637,7 @@ ui("Compare all: its Era switch moves the page's era, and each view draws its ow
 
 ui("Compare all: the cycle's columns restate the spec's forecast gap, outlook, takes, notes and bugs", async page => {
   const data = payload();
-  const frozen = !!data.meta.frozenForecast;
+  const frozen = switched(data.meta);
   const fx = await page.evaluate(cycle => {
     PHASE.ptr = cycle; PHASE.ptrSunset = false; state.era = "both";
     const a = SPECS[0], b = SPECS.find(s => s.class !== a.class);
@@ -4369,7 +4714,7 @@ ui("Compare all: the cycle's columns restate the spec's forecast gap, outlook, t
    compared as well while a list is outdated. */
 ui("Compare all: the forecast gap keeps the published baseline while outdated lists are excluded", async page => {
   const data = payload();
-  if (data.meta.frozenForecast) return;
+  if (switched(data.meta)) return;
   const fx = await page.evaluate(cycle => {
     PHASE.ptr = cycle; PHASE.ptrSunset = false; state.era = "both";
     const s = SPECS.find(x => x.projection?.raid && x.consensus?.raid);
@@ -4443,7 +4788,7 @@ ui("Compare all: a PTR measurement column with no rows is not drawn, and the tab
    inside the live season. Each heading says what its numbers are: live standings, results from
    the test realm, or figures this site calculated. */
 ui("Compare all says which columns are live, which are test results and which are our estimates", async (page, t) => {
-  const { frozenForecast } = payload().meta;
+  const { meta } = payload(), { frozenForecast } = meta;
   const landed = await page.evaluate(cycle => {
     PHASE.ptr = cycle; PHASE.ptrSunset = false; state.era = "both";
     const list = { ...TIER_SOURCES[0], id: "fixture-ptr", name: "Fixture list", era: "ptr", pages: ["raid", "mplus"].map(bracket => ({ bracket, seasonVerified: PHASE.liveSeason })) };
@@ -4462,9 +4807,8 @@ ui("Compare all says which columns are live, which are test results and which ar
     const heads = Object.fromEntries(await page.$$eval("table.alltab thead tr:first-child th[data-k]", ths => ths.map(th => [th.dataset.k,
       { chip: th.querySelector(".seasontag")?.textContent ?? "", says: th.querySelector("button").getAttribute("aria-label") }])));
     assert.equal(heads.consensus.chip, live, "the consensus is the live season's");
-    const ours = frozenForecast ? `frozen ${frozenForecast.date}` : "our estimate";
-    assert.equal(heads.projection.chip, ours);
-    if (!frozenForecast) assert.equal(heads["c:delta"].chip, ours);
+    assert.equal(heads.projection.chip, frozenForecast ? `saved ${frozenForecast.date}` : "our estimate");
+    if (!switched(meta)) assert.equal(heads["c:delta"].chip, "our estimate");
     assert.equal(heads["c:takes"].chip, `on ${ALL_CYCLE.label}`);
     for (const key of ["m:roby", "m:ptr", "m:vapool", "m:dummy", "m:d1", "m:d5", "m:keys"].filter(key => heads[key]))
       assert.equal(heads[key].chip, `${ALL_CYCLE.label} test`, `${key} is a test-realm result`);
@@ -4503,13 +4847,13 @@ test("a deep link followed in an open tab is applied; an in-page anchor and the 
   } finally { await page.close(); }
 });
 
-/* Audit 2026-12-23. While a PTR cycle is open, the page's title and description promise its
+/* Audit 2026-12-23. While a cycle is open, the page's title and description promise its
    forecast. The chip in the bar was plain text, and nothing in the served page led there. */
 ui("the patch chip and the forecast summary open the forecast in place", async page => {
   await page.setViewportSize({ width: 375, height: 812 });
   const chip = page.locator(".topbar a.patchchip"), summary = page.locator("#forecast-summary");
-  const { phases: { ptr, ptrSunset }, frozenForecast } = payload().meta;
-  if (ptrSunset || !/\bPTR\b/i.test(ptr?.label ?? "")) {
+  const { ptr, ptrSunset } = payload().meta.phases;
+  if (ptrSunset || !ptr) {
     assert.deepEqual([await chip.count(), await summary.count(), await page.locator(".topbar span.patchchip").count()], [0, 0, 1], "between cycles the chip is plain text");
     return;
   }
@@ -4519,6 +4863,7 @@ ui("the patch chip and the forecast summary open the forecast in place", async p
   });
   assert.deepEqual(target, [true, true, true], "the chip answers a thumb over more than 30px");
   assert.match(await chip.evaluate(el => el.textContent), /open the forecast/);
+  assert.equal(await chip.locator(".pc-short").innerText(), `${fcPatchOf(payload().meta)} forecast`, "and says what it opens");
   assert.equal(await chip.getAttribute("href"), "#src=projection&era=ptr", "a copied link is the forecast's own address");
 
   // Every letter in the summary is the forecast's own, beside today's live one.
@@ -4528,7 +4873,25 @@ ui("the patch chip and the forecast summary open the forecast in place", async p
   const alone = (s, b) => read(s, b) !== "No read" && s.projection[b].confidence === "prior-only" ? " live data only" : "";
   const want = payload().specs.filter(s => ["raid", "mplus"].some(b => read(s, b) !== "No read"))
     .map(s => [`${s.spec} ${s.class}`, s.role, ...["raid", "mplus"].map(b => `${read(s, b)}${chance(s, b)} (live ${s.consensus?.[b]?.tier ?? "—"})${alone(s, b)}`)]);
-  if (!frozenForecast) assert.deepEqual(rows.sort(), want.sort());
+  assert.deepEqual(rows.sort(), want.sort());
+  // The best of each role come first in the forecast view too, in the same order and with the same letters.
+  const best = await summary.locator("li").evaluateAll(lis => lis.map(li => [...li.querySelectorAll("a")].map(a => [a.textContent, a.nextElementSibling.textContent])));
+  const listed = await page.evaluate(() => {
+    const was = { source: state.source, role: state.role, sort: state.sort }, out = [];
+    for (const role of ["DPS", "Healer", "Tank"]) for (const bracket of ["raid", "mplus"]) {
+      Object.assign(state, { source: "projection", role, sort: bracket });
+      render();
+      const names = [...document.querySelectorAll(".row")].map(r => SPECS[r.dataset.idx]).filter(s => forecastOf(s, bracket)).map(s => [`${s.spec} ${s.class}`, s.projection[bracket].tier]);
+      if (names.length) out.push(names);
+    }
+    Object.assign(state, was);
+    render();
+    return out;
+  });
+  assert.deepEqual(best, listed.map((names, i) => names.slice(0, best[i]?.length)));
+  const targets = await summary.locator("li a").evaluateAll(as => as.map(a => [a.textContent, a.getAttribute("href")]));
+  for (const [name, href] of targets) assert.equal(href, specPageName(payload().specs.find(s => `${s.spec} ${s.class}` === name)));
+  assert.ok(best.every(names => names.length >= 1 && names.length <= 5));
 
   await page.evaluate(() => { window.sameDocument = true; });
   await page.locator("#roleseg [data-role=Healer]").click();
@@ -4549,7 +4912,7 @@ ui("the patch chip and the forecast summary open the forecast in place", async p
    reader who tapped it before the page was ready, or saved that address, gets the forecast too. */
 test("the patch chip works without scripts, before the page is ready and from a saved address", skipOpts, async t => {
   const { ptr, ptrSunset } = payload().meta.phases;
-  if (ptrSunset || !/\bPTR\b/i.test(ptr?.label ?? "")) return t.skip("no open cycle, so the chip is plain text");
+  if (ptrSunset || !ptr) return t.skip("no open cycle, so the chip is plain text");
   await ensureBrowser();
   const file = "file://" + DIST, phone = { viewport: { width: 375, height: 700 } };
 
@@ -4557,6 +4920,8 @@ test("the patch chip works without scripts, before the page is ready and from a 
   try {
     const page = await off.newPage();
     await page.goto(file);
+    // Texts the script fills are already in the served page (audit 2026-12-25).
+    for (const gap of await page.locator(".fcpatch, .spreadnote").allTextContents()) assert.notEqual(gap.trim(), "");
     await page.locator("a.patchchip").click();
     const heading = await page.locator("#forecast-summary h2").boundingBox();
     assert.ok(heading.y >= 0 && heading.y + heading.height <= 700, `without scripts the chip leads to the summary (its heading is at ${Math.round(heading.y)} of 700)`);
@@ -4598,7 +4963,7 @@ test("the patch chip works without scripts, before the page is ready and from a 
    never saw it. */
 test("the phone opening screen fits a complete card in the PTR view, with the forecast note in the PTR chip", skipOpts, async t => {
   const { phases, frozenForecast } = payload().meta;
-  if (!phases.ptr || phases.ptrSunset || frozenForecast) return t.skip("no open cycle with a live forecast column");
+  if (!phases.ptr || phases.ptrSunset) return t.skip("no open cycle");
   await ensureBrowser();
   const page = await browser.newPage({ viewport: { width: 375, height: 812 }, hasTouch: true,
     ...(ENGINE !== "firefox" ? { isMobile: true } : {}) });
@@ -4614,7 +4979,7 @@ test("the phone opening screen fits a complete card in the PTR view, with the fo
     assert.ok(box.y + box.height <= 812, `a whole card is visible without scrolling (bottom ${Math.round(box.y + box.height)})`);
     await summary.click();
     const body = await chip.locator(".cv-fcbody").innerText();
-    assert.match(body, /Our own forecast — each spec starts at the average for its role/i, "the chip opens to what the forecast is made of");
+    assert.match(body, frozenForecast ? /Our .* forecast, saved on .*, before release\./i : /Our own forecast — each spec starts at the average for its role/i, "the chip opens to what the forecast is made of");
     assert.match(body, /A projection, not a source: it never feeds the consensus\./);
     await page.evaluate(() => render());
     assert.equal(await chip.evaluate(el => el.open), true, "a re-render keeps it open");
@@ -4628,19 +4993,20 @@ test("the phone opening screen fits a complete card in the PTR view, with the fo
 
 test("the forecast note is the full sentence at desktop width", skipOpts, async t => {
   const { phases, frozenForecast } = payload().meta;
-  if (!phases.ptr || phases.ptrSunset || frozenForecast) return t.skip("no open cycle with a live forecast column");
+  if (!phases.ptr || phases.ptrSunset) return t.skip("no open cycle");
   await ensureBrowser();
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   try {
     await page.goto("file://" + DIST + "#src=projection");
     await page.waitForFunction(pageStarted);
-    assert.match(await page.locator("#viewnote").innerText(), /Our own forecast — each spec starts at the average for its role.*A projection, not a source: it never feeds the consensus\./);
+    assert.match(await page.locator("#viewnote").innerText(), frozenForecast ? /Our .* forecast, saved on .*, before release\..*A projection, not a source/
+      : /Our own forecast — each spec starts at the average for its role.*A projection, not a source: it never feeds the consensus\./);
   } finally { await page.close(); }
 });
 
 /* Audit 2026-12-07. 74 of the 198 takes the live view showed that day were dated before
    Season 2 opened, with nothing saying so. */
-test("a take or meta read dated before the live season says so in visible text", skipOpts, async t => {
+test("a take or meta read dated before the live season says so in visible text", skipOpts, async () => {
   await ensureBrowser();
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   try {
@@ -4649,13 +5015,11 @@ test("a take or meta read dated before the live season says so in visible text",
     const found = await page.evaluate(() => {
       const live = (PHASE.ptr && !PHASE.ptrSunset) ? "live" : state.era;
       setEra(live); render();
-      const isOld = t => !t.superseded && takeEra(t) === "live" && t.date && t.date < PHASE.liveSince;
-      const old = CREATOR_TAKES.find(isOld);
-      if (!old) return null;
-      const s = SPECS.find(x => x.class === old.class && x.spec === old.spec);
+      // The build leaves most of these out since 2026-12-25, so plant one of each kind.
+      const s = SPECS[0], old = { class: s.class, spec: s.spec, creator: "Fixture", date: "2020-01-02", sentiment: "neutral", url: "https://youtu.be/fixture", patchContext: "Season 1" };
+      CREATOR_TAKES.push({ ...old, claim: "Old take" }); META_NOTES.push({ ...old, note: "Old note" });
       openRowFor(s.class, s.spec);
-      const mine = CREATOR_TAKES.filter(t => t.class === s.class && t.spec === s.spec && !t.superseded && eraOk(takeEra(t)));
-      const notes = META_NOTES.filter(n => n.class === s.class && n.spec === s.spec && !n.superseded && eraOk(takeEra(n)));
+      const mine = visibleTakesFor(s), notes = visibleOpinions(META_NOTES, s);
       const drawer = document.querySelector(".row.open .drawer");
       const takeRows = [...drawer.querySelectorAll(".setrow.fresh-item[id*='take']")];
       return { season: seasonNameOf(PHASE.liveSeason),
@@ -4664,11 +5028,64 @@ test("a take or meta read dated before the live season says so in visible text",
         metaExpected: notes.filter(n => n.date < PHASE.liveSince).length,
         tags: drawer.querySelectorAll(".setrow .mnote > .seasontag.old").length };
     });
-    if (!found) return t.skip("no live-view take predates the live season");
+    assert.ok(found.expected.at(-1) && found.metaExpected, "the planted opinions are old ones, and the oldest comes last");
     assert.equal(found.shown.length, found.expected.length, "every visible take has a row");
     found.expected.forEach((old, i) => assert.equal(found.shown[i], old ? `· before ${found.season}` : null,
       `take ${i}: ${old ? "marked" : "not marked"}`));
     assert.equal(found.tags, found.expected.filter(Boolean).length + found.metaExpected, "meta reads carry the same mark");
+  } finally { await page.close(); }
+});
+
+/* Audit 2026-12-25 (B8, G3): the drawer listed opinions oldest first and printed our notes about
+   the record in full. The build now splits and trims them (test/opinions.test.mjs); this holds
+   what the drawer does with the result, on planted opinions, on a desktop and a phone. */
+for (const width of [1280, 375]) test(`creator opinions: newest first, with a fold for the rest and a count of those left out (${width}px)`, skipOpts, async () => {
+  await ensureBrowser();
+  const page = await browser.newPage({ viewport: { width, height: 812 } });
+  try {
+    await page.goto("file://" + DIST);
+    await page.waitForFunction(pageStarted);
+    const view = era => page.evaluate(era => {
+      setEra(era); render();
+      openRowFor(SPECS[0].class, SPECS[0].spec);
+      const boxes = [...document.querySelectorAll(".row.open .drawer .srcbreak")];
+      const box = name => boxes.find(b => b.querySelector(".d-h").textContent.startsWith(name));
+      return ["Creator takes", "Meta outlook"].map(name => box(name) && {
+        said: [...box(name).querySelectorAll(".setrow .pct")].map(e => e.firstChild.textContent.trim()),
+        older: box(name).querySelector(".setbox > p")?.textContent ?? null });
+    }, era);
+    await page.evaluate(() => {
+      PHASE.ptr = { marker: "test-ptr", label: "Test PTR", since: "2030-01-01" }; PHASE.ptrSunset = false;
+      const s = SPECS[0], base = { class: s.class, spec: s.spec, creator: "Fixture", sentiment: "neutral", patchContext: "Season 2 live" };
+      const link = { url: "https://youtu.be/fixture" };
+      CREATOR_TAKES.length = META_NOTES.length = 0;
+      CREATOR_TAKES.push(
+        { ...base, ...link, date: "2030-01-05", claim: "Live one", contextMore: "Measured on dummies only." },
+        { ...base, date: "2030-01-09", claim: "Same day, first", patchContext: "test-ptr — outlook", via: "discord", sourceLabel: "Fixture (Server #chat) — Discord" },
+        { ...base, ...link, date: "2030-01-09", claim: "Same day, second", patchContext: "test-ptr — outlook" },
+        { ...base, ...link, date: "2030-01-07", claim: "Preview", patchContext: "9.9.5 PTR preview — notes", beforePatch: "9.9.5" });
+      META_NOTES.push({ ...base, ...link, date: "2030-01-02", note: "Note one" }, { ...base, ...link, date: "2030-01-03", note: "Note two" });
+      s.olderOpinions = { takes: 3, metaNotes: 1 };
+    });
+    const season = await page.evaluate(() => seasonNameOf(PHASE.liveSeason));
+    const older = [`3 older opinions from before ${season} are not listed.`, `1 older opinion from before ${season} is not listed.`];
+    assert.deepEqual(await view("both"), [{ said: ["Same day, first", "Same day, second", "Preview", "Live one"], older: older[0] }, { said: ["Note two", "Note one"], older: older[1] }]);
+    assert.deepEqual((await view("ptr"))[0], { said: ["Same day, first", "Same day, second"], older: null }, "the PTR view leaves none of its own out");
+    assert.deepEqual((await view("live"))[0], { said: ["Preview", "Live one"], older: older[0] });
+
+    const row = page.locator(".row.open");
+    await row.locator(".dfold > summary", { hasText: /^Creator takes$/ }).click();
+    assert.match(await row.locator(".setrow", { hasText: "Preview" }).innerText(), /9\.9\.5 PTR preview — notes · written before 9\.9\.5 shipped/);
+    const fold = row.locator(".ctxmore");
+    assert.equal(await fold.count(), 1, "only an opinion with more to say has a fold");
+    assert.equal(await fold.getByText("Measured on dummies only.").isVisible(), false);
+    const summary = fold.locator("summary");
+    assert.ok((await summary.boundingBox()).height >= 24, "the fold is a 24px target");
+    await summary.press("Enter");
+    assert.equal(await fold.getByText("Measured on dummies only.").isVisible(), true);
+    const box = await fold.boundingBox(), drawer = await row.locator(".drawer").boundingBox();
+    assert.ok(box.y + box.height <= drawer.y + drawer.height + 1, "the drawer grows with the open fold");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= width, "nothing runs off the side");
   } finally { await page.close(); }
 });
 
@@ -4761,7 +5178,7 @@ test("static grid: readable with scripts off, replaced with scripts on", skipOpt
     const listed = await fold.locator("a").evaluateAll(as => as.map(a => [a.getAttribute("href"), a.textContent]));
     assert.deepEqual(listed.map(l => l[0]).sort(), staticRows.map(r => `specs/${specPageSlugOf(r[0], r[1])}.html`).sort(), "the same 40 pages the static table linked");
     assert.deepEqual(listed.map(l => l[1]).sort(), staticRows.map(r => `${r[0]} ${r[1]}`).sort(), "each named spec then class");
-    assert.equal(await page.locator("a[href^='specs/']").count(), listed.length, "and no spec-page link anywhere else in the drawn page");
+    assert.equal(await page.locator("a[href^='specs/']:not(#forecast-summary li a)").count(), listed.length, "and none elsewhere in the drawn page but the forecast section's best specs");
     await fold.locator("summary").click();
     assert.equal(await fold.evaluate(d => d.open), true, "the summary opens it");
     assert.ok(await fold.locator("a").first().isVisible() && await fold.locator("a").last().isVisible(), "its links are on the page once open");
@@ -4902,6 +5319,38 @@ test("spec pages: the link back opens that spec's drawer on the tracker", skipOp
       assert.deepEqual(open.rows, [`${s.spec} ${s.class}`], `${s.spec} ${s.class}: its drawer, and only its drawer, is open`);
       assert.ok(open.url.startsWith(site + "/#"), `on the tracker's one address (${open.url})`);
       assert.deepEqual(errors, [], `page errors: ${errors.join(" | ")}`);
+    } finally { await page.close(); }
+  }
+});
+
+/* 2026-12-25: the static pages link straight to the forecast view while a cycle is open. */
+test("spec and role pages: the forecast link opens the forecast, for that role or that spec", skipOpts, async t => {
+  await ensureBrowser();
+  const data = payload();
+  if (!data.meta.phases?.ptr) { t.skip("no cycle is open, so the pages carry no forecast link"); return; }
+  const site = "https://tracker.test";
+  const cases = [["Mage", "Frost"], ["Priest", "Holy"], ["Death Knight", "Blood"]]
+    .map(([cls, spec]) => data.specs.find(s => s.class === cls && s.spec === spec)).filter(Boolean)
+    .flatMap(s => [{ from: specPageName(s), role: s.role, spec: `${s.spec} ${s.class}`, of: [s] },
+      { from: `roles/${s.role.toLowerCase()}.html`, role: s.role, of: data.specs.filter(x => x.role === s.role) }])
+    .filter(c => forecastLabel(c.of, data.meta.phases)); // no forecast, no link
+  for (const { from, role, spec } of cases) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    try {
+      await page.route(site + "/**", async route => {
+        const file = await fileFor(new URL(route.request().url()).pathname);
+        return file ? route.fulfill({ contentType: file.type, body: readFileSync(path.join(ROOT, "dist", ...file.name.split("/"))) })
+          : route.fulfill({ status: 404, body: "" });
+      });
+      await page.goto(`${site}/${from}`);
+      await page.locator('a[href^="../#src=projection"]').click();
+      await page.waitForFunction(() => document.documentElement.classList.contains("booted") && document.querySelectorAll(".row").length > 0, null, { timeout: 15000 });
+      const seen = await page.evaluate(() => ({ source: state.source, era: state.era, role: state.role,
+        roles: [...new Set([...document.querySelectorAll(".row[data-idx]")].map(r => SPECS[Number(r.dataset.idx)].role))],
+        open: [...document.querySelectorAll('.row:has(.spec-txt[aria-expanded="true"])')].map(r => { const x = SPECS[Number(r.dataset.idx)]; return `${x.spec} ${x.class}`; }) }));
+      assert.deepEqual([seen.source, seen.era], ["projection", "ptr"], `${from}: the forecast view`);
+      if (spec) assert.deepEqual(seen.open, [spec], `${from}: its own card, and no other`);
+      else assert.deepEqual([seen.role, seen.roles, seen.open], [role, [role], []], `${from}: that role alone`);
     } finally { await page.close(); }
   }
 });

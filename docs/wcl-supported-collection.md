@@ -166,8 +166,12 @@ does not take part. What was measured that day, and why the recipe is shaped as 
 - **Normal, Heroic and Mythic together** (owner request). DPS medians spanned 50 to 82 on Normal
   and 34 to 73 on Heroic, so raw scores are never averaged. Each spec is placed within its role
   per difficulty, and the places are averaged by parses, counting at most 50 per difficulty.
-- **One week, not two.** The default range mixes builds. Every Heroic log in it predated the
+- **One week for raid, not two.** The default range mixes builds. Every Heroic log in it predated the
   12-10 tuning of 18 specs, so the recipe asks for seven days and refuses any other range.
+- **Two weeks for M+** (owner decision 2026-12-25). The 85 runs below were measured on two-week pages:
+  the 12.1 addresses asked for 14 days. Until that day the 12.2 read asked for seven, so it waited for
+  about twice the testing that had been measured. No weight changed, but the one for these logs grows
+  with a spec's own number of runs, and two weeks hold more of them than one.
 - **DPS only.** Damage done is not how good a tank is: it put Blood Death Knight last of six.
 - **Shown, not forecast.** Fed to the forecast it would have been about 82% of a DPS spec's raid
   score and moved 19 of 27 letters, on a weight no graded raid data supports. The published
@@ -179,7 +183,7 @@ does not take part. What was measured that day, and why the recipe is shaped as 
   from the 12.1 snapshots, its order of the 27 DPS specs against the +28 settled M+ consensus was
   .29 to .31 (Spearman) while the median spec had 56 to 70 runs, and .52 to .72 from 85 up. The
   live consensus managed .21 to .27. So the recipe holds it until the median spec has 85 runs. On
-  2026-12-17 it had 20, and landing it would have moved 20 of 27 M+ letters. One cycle only, and
+  2026-12-17 it had 20 in one week, and landing it would have moved 20 of 27 M+ letters. One cycle only, and
   the later 12.1 builds were also nearer launch, so part of the gain may be time, not runs.
 - **Not the Dummy Dome (zone 66) yet.** Its statistics split by enemy count, and the composite
   needs 10 parses at three counts. At 2 and 3 enemies almost every spec had one or two, so no

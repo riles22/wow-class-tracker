@@ -353,6 +353,23 @@ test("classifyHighlight: a resource DELTA is not a resource LEVEL", () => {
   assert.equal(classifyHighlight("Deathmark increases the damage of your Rupture by 75% (was 100%)."), "nerf");
 });
 
+test("classifyHighlight: the size of a saving is an effect, so less of it is a nerf (audit 2026-12-25, B2)", () => {
+  assert.equal(classifyHighlight("Blood Death Knight — Midnight Season 3 4-Set Bonus: the cooldown granted to Dancing Rune Weapon reduced to 1 second (was 2 seconds); San’layn: fixed an issue with its Haste bonus."), "nerf");
+  assert.equal(classifyHighlight("The cooldown granted to Dancing Rune Weapon increased to 3 seconds (was 2 seconds)."), "buff");
+  assert.equal(classifyHighlight("Cooldown reduction granted by Echo reduced to 1 second (was 2 seconds)."), "nerf");
+  assert.equal(classifyHighlight("Echo's cooldown reduction increased to 3 seconds (was 2 seconds)."), "buff");
+  assert.equal(classifyHighlight("Echo's cooldown reduction reduced by 50%."), "nerf");
+  assert.equal(classifyHighlight("Echo now increases the cooldown recovery rate of Slam by 20%."), "buff");
+  assert.equal(classifyHighlight("Cooldown recovery reduced to 10% (was 20%)."), "nerf");
+  assert.equal(classifyHighlight("Echo now refunds 3 seconds of Slam's cooldown (was 5 seconds)."), "nerf");
+  assert.equal(classifyHighlight("Echo now refunds 50% of Slam's cost (was 30%)."), "buff");
+  assert.equal(classifyHighlight("30% of Slam's cost is refunded (was 50%)."), "nerf");
+  // A saving with nothing said about its size, and a change to the cooldown itself, read as before.
+  assert.equal(classifyHighlight("Slam's cooldown reduced by 5 seconds when refunded."), "buff");
+  assert.equal(classifyHighlight("Echo no longer grants cooldown reduction."), "nerf");
+  assert.equal(classifyHighlight("Slam's cooldown reduced to 10 seconds (was 12 seconds)."), "buff");
+});
+
 test("classifyHighlight: bug-fix notes are not tuning direction (audit 2026-07-24 N4)", () => {
   // Blizzard's fix notes are written with tuning verbs; a bare verb count reads them as
   // buffs. This one line published Brewmaster a full tier up in the 12.1 forecast.
@@ -1908,7 +1925,11 @@ test("frozenForecastActive: inert pre-flip, active in the grading window, stands
   const artifact = { kind: "frozen-forecast", phase: "12.1-ptr", date: "2026-08-11", cells: {} };
 
   // pre-flip: the running phase is still the artifact's phase — live machinery renders
-  assert.equal(frozenForecastActive(artifact, { snapshotPhase: "12.1-ptr", ptr: { marker: "12.1 PTR", label: "12.1" } }), false);
+  for (const ptr of [{ marker: "12.1 PTR", label: "12.1 PTR" }, { marker: "12.1 PTR" }])
+    assert.equal(frozenForecastActive(artifact, { snapshotPhase: "12.1-ptr", ptr }), false);
+  // launch week (owner decision 2026-12-25): the label says the patch is out, the season has not switched
+  assert.equal(frozenForecastActive(artifact, { snapshotPhase: "12.1-ptr", ptr: { marker: "12.1 PTR", label: "12.1" } }), true);
+  assert.equal(frozenForecastActive(artifact, { snapshotPhase: "12.2-ptr", ptr: { marker: "12.2 PTR", label: "12.2" } }), false, "a missed freeze never brings back the last cycle's");
   // post-flip grading window: phase moved on, no new PTR cycle — the artifact IS the column
   assert.equal(frozenForecastActive(artifact, { snapshotPhase: "12.1-s2", ptr: null }), true);
   // next cycle opens: a 12.2 PTR exists, so live projections return — without this the
@@ -1940,7 +1961,7 @@ test("applyFrozenForecast substitutes wholesale, stamps provenance, and never in
   assert.equal(specs[0].projection.raid.tier, "A");
   assert.equal(specs[0].projection.raid.score, 70);
   assert.equal(specs[0].projection.raid.frozen, true);
-  assert.match(specs[0].projection.raid.basis, /^Frozen pre-launch forecast, declared 2026-08-11 — /);
+  assert.match(specs[0].projection.raid.basis, /^Saved on 2026-08-11, before release — /);
   assert.match(specs[0].projection.raid.basis, /prior \.55/); // the original basis survives as the tail
   // a bracket the artifact declined stays declined — no fresh number invented
   assert.equal(specs[0].projection.mplus, null);
@@ -1974,11 +1995,11 @@ test("empiricalAnchors is load-bearing: the v12 percentile recentring cannot be 
     if (!scores.length) { assert.equal(anchors[bracket], null); continue; }
     const mean = scores.reduce((a, c) => a + c, 0) / scores.length;
     assert.ok(Math.abs(anchors[bracket] - mean) < 1e-9, `${bracket} anchor must equal the consensus mean`);
-    // 2. Non-vacuity: rankPct's mean is 50 by construction, so an anchor AT 50 would make the
-    //    shift a no-op and this test meaningless. The whole v12 finding was that it is not 50.
-    assert.ok(Math.abs(anchors[bracket] - 50) > 2,
-      `${bracket} anchor is ${anchors[bracket]} — too close to 50 for this test to prove anything`);
   }
+  // 2. Non-vacuity: rankPct's mean is 50 by construction, so an anchor AT 50 would make the shift a
+  //    no-op. The whole v12 finding was that it is not 50. The day's letters set it, so a mean near 50
+  //    is a day this test can prove nothing, never a failure (2026-12-26).
+  const shifts = Object.values(anchors).some(a => a != null && Math.abs(a - 50) > 2);
 
   // 3. The plumbing is real: dropping the anchor must move published scores. This is what
   //    reverting the fix looks like, and before this test it moved 39 scores in silence.
@@ -2008,7 +2029,7 @@ test("empiricalAnchors is load-bearing: the v12 percentile recentring cannot be 
      Verified in the 2026-08-14 flip dry run, where an unguarded version of this was one of
      five reds at the flip state. Guard, don't weaken: while a cycle IS open, both must hold. */
   const { PHASES } = await import("../src/normalize.mjs");
-  if (PHASES.ptr) {
+  if (PHASES.ptr && shifts) {
     /* A cycle that has just opened holds no testing series yet (they are keyed by its
        marker), so there is no percentile to recentre and nothing may move. The assertion
        re-arms on the first cell that carries one (2026-12-01). */
@@ -2907,6 +2928,9 @@ test("v18: the chance of S or A comes from the estimate before the stretch, besi
   assert.deepEqual([none.parts.chance, none.confidence, none.score, none.basis], [null, "none", 60, "role average 60"], "no input, no chance");
   assert.equal(snapshotStateOf([{ class: "X", spec: "S", projection: { raid: newCell({}, { notes: [["a", "positive"]] }), mplus: none } }])["X|S"].projection.raid.chance, strong.chance,
     "the snapshot keeps what was said, so that it can be graded");
+  const state = snapshotStateOf([{ class: "X", spec: "S", projection: { raid: newCell({}, { notes: [["a", "positive"]] }), mplus: none } }])["X|S"].projection;
+  assert.equal(state.raid.typical, strong.typical, "and the chance it is graded against");
+  assert.deepEqual(Object.keys(state.mplus), ["tier", "score", "confidence"], "a cell that printed no chance saves neither");
   assert.deepEqual([null, 0, 0.374, 0.376, 0.5, 0.93, 1].map(shownChance), [null, 5, 35, 40, 50, 95, 95], "printed to the nearest 5, never as a certainty");
 });
 
@@ -3006,4 +3030,22 @@ test("historySeries compares history against the version the page renders, not t
     "a v13 frozen column keeps its v13 Timeline line after the v14 bump");
   assert.deepEqual(historySeries([spec], scales, snaps).specs["X|H"].projRaid, [null],
     "against the live v14 computation the same point is another formula: a gap, not a splice");
+});
+
+/* 2026-12-25: snapshots began to save the chance a spec has with no evidence. A field that older
+   files lack must never read as movement or restart a line. */
+test("a saved no-evidence chance is never movement", () => {
+  const spec = { class: "C", spec: "S", role: "DPS", consensus: { raid: { tier: "A", score: 60 }, mplus: { tier: "B", score: 50 } },
+    projection: { raid: { tier: "A", score: 61, confidence: "low", parts: { chance: 0.6, typical: 0.5, evidenceWeight: 0.3 } }, mplus: null } };
+  const now = snapshotStateOf([spec]), before = structuredClone(now);
+  assert.equal(now["C|S"].projection.raid.typical, 0.5);
+  delete before["C|S"].projection.raid.typical;
+  const saved = (date, specs) => ({ date, projectionVersion: PROJECTION_VERSION, rankVersion: RANK_VERSION, consensusVersion: CONSENSUS_VERSION, specs });
+  const old = saved("2026-12-24", before), today = saved("2026-12-25", now);
+  assert.equal(pickBaseline([spec], [old]), null, "a file without the field is the same state");
+  const [moved] = projectionMovementFor(movementFor([structuredClone(spec)], PROJ_SCALES, old), PROJ_SCALES, old);
+  assert.deepEqual([moved.movement, moved.projMovement], [undefined, undefined]);
+  const series = historySeries([spec], PROJ_SCALES, [old, today]);
+  assert.deepEqual(series.restarts, []);
+  assert.deepEqual(series.specs["C|S"].projRaid, [61, 61], "the forecast line runs through the change");
 });

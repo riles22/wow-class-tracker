@@ -1,8 +1,8 @@
 # 12.2 "Eclipse" PTR cycle runbook
 
-**Status:** written 2026-12-01 (Pacific), two days before the PTR opens. A plan, not a
-change: this PR edits no code and no data. `PHASES.ptr` is still null and stays null until
-Phase 2 below. Tick items off in your own copy and do not edit history into it.
+**Status:** the cycle is OPEN since 2026-12-03 (`PHASES.ptr`, set by the open commit of
+2026-12-04), so Phases 1 and 2 are done. The text below was written on 2026-12-01 (Pacific), two
+days before the PTR opened, and still speaks from that day. Do not edit history into it.
 
 Midnight "Eclipse" is patch 12.2 and brings Season 3. Unlike 12.1.5 and 12.1.7 it is a
 new forecast cycle: a new raid, a new Mythic+ pool and new class sets. Opening the cycle is
@@ -364,8 +364,8 @@ exists. `since` is that post's date.
 | PTR metric names | derive from the marker | series must exist; test allowance |
 | Feed: `realm: "ptr"`, `patch: "12.2"` entries | validation admits them | `thread` key; ptr-watch posture |
 | `spec.ptr` writeups | ptr-watch step 4 applies again | archive and clear (decision 3) |
-| WCL PTR series | raid and M+ testing, DPS only | `src/wcl-ptr-capture.mjs` (2026-12-17); others need a recipe commit |
-| An `era: "ptr"` tier list | no | registry entry, scale, contract row, when an outlet publishes one |
+| WCL PTR series | raid and M+ testing, DPS only; raid over one week, M+ over two (2026-12-25) | `src/wcl-ptr-capture.mjs` (2026-12-17); others need a recipe commit |
+| An `era: "ptr"` tier list | Icy Veins' M+ list: the local run registers it the day it names 12.2 or Season 3 (2026-12-25) | any other: an entry in `preparedSources` (`src/tier-pages.mjs`), its scale and its age limit |
 | Tier-list pages that move to Season 3 early | forecast input and frozen lane, automatic | "s3" in `seasonOrder` (Phase 1) |
 
 Notes on the lanes that need hands:
@@ -423,13 +423,15 @@ Keep the model weights unchanged until both checkpoints have been reviewed.
 ## Heartbeat and gates involved
 
 - `snapshot-phase` (pipeline key, red every day): armed on 2026-12-15, when the owner set
-  `PHASE_FLIP_DUE` to "2027-02-16". 12.2 is planned for mid-February (reported as the 16th
-  and as the 17th, subject to change). From February 17 it reds the
-  heartbeat until the Season 3 flip is made or the date is moved.
+  `PHASE_FLIP_DUE` to "2027-02-16". Moved to "2027-02-25" on 2026-12-25 (owner order):
+  Blizzard's post of 2026-12-14 gives 12.2 "likely the 16th, subject to change" and dates no
+  Season 3. From February 26 it reds the heartbeat until the Season 3 flip is made or the
+  date is moved.
 - `method-published` and `wowmeta`: accepted by date through 2027-02-16 (owner decision
   2026-12-15). Both return as new alerts on February 17 unless refreshed or renewed.
-- `live-patch-label`: quiet. It asks whether the chip is older than 12.1.7. At the
-  Season 3 flip `livePatch` returns to null.
+- `live-patch-label` (pipeline key): armed for 12.2 on 2026-12-25 (owner order). From February 16
+  it asks for the launch label (`PHASES.ptr.label` "12.2"). The page and this alert read one date,
+  `NEXT_PATCH.release` in `src/normalize.mjs`. At the Season 3 flip `livePatch` returns to null.
 - New PTR contract rows get their own `maxAgeDays`; a PTR lane that Blizzard closes
   between test windows should be null-aged or carry a dated `acceptedStale`, not red daily.
 - The per-source churn gate exempts a source and bracket on the night its

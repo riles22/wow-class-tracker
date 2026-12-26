@@ -25,6 +25,7 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
 |---|---|---|
 | Method | `node src/tier-pages.mjs fetch method <dir>` | the same |
 | Icy Veins | `node src/tier-pages.mjs fetch icyveins <dir>` | the same; a 403 is expected: `blocked` |
+| Icy Veins' Season 3 list (`icyveins-ptr`) | `node src/tier-pages.mjs look <dir>`, daily while the PTR is open | never |
 | Wowhead | the owner's browser (local-run, browser lane) | one curl per page with the full header set (`HEADERS` in `src/fetch-published.mjs`; a user agent alone is refused); a 202 or 403 without a `[tier-list=rows]` block is `blocked` |
 | Archon | the owner's browser (local-run, browser lane) | read `source-health/evidence.json` first; a page counts only with `__NEXT_DATA__` in its raw HTML (WebFetch drops it), and a verification page is `blocked` |
 
@@ -50,6 +51,8 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
    - **Except backwards.** A page that shows an OLDER season than its committed label changes
      nothing: keep that label and the stored letters, apply none of its rows, and record the row
      `partial` with the season the page shows.
+   - **Except forwards while the list stands still.** A page that names the coming season while
+     under a quarter of its letters changed keeps its old label ("When a gate stops the run").
    - **A patch inside the season does not change the season.** A live list retitled "12.1.7" that
      still ranks Season 2 stays `"s2"`. It counts from Blizzard's release date of that patch,
      whatever the page's wording or the tracker's chip says. Before that day it is a preview, even
@@ -58,7 +61,8 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
    - **A preview, or a list labelled "<patch> PTR", is not a live ranking.** Never write its
      letters as live ones or take a date from it. If a registered URL serves only that, skip the
      page, stamp nothing and say so in the manifest row.
-   - An era-gated source (`era: "ptr"`, currently NONE) must verify the OTHER way, as the next patch.
+   - An era-gated source (`era: "ptr"`: `icyveins-ptr`, once it is registered) must verify the OTHER
+     way, as the coming season; no option gets past that. `look` prints the command that registers it.
    - Record each page's OWN date in `published`: JSON-LD `dateModified`, then the in-body "Last
      updated" line, never the visible changelog. **A 200 is not freshness:** if that date
      does not fit what you fetched (an old prerender, a cached copy), say so and do not stamp today.
@@ -78,13 +82,15 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
    two different days agree, and the second read is what confirms it. The command lists the
    letters it is holding. Never edit `pendingRatings` or force one through.
 5. `node src/stamp-sources.mjs <stamps.json>` writes each passed page's `snapshot`, `published` and
-   `seasonVerified` to `data/sources.json`. A moved URL is corrected there by hand.
-5b. **If this run changed ANY `seasonVerified` value, run `node src/freeze-season.mjs` BEFORE the
-   verify below.** An outlet that moves ahead drops out of the consensus, and unless its final
-   live-season letters are saved first, the page reports a registry change as spec movement. The
-   nightly's publish job does this itself; a LOCAL or standalone run must. It needs full git
-   history and normally prints "nothing to freeze".
-6. `npm run test:quiet && npm run build`. If any `data/` file changed this run, finish with
+   `seasonVerified` to `data/sources.json`. A page that has moved keeps its stored URL: name the old
+   and the new address in the report. Correcting it is a reviewed edit, and both gates refuse it here.
+5b. **Outside the nightly: if this run changed ANY `seasonVerified` value, run
+   `node src/freeze-season.mjs` BEFORE the verify below.** An outlet that moves ahead drops out of
+   the consensus, and unless its final live-season letters are saved first, the page reports a
+   registry change as spec movement. It needs full git history and normally prints "nothing to
+   freeze". **In the nightly never run it:** the publish job does, and it refuses a night whose agent
+   wrote `data/season-final.json`.
+6. `npm run build && npm run test:quiet`. If any `data/` file changed this run, finish with
    `node src/snapshot.mjs`. **PREPEND** a line to `log.md` (date · sources refreshed · transport ·
    notable tier movements), newest first: a local run uses
    `node src/add-log-entry.mjs <dir>/refresh-tiers.md`. In the nightly, put these notes in
@@ -105,6 +111,10 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
   season than its committed label, leave the committed value and the stored letters, record the row
   `partial` with the season the page shows, and say so in the run report. Never delete a label.
   Only a person corrects one backwards, and there is no ack.
+- **Season label advance**: a page names the coming season, but under a quarter of its letters
+  changed. Do what the line says: put the committed label back, leave the letters as verified,
+  record the row `partial` with the season the page shows, and say in the report that a person must
+  look at the page. This is the gate's own order, not a way past it.
 
 ## Rules that were learned the hard way
 

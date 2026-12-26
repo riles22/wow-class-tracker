@@ -21,8 +21,8 @@ agent may write them on a branch when told to, and never decides them.
 
 | Value | Where it goes | Now |
 |---|---|---|
-| 12.2 US release date | `LABEL_FLIP_DUE`, `src/normalize.mjs` | to be filled in (planned for mid-February 2027, may move) |
-| Season 3 opening date (US) | `PHASES.liveSince`, `src/normalize.mjs`, and `liveSince`, `src/wcl-live.mjs` | to be filled in |
+| 12.2 US release date | `NEXT_PATCH.release`, `src/normalize.mjs` | 2027-02-16 since 2026-12-25 (Blizzard: "likely the 16th, subject to change") |
+| Season 3 opening date (US) | `NEXT_PATCH.seasonStart` when announced; `PHASES.liveSince`, `src/normalize.mjs`, and `liveSince`, `src/wcl-live.mjs` | to be filled in |
 | Raid zone: id, name, partition, bosses | `LIVE_LEADERBOARDS`, `src/wcl-live.mjs` | to be filled in from the probe (step 5) |
 | Mythic+ zone: id, name, partition, dungeons | the same | to be filled in from the probe (step 5) |
 | Season 3 sim tier and report address | step 24 | to be filled in |
@@ -32,22 +32,25 @@ agent may write them on a branch when told to, and never decides them.
 
 ## A. Now until the 12.2 launch
 
-**1. Read the 40 tier sets** (agent drafts, owner reads). Season 2's set stays on the page until the
-switch, and the switch cannot be made without all 40 Season 3 sets.
+**1. Read the 40 tier sets** (agent writes, owner reads). Season 2's set stays on the page until the
+switch, and the switch cannot be made without all 40 Season 3 sets. **All 40 are written** in
+`docs/s3-tier-sets.json`, as Blizzard's notes stood on 2026-12-22. None is reviewed yet.
 
 ```
 node src/season-sets.mjs --draft docs/s3-tier-sets.json
 node src/season-sets.mjs --check docs/s3-tier-sets.json
 ```
 
-The draft copies the patch feed word for word, adds each later change behind the text, and lists the
-feed entries it came from. For each spec: fold the changes into `set2` and `set4`, place or drop the
-entries marked "not placed", then write the date in `reviewed`. Run `--draft` again after new builds:
-it keeps reviewed wording and adds only what is newer. On 2026-12-25 all 40 had a full design to draft
-from, and eight had a line for a person to place: Preservation Evoker, Discipline Priest,
-Assassination Rogue, Elemental Shaman, Arcane Mage, Enhancement Shaman, Brewmaster Monk and
-Demonology Warlock.
-*Check:* `--check` says `40 of 40 ready`.
+- **After new builds** (agent): `--draft` keeps the wording and puts each newer change behind it. Fold the
+  change into `set2` or `set4`, place or drop an entry marked "not placed", and move `written` to that day.
+  A change to an amount the notes never state ("damage increased by 15%") stays out of the text.
+- **To finish** (owner): read each set, then write the date in `reviewed`. Best once 12.2 is out, when the
+  tooltips are final. An agent never fills in `reviewed`.
+- **Three have a question only the tooltip in the game answers** (`open`): Guardian Druid (does Mangle still
+  give 2 more Rage?), Marksmanship Hunter (what grants the Shadow Hunter effect?) and Elemental Shaman (are the
+  numbers right?). Correct the text, then remove `open`. `--check` refuses a review while one stands.
+
+*Check:* `--check` says `40 of 40 ready`. Today it says 0 of 40, all waiting for a person.
 
 **2. Rehearse** (agent), monthly and in the week before each of the two days:
 
@@ -66,12 +69,16 @@ before and after. *Check:* the only failures are the tests named in "Test edits"
 Each clears when the publisher updates. Read the page. If it really has not changed, leave the alert
 or let the owner accept it by date (`acceptedStale`). Never raise a date by hand.
 
-**4. When Blizzard dates the release** (owner), one small pull request:
-- `src/normalize.mjs`: `LABEL_FLIP_EXPECTED = "12.2"` and `LABEL_FLIP_DUE` = the US release date.
-- `src/render.mjs`: `PHASE_FLIP_DUE` = the Season 3 opening plus two days (today "2027-02-16"). If
-  only 12.2 is dated and it falls after 2027-02-14, move this date too.
+**4. When Blizzard dates or moves something** (owner), one small pull request. First done on 2026-12-25,
+with Blizzard's likely date.
+- `src/normalize.mjs`, `NEXT_PATCH`: `release` is the US date, and both the sentence under the grid and the
+  alert `live-patch-label` read it. `said` and `source` name the post that gives it. Set `mayMove: false`
+  when the date is final, and `seasonStart` when Season 3 is dated.
+- `src/render.mjs`: `PHASE_FLIP_DUE` = the Season 3 opening plus two days. Until Season 3 is dated it is the
+  release plus nine days ("2027-02-25" today), because Season 2 opened a week after its patch.
 
-*Check:* `npm run validate`, `npm run test:quiet`. From the release date the heartbeat alert
+*Check:* `npm run validate`, `npm run build`, `npm run test:quiet`; the section under the grid gives the new
+date. From the release date the heartbeat alert
 `live-patch-label` stays red until step 8 is done. That is its job.
 
 **5. Find the Warcraft Logs zones** (agent): start `wcl-probe.yml` by hand. It only reads. Do it when
@@ -107,12 +114,17 @@ It writes `data/forecasts/frozen-<date>.json` and `data/history/<date>.json`. Co
 This is the forecast that will be graded, so nothing measured after the launch may be in it.
 - The date is a UTC date. The freeze and the switch's snapshot (step 21) must be on **different UTC
   dates**, because a snapshot on the freeze's own date is skipped.
+- A late freeze, made from an older commit, takes that commit's own date, the one of its newest
+  `data/history/` file: `node src/snapshot.mjs <date> --frozen`. Without it the record gets today's date. The
+  page calls that day "before release", so a date after `NEXT_PATCH.release` is refused.
 - Running it again on the same date with the same data is safe and keeps the first record.
 - A second freeze on a later date is refused. If the launch slips and the owner wants a newer one, add
   `--refreeze`. The later one is then graded, and the earlier file stays.
 - It is refused once the launch label says 12.2 (step 8), and once `SNAPSHOT_PHASE` no longer ends in "-ptr".
 
-*Check:* both files are committed, and `"frozen": true` is in the history file.
+*Check:* both files are committed, and `"frozen": true` is in the history file. The home page's line "12.1
+forecast: 41 of 80 right" is now gone, and `forecast-report.html` shows the 12.2 forecast with two checks to
+come. Both are expected, until 14 days after the switch.
 
 **8. Set the launch label** (owner), when Blizzard's own page says 12.2 is live in the US.
 - `src/normalize.mjs`: in `PHASES.ptr`, `label: "12.2 PTR"` becomes `label: "12.2"`. **Do not change
@@ -123,6 +135,12 @@ This is the forecast that will be graded, so nothing measured after the launch m
 *Check:* `npm run validate`, `npm run build`, `npm run test:quiet`; the page's patch chip and stamp say
 12.2 without "PTR"; an opened spec card nowhere calls 12.2 "not live"; `node src/check-refresh.mjs --age`
 no longer lists `live-patch-label`.
+
+*Check the forecast too* (since 2026-12-25 it stays through launch week). The title and the section under the
+grid still say "12.2" and "forecast", and the section no longer gives a release date. The forecast column, the
+section, Compare all and the spec cards show the letters of step 7's file and say it was saved on that date,
+before release. If no date shows, step 7 was missed: the page then keeps the computed forecast. Freeze from the
+last commit before this one, with that commit's own date (step 7).
 
 **9. Merge** (owner). Editing `nightly.yml` starts a nightly by itself. Push nothing else until its
 publish, deploy and Tests have finished.
@@ -137,9 +155,15 @@ publish, deploy and Tests have finished.
   text with `docs/s3-tier-sets.json`, correct it, and move `reviewed`.
 
 **11. Add the 12.2 hotfix topic** (agent prepares, owner merges). Blizzard opens a new topic for each
-patch, usually within days, and the collector cannot notice it. One pull request: a `live-hotfixes-122`
-row (`patch` "12.2", `since` = the release date) in `src/official-notes.mjs`, its block in
-`data/official-notes.json`, and its requirement in `data/required-sources.json`.
+patch, usually within days, and the collector cannot notice it. One pull request, on the model of `5c0735fc`
+(12.1.7):
+- a `live-hotfixes-122` row (`patch` "12.2", `since` = the release date) in `src/official-notes.mjs`, and its
+  id in `data/required-sources.json`;
+- its block in `data/official-notes.json`. The collector builds it, the way the ptr-watch skill installs any
+  ledger, and every section in it needs a review. A block without posts is refused;
+- in `test/official-notes.test.mjs`, the fourth compilation: the lists of configured sources and requested
+  topics, its fixture date and its feed entry. Five tests fail until then;
+- the topic number in `CLAUDE.md`, `SOURCES.md` and the ptr-watch skill.
 
 **12. Leave the sims alone** (agent). From the release date nothing from Bloodmallet is merged until
 every stored chart has been re-simmed on or after it (`refresh-metrics` skill).
@@ -149,8 +173,9 @@ every stored chart has been re-simmed on or after it (`refresh-metrics` skill).
 ## C. Between the launch and the switch
 
 The season is still "s2", so lists that move to Season 3 leave the consensus. Their last Season 2
-letters are kept by `freeze-season.mjs`, which every publish runs, and the page keeps a full column.
-Nothing has to be edited. Each day, look at which season the lists describe:
+letters are kept by `freeze-season.mjs`, which every publish runs, and the page keeps a full column. The
+forecast column is the one saved in step 7, with its date, until the switch and through both grades. A later
+take, test log or tier list no longer moves it. Nothing has to be edited. Each day, look at which season the lists describe:
 
 ```
 node -e "const d=JSON.parse(require('fs').readFileSync('data/sources.json'));for(const s of d.sources??d)if(s.kind==='tier-list')console.log(s.id,JSON.stringify(s.pages.filter(p=>p.seasonVerified&&!p.ancillary).map(p=>[p.bracket,p.role,p.seasonVerified].join(' '))))"
@@ -205,6 +230,13 @@ under "Past seasons". If one more refresh lands before the merge, redo it with `
 
 `patchName`, `seasonOrder` and `seasonLabels` stay.
 
+If `data/sources.json` holds `icyveins-ptr` (the Season 3 list from the test server), take it out here. Icy
+Veins' live pages carry that opinion now, and the frozen forecast keeps what the list added to it:
+
+```
+node -e "const fs=require('fs'),put=(f,d)=>fs.writeFileSync(f,JSON.stringify(d,null,2)+'\n'),get=f=>JSON.parse(fs.readFileSync(f)),S='data/sources.json',P='data/specs.json',specs=get(P);for(const s of specs)delete s.ratings?.mplus?.['icyveins-ptr'];put(S,get(S).filter(s=>s.id!=='icyveins-ptr'));put(P,specs)"
+```
+
 **15. `src/render.mjs`:** `SNAPSHOT_PHASE` `"12.2-ptr"` becomes `"12.2-live"`. `CONSENSUS_VERSION` goes up
 by one (7 to 8 today), with a line in its version log. Do not touch the projection versions.
 
@@ -214,7 +246,6 @@ by one (7 to 8 today), with a line in its version log. Do not touch the projecti
 node -e "const fs=require('fs'),f='data/specs.json',d=JSON.parse(fs.readFileSync(f));let n=0;for(const s of d)s.metrics=(s.metrics||[]).filter(m=>!(/^Leaderboard median .*\(S2 /.test(m.name)&&++n));fs.writeFileSync(f,JSON.stringify(d,null,2)+'\n');console.log(n,'rows removed')"
 ```
 
-- Delete `data/wcl-coverage.json`. The next collection writes it again.
 - `src/wcl-live.mjs`, `LIVE_LEADERBOARDS`: `season: "s3"`, `label: "12.2"`, `liveSince` as in step 14, and
   both brackets' `zoneId`, `zoneName`, `partition`, `partitionName`, `reviewedPartitions`, `encounters` and
   `excludedEncounters` from the probe. Leave difficulty, size and keystone level unless the probe shows
@@ -229,6 +260,15 @@ firstWeeks: { until: "<date, to be filled in>", reason: "Season 3's boards are s
 
 `until` may be at most 42 days after `liveSince`. The day after it, the normal minimums apply again without
 an edit. *Check:* `npm run validate` accepts it. It refuses a wrong shape or a longer window.
+
+Then replace Season 2's collection receipt with an empty one for the new zones:
+
+```
+node src/wcl-coverage.mjs --start
+```
+
+**Do not delete `data/wcl-coverage.json` instead** (this step said so until 2026-12-26). A night's publish takes in
+only files the repository already holds, so the collector's new copy would stop every night after the switch.
 
 **17. The 40 tier sets:**
 
@@ -308,6 +348,29 @@ npm run report-card -- --settled <date of the second checkpoint>
 Output marked DRIFT is a preview. All five saved models (v18, v17, v16, v15 and v13) are graded. Do not change a forecast weight before both
 checkpoints are done.
 
+**How the models are judged.** Written on 2026-12-25, before the freeze. Do not change it once a 12.2 result is known.
+The report card prints this rule and applies it.
+- **Only damage specs decide**, 27 in each bracket. Seven healers and six tanks are shown, but one spec moves them too
+  much to decide anything.
+- **Order first:** the average of the raid and the Mythic+ rank correlation (Spearman). **If that is a tie, the average
+  miss** in letter steps, over the same 54 grades. The count of right letters decides nothing.
+- **A gap under .20 is a tie**, in both measures. On 12.1's seven replayed dates the damage specs were redrawn at random
+  3,000 times. The gap between v18 and another model moved by ±.20 in order and ±.17 steps on average (the middle 90%).
+- **Shown beside them, never a candidate:** keeping the old tiers, and one letter for every spec (the main letter most
+  common among our own live grades on the day of the freeze; on a tie, the better one).
+
+| At both checkpoints | What follows |
+|---|---|
+| Ties, mixed results, or v18 ahead | v18 stays. |
+| v18 clearly behind the same model twice | That model is a candidate, and the owner decides. With several, the one with the best order comes first. |
+
+Nothing changes by itself. Expect ties: with every list in, the models stood .00 to .12 apart in order on 12.1's freeze
+day. So the card also grades the forecasts saved on 2026-12-24, 2027-01-15 and 2027-02-01, or the next saved day, as a
+**side check, not a grade**. That is where an early advantage of v18 would show. Tell the owner what it says; it does not
+change the table.
+
+The chances of S or A are graded against `typical`, the chance with no evidence, which snapshots save since 2026-12-25.
+
 **27. Update `CLAUDE.md`** ("Where things stand"), `README.md` and the project board.
 
 ---
@@ -334,7 +397,7 @@ the switch: step 13 writes it again.
 |---|---|---|
 | `icyveins-published`, `wowhead-published` | from 2027-01-15 and 2027-02-11 | Step 3 |
 | `live-patch-label` | from the release date until step 8 | Do step 8 |
-| `snapshot-phase` | from the day after `PHASE_FLIP_DUE` (2027-02-17 today), daily | Make the switch, or the owner moves the date |
+| `snapshot-phase` | from the day after `PHASE_FLIP_DUE` (2027-02-26 today), daily | Make the switch, or the owner moves the date |
 | `method-published`, `wowmeta` | from 2027-02-17, when both acceptances end | The owner reviews each: accept to a new date, or act |
 | `bloodmallet`, `simulationcraft` | after the launch, while sims are held | Normal until step 24 |
 | `wcl-leaderboard-raid`, `wcl-leaderboard-mplus` "no dated state at all" | from the switch until the first rows | Normal. Do not hide it. |
@@ -388,6 +451,7 @@ the suite passes in all three states. In August 30 tests had to be edited.
 | Commit | File | Test | Edit |
 |---|---|---|---|
 | Launch label (step 8) | `test/normalize.test.mjs` | "PHASES is the single era vocabulary and carries the current cycle" | `label: "12.2"` |
+| Hotfix topic (step 11) | `test/official-notes.test.mjs` | the five that name every configured compilation | add the fourth |
 | Switch (step 13) | `test/ui-invariants.test.mjs` | "no agent-writable field can inject markup or a handler into the rendered page" | add `s2` to the link allowlist |
 | Switch (step 14) | `test/normalize.test.mjs` | "PHASES is the single era vocabulary and carries the current cycle" | the new values |
 | Switch (step 14) | `test/normalize.test.mjs` | "the declared seasons: s3 (12.2) is known ahead of its cycle, and liveSeason has not moved" | s3 is live; rewrite for the next season when one is declared |

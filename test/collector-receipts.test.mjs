@@ -119,3 +119,12 @@ test('collector bundles reject symlink or junction receipt directories', t => {
   renameSync(target, saved); symlinkSync(saved, target, 'junction');
   assert.throws(() => verifyReceipts({ ...f, context }), /nonregular|regular files/);
 });
+
+/* The publish step admits only data files the repository already holds. The season runbook once told the
+   switch to delete data/wcl-coverage.json and let the collector write it again, which would have stopped
+   every night after it (2026-12-26). */
+test('every data file the collector hands over is one the repository holds', () => {
+  const files = RECEIPT_FILES.filter(file => file.startsWith('data/'));
+  assert.ok(files.length);
+  for (const file of files) assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${file} is missing here: a night that brings it back is refused`);
+});

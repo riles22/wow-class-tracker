@@ -7,12 +7,14 @@ import { readFile, writeFile, mkdir, readdir, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { validateData, loadData } from "./validate.mjs";
-import { buildPayload, hasForecast, publicationPayload, shownChance, PHASES, PROJECTION_VERSION } from "./render.mjs";
-import { displayedLivePatch } from "./normalize.mjs";
+import { SET_KEYWORD, validateData, loadData } from "./validate.mjs";
+import { buildPayload, buildRealmOf, hasForecast, publicationPayload, shownChance, PHASES, PROJECTION_VERSION } from "./render.mjs";
+import { displayedLivePatch, NEXT_PATCH } from "./normalize.mjs";
+import { entryHeadline, latestVideo, pageOpinions } from "./opinions.mjs";
+import { forecastPatchOf } from "./digest.mjs";
 import { listScenario, tierListLimits } from "./source-reliability.mjs";
 import { NOT_FOUND_PAGE, notFoundHTML } from "./not-found-page.mjs";
-import { gradeContext } from "./grade-context.mjs";
+import { gradeContext, movesFrom } from "./grade-context.mjs";
 import { renderSeasonArchive } from "./render-season-archive.mjs";
 import { renderSpecPages, specPageLinksHTML, specPageName, SPEC_PAGE_DIR } from "./render-spec-page.mjs";
 import { renderRolePages, roleLinks } from "./render-role-pages.mjs";
@@ -105,20 +107,30 @@ export function staticGridHTML(published, phases = PHASES) {
     `<tbody>\n${rows.join("\n")}\n</tbody>\n</table>`;
 }
 
-// The label of a PTR cycle that is open ("12.2 PTR"). It loses its PTR on launch day.
-const openCycle = phases => !phases.ptrSunset && /\bPTR\b/i.test(phases.ptr?.label) && phases.ptr.label;
+/* The label of the open cycle: "12.2 PTR", and "12.2" from launch day until the season switch
+   closes it. The forecast stays on the page through that week, when most people look for it
+   (owner decision 2026-12-25; it used to leave with the label's PTR). */
+const openCycle = phases => !phases.ptrSunset && phases.ptr?.label;
 
-/* THE FORECAST BEFORE SCRIPTS RUN (audit 2026-12-23). While a PTR cycle is open the page's
+const longDay = (iso, year = true) => `<time datetime="${esc(iso)}">${new Date(iso).toLocaleDateString("en-US",
+  { timeZone: "UTC", month: "long", day: "numeric", ...(year ? { year: "numeric" } : {}) })}</time>`;
+const listed = names => names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names.join("");
+
+/* THE FORECAST BEFORE SCRIPTS RUN (audit 2026-12-23). While a cycle is open the page's
    title and description promise its forecast, and the served HTML held none of it: a crawler
    and a no-script reader got the live letters alone. This is one section under the grid with
-   how much the forecast covers, its letters beside the live ones, and a link to the
-   interactive view. A spec with nothing to go on gets no letter (hasForecast), as in the
-   grid, and a grade with nothing from the coming patch that counts says so in its own cell:
-   the section's sentence only gives their number. Between cycles there is no section. */
-export function forecastSummaryHTML(published, phases = PHASES) {
+   how much the forecast covers, its best specs per role, its letters beside the live ones, and
+   a link to the interactive view. A spec with nothing to go on gets no letter (hasForecast), as
+   in the grid, and a grade with nothing from the coming patch that counts says so beside its
+   letter: the section's sentence only gives their number. Between cycles there is no section.
+   Since 2026-12-25 it also dates its data and says what Blizzard has said about the patch and
+   the season (`facts`, NEXT_PATCH in normalize.mjs), and after the launch label it shows the
+   saved forecast: published.specs then carry its letters (render.mjs applyFrozenForecast). */
+export function forecastSummaryHTML(published, phases = PHASES, facts = NEXT_PATCH) {
   const cycle = openCycle(phases);
   if (!cycle) return "";
-  const patch = esc(cycle.replace(/\s+PTR$/i, "")), frozen = published.meta?.frozenForecast;
+  const name = cycle.replace(/\s+PTR$/i, ""), patch = esc(name), frozen = published.meta?.frozenForecast;
+  const season = phases.seasonOrder.findIndex(s => phases.seasonLabels?.[s] === name) + 1;
   const read = (spec, b) => hasForecast(spec.projection?.[b], frozen?.projectionVersion ?? PROJECTION_VERSION) ? spec.projection[b] : null;
   const rows = published.specs.map(spec => ({ spec, reads: ["raid", "mplus"].map(b => read(spec, b)) }));
   const covered = rows.filter(r => r.reads.some(Boolean));
@@ -126,6 +138,21 @@ export function forecastSummaryHTML(published, phases = PHASES) {
   const score = ({ reads }) => reads.filter(Boolean).reduce((sum, g, _, all) => sum + g.score / all.length, 0);
   covered.sort((a, b) => a.spec.role.localeCompare(b.spec.role) || score(b) - score(a) ||
     a.spec.class.localeCompare(b.spec.class) || a.spec.spec.localeCompare(b.spec.spec));
+  /* The first three of a role in one bracket, in the forecast view's own order (sortList in the
+     template: level specs by their live score), with everyone level with the third while that
+     makes five names at most. */
+  const best = (role, i) => {
+    const live = ({ spec }) => spec.consensus?.[["raid", "mplus"][i]]?.score ?? -1;
+    const ranked = covered.filter(r => r.spec.role === role && r.reads[i]).sort((a, b) => b.reads[i].score - a.reads[i].score ||
+      live(b) - live(a) || a.spec.class.localeCompare(b.spec.class) || a.spec.spec.localeCompare(b.spec.spec));
+    const level = ranked.filter(r => r.reads[i].score >= ranked[2]?.reads[i].score).length;
+    const shown = ranked.slice(0, level > 3 && level <= 5 ? level : 3);
+    return !shown.length ? "" : listed(shown.map(({ spec, reads }) => `<a href="${esc(specPageName(spec))}">${esc(`${spec.spec} ${spec.class}`)}</a> ` +
+      `<b>${esc(reads[i].tier)}</b>${reads[i].confidence === "prior-only" ? " (live data only)" : ""}`)) + (level > 5 ? `, with ${level - 3} more tied with the third` : "");
+  };
+  const top = [["DPS", "DPS"], ["Healer", "healers"], ["Tank", "tanks"]].flatMap(([role, group]) => [["raid", 0], ["Mythic+", 1]]
+    .map(([where, i]) => [`Top ${group} in ${where}`, best(role, i)])).filter(([, specs]) => specs)
+    .map(([label, specs]) => `<li>${label}: ${specs}.</li>`);
   const count = confidence => grades.filter(g => g.confidence === confidence).length, rest = rows.length - covered.length;
   // "prior-only" is the stored name for a grade with nothing from the coming patch that counts.
   const low = count("low"), bare = count("prior-only"), alone = `${bare === 1 ? "rests" : "rest"} on live results alone`;
@@ -134,7 +161,7 @@ export function forecastSummaryHTML(published, phases = PHASES) {
     : bare ? `${bare} of its ${grades.length} grades ${alone}, and none of the others has low confidence.`
     : `None of its ${grades.length} grades has low confidence.`;
   const says = !covered.length ? `No spec has enough ${patch} evidence for a grade yet, so every spec shows its live grade.`
-    : `${frozen ? `Our forecast for ${patch}, saved on ${esc(frozen.date)}, before release. It covers` : `Our early estimate of the ${patch} tiers. So far it covers`} ` +
+    : `${frozen ? `Our forecast for ${patch}, saved on ${longDay(frozen.date)}, before release. It covers` : `Our early estimate of the ${patch} tiers. So far it covers`} ` +
       `${covered.length} of ${rows.length} specs. ${sure}` +
       `${rest ? ` Specs with too little ${patch} evidence for a grade (${rest}) show their live grade.` : ""}`;
   const cell = ({ spec, reads }, i) => {
@@ -147,8 +174,24 @@ export function forecastSummaryHTML(published, phases = PHASES) {
     `<thead><tr><th scope="col">Spec</th><th scope="col">Role</th><th scope="col">Raid</th><th scope="col">Mythic+</th></tr></thead>\n<tbody>\n` +
     covered.map(r => `<tr><th scope="row">${esc(`${r.spec.spec} ${r.spec.class}`)}</th><td>${esc(r.spec.role)}</td>${cell(r, 0)}${cell(r, 1)}</tr>`).join("\n") +
     "\n</tbody>\n</table></details>" : "";
-  return `<section class="fcsum" id="forecast-summary" aria-labelledby="forecast-summary-h"><h2 id="forecast-summary-h">${esc(cycle)} forecast</h2>\n` +
-    `<p>${says} It is this site's projection, not a published tier list.</p>\n<a class="go" href="#src=projection&amp;era=ptr">Open the ${patch} forecast</a>${table}</section>`;
+  const snapshot = !frozen && published.meta?.latestSnapshot;
+  const build = (published.ptrBuilds?.builds ?? []).filter(b => buildRealmOf(b) === "ptr" && b.patch === name && !(b.date > frozen?.date))
+    .map(b => b.date).sort().at(-1);
+  const dates = (snapshot ? ` Data as of ${longDay(snapshot)}.` : "") + (build ? ` Newest ${patch} test build read: ${longDay(build)}.` : "");
+  const news = [];
+  if (season && facts?.patch === name) {
+    const post = `<a href="${esc(facts.source)}">Blizzard</a>`, opens = facts.seasonStart;
+    // The release date is news only until the launch label says the patch is out.
+    const release = !facts.release || !/\bPTR$/i.test(cycle) ? "" : facts.mayMove
+      ? `${post} expects ${patch} around ${longDay(facts.release)} (said on ${longDay(facts.said, false)}; it may move). `
+      : `${post} releases ${patch} on ${longDay(facts.release)}. `;
+    news.push(`${release}Season ${season} ${opens ? `start date: ${longDay(opens)}` : "has no date yet"}.`,
+      `Season ${season} dungeons: ${esc(listed(facts.dungeons))}. Raid: ${esc(facts.raid.name)}, with ${facts.raid.bosses} bosses. ` +
+        `From <a href="${esc(facts.contentSource)}">Blizzard's development notes</a>.`);
+  }
+  return `<section class="fcsum" id="forecast-summary" aria-labelledby="forecast-summary-h"><h2 id="forecast-summary-h">${patch} tier list: our ${season ? `Season ${season} ` : ""}forecast</h2>\n` +
+    `<p>${says} It is this site's projection, not a published tier list.${dates}</p>\n${top.length ? `<ul>\n${top.join("\n")}\n</ul>\n` : ""}` +
+    `${news.map(line => `<p>${line}</p>\n`).join("")}<a class="go" href="#src=projection&amp;era=ptr">Open the ${patch} forecast</a>${table}</section>`;
 }
 
 /* ERA TOKENS (2026-08-11, docs/era-prose-scope.md item 1). The static masthead/footer
@@ -169,7 +212,6 @@ export function eraTokensFor(phases) {
      An open PTR cycle still wins. */
   const eraDisplay = phases.ptr ? phases.ptr.label : (phases.livePatch?.label ?? phases.liveLabel);
   const live = seasonName(phases.liveSeason);
-  // The PTR marker survives launch, but the public label changes on launch day.
   const preview = openCycle(phases);
   return {
     __ERA_TITLE__: esc(preview
@@ -180,15 +222,17 @@ export function eraTokensFor(phases) {
     // masthead chip: "12.1 PTR — CURSE OF ULA'TEK" while a cycle's PTR was open, "12.1 — …"
     // off liveLabel once the ptr lane sunset, and the in-season patch once livePatch is set.
     __ERA_CHIP__: `${eraDisplay} — ${phases.patchName.toUpperCase()}`,
-    // While a PTR cycle is open the chip links to its forecast (audit 2026-12-23): on a
+    // While a cycle is open the chip links to its forecast (audit 2026-12-23): on a
     // phone the forecast's own button sits inside the closed filters. As served it leads to
     // the section under the grid, so it works without scripts; the page's script gives it
     // the address of the interactive view.
     __ERA_CHIP_OPEN__: preview ? `<a class="patchchip" href="#forecast-summary" title="Open our ${esc(preview)} forecast">` : `<span class="patchchip">`,
     __ERA_CHIP_CLOSE__: preview ? `<span class="vh">: open the forecast</span></a>` : "</span>",
     // the phone form of the same chip: the era without the patch name, which is 192px wide
-    // and forced its own row in the compressed bar (2026-08-22)
-    __ERA_SHORT__: eraDisplay,
+    // and forced its own row in the compressed bar (2026-08-22). While a cycle is open it says
+    // what a tap opens (owner decision 2026-12-25): the first phone screen shows live letters
+    // only, and "12.2 PTR" did not say that a 12.2 forecast is here.
+    __ERA_SHORT__: preview ? `${preview.replace(/\s+PTR$/i, "")} forecast` : eraDisplay,
     __ERA_BASELINE__: `${phases.liveLabel} / ${seasonName(phases.liveSeason)}`,
     // static fallback only — boot overwrites it from PHASE.ptr.label (template ~:1239)
     __ERA_PTR_BTN__: phases.ptr?.label ?? "",
@@ -260,18 +304,26 @@ function compactProjection(cell) {
   return { ...cell, parts: points ? { points, chancePct: shownChance(chance), typicalPct: shownChance(typical), evidenceWeight }
     : { testing, dummy, ptrList, general, panel, evidenceWeight } };
 }
-export function interactivePayload(payload) {
-  const { specs, ptrBuilds, wclCoverage } = payload;
+export function interactivePayload(payload, phases = PHASES) {
+  const { specs, ptrBuilds, wclCoverage, community, scales } = payload;
+  const named = list => list?.map(cr => cr.latest ? { ...cr, latest: latestVideo(cr.latest) } : cr);
+  // Only the home page gets the shorter opinions; the static pages keep reading the full list.
+  const { creatorTakes, leftOut } = pageOpinions(payload.creatorTakes, phases);
   return {
     ...payload,
+    ...(creatorTakes ? { creatorTakes } : {}),
     specs: specs.map(spec => ({
       ...spec,
+      ...(leftOut.has(`${spec.class}|${spec.spec}`) ? { olderOpinions: leftOut.get(`${spec.class}|${spec.spec}`) } : {}),
       metrics: spec.metrics?.map(compactMetric),
       projection: spec.projection && Object.fromEntries(Object.entries(spec.projection)
         .map(([bracket, cell]) => [bracket, compactProjection(cell)]))
     })),
-    // The drawer already holds the highlights for each affected spec.
-    ptrBuilds: ptrBuilds && { builds: ptrBuilds.builds.map(({ highlights, ...entry }) => entry) },
+    // The drawer already holds the highlights for each affected spec, and our own notes stay out of the page.
+    ptrBuilds: ptrBuilds && { builds: ptrBuilds.builds.map(({ highlights, ...entry }) => ({ ...entry, label: entryHeadline(entry.label) })) },
+    ...(community ? { community: { ...community, _comment: undefined, classes: community.classes?.map(cls => ({ ...cls, creators: named(cls.creators) })),
+      generalCreators: named(community.generalCreators) } } : {}),
+    ...(scales ? { scales: { ...scales, _comment: undefined } } : {}),
     wclCoverage: wclCoverage && { ...wclCoverage, cuts: wclCoverage.cuts.map(({ reason, ...cut }) => ({
       ...cut, checkedAt: utcDay(cut.checkedAt), ...(cut.status === "success" ? {} : { reason })
     })) }
@@ -280,15 +332,15 @@ export function interactivePayload(payload) {
 
 /* Text the home page can start without (audit 2026-12-23): only the notes column of an opened card
    and the footer's patch feed print these fields. They were about a third of the download, and on a
-   slow phone every control waited for them, so they travel in the page's last script. It is still
-   one file with nothing left out. A card's line that announces or edits a tier set stays with the
-   rest of the data, because Compare all counts those lines. Page code that prints one of these
-   fields goes through whenText() in the template. */
-const LATE_TEXT = new Set(["creatorTakes.takes.claim", "creatorTakes.metaNotes.note", "specs.buildChanges.lines.text",
+   slow phone every control waited for them, so they travel in the page's last script. A card's line
+   that says anything about a tier set stays with the rest of the data, because Compare all counts
+   those lines. Page code that prints one of these fields goes through whenText() in the template. */
+const LATE_TEXT = new Set(["creatorTakes.takes.claim", "creatorTakes.metaNotes.note",
+  "creatorTakes.takes.contextMore", "creatorTakes.metaNotes.contextMore", "specs.buildChanges.lines.text",
   "specs.ptrSetReview.summary", "ptrBuilds.builds.label", "community.generalCreators.latest",
   "community.classes.creators.latest", "community.classes.creators.credential"]);
-const isSetLine = (path, text) => path === "specs.buildChanges.lines.text" && /class set \(new design\)|-Set Bonus:/i.test(text);
-const isLateText = (path, text) => LATE_TEXT.has(path) && !isSetLine(path, text);
+const isSetLine = (path, text) => path === "specs.buildChanges.lines.text" && SET_KEYWORD.test(text);
+export const isLateText = (path, text) => LATE_TEXT.has(path) && !isSetLine(path, text);
 
 export async function build(root = ROOT) {
   const data = await loadData(root);
@@ -330,6 +382,7 @@ export async function build(root = ROOT) {
   const interactive = interactivePayload(pagePayload);
   const baseline = data.historySnapshots.find(s => s.date === pagePayload.meta.movementSince);
   for (const spec of interactive.specs) spec.gradeContext = gradeContext(spec, pagePayload, baseline);
+  interactive.meta = { ...interactive.meta, movesFrom: movesFrom(pagePayload.specs, baseline) };
   const inScript = value => JSON.stringify(value).replace(/</g, "\\u003c");
   const { texts, ...packed } = packPayload(interactive, isLateText);
   // Each static block fills its placeholder exactly once. The report stays reachable
@@ -383,7 +436,12 @@ export async function build(root = ROOT) {
      page: a feed line containing the archive-links placeholder passed validation, got that
      link's HTML written into the middle of the JSON, and the page's script no longer parsed
      (audit 2026-12-21, C4). */
-  const sharedTokens = { ...eraTokensFor(PHASES), __ARCHIVE_LINKS__: archiveLinks };
+  const spread = pagePayload.scales?.consensus?.spreadThreshold;
+  const sharedTokens = { ...eraTokensFor(PHASES), __ARCHIVE_LINKS__: archiveLinks,
+    // The page's script writes the same two texts. Served empty, they left holes in the sentences
+    // around them for a reader without scripts (audit 2026-12-25).
+    '<span class="fcpatch"></span>': `<span class="fcpatch">${esc(forecastPatchOf(pagePayload))}</span>`,
+    '<span class="spreadnote"></span>': `<span class="spreadnote">${spread != null ? ` by ${spread}+ points` : ""}</span>` };
   for (const token of Object.keys(sharedTokens)) {
     if (!template.includes(token)) throw new Error(`src/template.html is missing the ${token} placeholder`);
   }
@@ -395,7 +453,7 @@ export async function build(root = ROOT) {
      letters are the grid's. The tracker links to them twice: from the static grid's spec
      names, and from the footer's folded "Spec pages" list (both written above). */
   const specPages = await renderSpecPages({ ...pagePayload, bugsCheckedThrough: data.knownBugs?.checkedThrough }, { root, siteUrl: SITE_URL });
-  const rolePages = await renderRolePages(pagePayload, { root, siteUrl: SITE_URL });
+  const rolePages = await renderRolePages(pagePayload, { root, siteUrl: SITE_URL, snapshots: data.historySnapshots });
   // Normalize to LF: the HTML parser normalizes CRLF→LF before the browser hashes inline
   // scripts (a CRLF artifact from a Windows checkout would make the CSP hash unmatchable),
   // and it keeps local (Windows) and CI (Linux) builds byte-identical.

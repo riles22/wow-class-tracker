@@ -37,10 +37,10 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
    ratings, and never take `snapshot` or `published` from it. If a registered URL serves only
    such a preview, that page is unverifiable for this run: skip it and give the reason in the
    manifest row.
-   **Except any era-gated source** (`era: "ptr"` in the registry — currently NONE:
-   `icyveins-ptr` was retired at the 2026-08-18 flip, its letters superseded by the live
-   Icy Veins S2 pages): such a source must era-verify the OTHER way, as the NEXT patch,
-   and a page reading the current season is the wrong page for it. Record each page's OWN date in `published`
+   **Except any era-gated source** (`era: "ptr"` in the registry: `icyveins-ptr`, from the day
+   its Season 3 list appears; `sources.md` says how): such a source must era-verify the OTHER
+   way, as the NEXT patch, and a page reading the current season is the wrong page for it.
+   `src/tier-pages.mjs` holds to that, whatever option is given. Record each page's OWN date in `published`
    (JSON-LD `dateModified`, or the in-body "Last UPDATED" line) as well as `snapshot`.
 3. **Fetch and check the pages with the tested scripts; never write a parser in a run**
    (2026-12-24). `node src/tier-pages.mjs fetch <icyveins|method> <dir>` saves the
@@ -59,8 +59,8 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
    different days agree (`consensus.twoReadSources`), and the second read is what confirms it. The
    command lists the letters it is holding. Never edit `pendingRatings` or force one through.
 5. `node src/stamp-sources.mjs <stamps.json>` writes each passed page's `snapshot`,
-   `published` and `seasonVerified` to `data/sources.json`. A moved URL is still corrected
-   there by hand.
+   `published` and `seasonVerified` to `data/sources.json`. A moved URL is a reviewed edit: Gate 0
+   has refused one since it was written, and `gates:local` does since 2026-12-26.
 5b. **If this run changed ANY `seasonVerified` value, run `node src/freeze-season.mjs`
    BEFORE the verify below** (audit 2026-08-14 — this step was missing entirely, which is
    how a standalone tier refresh could publish phantom movement). Step 4's era-verify is the
@@ -69,11 +69,12 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
    `consensusFor`, and unless its final live-season letters are lifted into
    `data/season-final.json` first, the mean recomposes and the ▲▼ engine narrates a registry
    decision as spec movement — 16 cells the night Wowhead flipped, the largest on record.
-   The nightly runs this in its publish job, so a nightly-driven refresh is covered; a LOCAL
+   The nightly runs this in its publish job, so a nightly-driven refresh is covered. Its agent must
+   not run it: Gate 0 refuses a changed `season-final.json`, and the night is lost (2026-12-26). A LOCAL
    or standalone run of this skill is not, and pushing without it leaves a day of published
    movement nobody wrote. It needs real git history (it walks for the freeze point) and is
    normally a no-op printing "nothing to freeze". See the local-run skill, step 4.
-6. `npm run test:quiet && npm run build`. If any data/ file changed this run, finish with
+6. `npm run build && npm run test:quiet`. If any data/ file changed this run, finish with
    `node src/snapshot.mjs` (movement baseline; loadData skips baselines identical to the
    current state, so ordering vs the build is safe). **PREPEND** a line to
    `.claude/skills/refresh-tiers/log.md` (date · sources refreshed · notable tier

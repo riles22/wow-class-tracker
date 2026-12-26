@@ -207,7 +207,7 @@
     .rolelinks a,.rankings a,summary{min-height:44px}
     .readings a{display:inline-block; min-height:26px; line-height:26px}
     .brand{min-height:44px}
-    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
+    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a, .cta span a{display:inline-block; min-height:26px; line-height:26px}
   }
   @media(max-width:560px){
     .bar-in{gap:6px; padding-block:8px}
@@ -215,6 +215,9 @@
     .brand{font-size:15px; gap:5px}
     .gameswitch{font-size:12px}
     .gameswitch > *{padding-inline:8px}
+    /* Role pages on a phone: the Compare box doubled every row, so it waits for a wider screen
+       (owner decision 2026-12-25). Each spec's own page keeps its Compare links. */
+    .rank-spec .pair-link,.pair-hint{display:none}
     .pairs > span{display:grid; grid-template-columns:56px minmax(0,1fr); width:100%}
     table{font-size:12.5px}
     th,td{padding:8px 8px}
@@ -257,8 +260,8 @@
   <p class="kicker">Healer · WoW Midnight Season 2 (12.1)</p>
 
   <p class="lede">On the Season 2 consensus, Holy Priest is <span class="tier t-aplus" data-letter="lede-raid">A+</span> in raid (#3 of 7) and <span class="tier t-b" data-letter="lede-mplus">B</span> in Mythic+ (#4 of 7), among healers. Latest snapshot <time datetime="2026-12-25">2026-12-25</time>.<span class="recent"><time datetime="2026-12-18">2026-12-18</time> – <time datetime="2026-12-25">2026-12-25</time> · Raid scored 77 on both dates and Mythic+ scored 49 on both dates.</span></p>
-<p class="note" data-list-impact>Without Method, raid would stay <b>A+ (78/100)</b> and Mythic+ would stay <b>B (49/100)</b>.<br><a href="../#spec=priest-holy&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
-<p class="cta"><a class="open" href="../#spec=priest-holy">Open Holy Priest in the tracker</a><span>See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports.</span></p>
+<p class="note" data-list-impact>Method's raid list is from <time datetime="2026-08-10">August 10</time>, before Season 2 opened. Without Method, raid would stay <b>A+ (78/100)</b> and Mythic+ would stay <b>B (49/100)</b>.<br><a href="../#spec=priest-holy&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
+<p class="cta"><a class="open" href="../#spec=priest-holy">Open Holy Priest in the tracker</a><span><a href="../#src=projection&amp;era=ptr&amp;spec=priest-holy">See the 12.2 PTR forecast</a> and check for patch notes, expert takes and bug reports.</span></p>
 
 <nav class="pairs" aria-label="Compare specs"><b>Closest scores among healers</b><span>Raid <a class="pair-link" href="../#cmp=priest-holy,druid-restoration" aria-label="Compare with Restoration Druid · Raid · Holy Priest" title="Compare Holy Priest with Restoration Druid · Raid">Compare with Restoration Druid</a></span><span>Mythic+ <a class="pair-link" href="../#cmp=priest-holy,monk-mistweaver" aria-label="Compare with Mistweaver Monk · Mythic+ · Holy Priest" title="Compare Holy Priest with Mistweaver Monk · Mythic+">Compare with Mistweaver Monk</a></span></nav>
 
@@ -280,7 +283,7 @@
 <p class="note">Consensus letter by mean score: <b>S</b> from 88 · <b>A+</b> from 74 · <b>A</b> from 58 · <b>B</b> from 40 · <b>C</b> from 0. <b>±</b> marks lists 40 or more points apart. A dash means the list does not rank this spec there, or its page does not describe Season 2 and is not counted.</p>
 <ul class="about">
 <li><b>Icy Veins</b>: A guide site&#39;s own letter grades for the live patch, written by its spec authors. Editorial judgement, not measured play.</li>
-<li><b>Method</b>: Method raiders assess race-to-world-first performance. Tactyks ranks Mythic+ specs separately.</li>
+<li><b>Method</b>: Raid list published August 10 from test-realm raids, before Season 2 opened. Tactyks ranks Mythic+ separately.</li>
 <li><b>Wowhead</b>: Letter grades from a large guide site, written per role and bracket by its guide authors.</li>
 <li><b>Archon</b>: Archon ranks logged play. Raid grades use Mythic throughput, and Mythic+ grades use score. Popularity is shown separately.</li>
 </ul>
@@ -291,7 +294,7 @@
 
 <section aria-labelledby="h-opinions"><h2 id="h-opinions">Expert commentary</h2><p class="note">Selected opinions from this season. Only tier lists count toward the consensus.</p><ul class="readings"><li><a href="https://youtu.be/L4LNAG87abo?t=794" rel="noopener">izen (Izenhart)</a> · <time datetime="2026-10-26">2026-10-26</time> · Raid<br>He places Holy Priest in the top raid healer trio, saying its spread HoT healing fits the slower, lower-burst healing the raid needs as the season goes on.</li><li><a href="https://youtu.be/JmnjFUK1_cs?t=155" rel="noopener">LBNinja7</a> · <time datetime="2026-10-24">2026-10-24</time> · Raid<br>He calls Holy Priest a shining star in raid and a close second to Preservation, with a large share of parses on the late bosses and guilds stacking several of them.</li></ul></section>
 
-<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><ul class="readings"><li><a href="https://us.forums.blizzard.com/en/wow/t/1215-content-update-notes/2368213" rel="noopener">Patch notes</a> · <time datetime="2026-10-13">2026-10-13</time><br>— Holy Celerity and Ultimate Serenity swap positions on the specialization tree (dev note: Ultimate Serenity, a powerful Mythic+ tool, moves up so it takes less investment and leaves more choice beyond the second gate).</li><li><a href="https://www.wowhead.com/news=382918/spark-of-tides-fix-patch-12-1-hotfixes-for-september-15th" rel="noopener">Hotfix</a> · <time datetime="2026-09-15">2026-09-15</time><br>— Fixed an issue where Renewed Vigor from the Venomous Abyss 2-piece tier bonus could exceed 3 stacks.</li></ul></section>
+<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><p class="note">Newest changes only. The full list is in the tracker.</p><ul class="readings"><li><a href="https://us.forums.blizzard.com/en/wow/t/1215-content-update-notes/2368213" rel="noopener">Patch notes</a> · <time datetime="2026-10-13">2026-10-13</time><br>Holy Celerity and Ultimate Serenity swap positions on the specialization tree (dev note: Ultimate Serenity, a powerful Mythic+ tool, moves up so it takes less investment and leaves more choice beyond the second gate).</li><li><a href="https://www.wowhead.com/news=382918/spark-of-tides-fix-patch-12-1-hotfixes-for-september-15th" rel="noopener">Hotfix</a> · <time datetime="2026-09-15">2026-09-15</time><br>Fixed an issue where Renewed Vigor from the Venomous Abyss 2-piece tier bonus could exceed 3 stacks.</li></ul></section>
 
 <section aria-labelledby="h-bugs"><h2 id="h-bugs">Known bugs and fixes</h2><p class="note">These reports do not affect rankings. Patch notes checked through <time datetime="2026-12-22">2026-12-22</time>.</p><h3>12.2 PTR · Test realm only</h3><ul class="readings"><li data-bug="open"><b>Open · All Echo of Light healing is about 300% stronger, not only the part left by Discordant Notes</b><br>Found after development-notes post 10 raised the Season 3 4-set&#39;s Echo of Light. Holy Priest&#39;s PTR healing numbers from that build read too high until it is fixed.<small>Patch 12.2 · Reported <time datetime="2026-12-16">2026-12-16</time> · Warcraft Priests #holy-general — Discord</small></li></ul></section>
 

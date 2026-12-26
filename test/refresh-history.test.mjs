@@ -74,7 +74,9 @@ test("failed first delivery retains the rollout baseline, and a quiet nightly re
   const sample = tier => ({ specs: [{ class: "Priest", spec: "Discipline", consensus: { mplus: { tier } } }] });
   const body = digestMarkdown({ daily, oldPayload: sample("C"), newPayload: sample("B"), manifest: { summary: "no updates" } });
   assert.ok(body.startsWith(digestMarker(head) + "\n"));
-  assert.match(body, /Desktop updates[\s\S]+nine rating moves[\s\S]+Latest nightly refresh[\s\S]+no updates/);
+  // The marker stays the first line; what a person must do is the first line anybody sees, and hashes come last (2026-12-25).
+  assert.match(body, /^<!--[^\n]+-->\n\n\*\*Needs you: nothing\.\*\*\n\n> no updates\n/);
+  assert.match(body, /no updates[\s\S]+consensus M\+ C → B[\s\S]+Desktop updates\*\* \(commits [0-9a-f]{7} → [0-9a-f]{7}\)[\s\S]+nine rating moves/);
   assert.match(body, /consensus M\+ C → B/);
   assert.doesNotMatch(body, /Quiet run|@example/);
 });

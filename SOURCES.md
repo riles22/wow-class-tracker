@@ -47,14 +47,17 @@ See [capture and methodology](docs/source-predictions.md) for immutable receipts
 
 ### Next-season tier lists
 
-Add a 12.2 list only after owner review under the [PTR runbook](docs/122-ptr-cycle-runbook.md).
-Give it its own scale, keep shared tiers aligned with live scores and store its
+One 12.2 list is reviewed and waiting: Icy Veins' Mythic+ list for Season 3, written by Petko.
+The desktop run looks for it daily and registers it the day it appears
+(`preparedSources` in `src/tier-pages.mjs`, owner decision 2026-12-25). Any other
+list needs owner review under the [PTR runbook](docs/122-ptr-cycle-runbook.md).
+Give it its own scale, keep shared tiers aligned with live scores, name its author and store its
 letters in `spec.ratings`. It can inform the forecast and appear in the PTR view.
 
 Icy Veins' 12.1 PTR list illustrates why. On 2026-07-31 it differed from the
 live M+ list for 33 of 40 specs and used B+ before the live scale supported it.
 The list retired when Season 2 opened on 2026-08-18. Its `icyveins-ptr` scale
-remains as a template. A missed publisher update also prompted the
+remains for the next one. A missed publisher update also prompted the
 [2026-08-04 publication checks](docs/published-gate-scope.md). These compare
 `published` with independent evidence at publish time and check its age separately.
 
@@ -68,7 +71,7 @@ the same order and 0 is chance.
 | Input | Read for | Past match |
 |---|---|---|
 | Next-season tier lists | every grade | .55 for one list, .605 for more |
-| PTR M+ logs | M+ damage, once the median spec has 85 | up to .65 |
+| PTR M+ logs | M+ damage, once the median spec has 85 in two weeks | up to .65 |
 | Creators who compare classes | every grade | .35 for one, .38 for two, .40 for three |
 | Class specialists | every grade; tanks need three | .20 for one, up to .45 |
 | Murlok and Archon M+ ratings | M+ | .30 damage, .40 healers, .25 tanks |
@@ -160,7 +163,7 @@ Run `npm run coverage` to see gaps in writeups, set reviews and specialist opini
 | **Wowhead news RSS and articles** | Discover tuning and datamining. Keep whole-spec writeups separate from set reviews. |
 | **Icy Veins news** | Secondary mirror for announcements. |
 | **[Warcraft Logs PTR raid statistics](https://www.warcraftlogs.com/zone/statistics/60)** | DPS specs on Normal, Heroic and Mythic, [combined into one score](docs/wcl-supported-collection.md) for the last week, and read in the desktop browser at most every third day. The score is shown and not used by the forecast, which reads only how many logs a spec has. The Dummy Dome and API lanes stay probe only. Never carry prior-cycle samples into the current forecast. |
-| **[Warcraft Logs PTR M+ statistics](https://www.warcraftlogs.com/zone/statistics/64)** | Median DPS for DPS specs over all dungeons and key levels, last week, read with the raid pages. The M+ forecast uses it once the median spec has 85 runs. |
+| **[Warcraft Logs PTR M+ statistics](https://www.warcraftlogs.com/zone/statistics/64)** | Median DPS for DPS specs over all dungeons and key levels, last two weeks, read with the raid pages. The M+ forecast uses it once the median spec has 85 runs. |
 
 The 12.1 PTR closed on 2026-08-18. Zones 52, 54 and 56 remain historical
 observations. The [12.1 writeups](data/ptr-writeups/12.1.json) are archived.
@@ -274,10 +277,10 @@ Preserve the last verified observations and dates when a read fails.
   Since 2026-10-06 the freshness heartbeat no longer age-checks them (`maxAgeDays` null),
   because their age measures the missing endpoint, not a lapse in collection. Ordinary statistics
   pages still present verification challenges, which are not bypassed. An Archon aggregate
-  [access request](docs/archon-access-request-2026-09-05.md) is prepared for Riley to send.
+  [access request](docs/archon-access-request-2026-09-05.md) was sent on September 6, 2026.
 - **Icy Veins** — check the registered tier pages first on each desktop run.
   Hosted reads have returned 403 since 2026-09-23. Use the normal home connection
-  and the local curl procedure. No proxies or challenge solving.
+  and `src/tier-pages.mjs` (`fetch`, then `check`). No proxies or challenge solving.
 - **Wowhead and Archon** — use ordinary page loads in Riley's Brave for the
   registered tier pages. For Archon, `src/archon-capture.mjs` checks Mythic
   throughput and M+ score lists, popularity, survivability and numeric metrics.

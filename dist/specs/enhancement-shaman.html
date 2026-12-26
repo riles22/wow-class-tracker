@@ -207,7 +207,7 @@
     .rolelinks a,.rankings a,summary{min-height:44px}
     .readings a{display:inline-block; min-height:26px; line-height:26px}
     .brand{min-height:44px}
-    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
+    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a, .cta span a{display:inline-block; min-height:26px; line-height:26px}
   }
   @media(max-width:560px){
     .bar-in{gap:6px; padding-block:8px}
@@ -215,6 +215,9 @@
     .brand{font-size:15px; gap:5px}
     .gameswitch{font-size:12px}
     .gameswitch > *{padding-inline:8px}
+    /* Role pages on a phone: the Compare box doubled every row, so it waits for a wider screen
+       (owner decision 2026-12-25). Each spec's own page keeps its Compare links. */
+    .rank-spec .pair-link,.pair-hint{display:none}
     .pairs > span{display:grid; grid-template-columns:56px minmax(0,1fr); width:100%}
     table{font-size:12.5px}
     th,td{padding:8px 8px}
@@ -257,8 +260,8 @@
   <p class="kicker">DPS · WoW Midnight Season 2 (12.1)</p>
 
   <p class="lede">On the Season 2 consensus, Enhancement Shaman is <span class="tier t-b" data-letter="lede-raid">B</span> in raid (tied for #18 of 27) and <span class="tier t-b" data-letter="lede-mplus">B</span> in Mythic+ (tied for #16 of 27), among DPS specs. Latest snapshot <time datetime="2026-12-25">2026-12-25</time>.<span class="recent"><time datetime="2026-12-18">2026-12-18</time> – <time datetime="2026-12-25">2026-12-25</time> · Raid rose from 49 to 56 and Mythic+ scored 54 on both dates.</span></p>
-<p class="note" data-list-impact>Without Method, raid would be <b>A (67/100)</b> and Mythic+ would stay <b>B (55/100)</b>.<br><a href="../#spec=shaman-enhancement&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
-<p class="cta"><a class="open" href="../#spec=shaman-enhancement">Open Enhancement Shaman in the tracker</a><span>See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports.</span></p>
+<p class="note" data-list-impact>Method's raid list is from <time datetime="2026-08-10">August 10</time>, before Season 2 opened. Without Method, raid would be <b>A (67/100)</b> and Mythic+ would stay <b>B (55/100)</b>.<br><a href="../#spec=shaman-enhancement&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
+<p class="cta"><a class="open" href="../#spec=shaman-enhancement">Open Enhancement Shaman in the tracker</a><span><a href="../#src=projection&amp;era=ptr&amp;spec=shaman-enhancement">See the 12.2 PTR forecast</a> and check for patch notes, expert takes and bug reports.</span></p>
 
 <nav class="pairs" aria-label="Compare specs"><b>Closest scores among DPS specs</b><span>Raid <a class="pair-link" href="../#cmp=shaman-enhancement,evoker-augmentation" aria-label="Compare with Augmentation Evoker · Raid · Enhancement Shaman" title="Compare Enhancement Shaman with Augmentation Evoker · Raid">Compare with Augmentation Evoker</a></span><span>Mythic+ <a class="pair-link" href="../#cmp=shaman-enhancement,hunter-survival" aria-label="Compare with Survival Hunter · Mythic+ · Enhancement Shaman" title="Compare Enhancement Shaman with Survival Hunter · Mythic+">Compare with Survival Hunter</a></span></nav>
 
@@ -280,7 +283,7 @@
 <p class="note">Consensus letter by mean score: <b>S</b> from 88 · <b>A+</b> from 74 · <b>A</b> from 58 · <b>B</b> from 40 · <b>C</b> from 0. <b>±</b> marks lists 40 or more points apart. A dash means the list does not rank this spec there, or its page does not describe Season 2 and is not counted.</p>
 <ul class="about">
 <li><b>Icy Veins</b>: A guide site&#39;s own letter grades for the live patch, written by its spec authors. Editorial judgement, not measured play.</li>
-<li><b>Method</b>: Method raiders assess race-to-world-first performance. Tactyks ranks Mythic+ specs separately.</li>
+<li><b>Method</b>: Raid list published August 10 from test-realm raids, before Season 2 opened. Tactyks ranks Mythic+ separately.</li>
 <li><b>Wowhead</b>: Letter grades from a large guide site, written per role and bracket by its guide authors.</li>
 <li><b>Archon</b>: Archon ranks logged play. Raid grades use Mythic throughput, and Mythic+ grades use score. Popularity is shown separately.</li>
 </ul>
@@ -291,7 +294,7 @@
 
 <section aria-labelledby="h-opinions"><h2 id="h-opinions">Expert commentary</h2><p class="note">Selected opinions from this season. Only tier lists count toward the consensus.</p><ul class="readings"><li><a href="https://youtu.be/NARw20LSu00?t=476" rel="noopener">izen (Izenhart)</a> · <time datetime="2026-10-18">2026-10-18</time><br>He says Enhancement suffers from competing with Elemental: it is a small fraction as played in high keys, where Elemental is far more common.</li><li><a href="https://youtu.be/65gAEPrNBlU?t=401" rel="noopener">Dalaran Gaming</a> · <time datetime="2026-10-04">2026-10-04</time><br>He calls the flat 4% to all ability and auto-attack damage a small but useful buff and singles out the auto-attack half as the important part, because Enhancement leans on auto attacks through Forceful Winds and its extra attack triggers. On the 35% Lava Lash buff he is non-committal: he does not know whether it is enough to make a Lava Lash build the go-to in Mythic+, and says time will tell, while welcoming it as a buff for a spec that has not had time in the spotlight.</li></ul></section>
 
-<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><ul class="readings"><li><a href="https://www.wowhead.com/news=383599/more-labyrinth-and-class-bug-fixes-patch-12-1-5-hotfixes-for-october-26th" rel="noopener">Hotfix</a> · <time datetime="2026-10-26">2026-10-26</time><br>— Resolved an issue causing Voltaic Blaze to not hit secondary targets when Ula’tek is the main target.</li></ul></section>
+<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><p class="note">Newest changes only. The full list is in the tracker.</p><ul class="readings"><li><a href="https://www.wowhead.com/news=383599/more-labyrinth-and-class-bug-fixes-patch-12-1-5-hotfixes-for-october-26th" rel="noopener">Hotfix</a> · <time datetime="2026-10-26">2026-10-26</time><br>Resolved an issue causing Voltaic Blaze to not hit secondary targets when Ula’tek is the main target.</li><li><a href="https://us.forums.blizzard.com/en/wow/t/incoming-class-tuning-october-6/2370266" rel="noopener">Tuning notes</a> · <time datetime="2026-10-02">2026-10-02</time><br>All ability and auto-attack damage increased by 4%; Lava Lash damage increased by 35% (both PvE only).</li></ul></section>
 
 <section aria-labelledby="h-bugs"><h2 id="h-bugs">Known bugs and fixes</h2><p class="note">These reports do not affect rankings.</p><h3>12.2 PTR · Test realm only</h3><ul class="readings"><li data-bug="fixed"><b>Fixed <a href="https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9" rel="noopener"><time datetime="2026-12-10">2026-12-10</time></a> · Season 3 2-set: Shadowflame Weapon replaces Flametongue Weapon but cannot trigger Hot Hand, which still needs Flametongue</b><br>Hot Hand can still come from Whirling Elements. Reported again 2026-12-10, after development-notes post 8.<small>Patch 12.2 · Reported <time datetime="2026-12-09">2026-12-09</time> · Earthshrine #enhancement — Discord</small></li><li data-bug="fixed"><b>Fixed <a href="https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/8" rel="noopener"><time datetime="2026-12-08">2026-12-08</time></a> · Arc Discharge: the Stormstrike its Lava Lash casts does not trigger Thorim&#39;s Invocation</b><br>Reported as suspected: no Lightning Bolt follows, only the Windstrike, while the same interaction works during Doom Winds.<small>Patch 12.2 · Reported <time datetime="2026-12-06">2026-12-06</time> · Earthshrine #enhancement — Discord</small></li></ul></section>
 

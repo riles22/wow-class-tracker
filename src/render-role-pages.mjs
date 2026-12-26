@@ -3,11 +3,13 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { esc } from "./html-safety.mjs";
+import { listsBehind, savedVotes } from "./grade-context.mjs";
 import { PHASES } from "./render.mjs";
+import { openCycle } from "./normalize.mjs";
 import { visitPixelHTML } from "./analytics.mjs";
 import { siteNoticeLinesHTML } from "./site-notice.mjs";
 import { gameSwitchHTML } from "./sister-site.mjs";
-import { BRACKETS, ROLE_PAGES, closestPeer, currentNumbers, letterChip, pairLink, scoreChange,
+import { BRACKETS, ROLE_PAGES, closestPeer, currentNumbers, forecastLabel, letterChip, pairLink, scoreChange,
   seasonNameOf, specPagePlan, staticPageHTML, time } from "./render-spec-page.mjs";
 
 export function roleLinks(current) {
@@ -16,7 +18,7 @@ export function roleLinks(current) {
   return `<nav class="rolelinks" aria-label="Rankings by role">${links.join(" ")}</nav>`;
 }
 
-function rankings(plan, bracket, label, period) {
+function rankings(plan, bracket, label, period, snapshots) {
   const value = item => item.spec.consensus?.[bracket]?.score ?? -1;
   const sorted = [...plan].sort((a, b) => value(b) - value(a));
   const leaders = sorted.filter(item => value(item) >= 0 && value(item) === value(sorted[0]));
@@ -28,9 +30,13 @@ function rankings(plan, bracket, label, period) {
   const largest = Math.max(...sorted.map(({ spec }) => size(spec)));
   const movers = sorted.filter(({ spec }) => size(spec) === largest);
   const examples = movers.slice(0, 2).map(({ spec }) => `${name(spec)} ${scoreChange(trendFor(spec))}`);
+  // Whose list moved the scores (2026-12-25), read from the two saved days the changes compare.
+  const votesOn = (date, spec) => savedVotes(snapshots.find(s => s.date === date), `${spec.class}|${spec.spec}`, bracket);
+  const cause = largest ? listsBehind(sorted.map(({ spec }) => ({ bracket, changed: size(spec) > 0,
+    before: votesOn(period.start, spec), after: votesOn(period.end, spec) }))) : "";
   const change = period && period.start !== period.end
     ? `<p class="note">${time(period.start)} – ${time(period.end)} · ${largest
-      ? `Largest net change · ${examples.join(", ")}${movers.length > 2 ? ` and ${movers.length - 2} more` : ""}`
+      ? `Largest net change · ${examples.join(", ")}${movers.length > 2 ? ` and ${movers.length - 2} more` : ""}${cause && ` · ${esc(cause)}`}`
       : sorted.some(({ spec }) => trendFor(spec)) ? "No net change in comparable scores." : "No comparable scores."}</p>` : "";
   const rows = sorted.map(({ spec, slug, name: file }) => {
     const c = spec.consensus?.[bracket];
@@ -57,12 +63,14 @@ function raidComparisons(role, plan, coverage, phases) {
       m.sample?.kind === "leaderboard-entries" && m.sample.difficulty === 5 && m.sample.metric === unit.toLowerCase());
     return { spec, name, logs };
   });
+  // A new season's boards before their first collection (src/wcl-coverage.mjs --start): nothing was tried, so nothing failed.
+  const untried = (coverage.cuts ?? []).every(c => c.status === "failed") && !peers.some(p => p.logs.length);
   const tables = coverage.encounters.raid.map(({ id, name }, i) => {
     const rows = peers.map(({ spec, name: file, logs }) => ({
       spec, file, cut: cuts.get(key(spec, id)), m: logs.find(m => String(m.sample.encounterId) === String(id))
     })).sort((a, b) => (a.m?.rank ?? Infinity) - (b.m?.rank ?? Infinity));
     const body = rows.map(({ spec, file, cut, m }) => {
-      const status = cut?.status === "failed" ? "Collection failed" : cut?.status === "insufficient" ? "Insufficient logs" :
+      const status = cut?.status === "failed" ? (untried ? "Awaiting collection" : "Collection failed") : cut?.status === "insufficient" ? "Insufficient logs" :
         !cut ? "Collection status unavailable" : !m ? "Awaiting collection" : "";
       const retained = status && m ? " · Older sample" : "";
       const checked = cut?.checkedAt ?? m?.sample.observedAt;
@@ -84,7 +92,7 @@ function raidComparisons(role, plan, coverage, phases) {
 ${tables.join("\n")}</section>`;
 }
 
-export function renderRolePage(role, published, { siteUrl, template, phases = PHASES }) {
+export function renderRolePage(role, published, { siteUrl, template, phases = PHASES, snapshots = [] }) {
   if (!siteUrl || !Object.hasOwn(ROLE_PAGES, role)) throw new Error("Role page requires a known role and site URL.");
   const file = ROLE_PAGES[role];
   const plan = specPagePlan(published).filter(p => p.spec.role === role);
@@ -100,9 +108,12 @@ export function renderRolePage(role, published, { siteUrl, template, phases = PH
   const comparison = period && period.start !== period.end
     ? `${period.reason ? esc(period.reason) + " " : ""}A dash indicates missing data.`
     : "Changes will appear after two comparable snapshots.";
-  const body = `<nav class="rolelinks" aria-label="Jump to rankings"><a href="#raid">Raid</a><a href="#mplus">Mythic+</a>${bosses ? '<a href="#bosses">Results by boss</a>' : ""}</nav>` +
-    `<p class="note">Ranked by the average tier-list score out of 100. Open a spec for sources and history. Choose Compare to see the closest score in the same rankings. ${comparison}</p>` +
-    BRACKETS.map(([b, label]) => rankings(plan, b, label, period)).join("") + bosses + pastAccuracy + roleLinks(role);
+  // A link only: these tables stay the live season's (owner decision 2026-12-25).
+  const forecast = forecastLabel(plan.map(p => p.spec), phases)
+    ? `<p class="cta"><a class="open" href="../#src=projection&amp;era=ptr&amp;role=${role}">${esc(openCycle(phases).patch)} forecast for ${role === "DPS" ? role : role.toLowerCase() + "s"}</a></p>` : "";
+  const body = `${forecast}<nav class="rolelinks" aria-label="Jump to rankings"><a href="#raid">Raid</a><a href="#mplus">Mythic+</a>${bosses ? '<a href="#bosses">Results by boss</a>' : ""}</nav>` +
+    `<p class="note">Ranked by the average tier-list score out of 100. Open a spec for sources and history. <span class="pair-hint">Choose Compare to see the closest score in the same rankings. </span>${comparison}</p>` +
+    BRACKETS.map(([b, label]) => rankings(plan, b, label, period, snapshots)).join("") + bosses + pastAccuracy + roleLinks(role);
   return staticPageHTML(template, {
     __TITLE__: esc(title), __PREVIEW_TITLE__: esc(title),
     __DESCRIPTION__: esc(description), __PREVIEW_DESCRIPTION__: esc(description),
@@ -119,9 +130,9 @@ export function renderRolePage(role, published, { siteUrl, template, phases = PH
   });
 }
 
-export async function renderRolePages(published, { root, siteUrl }) {
+export async function renderRolePages(published, { root, siteUrl, snapshots }) {
   const template = await readFile(path.join(root, "src", "spec-page-template.html"), "utf8");
   return Object.entries(ROLE_PAGES).map(([role, name]) => ({
-    name, html: renderRolePage(role, published, { template, siteUrl })
+    name, html: renderRolePage(role, published, { template, siteUrl, snapshots })
   }));
 }

@@ -339,6 +339,11 @@ export function dummyDomeScores(specs, scope = DEFAULT_SCOPE) {
    a nerf). The `s?` is load-bearing: the real 2026-07-14 line "…mana costs reduced by
    10%" classified as a NERF for want of it (audit 2026-07-24, C1). */
 const RESOURCE_TERM = /\b(cooldown|recharge|cost|cast time|penalt(?:y|ie)|falloff)s?\b/i;
+/* Words that make the number the SIZE of a saving on a resource, so a smaller one is a nerf:
+   "the cooldown granted to Dancing Rune Weapon reduced to 1 second (was 2 seconds)" read as a
+   shorter cooldown, a buff, and was Blood's only vote (2026-12-25, audit B2). A refund counts
+   only where it is the refund OF a resource: "cooldown reduced by 5 seconds when refunded" is not. */
+const RESOURCE_SAVING = /\b(?:cooldown|recharge|cost|cast time)s?\s+(?:reductions?|recovery|granted|(?:(?:is|are) )?refund\w*)\b|\brefund\w*\b.*\b(?:cooldown|recharge|cost|cast time)s?\b/i;
 /* Words that make the number right after them a PRICE, so a smaller one is a buff: "requires
    spending 200 Energy (was 225)", "every 4 casts (was 5)" (audit 2026-12-21, A1; F40 before
    it). Anchored to the number: "consumes stacks to cast Putrefy at 50% effectiveness (was
@@ -433,8 +438,14 @@ function tuningDirections(h, { redesigns = false } = {}) {
     if (!redesigns && REDESIGN.test(sentence) && !/\(\s*was\b/i.test(sentence)) continue;
     for (const part of sentence.split(/,|\b(?:and|but)\b/i)) {
       // "now instant rather than increasing its charges": the tail describes the old design.
-      const clause = part.replace(/\b(?:rather than|instead of)\b.*$/i, "")
+      let clause = part.replace(/\b(?:rather than|instead of)\b.*$/i, "")
         .replace(/\bImproved (?=[A-Z])/g, ""); // "Improved Voidform" is a talent name
+      if (RESOURCE_SAVING.test(clause)) {
+        // Read what happened to the saving as an ordinary effect. With no other verb and no old
+        // value the clause only says there is a saving, and it is read as before.
+        const saving = clause.replace(/\b(?:cooldown|recharge|cost|cast time)s?(?:\s+reductions?)?\b/gi, " ");
+        if (TUNING_VERB.test(saving) || /\(\s*was\b/i.test(saving)) clause = saving;
+      }
       const res = RESOURCE_TERM.test(clause);
       // "… 60% chance … (was 100%)": compare the LAST number before the paren to the old
       // value. Both sides may carry a unit and a trailing phrase, but neither trailing
@@ -499,6 +510,18 @@ export function classifyHighlight(h) {
   // Mixed lines establish a tuning date but have no single direction to vote for.
   return verdicts.size === 1 ? [...verdicts][0] : null;
 }
+
+/* Does this line change the spec, or is it a fix or a cosmetic note? Display only: the spec
+   pages pick the newest real change with it (2026-12-25). It asks less than a direction does,
+   so "duration reduced to 30 seconds (was 1 minute)" counts here though it casts no vote. The
+   feed opens a line with "Bug fixes" when Blizzard gave no tuning value, and then all of it is fixes.
+   Patch notes are often logged with no verb ("Matted Fur absorb +25%"), a talent can be redesigned
+   or replaced, and "a damage buff can now be tracked" is an interface note, not a buff. */
+const STATED_CHANGE = /\b(?:redesigned|reworked|replaced)\b|\(\s*was\b|(?:^|\s)[+−–-]\d[\d.]*%/i;
+const NOT_A_CHANGE = /\btracked\b|\baddressed an issue\b/i;
+export const isTuningLine = h => !/^[—–-]?\s*bug fix(?:es)?\b/i.test(h) &&
+  tallyText(h).replace(DEVELOPERS_NOTE, " ").split(/(?<!\d)[.;](?!\d)/)
+    .some(s => !isBugFixSentence(s) && !NOT_A_CHANGE.test(s) && (TUNING_VERB.test(s) || STATED_CHANGE.test(s)));
 
 /* 12.1 outlook: direction derived from the PTR writeup verdict when present,
    else from the balance of buff/nerf tuning lines in the PTR build feed. The zone-54
@@ -1380,12 +1403,12 @@ const consensusComparableWith = snap => versionOf(snap, "consensusVersion") === 
 export const SNAPSHOT_PHASE = "12.2-ptr";
 /* The date by which SNAPSHOT_PHASE must no longer be a PTR phase (one ending "-ptr"), or
    null while no such date is known (which keeps the gate inert, the way LABEL_FLIP_DUE
-   works in normalize.mjs). "2027-02-16" SINCE 2026-12-15 (owner decision): 12.2 is
-   planned for mid-February (reported as the 16th and as the 17th, "likely" and subject to
-   change). Season 3 itself has no date
-   yet, so from 2027-02-17 the gate asks for one of two things: make the Season 3 flip, or
-   move this date (to the season's opening plus a couple of days of slack once Blizzard
-   announces it, or to the new launch date if 12.2 slips). The gate (check-refresh.mjs
+   works in normalize.mjs). "2027-02-25" SINCE 2026-12-25 (owner order; "2027-02-16" from
+   2026-12-15): Blizzard's likely 12.2 date is February 16 (NEXT_PATCH in normalize.mjs),
+   Season 2 opened seven days after its patch, and two days are slack. Season 3 itself has no
+   date yet, so from 2027-02-26 the gate asks for one of two things: make the Season 3 flip, or
+   move this date (to the season's opening plus two days once Blizzard announces it, or by as
+   much as 12.2 slips). The gate (check-refresh.mjs
    `phaseFlipViolation`) tests any phase ending "-ptr", so it needs no edit per cycle; until
    2026-12-01 it compared against the literal "12.1-ptr" and would have stayed silent on a
    missed 12.2 flip. For 12.1 this was "2026-08-20": Season 2 opened 2026-08-18 (12.1
@@ -1413,7 +1436,7 @@ export const SNAPSHOT_PHASE = "12.2-ptr";
    forever, which is exactly the kind of failure the rest of this repo refuses to allow.
    `check-refresh --age` therefore fails red once this date passes with the flip
    undone, turning the one silent failure into a loud one. */
-export const PHASE_FLIP_DUE = "2027-02-16";
+export const PHASE_FLIP_DUE = "2027-02-25";
 
 // Derived from the phase marker so the 12.2 cycle re-points these by config: the name
 // contract itself is ptrMetricNamesFor, at the top of this file. Null between cycles.
@@ -2259,8 +2282,10 @@ export function snapshotStateOf(specs) {
       raid: (s.consensus?.raid?.perSource ?? []).map(p => p.source),
       mplus: (s.consensus?.mplus?.perSource ?? []).map(p => p.source)
     };
-    // v18 also prints a chance of finishing S or A, so the snapshot keeps it: what is said is graded.
-    const slim = p => p ? { tier: p.tier, score: p.score, confidence: p.confidence, ...(p.parts?.chance != null ? { chance: p.parts.chance } : {}) } : null;
+    /* v18 also prints a chance of finishing S or A, so the snapshot keeps it: what is said is graded.
+       Beside it, since 2026-12-25, `typical`: the chance printed for a spec with no evidence, which is
+       what the first one is graded against. It is never added to a file saved before that date. */
+    const slim = p => p ? { tier: p.tier, score: p.score, confidence: p.confidence, ...(p.parts?.chance != null ? { chance: p.parts.chance, typical: p.parts.typical } : {}) } : null;
     // The unpublished models are stored the same way so the report card can grade them (shadowOf
     // and its kin in report-card.mjs). Absent while a frozen artifact without them renders.
     for (const field of ["projection", ...Object.keys(UNPUBLISHED_MODELS).map(name => `${name}Projection`)]) {
@@ -2679,9 +2704,14 @@ export function seasonFinalMeta(seasonFinal, liveSeason = PHASES.liveSeason) {
    Season-2 consensus, which by then is a forecast that already knows the answer
    (measured at the flip: 37 of 80 letters silently differ).
 
-   Three-state lifecycle, all from existing signals — no new flag to forget:
-   · pre-flip: artifact phase === SNAPSHOT_PHASE → inert, live machinery renders (which is
-     why every pre-flip build and test is unaffected);
+   Its lifecycle, all from existing signals — no new flag to forget:
+   · on the PTR: the cycle is open and its label still says "PTR" → inert, live machinery
+     renders (which is why every build and test before the launch is unaffected);
+   · launch week (owner decision 2026-12-25): the cycle's label has dropped " PTR" and names the
+     artifact's own patch → the artifact is the column. Until then the forecast went on moving
+     between the launch and the season switch, on evidence from after the release, and jumped
+     back to the declared one at the switch. With no artifact of this patch the live machinery
+     goes on;
    · post-flip grading window: phases differ and no NEW PTR cycle exists → the artifact is
      the column, self-activating the moment the flip commit moves SNAPSHOT_PHASE;
    · next cycle opens (PHASES.ptr non-null again, e.g. 12.2): the artifact stands down —
@@ -2707,8 +2737,9 @@ export function seasonFinalMeta(seasonFinal, liveSeason = PHASES.liveSeason) {
    pass `ptr` only when they build a payload for another era vocabulary (buildPayload). */
 export const phasePatch = phase => String(phase ?? "").split("-")[0];
 export function frozenForecastActive(artifact, { snapshotPhase = SNAPSHOT_PHASE, ptr = PHASES.ptr } = {}) {
-  return artifact?.kind === "frozen-forecast" && artifact.phase !== snapshotPhase && !ptr
-    && phasePatch(artifact.phase) !== "" && phasePatch(artifact.phase) === phasePatch(snapshotPhase);
+  const patch = phasePatch(artifact?.phase);
+  return artifact?.kind === "frozen-forecast" && patch !== "" && patch === phasePatch(snapshotPhase)
+    && (ptr ? ptr.label === patch : artifact.phase !== snapshotPhase);
 }
 
 /* Wholesale and honest substitution: a spec absent from the artifact renders no forecast
@@ -2719,7 +2750,7 @@ export function frozenForecastActive(artifact, { snapshotPhase = SNAPSHOT_PHASE,
    comparison, so the strip reads "baseline established", not 21 phantom arrows). */
 export function applyFrozenForecast(specs, artifact) {
   const stamp = p => p ? { ...p, frozen: true,
-    basis: `Frozen pre-launch forecast, declared ${artifact.date} — ${p.basis ?? ""}` } : null;
+    basis: `Saved on ${artifact.date}, before release — ${p.basis ?? ""}` } : null;
   for (const spec of specs) {
     const cell = artifact.cells?.[`${spec.class}|${spec.spec}`] ?? null;
     spec.projection = cell ? { raid: stamp(cell.raid), mplus: stamp(cell.mplus) } : null;
@@ -2746,13 +2777,21 @@ export function publicationPayload(payload) {
   for (const cr of payload.community?.generalCreators ?? []) credit(cr.name, cr.url);
   for (const note of payload.creatorTakes?.metaNotes ?? []) credit(note.creator, note.url);
   // Unpublished by design (v14 to v18 notes): never in the page.
+  // `bookkeeping` is our remark about the record itself, so no page gets it (2026-12-25).
+  const published = list => (list ?? []).filter(t => !t.superseded).map(({ bookkeeping, ...t }) => t);
   const unpublished = new Set(Object.keys(UNPUBLISHED_MODELS).map(name => `${name}Projection`));
+  // A creator's scopeNote, laneNote and the like are for maintainers: nothing on the page prints
+  // them, so they stay out of it (2026-12-25).
+  const printed = list => list?.map(cr => Object.fromEntries(Object.entries(cr).filter(([field]) => !field.endsWith("Note"))));
   return { ...payload,
+    ...(payload.community ? { community: { ...payload.community,
+      classes: payload.community.classes?.map(cls => ({ ...cls, creators: printed(cls.creators) })),
+      generalCreators: printed(payload.community.generalCreators) } } : {}),
     specs: (payload.specs ?? []).map(spec => Object.fromEntries(Object.entries(spec).filter(([field]) => !unpublished.has(field)))),
     creatorCredits: [...byName.values()],
     creatorTakes: payload.creatorTakes ? { ...payload.creatorTakes,
-      takes: (payload.creatorTakes.takes ?? []).filter(t => !t.superseded),
-      metaNotes: (payload.creatorTakes.metaNotes ?? []).filter(n => !n.superseded),
+      takes: published(payload.creatorTakes.takes),
+      metaNotes: published(payload.creatorTakes.metaNotes),
     } : null,
   };
 }
@@ -2851,9 +2890,9 @@ export function buildPayload({ specs, sources, scales, community, ptrBuilds, cre
          some later prose to pick up. It also keeps the launch edit off the payload. */
       phases: (({ livePatch, ...shipped }) => shipped)(phases),
       /* Present ONLY while the frozen artifact is the forecast column's render source
-         (post-flip, pre-sunset). The template keys every frozen-mode surface change on
-         this — null means the live projection machinery is authoritative, which is every
-         pre-flip build. */
+         (from the launch label to the next cycle). The template keys every frozen-mode
+         surface change on this — null means the live projection machinery is authoritative,
+         which is every build while the patch is on the PTR. */
       frozenForecast: frozenActive ? {
         date: frozenForecast.date, declaredPhase: frozenForecast.phase,
         projectionVersion: frozenForecast.projectionVersion ?? null,

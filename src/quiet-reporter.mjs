@@ -1,6 +1,6 @@
 /* Quiet `node --test` reporter for AGENT sessions (2026-08-15 context audit).
  *
- * WHY THIS EXISTS. CLAUDE.md tells every agent to run `npm test && npm run build`
+ * WHY THIS EXISTS. CLAUDE.md tells every agent to build and then run the tests
  * after each data edit, so the suite runs many times per session. The default TAP
  * output is ~84 KB / 2,379 lines, which the Bash harness truncates to a 2 KB preview
  * plus a persisted file — so the agent sees TAP's preamble, never the summary, and

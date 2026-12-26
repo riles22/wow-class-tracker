@@ -43,7 +43,7 @@ Most of them made a healthy fetch look like an outage, or an outage look healthy
 
 ## After merging, as it was
 
-After merging: `npm run test:quiet && npm run build`, then `node src/snapshot.mjs` (movement
+After merging: `npm run build && npm run test:quiet`, then `node src/snapshot.mjs` (movement
 baseline; loadData skips baselines identical to the current state, so ordering vs the
 build is safe); **PREPEND** date + row counts to `.claude/skills/refresh-metrics/log.md` —
 insert directly under the header block, never `cat >>` at the end. The log is NEWEST-FIRST

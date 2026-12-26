@@ -207,7 +207,7 @@
     .rolelinks a,.rankings a,summary{min-height:44px}
     .readings a{display:inline-block; min-height:26px; line-height:26px}
     .brand{min-height:44px}
-    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
+    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a, .cta span a{display:inline-block; min-height:26px; line-height:26px}
   }
   @media(max-width:560px){
     .bar-in{gap:6px; padding-block:8px}
@@ -215,6 +215,9 @@
     .brand{font-size:15px; gap:5px}
     .gameswitch{font-size:12px}
     .gameswitch > *{padding-inline:8px}
+    /* Role pages on a phone: the Compare box doubled every row, so it waits for a wider screen
+       (owner decision 2026-12-25). Each spec's own page keeps its Compare links. */
+    .rank-spec .pair-link,.pair-hint{display:none}
     .pairs > span{display:grid; grid-template-columns:56px minmax(0,1fr); width:100%}
     table{font-size:12.5px}
     th,td{padding:8px 8px}
@@ -257,8 +260,8 @@
   <p class="kicker">DPS · WoW Midnight Season 2 (12.1)</p>
 
   <p class="lede">On the Season 2 consensus, Beast Mastery Hunter is <span class="tier t-b" data-letter="lede-raid">B</span> in raid (#27 of 27) and <span class="tier t-b" data-letter="lede-mplus">B</span> in Mythic+ (#15 of 27), among DPS specs. Latest snapshot <time datetime="2026-12-25">2026-12-25</time>.<span class="recent"><time datetime="2026-12-18">2026-12-18</time> – <time datetime="2026-12-25">2026-12-25</time> · Raid rose from 34 to 40 and Mythic+ scored 57 on both dates.</span></p>
-<p class="note" data-list-impact>Without Method, raid would be <b>C (37/100)</b> and Mythic+ would stay <b>B (53/100)</b>.<br><a href="../#spec=hunter-beast-mastery&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
-<p class="cta"><a class="open" href="../#spec=hunter-beast-mastery">Open Beast Mastery Hunter in the tracker</a><span>See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports.</span></p>
+<p class="note" data-list-impact>Method's raid list is from <time datetime="2026-08-10">August 10</time>, before Season 2 opened. Without Method, raid would be <b>C (37/100)</b> and Mythic+ would stay <b>B (53/100)</b>.<br><a href="../#spec=hunter-beast-mastery&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
+<p class="cta"><a class="open" href="../#spec=hunter-beast-mastery">Open Beast Mastery Hunter in the tracker</a><span><a href="../#src=projection&amp;era=ptr&amp;spec=hunter-beast-mastery">See the 12.2 PTR forecast</a> and check for patch notes, expert takes and bug reports.</span></p>
 
 <nav class="pairs" aria-label="Compare specs"><b>Closest scores among DPS specs</b><span>Raid <a class="pair-link" href="../#cmp=hunter-beast-mastery,druid-feral" aria-label="Compare with Feral Druid · Raid · Beast Mastery Hunter" title="Compare Beast Mastery Hunter with Feral Druid · Raid">Compare with Feral Druid</a></span><span>Mythic+ <a class="pair-link" href="../#cmp=hunter-beast-mastery,shaman-enhancement" aria-label="Compare with Enhancement Shaman · Mythic+ · Beast Mastery Hunter" title="Compare Beast Mastery Hunter with Enhancement Shaman · Mythic+">Compare with Enhancement Shaman</a></span></nav>
 
@@ -280,7 +283,7 @@
 <p class="note">Consensus letter by mean score: <b>S</b> from 88 · <b>A+</b> from 74 · <b>A</b> from 58 · <b>B</b> from 40 · <b>C</b> from 0. <b>±</b> marks lists 40 or more points apart. A dash means the list does not rank this spec there, or its page does not describe Season 2 and is not counted.</p>
 <ul class="about">
 <li><b>Icy Veins</b>: A guide site&#39;s own letter grades for the live patch, written by its spec authors. Editorial judgement, not measured play.</li>
-<li><b>Method</b>: Method raiders assess race-to-world-first performance. Tactyks ranks Mythic+ specs separately.</li>
+<li><b>Method</b>: Raid list published August 10 from test-realm raids, before Season 2 opened. Tactyks ranks Mythic+ separately.</li>
 <li><b>Wowhead</b>: Letter grades from a large guide site, written per role and bracket by its guide authors.</li>
 <li><b>Archon</b>: Archon ranks logged play. Raid grades use Mythic throughput, and Mythic+ grades use score. Popularity is shown separately.</li>
 </ul>
@@ -291,7 +294,7 @@
 
 <section aria-labelledby="h-opinions"><h2 id="h-opinions">Expert commentary</h2><p class="note">Selected opinions from this season. Only tier lists count toward the consensus.</p><ul class="readings"><li><a href="https://youtu.be/NARw20LSu00?t=1195" rel="noopener">izen (Izenhart)</a> · <time datetime="2026-10-18">2026-10-18</time><br>He places the hunters other than Survival in bad territory: poor in the raid despite their buffs, and with value in Mythic+ that has cratered. He keeps Beast Mastery slightly above on its higher Mythic+ popularity.</li><li><a href="https://youtu.be/n8Z9SX9cRF0?t=530" rel="noopener">Dalaran Gaming</a> · <time datetime="2026-10-06">2026-10-06</time> · Mythic+<br>He reads Beast Mastery as quietly gaining Mythic+ ground on the back of the last few weeks of bug fixes and damage work, naming a direct Wild Thrash damage increase as the AoE part and calling the rest basic damage increases. His argument for why it fits is compositional: most of Beast Mastery’s damage is physical and its pets are melee, so it is the ranged spec that benefits from the physical and melee compositions he says Season 2 has drifted toward. He is explicit that the Dark Ranger buffs have NOT been enough to make that hero talent a viable PvE play style, and he still frames the ranged meta as centred on Arcane Mage, Elemental Shaman and Demonology Warlock.</li></ul></section>
 
-<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><ul class="readings"><li><a href="https://www.wowhead.com/news=384136/omnium-folio-fixed-and-talebound-gamepad-support-midnight-patch-12-1-7-hotfixes" rel="noopener">Hotfix</a> · <time datetime="2026-12-07">2026-12-07</time><br>Hunter (class-wide) — Hunters with the Animal Companion talent acquired should now have access to their bonus pet slot in the Stable UI.</li></ul></section>
+<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><p class="note">Newest changes only. The full list is in the tracker.</p><ul class="readings"><li><a href="https://www.wowhead.com/news=384136/omnium-folio-fixed-and-talebound-gamepad-support-midnight-patch-12-1-7-hotfixes" rel="noopener">Hotfix</a> · <time datetime="2026-12-07">2026-12-07</time><br>Hunter (class-wide) — Hunters with the Animal Companion talent acquired should now have access to their bonus pet slot in the Stable UI.</li><li><a href="https://us.forums.blizzard.com/en/wow/t/class-tuning-incoming-september-1/2342331" rel="noopener">Tuning notes</a> · <time datetime="2026-08-28">2026-08-28</time><br>All damage dealt by you and your pets increased by 7%.</li></ul></section>
 
 <section aria-labelledby="h-bugs"><h2 id="h-bugs">Known bugs and fixes</h2><p class="note">These reports do not affect rankings. Patch notes checked through <time datetime="2026-12-22">2026-12-22</time>.</p><h3>12.2 PTR · Test realm only</h3><ul class="readings"><li data-bug="open"><b>Open · Bloodshed&#39;s bleed does not summon Dire Beasts</b><br>Yanix logged 360 ticks over three five-minute dummy tests with no Dire Beast, where about 14 were expected.<small>Patch 12.2 · Reported <time datetime="2026-12-16">2026-12-16</time> · <a href="https://docs.google.com/presentation/d/e/2PACX-1vSjasxPvbjThGWvgRKCEbohhG2Uh7na1yDhn2g7jAi7kXAukodg0oHxip0RtzEIUk_9RsWUx3tzzhW_/pub" rel="noopener">Source report</a></small></li><li data-bug="open"><b>Open · Bestial Wrath&#39;s own hit is not buffed by Bestial Wrath for the Call Pet and Animal Companion pets</b><br>The Apex talent&#39;s pet does get the buff, so its hit lands 20% harder than theirs.<small>Patch 12.2 · Reported <time datetime="2026-12-16">2026-12-16</time> · <a href="https://docs.google.com/presentation/d/e/2PACX-1vSjasxPvbjThGWvgRKCEbohhG2Uh7na1yDhn2g7jAi7kXAukodg0oHxip0RtzEIUk_9RsWUx3tzzhW_/pub" rel="noopener">Source report</a></small></li></ul></section>
 

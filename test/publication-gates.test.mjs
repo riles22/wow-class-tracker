@@ -158,6 +158,9 @@ test("publication CLI needs all receipts and HEAD baselines, local mode can run 
   put(latest, { date: day, specs });
   git("add", "data/specs.json", "data/sources.json", "data/history");
   commit(git);
+  blocked("HEAD:data/creator-takes.json", "HEAD:data/ptr-builds.json");
+  git("add", "data/creator-takes.json", "data/ptr-builds.json");
+  commit(git);
   const wclPath = "wcl-fetch/evidence.json", pagePath = "published-evidence/evidence.json";
   const wcl = { schemaVersion: 2, liveSeason: PHASES.liveSeason, attemptedAt, verdict: "network-failed", landed: {} };
   const pages = evidenceTargets(config, data.sources).targets.map(t => ({ ...t, resolved: null, note: "unreachable" }));

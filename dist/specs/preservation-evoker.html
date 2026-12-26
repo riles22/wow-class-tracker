@@ -207,7 +207,7 @@
     .rolelinks a,.rankings a,summary{min-height:44px}
     .readings a{display:inline-block; min-height:26px; line-height:26px}
     .brand{min-height:44px}
-    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
+    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a, .cta span a{display:inline-block; min-height:26px; line-height:26px}
   }
   @media(max-width:560px){
     .bar-in{gap:6px; padding-block:8px}
@@ -215,6 +215,9 @@
     .brand{font-size:15px; gap:5px}
     .gameswitch{font-size:12px}
     .gameswitch > *{padding-inline:8px}
+    /* Role pages on a phone: the Compare box doubled every row, so it waits for a wider screen
+       (owner decision 2026-12-25). Each spec's own page keeps its Compare links. */
+    .rank-spec .pair-link,.pair-hint{display:none}
     .pairs > span{display:grid; grid-template-columns:56px minmax(0,1fr); width:100%}
     table{font-size:12.5px}
     th,td{padding:8px 8px}
@@ -257,8 +260,8 @@
   <p class="kicker">Healer · WoW Midnight Season 2 (12.1)</p>
 
   <p class="lede">On the Season 2 consensus, Preservation Evoker is <span class="tier t-aplus" data-letter="lede-raid">A+</span> in raid (#1 of 7) and <span class="tier t-b" data-letter="lede-mplus">B</span> in Mythic+ (#3 of 7), among healers. Latest snapshot <time datetime="2026-12-25">2026-12-25</time>.<span class="recent"><time datetime="2026-12-18">2026-12-18</time> – <time datetime="2026-12-25">2026-12-25</time> · Raid scored 85 on both dates and Mythic+ scored 54 on both dates.</span></p>
-<p class="note" data-list-impact>Without Method, raid would stay <b>A+ (79/100)</b> and Mythic+ would stay <b>B (55/100)</b>.<br><a href="../#spec=evoker-preservation&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
-<p class="cta"><a class="open" href="../#spec=evoker-preservation">Open Preservation Evoker in the tracker</a><span>See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports.</span></p>
+<p class="note" data-list-impact>Method's raid list is from <time datetime="2026-08-10">August 10</time>, before Season 2 opened. Without Method, raid would stay <b>A+ (79/100)</b> and Mythic+ would stay <b>B (55/100)</b>.<br><a href="../#spec=evoker-preservation&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
+<p class="cta"><a class="open" href="../#spec=evoker-preservation">Open Preservation Evoker in the tracker</a><span><a href="../#src=projection&amp;era=ptr&amp;spec=evoker-preservation">See the 12.2 PTR forecast</a> and check for patch notes, expert takes and bug reports.</span></p>
 
 <nav class="pairs" aria-label="Compare specs"><b>Closest scores among healers</b><span>Raid <a class="pair-link" href="../#cmp=evoker-preservation,druid-restoration" aria-label="Compare with Restoration Druid · Raid · Preservation Evoker" title="Compare Preservation Evoker with Restoration Druid · Raid">Compare with Restoration Druid</a></span><span>Mythic+ <a class="pair-link" href="../#cmp=evoker-preservation,priest-holy" aria-label="Compare with Holy Priest · Mythic+ · Preservation Evoker" title="Compare Preservation Evoker with Holy Priest · Mythic+">Compare with Holy Priest</a></span></nav>
 
@@ -280,7 +283,7 @@
 <p class="note">Consensus letter by mean score: <b>S</b> from 88 · <b>A+</b> from 74 · <b>A</b> from 58 · <b>B</b> from 40 · <b>C</b> from 0. <b>±</b> marks lists 40 or more points apart. A dash means the list does not rank this spec there, or its page does not describe Season 2 and is not counted.</p>
 <ul class="about">
 <li><b>Icy Veins</b>: A guide site&#39;s own letter grades for the live patch, written by its spec authors. Editorial judgement, not measured play.</li>
-<li><b>Method</b>: Method raiders assess race-to-world-first performance. Tactyks ranks Mythic+ specs separately.</li>
+<li><b>Method</b>: Raid list published August 10 from test-realm raids, before Season 2 opened. Tactyks ranks Mythic+ separately.</li>
 <li><b>Wowhead</b>: Letter grades from a large guide site, written per role and bracket by its guide authors.</li>
 <li><b>Archon</b>: Archon ranks logged play. Raid grades use Mythic throughput, and Mythic+ grades use score. Popularity is shown separately.</li>
 </ul>
@@ -291,7 +294,7 @@
 
 <section aria-labelledby="h-opinions"><h2 id="h-opinions">Expert commentary</h2><p class="note">Selected opinions from this season. Only tier lists count toward the consensus.</p><ul class="readings"><li><a href="https://youtu.be/L4LNAG87abo?t=824" rel="noopener">izen (Izenhart)</a> · <time datetime="2026-10-26">2026-10-26</time> · Raid<br>He keeps Preservation in the top raid healer trio with the highest maximum burst of any healer, while noting that edge shrinks deeper into the season and the more Restoration Druids and Holy Priests share the group.</li><li><a href="https://youtu.be/JmnjFUK1_cs?t=431" rel="noopener">LBNinja7</a> · <time datetime="2026-10-24">2026-10-24</time> · Raid<br>He calls Preservation the biggest raid standout of the tier: it sits with Restoration Druid at the top of the throughput charts and is the healer that keeps surviving to the final boss while the other specs thin out, so players who picked it at the start of the tier &quot;won out&quot; in raid healing.</li></ul></section>
 
-<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><ul class="readings"><li><a href="https://us.forums.blizzard.com/en/wow/t/1215-content-update-notes/2368213" rel="noopener">Patch notes</a> · <time datetime="2026-10-13">2026-10-13</time><br>— Merithra&#39;s Blessing duration reduced to 30 seconds (was 1 minute); Consume Flame no longer double dips from healing increases on the target; Flameshaper: Consume Flame healing increased by 20% (gold-marked late update; dev note: offsets the throughput Flameshaper lost to that bug fix); Chronowarden: fixed extending Fire Breath with Double-time sometimes stopping Life-Giver&#39;s Flame healing, and Afterimage sometimes making Deep Breath cast Living Flame on the Evoker.</li><li><a href="https://www.wowhead.com/news=383042/ula-tek-nerf-on-weekly-reset-patch-12-1-hotfixes-for-september-21st" rel="noopener">Hotfix</a> · <time datetime="2026-09-21">2026-09-21</time><br>Evoker (class-wide) — Fixed an issue preventing Unravel from activating when Fire Breath was cast with Tip the Scales; Fixed an issue where Unravel may not hit all targets struck by Fire Breath.</li></ul></section>
+<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><p class="note">Newest changes only. The full list is in the tracker.</p><ul class="readings"><li><a href="https://us.forums.blizzard.com/en/wow/t/1215-content-update-notes/2368213" rel="noopener">Patch notes</a> · <time datetime="2026-10-13">2026-10-13</time><br>Merithra&#39;s Blessing duration reduced to 30 seconds (was 1 minute); Consume Flame no longer double dips from healing increases on the target; Flameshaper: Consume Flame healing increased by 20% (gold-marked late update; dev note: offsets the throughput Flameshaper lost to that bug fix); Chronowarden: fixed extending Fire Breath with Double-time sometimes stopping Life-Giver&#39;s Flame healing, and Afterimage sometimes making Deep Breath cast Living Flame on the Evoker.</li><li><a href="https://www.wowhead.com/news=383042/ula-tek-nerf-on-weekly-reset-patch-12-1-hotfixes-for-september-21st" rel="noopener">Hotfix</a> · <time datetime="2026-09-21">2026-09-21</time><br>Evoker (class-wide) — Fixed an issue preventing Unravel from activating when Fire Breath was cast with Tip the Scales; Fixed an issue where Unravel may not hit all targets struck by Fire Breath.</li></ul></section>
 
 <section aria-labelledby="h-numbers">
 <h2 id="h-numbers">Season 2 numbers</h2>

@@ -67,7 +67,7 @@
     "kind": "tier-list",
     "scale": "method",
     "author": "Tactyks (M+); Method raiders (raid)",
-    "methodology": "Top-end lens: M+ list by Tactyks, raid list written with Method raiders from a race-to-world-first output perspective.",
+    "methodology": "Top-end lens: M+ list by Tactyks. The raid list of 2026-08-10 says it was written from raid testing on the PTR.",
     "pages": [
       {
         "bracket": "mplus",
@@ -86,7 +86,7 @@
         "seasonVerified": "s2"
       }
     ],
-    "summary": "Method raiders assess race-to-world-first performance. Tactyks ranks Mythic+ specs separately."
+    "summary": "Raid list published August 10 from test-realm raids, before Season 2 opened. Tactyks ranks Mythic+ separately."
   },
   {
     "id": "wowhead",
@@ -353,7 +353,7 @@
       {
         "bracket": "mplus",
         "role": "DPS",
-        "label": "12.2 PTR M+ testing (zone 64, all dungeons and key levels; last week)",
+        "label": "12.2 PTR M+ testing (zone 64, all dungeons and key levels; last two weeks)",
         "url": "https://www.warcraftlogs.com/zone/statistics/64",
         "snapshot": "2026-12-24"
       }

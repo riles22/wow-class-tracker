@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PHASES } from "../src/normalize.mjs";
+import { LABEL_FLIP_DUE, PHASES } from "../src/normalize.mjs";
 import { publicationImpact, checkWowmeta, checkBloodmallet, tierRecovery, listScenario } from "../src/source-reliability.mjs";
 import { decorateSpecs } from "../src/render.mjs";
 
@@ -128,8 +128,15 @@ const profile = { source: "bloodmallet", tier: "TEST", asOf: "2026-11-25", targe
 const chart = { simc_settings: { tier: "TEST", ptr: "0" }, timestamp: profile.asOf + " 12:00", data: { TEST: profile.targets } };
 const fire = { ...spec, fightProfile: profile };
 const frost = { ...fire, spec: "Frost" };
+// These tests' own release date: the season switch clears livePatch, and LABEL_FLIP_DUE is then 12.2's.
+const releasedOn = (t, since) => {
+  const kept = PHASES.livePatch;
+  PHASES.livePatch = { label: "1.0", since };
+  t.after(() => { PHASES.livePatch = kept; });
+};
 
-test("Bloodmallet distinguishes an intact pre-patch pool from failed or malformed reads", async () => {
+test("Bloodmallet distinguishes an intact pre-patch pool from failed or malformed reads", async t => {
+  releasedOn(t, "2026-12-01");
   const run = read => checkBloodmallet([fire, frost], "2026-12-12", read);
   const held = await run(async url => url.endsWith("fire") ? chart : { ...chart, timestamp: "2026-12-04" });
   assert.equal(held.status, "patch-hold");
@@ -142,7 +149,18 @@ test("Bloodmallet distinguishes an intact pre-patch pool from failed or malforme
   }
 });
 
-test("only stored profiles block the release check and an ambiguous error is retried", async () => {
+// The date armed for the next patch (2026-12-25) must hold nothing until that patch is out.
+test("the sims hold moves to the recorded release date on that day, not before", async t => {
+  if (!LABEL_FLIP_DUE) return t.skip("no release date is recorded");
+  const day = n => new Date(Date.parse(LABEL_FLIP_DUE) + n * 86400000).toISOString().slice(0, 10);
+  releasedOn(t, day(-60));
+  const status = async asOf => (await checkBloodmallet([{ ...fire, fightProfile: { ...profile, asOf: day(-30) } }], asOf,
+    async () => ({ ...chart, timestamp: day(-30) + " 12:00" }))).status;
+  assert.deepEqual([await status(day(-1)), await status(day(0))], ["upstream-unchanged", "patch-hold"]);
+});
+
+test("only stored profiles block the release check and an ambiguous error is retried", async t => {
+  releasedOn(t, "2026-12-01");
   for (const extra of [frost, { ...frost, fightProfile: null }]) {
     let retries = 0;
     const result = await checkBloodmallet([fire, extra], "2026-12-12", async url => {

@@ -1,6 +1,6 @@
 ---
 name: ptr-watch
-description: Watch the open 12.2 "Eclipse" PTR cycle (development-notes builds, PTR hotfix rounds, per-spec writeups) and live 12.1.7 tuning inside Season 2, plus the official live hotfix compilation with revision receipts and a section review ledger. The 12.1 WCL PTR zones stay dormant and 12.2 WCL is probe-only. Use when the user says "check the PTR", "any new builds?", "ptr watch", or on a scheduled/loop run.
+description: Watch the open 12.2 "Eclipse" PTR cycle (development-notes builds, PTR hotfix rounds, per-spec writeups) and live 12.1.7 tuning inside Season 2, plus the official live hotfix compilation with revision receipts and a section review ledger. The 12.1 WCL PTR zones stay dormant and the 12.2 API is probe-only; local-run reads the pages. Use when the user says "check the PTR", "any new builds?", "ptr watch", or on a scheduled/loop run.
 ---
 
 # PTR watch — the constant-updates loop
@@ -89,7 +89,7 @@ notes also record `patch`):
 | A live hotfix round with no topic of its own | `kind: "hotfix", realm: "live"`, `wowheadUrl`, no `forumUrl` or `forumPostNumber` |
 | 12.1.7's consolidated notes, only if they carry class changes | once, `kind: "patch-notes", realm: "live", patch: "12.1.7"`, citing a us/eu forum post or Wowhead, never worldofwarcraft.blizzard.com. Never build one from hotfix posts: if the notes are not out, say so in the run report |
 | PTR material for a patch INSIDE the season, any PTR material while `PHASES.ptr` is null, or consolidated notes of a patch not live yet | **not the feed, in any kind or realm**: the run report and `log.md` (URL, date, what it covers) |
-| A new development-notes topic, or an outlet's 12.2 or Season 3 tier list | the run report (URL, date); registering it is an owner edit |
+| A new development-notes topic, or an outlet's 12.2 or Season 3 tier list | the run report (URL, date); registering it is an owner edit. The one exception is Icy Veins' Mythic+ list for Season 3: the local run loads it (local-run, "Icy Veins, every local run") |
 
 - **Read realm and patch off the post itself, never off its kind or a tag.** Validation checks
   labels, not content: a mislabelled entry passes and then votes in the outlook tally.
@@ -131,7 +131,8 @@ notes also record `patch`):
 3. **For each new build** add an entry to `data/ptr-builds.json`, newest first:
    `{date, kind, realm, patch?, label, forumPostNumber, forumUrl, wowheadUrl, icyveinsUrl,
    specsAffected[], highlights[]}`. `patch` has one spelling ("12.1", never "12.1.0").
-   Highlights are verbatim tuning lines that open with "Spec Class — …". Put `version N` in a
+   Highlights are verbatim tuning lines that open with "Spec Class — …". **The page prints only the
+   `label`'s first sentence**: say there what the entry is, and log after its full stop. Put `version N` in a
    PTR build's `label` once the post is past its first, and after re-reading an edited post
    amend the entry in place with the new version.
    **Tier-set changes are NEVER optional highlights.** For a live-realm change ALSO update
@@ -164,8 +165,8 @@ notes also record `patch`):
    itself, not the highlights. Then set `checkedThrough` to the date of the newest entry in
    `data/ptr-builds.json`, never later, and add one line to `log.md`: the posts read, the bugs
    compared and what came of it. With no open bug, move the date and say "no open bug".
-   **Then the Discord scan:** a local or interactive run that logged a new build or hotfix runs
-   the `discord-scan` skill afterwards. The nightly never does.
+   **Then the Discord scan**, in a local or interactive run: discord-scan, "When to run", says
+   whether one is due. The nightly never runs it.
 4. **Spec writeups** (`spec.ptr`). They belong to the OPEN cycle only and hold a source's read,
    never yours. Flag per-spec 12.2 reviews and first looks ("12.2 <spec> changes", "Season 3
    <spec> …") while reading the news, and run `npm run coverage` for the specs with no writeup,
@@ -186,7 +187,7 @@ notes also record `patch`):
    - **Read notes with their heading structure INTACT.** The same spell stands under several
      specs with different values; only the section says whose line it is.
 5. to 7b. Dormant (the 12.1 cycle's WCL zones): skip.
-8. `npm run test:quiet && npm run build`. If any `data/` file changed, also run
+8. `npm run build && npm run test:quiet`. If any `data/` file changed, also run
    `node src/snapshot.mjs`, except in a local run whose only change is bookkeeping such as the
    ledger's `checkedAt` stamps. **PREPEND** the log entry, newest first: a local run uses
    `node src/add-log-entry.mjs <dir>/ptr-watch.md`. Record: date · channels swept · ledger state ·

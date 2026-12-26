@@ -8,11 +8,12 @@ import { build, SITE_URL, staticGridRows, sitemapXml } from "../src/build.mjs";
 import { esc } from "../src/html-safety.mjs";
 import { PHASES, displayedLivePatch } from "../src/normalize.mjs";
 import { renderRolePage } from "../src/render-role-pages.mjs";
+import { classifyHighlight, isTuningLine } from "../src/render.mjs";
 import { VISIT_COUNTER, visitPixelHTML } from "../src/analytics.mjs";
 import { siteNoticeLinesHTML } from "../src/site-notice.mjs";
 import { readPageData } from "../src/payload-pack.mjs";
 import { FOREVER_SPEC_SLUGS, FOREVER_URL, foreverSpecHref } from "../src/sister-site.mjs";
-import { closestPeer, currentNumbers, renderSpecPage, specHashSlug, specPageLinksHTML, specPageMeta, specPageName, specPagePlan, specPageSlug,
+import { closestPeer, currentNumbers, forecastLabel, renderSpecPage, specHashSlug, specPageLinksHTML, specPageMeta, specPageName, specPagePlan, specPageSlug,
   SPEC_HASH_SLUG_SOURCE, SPEC_PAGE_DIR, SPEC_PAGE_SLUG } from "../src/render-spec-page.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -101,6 +102,12 @@ test("role comparisons preserve leaderboard scope, sample, missing data, status,
   assert.match(page, /Collection failed · Older sample.*15 entries · Thin sample.*2026-12-03.*2026-12-06.*#1.*12,345.*<td>B<\/td>/);
   assert.match(page, /Insufficient logs.*<td>—<\/td><td>—<\/td><td>B<\/td>/);
   assert.doesNotMatch(page, /99,999|98,765|<boss>/);
+  // The first day of a season: no board has been collected yet, so none has failed (2026-12-26).
+  const kept = [spec.metrics, wclCoverage.cuts];
+  [spec.metrics, wclCoverage.cuts] = [[], wclCoverage.cuts.map(c => ({ ...c, status: "failed", checkedAt: null }))];
+  assert.match(render(), /Awaiting collection.*Awaiting collection/s);
+  assert.doesNotMatch(render(), /Collection failed/);
+  [spec.metrics, wclCoverage.cuts] = kept;
   wclCoverage.season = "s1";
   assert.doesNotMatch(render(), /href="#bosses"|id="bosses"/);
 });
@@ -148,6 +155,8 @@ test("every spec has exactly one page, its letters are the payload's, and the si
       assert.equal(page.match(/<h1>/g)?.length, 1);
       assertGameSwitch(page, file, "Forever");
       assert.ok(page.includes(`../#era=live&amp;role=${role}`));
+      assert.equal(page.includes(`"../#src=projection&amp;era=ptr&amp;role=${role}"`), 
+        Boolean(forecastLabel(plan.map(p => p.spec).filter(s => s.role === role), PHASES)), `${file}: the forecast link follows the cycle`);
       const grade = published.meta.forecastReport;
       assert.equal(page.includes('href="../forecast-report.html"'), Boolean(grade?.comparable && grade.forecastPatch));
       if (grade?.forecastPatch && grade.comparable) assert.ok(page.includes(`How accurate was our ${grade.forecastPatch} forecast?`));
@@ -320,7 +329,7 @@ test("every spec has exactly one page, its letters are the payload's, and the si
       for (const m of html.matchAll(/\bhref="([^"]*)"/g)) {
         const href = unesc(m[1]);
         assert.ok(href === "../" || href === `../#spec=${hash}` || href === "#main" || /^https:\/\/[a-z0-9.-]+(?:\/|$)/.test(href) ||
-          (alternative && href === `../#spec=${hash}&fresh=1`) || pairs.has(href) ||
+          (PHASES.ptr && href === `../#src=projection&era=ptr&spec=${hash}`) || (alternative && href === `../#spec=${hash}&fresh=1`) || pairs.has(href) ||
           href === `../roles/${spec.role.toLowerCase()}.html` || (/^#h-(ratings|history|opinions|live|bugs)$/.test(href) && html.includes(`id="${href.slice(1)}"`)) ||
           href === "/favicon-192.png" || href === "/apple-touch-icon.png" || /^\.\.\/fonts\/[a-z-]+\.woff2$/.test(href) || (siblings.has(href) && href !== `${slug}.html`),
           `${name}: unexpected link ${href}`);
@@ -438,6 +447,88 @@ test("a letter waiting for its second read is named beside the letter in force",
   plain.consensus = { raid: { tier: "S", score: 90, perSource: [{ source: "alpha", tier: "S", score: 90 }] }, mplus: null };
   plain.pendingRatings = { raid: { alpha: { tier: "Z", seen: "2030-01-02" } } };
   assert.match(renderSpecPage(plain, published, { template, phases, siteUrl: SITE_URL }), /showed Z on <time[^>]*>[^<]*<\/time>, counts if the next day agrees/);
+});
+
+/* 2026-12-25: a small bug fix is often a spec's newest entry, and it hid the last buff or nerf. */
+test("live updates show the newest real change beside the newest hotfix", async () => {
+  const template = await readFile(path.join(ROOT, "src", "spec-page-template.html"), "utf8");
+  const { plain, published } = fixture();
+  const entry = (date, kind, ...texts) => ({ date, kind, realm: "live", lines: texts.map(text => ({ text })) });
+  const shown = (...feed) => {
+    plain.buildChanges = feed;
+    const html = renderSpecPage(plain, published, { template, phases, siteUrl: SITE_URL });
+    const section = html.match(/<section aria-labelledby="h-live">([^]*?)<\/section>/)?.[1];
+    if (section) assert.ok(section.includes("Newest changes only. The full list is in the tracker."));
+    return section && [...section.matchAll(/<li>[^]*?<br>([^]*?)<\/li>/g)].map(m => m[1]);
+  };
+  const fix = entry("2026-12-07", "hotfix", "— Fixed an issue where Orb damage was not increased by Haste.");
+  const olderFix = entry("2026-12-01", "hotfix", "— Resolved an issue with Orb.");
+  const patchFix = entry("2026-12-06", "patch-notes", "— Bug fixes, no stated tuning value: Orb now hits; casting it no longer increases Bolt.");
+  const buff = entry("2026-11-02", "build", "Mage (class-wide) — Bolt can now be tracked.", "— Orb damage increased by 15%.");
+  const oldBuff = entry("2026-10-02", "build", "— Orb damage increased by 5%.");
+  const both = ["Fixed an issue where Orb damage was not increased by Haste.",
+    "Mage (class-wide) — Bolt can now be tracked.<br>Orb damage increased by 15%."];
+  assert.deepEqual(shown(fix, patchFix, olderFix, buff, oldBuff), both, "newest first, one of each, no leading dash");
+  assert.deepEqual(shown(oldBuff, buff, fix), both, "whatever order the feed has");
+  assert.deepEqual(shown({ ...fix, lines: [{ text: "— Orb damage reduced by 5%." }] }, buff), ["Orb damage reduced by 5%."], "a hotfix that tunes is not repeated");
+  assert.deepEqual(shown(patchFix, olderFix), ["Bug fixes, no stated tuning value: Orb now hits; casting it no longer increases Bolt.", "Resolved an issue with Orb."],
+    "with no tuning this season, the newest entry stays");
+  assert.deepEqual(shown(fix, { ...buff, realm: "ptr" }, { ...oldBuff, date: "2026-08-17" }), [both[0]], "never a PTR change or last season's");
+  assert.equal(shown(), undefined);
+  // A change the outlook reader gives no direction is still a change.
+  const units = "— Shade duration reduced to 30 seconds (was 1 minute).";
+  assert.equal(classifyHighlight(units), null);
+  assert.ok(isTuningLine(units));
+  for (const change of ["Mage (class-wide) — Barrier absorb +25%.", "— Orb redesigned (dev note: too slow): it heals up to 3 allies.",
+    "— Orb removed and replaced by the new talent Comet.", "— Fixed an issue with Orb; Bolt damage increased by 5%."]) assert.ok(isTuningLine(change), change);
+  for (const note of ["— Visuals only: Orb has a new trail.", "— The 4-set Bonus – Orb damage buff can now be tracked in the Cooldown Manager.",
+    "— Addressed an issue where Orb was increased twice.", "— Orb added to the visibility options; no tuning change."]) assert.ok(!isTuningLine(note), note);
+});
+
+test("a list written before the season says so, by its own date, in front of the comparison", async () => {
+  const template = await readFile(path.join(ROOT, "src", "spec-page-template.html"), "utf8");
+  const { plain, published } = fixture();
+  const [alpha, beta] = published.sources;
+  alpha.name = "Alpha";
+  alpha.pages = [{ bracket: "raid", role: "All", published: "2026-08-17" }, { bracket: "mplus", role: "All", published: "2026-08-18" },
+    { bracket: "raid", role: "DPS", published: "2026-07-01", ancillary: true }];
+  const grade = { tier: "S", score: 90, perSource: [{ source: "alpha" }, { source: "beta" }] };
+  plain.consensus = { raid: grade, mplus: grade };
+  const after = { tier: "A", score: 70, perSource: ["beta"] };
+  published.listScenario = { rows: { "Mage|Frost": { raid: after, mplus: after } } };
+  const line = () => renderSpecPage(plain, published, { template, phases, siteUrl: SITE_URL }).match(/data-list-impact>(.*?)<br>/)[1];
+  assert.ok(line().startsWith('Alpha\'s raid list is from <time datetime="2026-08-17">August 17</time>, before Season 2 opened. Without Alpha, raid would be'), line());
+  assert.ok(!line().includes("Mythic+ list"), "a list from opening day or later gets no such reason");
+  alpha.pages[0].published = "2026-08-18";
+  assert.ok(line().startsWith("Without Alpha, "));
+  delete alpha.pages[0].published;
+  assert.ok(line().startsWith("Without Alpha, "), "no date, no claim");
+  beta.pages = [{ bracket: "raid", role: "All", published: "2026-08-01" }];
+  assert.ok(!line().includes("Beta"), "a list that stays in the comparison needs no reason");
+});
+
+/* 2026-12-25 (owner choice: a link, no forecast letter on these pages). */
+test("spec and role pages link to the forecast while a cycle is open, and never between cycles", async () => {
+  const template = await readFile(path.join(ROOT, "src", "spec-page-template.html"), "utf8");
+  const { plain, healer, published } = fixture();
+  const tank = { ...plain, class: "Warrior", spec: "Protection", role: "Tank" };
+  published.specs = [plain, healer, tank];
+  for (const s of published.specs) s.projection = { mplus: { tier: "D", score: 1, confidence: "low" } };
+  const pages = phases => ({
+    spec: renderSpecPage(plain, published, { template, phases, siteUrl: SITE_URL }),
+    ...Object.fromEntries(["DPS", "Healer", "Tank"].map(role => [role, renderRolePage(role, published, { template, phases, siteUrl: SITE_URL })])),
+  });
+  for (const label of ["12.2 PTR", "12.2"]) {   // on the PTR, then after the launch label
+    const open = pages({ ...phases, ptr: { ...phases.ptr, label } });
+    assert.ok(open.spec.includes(`<a href="../#src=projection&amp;era=ptr&amp;spec=mage-frost">See the ${label} forecast</a> and check for patch notes, expert takes and bug reports.`));
+    for (const [role, words] of [["DPS", "DPS"], ["Healer", "healers"], ["Tank", "tanks"]]) {
+      assert.match(open[role], new RegExp(`<p class="kicker">[^<]*</p>\\s*<p class="cta"><a class="open" href="\\.\\./#src=projection&amp;era=ptr&amp;role=${role}">12\\.2 forecast for ${words}</a>`), role + ": right under the heading");
+    }
+    for (const html of Object.values(open)) assert.doesNotMatch(html, /class="tier t-d"/, "a link, never the forecast's letter");
+  }
+  for (const html of Object.values(pages({ ...phases, ptr: null }))) assert.doesNotMatch(html, /src=projection|12\.2/);
+  for (const s of published.specs) delete s.projection;
+  for (const html of Object.values(pages(phases))) assert.doesNotMatch(html, /src=projection/, "no forecast on file, no link to one");
 });
 
 test("static history keeps reversals, coverage and method boundaries separate from dated live opinions and game updates", async () => {
@@ -558,7 +649,7 @@ test("a spec page escapes everything it prints, dashes an unrated bracket and ke
   assert.ok(!bare.includes("PTR forecast"));
   healer.projection = { raid: { tier: "A" } };
   const during = renderSpecPage(healer, published, { template, phases, siteUrl: "https://example.test/" });
-  assert.ok(during.includes("See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports."));
+  assert.ok(during.includes("See the 12.2 PTR forecast</a> and check for patch notes, expert takes and bug reports."));
   healer.projection = { raid: { tier: "A", confidence: "prior-only", parts: { evidenceWeight: 0 } } };
   assert.ok(!renderSpecPage(healer, published, { template, phases, siteUrl: "https://example.test/" }).includes("PTR forecast"),
     "no letter on the main page, so none is promised here");
@@ -608,6 +699,21 @@ test("spec and role summaries use same-role ties and only the latest comparable 
   const roles = renderRolePage("DPS", published, opts);
   assert.match(roles, /Largest net change · Fire Mage .*\+10 pts.*Frost Mage .*-10 pts/);
   assert.match(roles, /Mythic\+ rankings<\/h2>.*2026-08-20.*2026-08-24.*No net change/);
+  assert.doesNotMatch(roles, /changes come/, "no saved votes, no cause");
+  // The line also names the lists that moved this role's scores, from the two saved days (2026-12-25).
+  const scales = { scales: { ten: { values: { A: 80, B: 60, C: 40 } } },
+    consensus: { spreadThreshold: 40, bands: [{ min: 0, tier: "B" }] } };
+  const day = (date, letters) => ({ date, sourceReceipts: { schemaVersion: 1, liveSeason: "s", scales,
+    sources: ["One", "Two <b>"].map((name, i) => ({ id: "l" + i, name, kind: "tier-list", scale: "ten" })) },
+    specs: Object.fromEntries(Object.entries(letters).map(([spec, [a, b, score]]) => ["Mage|" + spec, { consensus: { raid: "B" },
+      scores: { raid: score }, consensusSources: { raid: ["l0", "l1"] }, sourceRatings: { raid: { l0: a, l1: b } } }])) });
+  const cause = (from, to) => /<h2 id="raid">.*?<\/section>/s.exec(renderRolePage("DPS", published, { ...opts,
+    snapshots: [day(period.end, to), day("2026-08-22", from), day(period.start, from)] }))[0];
+  const start = { Fire: ["B", "C", 50], Frost: ["A", "B", 70], Arcane: ["B", "B", 60] };
+  assert.match(cause(start, { ...start, Fire: ["A", "C", 60], Frost: ["B", "B", 60] }),
+    /-10 pts<\/span> · The 2 changes come from One&#39;s list; no other list changed a letter\.<\/p>/);
+  assert.match(cause(start, { ...start, Fire: ["A", "C", 60], Frost: ["A", "C", 60] }),
+    /1 of the 2 changes comes from One&#39;s list and 1 from Two &lt;b&gt;&#39;s list\.<\/p>/);
   published.history.trends[7].unshift({ start: period.end, end: period.end, rows: {} });
   assert.doesNotMatch(render(), /class="recent"/);
   assert.doesNotMatch(renderRolePage("DPS", published, opts), /Largest net change/);

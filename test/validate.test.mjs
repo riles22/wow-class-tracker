@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { validateData, loadData, BUILD_REALM_REQUIRED_FROM, tierSetUpkeepBuilds, emptyConsensusErrors, missingFreezeProblem } from "../src/validate.mjs";
+import { validateData, loadData, listThird, BUILD_REALM_REQUIRED_FROM, tierSetUpkeepBuilds, emptyConsensusErrors, missingFreezeProblem } from "../src/validate.mjs";
 import { PHASES } from "../src/normalize.mjs";
 import { comparePatchVersions } from "../src/render.mjs";
 import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
@@ -228,8 +228,10 @@ test("a bracket with no consensus letter for anyone is refused, with the reason 
   assert.match(errors[0], /have rated nobody|no tier list describes/);
   assert.ok(!validateData(blank).some(e => e.startsWith("consensus:")), "small synthetic fixtures are not held to it");
 
-  // One letter from one list that counts is enough, and it clears its own bracket only.
-  const list = blank.sources.find(s => s.kind === "tier-list" && s.pages.some(p => p.bracket === "raid" && p.seasonVerified === PHASES.liveSeason));
+  // One letter from one list that counts is enough, and it clears its own bracket only. A list whose pages
+  // are moving to the next season one at a time counts for nothing.
+  const raid = s => s.pages.filter(p => p.bracket === "raid" && !p.ancillary);
+  const list = blank.sources.find(s => s.kind === "tier-list" && raid(s).length && raid(s).every(p => p.seasonVerified === PHASES.liveSeason));
   if (list) {
     blank.specs[0].ratings.raid[list.id] = blank.scales.scales[list.scale].tiers[0];
     const after = emptyConsensusErrors(blank);
@@ -650,7 +652,7 @@ test("validateData rejects a registry whose tier lists are ALL era-gated", async
    describe a source that no longer exists. Rewritten as the DERIVED rule below so it
    re-arms by itself when the 12.2 cycle registers a PTR list, rather than pinning a
    literal id — the same derive-don't-pin lesson f02caec applied to four other fixtures. */
-test("any era-gated PTR tier list is M+ only and covers the full roster with explicit nulls", async () => {
+test("any era-gated PTR tier list is M+ only and covers every role it has loaded with explicit nulls", async () => {
   const { sources, specs } = await loadData(ROOT);
   const ptrLists = sources.filter(s => s.kind === "tier-list" && s.era === "ptr");
   if (!ptrLists.length) return; // empty lane between cycles — re-arms when 12.2 publishes one
@@ -660,9 +662,11 @@ test("any era-gated PTR tier list is M+ only and covers the full roster with exp
       `${ptr.id} must be M+ only`);
     assert.equal(specs.filter(s => s.ratings?.raid?.[ptr.id] !== undefined).length, 0,
       `${ptr.id} must carry no raid ratings`);
-    // Full roster coverage, any upstream TBD stored as an EXPLICIT null, never omitted.
-    const present = specs.filter(s => s.ratings?.mplus && ptr.id in s.ratings.mplus);
-    assert.equal(present.length, 40, `every roster spec carries a ${ptr.id} M+ key`);
+    // Every spec of a loaded page, any upstream TBD stored as an EXPLICIT null, never omitted.
+    // A page without a date still ranks the old season and has given nothing yet (2026-12-25).
+    const loaded = new Set(ptr.pages.filter(p => p.snapshot).map(p => p.role));
+    assert.deepEqual(specs.filter(s => ptr.id in (s.ratings?.mplus ?? {})).map(s => s.spec),
+      specs.filter(s => loaded.has(s.role)).map(s => s.spec), `every spec of a loaded role, and no other, carries a ${ptr.id} M+ key`);
   }
 });
 
@@ -1586,6 +1590,16 @@ test("a Discord take needs a server-marked author, a Discord sourceLabel and no 
   assert.ok(run((d, t) => { delete t.via; }).some(e => e.includes("has a sourceLabel but no via")));
 });
 
+test("an opinion may carry our bookkeeping as text, in both lists (2026-12-25)", async () => {
+  const data = await loadData(ROOT);
+  for (const lane of ["takes", "metaNotes"]) {
+    const entry = data.creatorTakes[lane].at(-1), errs = value => { entry.bookkeeping = value; return validateData(data); };
+    assert.deepEqual(errs("Supersedes the 2026-12-01 read."), [], lane);
+    for (const bad of ["", " ", 7, null, ["x"]]) assert.ok(errs(bad).some(e => e.includes("bookkeeping must be text")), `${lane} ${JSON.stringify(bad)}`);
+    delete entry.bookkeeping;
+  }
+});
+
 test("a discordMark names one of the class's servers, a role and a date", async () => {
   const data = await loadData(ROOT);
   const entry = data.community.classes.find(c => c.class === "Paladin");
@@ -1599,6 +1613,54 @@ test("a discordMark names one of the class's servers, a role and a date", async 
   assert.ok(run(c => { c.discordMark.channel = "x"; }).some(e => e.includes('unknown field "channel"')));
   assert.ok(run(c => { delete c.transcribable; }).some(e => e.includes("must be transcribable: false")));
   assert.ok(run(c => { delete c.discordMark; }).some(e => e.includes("creator needs name + url")), "without a mark the url is required again");
+});
+
+/* The spec cards print these fields as they stand (audit 2026-12-25). */
+test("a working note in a printed creator field is refused, and passes in an unprinted one", async () => {
+  const data = await loadData(ROOT), good = "Raid tank and guide writer";
+  const notes = ["Blood scope added by Riley 2026-08-13", "scope added later", "RAID SCOPE ONLY", "owner-confirmed 2026-07-31", "takes scoped to tank specs", "logging M+ would double-count them", "listed in sources.json", "REGISTRY GAP CLOSED", "code rather than a distillable take", "no transcript lane exists"];
+  // One creator for each note, all in one run: which of them are refused?
+  const refused = (fieldsOf, general) => {
+    const d = structuredClone(data), list = general ? d.community.generalCreators : d.community.classes.find(c => c.class === "Paladin").creators;
+    notes.forEach((note, i) => list.push({ name: `Fixture ${i}`, credential: good, url: "https://www.youtube.com/@fixture", transcribable: false, ...fieldsOf(note) }));
+    return validateData(d).filter(e => e.includes("prints the working note")).map(e => notes[/"Fixture (\d+)"/.exec(e)?.[1]]);
+  };
+  assert.deepEqual(refused(note => ({ scopeNote: note, laneNote: note })), []);
+  for (const [fieldsOf, general] of [[note => ({ credential: `${good}. ${note}` })], [note => ({ latest: note })],
+    [note => ({ discordMark: { server: "Hammer of Wrath", role: note, verifiedDate: "2026-12-06" } })],
+    [note => ({ credential: `${good}. ${note}` }), true], [note => ({ latest: note }), true]]) assert.deepEqual(refused(fieldsOf, general), notes);
+  // The page stops at "— distilled", and the nightly has no other field for what stands behind it.
+  assert.deepEqual(refused(note => ({ latest: `A video (2026-12-26) — distilled 2026-12-26: ${note}` })), []);
+});
+
+/* A spoken tier (owner decision 2026-12-25): the word follows the place in the creator's own list. */
+test("listThird cuts a list of any size in thirds", () => {
+  const cut = of => Array.from({ length: of }, (_, i) => listThird({ place: i + 1, of }));
+  const thirds = (top, middle, bottom) => [...Array(top).fill(1), ...Array(middle).fill(0), ...Array(bottom).fill(-1)];
+  assert.deepEqual(cut(27), thirds(9, 9, 9));
+  assert.deepEqual(cut(7), thirds(2, 3, 2));
+  assert.deepEqual(cut(6), thirds(2, 2, 2));
+  assert.deepEqual([listThird({ place: 2.5, of: 6 }), listThird({ place: 4.5, of: 6 })], [0, 0], "exactly a third from either end is the middle");
+});
+
+test("a read whose word contradicts its listPlace is refused, for takes and general notes alike", async () => {
+  const data = await loadData(ROOT);
+  const clandon = data.community.classes.find(c => c.class === "Priest").creators.find(c => c.name === "Clandon"), general = data.community.generalCreators[0];
+  assert.ok(clandon && general);
+  const shared = { class: "Priest", spec: "Discipline", date: "2026-12-05", bracket: "raid", patchContext: "12.2 PTR — test fixture", url: "https://youtu.be/fixture0001?t=1", superseded: false };
+  const errs = (listPlace, sentiment, lane = "takes") => {
+    const d = structuredClone(data);
+    d.creatorTakes[lane].push(lane === "takes" ? { ...shared, creator: "Clandon", claim: "Fixture.", sentiment, listPlace } : { ...shared, creator: general.name, note: "Fixture.", sentiment, listPlace });
+    return validateData(d).filter(e => e.includes("listPlace")).join("\n");
+  };
+  assert.deepEqual([errs({ place: 1, of: 7 }, "buff"), errs({ place: 4, of: 7 }, "neutral"), errs({ place: 6.5, of: 7 }, "nerf")], ["", "", ""]);
+  assert.deepEqual([errs({ place: 1, of: 7 }, "positive", "metaNotes"), errs({ place: 7, of: 7 }, "negative", "metaNotes")], ["", ""]);
+  assert.match(errs({ place: 4, of: 7 }, "buff"), /is 4 of 7, which reads "neutral", not "buff"/);
+  assert.match(errs({ place: 1, of: 7 }, "mixed"), /reads "buff", not "mixed"/);
+  assert.match(errs({ place: 7, of: 7 }, "positive", "metaNotes"), /reads "negative", not "positive"/);
+  assert.match(errs({ place: 1, of: 3 }, "buff"), /ranks 3 of the 7 Healer specs/);
+  assert.equal(errs({ place: 1, of: 4 }, "buff"), "", "half of seven is four");
+  for (const bad of [{ place: 0, of: 7 }, { place: 8, of: 7 }, { place: 1.25, of: 7 }, { place: "1", of: 7 }, { place: 1 }]) assert.match(errs(bad, "buff"), /must be \{ "place"/, JSON.stringify(bad));
 });
 
 /* Known bugs (owner decision 2026-12-06): display only, but every entry is dated and

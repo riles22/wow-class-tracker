@@ -126,7 +126,9 @@ writes no `spec.ptr` at all: no new writeup, no `changes[]` line, no `watch` edi
   have a real one (a guide byline). Riley cannot confirm a role from a paste alone: check
   the profile in the server, or ask Riley to read it off, before writing the mark.
   `sentiment` is the post's own overall read; a post that reports changes without grading
-  the spec is `mixed`.
+  the spec is `mixed`. A letter or a ranked list follows watch-creators, "A spoken tier".
+  Supersede and registry remarks go in `bookkeeping`, which no page prints, never in
+  `patchContext`.
   Frame it as watch-creators step 4 does: `patchContext` "Season 2 live (12.1.7) — …" by that
   step's release-date rule (never "PTR", never a new season), `date` = the day the source said
   it, `sentiment` = the source's own read, `bracket` when the source names one, and supersede
@@ -169,9 +171,10 @@ take follows watch-creators step 4 for its shape, framing and supersession.
 
 - `asOf` is **required** on every writeup, and validation fails the build without it. The
   `UNDATED_WRITEUPS` grandfather list (`src/validate.mjs`) has been **empty** since the 12.2
-  open archived the 12.1 writeups; never add a name to it. A 12.2 writeup counts toward the
-  forecast only when `asOf` is on or after `PHASES.ptr.since`, so it is the date the source
-  said it, never earlier than the cycle, never today's date as a stand-in.
+  open archived the 12.1 writeups; never add a name to it. A 12.2 writeup's verdict moves the
+  outlook arrow, only when `asOf` is on or after `PHASES.ptr.since`; the published forecast never
+  reads it. So `asOf` is the date the source said it, never earlier than the cycle, never today's
+  date as a stand-in.
 - **The archived 12.1 writeups take no provenance repair.** `data/ptr-writeups/12.1.json` is
   append-only and Gate-0 immutable. If a paste supplies the real date or link for one of
   them, put it in the run report; nothing in the archive is edited.
@@ -188,7 +191,7 @@ take follows watch-creators step 4 for its shape, framing and supersession.
 ### 5. Verify and finish
 
 ```
-npm run test:quiet && npm run build
+npm run build && npm run test:quiet
 ```
 
 Then, per the project rule, if data changed: `node src/snapshot.mjs`.

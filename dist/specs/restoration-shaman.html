@@ -207,7 +207,7 @@
     .rolelinks a,.rankings a,summary{min-height:44px}
     .readings a{display:inline-block; min-height:26px; line-height:26px}
     .brand{min-height:44px}
-    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
+    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a, .cta span a{display:inline-block; min-height:26px; line-height:26px}
   }
   @media(max-width:560px){
     .bar-in{gap:6px; padding-block:8px}
@@ -215,6 +215,9 @@
     .brand{font-size:15px; gap:5px}
     .gameswitch{font-size:12px}
     .gameswitch > *{padding-inline:8px}
+    /* Role pages on a phone: the Compare box doubled every row, so it waits for a wider screen
+       (owner decision 2026-12-25). Each spec's own page keeps its Compare links. */
+    .rank-spec .pair-link,.pair-hint{display:none}
     .pairs > span{display:grid; grid-template-columns:56px minmax(0,1fr); width:100%}
     table{font-size:12.5px}
     th,td{padding:8px 8px}
@@ -257,8 +260,8 @@
   <p class="kicker">Healer · WoW Midnight Season 2 (12.1)</p>
 
   <p class="lede">On the Season 2 consensus, Restoration Shaman is <span class="tier t-a" data-letter="lede-raid">A</span> in raid (#5 of 7) and <span class="tier t-aplus" data-letter="lede-mplus">A+</span> in Mythic+ (#2 of 7), among healers. Latest snapshot <time datetime="2026-12-25">2026-12-25</time>.<span class="recent"><time datetime="2026-12-18">2026-12-18</time> – <time datetime="2026-12-25">2026-12-25</time> · Raid scored 58 on both dates and Mythic+ scored 77 on both dates.</span></p>
-<p class="note" data-list-impact>Without Method, raid would be <b>B (53/100)</b> and Mythic+ would stay <b>A+ (78/100)</b>.<br><a href="../#spec=shaman-restoration&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
-<p class="cta"><a class="open" href="../#spec=shaman-restoration">Open Restoration Shaman in the tracker</a><span>See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports.</span></p>
+<p class="note" data-list-impact>Method's raid list is from <time datetime="2026-08-10">August 10</time>, before Season 2 opened. Without Method, raid would be <b>B (53/100)</b> and Mythic+ would stay <b>A+ (78/100)</b>.<br><a href="../#spec=shaman-restoration&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
+<p class="cta"><a class="open" href="../#spec=shaman-restoration">Open Restoration Shaman in the tracker</a><span><a href="../#src=projection&amp;era=ptr&amp;spec=shaman-restoration">See the 12.2 PTR forecast</a> and check for patch notes, expert takes and bug reports.</span></p>
 
 <nav class="pairs" aria-label="Compare specs"><b>Closest scores among healers</b><span>Raid and Mythic+ <a class="pair-link" href="../#cmp=shaman-restoration,paladin-holy" aria-label="Compare with Holy Paladin · Raid and Mythic+ · Restoration Shaman" title="Compare Restoration Shaman with Holy Paladin · Raid and Mythic+">Compare with Holy Paladin</a></span></nav>
 
@@ -280,7 +283,7 @@
 <p class="note">Consensus letter by mean score: <b>S</b> from 88 · <b>A+</b> from 74 · <b>A</b> from 58 · <b>B</b> from 40 · <b>C</b> from 0. <b>±</b> marks lists 40 or more points apart. A dash means the list does not rank this spec there, or its page does not describe Season 2 and is not counted.</p>
 <ul class="about">
 <li><b>Icy Veins</b>: A guide site&#39;s own letter grades for the live patch, written by its spec authors. Editorial judgement, not measured play.</li>
-<li><b>Method</b>: Method raiders assess race-to-world-first performance. Tactyks ranks Mythic+ specs separately.</li>
+<li><b>Method</b>: Raid list published August 10 from test-realm raids, before Season 2 opened. Tactyks ranks Mythic+ separately.</li>
 <li><b>Wowhead</b>: Letter grades from a large guide site, written per role and bracket by its guide authors.</li>
 <li><b>Archon</b>: Archon ranks logged play. Raid grades use Mythic throughput, and Mythic+ grades use score. Popularity is shown separately.</li>
 </ul>
@@ -291,7 +294,7 @@
 
 <section aria-labelledby="h-opinions"><h2 id="h-opinions">Expert commentary</h2><p class="note">Selected opinions from this season. Only tier lists count toward the consensus.</p><ul class="readings"><li><a href="https://youtu.be/vL4TdeyRpBw?t=413" rel="noopener">izen (Izenhart)</a> · <time datetime="2026-11-24">2026-11-24</time> · Mythic+<br>He says Restoration Shaman is the clear second healer, about 130 points behind Holy Paladin and well ahead of the rest, and is usually seen paired with melee or physical compositions.</li><li><a href="https://youtu.be/JmnjFUK1_cs?t=339" rel="noopener">LBNinja7</a> · <time datetime="2026-10-24">2026-10-24</time> · Raid<br>He puts Restoration Shaman at the bottom of the raid HPS charts, its Chain Heal not performing as it should, and doubts Blizzard can lift its raid healing without over-buffing its Mythic+ game; he notes it brings more to a raid than HPS shows.</li></ul></section>
 
-<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><ul class="readings"><li><a href="https://us.forums.blizzard.com/en/wow/t/1215-content-update-notes/2368213" rel="noopener">Patch notes</a> · <time datetime="2026-10-13">2026-10-13</time><br>— Extending Riptide through Swelling Tides now extends Riptide&#39;s timer rather than resetting it; fixed Nature&#39;s Swiftness and Ancestral Swiftness not making Healing Rain instant cast.</li><li><a href="https://www.wowhead.com/news=382799/wildfire-bomb-glory-of-the-vanguard-and-more-class-bugfixes-in-todays-hotfixes" rel="noopener">Hotfix</a> · <time datetime="2026-09-10">2026-09-10</time><br>— Fixed an issue where Soothing Rain did not properly reduce the cast time of Healing Rain by 0.5 seconds.</li></ul></section>
+<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><p class="note">Newest changes only. The full list is in the tracker.</p><ul class="readings"><li><a href="https://us.forums.blizzard.com/en/wow/t/1215-content-update-notes/2368213" rel="noopener">Patch notes</a> · <time datetime="2026-10-13">2026-10-13</time><br>Extending Riptide through Swelling Tides now extends Riptide&#39;s timer rather than resetting it; fixed Nature&#39;s Swiftness and Ancestral Swiftness not making Healing Rain instant cast.</li><li><a href="https://www.wowhead.com/news=382799/wildfire-bomb-glory-of-the-vanguard-and-more-class-bugfixes-in-todays-hotfixes" rel="noopener">Hotfix</a> · <time datetime="2026-09-10">2026-09-10</time><br>Fixed an issue where Soothing Rain did not properly reduce the cast time of Healing Rain by 0.5 seconds.</li></ul></section>
 
 <section aria-labelledby="h-bugs"><h2 id="h-bugs">Known bugs and fixes</h2><p class="note">These reports do not affect rankings. Patch notes checked through <time datetime="2026-12-22">2026-12-22</time>.</p><h3>12.2 PTR · Test realm only</h3><ul class="readings"><li data-bug="open"><b>Open · Season 3 4-set: the stored healing releases about ten times too much</b><br>Seen after development-notes post 11 redesigned the 4-set. Hodevine expects the fix to cut overhealing more than useful healing. The spec&#39;s healing numbers from this build read too high until it is fixed.<small>Patch 12.2 · Reported <time datetime="2026-12-22">2026-12-22</time> · Dr. Iptinu (Earthshrine #restoration) — Discord</small></li><li data-bug="open"><b>Open · The Season 3 set bonus switches itself off at random during combat</b><br>In a December 11 follow-up, Pramaxis reported that the totem still dealt damage while the two-piece stopped recording or storing healing. Reported fixed in Earthshrine #restoration on 2026-12-22 (Dr. Iptinu), after development-notes post 11; no official note names it yet.<small>Patch 12.2 · Reported <time datetime="2026-12-10">2026-12-10</time> · Earthshrine #restoration — Discord</small></li></ul></section>
 
