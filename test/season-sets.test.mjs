@@ -97,6 +97,26 @@ test("a redraft keeps a reviewed record's wording and adds only what came after 
   assert.equal(draftSets({ ...context, previous: rough }).sets[1].set2, "Ignite builds.", "an unreviewed record is drafted again");
 });
 
+test("written wording outlives a redraft, but only a person's date makes a set ready", () => {
+  const draft = draftSets(context), wrote = { written: "2026-12-10", set2: "Folded two.", set4: "Folded four." };
+  const mine = { ...draft, sets: draft.sets.map((r, i) => i ? { ...r, ...(r.from.length && wrote) } : { ...r, ...wrote, open: ["Does the cut apply twice?"] }) };
+  assert.deepEqual(draftSets({ ...context, previous: mine }).sets, mine.sets, "nothing newer, nothing touched");
+  const r = checkSets(mine, context);
+  assert.deepEqual([r.ready, r.waiting, r.unclear, r.unreviewed, r.missing], [0, ["Frost Mage", "Fire Mage"], ["Frost Mage"], [], ["Outlaw Rogue"]]);
+  assert.match(describeCheck(r), /written, waiting for a person to read \(2\): Frost Mage, Fire Mage\n {2}with an open question \(1\): Frost Mage/);
+
+  // A newer note goes behind the wording once, however often the draft is refreshed.
+  const newer = { ...context, builds: [post("2026-12-15", 10, ["Frost Mage — Midnight Season 3 2-Set Bonus: reverted."]), ...builds] };
+  const once = draftSets({ ...newer, previous: mine }), twice = draftSets({ ...newer, previous: once });
+  assert.deepEqual([once.sets[0].set2, once.sets[0].written, once.sets[0].open], ["Folded two. (2026-12-15 build: reverted.)", "2026-12-15", ["Does the cut apply twice?"]]);
+  assert.deepEqual(twice, once);
+  assert.deepEqual(checkSets(once, newer).unreviewed, ["Frost Mage"], "a change that still has to be folded in is not ready to read");
+
+  // A review leaves no question behind.
+  const signed = { ...mine, sets: mine.sets.map(s => ({ ...s, reviewed: "2026-12-20" })) };
+  assert.match(checkSets(signed, context).invalid.join("\n"), /Frost Mage is reviewed but still has an open question/);
+});
+
 test("finished sets move into specs.json only in the switch, and then satisfy the upkeep gate", () => {
   const done = sign(draftSets(context), "2027-02-14");
   assert.throws(() => applySets(done, { ...context, phases: open }), /PHASES\.liveSeason is "s2".*season switch commit/);
