@@ -157,7 +157,7 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 - `ancillary: true` marks Archon pages that feed numbers (survivability, Heroic rankings), outside
   the season gate. Only a reviewed human edit adds or removes it.
 - `author` names the registered creator who writes a page. Where the forecast reads it as a next-season
-  list, that creator's own reads stand aside. A PTR list needs one. A reviewed edit too.
+  list, that creator's own reads stand aside. A PTR list without one fails validation. A reviewed edit too.
 - `era: "ptr"` keeps a list out of the consensus. Do not retype a live source to it: that empties
   the consensus at the flip.
 - Every URL is https and on an approved host (`src/validate.mjs`). A new host is a reviewed edit.
@@ -474,7 +474,8 @@ since October 28, so **do not move its cron later**: that only pushes more runs 
   comes back as new. Two are in force through 2027-02-16 (owner decision 2026-12-15):
   `method-published` and `wowmeta`. Method's raid page stays in the consensus.
 - **PTR testing has its own limit** (`ptrTesting` in the contract, key `wcl-ptr-testing`), because only
-  the local run reads it. A held read counts as a read. It and `nextSeasonList` end at the launch label.
+  the local run reads it. A held read counts as a read. `nextSeasonList` limits the Season 3 list the same
+  way. Both end at the launch label.
 - `LABEL_FLIP_DUE` and `LABEL_FLIP_EXPECTED` (`src/normalize.mjs`) do the same job for the next
   patch's label. Both read `NEXT_PATCH`, as the page's release sentence does. The owner sets it.
 

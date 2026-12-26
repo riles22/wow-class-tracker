@@ -2576,7 +2576,7 @@ function metaNotesHTML(s){
   if(!notes.length) return "";
   const rows = notes.map(n=>
     `<div class="setrow"><span class="pc" data-sent="${esc(n.sentiment||"")}">${esc(n.sentiment||"note")}</span><span class="pct">${esc(n.note)} <span class="mnote">— <a href="${esc(safeHref(n.url))}" target="_blank" rel="noopener">${esc(n.creator)}, ${esc(n.date||"")}</a>${opinionContext(n, takeEra(n)==="ptr" ? tuningNote(s,n.date) : "")}</span></span></div>`).join("");
-  return `<div class="srcbreak${cycleOnlyView() ? " dopen" : ""}"><p class="d-h">Meta outlook <span class="mnote">(creators who cover every class, cited. Never part of the live consensus. Each creator's newest read is one input to our ${esc(FC_PATCH)} forecast)</span></p><div class="setbox">${rows}${olderOpinionsNote(s,"metaNotes")}</div></div>`;
+  return `<div class="srcbreak${cycleOnlyView() ? " dopen" : ""}"><p class="d-h">Meta outlook <span class="mnote">(creators who cover every class, cited. Never part of the live consensus. Each creator's newest read${FROZEN_FC ? ` as of ${esc(FROZEN_FC.date)}` : ""} is one input to our ${esc(FC_PATCH)} forecast)</span></p><div class="setbox">${rows}${olderOpinionsNote(s,"metaNotes")}</div></div>`;
 }
 
 function communityHTML(s){

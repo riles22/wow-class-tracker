@@ -371,7 +371,8 @@
   to where the row was, and then the page start, the opening drawer and the fonts moved the row. Every
   opening of one spec now goes through `landOn`: it waits until the page shows, opens the drawer at once,
   goes there without sliding, and looks again when the fonts and late text are in and after two seconds.
-  It stops as soon as the reader scrolls, taps or types (`readerActs`, counted from the head script).
+  It stops as soon as the reader scrolls, taps or types (`readerActs`, counted from the head script);
+  a click without a pointer, which is all a screen reader sends, counts too.
   Measured on local builds, a fresh browser per load, 1440x900 and 375x812 together, name on screen:
   - Live, forecast and spec page links: Chromium 54 of 54 before and after, Firefox 0 of 54, WebKit 20 of
     54, now all 54 in both. Jumps out of Compare all: 12 of 18 in Chromium and Firefox, 18 in WebKit, now 18.

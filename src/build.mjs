@@ -148,7 +148,7 @@ export function forecastSummaryHTML(published, phases = PHASES, facts = NEXT_PAT
     const level = ranked.filter(r => r.reads[i].score >= ranked[2]?.reads[i].score).length;
     const shown = ranked.slice(0, level > 3 && level <= 5 ? level : 3);
     return !shown.length ? "" : listed(shown.map(({ spec, reads }) => `<a href="${esc(specPageName(spec))}">${esc(`${spec.spec} ${spec.class}`)}</a> ` +
-      `<b>${esc(reads[i].tier)}</b>${reads[i].confidence === "prior-only" ? " (live data only)" : ""}`)) + (level > 5 ? `, with ${level - 3} more level with the third` : "");
+      `<b>${esc(reads[i].tier)}</b>${reads[i].confidence === "prior-only" ? " (live data only)" : ""}`)) + (level > 5 ? `, with ${level - 3} more tied with the third` : "");
   };
   const top = [["DPS", "DPS"], ["Healer", "healers"], ["Tank", "tanks"]].flatMap(([role, group]) => [["raid", 0], ["Mythic+", 1]]
     .map(([where, i]) => [`Top ${group} in ${where}`, best(role, i)])).filter(([, specs]) => specs)

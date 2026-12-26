@@ -2514,6 +2514,13 @@ for (const [patch, liveSeason, date, projectionVersion, ptr = null] of [
       const drawer = await page.locator(".row.open .projbreak").textContent({ timeout: 5000 });
       assert.ok(drawer.includes(`Our ${patch} forecast`));
       assert.ok(drawer.includes(`saved on ${date}, before release`), drawer.slice(0, 200));
+      // A read dated after the save is on the card and not in the forecast, so the card says up to when reads count.
+      const reads = await page.evaluate(() => {
+        const s = SPECS[0];
+        META_NOTES.push({ class: s.class, spec: s.spec, creator: "Fixture", note: "Late read", date: "2030-01-01", patchContext: PHASE.ptr?.marker ?? "" });
+        return metaNotesHTML(s);
+      });
+      assert.ok(reads.includes(`Each creator's newest read as of ${date} is one input to our ${patch} forecast`), reads.slice(0, 300));
 
       // Compare all: the letters are the page's own, under the date, with the gap to live until the switch
       await page.locator("#allbtn").click();

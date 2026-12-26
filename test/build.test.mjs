@@ -960,7 +960,7 @@ test("the forecast summary names each role's best, dates its data and says what 
   ], "best first, then by live score and class, as in the forecast view; four names for a tie at third place; no line for a bracket or a role without a forecast");
   assert.ok(html().includes('<a href="specs/feral-druid.html">Feral Druid</a>'), "each name leads to its page");
   assert.deepEqual([5, 6].map(n => lines(html({ ...published, specs: level(n) }))[0]), ["Top DPS in raid: A Class A, B Class A, C Class A, D Class A and E Class A.",
-    "Top DPS in raid: A Class A, B Class A and C Class A, with 3 more level with the third."], "five names at most");
+    "Top DPS in raid: A Class A, B Class A and C Class A, with 3 more tied with the third."], "five names at most");
   assert.deepEqual(lines(html({ ...published, specs: published.specs.map(s => ({ ...s, projection: null })) })), [], "no forecast, no names");
 
   const text = plain(html());

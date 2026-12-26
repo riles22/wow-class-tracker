@@ -1445,8 +1445,9 @@ test("label-flip gate: the real constants are well-formed and today's state is i
 /* Owner order 2026-12-25: the page gives the date the alarm keeps, and the season alarm comes after it. */
 test("the launch alarm and the page share one date, and both alarms start on their own day", async () => {
   assert.deepEqual([LABEL_FLIP_EXPECTED, LABEL_FLIP_DUE], [NEXT_PATCH.patch, NEXT_PATCH.release], "one date feeds the page's sentence and the alarm");
-  const { PHASE_FLIP_DUE } = await import("../src/render.mjs");
-  if (LABEL_FLIP_DUE === null || PHASE_FLIP_DUE === null) return;
+  const { PHASE_FLIP_DUE, SNAPSHOT_PHASE } = await import("../src/render.mjs");
+  // Once the season has switched, its alarm keeps the past date, and the next patch's release is later than that.
+  if (LABEL_FLIP_DUE === null || PHASE_FLIP_DUE === null || SNAPSHOT_PHASE !== `${LABEL_FLIP_EXPECTED}-ptr`) return;
   assert.ok(PHASE_FLIP_DUE > LABEL_FLIP_DUE, "the season never switches before its patch is out");
   const patch = LABEL_FLIP_EXPECTED, day = (date, n) => new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
   const alarms = (now, label, phase = `${patch}-ptr`) => [labelFlipViolation(now, { ptr: { marker: `${patch} PTR`, label }, livePatch: null, liveLabel: "0.1" }),
