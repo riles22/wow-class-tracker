@@ -274,7 +274,7 @@ Preserve the last verified observations and dates when a read fails.
   Since 2026-10-06 the freshness heartbeat no longer age-checks them (`maxAgeDays` null),
   because their age measures the missing endpoint, not a lapse in collection. Ordinary statistics
   pages still present verification challenges, which are not bypassed. An Archon aggregate
-  [access request](docs/archon-access-request-2026-09-05.md) is prepared for Riley to send.
+  [access request](docs/archon-access-request-2026-09-05.md) was sent on September 6, 2026.
 - **Icy Veins** — check the registered tier pages first on each desktop run.
   Hosted reads have returned 403 since 2026-09-23. Use the normal home connection
   and the local curl procedure. No proxies or challenge solving.
