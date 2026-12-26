@@ -345,7 +345,9 @@
   tests' names before its last 60 lines, because a failed match on a page is longer than that, with
   lines cut at 600 characters, because one planted failure printed 210 KB and GitHub refuses a comment
   over 64 KB; the rescue prompt keeps the first pass's `runNotes`; the sentence telling the runner to
-  use yt-dlp is gone.
+  use yt-dlp is gone. The digest itself is cut at 65,000 characters since 2026-12-26 and names the command
+  that prints all of it: a refused digest moves no receipt, so the next one would have covered more days
+  still, and the mail would have stopped for good.
 - **2026-12-25: how good the forecast was, and how 12.2 will be judged** (owner request, from that day's audit).
   No weight or letter changed.
   - *The simplest guess.* A for every spec matched 43 of 80 in 12.1, where our forecast matched 41 and the old
@@ -466,6 +468,18 @@
   post was read and logged, shown as hover text. The page now prints a label's first sentence, and a
   creator's `latest` up to "— distilled". The stored records are unchanged. The home page fell by another
   25 KiB gzipped.
+- **2026-12-26: what the final review of that work changed.** Five reviewers read the combined change before the
+  merge, and what they proved was fixed.
+  - *Our own notes in a creator's name, credential, mark or newest video:* the check reads only the part of
+    `latest` that the page prints, and says where a note belongs. As first written it could refuse a normal
+    night, and its message told the nightly to edit a field that Gate 0 locks.
+  - *A page that names Season 3 over a list from before the cycle* gives no letters (`checkPage` in
+    `src/tier-pages.mjs`). A publisher can change a heading months before the list behind it.
+  - *A moved page address* is named in the report. The guide had the run correct it, and both gates refuse that.
+  - *A line that edits the new set and changes something else* counts in both parts of a card's opening line.
+    Eleven specs hid a real change, "All damage reduced by 10%" for Havoc among them.
+  - *Before the new season*, the forecast report says when each check comes. In launch week it would have said
+    that the launch had not happened.
 - **2026-12-26: the season switch keeps `data/wcl-coverage.json`.** The runbook deleted it, for the next
   collection to write again. A nightly's publish takes in only files the repository already holds, so every
   night after the switch would have been refused. The switch now writes an empty receipt
