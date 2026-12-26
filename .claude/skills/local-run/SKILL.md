@@ -131,7 +131,7 @@ source, role, bracket, last check and reason. Do not rewrite the manifest to emp
 
 **Icy Veins, every local run.** The nightly is blocked, so only this refreshes one of the four
 consensus lists. Its heartbeat key goes red when the stored `snapshot` is over 4 days old.
-1. Do it **first**, before any other skill writes to `data/`, so step 3 can restore two whole files.
+1. Do it **first**, before any other skill writes to `data/`, so step 3 can restore three whole files.
 2. Fetch, check, merge and date the pages (refresh-tiers says what each check is for):
    ```
    node src/tier-pages.mjs fetch icyveins <dir>
@@ -142,12 +142,14 @@ consensus lists. Its heartbeat key goes red when the stored `snapshot` is over 4
    `fetch` stops at the first page that is refused (a 403, a challenge). The read of Icy Veins
    then ends: merge none of it. A page the checker refuses stays out, and the others still count.
    Either way the stored letters and dates stay, and the report says so.
-3. Run `npm run gates:local -- --read=icyveins` straight after the merge. Its
+3. Run `npm run gates:local -- --read=icyveins` straight after the merge. **If the stamp command said
+   that a season label moved, run `node src/freeze-season.mjs` first:** without it that list's letters
+   leave the consensus unsaved, and the gate reads a mass movement. The
    `letters changed:` line counts the letters each list changed. A finding that starts
    `mass-movement anomaly (one source's own list): icyveins:`, `season label advance: icyveins` or
    `tier movement anomaly vs last snapshot` needs an ack: show Riley the counts, the page dates
    and the parse checks. Unattended, restore with
-   `git checkout -- data/specs.json data/sources.json`, carry on with the rest of the run, and
+   `git checkout -- data/specs.json data/sources.json data/season-final.json`, carry on with the rest of the run, and
    put the pairs, the counts and the page dates at the top of the report.
 4. While the PTR is open and step 2 was not refused, run `node src/tier-pages.mjs look <dir>`. It
    says whether Icy Veins' Season 3 list is out, and prints the next command. Run that command, then
@@ -196,8 +198,8 @@ letters, its numbers and its survivability tiers.
    - Era-verify the raid pages from their titles and bosses (refresh-tiers step 2): only the M+
      pages print a season. A page showing another season is refused. When Archon really has
      moved, check it on the pages and run the checker again with `--season=s3`; that day the
-     stamps go in before the letters (browser-lane.md, step 4).
-   - **Only then** copy the two data files (step 6), merge and date:
+     stamps go in before the letters, and the freeze before the gate (browser-lane.md, step 4).
+   - **Only then** copy the data files (step 6), merge and date:
      ```
      node src/apply-ratings.mjs <ratings.json>
      node src/apply-metrics.mjs <metrics.json>
@@ -213,12 +215,12 @@ letters, its numbers and its survivability tiers.
    node src/apply-ratings.mjs <ratings.json>
    node src/stamp-sources.mjs <stamps.json>
    ```
-6. **Before each site's merge, copy `data/specs.json` and `data/sources.json` to the
-   scratchpad**, then run the Icy Veins step 3 gate per site, with every key read so far in
-   `--read`. Archon's numbers can also print `value move:` (one row) and `family median move:`
+6. **Before each site's merge, copy `data/specs.json`, `data/sources.json` and
+   `data/season-final.json` to the scratchpad**, then run the Icy Veins step 3 gate per site (its
+   freeze first, if a season moved), with every key read so far in `--read`. Archon's numbers can also print `value move:` (one row) and `family median move:`
    (a whole family); the checker's `check-refresh --manifest will flag:` lines show both before
    the merge. Attended, show Riley each finding with the checker's series line: their approval of
-   each by its id is the ack. Unattended, copy the two files back (a `git checkout` would also
+   each by its id is the ack. Unattended, copy the three files back (a `git checkout` would also
    undo Icy Veins), carry on, and report the findings at the top.
 7. **Archon manifest rows**, in a full refresh only: one honest row for each of the eight
    `archon-*` keys, with the dates and statuses browser-lane.md, step 7, defines. A partial run

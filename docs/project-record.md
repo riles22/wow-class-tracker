@@ -483,6 +483,18 @@
   - *On the first day of a season* the Ladder opens on a metric that has numbers and calls an empty board
     "Awaiting collection", not "Collection failed". The strip above the grid says that the season's baseline is
     new. It said "0 tier moves" whenever any spec had fresh info, which on that day is always.
+  - *A card opened near the end of the grid* stays where it was clicked. In Chrome the page moved 1,300 to
+    4,600px past it: 12 of 40 specs on a desktop, most healers and every tank, and likewise a link to one of
+    them whose notes came late. Chrome holds the first element it finds in the page's own order, and three
+    sections come before the grid there but stand below it. They may no longer hold the page
+    (`overflow-anchor`). An unsteady browser test on GitHub led to it.
+  - *The day an outlet moves to the next season.* Two guides and two scripts told every run to run
+    `node src/freeze-season.mjs`. A nightly whose agent does so is refused at publish. The desktop run's
+    browser lane never named it, so its gate would have read a mass movement and undone the read, day after day.
+  - *A late forecast freeze* takes the date of the commit it is made from, and a date after the release is
+    refused, because the page calls that day "before release".
+  - *Compare all on a phone, on a day without Warcraft Logs:* the notice in one cell made every row twice as tall,
+    and a phone on its side showed no whole row.
   - *Two tests would have failed on ordinary nights*: one while a list moves to the next season a page at a time,
     one as soon as a Restoration Druid had a new opinion (it opened the Shaman's card).
   - *Step 11 of the switch runbook* now names the tests and texts that the new hotfix topic changes.

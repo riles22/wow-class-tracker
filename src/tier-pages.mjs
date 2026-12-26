@@ -252,7 +252,7 @@ export function reportLines(id, r) {
   }
   out.push(`${id}: ${r.passed} of ${r.results.length} pages passed, ${r.ratings.length} rows, ${r.moves.length} letters differ from the stored ones`);
   for (const m of r.moves) out.push(`    ${m.bracket} ${m.spec} ${m.class}: ${m.was ?? "none"} -> ${m.tier ?? "none"}`);
-  if (r.results.some(p => p.entry.seasonVerified && p.seasonVerified && p.seasonVerified !== p.entry.seasonVerified && !p.problems.length)) out.push("a page moved to another season: run `node src/freeze-season.mjs` after stamping, before the tests");
+  if (r.results.some(p => p.entry.seasonVerified && p.seasonVerified && p.seasonVerified !== p.entry.seasonVerified && !p.problems.length)) out.push("a page moved to another season: outside the nightly, run `node src/freeze-season.mjs` after stamping, before the gates and the tests");
   return out;
 }
 

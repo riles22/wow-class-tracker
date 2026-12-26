@@ -69,7 +69,8 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
    `consensusFor`, and unless its final live-season letters are lifted into
    `data/season-final.json` first, the mean recomposes and the ▲▼ engine narrates a registry
    decision as spec movement — 16 cells the night Wowhead flipped, the largest on record.
-   The nightly runs this in its publish job, so a nightly-driven refresh is covered; a LOCAL
+   The nightly runs this in its publish job, so a nightly-driven refresh is covered. Its agent must
+   not run it: Gate 0 refuses a changed `season-final.json`, and the night is lost (2026-12-26). A LOCAL
    or standalone run of this skill is not, and pushing without it leaves a day of published
    movement nobody wrote. It needs real git history (it walks for the freeze point) and is
    normally a no-op printing "nothing to freeze". See the local-run skill, step 4.

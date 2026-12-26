@@ -84,11 +84,12 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
 5. `node src/stamp-sources.mjs <stamps.json>` writes each passed page's `snapshot`, `published` and
    `seasonVerified` to `data/sources.json`. A page that has moved keeps its stored URL: name the old
    and the new address in the report. Correcting it is a reviewed edit, and both gates refuse it here.
-5b. **If this run changed ANY `seasonVerified` value, run `node src/freeze-season.mjs` BEFORE the
-   verify below.** An outlet that moves ahead drops out of the consensus, and unless its final
-   live-season letters are saved first, the page reports a registry change as spec movement. The
-   nightly's publish job does this itself; a LOCAL or standalone run must. It needs full git
-   history and normally prints "nothing to freeze".
+5b. **Outside the nightly: if this run changed ANY `seasonVerified` value, run
+   `node src/freeze-season.mjs` BEFORE the verify below.** An outlet that moves ahead drops out of
+   the consensus, and unless its final live-season letters are saved first, the page reports a
+   registry change as spec movement. It needs full git history and normally prints "nothing to
+   freeze". **In the nightly never run it:** the publish job does, and it refuses a night whose agent
+   wrote `data/season-final.json`.
 6. `npm run build && npm run test:quiet`. If any `data/` file changed this run, finish with
    `node src/snapshot.mjs`. **PREPEND** a line to `log.md` (date · sources refreshed · transport ·
    notable tier movements), newest first: a local run uses

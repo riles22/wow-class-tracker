@@ -72,7 +72,10 @@ not moved since 2026-08-25 when the lane took them on.
      `seasonVerified`. If only M+ or only raid moved, check the two in separate captures.
      On that day run `stamp-sources` before `apply-ratings` (2026-12-25): the two-read rule stands
      aside only for a page whose label has already moved. The other way round it holds back every
-     new letter, and `gates:local` refuses a new label on an unchanged list.
+     new letter, and `gates:local` refuses a new label on an unchanged list. Then run
+     `node src/freeze-season.mjs`, before step 6's gate (2026-12-26): without it Archon's letters leave
+     the consensus unsaved, the gate reads a mass movement, and an unattended run undoes the read
+     every day.
    - Its hash covers every line it reads, so it refuses lines mistyped in the copy.
 
    It reports per page and per series, and writes each series whole or not at all: six
@@ -106,9 +109,9 @@ not moved since 2026-08-25 when the lane took them on.
    node src/apply-ratings.mjs <ratings.json>
    node src/stamp-sources.mjs <stamps.json>
    ```
-6. Before each site's merge, copy `data/specs.json` and `data/sources.json` to the
-   scratchpad; the Icy Veins step 3 gate then applies per site, with every key read so far in
-   `--read`. With the owner at the keyboard their approval of the finding is the ack. An unattended run copies the two files back (a
+6. Before each site's merge, copy `data/specs.json`, `data/sources.json` and
+   `data/season-final.json` to the scratchpad; the Icy Veins step 3 gate then applies per site, with every key read so far in
+   `--read`. With the owner at the keyboard their approval of the finding is the ack. An unattended run copies the three files back (a
    `git checkout` would also undo Icy Veins), carries on, and reports the counts.
    Archon's numbers add the value-move guard to that gate. After `apply-metrics`,
    `npm run gates:local` compares them with the published copy and prints
@@ -119,7 +122,7 @@ not moved since 2026-08-25 when the lane took them on.
    keyboard, show them each finding with the checker's series line (median and largest
    move, parse counts, Archon's `lastUpdated`); their approval of each by its id, recorded in
    the commit message, is the ack (see "Human-acked fixes"). An unattended run cannot
-   ack: it copies the two files back, which also undoes that run's Archon letters, and
+   ack: it copies the three files back, which also undoes that run's Archon letters, and
    reports the findings at the top. The first refresh after 2026-08-25 spans two months
    of gear growth and may trip the family-median limit, so run that one attended.
 7. **Archon manifest rows.** A full refresh (the manifest rule above) writes one row for
