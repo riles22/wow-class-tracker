@@ -21,7 +21,7 @@
 
    Exit code 1 means something failed that the switch commit would have to fix. */
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, lstatSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -199,7 +199,16 @@ if (isMain) {
       const control = await night(nightDay, null);
       restore();
       step(`draft of the ${next} tier sets`, run("src/season-sets.mjs", "--draft", "../sets.json"));
-      const freeze = () => step("forecast freeze", run("src/snapshot.mjs", "--frozen"));
+      // Between the launch and the switch the real freeze is on file. It is set aside for the refusals
+      // and then used. Before that the rehearsal makes its own, with the launch label taken back.
+      const saved = readdirSync(at("data/forecasts")).filter(f => /^frozen-.+\.json$/.test(f) && JSON.parse(read(`data/forecasts/${f}`)).phase === SNAPSHOT_PHASE);
+      const freeze = () => {
+        if (saved.length) return console.log(`  · forecast freeze: ${saved.at(-1)} is on file`);
+        const swap = labelEdits();
+        applyEdits(swap.map(e => ({ ...e, from: e.to, to: e.from })), read, write);
+        step("forecast freeze", run("src/snapshot.mjs", "--frozen"));
+        applyEdits(swap, read, write);
+      };
       step(`${PHASES.liveSeason} archive`, run("src/freeze-season-archive.mjs", "--season", PHASES.liveSeason));
 
       console.log(`\n3. The switch, with each thing it needs left out in turn`);
@@ -207,12 +216,13 @@ if (isMain) {
       applyEdits(edits, read, write);
       const oldRows = leaderboardNameRegex();
       write("src/wcl-live.mjs", replaceRecipe(read("src/wcl-live.mjs"), rehearsalRecipe({ season: next, label, liveSince })));
+      for (const f of saved) rmSync(at(`data/forecasts/${f}`));
       const bare = run("src/validate.mjs");
       refused("a switch with the old tier sets", bare, /tierSet\.asOf .* predates/);
       refused("a switch with no frozen forecast", bare, /no forecast of the .* cycle was frozen/);
       refused(`a switch with no list on ${next}`, bare, /no spec has a (raid|Mythic\+) letter/);
       refused("a switch with the old season's leaderboard rows", bare, /Leaderboard median/);
-      git("checkout", "-q", "--", "src");
+      git("checkout", "-q", "--", "src", "data/forecasts");
 
       freeze();
       const relabel = ids => json("data/sources.json", d => { for (const id of ids) {

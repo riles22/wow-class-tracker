@@ -11,7 +11,7 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o/EUP1uZ8uhYbGXTnhwxThAdNDzwD/Eyh9AqS5xt0D0=' 'sha256-SJPrj0zdfUpPaX7jXF2pKrj+Y9Z2Todzt+gdV6zhEt0=' 'sha256-5832RiyauqxiAQChbRnFRY+1OczRu7fU5eVf/3tOFVw=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o/EUP1uZ8uhYbGXTnhwxThAdNDzwD/Eyh9AqS5xt0D0=' 'sha256-3syExpbZOpEYHFBCOX1hs83cvz4qiIDW9hc0zhLKksc=' 'sha256-5832RiyauqxiAQChbRnFRY+1OczRu7fU5eVf/3tOFVw=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
 <title>WoW Tier List · Live S2 + 12.2 PTR Forecast — Spec Tracker</title>
@@ -27,7 +27,7 @@
 <meta property="og:image" content="https://wowspectracker.com/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Spec Tracker: every major WoW tier list, one consensus">
+<meta property="og:image:alt" content="Spec Tracker: WoW tier lists, one consensus">
 <meta name="twitter:card" content="summary_large_image">
 <!-- The brand mark, as favicon: three tier bars in the grid's own band colours —
      S gold, A+ violet, A blue. The product drawn as itself. Patch-agnostic, so the mark
@@ -2114,6 +2114,9 @@ const FROZEN_SOURCES = (() => {
     if (leg) leg.textContent = 'Legend — tiers, profile chips';
   }
 }
+
+const cycleShipped = () => !!PHASE.ptr && !/\bPTR\b/i.test(PHASE.ptr.label);
+const ptrName = () => (cycleShipped() ? PHASE.ptr.marker : PHASE.ptr?.label) ?? "PTR";
 const metricEra = m => m.era ?? (PHASE.ptr && m.name.includes(PHASE.ptr.marker) ? "ptr" : "live");
 const takeEra = t => (PHASE.ptr && (t.patchContext||"").includes(PHASE.ptr.marker)) ? "ptr" : "live";
 const eraOk = era => state.era === "both" || state.era === era;
@@ -2151,7 +2154,7 @@ function setEra(era){
 const ptrSeriesPatch = name => (String(name ?? "").match(/(\d+(?:\.\d+)+) PTR\b/) ?? [])[1] ?? PHASE.liveLabel;
 const preCycleMetric = m => !!PHASE.ptr && metricEra(m) === "ptr" && !String(m.name ?? "").includes(PHASE.ptr.marker);
 const preCycleDate = asOf => !!PHASE.ptr && !(PHASE.ptr.since && String(asOf ?? "") >= PHASE.ptr.since);
-const preCycleNote = () => PHASE.ptr ? ` · measured before the ${esc(PHASE.ptr.label)} opened${PHASE.ptr.since ? ` on ${esc(PHASE.ptr.since)}` : ""} — not part of the ${esc(FC_PATCH)} forecast` : "";
+const preCycleNote = () => PHASE.ptr ? ` · measured before the ${esc(PHASE.ptr.marker)} opened${PHASE.ptr.since ? ` on ${esc(PHASE.ptr.since)}` : ""} — not part of the ${esc(FC_PATCH)} forecast` : "";
 
 
 
@@ -2877,7 +2880,7 @@ function cycleSetHTML(s){
 
 
   const season = set ? `Season ${esc(set.season)}` : esc(PHASE.ptr.label);
-  const from = set ? ` · ${esc(PHASE.ptr.label)}, not live · ${set.url ? `<a href="${esc(safeHref(set.url))}" target="_blank" rel="noopener">development notes, ${esc(fmtDate(set.date))}</a>` : `development notes, ${esc(fmtDate(set.date))}`}` : ` · not live`;
+  const from = set ? ` · ${cycleShipped() ? "not live until the season opens" : `${esc(PHASE.ptr.label)}, not live`} · ${set.url ? `<a href="${esc(safeHref(set.url))}" target="_blank" rel="noopener">development notes, ${esc(fmtDate(set.date))}</a>` : `development notes, ${esc(fmtDate(set.date))}`}` : ` · not live${cycleShipped() ? " until the season opens" : ""}`;
   return `<p class="d-h dopen">${season} tier set <span class="mnote" style="text-transform:none;letter-spacing:0">${from}</span></p><div class="setbox">
     ${piece("2", set?.set2, p?.set2)}
     ${piece("4", set?.set4, p?.set4)}
@@ -2977,7 +2980,7 @@ function cardNotesHTML(s){
            ? `From Blizzard's ${esc(PHASE.ptr.label)} development notes, listed below${cyc.set ? `; the set's bonuses are in the Season ${esc(cyc.set.season)} tier set box` : ""}. `
            : "";
          return official + takesNote + (state.era==="ptr"
-           ? ` This view keeps to the ${esc(PHASE.ptr?.label ?? "PTR")}; Both adds ${esc(seasonNameOf(PHASE.liveSeason) ?? PHASE.liveLabel)}'s live data.`
+           ? ` This view keeps to the ${esc(PHASE.ptr?.marker ?? "PTR")}; Both adds ${esc(seasonNameOf(PHASE.liveSeason) ?? PHASE.liveLabel)}'s live data.`
            : "");
        })()}</p>${signalHTML}` : `
        <p class="d-summary"><span class="theme">${PHASE.liveLabel} baseline view</span><br>${PHASE.ptr
@@ -3123,9 +3126,9 @@ function buildChangesHTML(s){
   const cycle = bc.filter(b=>b.kind!=="patch-notes" && cycleEntry(b));
   const history = bc.filter(b=>b.kind!=="patch-notes" && realmOf(b)!=="live" && !cycleEntry(b));
   const cycleBlock = cycle.length ? `<div class="d-sec cyclesec dopen">
-      <p class="d-h">${esc(PHASE.ptr.label)} changes <span class="mnote" style="text-transform:none;letter-spacing:0">· Blizzard's development notes for this spec, newest first — on the PTR, not live</span></p>
+      <p class="d-h">${esc(PHASE.ptr.label)} changes <span class="mnote" style="text-transform:none;letter-spacing:0">· Blizzard's development notes for this spec, newest first — ${cycleShipped() ? `from the PTR, before ${esc(FC_PATCH)} went live` : "on the PTR, not live"}</span></p>
       ${cycle.map(b=>buildEntryHTML(b,s,cycleLineHTML)).join("")}
-      <p class="mnote">Verbatim lines from the ${esc(PHASE.ptr.label)} development notes. They can change again before ${esc(FC_PATCH)} ships; the outlook tally counts them, except the new tier set's own description.</p>
+      <p class="mnote">Verbatim lines from the ${esc(PHASE.ptr.marker)} development notes. ${cycleShipped() ? "What went live can differ" : `They can change again before ${esc(FC_PATCH)} ships`}; the outlook tally counts them, except the new tier set's own description.</p>
     </div>` : "";
 
 
@@ -3147,7 +3150,7 @@ function buildChangesHTML(s){
       <p class="d-h">Shipped in ${esc(patch)} <span class="shipchip">official patch notes</span></p>
       ${ships.filter(b=>patchOf(b)===patch).map(b=>buildEntryHTML(b,s)).join("")}
       <p class="mnote">${i===0
-        ? `Blizzard's consolidated launch notes for ${esc(patch)} — the authoritative statement of what went live at launch${live.length?" (later live tuning above supersedes these where it touches the same values)":""}. Where these differ from a PTR build below, these are what shipped.`
+        ? `Blizzard's consolidated launch notes for ${esc(patch)} — the authoritative statement of what went live at launch${live.length?" (later live tuning above supersedes these where it touches the same values)":""}. Where these differ from a PTR build ${cycle.length && patch === FC_PATCH ? "above" : "below"}, these are what shipped.`
         : `Blizzard's consolidated launch notes for ${esc(patch)} — superseded by the newer patch notes where they touch the same values.`}</p>
     </div>`).join("");
   const histBlock = history.length ? `<div class="d-sec">
@@ -5007,7 +5010,7 @@ function renderChanges(){
     : `<span class="mnote">${esc(label)}${META.movementSince?` · since ${esc(fmtDate(META.movementSince))}`:""}</span> — <span class="mv" data-d="up">▲${ups}</span> <span class="mv" data-d="down">▼${downs}</span> tier moves`;
   const still = remade ? `We now work this forecast out in a new way, so its letters can't be compared with the ones before. Arrows return once a later update can be compared with this one.`
     : `No ${esc(label)} tier moves since the baseline.`;
-  host.innerHTML = `<details class="changes"><summary><b>What changed</b> ${lane}${ptrOk?` · ${dummyMoves.length} Dummy Dome shifts`:""} · ${fresh} specs with fresh info${ptrOk&&META.latestPtrBuild?` · latest PTR build ${esc(fmtDate(META.latestPtrBuild))}`:""}</summary>
+  host.innerHTML = `<details class="changes"><summary><b>What changed</b> ${lane}${ptrOk?` · ${dummyMoves.length} Dummy Dome shifts`:""} · ${fresh} specs with fresh info${ptrOk&&META.latestPtrBuild&&META.latestBuildRealm!=="live"?` · latest PTR build ${esc(fmtDate(META.latestPtrBuild))}`:""}</summary>
     <div class="chlist">${moves.map(line).join("") || `<span class='mnote'>${still}</span>`}
     ${dummyMoves.map(s=>`<button type="button" class="chjump" data-cls="${esc(s.class)}" data-spec="${esc(s.spec)}"><b>${esc(s.spec)} ${esc(s.class)}</b> Dummy Dome rank ${s.ptrDummy.rankDelta>0?'climbed':'fell'} ${Math.abs(s.ptrDummy.rankDelta)} <span class="mnote">(now #${s.ptrDummy.rank}/${s.ptrDummy.of})</span></button>`).join("")}</div>
     ${freshSpecs.length?`<details class="chfresh"><summary>${freshSpecs.length} specs with fresh info</summary><div class="chlist">${freshSpecs.map(s=>`<button type="button" class="chjump" data-cls="${esc(s.class)}" data-spec="${esc(s.spec)}"><b>${esc(s.spec)} ${esc(s.class)}</b> <span class="mnote">new take or tuning in the last ${NEW_WINDOW_DAYS} days</span></button>`).join("")}</div></details>`:""}
@@ -5294,7 +5297,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
 
   const ptrPatches = es => [...new Set(es.map(e=>e.ptrPatch ?? PHASE.liveLabel))].join(", ");
   const famLabel = (fam, flabel, es) => fam==="PTR" ? `${flabel} (${ptrPatches(es)})`
-    : fam==="PTR-prior" ? `${flabel} · ${ptrPatches(es)} testing, before the ${PHASE.ptr?.label ?? "PTR"} opened`
+    : fam==="PTR-prior" ? `${flabel} · ${ptrPatches(es)} testing, before the ${ptrName()} opened`
     : flabel;
   const SRCTAG = {warcraftlogs:"WCL",archon:"Archon",murlok:"Murlok",mythicstats:"Mythicstats",bloodmallet:"sim",simulationcraft:"SimC"};
   const cleanName = n => n.replace(/, all bosses/g,"").replace(/, all dungeons/g,"")
@@ -5542,7 +5545,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
   let opener = null;
 
 
-  const PTRL = PHASE.ptr?.label ?? "PTR";
+  const PTRL = ptrName();
 
 
 
@@ -5640,7 +5643,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
 
   function cycleCols(){
     if(!cycleColsOn()) return [];
-    const L = PHASE.ptr.label, live = PHASE.liveLabel;
+    const L = ptrName(), live = PHASE.liveLabel;
     return [
       ...(FROZEN_FC ? [] : [{ key:"delta", label:"vs "+live, chip:estimateChip("This gap"),
         tip:`Our ${FC_PATCH} forecast score minus the ${filteringLists() ? "published" : "live"} ${live} consensus score for this bracket, in points on the 0–100 axis. A letter pair shows when the forecast lands in a different tier.` }]),
@@ -5694,7 +5697,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
       const n = (c.set ? 1 : 0) + c.edits + c.other;
       if(!n) return { score:null, html:'<span class="all-none" title="The cycle’s official notes do not touch this spec">—</span>' };
       const parts = [c.set ? "new set" : "", c.edits ? plural(c.edits, "set edit") : "", c.other ? plural(c.other, "change") : ""].filter(Boolean);
-      return { score:n, html:`<span title="${esc(`Official ${PHASE.ptr.label} notes: ${parts.join(", ")}. The lines are in the spec's card.`)}">${esc(parts.join(" + "))}</span>` };
+      return { score:n, html:`<span title="${esc(`Official ${ptrName()} notes: ${parts.join(", ")}. The lines are in the spec's card.`)}">${esc(parts.join(" + "))}</span>` };
     }
     if(key === "bugs"){
       const open = bugsFor(s).filter(b => b.status === "open");
@@ -5751,7 +5754,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
   function colChip(cs, what){
     if(!cs) return null;
     if(cs.ptr){
-      const cycle = PHASE.ptr?.label ?? "PTR";
+      const cycle = ptrName();
       return { text:`${cycle} ${cs.ptr}`, cls:"ptr", tip: cs.ptr === "list"
         ? `${what} rates specs for the ${cycle}, not for the live season`
         : `${what} was measured on the ${cycle}, before release. It is not a live standing.` };
@@ -6016,7 +6019,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
 
     const eras = !eraSwitchOn() ? "" : '<div class="seg" role="group" aria-label="Era" id="all-era" title="Which patch the table shows. Same setting as the Era switch on the page.">'
       + [["both","Both"],["live",PHASE.liveLabel],["ptr",PHASE.ptr.label]].map(([e,l])=>'<button data-aera="'+e+'" aria-pressed="'+(e===state.era)+'">'+esc(l)+'</button>').join("")+'</div>';
-    const cycleL = esc(PHASE.ptr?.label ?? ""), liveL = esc(PHASE.liveLabel);
+    const cycleL = PHASE.ptr ? esc(ptrName()) : "", liveL = esc(PHASE.liveLabel);
     const sortHelp = ' Click a column to sort, filter below it, or click a spec for its full card.';
     const intro = cycleView
       ? 'Our '+esc(FC_PATCH)+' forecast beside the live '+liveL+' consensus, with what the '+cycleL+' gives each spec so far.'+sortHelp

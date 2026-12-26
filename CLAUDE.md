@@ -239,7 +239,7 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 - Confidence is the match to expect of the whole estimate: high from .70, medium from .50, low below.
 - The forecast reads the consensus and never feeds it.
 - At launch the owner runs `node src/snapshot.mjs --frozen` on the last pre-launch refresh. It refuses
-  after the switch, and refuses a second freeze in a cycle without `--refreeze`. That
+  after the launch label, and refuses a second freeze in a cycle without `--refreeze`. That
   writes `data/forecasts/frozen-<date>.json`, which is never regenerated, and the column shows that
   record until the next cycle opens. Grades come 14 and 28 days after the flip.
 - Never rewrite old forecasts, histories or prediction ledgers. Rules for source and creator
