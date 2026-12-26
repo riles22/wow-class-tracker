@@ -245,7 +245,8 @@ function checkpointSummaryHTML(checkpoint) {
   const heading = `<h2 id="checkpoint-${checkpoint.settleDays}">+${esc(checkpoint.settleDays)} days</h2>`;
   if (!checkpoint.grade) return `<section class="checkpoint-summary">${heading}<p class="pending"><b>Pending.</b> ${checkpoint.settleBy
     ? `This check will use the first saved rankings on or after <b>${esc(checkpoint.settleBy)}</b>.`
-    : esc(checkpoint.reason)}</p></section>`;
+    // No rankings of the new season yet. The patch itself may be out for weeks by then.
+    : `This check comes ${esc(checkpoint.settleDays)} days after the new season starts.`}</p></section>`;
   const { grade: g, baseline: b, oneLetter } = checkpoint;
   const c = g.coverage;
   const comparable = g.consensusVersion?.comparable === true;

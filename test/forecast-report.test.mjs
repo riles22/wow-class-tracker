@@ -230,7 +230,8 @@ test("pending checkpoints disclose their required date and never manufacture acc
   assert.doesNotMatch(html, /% exact letters/);
   assert.doesNotMatch(html, /class="checkpoint-shortcuts"/, "pending checks have no nonexistent breakdown links");
   base.historySnapshots = base.historySnapshots.filter(s => s.date < launch);
-  assert.match(renderForecastReport(createForecastReport(base)), /launch has not happened yet/);
+  const early = renderForecastReport(createForecastReport(base));
+  for (const days of [14, 28]) assert.ok(early.includes(`<b>Pending.</b> This check comes ${days} days after the new season starts.`), "between the patch and the season the launch has happened");
   assert.equal(createForecastReport({}), null);
   assert.equal(renderForecastReport(null), null);
 });
