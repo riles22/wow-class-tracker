@@ -1,6 +1,7 @@
 /* Per-run change digest (owner-requested 2026-07-17): compares two committed data
  * states through the SAME derivation the site uses (render.mjs buildPayload) and
- * emits a compact markdown summary — tier moves (consensus, our forecast,
+ * emits a compact markdown summary that opens with whether a person has to act, then
+ * the tier moves (consensus, our forecast,
  * and each tier-list source), creator-video activity (distilled / skipped /
  * queued, from the pending-transcripts queue diff), new creator takes/meta
  * notes, official-note revisions, new patch-feed entries (each labelled live or PTR by its
@@ -288,7 +289,54 @@ export function bugCheckLine(payload) {
   return through ? `_Known bugs: ${n}, compared with the patch feed through ${md(through)}; none is listed there as fixed._` : null;
 }
 
-export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPending = null, newPending = null, noteSources = OFFICIAL_NOTE_SOURCES, skillLogs = [], homePageKiB = null, daily = null }) {
+const brief = text => { const flat = String(text ?? "").replace(/\s+/g, " ").trim(); return md(flat.slice(0, 240)) + (flat.length > 240 ? "…" : ""); };
+
+/* What a person has to act on (2026-12-25, audit F3). The digest used to open with commit
+   hashes, and a source that had just broken was one name among about 14 that never answer at
+   night, so nothing said whether to read on. Two kinds count: a source that worked in the last
+   delivered run and not in this one, and whatever the run left for a person. The first needs
+   both manifests. The second is read from the words the runs use for it ("a lead for a human",
+   "flagged for the owner", "opening a cycle is an owner action"): over the 90 runs to
+   2026-12-25 they matched real requests only, and each is named with where the run wrote it. A source that was already
+   failing is not repeated here; the health line at the end lists it. */
+const FAILED = { partial: "only part of it could be used", unreachable: "it could not be reached", blocked: "the site refused the read",
+  parse_error: "its answer could not be read", skipped: "the run did not try it" };
+const LEFT = [
+  // [name on the first line, the words, whether every match is its own item]
+  ["the transcript API key", /TRANSCRIPT API KEY problem/i],
+  ["a video request to review", /\breview-required\b/i],
+  ["a dead invite", /\bdead (?:\w+ )?invites?\b|\binvites? (?:is |are |looks? )?(?:dead|expired)\b/i],
+  ["a note for a person", /\b(?:for|needs?) (?:an? |the )?(?:human|person|owner|Riley)\b|\bowner (?:action|step)\b|\b(?:human|person|owner|Riley) (?:must|should|has to|needs to)\b/i, true],
+];
+const NONE_LEFT = /\b(?:no|nothing|none|0|without)\s+(?:[\w-]+\s+){0,3}$/i; // "nothing was left for a person"
+export function needsYou({ manifest, oldManifest = null, skillLogs = [], homePageKiB = null }) {
+  const sentences = t => String(t ?? "").split(/(?<=[.;])\s+/);
+  const items = [], rows = manifest?.sources ?? [];
+  if (!manifest) items.push({ name: "the run record", why: "it could not be read, so nothing is known about the sources." });
+  const was = new Map((oldManifest?.sources ?? []).map(r => [r.source, r.result]));
+  const failed = rows.filter(r => r.result && r.result !== "success");
+  if (!oldManifest && failed.length) items.push({ name: "the source list", why: "there is no earlier run to compare with, so read the health line at the end." });
+  for (const r of failed.filter(r => was.get(r.source) === "success"))
+    items.push({ name: md(r.source), why: `it worked in the last run and not in this one: ${FAILED[r.result] ?? md(r.result)}.${r.detail ? ` ${brief(String(r.detail).split(/(?<=\.)\s/)[0])}` : ""}` });
+  if (manifest?.anomalyAckProposal) items.push({ name: "a large change to check", why: brief(manifest.anomalyAckProposal) });
+  // check-refresh has a run put the old label back and record the row partial with the season the page shows.
+  for (const r of rows.filter(r => r.result === "partial")) {
+    const held = sentences(r.detail).find(t => /\bseason label|\bshows (?:season|s\d)/i.test(t));
+    if (held) items.push({ name: `the season label of ${md(r.source)}`, why: brief(held) });
+  }
+  const texts = [["summary", manifest?.summary], ...rows.map(r => [r.source, r.detail]), ...Object.entries(manifest?.runNotes ?? {}).flatMap(([skill, notes]) => [notes].flat().map(n => [skill, n]))];
+  const from = new Map(); // sentence -> where it was written, first place only
+  for (const [where, text] of texts) for (const t of sentences(text)) if (!from.has(t)) from.set(t, where);
+  for (const [name, words, every] of LEFT) {
+    const hits = [...from.keys()].filter(t => { const m = words.exec(t); return m && !NONE_LEFT.test(t.slice(0, m.index)); });
+    items.push(...(every ? hits : hits.slice(0, 1)).map(t => ({ name, why: `${md(from.get(t))}: ${brief(t)}` })));
+  }
+  if (skillLogs?.length) items.push({ name: "skill logs to shorten", why: "see the size line below." });
+  if (pageWeightWarning(homePageKiB)) items.push({ name: "the home page's size", why: "see the size line below." });
+  return items;
+}
+
+export function digestMarkdown({ oldPayload, newPayload, manifest, oldManifest = null, runUrl, oldPending = null, newPending = null, noteSources = OFFICIAL_NOTE_SOURCES, skillLogs = [], homePageKiB = null, daily = null }) {
   // A Discord take (via "discord", 2026-12-06) has no url: its label, date and claim identify it.
   const takeId = t => `${t.creator}|${t.spec}|${t.url ?? `${t.sourceLabel}|${t.date}|${t.claim}`}`;
   const noteId = n => `${n.creator}|${n.spec}|${n.patchContext}|${n.url}`;
@@ -311,17 +359,14 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
   const officialChanges = officialNoteChanges(oldPayload.officialNotesLedger, newPayload.officialNotesLedger, noteSources);
 
   const lines = [];
-  if (daily) {
-    lines.push(digestMarker(daily.head), "",
-      `**Net changes since ${daily.bootstrap ? "the initial baseline" : "the last delivered digest"}** (${daily.base.slice(0, 7)} → ${daily.head.slice(0, 7)})`, "",
-      "**Desktop updates**",
-      ...(daily.locals.length
-        ? cap(daily.locals, 8, run => `- ${md(run.subject.slice(0, 200))} (\`${run.sha.slice(0, 7)}\`)`)
-        : ["No desktop data commits in this interval."]), "", "**Latest nightly refresh**");
-  }
+  // The marker is the delivery receipt and has to be the comment's first line. It is not shown.
+  if (daily) lines.push(digestMarker(daily.head), "");
+  const asks = needsYou({ manifest, oldManifest, skillLogs, homePageKiB });
+  lines.push(`**Needs you: ${[...new Set(asks.map(a => a.name))].join(", ") || "nothing"}.**`, ...asks.map(a => `- **${a.name}**: ${a.why}`), "");
   if (manifest?.summary) lines.push(`> ${md(manifest.summary)}`);
   if (runUrl) lines.push(`> ${link("workflow run", runUrl)}`);
   lines.push("");
+  if (daily) lines.push(`Net changes since ${daily.bootstrap ? "the initial baseline" : "the last delivered digest"}, desktop updates included:`, "");
 
   if (moves.length) {
     lines.push(`**Tier moves (${moves.length} spec${moves.length === 1 ? "" : "s"}):**`);
@@ -335,7 +380,6 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
   }
   if (officialChanges.length) {
     lines.push(`**Official-note changes (${officialChanges.length}):**`);
-    const brief = text => { const flat = String(text ?? "").replace(/\s+/g, " ").trim(); return md(flat.slice(0, 240)) + (flat.length > 240 ? "…" : ""); };
     const summaries = entry => brief(entry.texts.map(t => t.specKey ? `${t.specKey.split("|").reverse().join(" ")}: ${t.summary}` : t.summary).join(" · "));
     lines.push(...cap(officialChanges, 12, change => {
       const label = { added: "Added", edited: "Edited", removed: "Removed" }[change.kind];
@@ -368,7 +412,8 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
   }
   if (takes.length) {
     lines.push(`**New creator takes (${takes.length}):**`);
-    lines.push(...cap(takes, 12, t => `- **${md(t.creator)}** on ${md(t.spec)} ${md(t.class)} (${md(t.sentiment)}): ${md(t.claim).slice(0, 140)}${t.url ? ` — ${link("watch", t.url)}` : t.sourceLabel ? ` — ${md(t.sourceLabel)}` : ""}`), "");
+    // Every one is printed (2026-12-25): nobody else reads them, and a hidden one can move a forecast.
+    lines.push(...takes.map(t => `- **${md(t.creator)}** on ${md(t.spec)} ${md(t.class)} (${md(t.sentiment)}): ${md(t.claim).slice(0, 140)}${t.url ? ` — ${link("watch", t.url)}` : t.sourceLabel ? ` — ${md(t.sourceLabel)}` : ""}`), "");
   }
   if (bugs.length) {
     lines.push(`**Known bugs, new or fixed (${bugs.length}):**`);
@@ -376,7 +421,7 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
   }
   if (notes.length) {
     lines.push(`**New meta-outlook notes (${notes.length}):**`);
-    lines.push(...cap(notes, 8, n => `- **${md(n.creator)}** on ${md(n.spec)} ${md(n.class)} (${md(n.sentiment)}, ${md(n.patchContext)}): ${md(n.note).slice(0, 120)}`), "");
+    lines.push(...notes.map(n => `- **${md(n.creator)}** on ${md(n.spec)} ${md(n.class)} (${md(n.sentiment)}, ${md(n.patchContext)}): ${md(n.note).slice(0, 120)}`), "");
   }
   const videoChange = vids.distilled.length || vids.skipped.length || vids.queued.length;
   // Row names are written by the refresh agent, and a row matching no requirement is only a
@@ -387,14 +432,13 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
     // where nothing arrived at all — the most comforting possible wording for the least
     // healthy possible night (audit 2026-07-24, A4). Say which it actually was.
     lines.push(daily ? "No net tier, tuning, creator, writeup or bug changes in this interval." : degraded.length
-      ? `Quiet run — but ${degraded.length} of ${manifest.sources.length} source${degraded.length === 1 ? " was" : "s were"} degraded this run (${degraded.map(r => md(r.source)).join(", ")}). The tracker did not move because that data did not arrive, not because the field is stable.`
+      ? `Quiet run — but ${degraded.length} of ${manifest.sources.length} source${degraded.length === 1 ? " was" : "s were"} degraded this run (named at the end). The tracker did not move because that data did not arrive, not because the field is stable.`
       : "Quiet run: every source re-verified fresh — no tier moves, no new takes, no new builds. (That's honest stability, not a stuck pipeline.)");
   }
   const coverage = coverageLine(oldPayload, newPayload);
   if (coverage) lines.push(coverage, "");
   const bugCheck = bugCheckLine(newPayload);
   if (bugCheck) lines.push(bugCheck, "");
-  if (degraded.length) lines.push(`_${daily ? "Nightly health" : "Health"}: ${degraded.length} source${degraded.length === 1 ? "" : "s"} degraded (${degraded.map(r => md(r.source)).join(", ")}) — details in the run manifest._`);
   // A skill log past the warning line (check-skill-logs.mjs) is otherwise only a ::warning::
   // annotation nobody reads, and agents prune only when a run happens to notice the size (the
   // 2026-09-30 nightly found two logs within 25 KB of the gate), so the owner sees it here
@@ -403,6 +447,12 @@ export function digestMarkdown({ oldPayload, newPayload, manifest, runUrl, oldPe
   if (skillLogs?.length) lines.push(`_Skill logs past the ${kb(LOG_WARN_BYTES)} warning line: ${skillLogs.map(l => `${md(skillOf(l.file))} ${kb(l.bytes)}`).join(", ")}. A Read returns nothing over ${kb(READ_GATE_BYTES)}, so in a local run (a nightly cannot commit SKILL.md) prune each to its newest ~20 entries after moving any lesson that lives only in old entries into its SKILL.md._`);
   const weight = pageWeightWarning(homePageKiB);
   if (weight) lines.push("", weight);
+  // Commit titles, hashes and the sources that are down every night come last.
+  if (daily) lines.push("", `**Desktop updates** (commits ${daily.base.slice(0, 7)} → ${daily.head.slice(0, 7)})`,
+    ...(daily.locals.length
+      ? cap(daily.locals, 8, run => `- ${md(run.subject.slice(0, 200))} (\`${run.sha.slice(0, 7)}\`)`)
+      : ["No desktop data commits in this interval."]));
+  if (degraded.length) lines.push("", `_${daily ? "Nightly health" : "Health"}: ${degraded.length} source${degraded.length === 1 ? "" : "s"} degraded (${degraded.map(r => md(r.source)).join(", ")}) — details in the run manifest._`);
   return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
@@ -461,14 +511,14 @@ if (isMain) {
     : null;
   const oldRev = daily?.base ?? process.argv[2] ?? "HEAD^";
   const newRev = daily?.head ?? process.argv[3] ?? "HEAD";
-  let manifest = null;
-  try { manifest = showJson(newRev, "run-manifest.json"); } catch { /* digest still renders without it */ }
+  const manifest = showJsonSoft(newRev, "run-manifest.json"); // the digest still renders without it
+  const oldManifest = showJsonSoft(oldRev, "run-manifest.json");
   const pendingAt = rev => { try { return showJson(rev, "pending-transcripts.json"); } catch { return null; } };
   const runUrl = process.env.DIGEST_RUN_URL || null;
   let skillLogs = [];
   try { skillLogs = oversizedLogsAt(newRev); } catch { /* a size check never blocks the digest */ }
   let homePageKiB = null;
   try { homePageKiB = homePageKiBAt(newRev); } catch { /* nor does this one */ }
-  console.log(digestMarkdown({ oldPayload: payloadAt(oldRev), newPayload: payloadAt(newRev), manifest, runUrl,
+  console.log(digestMarkdown({ oldPayload: payloadAt(oldRev), newPayload: payloadAt(newRev), manifest, oldManifest, runUrl,
     oldPending: pendingAt(oldRev), newPending: pendingAt(newRev), skillLogs, homePageKiB, daily }));
 }
