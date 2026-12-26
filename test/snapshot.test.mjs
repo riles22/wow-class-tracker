@@ -490,3 +490,26 @@ test('first completed checkpoint remains byte-identical through same-day refresh
     assert.ok(following.outPath);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
+
+test("the no-evidence chance is saved in both files, and a freeze without it is still the same forecast (2026-12-25)", async () => {
+  const dir = await sandbox();
+  try {
+    const { frozenPath, outPath } = await snapshot(dir, "2026-08-11", { frozen: true });
+    const art = JSON.parse(await readFile(frozenPath, "utf8")), snap = await readSnap(dir, "2026-08-11");
+    let removed = 0;
+    for (const [key, spec] of Object.entries(snap.specs)) for (const bracket of ["raid", "mplus"]) {
+      const cell = spec.projection?.[bracket];
+      if (cell?.chance == null) continue;
+      assert.equal(typeof cell.typical, "number", key);
+      assert.equal(cell.typical, art.cells[key][bracket].parts.typical, key);
+      delete cell.typical; removed++;
+    }
+    assert.ok(removed > 0, "the forecast prints chances");
+    // As if the code from before the field had made the declaration.
+    const before = JSON.stringify(snap);
+    await writeFile(outPath, before);
+    assert.equal((await snapshot(dir, "2026-08-11")).preservedFrozenDate, true, "the nightly sees no move");
+    await snapshot(dir, "2026-08-11", { frozen: true });
+    assert.equal(await readFile(outPath, "utf8"), before, "and nothing is added to a file already saved");
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});

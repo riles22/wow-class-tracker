@@ -140,11 +140,13 @@ const FORECAST_REPORT = META.forecastReport ?? null;
   const report = FORECAST_REPORT;
   if(report?.comparable && report.scorecard?.total > 0){
     const whose = report.forecastPatch ? `${esc(report.forecastPatch)} forecast` : `Forecast frozen ${esc(report.forecastDate)}`;
-    /* The count alone reads as a coin flip; the two comparisons the report already makes say
-       what it means (2026-12-05, visitor audit). Both are on the same cells and rule. */
+    /* The count alone reads as a coin flip; the comparisons the report already makes say what
+       it means (2026-12-05, visitor audit). All are on the same cells and rule. One letter for
+       every spec joined them on 2026-12-25: in 12.1 that guess beat our count. */
     const same = c => c && c.total === report.scorecard.total;
     const versus = [
       same(report.baselineScorecard) ? `keeping the old tiers: ${esc(report.baselineScorecard.right)}` : null,
+      same(report.oneLetterScorecard) ? `the same letter, ${esc(report.oneLetterScorecard.letter)}, for every spec: ${esc(report.oneLetterScorecard.right)}` : null,
       ...(report.sameCutoffSites ?? []).filter(same).map(c => `${esc(c.label)}'s list (${esc(c.date)}): ${esc(c.right)}`)
     ].filter(Boolean);
     host.hidden = false;

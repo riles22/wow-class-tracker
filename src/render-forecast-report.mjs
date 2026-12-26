@@ -1,7 +1,7 @@
 /* A static, reproducible grade of the declared forecast. The artifact supplies both
    the forecast and its carry-forward prior; settled history supplies only the outcome. */
 import { isDeepStrictEqual } from "node:util";
-import { gradeSnapshot, forecastWindow, launchPair, SETTLE_DAYS, carryForward, compareListBenchmark, reportWarnings } from "./report-card.mjs";
+import { gradeSnapshot, forecastWindow, launchPair, SETTLE_DAYS, carryForward, oneLetterForAll, chanceGrade, compareListBenchmark, reportWarnings } from "./report-card.mjs";
 import { createSourcePredictionReport, ledgerFromArtifact } from "./source-predictions.mjs";
 import { createPredictionScorecard } from "./prediction-scorecard.mjs";
 import { phasePatch } from "./render.mjs";
@@ -18,7 +18,7 @@ const esc = value => String(value ?? "—").replaceAll("&", "&amp;").replaceAll(
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 const bracketName = bracket => bracket === "mplus" ? "Mythic+" : "Raid";
 const projectionOf = cell => cell == null ? null :
-  { tier: cell.tier, score: cell.score, confidence: cell.confidence ?? null };
+  { tier: cell.tier, score: cell.score, confidence: cell.confidence ?? null, chance: cell.chance ?? cell.parts?.chance ?? null };
 
 function artifactSnapshot(artifact) {
   return {
@@ -27,7 +27,7 @@ function artifactSnapshot(artifact) {
     projectionVersion: artifact.projectionVersion, rankVersion: artifact.rankVersion,
     consensusVersion: artifact.consensusVersion,
     specs: Object.fromEntries(Object.entries(artifact.cells).map(([key, cell]) => [key, {
-      projection: Object.fromEntries(BRACKETS.map(b => [b, projectionOf(cell[b])])),
+      projection: Object.fromEntries(BRACKETS.map(b => [b, cell[b] && { ...projectionOf(cell[b]), typical: cell[b].parts?.typical ?? null }])),
       consensus: Object.fromEntries(BRACKETS.map(b => [b, cell.consensus?.[b]?.tier ?? null])),
       scores: Object.fromEntries(BRACKETS.map(b => [b, cell.consensus?.[b]?.score ?? null])),
       consensusSources: Object.fromEntries(BRACKETS.filter(b => Array.isArray(cell.consensus?.[b]?.perSource))
@@ -53,7 +53,7 @@ function verifyDeclaration(artifact, declared, forecast) {
   for (const [key, cell] of Object.entries(forecast.specs)) {
     for (const bracket of BRACKETS) {
       const saved = declared.specs[key];
-      if (JSON.stringify(projectionOf(saved.projection?.[bracket])) !== JSON.stringify(cell.projection[bracket])) {
+      if (JSON.stringify(projectionOf(saved.projection?.[bracket])) !== JSON.stringify(projectionOf(cell.projection[bracket]))) {
         refuse(`${key} ${bracket} forecast differs between artifact and declared history`);
       }
       if ((saved.consensus?.[bracket] ?? null) !== cell.consensus[bracket]
@@ -92,19 +92,23 @@ export function createForecastReport({ frozenForecast: artifact, historySnapshot
       ?? sourcePredictions?.outcomes?.find(o => o.date === pair.actual.date)?.sourceReceipts?.scales
       ?? artifact.sourceReceipts?.scales ?? scales;
     const grade = gradeSnapshot(forecast, pair.actual, gradingScales, options);
-    const baseline = gradeSnapshot(carryForward(forecast), pair.actual, gradingScales, options);
+    const oldTiers = carryForward(forecast), oneLetter = oneLetterForAll(forecast);
+    const baseline = gradeSnapshot(oldTiers, pair.actual, gradingScales, options);
+    const oneLetterGrade = oneLetter && gradeSnapshot(oneLetter, pair.actual, gradingScales, options);
     const roster = Object.entries(artifact.cells).map(([key, cell]) => ({ key, role: cell.role }));
-    const scorecard = (prior = false) => {
+    const scorecard = (guess, graded) => {
       const card = createPredictionScorecard({ actual: pair.actual, roster,
         cohort: { scope: { brackets: BRACKETS, roles: ['DPS', 'Healer', 'Tank'] },
-          rows: Object.entries(forecast.specs).flatMap(([key, cell]) => BRACKETS.map(bracket => ({ key, bracket,
-            tier: prior ? cell.consensus?.[bracket] ?? null : cell.projection?.[bracket]?.tier ?? null }))) } });
-      if ((prior ? baseline : grade).consensusVersion.comparable) return card;
+          rows: Object.entries(guess.specs).flatMap(([key, cell]) => BRACKETS.map(bracket => ({ key, bracket,
+            tier: cell.projection?.[bracket]?.tier ?? null }))) } });
+      if (graded.consensusVersion.comparable) return card;
       return { ...card, mode: 'unavailable', right: 0, wrong: 0, total: 0, unscored: card.rows.length,
         rows: card.rows.map(row => ({ ...row, status: 'not-scored', reason: 'The saved forecast and outcome are not comparable.' })) };
     };
     return { settleDays, launchDate: pair.launchDate, settleBy: pair.settleBy, actual: pair.actual,
-      scorecard: scorecard(), baselineScorecard: scorecard(true),
+      scorecard: scorecard(forecast, grade), baselineScorecard: scorecard(oldTiers, baseline),
+      oneLetter: oneLetter && { letter: oneLetter.letter, grade: oneLetterGrade, scorecard: scorecard(oneLetter, oneLetterGrade) },
+      chances: chanceGrade(forecast, pair.actual),
       grade, baseline, listComparison: compareListBenchmark(forecast, grade, gradingScales),
       sourcePredictions: createSourcePredictionReport({ ledger: sourcePredictions ?? ledgerFromArtifact(artifact, { launchDate: pair.launchDate }), checkpoint: pair.actual,
         forecast, scales, specs: roles }) };
@@ -122,6 +126,8 @@ export function createForecastReport({ frozenForecast: artifact, historySnapshot
     actualDate: latest.grade.actualDate,
     settleDays: latest.settleDays, coverage: latest.grade.coverage, overall: latest.grade.overall,
     scorecard: compactScorecard(latest.scorecard), baselineScorecard: compactScorecard(latest.baselineScorecard),
+    // The simplest guess, one letter for every spec (oneLetterForAll). In 12.1 it beat our count.
+    oneLetterScorecard: latest.oneLetter && { letter: latest.oneLetter.letter, ...compactScorecard(latest.oneLetter.scorecard) },
     /* Site lists made with the same information cutoff and graded on the same cells
        (2026-12-05, visitor audit). The chip showed "41 of 80 right" with nothing beside it,
        which reads as a coin flip; the report shows keeping the old tiers got 27 and
@@ -233,12 +239,14 @@ function scorecardContextHTML(card) {
     : "Too high means the prediction was better than the actual tier; too low means it was worse."}${unscored ? ` ${esc(unscored)} saved ${unscored === 1 ? "prediction could" : "predictions could"} not be scored.` : ""}${missing ? ` ${esc(missing)} specs had no saved prediction and are excluded from the count.` : ""}</p>`;
 }
 
+const steps = grade => esc(grade.overall?.meanAbsBands.toFixed(2));
+
 function checkpointSummaryHTML(checkpoint) {
   const heading = `<h2 id="checkpoint-${checkpoint.settleDays}">+${esc(checkpoint.settleDays)} days</h2>`;
   if (!checkpoint.grade) return `<section class="checkpoint-summary">${heading}<p class="pending"><b>Pending.</b> ${checkpoint.settleBy
     ? `This check will use the first saved rankings on or after <b>${esc(checkpoint.settleBy)}</b>.`
     : esc(checkpoint.reason)}</p></section>`;
-  const { grade: g, baseline: b } = checkpoint;
+  const { grade: g, baseline: b, oneLetter } = checkpoint;
   const c = g.coverage;
   const comparable = g.consensusVersion?.comparable === true;
   const baselineComparable = b?.consensusVersion?.comparable === true && b.overall;
@@ -246,7 +254,10 @@ function checkpointSummaryHTML(checkpoint) {
     ? `<p class="notice"><b>Ungradeable checkpoint.</b> The frozen prior and settled outcome cannot be compared reliably. Accuracy, ordering, and band differences are withheld; the recorded cells remain available for inspection.</p>`
     : g.overall ? `<p class="result">Our forecast: <b>${scorecardCount(checkpoint.scorecard)}</b></p>
     ${baselineComparable ? `<p class="baseline">Keeping the old tiers: <b>${scorecardCount(checkpoint.baselineScorecard)}</b>.</p>`
-      : `<p class="notice"><b>Carry-forward comparison unavailable.</b> The prior's source composition cannot be compared reliably with this outcome; baseline accuracy and any advantage over it are withheld.</p>`}`
+      : `<p class="notice"><b>Carry-forward comparison unavailable.</b> The prior's source composition cannot be compared reliably with this outcome; baseline accuracy and any advantage over it are withheld.</p>`}
+    ${oneLetter ? `<p class="one-letter">Giving every spec the same letter, ${esc(oneLetter.letter)}: <b>${scorecardCount(oneLetter.scorecard)}</b>. By main letter, ${esc(oneLetter.letter)} was the most common live grade on ${esc(g.forecastDate)}.</p>` : ""}
+    <details class="miss-distance"><summary>How far off were they?</summary><p>Average distance from the letter each spec ended up with, in letter steps, counting plus and minus grades. Lower is better.</p>
+      <p>Our forecast: <b>${steps(g)}</b>${baselineComparable ? ` · Keeping the old tiers: <b>${steps(b)}</b>` : ""}${oneLetter ? ` · The same letter for every spec: <b>${steps(oneLetter.grade)}</b>` : ""}</p></details>`
     : `<p>No forecast cells could be graded at this checkpoint.</p>`;
   return `<section class="checkpoint-summary">${heading}<p class="endpoint">Predictions saved ${esc(g.forecastDate)} · checked ${esc(g.actualDate)}</p>
     ${accuracy}<p class="coverage">${comparable ? `Checked ${esc(c.graded)} of ${esc(c.obtainable)} predictions across Raid and Mythic+.` : `Coverage: ${esc(c.graded)}/${esc(c.obtainable)} paired cells.`}
@@ -272,6 +283,18 @@ function listComparisonHTML({ listComparison: comparison, settleDays }) {
     ${table(`Matched predictions at +${settleDays} days`, ["Spec", "Content", "Publishers", "Lists only", "Our forecast", "Actual"],
       rows.map(r => row([esc(r.spec), esc(bracketName(r.bracket)), esc(r.publishers.join(", ")),
         tier(r.lists), tier(r.forecast), tier(r.actual)])), { cards: true })}</details>`;
+}
+
+/* What the printed chances were worth (2026-12-25). Absent for a forecast that printed none, so the
+   12.1 report does not show it. */
+function chancesHTML({ chances: c, settleDays }) {
+  if (!c) return "";
+  const pct = v => `${Math.round(100 * v)}%`;
+  return `<details class="chances"><summary>Our chances of ending up S or A · how often they came true</summary>
+    <p>With each prediction we gave a chance that the spec would end up S or A. Here the predictions are split into three groups, from the lowest chances to the highest, with the average for each group.</p>
+    ${table(`Chances at +${settleDays} days`, ["Predictions", "We said", "It happened"], c.thirds.map(t => row([esc(t.n), pct(t.said), pct(t.happened)])))}
+    <p>${c.typical == null ? "This forecast was saved without the chance a spec has with no evidence, so we cannot say whether our chances did better than that."
+      : `We compare them with the chance a spec has with no evidence. Average squared error, where lower is better: ours ${c.error.toFixed(3)}, no evidence ${c.typical.toFixed(3)}.`}</p></details>`;
 }
 
 function checkpointDetailsHTML(checkpoint, forecast, filters) {
@@ -311,7 +334,7 @@ function checkpointDetailsHTML(checkpoint, forecast, filters) {
     <h3>Our forecast</h3>
     <details class="cells-detail"><summary id="checkpoint-${esc(checkpoint.settleDays)}-ours">Our predictions · ${comparable ? scorecardCount(checkpoint.scorecard) : "Not scored"}</summary>
     ${scorecardContextHTML(checkpoint.scorecard)}
-    ${predictionBreakdown(checkpoint, filters)}</details>${listComparisonHTML(checkpoint)}
+    ${predictionBreakdown(checkpoint, filters)}</details>${comparable ? chancesHTML(checkpoint) : ""}${listComparisonHTML(checkpoint)}
     <details class="methods"><summary>How this checkpoint was checked · technical detail</summary>
     <p>Launch ${esc(checkpoint.launchDate)}; first eligible date ${esc(checkpoint.settleBy)}.
     Outcome record: <code>data/history/${esc(g.actualDate)}.json</code> (phase ${esc(g.actualPhase)}, consensus v${esc(g.consensusVersion.actual)}).</p>
@@ -464,7 +487,7 @@ ${staticFontsHTML("")}
 :root{color-scheme:dark;--bg:#0B0713;--panel:#130B22;--ink:#EDE7F7;--muted:#A99BC7;--gold:#F0C24B;--line:#3B2A5E}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}main{max-width:1240px;margin:auto;padding:32px 24px 72px}a{color:var(--gold)}a:focus-visible,summary:focus-visible,.tablewrap:focus-visible{outline:2px solid var(--gold);outline-offset:4px}header{border-bottom:1px solid var(--gold);padding-bottom:24px}h1,h2,h3{line-height:1.2}h1{font:700 clamp(28px,5vw,46px)/1.15 Cinzel,Georgia,serif;letter-spacing:.025em;color:var(--gold);margin:16px 0}h2{font:700 26px/1.2 Cinzel,Georgia,serif;color:var(--gold)}h3{font-size:19px;margin-top:28px}.eyebrow{font:12px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.18em;color:var(--muted)}section{margin-top:36px;min-width:0}p{max-width:100ch}.lede{font-size:18px}.coverage,.notice,.pending{padding:14px 18px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.result{font-size:21px;color:var(--gold)}.tablewrap{width:100%;max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:16px 0}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}caption{text-align:left;padding:12px;color:var(--gold);font-weight:700}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}th{background:var(--panel);color:var(--muted)}tbody tr:last-child td{border:0}.tier{color:var(--gold)}details{margin-top:20px}summary{cursor:pointer;color:var(--gold)}dl{display:grid;grid-template-columns:180px minmax(0,1fr);gap:8px 16px}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}code{font-size:13px}footer{margin-top:40px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted)}@media(max-width:600px){main{padding:22px 14px 44px}dl{grid-template-columns:1fr;gap:3px}dd{margin-bottom:10px}.coverage,.notice,.pending{padding:12px}}
 .brand{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:var(--ink);font:700 18px/1.2 Cinzel,Georgia,serif;text-decoration:none}.brandmark{width:26px;height:26px}
-.checkpoint-summaries{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px}.checkpoint-summary{min-width:0}.checkpoint-summary h2{margin:0 0 14px}.endpoint{margin:0 0 14px}.checkpoint-details{border-top:1px solid var(--line);padding-top:26px}.result{margin:14px 0 8px}.baseline{margin-top:8px}summary{font-weight:650;padding:7px 0}.source-cohort{border:1px solid var(--line);border-radius:8px;padding:10px 16px}.muted{color:var(--muted)}
+.checkpoint-summaries{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px}.checkpoint-summary{min-width:0}.checkpoint-summary h2{margin:0 0 14px}.endpoint{margin:0 0 14px}.checkpoint-details{border-top:1px solid var(--line);padding-top:26px}.result{margin:14px 0 8px}.baseline,.one-letter{margin-top:8px}summary{font-weight:650;padding:7px 0}.source-cohort{border:1px solid var(--line);border-radius:8px;padding:10px 16px}.muted{color:var(--muted)}
 .checkpoint-shortcuts{display:flex;flex-wrap:wrap;gap:4px 18px}.checkpoint-shortcuts a{display:inline-flex;align-items:center;min-height:44px}summary[id]{scroll-margin-top:20px}summary:target{outline:2px solid var(--gold);outline-offset:4px}
 .scoring-rule{max-width:84ch}.coverage{font-size:14px;margin-top:16px}.source-group>summary{font-size:20px}.source-cohort>summary{position:relative;padding-right:170px}.source-title{font-size:17px}.source-date{font-size:14px;color:var(--muted);font-weight:400}.source-count{position:absolute;right:0;top:7px;font-size:20px}.source-scope{display:block;font-size:13px;font-weight:400;color:var(--muted);margin:3px 0 0 18px}.source-methods{border-top:1px solid var(--line);padding-top:8px}.source-methods>summary{font-size:14px}.scorecard-context{font-size:14px;color:var(--muted)}.answer{font-weight:650}.answer-right{color:#a6dfbb}.answer-too-high,.answer-too-low{color:#efd29c}.answer-not-scored{color:var(--muted)}.row-note{display:block;max-width:40ch;white-space:normal;font-weight:400;color:var(--muted)}
 @media(max-width:800px){.checkpoint-summaries{grid-template-columns:1fr;gap:0}}@media(pointer:coarse){td>a{display:inline-block;padding:4px 0}}

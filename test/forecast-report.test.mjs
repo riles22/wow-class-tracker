@@ -161,6 +161,56 @@ test("the compact report summary preserves main-letter counts separately from de
   assert.deepEqual(report.summary.overall, latest.grade.overall, "existing detailed-band metrics remain available");
 });
 
+test("the simplest guess stands beside our count, with every average miss folded", () => {
+  const data = structuredClone(fixture);
+  // Planted live letters on the day of the freeze: 50 A-letters, 30 C, whatever the real ones were.
+  const declared = data.historySnapshots.find(s => s.date === data.frozenForecast.date);
+  Object.entries(data.frozenForecast.cells).forEach(([key, cell], i) => ["raid", "mplus"].forEach((bracket, j) => {
+    const letter = 2 * i + j < 30 ? "C" : i % 2 ? "A+" : "A";
+    cell.consensus[bracket].tier = declared.specs[key].consensus[bracket] = letter;
+  }));
+  const report = createForecastReport(data), html = renderForecastReport(report);
+  for (const c of report.checkpoints.filter(c => c.grade)) {
+    const settled = Object.values(c.actual.specs).flatMap(s => Object.values(s.consensus));
+    const right = settled.filter(t => /^A/.test(t)).length;
+    assert.deepEqual([c.oneLetter.letter, c.oneLetter.scorecard.right, c.oneLetter.scorecard.total], ["A", right, settled.length]);
+    const section = html.slice(html.indexOf(`id="checkpoint-${c.settleDays}"`)).split("</section>")[0];
+    assert.ok(section.includes(`Giving every spec the same letter, A: <b>${right} of ${settled.length} right</b>. By main letter, A was the most common live grade on ${c.grade.forecastDate}.`));
+    const folded = section.match(/<details class="miss-distance">[\s\S]*?<\/details>/)[0];
+    for (const grade of [c.grade, c.baseline, c.oneLetter.grade]) assert.ok(folded.includes(`<b>${grade.overall.meanAbsBands.toFixed(2)}</b>`));
+    assert.ok(!section.replace(folded, "").includes("letter steps"), "the technical figure stays folded");
+  }
+  const latest = report.checkpoints.filter(c => c.grade).at(-1);
+  assert.deepEqual(report.summary.oneLetterScorecard, { letter: "A", right: latest.oneLetter.scorecard.right,
+    total: latest.oneLetter.scorecard.total, unscored: latest.oneLetter.scorecard.unscored, method: "main-letter" });
+});
+
+test("printed chances are graded on the report once a forecast saved them, folded, against no evidence", () => {
+  assert.doesNotMatch(renderForecastReport(createForecastReport(fixture)), /class="chances"/, "the 12.1 forecast printed none");
+  const plant = typical => {
+    const data = structuredClone(fixture), declared = data.historySnapshots.find(s => s.date === data.frozenForecast.date);
+    for (const [key, cell] of Object.entries(data.frozenForecast.cells)) for (const bracket of ["raid", "mplus"]) {
+      Object.assign(cell[bracket].parts, { chance: 0.7, ...typical });
+      Object.assign(declared.specs[key].projection[bracket], { chance: 0.7, ...typical });
+    }
+    return data;
+  };
+  const report = createForecastReport(plant({ typical: 0.5 })), html = renderForecastReport(report);
+  const settled = report.checkpoints.filter(c => c.grade);
+  assert.equal(html.match(/<details class="chances">/g).length, settled.length);
+  for (const c of settled) {
+    assert.deepEqual([c.chances.n, c.chances.typical], [80, 0.25]);
+    assert.ok(html.includes(`ours ${c.chances.error.toFixed(3)}, no evidence 0.250.`));
+    assert.ok(html.includes(`<caption>Chances at +${c.settleDays} days</caption>`));
+  }
+  const without = renderForecastReport(createForecastReport(plant({})));
+  assert.match(without, /saved without the chance a spec has with no evidence/, "an older file is graded and says what is missing");
+  assert.match(without, /It happened/);
+  const changed = plant({ typical: 0.5 });
+  Object.values(changed.frozenForecast.cells)[0].raid.parts.chance = 0.9;
+  assert.throws(() => createForecastReport(changed), /forecast differs/, "both files must have printed the same chance");
+});
+
 test("pending checkpoints disclose their required date and never manufacture accuracy", () => {
   const base = structuredClone(fixture);
   const completed = createForecastReport(base);

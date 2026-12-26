@@ -337,6 +337,24 @@ export function carryForward(snapshot) {
   return { ...snapshot, specs, carryForward: true };
 }
 
+/* The simplest guess there is (2026-12-25): one letter for every spec, the main letter most
+   common among our own live grades (the averages of the lists) on the day the forecast was saved.
+   For 12.1 that was A, and it beat our count by two, which no page said. The rule is fixed before
+   the 12.2 grades: A−, A and A+ count as A, as in the public count, and a tie takes the better
+   letter. A guess without an order has no scores, so it never gets a ranking. Null when no live
+   letter was saved. */
+export function oneLetterForAll(snapshot) {
+  const counts = {};
+  for (const spec of Object.values(snapshot.specs ?? {})) for (const bracket of BRACKETS) {
+    const letter = mainTierLetter(spec.consensus?.[bracket]);
+    if (letter) counts[letter] = (counts[letter] ?? 0) + 1;
+  }
+  const letter = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || "SABCDEF".indexOf(a) - "SABCDEF".indexOf(b))[0];
+  if (!letter) return null;
+  const projection = Object.fromEntries(BRACKETS.map(b => [b, { tier: letter, score: null }]));
+  return { ...snapshot, letter, specs: Object.fromEntries(Object.entries(snapshot.specs).map(([key, spec]) => [key, { ...spec, projection }])) };
+}
+
 /* The UNPUBLISHED models. The snapshot that declares a freeze carries every model's cells, and
    this re-reads one model's as the forecast so gradeSnapshot grades it unchanged, under its own
    projectionVersion. Null when the snapshot holds no such model. */
@@ -358,19 +376,68 @@ export const trialOf = unpublished("trial");
 export const rivalOf = unpublished("rival");
 export const formerOf = unpublished("former");
 
+/* Every model one saved forecast holds, the published one first, each ready to grade. */
+export const savedModels = forecast => [["published", forecast], ["former", formerOf(forecast)], ["rival", rivalOf(forecast)],
+  ["trial", trialOf(forecast)], ["shadow", shadowOf(forecast)]].filter(([, model]) => model)
+  .map(([name, model]) => ({ name, version: model.projectionVersion ?? 1, forecast: model }));
+
+/* THE RULE FOR JUDGING THE MODELS, written on 2026-12-25, before the 12.2 forecast was saved
+   (docs/s3-flip-runbook.md, step 26). Only damage specs decide: 27 a bracket, against seven healers
+   and six tanks. Order comes first: the mean of the raid and the M+ rank correlation. Only when
+   that is a tie does the average miss in letter steps decide.
+   A gap under .20 is a tie, in both measures. Redrawing the damage specs of 12.1's seven replayed
+   dates 3,000 times moved the gap between v18 and another model by ±.20 in order and ±.17 in steps
+   on average (the middle 90%), so a smaller gap says which specs were there, not which model is better. */
+export const CLEAR_GAP = 0.2;
+export function damageRead(grade) {
+  const orders = BRACKETS.map(b => grade.ranking?.[`${b}/DPS`]?.spearman);
+  return { order: orders.every(v => v != null) ? (orders[0] + orders[1]) / 2 : null, miss: grade.byRole?.DPS?.meanAbsBands ?? null, n: grade.byRole?.DPS?.n };
+}
+// "ahead" and "behind" are the first grade's place beside the second's. Null: nothing to compare, or not the same number of grades.
+export function compareGrades(first, second) {
+  const a = damageRead(first), b = damageRead(second);
+  if ([a.order, b.order, a.miss, b.miss].includes(null) || a.n !== b.n) return null;
+  const gaps = { order: a.order - b.order, miss: b.miss - a.miss };
+  // Rounded only to undo floating point (.7 - .5 falls just short of .2): .197 stays a tie.
+  const by = ["order", "miss"].find(k => +Math.abs(gaps[k]).toFixed(4) >= CLEAR_GAP);
+  return { result: !by ? "tie" : gaps[by] > 0 ? "ahead" : "behind", by: by ?? null, ...gaps };
+}
+/* One entry a checkpoint, each the grades of every model by version, the published one first. A model
+   is a candidate only when the published one is clearly behind it at both checkpoints. Nothing
+   changes by itself: the owner decides. */
+export function judgeModels(checkpoints) {
+  if (checkpoints.length < SETTLE_DAYS.length) return { state: "waiting", candidates: [] };
+  const beside = checkpoints.map(([published, ...others]) => new Map(others.map(o => [o.version, compareGrades(published.grade, o.grade)])));
+  const versions = [...beside[0].keys()];
+  if (!versions.length || beside.some(m => versions.some(v => !m.get(v)))) return { state: "unknown", candidates: [] };
+  const lead = v => beside.reduce((sum, m) => sum - m.get(v).order, 0);
+  const candidates = versions.filter(v => beside.every(m => m.get(v).result === "behind")).sort((a, b) => lead(b) - lead(a));
+  return { state: candidates.length ? "candidate" : "keep", candidates };
+}
+/* The saved forecasts graded beside the 12.2 one as a side check. By the freeze every model has read
+   the same finished lists, so an early advantage can only show here. The first snapshot on or after
+   each date, before the freeze and before the next date, so a missed day cannot count twice. */
+export const SIDE_CHECKS = Object.freeze({ "12.2-ptr": ["2026-12-24", "2027-01-15", "2027-02-01"] });
+export const sideForecasts = (snapshots, frozen) => (SIDE_CHECKS[frozen.phase] ?? []).map((from, i, dates) => ({ from,
+  forecast: snapshots.filter(s => s.phase === frozen.phase && s.date >= from && s.date < frozen.date && !(s.date >= dates[i + 1]))
+    .sort((a, b) => a.date.localeCompare(b.date))[0] ?? null }));
+
 /* The chance of finishing S or A that v18 prints, against what happened: the forecasts in thirds by
-   the chance they were given, plus the mean squared error beside that of one flat chance for all.
-   Null when the forecast printed none, as every model before v18. */
+   the chance they were given, plus the mean squared error beside two others. `typical` is that of the
+   chance each spec would have had with no evidence, saved with the forecast since 2026-12-25 and null
+   when any graded cell lacks it. `flat` is that of the share that did finish there, known only
+   afterwards. Null when the forecast printed no chance, as every model before v18. */
 export function chanceGrade(forecast, actual) {
   const rows = [];
   for (const [key, spec] of Object.entries(forecast.specs ?? {})) for (const bracket of BRACKETS) {
     const chance = spec.projection?.[bracket]?.chance, letter = mainTierLetter(actual.specs?.[key]?.consensus?.[bracket]);
-    if (chance != null && letter) rows.push({ chance, good: letter === "S" || letter === "A" ? 1 : 0 });
+    if (chance != null && letter) rows.push({ chance, typical: spec.projection[bracket].typical ?? null, good: letter === "S" || letter === "A" ? 1 : 0 });
   }
   if (!rows.length) return null;
   const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length, share = mean(rows.map(r => r.good));
   const third = Math.ceil(rows.length / 3), ordered = rows.toSorted((a, b) => a.chance - b.chance);
-  return { n: rows.length, error: mean(rows.map(r => (r.chance - r.good) ** 2)), flat: share * (1 - share),
+  return { n: rows.length, error: mean(rows.map(r => (r.chance - r.good) ** 2)),
+    typical: rows.some(r => r.typical == null) ? null : mean(rows.map(r => (r.typical - r.good) ** 2)), flat: share * (1 - share),
     thirds: [0, 1, 2].map(i => ordered.slice(i * third, (i + 1) * third)).filter(part => part.length)
       .map(part => ({ n: part.length, said: mean(part.map(r => r.chance)), happened: mean(part.map(r => r.good)) })) };
 }
@@ -541,6 +608,28 @@ export function selectReportPair(snapshots, { forecastDate, settledDate } = {}) 
   return { forecast, actual, mode, reason, checkpoint: checkpoint?.settleDays ?? null };
 }
 
+/* The models side by side, on one outcome. `baselines` also grades the two guesses that need no
+   model; a drift preview leaves them out, because its outcome IS the live lists. */
+function modelTable(forecast, actual, scales, options, baselines) {
+  const grade = snapshot => gradeSnapshot(snapshot, actual, scales, options);
+  const models = savedModels(forecast).map(m => ({ ...m, label: `v${m.version} ${m.name}`, grade: grade(m.forecast) }));
+  const flat = baselines ? oneLetterForAll(forecast) : null;
+  const rows = [...models, ...(baselines ? [{ label: "old tiers", grade: grade(carryForward(forecast)) }] : []),
+    ...(flat ? [{ label: `${flat.letter} for all`, grade: grade(flat) }] : [])];
+  const two = v => v == null ? "—" : v.toFixed(2);
+  const cell = (g, key) => { const m = g.ranking[key]; return m ? `${two(m.spearman)} ${+m.topK.overlap.toFixed(1)}/${m.topK.of}` : "—"; };
+  const lines = [["", "damage: order", "off", "raid", "M+", "healers: raid", "M+", "tanks: raid", "M+", "all: off", "main letters"],
+    ...rows.map(({ label, grade: g }) => { const d = damageRead(g);
+      return [label, two(d.order), two(d.miss), ...["DPS", "Healer", "Tank"].flatMap(role => BRACKETS.map(b => cell(g, `${b}/${role}`))), two(g.overall?.meanAbsBands),
+        `${g.rows.filter(r => mainTierLetter(r.forecastTier) === mainTierLetter(r.actualTier)).length}/${g.rows.length}`]; })];
+  const widths = lines[0].map((_, i) => Math.max(...lines.map(l => l[i].length)));
+  return { models, text: lines.map(l => "    " + l.map((v, i) => i ? v.padStart(widths[i]) : v.padEnd(widths[i])).join("  ").trimEnd()).join("\n") };
+}
+function verdictText([published, ...others]) {
+  return `v${published.version} against ` + others.map(o => { const c = compareGrades(published.grade, o.grade);
+    return `v${o.version}: ${!c ? "cannot be compared" : c.result === "tie" ? "tie" : `${c.result} on ${c.by} by ${Math.abs(c[c.by]).toFixed(2)}`}`; }).join(" · ");
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   let options;
@@ -602,10 +691,12 @@ if (isMain) {
       `· coverage ${former.coverage.graded}/${former.coverage.obtainable} (published before v${r.projectionVersion}, frozen beside it)`);
   }
   const chance = chanceGrade(forecast, actual);
-  if (chance) {
+  if (!chance) console.log(`  chance of S or A: none was saved with this forecast (v${r.projectionVersion}), so there is nothing to grade`);
+  else {
     const pct = v => `${Math.round(100 * v)}%`;
     console.log(`  chance of S or A: ${chance.thirds.map(t => `said ${pct(t.said)}, happened ${pct(t.happened)} (${t.n})`).join(" · ")}` +
-      ` · squared error ${chance.error.toFixed(3)} (one flat chance for all: ${chance.flat.toFixed(3)})`);
+      ` · squared error ${chance.error.toFixed(3)} (lower is better; the chance with no evidence: ${chance.typical == null
+        ? "not saved with this forecast" : chance.typical.toFixed(3)}; one flat chance for all, known only afterwards: ${chance.flat.toFixed(3)})`);
   }
   const comparison = compareListBenchmark(forecast, r, gradingScales);
   if (comparison) {
@@ -648,6 +739,32 @@ if (isMain) {
     }
     if (r.mode !== "grade") console.log("    (baseline comparison appears only for fixed-checkpoint GRADE mode)");
   }
+
+  const sides = { mode, specs }, graded = mode === "grade";
+  const { models, text } = modelTable(forecast, actual, gradingScales, sides, graded);
+  console.log(`\n  models side by side (order: rank correlation, 1 is the same order; n/5 and n/3: top places shared; off: average miss in letter steps):\n${text}`);
+  if (models.length > 1) {
+    console.log(`\n  rule for judging them (docs/s3-flip-runbook.md, step 26): damage specs decide, order first, then the average miss.`);
+    console.log(`    A gap under ${CLEAR_GAP.toFixed(2)} is a tie. A tie keeps v${r.projectionVersion}. Only a clear loss at both checkpoints makes another model a candidate, for the owner to decide on.`);
+    if (!graded) console.log("    No verdict here: only the two fixed checkpoints count.");
+    else {
+      console.log(`    +${selected.checkpoint} days: ${verdictText(models)}`);
+      const cycle = forecastWindow([...snapshots].sort((a, b) => a.date.localeCompare(b.date)), forecast.date, forecast.phase);
+      const settled = SETTLE_DAYS.map(settleDays => launchPair(cycle, forecast.phase, { settleDays }).actual).filter(Boolean);
+      const verdict = judgeModels(settled.map(outcome => modelTable(forecast, outcome, outcome.sourceReceipts?.scales ?? gradingScales, sides, false).models));
+      console.log("    both checkpoints: " + { waiting: "one is still to come, so there is no result yet",
+        unknown: "the damage grades cannot be compared, so there is no result",
+        keep: `keep v${r.projectionVersion}`,
+        candidate: `v${verdict.candidates.join(", then v")} did clearly better at both. Nothing changes until the owner decides` }[verdict.state]);
+      for (const { from, forecast: early } of sideForecasts(snapshots, forecast)) {
+        if (!early) { console.log(`\n  SIDE CHECK, not a grade: no forecast was saved for ${from}`); continue; }
+        const side = modelTable(early, actual, gradingScales, { mode: "drift", specs }, true);
+        console.log(`\n  SIDE CHECK, not a grade: the forecast as saved on ${early.date}, against the same outcome\n${side.text}`);
+        if (side.models.length > 1) console.log(`    ${verdictText(side.models)}`);
+      }
+    }
+  }
+  console.log();
   for (const [k, v] of Object.entries(r.byBracket)) console.log(`  ${k.padEnd(10)}`, fmt(v));
   console.log();
   for (const [k, v] of Object.entries(r.byConfidence)) console.log(`  conf ${k.padEnd(11)}`, fmt(v));

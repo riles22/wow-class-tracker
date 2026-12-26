@@ -89,12 +89,15 @@ test("the frozen column keeps its original baseline and the grade names its own 
   const { patch, base, visible, grade } = display({
     frozenForecast: { declaredPhase: "Saved-ptr" },
     forecastReport: { comparable: true, forecastPatch: "Older", scorecard: { right: 5, total: 6 },
-      settleDays: 14, actualDate: "2026-09-01", baselineScorecard: { right: 4, total: 5 } }
+      settleDays: 14, actualDate: "2026-09-01", baselineScorecard: { right: 4, total: 5 }, oneLetterScorecard: { letter: "A", right: 3, total: 5 } }
   });
   assert.equal(patch, "Saved");
   assert.equal(base, "Previous");
   assert.equal(visible, true);
   assert.equal(grade.hidden, false);
   assert.match(grade.innerHTML, /Older forecast: 5 of 6 right/);
-  assert.doesNotMatch(grade.innerHTML, /keeping the old tiers/);
+  assert.doesNotMatch(grade.innerHTML, /keeping the old tiers|the same letter/, "a count over other cells does not compare");
+  const beside = display({ forecastReport: { comparable: true, forecastPatch: "Older", scorecard: { right: 5, total: 6 }, settleDays: 28,
+    actualDate: "2026-09-15", baselineScorecard: { right: 2, total: 6 }, oneLetterScorecard: { letter: "B", right: 6, total: 6 } } }).grade.innerHTML;
+  assert.match(beside, /keeping the old tiers: 2 · the same letter, B, for every spec: 6</, "the simplest guess shows even when it beat us");
 });

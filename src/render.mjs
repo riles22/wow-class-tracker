@@ -2259,8 +2259,10 @@ export function snapshotStateOf(specs) {
       raid: (s.consensus?.raid?.perSource ?? []).map(p => p.source),
       mplus: (s.consensus?.mplus?.perSource ?? []).map(p => p.source)
     };
-    // v18 also prints a chance of finishing S or A, so the snapshot keeps it: what is said is graded.
-    const slim = p => p ? { tier: p.tier, score: p.score, confidence: p.confidence, ...(p.parts?.chance != null ? { chance: p.parts.chance } : {}) } : null;
+    /* v18 also prints a chance of finishing S or A, so the snapshot keeps it: what is said is graded.
+       Beside it, since 2026-12-25, `typical`: the chance printed for a spec with no evidence, which is
+       what the first one is graded against. It is never added to a file saved before that date. */
+    const slim = p => p ? { tier: p.tier, score: p.score, confidence: p.confidence, ...(p.parts?.chance != null ? { chance: p.parts.chance, typical: p.parts.typical } : {}) } : null;
     // The unpublished models are stored the same way so the report card can grade them (shadowOf
     // and its kin in report-card.mjs). Absent while a frozen artifact without them renders.
     for (const field of ["projection", ...Object.keys(UNPUBLISHED_MODELS).map(name => `${name}Projection`)]) {

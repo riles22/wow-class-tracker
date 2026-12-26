@@ -308,6 +308,29 @@ npm run report-card -- --settled <date of the second checkpoint>
 Output marked DRIFT is a preview. All five saved models (v18, v17, v16, v15 and v13) are graded. Do not change a forecast weight before both
 checkpoints are done.
 
+**How the models are judged.** Written on 2026-12-25, before the freeze. Do not change it once a 12.2 result is known.
+The report card prints this rule and applies it.
+- **Only damage specs decide**, 27 in each bracket. Seven healers and six tanks are shown, but one spec moves them too
+  much to decide anything.
+- **Order first:** the average of the raid and the Mythic+ rank correlation (Spearman). **If that is a tie, the average
+  miss** in letter steps, over the same 54 grades. The count of right letters decides nothing.
+- **A gap under .20 is a tie**, in both measures. On 12.1's seven replayed dates the damage specs were redrawn at random
+  3,000 times. The gap between v18 and another model moved by ±.20 in order and ±.17 steps on average (the middle 90%).
+- **Shown beside them, never a candidate:** keeping the old tiers, and one letter for every spec (the main letter most
+  common among our own live grades on the day of the freeze; on a tie, the better one).
+
+| At both checkpoints | What follows |
+|---|---|
+| Ties, mixed results, or v18 ahead | v18 stays. |
+| v18 clearly behind the same model twice | That model is a candidate, and the owner decides. With several, the one with the best order comes first. |
+
+Nothing changes by itself. Expect ties: with every list in, the models stood .00 to .12 apart in order on 12.1's freeze
+day. So the card also grades the forecasts saved on 2026-12-24, 2027-01-15 and 2027-02-01, or the next saved day, as a
+**side check, not a grade**. That is where an early advantage of v18 would show. Tell the owner what it says; it does not
+change the table.
+
+The chances of S or A are graded against `typical`, the chance with no evidence, which snapshots save since 2026-12-25.
+
 **27. Update `CLAUDE.md`** ("Where things stand"), `README.md` and the project board.
 
 ---

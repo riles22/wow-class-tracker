@@ -2907,6 +2907,9 @@ test("v18: the chance of S or A comes from the estimate before the stretch, besi
   assert.deepEqual([none.parts.chance, none.confidence, none.score, none.basis], [null, "none", 60, "role average 60"], "no input, no chance");
   assert.equal(snapshotStateOf([{ class: "X", spec: "S", projection: { raid: newCell({}, { notes: [["a", "positive"]] }), mplus: none } }])["X|S"].projection.raid.chance, strong.chance,
     "the snapshot keeps what was said, so that it can be graded");
+  const state = snapshotStateOf([{ class: "X", spec: "S", projection: { raid: newCell({}, { notes: [["a", "positive"]] }), mplus: none } }])["X|S"].projection;
+  assert.equal(state.raid.typical, strong.typical, "and the chance it is graded against");
+  assert.deepEqual(Object.keys(state.mplus), ["tier", "score", "confidence"], "a cell that printed no chance saves neither");
   assert.deepEqual([null, 0, 0.374, 0.376, 0.5, 0.93, 1].map(shownChance), [null, 5, 35, 40, 50, 95, 95], "printed to the nearest 5, never as a certainty");
 });
 
@@ -3006,4 +3009,22 @@ test("historySeries compares history against the version the page renders, not t
     "a v13 frozen column keeps its v13 Timeline line after the v14 bump");
   assert.deepEqual(historySeries([spec], scales, snaps).specs["X|H"].projRaid, [null],
     "against the live v14 computation the same point is another formula: a gap, not a splice");
+});
+
+/* 2026-12-25: snapshots began to save the chance a spec has with no evidence. A field that older
+   files lack must never read as movement or restart a line. */
+test("a saved no-evidence chance is never movement", () => {
+  const spec = { class: "C", spec: "S", role: "DPS", consensus: { raid: { tier: "A", score: 60 }, mplus: { tier: "B", score: 50 } },
+    projection: { raid: { tier: "A", score: 61, confidence: "low", parts: { chance: 0.6, typical: 0.5, evidenceWeight: 0.3 } }, mplus: null } };
+  const now = snapshotStateOf([spec]), before = structuredClone(now);
+  assert.equal(now["C|S"].projection.raid.typical, 0.5);
+  delete before["C|S"].projection.raid.typical;
+  const saved = (date, specs) => ({ date, projectionVersion: PROJECTION_VERSION, rankVersion: RANK_VERSION, consensusVersion: CONSENSUS_VERSION, specs });
+  const old = saved("2026-12-24", before), today = saved("2026-12-25", now);
+  assert.equal(pickBaseline([spec], [old]), null, "a file without the field is the same state");
+  const [moved] = projectionMovementFor(movementFor([structuredClone(spec)], PROJ_SCALES, old), PROJ_SCALES, old);
+  assert.deepEqual([moved.movement, moved.projMovement], [undefined, undefined]);
+  const series = historySeries([spec], PROJ_SCALES, [old, today]);
+  assert.deepEqual(series.restarts, []);
+  assert.deepEqual(series.specs["C|S"].projRaid, [61, 61], "the forecast line runs through the change");
 });

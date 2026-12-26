@@ -122,7 +122,9 @@ export async function snapshot(root = ROOT, date = new Date().toISOString().slic
   const nextState = snapshotStateOf(payload.specs);
   const priorState = prior && Object.fromEntries(Object.entries(prior.specs ?? {})
     .map(([key, { sourceRatings: _receipts, ...state }]) => [key, state]));
-  const stateMoved = prior != null && JSON.stringify(priorState) !== JSON.stringify(nextState);
+  // A field that older files lack is not a move: a freeze saved before `typical` stays the same forecast.
+  const comparable = state => JSON.stringify(state, (field, value) => field === "typical" ? undefined : value);
+  const stateMoved = prior != null && comparable(priorState) !== comparable(nextState);
   const carriedFrozen = prior?.frozen === true;
   // A completed accuracy checkpoint is a receipt, not the current day's live state.
   // Preserve its FIRST saved outcome even if another refresh runs on the same UTC day.
