@@ -241,7 +241,7 @@ if (isMain) {
       applyEdits([...edits, ...floorEdits(firstWeeksEnd)], read, write);
       write("src/wcl-live.mjs", replaceRecipe(read("src/wcl-live.mjs"), rehearsalRecipe({ season: next, label, liveSince })));
       json("data/specs.json", specs => { for (const s of specs) s.metrics = (s.metrics ?? []).filter(m => !oldRows.test(m.name)); });
-      rmSync(at("data/wcl-coverage.json"), { force: true });
+      step("an empty collection receipt for the new boards", run("src/wcl-coverage.mjs", "--start"));
       // The rehearsal signs the draft off by itself. On the day a person has read all 40.
       const sets = path.join(path.dirname(dir), "sets.json"), draft = JSON.parse(readFileSync(sets, "utf8"));
       for (const r of draft.sets) r.reviewed = today;

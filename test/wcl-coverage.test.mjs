@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { createWclCoverage, validateWclCoverage } from "../src/wcl-coverage.mjs";
+import { createWclCoverage, startingCoverage, validateWclCoverage } from "../src/wcl-coverage.mjs";
 import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
 
 const specs = JSON.parse(await readFile(new URL("../data/specs.json", import.meta.url)));
@@ -55,4 +55,10 @@ test("coverage validates sparse counts, future dates, failed verification claims
 test("a merge failure cannot present collected values as published coverage", () => {
   const coverage = createWclCoverage({ ...receipt(), verdict: "merge-failed" }, specs);
   assert.ok(coverage.cuts.every(c => c.status === "failed"));
+});
+test("the season switch starts from a valid receipt that claims nothing", () => {
+  const coverage = startingCoverage(specs, stamp);
+  assert.deepEqual(validateWclCoverage(coverage, { specs }), []);
+  assert.equal(coverage.cuts.length, encounters.length * specs.length);
+  assert.ok(coverage.cuts.every(c => c.status === "failed" && c.checkedAt === null && !Object.hasOwn(c, "entries")));
 });

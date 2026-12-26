@@ -221,7 +221,6 @@ by one (7 to 8 today), with a line in its version log. Do not touch the projecti
 node -e "const fs=require('fs'),f='data/specs.json',d=JSON.parse(fs.readFileSync(f));let n=0;for(const s of d)s.metrics=(s.metrics||[]).filter(m=>!(/^Leaderboard median .*\(S2 /.test(m.name)&&++n));fs.writeFileSync(f,JSON.stringify(d,null,2)+'\n');console.log(n,'rows removed')"
 ```
 
-- Delete `data/wcl-coverage.json`. The next collection writes it again.
 - `src/wcl-live.mjs`, `LIVE_LEADERBOARDS`: `season: "s3"`, `label: "12.2"`, `liveSince` as in step 14, and
   both brackets' `zoneId`, `zoneName`, `partition`, `partitionName`, `reviewedPartitions`, `encounters` and
   `excludedEncounters` from the probe. Leave difficulty, size and keystone level unless the probe shows
@@ -236,6 +235,15 @@ firstWeeks: { until: "<date, to be filled in>", reason: "Season 3's boards are s
 
 `until` may be at most 42 days after `liveSince`. The day after it, the normal minimums apply again without
 an edit. *Check:* `npm run validate` accepts it. It refuses a wrong shape or a longer window.
+
+Then replace Season 2's collection receipt with an empty one for the new zones:
+
+```
+node src/wcl-coverage.mjs --start
+```
+
+**Do not delete `data/wcl-coverage.json` instead** (this step said so until 2026-12-26). A night's publish takes in
+only files the repository already holds, so the collector's new copy would stop every night after the switch.
 
 **17. The 40 tier sets:**
 
