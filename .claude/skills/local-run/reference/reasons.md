@@ -7,6 +7,9 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
 
 ## Introduction
 
+**Since 2026-12-25 `npm run gates:local` also holds the protected files** (Gate 0's list), the source registry and
+the saved records. Where a part below says that nothing local guards them, it describes the time before.
+
 The nightly's data passes deterministic gates before it is published. A local run pushes
 straight to master and deploys immediately, and nothing on GitHub checks its data on the way.
 So **`npm run gates:local` must exit 0 before every push** (audit 2026-12-21, E7; step 5): it

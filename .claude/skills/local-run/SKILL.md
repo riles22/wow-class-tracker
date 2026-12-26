@@ -7,8 +7,8 @@ description: Run a tracker refresh (full or spot-fix) from a local/interactive s
 
 A local run pushes straight to master and deploys at once, and nothing on GitHub checks its
 data on the way. So **`npm run gates:local` must exit 0 before every push** (step 5). It runs
-the nightly's value-move, churn, movement, row-drop, season-label and page-date gates here, but
-not all of CI: there is no Gate 0 boundary guard, no sealed collector receipts and no
+the nightly's value-move, churn, movement, row-drop, season-label and page-date gates here, and
+its locks on protected files, but not all of CI: there are no sealed collector receipts and no
 publish-side rebuild. Those guarantees hold only if the run does what they would have checked.
 This file is that checklist, and it is complete for a normal day.
 

@@ -32,22 +32,25 @@ agent may write them on a branch when told to, and never decides them.
 
 ## A. Now until the 12.2 launch
 
-**1. Read the 40 tier sets** (agent drafts, owner reads). Season 2's set stays on the page until the
-switch, and the switch cannot be made without all 40 Season 3 sets.
+**1. Read the 40 tier sets** (agent writes, owner reads). Season 2's set stays on the page until the
+switch, and the switch cannot be made without all 40 Season 3 sets. **All 40 are written** in
+`docs/s3-tier-sets.json`, as Blizzard's notes stood on 2026-12-22. None is reviewed yet.
 
 ```
 node src/season-sets.mjs --draft docs/s3-tier-sets.json
 node src/season-sets.mjs --check docs/s3-tier-sets.json
 ```
 
-The draft copies the patch feed word for word, adds each later change behind the text, and lists the
-feed entries it came from. For each spec: fold the changes into `set2` and `set4`, place or drop the
-entries marked "not placed", then write the date in `reviewed`. Run `--draft` again after new builds:
-it keeps reviewed wording and adds only what is newer. On 2026-12-25 all 40 had a full design to draft
-from, and eight had a line for a person to place: Preservation Evoker, Discipline Priest,
-Assassination Rogue, Elemental Shaman, Arcane Mage, Enhancement Shaman, Brewmaster Monk and
-Demonology Warlock.
-*Check:* `--check` says `40 of 40 ready`.
+- **After new builds** (agent): `--draft` keeps the wording and puts each newer change behind it. Fold the
+  change into `set2` or `set4`, place or drop an entry marked "not placed", and move `written` to that day.
+  A change to an amount the notes never state ("damage increased by 15%") stays out of the text.
+- **To finish** (owner): read each set, then write the date in `reviewed`. Best once 12.2 is out, when the
+  tooltips are final. An agent never fills in `reviewed`.
+- **Three have a question only the tooltip in the game answers** (`open`): Guardian Druid (does Mangle still
+  give 2 more Rage?), Marksmanship Hunter (what grants the Shadow Hunter effect?) and Elemental Shaman (are the
+  numbers right?). Correct the text, then remove `open`. `--check` refuses a review while one stands.
+
+*Check:* `--check` says `40 of 40 ready`. Today it says 0 of 40, all waiting for a person.
 
 **2. Rehearse** (agent), monthly and in the week before each of the two days:
 
