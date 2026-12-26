@@ -2380,7 +2380,7 @@ function wclMetric(s, bracket, encounterId){
 }
 const WCL_CUTS = new Map((DATA.wclCoverage?.cuts || []).map(c=>[`${c.class}|${c.spec}|${c.bracket}|${c.encounterId}`,c]));
 // A new season's boards before their first collection (src/wcl-coverage.mjs --start): there was no attempt to call failed.
-const WCL_NONE_YET = [...WCL_CUTS.values()].every(c=>c.status==="failed")
+const wclNoneYet = () => [...WCL_CUTS.values()].every(c=>c.status==="failed")
   && !SPECS.some(s=>(s.metrics||[]).some(m=>m.sample?.kind==="leaderboard-entries"));
 function wclCut(s, bracket, encounterId){
   return WCL_CUTS.get(`${s.class}|${s.spec}|${bracket}|${encounterId}`);
@@ -2388,7 +2388,7 @@ function wclCut(s, bracket, encounterId){
 function wclState(s, bracket, encounterId){
   const metric=wclMetric(s,bracket,encounterId), cut=wclCut(s,bracket,encounterId);
   const status=cut?.status;
-  const message=status==="insufficient" ? "Insufficient logs" : status==="failed" ? (WCL_NONE_YET ? "Awaiting collection" : "Collection failed")
+  const message=status==="insufficient" ? "Insufficient logs" : status==="failed" ? (wclNoneYet() ? "Awaiting collection" : "Collection failed")
     : !cut ? "Collection status unavailable" : !metric ? "Awaiting collection" : "";
   return { metric, cut, message, retained:!!metric && status!=="success" };
 }
@@ -2411,7 +2411,7 @@ function wclCoverageHTML(bracket, encounterId, role="All"){
   const gapCounts=["Insufficient logs","Collection failed","Awaiting collection","Collection status unavailable"].map(label=>{const n=gaps.filter(r=>r.message===label).length; return n?`${n} ${label.toLowerCase()}`:"";}).filter(Boolean);
   const dates=rows.map(r=>r.cut?.checkedAt).filter(Boolean).sort();
   const attempted=DATA.wclCoverage?.checkedAt;
-  return `<details class="wcl-coverage"><summary>${current}/${specs.length} ${esc(role==="All"?"specs":role+" specs")} with verified usable samples${gapCounts.length?` · ${esc(gapCounts.join(" · "))}`:""}${dates.length?` · checked ${esc(dates[0].slice(0,10))}${dates.at(-1).slice(0,10)!==dates[0].slice(0,10)?`–${esc(dates.at(-1).slice(0,10))}`:""} UTC`:attempted&&!WCL_NONE_YET?` · last collection attempt ${esc(attempted.slice(0,10))} UTC`:""}</summary><p>${leaderboardExplanation()} Raid uses Mythic bosses; M+ uses exactly +10, with mixed affixes and dates.</p>${gaps.length?`<ul class="wcl-gaps">${gaps.map(r=>`<li><b>${esc(r.s.spec)} ${esc(r.s.class)}</b><span class="wcl-status">${esc(wclStatusText(r))}${r.cut?.entries!=null?` (n=${esc(r.cut.entries)})`:""}</span>${wclDatesHTML(r.metric,r.cut)}</li>`).join("")}</ul>`:""}</details>`;
+  return `<details class="wcl-coverage"><summary>${current}/${specs.length} ${esc(role==="All"?"specs":role+" specs")} with verified usable samples${gapCounts.length?` · ${esc(gapCounts.join(" · "))}`:""}${dates.length?` · checked ${esc(dates[0].slice(0,10))}${dates.at(-1).slice(0,10)!==dates[0].slice(0,10)?`–${esc(dates.at(-1).slice(0,10))}`:""} UTC`:attempted&&!wclNoneYet()?` · last collection attempt ${esc(attempted.slice(0,10))} UTC`:""}</summary><p>${leaderboardExplanation()} Raid uses Mythic bosses; M+ uses exactly +10, with mixed affixes and dates.</p>${gaps.length?`<ul class="wcl-gaps">${gaps.map(r=>`<li><b>${esc(r.s.spec)} ${esc(r.s.class)}</b><span class="wcl-status">${esc(wclStatusText(r))}${r.cut?.entries!=null?` (n=${esc(r.cut.entries)})`:""}</span>${wclDatesHTML(r.metric,r.cut)}</li>`).join("")}</ul>`:""}</details>`;
 }
 function leaderboardSampleHTML(m){
   const sample = m.sample;
