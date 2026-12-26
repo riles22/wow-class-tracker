@@ -207,7 +207,7 @@
     .rolelinks a,.rankings a,summary{min-height:44px}
     .readings a{display:inline-block; min-height:26px; line-height:26px}
     .brand{min-height:44px}
-    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
+    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a, .cta span a{display:inline-block; min-height:26px; line-height:26px}
   }
   @media(max-width:560px){
     .bar-in{gap:6px; padding-block:8px}
@@ -215,6 +215,9 @@
     .brand{font-size:15px; gap:5px}
     .gameswitch{font-size:12px}
     .gameswitch > *{padding-inline:8px}
+    /* Role pages on a phone: the Compare box doubled every row, so it waits for a wider screen
+       (owner decision 2026-12-25). Each spec's own page keeps its Compare links. */
+    .rank-spec .pair-link,.pair-hint{display:none}
     .pairs > span{display:grid; grid-template-columns:56px minmax(0,1fr); width:100%}
     table{font-size:12.5px}
     th,td{padding:8px 8px}
@@ -257,8 +260,8 @@
   <p class="kicker">Tank · WoW Midnight Season 2 (12.1)</p>
 
   <p class="lede">On the Season 2 consensus, Guardian Druid is <span class="tier t-a" data-letter="lede-raid">A</span> in raid (#3 of 6) and <span class="tier t-s" data-letter="lede-mplus">S</span> in Mythic+ (#2 of 6), among tanks. Latest snapshot <time datetime="2026-12-25">2026-12-25</time>.<span class="recent"><time datetime="2026-12-18">2026-12-18</time> – <time datetime="2026-12-25">2026-12-25</time> · Raid scored 70 on both dates and Mythic+ scored 91 on both dates.</span></p>
-<p class="note" data-list-impact>Without Method, raid would stay <b>A (69/100)</b> and Mythic+ would be <b>A+ (87/100)</b>.<br><a href="../#spec=druid-guardian&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
-<p class="cta"><a class="open" href="../#spec=druid-guardian">Open Guardian Druid in the tracker</a><span>See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports.</span></p>
+<p class="note" data-list-impact>Method's raid list is from <time datetime="2026-08-10">August 10</time>, before Season 2 opened. Without Method, raid would stay <b>A (69/100)</b> and Mythic+ would be <b>A+ (87/100)</b>.<br><a href="../#spec=druid-guardian&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
+<p class="cta"><a class="open" href="../#spec=druid-guardian">Open Guardian Druid in the tracker</a><span><a href="../#src=projection&amp;era=ptr&amp;spec=druid-guardian">See the 12.2 PTR forecast</a> and check for patch notes, expert takes and bug reports.</span></p>
 
 <nav class="pairs" aria-label="Compare specs"><b>Closest scores among tanks</b><span>Raid <a class="pair-link" href="../#cmp=druid-guardian,warrior-protection" aria-label="Compare with Protection Warrior · Raid · Guardian Druid" title="Compare Guardian Druid with Protection Warrior · Raid">Compare with Protection Warrior</a></span><span>Mythic+ <a class="pair-link" href="../#cmp=druid-guardian,death-knight-blood" aria-label="Compare with Blood Death Knight · Mythic+ · Guardian Druid" title="Compare Guardian Druid with Blood Death Knight · Mythic+">Compare with Blood Death Knight</a></span></nav>
 
@@ -280,7 +283,7 @@
 <p class="note">Consensus letter by mean score: <b>S</b> from 88 · <b>A+</b> from 74 · <b>A</b> from 58 · <b>B</b> from 40 · <b>C</b> from 0. <b>±</b> marks lists 40 or more points apart. A dash means the list does not rank this spec there, or its page does not describe Season 2 and is not counted.</p>
 <ul class="about">
 <li><b>Icy Veins</b>: A guide site&#39;s own letter grades for the live patch, written by its spec authors. Editorial judgement, not measured play.</li>
-<li><b>Method</b>: Method raiders assess race-to-world-first performance. Tactyks ranks Mythic+ specs separately.</li>
+<li><b>Method</b>: Raid list published August 10 from test-realm raids, before Season 2 opened. Tactyks ranks Mythic+ separately.</li>
 <li><b>Wowhead</b>: Letter grades from a large guide site, written per role and bracket by its guide authors.</li>
 <li><b>Archon</b>: Archon ranks logged play. Raid grades use Mythic throughput, and Mythic+ grades use score. Popularity is shown separately.</li>
 </ul>
@@ -291,7 +294,7 @@
 
 <section aria-labelledby="h-opinions"><h2 id="h-opinions">Expert commentary</h2><p class="note">Selected opinions from this season. Only tier lists count toward the consensus.</p><ul class="readings"><li><a href="https://youtu.be/vL4TdeyRpBw?t=344" rel="noopener">izen (Izenhart)</a> · <time datetime="2026-11-24">2026-11-24</time> · Mythic+<br>He says Guardian has only about a quarter to a third of Blood&#39;s popularity in the very highest keys but is the more popular tank across the larger base of lower keys, and that the gap from Guardian down to the remaining tanks is roughly 200 to 250 score.</li><li><a href="https://youtu.be/P-FidfzJWag?t=81" rel="noopener">YoDaTV</a> · <time datetime="2026-10-23">2026-10-23</time> · Mythic+<br>He says Guardian caps lower than Blood DK but is easier to play, and is the only good tank with a poison dispel, which helps slightly off-meta groups without a Holy Paladin.</li></ul></section>
 
-<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><ul class="readings"><li><a href="https://www.wowhead.com/news/many-labyrinth-bug-fixes-patch-12-1-5-hotfixes-383424" rel="noopener">Hotfix</a> · <time datetime="2026-10-14">2026-10-14</time><br>— Fixed an issue causing Rebirth in Bear Form to have an incorrect mana cost; Fixed an issue preventing the Bear Form version of Heart of the Wild from being cast; Fixed an issue causing Persistence to grant an incorrect amount of armor.</li></ul></section>
+<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><p class="note">Newest changes only. The full list is in the tracker.</p><ul class="readings"><li><a href="https://www.wowhead.com/news/many-labyrinth-bug-fixes-patch-12-1-5-hotfixes-383424" rel="noopener">Hotfix</a> · <time datetime="2026-10-14">2026-10-14</time><br>Fixed an issue causing Rebirth in Bear Form to have an incorrect mana cost; Fixed an issue preventing the Bear Form version of Heart of the Wild from being cast; Fixed an issue causing Persistence to grant an incorrect amount of armor.</li><li><a href="https://us.forums.blizzard.com/en/wow/t/class-tuning-incoming-september-22/2354340" rel="noopener">Tuning notes</a> · <time datetime="2026-09-18">2026-09-18</time><br>Druid (class-wide) — Hero Talents, Wildstalker: Bursting Growth damage increased by 15% (PvE only).</li></ul></section>
 
 <section aria-labelledby="h-numbers">
 <h2 id="h-numbers">Season 2 numbers</h2>

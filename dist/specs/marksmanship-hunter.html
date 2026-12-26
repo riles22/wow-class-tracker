@@ -207,7 +207,7 @@
     .rolelinks a,.rankings a,summary{min-height:44px}
     .readings a{display:inline-block; min-height:26px; line-height:26px}
     .brand{min-height:44px}
-    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
+    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a, .cta span a{display:inline-block; min-height:26px; line-height:26px}
   }
   @media(max-width:560px){
     .bar-in{gap:6px; padding-block:8px}
@@ -215,6 +215,9 @@
     .brand{font-size:15px; gap:5px}
     .gameswitch{font-size:12px}
     .gameswitch > *{padding-inline:8px}
+    /* Role pages on a phone: the Compare box doubled every row, so it waits for a wider screen
+       (owner decision 2026-12-25). Each spec's own page keeps its Compare links. */
+    .rank-spec .pair-link,.pair-hint{display:none}
     .pairs > span{display:grid; grid-template-columns:56px minmax(0,1fr); width:100%}
     table{font-size:12.5px}
     th,td{padding:8px 8px}
@@ -257,8 +260,8 @@
   <p class="kicker">DPS · WoW Midnight Season 2 (12.1)</p>
 
   <p class="lede">On the Season 2 consensus, Marksmanship Hunter is <span class="tier t-aplus" data-letter="lede-raid">A+</span> in raid (tied for #3 of 27) and <span class="tier t-b" data-letter="lede-mplus">B</span> in Mythic+ (tied for #18 of 27), among DPS specs. Latest snapshot <time datetime="2026-12-25">2026-12-25</time>.<span class="recent"><time datetime="2026-12-18">2026-12-18</time> – <time datetime="2026-12-25">2026-12-25</time> · Raid scored 81 on both dates and Mythic+ scored 48 on both dates.</span></p>
-<p class="note" data-list-impact>Without Method, raid would stay <b>A+ (84/100)</b> and Mythic+ would stay <b>B (47/100)</b>.<br><a href="../#spec=hunter-marksmanship&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
-<p class="cta"><a class="open" href="../#spec=hunter-marksmanship">Open Marksmanship Hunter in the tracker</a><span>See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports.</span></p>
+<p class="note" data-list-impact>Method's raid list is from <time datetime="2026-08-10">August 10</time>, before Season 2 opened. Without Method, raid would stay <b>A+ (84/100)</b> and Mythic+ would stay <b>B (47/100)</b>.<br><a href="../#spec=hunter-marksmanship&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
+<p class="cta"><a class="open" href="../#spec=hunter-marksmanship">Open Marksmanship Hunter in the tracker</a><span><a href="../#src=projection&amp;era=ptr&amp;spec=hunter-marksmanship">See the 12.2 PTR forecast</a> and check for patch notes, expert takes and bug reports.</span></p>
 
 <nav class="pairs" aria-label="Compare specs"><b>Closest scores among DPS specs</b><span>Raid <a class="pair-link" href="../#cmp=hunter-marksmanship,priest-shadow" aria-label="Compare with Shadow Priest · Raid · Marksmanship Hunter" title="Compare Marksmanship Hunter with Shadow Priest · Raid">Compare with Shadow Priest</a></span><span>Mythic+ <a class="pair-link" href="../#cmp=hunter-marksmanship,druid-balance" aria-label="Compare with Balance Druid · Mythic+ · Marksmanship Hunter" title="Compare Marksmanship Hunter with Balance Druid · Mythic+">Compare with Balance Druid</a></span></nav>
 
@@ -280,7 +283,7 @@
 <p class="note">Consensus letter by mean score: <b>S</b> from 88 · <b>A+</b> from 74 · <b>A</b> from 58 · <b>B</b> from 40 · <b>C</b> from 0. <b>±</b> marks lists 40 or more points apart. A dash means the list does not rank this spec there, or its page does not describe Season 2 and is not counted.</p>
 <ul class="about">
 <li><b>Icy Veins</b>: A guide site&#39;s own letter grades for the live patch, written by its spec authors. Editorial judgement, not measured play.</li>
-<li><b>Method</b>: Method raiders assess race-to-world-first performance. Tactyks ranks Mythic+ specs separately.</li>
+<li><b>Method</b>: Raid list published August 10 from test-realm raids, before Season 2 opened. Tactyks ranks Mythic+ separately.</li>
 <li><b>Wowhead</b>: Letter grades from a large guide site, written per role and bracket by its guide authors.</li>
 <li><b>Archon</b>: Archon ranks logged play. Raid grades use Mythic throughput, and Mythic+ grades use score. Popularity is shown separately.</li>
 </ul>
@@ -291,7 +294,7 @@
 
 <section aria-labelledby="h-opinions"><h2 id="h-opinions">Expert commentary</h2><p class="note">Selected opinions from this season. Only tier lists count toward the consensus.</p><ul class="readings"><li><a href="https://youtu.be/G6xbA6g_rvw?t=374" rel="noopener">Zorthas</a> · <time datetime="2026-11-13">2026-11-13</time><br>He says 12.1.5 removed the talent that let Rapid Fire consume a proc automatically, which the whole rotation was built around, and replaced it with flat damage: a 7% DPS loss by his figure with no compensation, and a rotation everyone had to relearn mid-season. He gave up his own Marksmanship raid alt after the patch, and objects that the spec is reworked every season and again between seasons.</li><li><a href="https://youtu.be/ZlqJuSOXVPc?t=90" rel="noopener">Dalaran Gaming</a> · <time datetime="2026-10-24">2026-10-24</time><br>He says the Trick Shots, Explosive Shot and Volley buffs target Marksmanship&#39;s weak AoE and should make it a little better on raw output. Supersedes his 2026-10-05 12.1.5 PTR preview read, now that the patch is live.</li></ul></section>
 
-<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><ul class="readings"><li><a href="https://www.wowhead.com/news=384136/omnium-folio-fixed-and-talebound-gamepad-support-midnight-patch-12-1-7-hotfixes" rel="noopener">Hotfix</a> · <time datetime="2026-12-07">2026-12-07</time><br>Hunter (class-wide) — Hunters with the Animal Companion talent acquired should now have access to their bonus pet slot in the Stable UI.</li></ul></section>
+<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><p class="note">Newest changes only. The full list is in the tracker.</p><ul class="readings"><li><a href="https://www.wowhead.com/news=384136/omnium-folio-fixed-and-talebound-gamepad-support-midnight-patch-12-1-7-hotfixes" rel="noopener">Hotfix</a> · <time datetime="2026-12-07">2026-12-07</time><br>Hunter (class-wide) — Hunters with the Animal Companion talent acquired should now have access to their bonus pet slot in the Stable UI.</li><li><a href="https://us.forums.blizzard.com/en/wow/t/class-tuning-incoming-october-27/2390748" rel="noopener">Tuning notes</a> · <time datetime="2026-10-23">2026-10-23</time><br>Trick Shots now increases the ricochet damage of Aimed Shot and Rapid Fire by 85% (was 75%); Explosive Shot damage increased by 10%; Volley damage increased by 10%.</li></ul></section>
 
 <section aria-labelledby="h-bugs"><h2 id="h-bugs">Known bugs and fixes</h2><p class="note">These reports do not affect rankings. Patch notes checked through <time datetime="2026-12-22">2026-12-22</time>.</p><h3>12.2 PTR · Test realm only</h3><ul class="readings"><li data-bug="open"><b>Open · Season 3 2-set: a Lock and Load proc during a Steady Shot or Aimed Shot cast gives no Void Shot</b><br>Development-notes post 11 resolved several issues when Lock and Load is gained while casting Aimed Shot; it does not mention Steady Shot.<small>Patch 12.2 · Reported <time datetime="2026-12-04">2026-12-04</time> · Trueshot Lodge #mm-ptr — Discord</small></li><li data-bug="fixed"><b>Fixed <a href="https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11" rel="noopener"><time datetime="2026-12-22">2026-12-22</time></a> · Void Shot critical strikes do not trigger Blood Fletching</b><br>Azortharion says simulations that leave the bug out favour a different build.<small>Patch 12.2 · Reported <time datetime="2026-12-12">2026-12-12</time> · Azortharion (Trueshot Lodge #mm-ptr) — Discord</small></li></ul></section>
 

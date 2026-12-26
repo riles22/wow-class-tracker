@@ -207,7 +207,7 @@
     .rolelinks a,.rankings a,summary{min-height:44px}
     .readings a{display:inline-block; min-height:26px; line-height:26px}
     .brand{min-height:44px}
-    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
+    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a, .cta span a{display:inline-block; min-height:26px; line-height:26px}
   }
   @media(max-width:560px){
     .bar-in{gap:6px; padding-block:8px}
@@ -215,6 +215,9 @@
     .brand{font-size:15px; gap:5px}
     .gameswitch{font-size:12px}
     .gameswitch > *{padding-inline:8px}
+    /* Role pages on a phone: the Compare box doubled every row, so it waits for a wider screen
+       (owner decision 2026-12-25). Each spec's own page keeps its Compare links. */
+    .rank-spec .pair-link,.pair-hint{display:none}
     .pairs > span{display:grid; grid-template-columns:56px minmax(0,1fr); width:100%}
     table{font-size:12.5px}
     th,td{padding:8px 8px}
@@ -257,8 +260,8 @@
   <p class="kicker">DPS · WoW Midnight Season 2 (12.1)</p>
 
   <p class="lede">On the Season 2 consensus, Outlaw Rogue is <span class="tier t-b" data-letter="lede-raid">B</span> in raid (tied for #24 of 27) and <span class="tier t-a" data-letter="lede-mplus">A</span> in Mythic+ (tied for #12 of 27), among DPS specs. Latest snapshot <time datetime="2026-12-25">2026-12-25</time>.<span class="recent"><time datetime="2026-12-18">2026-12-18</time> – <time datetime="2026-12-25">2026-12-25</time> · Raid rose from 39 to 45 and Mythic+ scored 65 on both dates.</span></p>
-<p class="note" data-list-impact>Without Method, raid would stay <b>B (43/100)</b> and Mythic+ would stay <b>A (62/100)</b>.<br><a href="../#spec=rogue-outlaw&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
-<p class="cta"><a class="open" href="../#spec=rogue-outlaw">Open Outlaw Rogue in the tracker</a><span>See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports.</span></p>
+<p class="note" data-list-impact>Method's raid list is from <time datetime="2026-08-10">August 10</time>, before Season 2 opened. Without Method, raid would stay <b>B (43/100)</b> and Mythic+ would stay <b>A (62/100)</b>.<br><a href="../#spec=rogue-outlaw&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
+<p class="cta"><a class="open" href="../#spec=rogue-outlaw">Open Outlaw Rogue in the tracker</a><span><a href="../#src=projection&amp;era=ptr&amp;spec=rogue-outlaw">See the 12.2 PTR forecast</a> and check for patch notes, expert takes and bug reports.</span></p>
 
 <nav class="pairs" aria-label="Compare specs"><b>Closest scores among DPS specs</b><span>Raid and Mythic+ <a class="pair-link" href="../#cmp=rogue-outlaw,druid-feral" aria-label="Compare with Feral Druid · Raid and Mythic+ · Outlaw Rogue" title="Compare Outlaw Rogue with Feral Druid · Raid and Mythic+">Compare with Feral Druid</a></span></nav>
 
@@ -280,7 +283,7 @@
 <p class="note">Consensus letter by mean score: <b>S</b> from 88 · <b>A+</b> from 74 · <b>A</b> from 58 · <b>B</b> from 40 · <b>C</b> from 0. <b>±</b> marks lists 40 or more points apart. A dash means the list does not rank this spec there, or its page does not describe Season 2 and is not counted.</p>
 <ul class="about">
 <li><b>Icy Veins</b>: A guide site&#39;s own letter grades for the live patch, written by its spec authors. Editorial judgement, not measured play.</li>
-<li><b>Method</b>: Method raiders assess race-to-world-first performance. Tactyks ranks Mythic+ specs separately.</li>
+<li><b>Method</b>: Raid list published August 10 from test-realm raids, before Season 2 opened. Tactyks ranks Mythic+ separately.</li>
 <li><b>Wowhead</b>: Letter grades from a large guide site, written per role and bracket by its guide authors.</li>
 <li><b>Archon</b>: Archon ranks logged play. Raid grades use Mythic throughput, and Mythic+ grades use score. Popularity is shown separately.</li>
 </ul>
@@ -291,7 +294,7 @@
 
 <section aria-labelledby="h-opinions"><h2 id="h-opinions">Expert commentary</h2><p class="note">Selected opinions from this season. Only tier lists count toward the consensus.</p><ul class="readings"><li><a href="https://youtu.be/NARw20LSu00?t=867" rel="noopener">izen (Izenhart)</a> · <time datetime="2026-10-18">2026-10-18</time><br>He says Outlaw is losing out to the other two rogue specs: weak in the raid, even on the later bosses, and near the bottom of Mythic+ with little place in the popular compositions.</li><li><a href="https://youtu.be/4Y_CUMgHwp8?t=282" rel="noopener">Musguete</a> · <time datetime="2026-09-14">2026-09-14</time><br>He reads Outlaw as very good in both brackets while explaining why it is rarely played. In keys the Season 2 tier set&#39;s global-cooldown reduction on finishers gives him near-guaranteed Adrenaline Rush on every pack, the damage is consistent in AoE and single target, and on the all-dungeon boards the top Rogue parse is an Outlaw — he says it can be the best of the three overall in a physical comp, but it is the hardest to learn, which is why he does not recommend it as the default. In raid he calls the single target very good and consistent and reads it as still ahead of Assassination on the two-week boss boards, though behind Subtlety; the reasons it is not brought are that its gear is spec-specific (an Outlaw cannot swap specs the way a Subtlety player can go Assassination) and that it was never played in the race, so prog teams reach for the other two unless a fight specifically wants it. He states outright that Outlaw&#39;s popularity is &#39;awful&#39; and that it deserves more love.</li></ul></section>
 
-<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><ul class="readings"><li><a href="https://us.forums.blizzard.com/en/wow/t/1215-content-update-notes/2368213" rel="noopener">Patch notes</a> · <time datetime="2026-10-13">2026-10-13</time><br>Rogue (class-wide) — Shiv no longer incorrectly plays an impact visual on the Rogue.<br>— Deft Maneuvers updated (dev note: a little cheaper to maintain Blade Flurry against small numbers of extra targets): it no longer increases Blade Flurry&#39;s Energy cost by 30, and instead increases it by 5 per target hit, up to 30.</li><li><a href="https://www.wowhead.com/news=382799/wildfire-bomb-glory-of-the-vanguard-and-more-class-bugfixes-in-todays-hotfixes" rel="noopener">Hotfix</a> · <time datetime="2026-09-10">2026-09-10</time><br>Rogue (class-wide) — Both versions of Thistle Tea can now be tracked in the Cooldown Manager.</li></ul></section>
+<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><p class="note">Newest changes only. The full list is in the tracker.</p><ul class="readings"><li><a href="https://us.forums.blizzard.com/en/wow/t/1215-content-update-notes/2368213" rel="noopener">Patch notes</a> · <time datetime="2026-10-13">2026-10-13</time><br>Rogue (class-wide) — Shiv no longer incorrectly plays an impact visual on the Rogue.<br>Deft Maneuvers updated (dev note: a little cheaper to maintain Blade Flurry against small numbers of extra targets): it no longer increases Blade Flurry&#39;s Energy cost by 30, and instead increases it by 5 per target hit, up to 30.</li><li><a href="https://www.wowhead.com/news=382799/wildfire-bomb-glory-of-the-vanguard-and-more-class-bugfixes-in-todays-hotfixes" rel="noopener">Hotfix</a> · <time datetime="2026-09-10">2026-09-10</time><br>Rogue (class-wide) — Both versions of Thistle Tea can now be tracked in the Cooldown Manager.</li></ul></section>
 
 <section aria-labelledby="h-numbers">
 <h2 id="h-numbers">Season 2 numbers</h2>

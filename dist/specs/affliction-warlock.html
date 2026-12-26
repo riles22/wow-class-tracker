@@ -207,7 +207,7 @@
     .rolelinks a,.rankings a,summary{min-height:44px}
     .readings a{display:inline-block; min-height:26px; line-height:26px}
     .brand{min-height:44px}
-    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a{display:inline-block; min-height:26px; line-height:26px}
+    .crumbs a, .speclinks a, .when a, .msrc a, .note a, .fine a, .cta span a{display:inline-block; min-height:26px; line-height:26px}
   }
   @media(max-width:560px){
     .bar-in{gap:6px; padding-block:8px}
@@ -215,6 +215,9 @@
     .brand{font-size:15px; gap:5px}
     .gameswitch{font-size:12px}
     .gameswitch > *{padding-inline:8px}
+    /* Role pages on a phone: the Compare box doubled every row, so it waits for a wider screen
+       (owner decision 2026-12-25). Each spec's own page keeps its Compare links. */
+    .rank-spec .pair-link,.pair-hint{display:none}
     .pairs > span{display:grid; grid-template-columns:56px minmax(0,1fr); width:100%}
     table{font-size:12.5px}
     th,td{padding:8px 8px}
@@ -257,8 +260,8 @@
   <p class="kicker">DPS · WoW Midnight Season 2 (12.1)</p>
 
   <p class="lede">On the Season 2 consensus, Affliction Warlock is <span class="tier t-a" data-letter="lede-raid">A</span> in raid (tied for #14 of 27) and <span class="tier t-c" data-letter="lede-mplus">C</span> in Mythic+ (tied for #26 of 27), among DPS specs. Latest snapshot <time datetime="2026-12-25">2026-12-25</time>.<span class="recent"><time datetime="2026-12-18">2026-12-18</time> – <time datetime="2026-12-25">2026-12-25</time> · Raid scored 67 on both dates and Mythic+ scored 33 on both dates.</span></p>
-<p class="note" data-list-impact>Without Method, raid would stay <b>A (73/100)</b> and Mythic+ would stay <b>C (35/100)</b>.<br><a href="../#spec=warlock-affliction&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
-<p class="cta"><a class="open" href="../#spec=warlock-affliction">Open Affliction Warlock in the tracker</a><span>See the 12.2 PTR forecast and check for patch notes, expert takes and bug reports.</span></p>
+<p class="note" data-list-impact>Method's raid list is from <time datetime="2026-08-10">August 10</time>, before Season 2 opened. Without Method, raid would stay <b>A (73/100)</b> and Mythic+ would stay <b>C (35/100)</b>.<br><a href="../#spec=warlock-affliction&amp;fresh=1">View rankings without outdated lists</a> · <a href="#h-ratings">Source details</a></p>
+<p class="cta"><a class="open" href="../#spec=warlock-affliction">Open Affliction Warlock in the tracker</a><span><a href="../#src=projection&amp;era=ptr&amp;spec=warlock-affliction">See the 12.2 PTR forecast</a> and check for patch notes, expert takes and bug reports.</span></p>
 
 <nav class="pairs" aria-label="Compare specs"><b>Closest scores among DPS specs</b><span>Raid <a class="pair-link" href="../#cmp=warlock-affliction,mage-frost" aria-label="Compare with Frost Mage · Raid · Affliction Warlock" title="Compare Affliction Warlock with Frost Mage · Raid">Compare with Frost Mage</a></span><span>Mythic+ <a class="pair-link" href="../#cmp=warlock-affliction,mage-fire" aria-label="Compare with Fire Mage · Mythic+ · Affliction Warlock" title="Compare Affliction Warlock with Fire Mage · Mythic+">Compare with Fire Mage</a></span></nav>
 
@@ -280,7 +283,7 @@
 <p class="note">Consensus letter by mean score: <b>S</b> from 88 · <b>A+</b> from 74 · <b>A</b> from 58 · <b>B</b> from 40 · <b>C</b> from 0. <b>±</b> marks lists 40 or more points apart. A dash means the list does not rank this spec there, or its page does not describe Season 2 and is not counted.</p>
 <ul class="about">
 <li><b>Icy Veins</b>: A guide site&#39;s own letter grades for the live patch, written by its spec authors. Editorial judgement, not measured play.</li>
-<li><b>Method</b>: Method raiders assess race-to-world-first performance. Tactyks ranks Mythic+ specs separately.</li>
+<li><b>Method</b>: Raid list published August 10 from test-realm raids, before Season 2 opened. Tactyks ranks Mythic+ separately.</li>
 <li><b>Wowhead</b>: Letter grades from a large guide site, written per role and bracket by its guide authors.</li>
 <li><b>Archon</b>: Archon ranks logged play. Raid grades use Mythic throughput, and Mythic+ grades use score. Popularity is shown separately.</li>
 </ul>
@@ -291,7 +294,7 @@
 
 <section aria-labelledby="h-opinions"><h2 id="h-opinions">Expert commentary</h2><p class="note">Selected opinions from this season. Only tier lists count toward the consensus.</p><ul class="readings"><li><a href="https://youtu.be/GDCit6vtR1c?t=488" rel="noopener">Kalamazi</a> · <time datetime="2026-10-24">2026-10-24</time> · Raid<br>He calls the 20% Unstable Affliction buff the change Affliction has needed for months and puts it at roughly a 4.5% single-target gain (about 237k to 249k on the profile he adjusted), which he says could make Affliction the best Warlock option on single-target fights. He expects it on the most single-target raid encounters and on burn phases where it already does well, but says Demonology stays the pick on stack-cleave fights, because Affliction cannot keep single-target damage while spreading Seed, and the spec still needs a talent overhaul in 12.2.</li><li><a href="https://youtu.be/YUpQ1W71a9Y?t=862" rel="noopener">izen (Izenhart)</a> · <time datetime="2026-10-24">2026-10-24</time><br>He calls Affliction one of the two poor Warlock specs: the 20% Unstable Affliction buff is a single-target change that does little in keys, and its single target has been reasonably poor in the raid too.</li></ul></section>
 
-<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><ul class="readings"><li><a href="https://www.wowhead.com/news=383599/more-labyrinth-and-class-bug-fixes-patch-12-1-5-hotfixes-for-october-26th" rel="noopener">Hotfix</a> · <time datetime="2026-10-26">2026-10-26</time><br>— Fixed an issue where the Cooldown Manager would sometimes not display Summon Darkglare correctly.</li></ul></section>
+<section aria-labelledby="h-live"><h2 id="h-live">Live updates</h2><p class="note">Newest changes only. The full list is in the tracker.</p><ul class="readings"><li><a href="https://www.wowhead.com/news=383599/more-labyrinth-and-class-bug-fixes-patch-12-1-5-hotfixes-for-october-26th" rel="noopener">Hotfix</a> · <time datetime="2026-10-26">2026-10-26</time><br>Fixed an issue where the Cooldown Manager would sometimes not display Summon Darkglare correctly.</li><li><a href="https://us.forums.blizzard.com/en/wow/t/class-tuning-incoming-october-27/2390748" rel="noopener">Tuning notes</a> · <time datetime="2026-10-23">2026-10-23</time><br>Unstable Affliction damage increased by 20% (PvE only).</li></ul></section>
 
 <section aria-labelledby="h-bugs"><h2 id="h-bugs">Known bugs and fixes</h2><p class="note">These reports do not affect rankings. Patch notes checked through <time datetime="2026-12-22">2026-12-22</time>.</p><h3>12.2 PTR · Test realm only</h3><ul class="readings"><li data-bug="open"><b>Open · With the redesigned Shatter Soul, Haunt&#39;s cooldown sometimes resets at random</b><br>Found by Kalamazi while testing development-notes post 10. Recasting Haunt while it is still active was then named as the trigger. Reported fixed in Council of the Black Harvest #affliction on 2026-12-22, after post 11; no official note says so yet.<small>Patch 12.2 · Reported <time datetime="2026-12-16">2026-12-16</time> · <a href="https://youtu.be/tT3KO-tzEo8?t=90" rel="noopener">Source report</a></small></li><li data-bug="open"><b>Open · Summon Darkglare&#39;s aura is removed early</b><br>Reported as still present after development-notes post 8, and again by Kalamazi on 2026-12-16 after post 10: the shorter Darkglare&#39;s 10-second window overrides the 20 seconds of the main one. Reported again on 2026-12-22, after post 11.<small>Patch 12.2 · Reported <time datetime="2026-12-08">2026-12-08</time> · Council of the Black Harvest #affliction — Discord</small></li><li data-bug="open"><b>Open · Seed of Corruption has no effect on the new Shatter Soul talent</b><br>Found while testing development-notes post 8.<small>Patch 12.2 · Reported <time datetime="2026-12-08">2026-12-08</time> · Council of the Black Harvest #affliction — Discord</small></li><li data-bug="fixed"><b>Fixed <a href="https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11" rel="noopener"><time datetime="2026-12-22">2026-12-22</time></a> · Mystic Vulnerability still increases damage taken per stack of Unstable Affliction and Wither</b><br>Development-notes post 9 fixed the same problem for Agony. Kalamazi expects a fix to lower the spec&#39;s damage noticeably. Post 11 fixed the Wither part and says the scaling with Unstable Affliction stacks is intended.<small>Patch 12.2 · Reported <time datetime="2026-12-16">2026-12-16</time> · <a href="https://youtu.be/tT3KO-tzEo8?t=1219" rel="noopener">Source report</a></small></li></ul></section>
 
