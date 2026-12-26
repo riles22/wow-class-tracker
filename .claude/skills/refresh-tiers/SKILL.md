@@ -82,7 +82,8 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
    two different days agree, and the second read is what confirms it. The command lists the
    letters it is holding. Never edit `pendingRatings` or force one through.
 5. `node src/stamp-sources.mjs <stamps.json>` writes each passed page's `snapshot`, `published` and
-   `seasonVerified` to `data/sources.json`. A moved URL is corrected there by hand.
+   `seasonVerified` to `data/sources.json`. A page that has moved keeps its stored URL: name the old
+   and the new address in the report. Correcting it is a reviewed edit, and both gates refuse it here.
 5b. **If this run changed ANY `seasonVerified` value, run `node src/freeze-season.mjs` BEFORE the
    verify below.** An outlet that moves ahead drops out of the consensus, and unless its final
    live-season letters are saved first, the page reports a registry change as spec movement. The

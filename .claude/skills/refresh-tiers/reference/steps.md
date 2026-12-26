@@ -59,8 +59,8 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
    different days agree (`consensus.twoReadSources`), and the second read is what confirms it. The
    command lists the letters it is holding. Never edit `pendingRatings` or force one through.
 5. `node src/stamp-sources.mjs <stamps.json>` writes each passed page's `snapshot`,
-   `published` and `seasonVerified` to `data/sources.json`. A moved URL is still corrected
-   there by hand.
+   `published` and `seasonVerified` to `data/sources.json`. A moved URL is a reviewed edit: Gate 0
+   has refused one since it was written, and `gates:local` does since 2026-12-26.
 5b. **If this run changed ANY `seasonVerified` value, run `node src/freeze-season.mjs`
    BEFORE the verify below** (audit 2026-08-14 — this step was missing entirely, which is
    how a standalone tier refresh could publish phantom movement). Step 4's era-verify is the
