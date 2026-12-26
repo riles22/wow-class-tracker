@@ -16,6 +16,7 @@ import { HOME_GZIP_LIMIT_KIB, gzipKiB } from "../src/page-weight.mjs";
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "../src/indexnow.mjs";
 import { FONT_ASSETS, FONT_FILES } from "../src/fonts.mjs";
 import { readPageData } from "../src/payload-pack.mjs";
+import { entryHeadline } from "../src/opinions.mjs";
 import { ISSUES_URL, SITE_NOTICE_TOKEN, TRADEMARK_NOTICE, contactNoticeHTML, siteNoticeLinesHTML } from "../src/site-notice.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -100,8 +101,9 @@ test("build produces the tracker and fetchable launcher icons", async () => {
     const published = readPageData(html);
     assert.ok(Array.isArray(published.creatorCredits), "publication must carry credits from the complete archive");
     const full = buildPayload(await loadData(root));
-    assert.deepEqual(published.ptrBuilds.builds, full.ptrBuilds.builds.map(({ highlights, ...entry }) => entry),
-      "the home page avoids shipping a second copy of the patch notes");
+    assert.deepEqual(published.ptrBuilds.builds, full.ptrBuilds.builds.map(({ highlights, ...entry }) => ({ ...entry, label: entryHeadline(entry.label) })),
+      "the home page avoids shipping a second copy of the patch notes, and says of each entry only what it is");
+    assert.ok(published.ptrBuilds.builds.every(b => b.label), "every entry keeps a headline");
     assert.deepEqual(published.specs.map(s => s.buildChanges), full.specs.map(s => s.buildChanges),
       "every scoped patch line stays in the corresponding drawer");
     assert.ok(published.creatorTakes.takes.every(t => !t.superseded) && published.creatorTakes.metaNotes.every(n => !n.superseded),

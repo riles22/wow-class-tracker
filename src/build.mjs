@@ -10,7 +10,7 @@ import path from "node:path";
 import { SET_KEYWORD, validateData, loadData } from "./validate.mjs";
 import { buildPayload, hasForecast, publicationPayload, shownChance, PHASES, PROJECTION_VERSION } from "./render.mjs";
 import { displayedLivePatch } from "./normalize.mjs";
-import { pageOpinions } from "./opinions.mjs";
+import { entryHeadline, latestVideo, pageOpinions } from "./opinions.mjs";
 import { listScenario, tierListLimits } from "./source-reliability.mjs";
 import { NOT_FOUND_PAGE, notFoundHTML } from "./not-found-page.mjs";
 import { gradeContext, movesFrom } from "./grade-context.mjs";
@@ -262,7 +262,8 @@ function compactProjection(cell) {
     : { testing, dummy, ptrList, general, panel, evidenceWeight } };
 }
 export function interactivePayload(payload, phases = PHASES) {
-  const { specs, ptrBuilds, wclCoverage } = payload;
+  const { specs, ptrBuilds, wclCoverage, community, scales } = payload;
+  const named = list => list?.map(cr => cr.latest ? { ...cr, latest: latestVideo(cr.latest) } : cr);
   // Only the home page gets the shorter opinions; the static pages keep reading the full list.
   const { creatorTakes, leftOut } = pageOpinions(payload.creatorTakes, phases);
   return {
@@ -275,8 +276,11 @@ export function interactivePayload(payload, phases = PHASES) {
       projection: spec.projection && Object.fromEntries(Object.entries(spec.projection)
         .map(([bracket, cell]) => [bracket, compactProjection(cell)]))
     })),
-    // The drawer already holds the highlights for each affected spec.
-    ptrBuilds: ptrBuilds && { builds: ptrBuilds.builds.map(({ highlights, ...entry }) => entry) },
+    // The drawer already holds the highlights for each affected spec, and our own notes stay out of the page.
+    ptrBuilds: ptrBuilds && { builds: ptrBuilds.builds.map(({ highlights, ...entry }) => ({ ...entry, label: entryHeadline(entry.label) })) },
+    ...(community ? { community: { ...community, _comment: undefined, classes: community.classes?.map(cls => ({ ...cls, creators: named(cls.creators) })),
+      generalCreators: named(community.generalCreators) } } : {}),
+    ...(scales ? { scales: { ...scales, _comment: undefined } } : {}),
     wclCoverage: wclCoverage && { ...wclCoverage, cuts: wclCoverage.cuts.map(({ reason, ...cut }) => ({
       ...cut, checkedAt: utcDay(cut.checkedAt), ...(cut.status === "success" ? {} : { reason })
     })) }

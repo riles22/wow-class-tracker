@@ -2,7 +2,7 @@
    moves data/creator-takes.json, so nothing below may read it. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { contextParts, pageOpinions, shippedOn } from "../src/opinions.mjs";
+import { contextParts, entryHeadline, latestVideo, pageOpinions, shippedOn } from "../src/opinions.mjs";
 import { interactivePayload } from "../src/build.mjs";
 
 const OPEN = { liveSeason: "s2", liveSince: "2026-08-18", ptr: { marker: "12.2 PTR", label: "12.2 PTR", since: "2026-12-03" } };
@@ -88,4 +88,21 @@ test("the build shortens the home page's opinions only, and never the lists it w
   assert.deepEqual(out.creatorTakes.takes.map(t => [t.claim, t.patchContext, t.contextMore]), [["new", 'Season 2 live — "V"', "On dummies."]]);
   assert.deepEqual(out.specs.map(s => s.olderOpinions), [{ takes: 1, metaNotes: 0 }, undefined]);
   assert.equal("creatorTakes" in interactivePayload({ specs: [] }, BETWEEN), false);
+});
+
+test("a feed entry says what it is, and a creator's newest video is named, without our own log", () => {
+  assert.equal(entryHeadline("12.2 PTR Development Notes, post #11 — tuning for 22 specs (+8% for one). Read from the canonical source: A, topic 1. Logged by the nightly."), "12.2 PTR Development Notes, post #11 — tuning for 22 specs (+8% for one)");
+  assert.equal(entryHeadline("“Raid Tuning Incoming” (A, us.forums topic 240, post 1, read at version 3) — five bosses.  ⚠️ The configured source had not received it."), "“Raid Tuning Incoming” — five bosses");
+  assert.equal(entryHeadline(undefined), "");
+  for (const [stored, shown] of [
+    ["BIG NERF to Unholy! / 12.2 PTR update (3fvR_iH5jAs, 2026-12-22) — distilled 2026-12-23 (local run) into two reads.", "BIG NERF to Unholy! / 12.2 PTR update (2026-12-22)"],
+    ["The FINAL Tierlist... (P-FidfzJWag, 2026-10-23). Distilled 2026-10-23 into nine takes.", "The FINAL Tierlist... (2026-10-23)"],
+    ["Distilled 2026-12-08 from \"Season 3 Overview\" (2026-12-07): calls the set incredible.", "\"Season 3 Overview\" (2026-12-07)"],
+    ["General Hpal Stuff — Server #news (2026-12-04), landed as the writeup. Guide updated 2026-10-13.", "General Hpal Stuff — Server #news (2026-12-04)"],
+    ["Let’s Talk About Void-Scarred... (2026-10-06, GqFmO7zvSTc) — 12.1.5 preview: great tree changes.", "Let’s Talk About Void-Scarred... (2026-10-06) — 12.1.5 preview: great tree changes."],
+    ["Icy Veins Blood DK guide, 2026-06-15 (12.0.7)", "Icy Veins Blood DK guide, 2026-06-15 (12.0.7)"]]) assert.equal(latestVideo(stored), shown);
+  const out = interactivePayload({ specs: [], ptrBuilds: { builds: [{ label: "Notes — one fix. Logged by hand.", highlights: ["x"] }] }, scales: { _comment: "ours", scales: { a: 1 }, consensus: { b: 2 } },
+    community: { _comment: "ours", classes: [{ class: "Mage", creators: [{ name: "Ana", latest: "V (2026-12-01) — distilled today" }, { name: "Ben" }] }], generalCreators: [] } });
+  assert.deepEqual([out.ptrBuilds, out.scales, out.community], [{ builds: [{ label: "Notes — one fix" }] }, { _comment: undefined, scales: { a: 1 }, consensus: { b: 2 } },
+    { _comment: undefined, classes: [{ class: "Mage", creators: [{ name: "Ana", latest: "V (2026-12-01)" }, { name: "Ben" }] }], generalCreators: [] }]);
 });
