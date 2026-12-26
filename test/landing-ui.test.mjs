@@ -146,16 +146,16 @@ test("the grid and a card's grades work before the last script, and its notes fi
   assert.deepEqual(errors, []);
 });
 
-async function checkWidth(page) {
+async function checkWidth(page, limit = 320) {
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
-  assert.ok(width <= 320, `${page.url()} needs ${width}px on a 320px screen`);
+  assert.ok(width <= limit, `${page.url()} needs ${width}px on a ${limit}px screen`);
 }
 
-async function checkTarget(page, link) {
+async function checkTarget(page, link, limit = 320) {
   await link.tap({ trial: true }); // Playwright verifies hit testing, without following the external switch.
   const box = await link.boundingBox();
   assert.ok(box.width >= 44 && box.height >= 44, `${await link.innerText()} is ${box.width} × ${box.height}`);
-  assert.ok(box.x >= 0 && box.x + box.width <= 320, "control fits horizontally");
+  assert.ok(box.x >= 0 && box.x + box.width <= limit, "control fits horizontally");
   assert.ok(await link.evaluate(el => el.tabIndex >= 0), "link is in the tab order");
   // WebKit follows the system preference to skip links when tabbing.
   if (engine === "webkit") {
@@ -201,9 +201,17 @@ test("320px landing links, keyboard comparison and first role filter", { skip },
     const hasMplus = await mplus.count();
     if (hasMplus) await page.locator('a[href="#mplus"]').click();
     const pair = (hasMplus ? mplus : page.locator("a.pair-link")).first();
+    /* On a phone a role page leaves its Compare boxes out, since they doubled every row
+       (owner decision 2026-12-25). A wider screen keeps them, so the trip runs there. */
+    const width = isSpec ? 320 : 768;
+    if (!isSpec) {
+      for (const hidden of await page.locator(".rankings a.pair-link, .pair-hint").all()) assert.equal(await hidden.isVisible(), false);
+      await page.setViewportSize({ width, height: 1024 });
+      assert.ok(await page.locator(".pair-hint").isVisible());
+    }
     if (await pair.count()) {
       assert.ok(await pair.and(page.getByRole("link", { name: /compare .+/i })).isVisible());
-      await checkTarget(page, pair);
+      await checkTarget(page, pair, width);
       const params = new URLSearchParams(new URL(await pair.getAttribute("href"), page.url()).hash.slice(1));
       const target = await pair.getAttribute("id");
       if (isSpec) await page.keyboard.press("Enter");
@@ -219,7 +227,7 @@ test("320px landing links, keyboard comparison and first role filter", { skip },
       assert.equal(await dialog.locator("tbody tr:nth-child(2) th").innerText(), "Consensus · "+activity);
       assert.equal(copied.get("sort") ?? "raid", params.get("sort") ?? "raid");
       await page.locator("#cmp-close:focus").waitFor();
-      await checkWidth(page);
+      await checkWidth(page, width);
       await page.keyboard.press("Escape");
       await dialog.waitFor({ state: "hidden" });
       if(!isSpec){
@@ -238,6 +246,7 @@ test("320px landing links, keyboard comparison and first role filter", { skip },
       assert.equal(canCompare, false, "a rated DPS pair needs a comparison link");
       t.diagnostic(`${path} has no eligible pair`);
     }
+    await page.setViewportSize({ width: 320, height: 812 });
     const ready = await page.evaluate(() => window.rankingsReady);
     assert.ok(ready.count > 0, "rankings are present at DOMContentLoaded");
 

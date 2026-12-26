@@ -4,10 +4,11 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { esc } from "./html-safety.mjs";
 import { PHASES } from "./render.mjs";
+import { openCycle } from "./normalize.mjs";
 import { visitPixelHTML } from "./analytics.mjs";
 import { siteNoticeLinesHTML } from "./site-notice.mjs";
 import { gameSwitchHTML } from "./sister-site.mjs";
-import { BRACKETS, ROLE_PAGES, closestPeer, currentNumbers, letterChip, pairLink, scoreChange,
+import { BRACKETS, ROLE_PAGES, closestPeer, currentNumbers, forecastLabel, letterChip, pairLink, scoreChange,
   seasonNameOf, specPagePlan, staticPageHTML, time } from "./render-spec-page.mjs";
 
 export function roleLinks(current) {
@@ -100,8 +101,11 @@ export function renderRolePage(role, published, { siteUrl, template, phases = PH
   const comparison = period && period.start !== period.end
     ? `${period.reason ? esc(period.reason) + " " : ""}A dash indicates missing data.`
     : "Changes will appear after two comparable snapshots.";
-  const body = `<nav class="rolelinks" aria-label="Jump to rankings"><a href="#raid">Raid</a><a href="#mplus">Mythic+</a>${bosses ? '<a href="#bosses">Results by boss</a>' : ""}</nav>` +
-    `<p class="note">Ranked by the average tier-list score out of 100. Open a spec for sources and history. Choose Compare to see the closest score in the same rankings. ${comparison}</p>` +
+  // A link only: these tables stay the live season's (owner decision 2026-12-25).
+  const forecast = forecastLabel(plan.map(p => p.spec), phases)
+    ? `<p class="cta"><a class="open" href="../#src=projection&amp;era=ptr&amp;role=${role}">${esc(openCycle(phases).patch)} forecast for ${role === "DPS" ? role : role.toLowerCase() + "s"}</a></p>` : "";
+  const body = `${forecast}<nav class="rolelinks" aria-label="Jump to rankings"><a href="#raid">Raid</a><a href="#mplus">Mythic+</a>${bosses ? '<a href="#bosses">Results by boss</a>' : ""}</nav>` +
+    `<p class="note">Ranked by the average tier-list score out of 100. Open a spec for sources and history. <span class="pair-hint">Choose Compare to see the closest score in the same rankings. </span>${comparison}</p>` +
     BRACKETS.map(([b, label]) => rankings(plan, b, label, period)).join("") + bosses + pastAccuracy + roleLinks(role);
   return staticPageHTML(template, {
     __TITLE__: esc(title), __PREVIEW_TITLE__: esc(title),

@@ -1224,6 +1224,7 @@ test("no agent-writable field can inject markup or a handler into the rendered p
           if (tag === "LINK") return !(/^https:\/\//.test(href) || (rel === "preload" && /^\.\.\/fonts\/[a-z-]+\.woff2$/.test(href)) || (rel === "icon" && /^data:image\/svg\+xml,/.test(href)) ||
             (rel === "icon" && href === "/favicon-192.png") || (rel === "apple-touch-icon" && href === "/apple-touch-icon.png"));
           if (href === "../" || href === `../#spec=${hash}` || href === "#main") return false;
+          if (tag === "A" && href === `../#src=projection&era=ptr&spec=${hash}`) return false;
           if (pair && pairs.includes(href)) return false;
           if (tag === "A" && href === `../#spec=${hash}&fresh=1` &&
               document.querySelector("[data-list-impact] a")?.getAttribute("href") === href) return false;
@@ -4968,6 +4969,36 @@ test("spec pages: the link back opens that spec's drawer on the tracker", skipOp
       assert.deepEqual(open.rows, [`${s.spec} ${s.class}`], `${s.spec} ${s.class}: its drawer, and only its drawer, is open`);
       assert.ok(open.url.startsWith(site + "/#"), `on the tracker's one address (${open.url})`);
       assert.deepEqual(errors, [], `page errors: ${errors.join(" | ")}`);
+    } finally { await page.close(); }
+  }
+});
+
+/* 2026-12-25: the static pages link straight to the forecast view while a cycle is open. */
+test("spec and role pages: the forecast link opens the forecast, for that role or that spec", skipOpts, async t => {
+  await ensureBrowser();
+  const data = payload();
+  if (!data.meta.phases?.ptr) { t.skip("no cycle is open, so the pages carry no forecast link"); return; }
+  const site = "https://tracker.test";
+  const cases = [["Mage", "Frost"], ["Priest", "Holy"], ["Death Knight", "Blood"]]
+    .map(([cls, spec]) => data.specs.find(s => s.class === cls && s.spec === spec)).filter(Boolean)
+    .flatMap(s => [{ from: specPageName(s), role: s.role, spec: `${s.spec} ${s.class}` }, { from: `roles/${s.role.toLowerCase()}.html`, role: s.role }]);
+  for (const { from, role, spec } of cases) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    try {
+      await page.route(site + "/**", async route => {
+        const file = await fileFor(new URL(route.request().url()).pathname);
+        return file ? route.fulfill({ contentType: file.type, body: readFileSync(path.join(ROOT, "dist", ...file.name.split("/"))) })
+          : route.fulfill({ status: 404, body: "" });
+      });
+      await page.goto(`${site}/${from}`);
+      await page.locator('a[href^="../#src=projection"]').click();
+      await page.waitForFunction(() => document.documentElement.classList.contains("booted") && document.querySelectorAll(".row").length > 0, null, { timeout: 15000 });
+      const seen = await page.evaluate(() => ({ source: state.source, era: state.era, role: state.role,
+        roles: [...new Set([...document.querySelectorAll(".row[data-idx]")].map(r => SPECS[Number(r.dataset.idx)].role))],
+        open: [...document.querySelectorAll('.row:has(.spec-txt[aria-expanded="true"])')].map(r => { const x = SPECS[Number(r.dataset.idx)]; return `${x.spec} ${x.class}`; }) }));
+      assert.deepEqual([seen.source, seen.era], ["projection", "ptr"], `${from}: the forecast view`);
+      if (spec) assert.deepEqual(seen.open, [spec], `${from}: its own card, and no other`);
+      else assert.deepEqual([seen.role, seen.roles, seen.open], [role, [role], []], `${from}: that role alone`);
     } finally { await page.close(); }
   }
 });

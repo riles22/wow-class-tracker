@@ -511,6 +511,18 @@ export function classifyHighlight(h) {
   return verdicts.size === 1 ? [...verdicts][0] : null;
 }
 
+/* Does this line change the spec, or is it a fix or a cosmetic note? Display only: the spec
+   pages pick the newest real change with it (2026-12-25). It asks less than a direction does,
+   so "duration reduced to 30 seconds (was 1 minute)" counts here though it casts no vote. The
+   feed opens a line with "Bug fixes" when Blizzard gave no tuning value, and then all of it is fixes.
+   Patch notes are often logged with no verb ("Matted Fur absorb +25%"), a talent can be redesigned
+   or replaced, and "a damage buff can now be tracked" is an interface note, not a buff. */
+const STATED_CHANGE = /\b(?:redesigned|reworked|replaced)\b|\(\s*was\b|(?:^|\s)[+−–-]\d[\d.]*%/i;
+const NOT_A_CHANGE = /\btracked\b|\baddressed an issue\b/i;
+export const isTuningLine = h => !/^[—–-]?\s*bug fix(?:es)?\b/i.test(h) &&
+  tallyText(h).replace(DEVELOPERS_NOTE, " ").split(/(?<!\d)[.;](?!\d)/)
+    .some(s => !isBugFixSentence(s) && !NOT_A_CHANGE.test(s) && (TUNING_VERB.test(s) || STATED_CHANGE.test(s)));
+
 /* 12.1 outlook: direction derived from the PTR writeup verdict when present,
    else from the balance of buff/nerf tuning lines in the PTR build feed. The zone-54
    PTR raid-testing rank, when landed, is NAMED in the basis string for context but
