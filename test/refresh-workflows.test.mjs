@@ -67,6 +67,26 @@ npm() { for n in one two; do echo "✖ planted $n  (test/x.test.mjs)"; for i in 
   assert.ok(Math.max(...r.stdout.split("\n").map(l => l.length)) <= 600);
 });
 
+test("a night whose deploy never started says so, instead of a list of green gates (2026-12-26)", t => {
+  const publish = job(workflow("nightly"), "publish"), at = publish.indexOf("- name: Report a failed publish to the pinned issue");
+  assert.match(publish, /- name: Trigger Pages deploy when site inputs changed\n +id: deploy\n/);
+  assert.match(publish.slice(at), /\n +DEPLOY: \$\{\{ steps\.deploy\.outcome \}\}\n/);
+  const script = runBlocks(publish.slice(at))[0].split("\n").slice(1).map(line => line.replace(/^ {10}/, "")).join("\n");
+  const report = outcome => spawnSync("bash", ["-e", "-s"], { encoding: "utf8", input: `
+export DEPLOY=${outcome} ALERT_ISSUE=15 GITHUB_REPOSITORY=owner/repo RUN_URL=https://example.com/run
+RUNNER_TEMP="$(mktemp -d)"; trap 'rm -rf "$RUNNER_TEMP"' EXIT
+npm() { echo "gate npm"; }; node() { echo "gate node"; }
+git() { if [ "$1" = rev-parse ]; then echo 0123456789abcdef0123456789abcdef01234567; fi; }
+gh() { [ "$1 $2 $3 $4 $5 $6" = "issue comment 15 --repo owner/repo --body-file" ] && cat "$7"; }
+` + script });
+  const [down, other] = ["failure", "success"].map(report);
+  if (down.error) return t.skip("bash is not on PATH");
+  assert.deepEqual([down.status, other.status], [0, 0], down.stderr + other.stderr);
+  assert.match(down.stdout, /^### ❌ The night's data is published, but the site was not updated\n[\s\S]*`gh workflow run deploy\.yml --ref master -f commit_sha=0123456789abcdef0123456789abcdef01234567`/);
+  assert.doesNotMatch(down.stdout, /gate/);
+  assert.match(other.stdout, /^### ❌ Nightly publish failed\n[\s\S]*gate npm[\s\S]*gate node/);
+});
+
 test("the rescue prompt keeps the first pass's notes, and no prompt tells the runner to use yt-dlp (2026-12-25)", () => {
   const [, primary, rescue] = job(workflow("nightly"), "refresh").replace(/[ \n]+/g, " ").split(" prompt: | ").map(p => p.split(" - name: ")[0]);
   assert.match(rescue, /data\/run-manifest\.json rewritten, the first pass left its notes in that file's runNotes: read them, keep them and add yours\./);

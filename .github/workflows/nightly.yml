@@ -1162,6 +1162,7 @@ jobs:
       # still have created the run, so it looks for one before it tries again. Unlike that
       # step, three failures end this one red, because the page is then not updated.
       - name: Trigger Pages deploy when site inputs changed
+        id: deploy
         if: steps.commit.outputs.pushed == 'true' && steps.commit.outputs.deploy == 'true'
         timeout-minutes: 5
         env:
@@ -1338,9 +1339,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ALERT_ISSUE: "15"
+          DEPLOY: ${{ steps.deploy.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -uo pipefail
+          # After the push every gate below is green again, so a night whose deploy never started
+          # would be reported without a reason (2026-12-26).
+          if [ "$DEPLOY" = failure ]; then
+            {
+              echo "### ❌ The night's data is published, but the site was not updated"
+              echo
+              echo "Three tries to start the deploy failed, so readers still see the day before. Start it with:"
+              echo
+              echo "\`gh workflow run deploy.yml --ref master -f commit_sha=$(git rev-parse HEAD)\`"
+              echo
+              echo "[Full job log]($RUN_URL)"
+            } > "$RUNNER_TEMP/not-deployed.md"
+            gh issue comment "$ALERT_ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/not-deployed.md" ||
+              echo "::warning::Could not comment on issue $ALERT_ISSUE; the deploy step's log says what to do."
+            exit 0
+          fi
           gates="$RUNNER_TEMP/failure-gates.txt"
           {
             echo "--- Gate 0 (boundary): files the artifact changed ---"
