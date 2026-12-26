@@ -2,20 +2,6 @@
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
   "videos": [
     {
-      "id": "uYcIqWZNGek",
-      "creator": "Kiratank",
-      "title": "PTR PTR PTR, what is meta  !KiraUI Updated. | !site",
-      "published": "2026-12-23",
-      "queuedAt": "2026-12-24"
-    },
-    {
-      "id": "wRa6p0E07iY",
-      "creator": "Awoo",
-      "title": "12.2 PTR M+ keys! Testing new Guardian Druid Builds. Maybe Pally later!",
-      "published": "2026-12-24",
-      "queuedAt": "2026-12-25"
-    },
-    {
       "id": "BcPPbLJQL9g",
       "creator": "Petko",
       "title": "Shadow Priest IS SO FUN WTHHH - Season 3 PTR - Patch 12.2 | Midnight",
@@ -23,11 +9,11 @@
       "queuedAt": "2026-12-25"
     },
     {
-      "id": "PxBp1sSMbXc",
-      "creator": "Petko",
-      "title": "Ret Paladin is STILL GOATED - Patch 12.2 - Season 3 PTR | Midnight",
-      "published": "2026-12-24",
-      "queuedAt": "2026-12-25"
+      "id": "VESIyRi-Lzw",
+      "creator": "Dalaran Gaming",
+      "title": "PATCH 12.2 PTR! BIG NEW SET UP CLASS CHANGES AND M+ TUNING! - World of Warcraft (Livestream)",
+      "published": "2026-12-23",
+      "queuedAt": "2026-12-26"
     }
   ],
   "skipped": [
@@ -3726,6 +3712,20 @@
       "title": "MERRY CHRISTMAS - RSham M+ | UI in description!",
       "reason": "12.2 PTR M+ stream with co-players: his remarks that Restoration Shaman is strong and Discipline overtuned repeat his 12-19 M+ reads; other voices in the captions cannot be told apart, so nothing new to attribute.",
       "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "PxBp1sSMbXc",
+      "creator": "Petko",
+      "title": "Ret Paladin is STILL GOATED - Patch 12.2 - Season 3 PTR | Midnight",
+      "reason": "One-minute Short: the audio is voice chat about family and names no spec, so the title is the only claim and nothing in it can be cited.",
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "wYU48OUB5dM",
+      "creator": "Whispyr",
+      "title": "[PTR Assassination] We're Raiding? What?",
+      "reason": "Almost five hours of 12.2 raid-test voice chat: boss mechanics and positioning, with no verdict on Assassination (searched for the spec, its set, Shiv and tuning words).",
+      "verifiedAt": "2026-12-26"
     }
   ],
   "seen": [
@@ -4292,7 +4292,8 @@
     "KCl6Ule3eDM",
     "aO09qS4XYQs",
     "4Il5gOsb6PQ",
-    "58o9-eB5rYs"
+    "58o9-eB5rYs",
+    "WmP0VxJ9ZP0"
   ],
   "seenNote": "Video ids already considered by an earlier run that carry no richer record — migrated 2026-08-08 from backticked ids in watch-creators/log.md when the seen-set stopped being derived from prose. Distilled videos are cited by their take's url, transcript-verified rejects live in skipped[], and queued ones in videos[]; this lane is only for the remainder. Append here when a run dismisses a video at DISCOVERY (pre-cycle date, already-processed) without fetching a transcript."
 }

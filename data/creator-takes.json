@@ -9722,7 +9722,7 @@
       "patchContext": "12.2 PTR — tank outlook, \"Brewmaster Monk Deep Dive | Patch 12.2 PTR\" (published 2026-12-07), his read after about ten Mythic+ dungeons on the 12.2 PTR with the Season 3 set; he did no Heroic raid testing that week. The Celestial Brew / Celestial Infusion rework is a whole-spec read, so both; he expects Brew to matter more in raid. Supersedes his 2026-12-04 12.2 PTR read in the same lens and nothing in his Season 2 live lens.",
       "url": "https://youtu.be/wAznVRWAkOE?t=716",
       "claim": "He still likes the Celestial Brew and Celestial Infusion rework defensively: with Shuffle he sits near 83-84% Stagger, Brew took him to about 90% and to about 93% with Fortifying Brew, and Brew staggering magic damage at the physical rate is what he expects to be very strong on raid tank hits that split physical and magic. Infusion as a flat 30% damage reduction for 16 seconds is the one he expects most players to run in dungeons. The cost he now stresses is offensive: the buff does not stack or extend, so pressing either brew back to back just refreshes it, which makes using brews aggressively for Keg Smash resets a survivability gamble and takes value from Harmonic Surge. His summary is that Brewmaster is very strong defensively and feels rough offensively. He also reports that Dodge is not gaining from gear on the PTR, which he calls a bug.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Monk",
@@ -10649,7 +10649,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Meta Tank Tier List Midnight Season 3 (12.2 PTR)\" (published 2026-12-08), Awoo's own tank tier list after about a week of playing the tanks in the three dungeons open on the PTR, in keys of roughly +15 to +17. Dungeon testing only, so M+. Awoo stresses that it is very early and that several tanks are bugged. First 12.2 PTR read from Awoo; supersedes nothing.",
       "url": "https://youtu.be/EGi8aPcdPyc?t=1225",
       "claim": "Top tier. Very tanky, and it has only gained since Season 2, with praise for the set's Dancing Rune Weapon cooldown reduction. Its grips and ranged interrupt made it, with Protection Paladin, the most reliable tank in the test dungeons. The caveats: with no offensive group buff its damage has to be well above the others', and average players get far less out of it than the best do.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Demon Hunter",
@@ -10661,7 +10661,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Meta Tank Tier List Midnight Season 3 (12.2 PTR)\" (published 2026-12-08), Awoo's own tank tier list after about a week of playing the tanks in the three dungeons open on the PTR, in keys of roughly +15 to +17. Dungeon testing only, so M+. Awoo stresses that it is very early and that several tanks are bugged. First 12.2 PTR read from Awoo; supersedes nothing.",
       "url": "https://youtu.be/EGi8aPcdPyc?t=1057",
       "claim": "Top tier as it plays now, and the tank that felt best: high, steady damage, high survivability and a useful group debuff. It is also the most bugged tank. Fiery Brand stays up almost permanently, partly through the set, and Awoo expects Vengeance to lose a lot of damage and survivability once that is fixed.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Paladin",
@@ -10685,7 +10685,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Meta Tank Tier List Midnight Season 3 (12.2 PTR)\" (published 2026-12-08), Awoo's own tank tier list after about a week of playing the tanks in the three dungeons open on the PTR, in keys of roughly +15 to +17. Dungeon testing only, so M+. Awoo stresses that it is very early and that several tanks are bugged. First 12.2 PTR read from Awoo; supersedes nothing.",
       "url": "https://youtu.be/EGi8aPcdPyc?t=540",
       "claim": "Middle tier, tested as Colossus only. Execute and the set made up about half of its damage, yet its overall damage was not at the top. It had the most trouble holding threat, it is the most demanding tank to play well, and Awoo worries how it scales into high keys. Awoo thinks the set may be nerfed and other abilities buffed.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Druid",
@@ -10781,7 +10781,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Tanking Tuning Finally Hits the PTR...\" (published 2026-12-23), his first impressions of the tank lines in Eclipse development-notes post 11 (2026-12-22) after an evening on the PTR, mostly on Brewmaster; he had not yet run the new tuning through keys. Only the Brewmaster part is recorded: he is registered for Brewmaster alone, so his reads of Blood, Guardian and Protection Warrior are not attributed to him. Supersedes his 2026-12-10 12.2 PTR M+ read; his 2026-12-07 both-brackets read and his Season 2 live lens stand.",
       "claim": "He calls the Brewmaster changes really bad as a fix: by his estimate Breath of Fire was about 1% of his damage in a key, so the 200% increase makes it about 3%, roughly a 2% damage gain, and he dismisses the extra Vital Flame healing as too small to matter. The set buff raises Void Brand detonation from about 6.5% to about 9-10% of his damage and scales a little better into big pulls, but he would rather have a rework and calls it a much smaller buff than Guardian Druid got. He still thinks Brewmaster is the weakest tank for offensive power and expects it to be the most underperforming tank until it gets more buffs.",
       "url": "https://youtu.be/r8PE2enGlWU?t=304",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Druid",
@@ -10949,7 +10949,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"The State of Protection Warrior in Season 3 | Midnight Season 3 PTR\" (published 2026-12-25), his deep dive after development-notes post 11 (2026-12-22) buffed Ravager and Tough as Nails, from Mythic+ keys and his own calibration-chamber tests against three, five and eight targets with every tank on equal item level and defensive trinkets.",
       "url": "https://youtu.be/Puz6pChWc8s?t=1009",
       "claim": "In his equal-gear calibration-chamber tests, Colossus dwarfs every other tank at three targets, with Thane second, and at eight targets it is competitive with Annihilator Demon Hunter. In keys he finds the tank very strong: little damage taken, Shield Wall often available, good threat and good AoE and single-target damage. He says Blizzard seem to be shaping a Protection Warrior season, though time will tell. He dislikes how Colossus now plays, with Revenge spam and a lot of passive damage, and prefers Thane even though it does less damage.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Hunter",
@@ -11060,6 +11060,136 @@
       "patchContext": "12.2 PTR — M+ outlook, \"State of Hunters on PTR!\" (published 2026-12-25)",
       "url": "https://youtu.be/mHK9XtTAMG4?t=332",
       "claim": "He calls Beast Mastery suboptimal across the board in Mythic+: best at nothing, around half a key level behind the other two Hunter specs and about 7% behind on overall damage, though still playable to the top title.",
+      "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Protection",
+      "creator": "Sha",
+      "date": "2026-12-26",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Lil' PTR Stream\" (published 2026-12-26), a stream of PTR keys after development-notes post 11 (2026-12-22) that opens with Sha's own calibration-chamber results for every tank.",
+      "url": "https://youtu.be/U0buUXC4o6A?t=8372",
+      "claim": "Calls Protection Warrior really busted right now and says it is looking like the best tank, with Blood the one possible exception because of its toolkit. In Sha's three-target test its damage stands out, helped a lot by the Execute phase, and since it now does about as much damage as Blood, Sha can see it leading a physical group.",
+      "bookkeeping": "Replaces Sha's 2026-12-25 M+ read (Puz6pChWc8s), which rested on the same tests; the verdict here is firmer.",
+      "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Protection",
+      "creator": "Sha",
+      "date": "2026-12-25",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"happy holidays more PTR\" (published 2026-12-25), a PTR stream; a short answer to a viewer who asked whether Protection Warrior is good for progression raiding. No raid testing behind it.",
+      "url": "https://youtu.be/VmYYOfXVqOg?t=8852",
+      "claim": "Thinks Warrior is generally pretty good for progression, above all late in an expansion such as in a third season: its defenses scale so well with haste that early seasons, when Shield Block is hard to keep up, are its weak point.",
+      "bookkeeping": "First raid-only read of this spec from Sha. A short answer, but a direct one by name with a reason.",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "creator": "Sha",
+      "date": "2026-12-26",
+      "sentiment": "nerf",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Lil' PTR Stream\" (published 2026-12-26), a stream of PTR keys, partly on Brewmaster, after development-notes post 11 (2026-12-22).",
+      "url": "https://youtu.be/U0buUXC4o6A?t=12060",
+      "claim": "Says Brewmaster is in a better spot than it was before the last changes, but in the same spot next to every other tank: still bad, with damage much lower than the top tanks do, though not half of it. It feels very tanky and Sha thinks it will still perform fine, but calls it undertuned and dislikes a rotation that swings between feast and famine.",
+      "bookkeeping": "Replaces the 2026-12-23 M+ read. With the 2026-12-25 raid read it also covers both halves of the 2026-12-07 read, which is retired.",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "creator": "Sha",
+      "date": "2026-12-25",
+      "sentiment": "mixed",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"happy holidays more PTR\" (published 2026-12-25), a PTR stream; Sha's answer when the chat brought up Brewmaster in raids. No raid testing behind it.",
+      "url": "https://youtu.be/VmYYOfXVqOg?t=11733",
+      "claim": "Says Brewmaster has always been good in raids but is weaker there than it used to be, because it lost much of its magic damage reduction and not only because of Stagger. The new Celestial Brew might allow some unusual solo tanking, yet Sha doubts the top guilds would bring it if its single-target damage is clearly lower, since late in a season any tank can survive.",
+      "bookkeeping": "The captions carry no speaker marks: the line that Brewmaster will be S tier in raid reads like a chat message read aloud, so it is not recorded as Sha's. Retires the 2026-12-07 read together with the 2026-12-26 M+ read.",
+      "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Protection",
+      "creator": "Kiratank",
+      "date": "2026-12-23",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"PTR PTR PTR, what is meta\" (published 2026-12-23), a stream of PTR keys the day after development-notes post 11 (2026-12-22), answering viewers between pulls.",
+      "url": "https://youtu.be/uYcIqWZNGek?t=23523",
+      "claim": "Asked whether Protection Warrior is the top tank after so many buffs, Kiratank calls it nice, notes that it does more damage than Brewmaster and Guardian, and expects it to be nerfed.",
+      "bookkeeping": "The 2026-12-04 both-brackets read, made before any tuning, stands for raid.",
+      "superseded": false
+    },
+    {
+      "class": "Paladin",
+      "spec": "Protection",
+      "creator": "Kiratank",
+      "date": "2026-12-23",
+      "sentiment": "mixed",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"PTR PTR PTR, what is meta\" (published 2026-12-23), a stream of PTR keys the day after development-notes post 11 (2026-12-22), answering viewers between pulls.",
+      "url": "https://youtu.be/uYcIqWZNGek?t=23550",
+      "claim": "Says Protection Paladin may do less damage than the other strong tanks but can make up for it by healing the group, and could see it being the tank of choice next to a Discipline Priest.",
+      "bookkeeping": "First 12.2 PTR read of this spec from Kiratank.",
+      "superseded": false
+    },
+    {
+      "class": "Druid",
+      "spec": "Guardian",
+      "creator": "Kiratank",
+      "date": "2026-12-23",
+      "sentiment": "nerf",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"PTR PTR PTR, what is meta\" (published 2026-12-23), a stream of PTR keys the day after development-notes post 11 (2026-12-22), answering viewers between pulls. Kiratank had tried only the Druid of the Claw build since that tuning.",
+      "url": "https://youtu.be/uYcIqWZNGek?t=9301",
+      "claim": "Finds Guardian not that nice after the changes: the Druid of the Claw build did not feel good to play and its damage did not look very strong. It is not very bad, but other tanks are simply stronger. Kiratank still wanted to test the Elune's Chosen build again, and does rate Guardian's group buff and utility above Brewmaster's.",
+      "bookkeeping": "First 12.2 PTR read of this spec from Kiratank.",
+      "superseded": false
+    },
+    {
+      "class": "Demon Hunter",
+      "spec": "Vengeance",
+      "creator": "Awoo",
+      "date": "2026-12-24",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"12.2 PTR M+ keys! Testing new Guardian Druid Builds. Maybe Pally later!\" (published 2026-12-24), a stream of PTR keys after development-notes post 11 (2026-12-22). Awoo had not played Vengeance again since its bugs were fixed and says they do not know its specifics well.",
+      "url": "https://youtu.be/wRa6p0E07iY?t=18816",
+      "claim": "Names Vengeance among the current meta picks, with Blood and Protection Warrior. Awoo calls it something of a sleeper: many of its bugs are fixed, and enough of the interactions turned out to be intended that it has a very strong chance of being in the meta.",
+      "bookkeeping": "Replaces the 2026-12-08 read, which expected Vengeance to lose a lot once its bugs were fixed.",
+      "superseded": false
+    },
+    {
+      "class": "Death Knight",
+      "spec": "Blood",
+      "creator": "Awoo",
+      "date": "2026-12-24",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"12.2 PTR M+ keys! Testing new Guardian Druid Builds. Maybe Pally later!\" (published 2026-12-24), a stream of PTR keys after development-notes post 11 (2026-12-22).",
+      "url": "https://youtu.be/wRa6p0E07iY?t=18816",
+      "claim": "Names Blood among the current meta picks, with Vengeance and Protection Warrior. Its numbers are good, and Awoo repeats the condition: without an offensive group buff, its damage has to stay high.",
+      "bookkeeping": "Replaces the 2026-12-08 read, made before the 2026-12-22 tuning; the direction is the same.",
+      "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Protection",
+      "creator": "Awoo",
+      "date": "2026-12-24",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"12.2 PTR M+ keys! Testing new Guardian Druid Builds. Maybe Pally later!\" (published 2026-12-24), a stream of PTR keys after development-notes post 11 (2026-12-22).",
+      "url": "https://youtu.be/wRa6p0E07iY?t=18816",
+      "claim": "Names Protection Warrior among the current meta picks, with Vengeance and Blood, and the one to take over Protection Paladin on today's tuning. Awoo thinks it is potentially overtuned and expects a nerf, unless Blizzard wants a Protection Warrior season.",
+      "bookkeeping": "Replaces the 2026-12-08 middle-tier read, made before the 2026-12-22 tuning.",
       "superseded": false
     }
   ],

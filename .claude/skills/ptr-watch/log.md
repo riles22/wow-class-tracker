@@ -25,6 +25,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-26 (~15:05-15:35 UTC, local scheduled run) — no new build, hotfix round or tuning post
+
+- 12.2 thread 2437748 still ends at #11 (2026-12-22, v1), seven staff posts, all versions as logged. Wowhead RSS, the news index, the blue tracker and the forum staff feed show no new PTR build, hotfix round, live class tuning, compilation topic or 12.2 thread. 0 feed entries. Nothing on Wowhead is newer than 384314 (12-25, a Blood Elf cosmetic).
+- Official ledger: the three live hotfix sources are identical, so only `checkedAt` moved (0 unresolved; `check-official-notes.mjs --base=HEAD` passes). Known bugs: `checkedThrough` 2026-12-22 already equals the newest feed entry, so there was no post to compare; 28 stay open.
+- Discord scan not due: the newest feed entry (2026-12-22) is older than the last scan (scanned through 2026-12-23).
+- Icy Veins' Season 3 Mythic+ list is still the old Season 2 PTR page (page date 2026-08-09): nothing to load.
+
 ## 2026-12-26T13:35:35.000Z — nightly agent notes
 
 - 2026-12-26 nightly (~13:35Z): 12.2 thread 2437748 unchanged (7 staff posts, highest #11 of 2026-12-22, versions 4/1/1/3/1/1/1, all logged; ptrNotes receipt success). sweep-news (exit 0): Wowhead RSS and news index have nothing after 12-25 (newest 384314, a Blood Elf cosmetic); blue tracker and forum staff posts since 12-22 are #11, the Season 3 dungeon-testing feedback topic and the 12-21 hotfix post, all already logged or non-class. No development-notes post, PTR hotfix round, live 12.1.7 class tuning, new Midnight hotfix compilation topic, new 12.2 thread or 12.2/Season 3 tier list. 0 feed entries.

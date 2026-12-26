@@ -25,6 +25,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-26 (~15:05-15:35 UTC, local scheduled run) — Icy Veins, Wowhead and Archon read; 3 Archon raid healer letters confirmed, 4 raid tank letters held
+
+- Icy Veins (curl, home connection): 6 pages, 80 rows, 0 changed, page dates still 2026-11-30. Wowhead (Brave): 6 pages, 80 rows, 0 changed, page dates equal to the stored `published`. No challenge on either.
+- **Archon (Brave, nine pages, no challenge): the three raid healer letters held on 12-25 were read again and now count:** Mistweaver B → A, Discipline C → B, Holy Paladin C → B.
+- **Four raid tank letters differ and wait in `pendingRatings`** (seen 2026-12-26): Protection Warrior S → A, Vengeance, Guardian and Blood A → B. Protection Paladin is alone in S. Tomorrow's read confirms or drops them.
+- Consensus, raid: Holy Paladin B 56 → A 62, Discipline A 72 → A+ 78, Mistweaver B 49 → 55. M+: no change.
+- Our 12.2 forecast, raid (from the healer letters and the new creator reads): Holy Priest B 56 → A 59, Restoration Shaman A 71 → A+ 74, Affliction A+ 87 → S 88. M+: Guardian A+ 80 → A 72.
+- Method was not re-read: the nightly read it today and nothing of it is queued for recovery. `freeze-season` had nothing to freeze. No list describes Season 3 yet.
+
 ## 2026-12-26T13:35:35.000Z — nightly agent notes
 
 - 2026-12-26 nightly: Method via tier-pages fetch 200, raid 40/40 and M+ 40/40, 0 moves, s2, snapshots 12-25 -> 12-26. Icy Veins first page HTTP 403 (read ended, blocked). Wowhead six pages HTTP 202 AWS WAF challenge (blocked). Archon raid and M+ routes 403 / human verification (blocked). Consensus unchanged.

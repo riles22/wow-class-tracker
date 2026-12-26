@@ -24,6 +24,17 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-26 (~15:07-15:30 UTC, local scheduled run) — captions answered again: 6 transcripts, then HTTP 429 · 10 takes · 0 metaNotes · queue 4 → 2
+
+- **The anonymous caption lane gave more than on any recent day** (12-24 gave three, 12-25 none). Nine videos were asked for: six transcripts came back, two had no caption track, and the ninth (X79iD7wrkak) was refused with HTTP 429, which ended the lane. 45 of 45 feeds read; 223 unseen since 12-03.
+- **Sha**, U0buUXC4o6A (12-26, "Lil' PTR Stream"): Protection Warrior M+ `buff` (best tank, Blood the one possible exception) and Brewmaster M+ `nerf`. VmYYOfXVqOg (12-25, "happy holidays more PTR"): the first raid reads, Protection Warrior `buff` and Brewmaster `mixed`. The line that Brewmaster will be S tier in raid reads like chat read aloud, so it is not recorded as his. The 12-07 both-brackets Brewmaster read is retired: both halves have newer ones.
+- **Kiratank**, uYcIqWZNGek (12-23): M+ takes on Protection Warrior `buff`, Protection Paladin `mixed` and Guardian `nerf`. His Brewmaster remarks are the same read as the 12-25 take. One answer about a tank set nerf names its subject only as "D8 set" in the captions: probably Blood, not recorded, so his 12-19 Blood take stands.
+- **Awoo**, wRa6p0E07iY (12-24): names Vengeance, Blood and Protection Warrior as the current meta picks: three M+ `buff` takes that replace the 12-08 ones from before the last tuning. The Guardian and Protection Paladin remarks repeat the 12-23 video.
+- Skipped: Petko PxBp1sSMbXc (a one-minute Short, voice chat only) and Whispyr wYU48OUB5dM (a raid-test VOD with no read of Assassination). Seen: AutomaticJak WmP0VxJ9ZP0 (46 seconds).
+- Long streams were searched for comparisons and the passages read in full, not read end to end: the plan's weekly allowance stood at 96%. A read phrased in an unusual way could have been missed.
+- Queued: Dalaran Gaming VESIyRi-Lzw (12-23, class changes; the local run of 12-25 left it unseen as a general stream, but it could speak to specs nobody covers). BcPPbLJQL9g stays queued: no caption track yet. No caption text tried to instruct this run.
+- **Next run, first:** Petko's first Season 3 tier list, announced for Sunday 12-27: the largest single source of M+ reads so far. Then VESIyRi-Lzw for Balance, Feral, Elemental, Enhancement and the Rogues.
+
 ## 2026-12-26T13:35:35.000Z — nightly agent notes
 
 - 2026-12-26 nightly: 45/45 feeds read; keyword self-test passed on 5 must-match and 2 must-not titles. Supadata ok (8 requested, 6 fetched; uYcIqWZNGek and wRa6p0E07iY retry-wait, BcPPbLJQL9g and PxBp1sSMbXc unavailable, retry 12-27; all four kept queued).
