@@ -13,7 +13,7 @@ import { VISIT_COUNTER, visitPixelHTML } from "../src/analytics.mjs";
 import { siteNoticeLinesHTML } from "../src/site-notice.mjs";
 import { readPageData } from "../src/payload-pack.mjs";
 import { FOREVER_SPEC_SLUGS, FOREVER_URL, foreverSpecHref } from "../src/sister-site.mjs";
-import { closestPeer, currentNumbers, renderSpecPage, specHashSlug, specPageLinksHTML, specPageMeta, specPageName, specPagePlan, specPageSlug,
+import { closestPeer, currentNumbers, forecastLabel, renderSpecPage, specHashSlug, specPageLinksHTML, specPageMeta, specPageName, specPagePlan, specPageSlug,
   SPEC_HASH_SLUG_SOURCE, SPEC_PAGE_DIR, SPEC_PAGE_SLUG } from "../src/render-spec-page.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -155,7 +155,8 @@ test("every spec has exactly one page, its letters are the payload's, and the si
       assert.equal(page.match(/<h1>/g)?.length, 1);
       assertGameSwitch(page, file, "Forever");
       assert.ok(page.includes(`../#era=live&amp;role=${role}`));
-      assert.equal(page.includes(`"../#src=projection&amp;era=ptr&amp;role=${role}"`), Boolean(PHASES.ptr), `${file}: the forecast link follows the cycle`);
+      assert.equal(page.includes(`"../#src=projection&amp;era=ptr&amp;role=${role}"`), 
+        Boolean(forecastLabel(plan.map(p => p.spec).filter(s => s.role === role), PHASES)), `${file}: the forecast link follows the cycle`);
       const grade = published.meta.forecastReport;
       assert.equal(page.includes('href="../forecast-report.html"'), Boolean(grade?.comparable && grade.forecastPatch));
       if (grade?.forecastPatch && grade.comparable) assert.ok(page.includes(`How accurate was our ${grade.forecastPatch} forecast?`));

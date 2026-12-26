@@ -164,10 +164,11 @@ export function pageOpinions(creatorTakes, phases = PHASES, sources = OFFICIAL_N
 /* Two other stored texts end in our own log (2026-12-26). A feed entry's label says what the entry is
    in its first sentence, and then how we read and logged it. A creator's `latest` names the newest
    video, and then what we made of it. The page prints the first part of each. */
-export const entryHeadline = label => clausesOf(String(label ?? "").replace(/\s+/g, " ").replace(/\s*\p{Extended_Pictographic}.*$/u, "").trim()
+export const entryHeadline = label => clausesOf(String(label ?? "").replace(/\s+/g, " ")
+  .replace(/^[\p{Extended_Pictographic}\uFE0F ]+/u, "").replace(/\s*\p{Extended_Pictographic}.*$/u, "").trim()
   .replace(/ \([^()]*\btopic \d+[^()]*\)/g, ""), [". "])[0][0];
 export const latestVideo = latest => String(latest ?? "").replace(/^Distilled \S+ from ("[^"]+"(?: \([^()]*\))?).*$/s, "$1")
-  .split(/(?: — |[.;,] )(?=(?:distilled|landed as|transcript read|queued)\b)/i)[0]
+  .split(/(?: — |[.;,:] )(?=(?:both )?(?:distilled|landed as|transcript read|queued)\b)/i)[0]
   .replace(/\((?:[\w-]{11}, (\d{4}-\d\d-\d\d)|(\d{4}-\d\d-\d\d), [\w-]{11})\)/g, "($1$2)");
 
 /* An opinion's words without a last sentence that says which entry of ours it replaced ("Supersedes

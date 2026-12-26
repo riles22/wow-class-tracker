@@ -33,7 +33,7 @@ import { createServer } from "node:http";
 import { once } from "node:events";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { specHashSlug, specPageName } from "../src/render-spec-page.mjs";
+import { forecastLabel, specHashSlug, specPageName } from "../src/render-spec-page.mjs";
 import { fileFor } from "../src/serve.mjs";
 import { displayedLivePatch } from "../src/normalize.mjs";
 import { readPageData } from "../src/payload-pack.mjs";
@@ -2019,9 +2019,10 @@ ui("a spec with takes but no writeup says what IS known, not 'pending'", async p
      one cycle-framed take in the page for a writeup-less spec (the drawer is filled lazily on
      click, so it reads the planted take), and the slot's open-cycle wording still runs. */
   if (!bare && marker) {
-    bare = data.specs.find(s => !s.ptr);
-    assert.ok(bare, "an open cycle with every spec written up leaves nothing to check here");
+    // Late in a cycle every spec may have its writeup (39 of 40 did in 12.1), so one is taken away.
+    bare = data.specs.find(s => !s.ptr) ?? data.specs[0];
     await page.evaluate(([cls, spec, marker]) => {
+      SPECS.find(s => s.class === cls && s.spec === spec).ptr = null;
       CREATOR_TAKES.push({ class: cls, spec, creator: "Fixture", date: "2030-01-01", sentiment: "neutral",
         bracket: "raid", patchContext: `${marker} — raid outlook`, take: "Fixture take.",
         url: "https://www.youtube.com/watch?v=aaaaaaaaaaa" });
@@ -5330,7 +5331,9 @@ test("spec and role pages: the forecast link opens the forecast, for that role o
   const site = "https://tracker.test";
   const cases = [["Mage", "Frost"], ["Priest", "Holy"], ["Death Knight", "Blood"]]
     .map(([cls, spec]) => data.specs.find(s => s.class === cls && s.spec === spec)).filter(Boolean)
-    .flatMap(s => [{ from: specPageName(s), role: s.role, spec: `${s.spec} ${s.class}` }, { from: `roles/${s.role.toLowerCase()}.html`, role: s.role }]);
+    .flatMap(s => [{ from: specPageName(s), role: s.role, spec: `${s.spec} ${s.class}`, of: [s] },
+      { from: `roles/${s.role.toLowerCase()}.html`, role: s.role, of: data.specs.filter(x => x.role === s.role) }])
+    .filter(c => forecastLabel(c.of, data.meta.phases)); // no forecast, no link
   for (const { from, role, spec } of cases) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     try {

@@ -109,6 +109,7 @@ test("an opinion is printed without the sentence that says which entry it replac
 test("a feed entry says what it is, and a creator's newest video is named, without our own log", () => {
   assert.equal(entryHeadline("12.2 PTR Development Notes, post #11 — tuning for 22 specs (+8% for one). Read from the canonical source: A, topic 1. Logged by the nightly."), "12.2 PTR Development Notes, post #11 — tuning for 22 specs (+8% for one)");
   assert.equal(entryHeadline("“Raid Tuning Incoming” (A, us.forums topic 240, post 1, read at version 3) — five bosses.  ⚠️ The configured source had not received it."), "“Raid Tuning Incoming” — five bosses");
+  assert.equal(entryHeadline("⚠️ 12.2 PTR Development Notes, post #15 — hotfix round. Logged by the nightly."), "12.2 PTR Development Notes, post #15 — hotfix round", "a symbol in front costs no words");
   assert.equal(entryHeadline(undefined), "");
   for (const [stored, shown] of [
     ["BIG NERF to Unholy! / 12.2 PTR update (3fvR_iH5jAs, 2026-12-22) — distilled 2026-12-23 (local run) into two reads.", "BIG NERF to Unholy! / 12.2 PTR update (2026-12-22)"],
@@ -117,6 +118,7 @@ test("a feed entry says what it is, and a creator's newest video is named, witho
     ["General Hpal Stuff — Server #news (2026-12-04), landed as the writeup. Guide updated 2026-10-13.", "General Hpal Stuff — Server #news (2026-12-04)"],
     ["Weekly recap (2026-11-14), two specs as cases; distilled 2026-11-14 into 2 notes. An older list stands.", "Weekly recap (2026-11-14), two specs as cases"],
     ["Let’s Talk About Void-Scarred... (2026-10-06, GqFmO7zvSTc) — 12.1.5 preview: great tree changes.", "Let’s Talk About Void-Scarred... (2026-10-06) — 12.1.5 preview: great tree changes."],
+    ["Two set reviews (2026-12-20) — both distilled 2026-12-21.", "Two set reviews (2026-12-20)"], ["Healer tier list (2026-12-24): queued, no captions yet", "Healer tier list (2026-12-24)"],
     ["Icy Veins Blood DK guide, 2026-06-15 (12.0.7)", "Icy Veins Blood DK guide, 2026-06-15 (12.0.7)"]]) assert.equal(latestVideo(stored), shown);
   const out = interactivePayload({ specs: [], ptrBuilds: { builds: [{ label: "Notes — one fix. Logged by hand.", highlights: ["x"] }] }, scales: { _comment: "ours", scales: { a: 1 }, consensus: { b: 2 } },
     community: { _comment: "ours", classes: [{ class: "Mage", creators: [{ name: "Ana", latest: "V (2026-12-01) — distilled today" }, { name: "Ben" }] }], generalCreators: [] } });
