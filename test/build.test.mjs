@@ -869,7 +869,7 @@ test("a placeholder's name inside the data is only text (audit 2026-12-21, C4)",
     await cp(path.join(ROOT, "src"), path.join(root, "src"), { recursive: true });
     const feedPath = path.join(root, "data", "ptr-builds.json");
     const feed = JSON.parse(await readFile(feedPath, "utf8"));
-    const line = feed.builds[0].label += ` ${words.join(" ")} $& $1`;
+    const line = feed.builds[0].label = `${words.join(" ")} $& $1`; // one sentence: the page prints no more
     await writeFile(feedPath, JSON.stringify(feed, null, 2) + "\n");
     const html = await readFile((await build(root)).outPath, "utf8");
     const [data, late] = ["const DATA = ", "landText(["].map(start => html.split("\n").find(l => l.startsWith(start)));
