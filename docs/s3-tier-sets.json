@@ -1,0 +1,1115 @@
+{
+  "season": "s3",
+  "patch": "12.2",
+  "since": "2026-12-03",
+  "note": "Drafted from data/ptr-builds.json by src/season-sets.mjs. A record with a `written` date holds plain wording as of the notes of that day. Without one, fold the dated changes into set2 and set4 and deal with any entry marked 'not placed'. A person then reads each set, settles what `open` asks and puts the review date in `reviewed`. The next --draft keeps written and reviewed wording and rewrites the rest.",
+  "sets": [
+    {
+      "class": "Death Knight",
+      "spec": "Blood",
+      "set2": "While you have an active Dancing Rune Weapon, enemies hit by Heart Strike are afflicted by Void Erosion, increasing the damage they take from you by 1%, stacking up to 10% for 15 seconds.",
+      "set4": "When Death Strike hits at least one enemy afflicted by Void Erosion, the cooldown of Dancing Rune Weapon is reduced by 1 second and all afflicted victims flare up, taking Shadow damage.",
+      "asOf": "2026-12-22",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "the cooldown granted to Dancing Rune Weapon reduced to 1 second (was 2 seconds); San’layn: fixed an issue where Gift of the San’layn wasn’t resetting the value of its Haste bonus when Dancing Rune Weapon expired."
+        }
+      ]
+    },
+    {
+      "class": "Death Knight",
+      "spec": "Frost",
+      "set2": "Consuming Killing Machine reduces the cooldown of Empower Rune Weapon by 1.0 seconds. Killing Streak additionally grants 0.75% Strength per stack.",
+      "set4": "Consuming Rime grants Killing Machine and causes Howling Blast to echo from the Void at 30% effectiveness. Killing Machine can stack 2 additional times.",
+      "asOf": "2026-12-10",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-10",
+          "post": 9,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+          "text": "Killing Streak now grants 0.75% Strength per stack (was 1.5%)"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-10",
+          "post": 9,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+          "text": "Howling Blast now echoes at 30% effectiveness (was 50%)."
+        }
+      ]
+    },
+    {
+      "class": "Death Knight",
+      "spec": "Unholy",
+      "set2": "Scourge Strike extends the duration of Soul Reaper by 1.5 seconds, up to 9 seconds. Lesser Ghoul stacks consumed by Soul Reaper cast Putrefy at 50% effectiveness instead.",
+      "set4": "Soul Reaper scar pulses Void energy, dealing Shadow damage to its target and reduced damage to nearby enemies, with damage further reduced beyond 8 targets. This effect deals 15% increased damage for each second Soul Reaper was active.",
+      "asOf": "2026-12-22",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-08",
+          "post": 8,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/8",
+          "text": "Soul Reaper periodic area damage now deals reduced damage beyond 8 targets."
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-10",
+          "post": 9,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+          "text": "Soul Reaper now consumes Lesser Ghoul stacks to cast Putrefy at 50% effectiveness (was 100%)."
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "Soul Reaper’s Scar damage reduced by 50%"
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "fixed an issue that granted the Lesser Ghoul summon stacks before they were consumed; Rider of the Apocalypse: fixed issues that kept Soul Reaper from interfacing with Undeath and with Trollbane’s Chains of Ice."
+        }
+      ]
+    },
+    {
+      "class": "Demon Hunter",
+      "spec": "Havoc",
+      "set2": "Eye Beam’s cooldown is reduced by 5 seconds and its damage is increased by 65%.",
+      "set4": "Eye Beam summons the spirit of a Demon Hunter to your side who casts Void Beam that deals Shadow damage over 1.6 seconds to nearby enemies and then strikes a nearby enemy for Shadow damage.",
+      "asOf": "2026-12-10",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-10",
+          "post": 9,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+          "text": "Beam damage increased by 50%, and the final strike’s damage increased by 200%."
+        }
+      ]
+    },
+    {
+      "class": "Demon Hunter",
+      "spec": "Devourer",
+      "set2": "Collapsing Star requires harvesting 5 fewer Soul Fragments while in Void Metamorphosis.",
+      "set4": "Casting Collapsing Star grants a Star Remnant, stacking up to 5 times. After Void Metamorphosis expires, casting Consume calls down one of the Star Remnants at the target’s location, dealing 50% of Collapsing Star’s damage as Shadow and generating 1 Soul Fragment.",
+      "asOf": "2026-12-03",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        }
+      ]
+    },
+    {
+      "class": "Demon Hunter",
+      "spec": "Vengeance",
+      "set2": "Sigil of Flame and Spirit Bomb create an additional explosion of Void energy at the same location after 1 second, dealing Shadow damage.",
+      "set4": "Immolation Aura ignites a second time with Void energy after 1 second, dealing 100% of normal damage as Shadow. While active, Void Immolation causes your Frailty to increase the damage you deal to afflicted enemies by an additional 4%.",
+      "asOf": "2026-12-03",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        }
+      ]
+    },
+    {
+      "class": "Druid",
+      "spec": "Balance",
+      "set2": "Spending Astral Power has a chance to cause a Voidfire beam to strike a nearby enemy, dealing Shadow damage to that target and additional damage to nearby enemies, damage reduced beyond 5 targets.",
+      "set4": "Voidfire deals 20% increased damage, generates 6 Astral Power, and reduces the cooldown of Eclipse by 1 second.",
+      "asOf": "2026-12-10",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-10",
+          "post": 9,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+          "text": "Voidfire damage increased by 70%"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-10",
+          "post": 9,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+          "text": "now increases Voidfire damage by 20% (was 10%), and Voidfire now generates 6 Astral Power (was 5)."
+        }
+      ]
+    },
+    {
+      "class": "Druid",
+      "spec": "Feral",
+      "set2": "Every 200 Energy you spend grants a charge of Void Slash, up to 3. Void Slash is an enhanced Swipe that costs 25 Energy, deals 100% increased damage, and deals additional Shadow damage split between enemies struck.",
+      "set4": "Gaining a charge of Void Slash empowers you for 6 seconds, causing your Bleeds to deal 12% additional damage as Shadow. Tiger's Fury grants a charge of Void Slash. Becoming empowered while already empowered extends the existing empowerment.",
+      "asOf": "2026-12-10",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-10",
+          "post": 9,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+          "text": "gaining a charge of Void Slash now requires spending 200 Energy (was 225)."
+        }
+      ]
+    },
+    {
+      "class": "Druid",
+      "spec": "Guardian",
+      "set2": "Maul/Raze/Ravage deal 30% increased damage. If a Wild Guardian spirit is active, casting Maul/Raze/Ravage causes it to attack at 200% effectiveness. Mangle generates 2 additional Rage.",
+      "set4": "Each 40 Rage you spend crystallizes into a Dark Shard. After collecting 5 shards, your next Maul/Raze or Ravage unleashes them to deal Shadow damage to your target and nearby enemies. Damage is reduced above 5 targets.",
+      "asOf": "2026-12-22",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "open": [
+        "The 2026-12-22 note restates the 2-set without its Mangle part (2 additional Rage). Does the in-game tooltip still have it?"
+      ],
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "updated – Maul, Raze and Ravage deal 30% increased damage, and casting one while a Wild Guardian spirit is active makes the spirit attack at 200% effectiveness (developers’ note: this is aimed at the incentive not to cast them while a spirit is active)"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "Dark Shard damage increased by 50%."
+        }
+      ]
+    },
+    {
+      "class": "Druid",
+      "spec": "Restoration",
+      "set2": "Consuming Soul of the Forest causes your next Wild Growth to spawn a Void Orb, which pulses healing onto allies with your Wild Growth over 4 seconds.",
+      "set4": "Healing from your Void Orb extends the duration of your heal over time effects by 0.5 seconds.",
+      "asOf": "2026-12-03",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        }
+      ]
+    },
+    {
+      "class": "Evoker",
+      "spec": "Augmentation",
+      "set2": "Your Duplicate is infused with Void, increasing its damage done by 100%.",
+      "set4": "Your Duplicate’s spells have a chance to upgrade your next Azure Strike to Void Strike, dealing 300% increased damage and extending your Duplicate by 3 seconds. Stacks up to 2 charges.",
+      "asOf": "2026-12-03",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        }
+      ]
+    },
+    {
+      "class": "Evoker",
+      "spec": "Devastation",
+      "set2": "Casting an empower spell infuses your next Living Flame with Void, increasing its damage or healing by 100% and causing it to explode for 50% of its effect to 4 nearby targets. Stacks up to 2 charges.",
+      "set4": "Casting an infused Living Flame grants a stack of Rising Fury if Dragonrage is active, or extends Rising Fury’s duration by 3 seconds if Dragonrage is not active.",
+      "asOf": "2026-12-03",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        }
+      ]
+    },
+    {
+      "class": "Evoker",
+      "spec": "Preservation",
+      "set2": "Verdant Embrace applies Echo to its target at 100% effectiveness and heals for 35% more.",
+      "set4": "Verdant Embrace summons 2 Void Simulacrum who cast Verdant Embrace on additional injured targets at 80% effectiveness, each applying Echo.",
+      "asOf": "2026-12-03",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "mentions a set, not placed",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+          "text": "All healing and absorption reduced by 15% (not in PvP); Life-Giver’s Flame healing reduced by 15% (not in PvP); Ouroboros increases the healing of your next Emerald Blossom by 40%, stacking 5 times (was 30%); Tempo Charged increases Bronze healing and absorption by 25% (was 15%); Ouroboros and Twin Echoes have swapped positions in the talent tree; Midnight Season 2 2-Set Bonus now casts Living Flame at 50% effectiveness (was 100%); Apex: Merithra’s Blessing (Rank 2) redesigned – bounces to 2/4 additional allies rather than causing Reversion to reverse 1% of damage taken, Merithra’s Blessing now bounces to 2 other allies baseline (was 4), Merithra’s Blessing healing increased by 66%; Flameshaper: Consume Flame now functions with Disintegrate and Fire Breath."
+        }
+      ]
+    },
+    {
+      "class": "Hunter",
+      "spec": "Beast Mastery",
+      "set2": "Barbed Shot has a chance to infuse your pet with void energy for 8 seconds and reset the cooldown of Kill Command. While empowered, Kill Command’s damage is increased by 30%, and Kill Command releases a Void Nova, dealing Shadow damage to nearby enemies.",
+      "set4": "While your pet is empowered by the void, Kill Command’s cooldown and Focus cost are reduced by 50%.",
+      "asOf": "2026-12-10",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-04",
+          "post": 6,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/6",
+          "text": "Corrected an issue where the Void Nova effect was happening on every Kill Command, rather than only when affected by Void Claws."
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-08",
+          "post": 8,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/8",
+          "text": "Void Nova damage reduced by 30%."
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-10",
+          "post": 9,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+          "text": "Void Nova damage increased by 50% (developers’ note: last week Void Nova’s damage was reduced and a bug that made every Kill Command trigger it was fixed; now that only empowered Kill Commands trigger it, its damage is being restored)."
+        }
+      ]
+    },
+    {
+      "class": "Hunter",
+      "spec": "Marksmanship",
+      "set2": "Lock and Load replaces Aimed Shot with Void Shot. Void Shot deals Shadow damage. When the Shadow Hunter effect is consumed, Aimed Shot and Rapid Fire recover their cooldowns 30% faster for 4 seconds.",
+      "set4": "Kill Shot damage increased by 20%. Void Shot now always grants the Deathblow effect.",
+      "asOf": "2026-12-22",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "open": [
+        "The notes never say what grants the Shadow Hunter effect. Take the explanation from the in-game tooltip."
+      ],
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "Kill Shot damage bonus reduced to 20% (was 30%)"
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "the Aimed Shot and Rapid Fire cooldown acceleration now happens when the Shadow Hunter effect is consumed, rather than granted; resolved several issues with Void Shot when a Lock and Load effect was gained while casting Aimed Shot; fixed Blood Fletching not working properly with Void Shot, and not always applying its bleed without Master Marksman; fixed Bulletstorm not properly affecting the secondary Void Shots from Aspect of the Hydra."
+        }
+      ]
+    },
+    {
+      "class": "Hunter",
+      "spec": "Survival",
+      "set2": "Boomstick and Takedown deal 30% increased damage and inflict Twilight Rot on your primary target, dealing Shadow damage over 16 seconds. If Boomstick or Takedown strike a target affected by your Twilight Rot, they extend that Twilight Rot by 16 seconds, to a max extension of 35 seconds.",
+      "set4": "Kill Command damage increased by 50%. When Kill Command or Raptor Swipe strike a target affected by Twilight Rot, up to 5 nearby enemies take Shadow damage. Raptor Swipe also spreads your Twilight Rot to another target struck by Raptor Swipe at the same duration.",
+      "asOf": "2026-12-22",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "mentions a set, not placed",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "Midnight Season 3 Set Bonuses: Twilight Rot damage increased by 100%; Flanked no longer applies Twilight Rot to multiple targets when using Takedown; Boomstick and Takedown now extend Twilight Rot on the target they strike by 16 seconds, to a maximum of 35 seconds"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "Kill Command damage bonus increased to 50% (was 30%), and Raptor Swipe now also spreads Twilight Rot to another target it strikes, at the same duration."
+        }
+      ]
+    },
+    {
+      "class": "Mage",
+      "spec": "Arcane",
+      "set2": "Arcane Salvo can stack 5 additional times. Arcane Missile damage increased by 10%. Arcane Pulse damage increased by 10%.",
+      "set4": "When the maximum amount of Arcane Salvo is consumed, gain 5 Void Focus charges that grant 2% Critical Strike chance and increase Arcane Barrage by 2%. A stack is removed every 5 seconds.",
+      "asOf": "2026-12-10",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "mentions a set, not placed",
+          "date": "2026-12-10",
+          "post": 9,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+          "text": "Arcane Barrage damage increased by 10%; Prismatic Bolt (Rank 1): when you cast Arcane Barrage at maximum Arcane Salvo stacks and it does not trigger Prismatic Bolt, the chance for Arcane Barrage to trigger Prismatic Bolt increases by 10%, stacking until Prismatic Bolt triggers (extra Arcane Salvo stacks granted by the Season 3 set bonus are not required); Prismatic Bolt (Rank 2): now increases Arcane Missiles damage by 10%/20% (was 5%/10%)."
+        }
+      ]
+    },
+    {
+      "class": "Mage",
+      "spec": "Fire",
+      "set2": "Ignite causes targets to accumulate Void Corrosion equal to 25% of Ignite damage each time Ignite deals damage. Meteor damage causes Void Corrosion to erupt, dealing the accumulated damage instantly. Void Corrosion's damage cannot critically strike and does not benefit from the caster's damage modifiers, such as Versatility.",
+      "set4": "Meteor cooldown reduced by 10 seconds. When Void Corrosion is consumed, it grants you 1% Mastery for 6 seconds, up to a maximum of 10%, and has a 25% chance to strike a nearby enemy. This effect can repeat.",
+      "asOf": "2026-12-22",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-10",
+          "post": 9,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+          "text": "Void Corrosion’s accumulation rate increased to 20% (was 6%); its damage can no longer critically strike and no longer benefits from the caster’s damage modifiers, such as Versatility"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-10",
+          "post": 9,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+          "text": "fixed an issue that prevented the repeat effect from triggering against a single target."
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "Void Corrosion accumulation increased to 25% (was 20%)."
+        }
+      ]
+    },
+    {
+      "class": "Mage",
+      "spec": "Frost",
+      "set2": "Frozen Orb periodically fires Void Bolts at nearby enemies dealing Shadow damage. Casting Frozen Orb grants you a Thermal Void.",
+      "set4": "Frozen Orb’s cooldown is reduced by 15 seconds. When Void Bolts deal damage, they have a chance to call down an icy comet on the target, dealing Frost damage and Shattering 1 stack of Freezing.",
+      "asOf": "2026-12-22",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-04",
+          "post": 6,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/6",
+          "text": "damage of Comet summoned by the 4-set bonus has been reduced by 50%; frequency of Comet summoned by the 4-set bonus has been reduced."
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "Void Bolt damage increased by 25%"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "Comet damage reduced by 25%."
+        }
+      ]
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "set2": "Blackout Kick is empowered with Void, causing it to apply a Void Brand to targets struck, dealing 120% of Blackout Kick’s damage as Shadow over 8 seconds.",
+      "set4": "Casting Tiger Palm has a chance to reset the cooldown of Blackout Kick. Additionally, it causes any active Void Brands to detonate, dealing all remaining damage immediately to the primary target and splashing onto nearby targets at 15% effectiveness.",
+      "asOf": "2026-12-22",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "mentions a set, not placed",
+          "date": "2026-12-15",
+          "post": 10,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/10",
+          "text": "Celestial Brew’s adjustment to magical stagger effectiveness reduced to 80% (was 100%); added a button highlight when the Midnight Season 3 4-set bonus resets the cooldown of Blackout Kick; Elixir of Determination’s cooldown may now be tracked in the Cooldown Manager."
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "Void Brand now deals damage equal to 120% of Blackout Kick’s damage (was 80%)"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "Void Brand’s detonation now splashes to nearby enemies at 15% effectiveness (was 10%)."
+        }
+      ]
+    },
+    {
+      "class": "Monk",
+      "spec": "Mistweaver",
+      "set2": "Zen Pulse causes Sheilun’s Gift and Vivify to apply a Void Cocoon to their primary target, absorbing damage.",
+      "set4": "Zen Pulse reduces the cooldown of Thunder Focus Tea by 5 seconds and Void Cocoons burst when fully depleted or expired, healing up to 5 nearby allies.",
+      "asOf": "2026-12-03",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        }
+      ]
+    },
+    {
+      "class": "Monk",
+      "spec": "Windwalker",
+      "set2": "Rushing Wind Kicks causes a Void explosion that deals damage to enemies within 10 yards, reduced beyond 5 targets. Void explosions deal 100% additional damage to your primary target.",
+      "set4": "Fists of Fury has a 35% chance to activate Rushing Wind Kick and your Void Explosions deal 50% increased damage.",
+      "asOf": "2026-12-03",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        }
+      ]
+    },
+    {
+      "class": "Paladin",
+      "spec": "Holy",
+      "set2": "A Void Orb coalesces around you and stores 25% of your effective Holy Shock damage and healing, releasing its healing at your target when you cast Word of Glory. Overhealing from the Void Orb remains stored.",
+      "set4": "Beacon of Virtue casts 2 Holy Shocks at 100% effectiveness onto its primary target.",
+      "asOf": "2026-12-03",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        }
+      ]
+    },
+    {
+      "class": "Paladin",
+      "spec": "Protection",
+      "set2": "Avenger’s Shield deals 10% increased damage, and its path is retraced by a missile of pure Void, dealing Shadow damage to each target struck.",
+      "set4": "When you gain Vanguard, the remaining cooldown of Avenger’s Shield is reset and your next Void missile deals 50% increased damage.",
+      "asOf": "2026-12-03",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        }
+      ]
+    },
+    {
+      "class": "Paladin",
+      "spec": "Retribution",
+      "set2": "Greater Judgment is 10% more effective and becomes Corrupted Judgment. Consuming it has a chance to corrupt your soul, granting you 10% Haste for 12 seconds. Cannot occur while corrupted. Uses RPPM.",
+      "set4": "Corruption grows stronger in the last 5 seconds, causing offensive abilities with cooldowns of 30 seconds or longer to recharge 200% faster.",
+      "asOf": "2026-12-03",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        }
+      ]
+    },
+    {
+      "class": "Priest",
+      "spec": "Discipline",
+      "set2": "Shadow Word: Death deals 50% increased damage and gains its talent and damage bonuses against targets below 35% health, rather than 20%.",
+      "set4": "Casting Void Shield has a 100% chance to cause your next Shadow Word: Death to ignore its cooldown and deal damage as if striking a target below 35% health. Shadow Word: Deaths cast this way summon a Voidwraith for 5 seconds.",
+      "asOf": "2026-12-03",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "mentions a set, not placed",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+          "text": "All healing and absorption reduced by 15% (not in PvP); Atonement healing reduced by 15% (not in PvP) and no longer falls off as sharply with increased target count; Void Infusion increases Atonement healing of Void Blast and Penance by 45% (was 75%); Evangelism now applies Power Word: Radiance’s Atonement at 120% duration (was 60%), casts Power Word: Radiance at 200% effectiveness (was 150%) and reduces the mana cost of your next 2 casts by 50% (was 40%); Evangelism mana cost increased to 3% base mana (was 0.8%); Shadowfiend returns 0.1% mana per melee swing (was 0.5%), melee damage increased by 150% and duration increased to 6 seconds (was 5 seconds); Voidwraith returns 0.1% mana per attack (was 0.5%); Penance mana cost reduced by 15%; Penance damage and healing increased by 30%; Power Word: Shield and Void Shield mana cost increased by 8%; Power Word: Radiance healing increased by 100%; Midnight Season 2 2-Set Bonus now reduces Mind Blast’s cooldown by 1 second (was 2 seconds)."
+        }
+      ]
+    },
+    {
+      "class": "Priest",
+      "spec": "Holy",
+      "set2": "Cosmic Ripple conjures a Discordant Note that travels to an injured ally, healing them.",
+      "set4": "Casting Benediction conjures 5 Discordant Notes. Echo of Light left by Discordant Note heals at 300% effectiveness.",
+      "asOf": "2026-12-15",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/10",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-15",
+          "post": 10,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/10",
+          "text": "Discordant Note healing increased by 300%"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-15",
+          "post": 10,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/10",
+          "text": "casting Benediction conjures 5 Discordant Notes, and Echo of Light left by Discordant Note heals at 300% effectiveness (developers’ note: the set’s throughput did not match its intended value, so it is being increased to align more closely with the other healer set bonuses)."
+        }
+      ]
+    },
+    {
+      "class": "Priest",
+      "spec": "Shadow",
+      "set2": "Mind Blast has a 25% chance to conjure Void Apparitions and its cooldown is reduced by 1.5 seconds.",
+      "set4": "Mind Blast inflicts enemies with a Void Tear, dealing Shadow damage over 3 seconds and increasing all damage you deal to the target by 6%. Void Tear's duration extends if it is already active when Mind Blast is cast.",
+      "asOf": "2026-12-03",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        }
+      ]
+    },
+    {
+      "class": "Rogue",
+      "spec": "Assassination",
+      "set2": "Shiv damage is increased by 2000% and it unleashes a Void Wave that strikes enemies in a cone in front of you for Shadow damage, damage reduced beyond 5 targets, and generates 1 combo point per critical strike.",
+      "set4": "Envenom has a 6% chance per combo point to reset Shiv’s cooldown. Void Wave’s chance to critically strike is increased by 5%.",
+      "asOf": "2026-12-10",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "mentions a set, not placed",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+          "text": "Caustic Spatter damage is now increased by damage taken increase modifiers on the initial target (such as Chaos Brand), but not by those on additional targets; the one button rotation now uses Shiv as a rotational generator when you have the Season 3 class set bonus."
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-10",
+          "post": 9,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+          "text": "Void Wave damage increased by 20%."
+        }
+      ]
+    },
+    {
+      "class": "Rogue",
+      "spec": "Outlaw",
+      "set2": "Pistol Shot with Opportunity fires an additional Void Bullet that generates 1 combo point, deals Shadow damage, and jumps to up to 4 additional targets.",
+      "set4": "Each Void Bullet fired increases your melee weapon attack damage by 8% for 6 seconds. This effect can overlap. You have a 25% chance to fire two Void Bullets instead of one. Melee weapon attacks include all attacks except Pistol Shot, Between the Eyes, and Killing Spree.",
+      "asOf": "2026-12-03",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        }
+      ]
+    },
+    {
+      "class": "Rogue",
+      "spec": "Subtlety",
+      "set2": "Secret Technique casts have a 100% chance to cause your next cast of Secret Technique to ignore its cooldown and deal 30% of normal damage. The damage modifier also applies to damage dealt by the Ancient Arts apex talent.",
+      "set4": "Secret Technique creates a void clone of yourself that deals 70% of normal damage.",
+      "asOf": "2026-12-10",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-10",
+          "post": 9,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+          "text": "the damage modifier now also applies to damage dealt by the Ancient Arts apex talent."
+        }
+      ]
+    },
+    {
+      "class": "Shaman",
+      "spec": "Elemental",
+      "set2": "Lava Surge has a 100% chance to be replaced with Void Surge. Void Surge causes your next 2 Lava Burst casts to be instant and call down a Void Meteor on your target, dealing Shadow damage to the primary target and additional Shadow damage to nearby enemies.",
+      "set4": "Stormkeeper-empowered spells also call down a Void Meteor on your target. Void Meteors increase all damage you deal with your spells and abilities by 2% for 6 seconds. Multiple applications may overlap.",
+      "asOf": "2026-12-08",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/8",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "open": [
+        "The 2026-12-08 note fixed missing or wrong tooltip values without naming them. Compare the numbers here with the in-game tooltip."
+      ],
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "mentions a set, not placed",
+          "date": "2026-12-08",
+          "post": 8,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/8",
+          "text": "Fixed several tooltip issues with the Midnight Season 3 set bonuses having missing or incorrect values."
+        }
+      ]
+    },
+    {
+      "class": "Shaman",
+      "spec": "Enhancement",
+      "set2": "Flametongue Weapon is replaced with Shadowflame Weapon. Shadowflame Weapon additionally gives Lava Lash a chance to erupt Void Flames, dealing Shadowflame damage to your primary target and additional Shadowflame damage to up to 7 nearby enemies.",
+      "set4": "When Shadowflame Weapon erupts Void Flames, the cooldown of Stormstrike and Lava Lash is reset, and Stormstrike and Lava Lash deal 55% increased damage for 8 seconds.",
+      "asOf": "2026-12-22",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-08",
+          "post": 8,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/8",
+          "text": "Fixed an issue where Lava Lash damage was not increased by 100% if you had Shadowflame weapon imbued from the new 2-set bonus."
+        },
+        {
+          "what": "mentions a set, not placed",
+          "date": "2026-12-10",
+          "post": 9,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+          "text": "Hot Hand and Elemental Weapon now work with Shadowflame Weapon (developers’ note: while the set bonuses are equipped, Shadowflame Weapon is meant to replace Flametongue Weapon, and all talents that modify or rely on Flametongue Weapon should work with it); Void Flames now deals Shadowflame damage (was Shadow damage)."
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "Void Flames now hits 7 additional nearby enemies (was 4); Crash Lightning weapon enhancement effect damage reduced by 35%; Ride the Lightning Chain Lightning now casts at 85% effectiveness (was 100%); Lava Lash damage reduced by 15%; Hot Hand now increases Lava Lash damage by 15%/30% (was 20%/40%); Totemic: Surging Bolt damage reduced by 15%."
+        }
+      ]
+    },
+    {
+      "class": "Shaman",
+      "spec": "Restoration",
+      "set2": "When you use Healing Stream Totem or Stormstream Totem, summon a Shadow Conduit Totem nearby for 8 seconds. Every 1 second, this totem siphons health from the highest-health ally and heals the lowest-health ally for double the health siphoned. Shadow Conduit Totems do not occupy a slot on the totem bar.",
+      "set4": "300% of the healing done by Shadow Conduit Totem is accumulated, up to 120% of your maximum health. Using Unleash Life releases this stored healing, spread among up to 5 allies near your Unleash Life target. This healing benefits from Mastery: Deep Healing and from Earth Shield’s healing taken increase.",
+      "asOf": "2026-12-22",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-08",
+          "post": 8,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/8",
+          "text": "Shadow Conduit Totems no longer occupy a slot on the totem bar."
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-10",
+          "post": 9,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+          "text": "damage and healing increased by 50%"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-10",
+          "post": 9,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+          "text": "the rate at which healing is stored and the maximum amount that can be stored both increased by 100%."
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-15",
+          "post": 10,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/10",
+          "text": "post #9's damage and healing change to the bonus has been reverted for this week's PTR."
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "damage and healing reduced by 33%"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "now activates when using Unleash Life rather than when consuming Nature’s Swiftness; it accumulates healing up to 120% of your maximum health (was 150%) and stores 300% of the healing from the 2-set bonus (was 400%); its healing now benefits from Mastery: Deep Healing and from Earth Shield’s healing taken increase; fixed several issues where the Shadow Conduit totem could target and attempt to heal invalid players (developers’ note: several bugs with the set were fixed and tuning is still being adjusted)."
+        }
+      ]
+    },
+    {
+      "class": "Warlock",
+      "spec": "Affliction",
+      "set2": "Dark Harvest becomes infused with Void, causing it to deal damage 20% more frequently and increasing its damage by 20%.",
+      "set4": "Dark Harvest summons your Darkglare at 50% effectiveness for 10 seconds.",
+      "asOf": "2026-12-03",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        }
+      ]
+    },
+    {
+      "class": "Warlock",
+      "spec": "Demonology",
+      "set2": "Doom can now stack. When it detonates, it deals 30% additional damage to its host and 15% increased damage to other enemies per stack.",
+      "set4": "When Doom reaches 3 stacks, it immediately detonates at 200% effectiveness.",
+      "asOf": "2026-12-22",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-15",
+          "post": 10,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/10",
+          "text": "redesigned — when Doom reaches 3 stacks, it immediately detonates at 200% effectiveness (developers’ note: the previous 4-piece created an awkward opening sequence; the redesign is meant to need less tabbing between targets and smooth out the opener)."
+        },
+        {
+          "what": "mentions a set, not placed",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "Midnight Season 3 2-Set and 4-Set Bonuses: fixed an issue where they would not accurately increase the damage Doom deals to secondary targets."
+        }
+      ]
+    },
+    {
+      "class": "Warlock",
+      "spec": "Destruction",
+      "set2": "Soul Fire damage is increased by 15%, its cast time is reduced by 1 second, and enemies within 10 yards suffer 50% of the damage it deals as Shadow.",
+      "set4": "Casting Soul Fire enhances 2 random spells, which can include Soul Fire itself. Enhanced spells have no cost, no cooldown, 100% reduced cast time, and deal 10% increased damage.",
+      "asOf": "2026-12-22",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "4-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "the logic for which spell becomes empowered has changed, so that Soul Fire empowers itself less often and its empowerment is more consistent."
+        }
+      ]
+    },
+    {
+      "class": "Warrior",
+      "spec": "Arms",
+      "set2": "Colossus Smash infuses your weapon with Void for 10 seconds, causing your attacks to burn your targets with Void for moderate damage over 6 seconds, stacking up to 3 times. When a Void Burn expires it detonates, dealing damage per stack to the burning target and enemies within 8 yards of it. Deals reduced damage beyond 5 targets.",
+      "set4": "Void Burns can stack an additional 2 times and critical strikes on burning targets cause a detonation at 25% of normal damage.",
+      "asOf": "2026-12-22",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "Void Detonation damage reduced by 75%, but the unit that sources the Detonation now takes damage from it (developers’ note: the set was overperforming by a large margin in AoE and underperforming in single-target)."
+        }
+      ]
+    },
+    {
+      "class": "Warrior",
+      "spec": "Fury",
+      "set2": "Rampage has a 30% chance to unleash a Void Blast, dealing Void damage to your primary target, or to all enemies in front of you if Improved Whirlwind is active. Damage is reduced beyond 5 targets.",
+      "set4": "During Recklessness, Rampage will always trigger a Void Blast and when Rampage triggers a Void Blast, Recklessness’ cooldown is reduced by 2 seconds. Void Blast damage is increased by 25%.",
+      "asOf": "2026-12-22",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-10",
+          "post": 9,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/9",
+          "text": "fixed an issue that caused the bonus to trigger more often than intended when Rampage hit multiple targets."
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "Void Blast damage increased by 50% in AoE (developers’ note: after the fix for it triggering too often in AoE, its tuning was too low)."
+        }
+      ]
+    },
+    {
+      "class": "Warrior",
+      "spec": "Protection",
+      "set2": "Execute deals 10% additional damage and Execute triggers a Void Eruption beneath your primary target, dealing high damage to it and moderate damage to all enemies within 10 yards of it. Deals reduced damage beyond 5 targets.",
+      "set4": "Sudden Death’s chance to trigger is significantly increased and damage dealt by Void Eruptions is increased by 100%.",
+      "asOf": "2026-12-22",
+      "source": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+      "reviewed": null,
+      "written": "2026-12-22",
+      "from": [
+        {
+          "what": "new design",
+          "date": "2026-12-03",
+          "post": 1,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748"
+        },
+        {
+          "what": "2-set change",
+          "date": "2026-12-22",
+          "post": 11,
+          "url": "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748/11",
+          "text": "Void Explosion damage reduced by 10% (developers’ note: Protection is underperforming in AoE)."
+        }
+      ]
+    }
+  ]
+}

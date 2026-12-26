@@ -19,6 +19,8 @@
    wording holds in `written`, and what the notes leave unclear in `open`. A redraft keeps such
    wording and adds only newer notes, but it is not a review: --check counts the record as
    waiting for a person, and a reviewed record may hold no open question.
+   A tuning change to an amount the notes never state ("Void Wave damage increased by 20%") stays
+   out of the wording, where it would read as part of the bonus. `from` keeps it.
 
    The file stays out of data/ on purpose. Nothing on the page reads it, and the nightly's
    agent may write data/. --apply works only once PHASES.liveSeason names the file's season,
@@ -66,10 +68,13 @@ export function setLines(spec, builds, target, phases = PHASES) {
         continue;
       }
       const marks = [...text.matchAll(change)];
+      /* What a line says before it names a bonus counts too: "Set Bonuses: Rot damage doubled; 4-Set
+         Bonus: ..." (Survival, 2026-12-22). A live entry of another patch tunes the set being played
+         now, not the next one. */
+      const before = text.slice(0, marks[0]?.index).replace(/[;\s]+$/, "");
+      if (SET_KEYWORD.test(before) && entry.patch === target.patch) after.push({ ...cite, piece: null, text: before });
       marks.forEach((m, i) => after.push({ ...cite, piece: Number(m[1]),
         text: text.slice(m.index + m[0].length, marks[i + 1]?.index).replace(/[;\s]+$/, "").trim() }));
-      // A live entry of another patch tunes the set being played now, not the next one.
-      if (!marks.length && SET_KEYWORD.test(text) && entry.patch === target.patch) after.push({ ...cite, piece: null, text });
     }
   }
   return { design: found, after };
@@ -99,7 +104,7 @@ export function draftSets({ specs, builds, previous = null, phases = PHASES }) {
       ...(held ? { written: newest.date, ...(old.open?.length ? { open: old.open } : {}) } : {}), from };
   });
   return { ...target,
-    note: "Draft from data/ptr-builds.json by src/season-sets.mjs. For each spec: fold the dated changes into set2 and set4, deal with any entry marked 'not placed', then put the review date in `reviewed`. The next --draft rewrites a record that has no review date.",
+    note: "Drafted from data/ptr-builds.json by src/season-sets.mjs. A record with a `written` date holds plain wording as of the notes of that day. Without one, fold the dated changes into set2 and set4 and deal with any entry marked 'not placed'. A person then reads each set, settles what `open` asks and puts the review date in `reviewed`. The next --draft keeps written and reviewed wording and rewrites the rest.",
     sets };
 }
 

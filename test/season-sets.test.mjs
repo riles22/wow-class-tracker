@@ -97,6 +97,14 @@ test("a redraft keeps a reviewed record's wording and adds only what came after 
   assert.equal(draftSets({ ...context, previous: rough }).sets[1].set2, "Ignite builds.", "an unreviewed record is drafted again");
 });
 
+test("what a line says about the set before it names a bonus is kept, and other tuning is not", () => {
+  const line = post("2026-12-15", 10, ["Frost Mage — All damage increased by 2%; Midnight Season 3 Set Bonuses: Echo damage doubled; Midnight Season 3 4-Set Bonus: Orb echoes twice."]);
+  const [frost] = draftSets({ ...context, builds: [line, ...builds] }).sets, last = frost.from.slice(-2);
+  assert.deepEqual(last.map(f => [f.what, f.text]), [
+    ["mentions a set, not placed", "All damage increased by 2%; Midnight Season 3 Set Bonuses: Echo damage doubled"], ["4-set change", "Orb echoes twice."]]);
+  assert.equal(frost.from.filter(f => f.what === "mentions a set, not placed").length, 1, "the 2% of 2026-12-10 is no set change");
+});
+
 test("written wording outlives a redraft, but only a person's date makes a set ready", () => {
   const draft = draftSets(context), wrote = { written: "2026-12-10", set2: "Folded two.", set4: "Folded four." };
   const mine = { ...draft, sets: draft.sets.map((r, i) => i ? { ...r, ...(r.from.length && wrote) } : { ...r, ...wrote, open: ["Does the cut apply twice?"] }) };
