@@ -352,9 +352,12 @@ are empty. **Flip day** gets no exemption.
 
 - Edit `data/community-overrides.json`, `data/required-sources.json`, `data/scales.json`,
   `data/season-final.json`, `data/forecasts/`, `data/season-archive/`, `data/predictions/`,
-  `data/ptr-writeups/`, workflows, or gatekeeper code as part of a DATA run. **That list is
-  Gate 0's immutable set** (`nightly.yml`, the `git diff --quiet HEAD --` guard), and locally
-  nothing will catch it. `season-final.json` is written ONLY by `freeze-season.mjs`.
+  `data/ptr-writeups/`, workflows, or gatekeeper code as part of a DATA run. **Those `data/`
+  files are Gate 0's immutable set** (`nightly.yml`), and `npm run gates:local` refuses a change
+  to any of them, to an older history file, and to `data/sources.json` beyond its dates and
+  season labels. A record the project's own script writes passes: `season-final.json` is written
+  ONLY by `freeze-season.mjs`. Nothing local catches an edit to a workflow or to code. A creator
+  added, removed or rescoped is printed, not refused: put those lines in the report.
 - Approve a finding itself. `--approve` carries a person's decision about one finding.
 - Push with `npm test` red, `npm run gates:local` failing or the build broken. The deploy is
   immediate; there is no publish job to save you.

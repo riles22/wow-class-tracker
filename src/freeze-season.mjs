@@ -107,11 +107,13 @@ const rangeOf = (pages, key) => {
   return vals.length ? { first: vals[0], last: vals.at(-1) } : null;
 };
 
-export async function freezeSeason(root = ROOT, { liveSeason = PHASES.liveSeason, today = new Date().toISOString().slice(0, 10) } = {}) {
+/* `from` starts from another copy of the archive and writes nothing: gates:local asks what
+   this script would make of the published one (2026-12-25). */
+export async function freezeSeason(root = ROOT, { liveSeason = PHASES.liveSeason, today = new Date().toISOString().slice(0, 10), from = null } = {}) {
   const registry = JSON.parse(await readFile(path.join(root, "data/sources.json"), "utf8"));
   const archivePath = path.join(root, ARCHIVE);
-  let archive = {};
-  try { archive = JSON.parse(await readFile(archivePath, "utf8")); } catch { /* first run */ }
+  let archive = from ? structuredClone(from) : {};
+  if (!from) try { archive = JSON.parse(await readFile(archivePath, "utf8")); } catch { /* first run */ }
   archive[liveSeason] ??= {};
 
   const added = [], kept = [], live = [], behind = [], split = [];
@@ -192,8 +194,9 @@ export async function freezeSeason(root = ROOT, { liveSeason = PHASES.liveSeason
      notice reads that diff. */
   const body = JSON.stringify(sorted, null, 2) + "\n";
   const before = await readFile(archivePath, "utf8").catch(() => null);
-  if (before !== body) await writeFile(archivePath, body);
-  return { added, kept, live, behind, split, archive: sorted, wrote: before !== body };
+  const wrote = !from && before !== body;
+  if (wrote) await writeFile(archivePath, body);
+  return { added, kept, live, behind, split, archive: sorted, wrote };
 }
 
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith("freeze-season.mjs")) {

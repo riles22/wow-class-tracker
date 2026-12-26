@@ -35,7 +35,10 @@
          >maxRowDropPct row loss vs the last committed state (HEAD), a metric value
          move past the value limits vs HEAD, one tier-list source rewriting its own
          letters past the sourceChurn limits vs HEAD, a page's seasonVerified going
-         back or disappearing vs HEAD (no ack: corrected by a reviewed commit), any
+         back or disappearing vs HEAD, or advancing while few of that page's letters
+         changed (no ack: corrected by a reviewed commit), a saved opinion, meta note
+         or known bug that is gone, a changed playstyle, tier-set text changed with no
+         new live feed entry for the spec (no ack either), any
          data or registry page owned by a source whose row is unreachable/blocked/
          parse_error/skipped differing from HEAD (no ack: restore it, or record what
          the run read), or mass tier movement without a TRUSTED ack. The trusted ack comes ONLY from
@@ -66,9 +69,9 @@ import { readFile } from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { loadData, validateData } from "./validate.mjs";
+import { loadData, newestSetLineDate, tierSetUpkeepBuilds, validateData } from "./validate.mjs";
 import { evidenceTargets } from "./fetch-published.mjs";
-import { buildPayload, ptrMetricNamesFor, snapshotStateOf, SNAPSHOT_PHASE, PHASE_FLIP_DUE } from "./render.mjs";
+import { buildPayload, ptrMetricNamesFor, snapshotStateOf, specBuildChanges, SNAPSHOT_PHASE, PHASE_FLIP_DUE } from "./render.mjs";
 import { PHASES, LABEL_FLIP_DUE, LABEL_FLIP_EXPECTED, displayedLivePatch, seasonRank } from "./normalize.mjs";
 import { refreshClocks } from "./refresh-history.mjs";
 import { LIVE_LEADERBOARDS, leaderboardMinRows, leaderboardNamePattern } from "./wcl-live.mjs";
@@ -1098,8 +1101,8 @@ export function checkSourceChurn(config, data, prevData, prevSources, ack = null
    restores the committed label and reports what the page shows; the label is corrected by
    hand in a reviewed commit, after which HEAD carries it and this check is quiet.
 
-   Not covered: a FALSE ADVANCE itself. Nothing here can tell a real s3 page from a page
-   wrongly marked s3; that needs evidence from the page (audit F26). */
+   Not covered here: a FALSE ADVANCE. checkSeasonAdvance below catches the one that changes
+   few letters. */
 export function checkSeasonRatchet(data, prevSources, order = PHASES.seasonOrder) {
   const errors = [];
   if (!Array.isArray(prevSources)) return { errors };
@@ -1121,6 +1124,94 @@ export function checkSeasonRatchet(data, prevSources, order = PHASES.seasonOrder
       errors.push(`season label regression: ${source.id} page ${page} (${p.url ?? "no url"}) ${what}. A refresh may only move a page's season forward: a backward or deleted label moves a whole list in or out of the consensus with no letter changing. Restore the committed seasonVerified for that page, leave the letters as verified, and record the source's row as partial with the season the page shows. If the committed label is the wrong one, a person corrects data/sources.json by hand in a reviewed commit, checking that source's letters against the page first`);
     }
   }
+  return { errors };
+}
+
+/* --- false season advance (audit 2026-12-25) ------------------------------------------
+   One page wrongly marked with the next season takes that list out of the consensus and into
+   the forecast. Planted, Method raid marked s3 changed 28 forecast letters and Icy Veins raid
+   29, with no letter of the list changed and both gate commands green. A list for a new season
+   is a new list, so a label may advance only when enough of that page's own letters changed
+   with it.
+
+   THE SHARE IS PER PAGE, because an outlet can move its tank page alone. Every advance in git
+   was replayed: 20 pages from s1 to s2 in August 2026. Sixteen changed between 33% (a tank
+   page, 2 of 6) and 100% of their letters. The other four, Icy Veins on 08-11, changed none,
+   and the label was ahead of the data on three of them: the Mythic+ letters of the new season
+   landed only on 08-15. Its raid healer list had been rewritten on 08-04, a week before it;
+   such a page also waits for a person. So the limit is a quarter: 2 of 6 or 2 of 7 passes, and
+   on the 27 damage specs it takes 7.
+   WHAT IT CANNOT SEE: a wrong label on a day when the list really moved. From one commit to
+   the next that is rare, 145 of 8,503 ordinary page readings since July (94 of them Archon's).
+   Over an ordinary week it is 14% of page-weeks, so a label is judged on its own day.
+
+   Ancillary pages feed no letters, and a page with no letter on either day has nothing to
+   judge. A letter that arrives or goes counts as changed. There is no ack here, as for the
+   ratchet: the agent keeps the committed label. A local push can be approved by a person. */
+export const MIN_ADVANCE_SHARE = 0.25;
+export function checkSeasonAdvance(data, prevData, prevSources, order = PHASES.seasonOrder) {
+  const errors = [];
+  if (!prevData?.specs || !Array.isArray(prevSources)) return { errors };
+  const before = new Map(prevData.specs.map(s => [`${s.class}|${s.spec}`, s]));
+  for (const source of (data.sources ?? []).filter(s => s.kind === "tier-list")) {
+    const prevPages = prevSources.find(s => s.id === source.id)?.pages ?? [];
+    for (const p of (source.pages ?? []).filter(p => !p.ancillary)) {
+      const prevPage = prevPages.find(q => pageIdentity(q) === pageIdentity(p));
+      const was = seasonRank(prevPage?.seasonVerified, order), now = seasonRank(p.seasonVerified, order);
+      if (was == null || now == null || now <= was) continue;
+      const letters = data.specs.filter(s => (p.role ?? "All") === "All" || s.role === p.role)
+        .map(s => [before.get(`${s.class}|${s.spec}`), s].map(x => x?.ratings?.[p.bracket]?.[source.id] ?? null))
+        .filter(([a, b]) => a !== null || b !== null);
+      const changed = letters.filter(([a, b]) => a !== b).length;
+      if (!letters.length || changed >= letters.length * MIN_ADVANCE_SHARE) continue;
+      errors.push(`season label advance: ${source.id} page ${[p.bracket, p.role].filter(Boolean).join(" / ")} (${p.url ?? "no url"}) moved from "${prevPage.seasonVerified}" to "${p.seasonVerified}" while ${changed} of its ${letters.length} letters changed. A new season's list changes at least ${Math.round(MIN_ADVANCE_SHARE * 100)}% of them, and this label alone moves the list out of the consensus and into the forecast. Keep "${prevPage.seasonVerified}" on that page, leave its letters as verified, and record the source's row as partial with the season the page shows. If the page really describes the new season, a person corrects data/sources.json by hand in a reviewed commit`);
+    }
+  }
+  return { errors };
+}
+
+/* --- records a refresh never rewrites (audit 2026-12-25) --------------------------------
+   Planted, each of these passed every gate: 400 opinions deleted (13 forecast letters moved),
+   ten known bugs deleted, playstyles swapped, a tier set's text rewritten. No commit since July
+   removed an opinion, a note or a bug, playstyles last changed on 2026-07-03, and every refresh
+   since August that changed a set's text logged the live entry that explains it.
+     · An opinion or meta note is marked superseded, never deleted, and a bug is closed. An
+       opinion is its author, spec and video, as in the digest, so a corrected claim, bracket or
+       sentiment passes; the digest reports a changed sentiment.
+     · No refresh skill writes a playstyle. It is a reviewed edit.
+     · spec.tierSet is the live season's set as fact, so its text follows a new live line for
+       that spec (tierSetUpkeepBuilds says which entries count). Moving only asOf or source is a
+       re-check, and passes.
+   No ack: the refresh restores what it changed, and a real correction is a reviewed commit. */
+export function checkKeptRecords(data, prevData, phases = PHASES) {
+  const errors = [];
+  if (!prevData?.specs) return { errors };
+  const some = list => `${list.slice(0, 3).join("; ")}${list.length > 3 ? `; and ${list.length - 3} more` : ""}`;
+  const restore = "Restore them from the committed copy; a real correction goes through a reviewed commit";
+  const gone = (now, was, id) => {
+    const left = new Map();
+    for (const x of now ?? []) left.set(id(x), (left.get(id(x)) ?? 0) + 1);
+    return (was ?? []).filter(x => { const n = left.get(id(x)) ?? 0; left.set(id(x), n - 1); return n < 1; });
+  };
+  const opinion = t => [t.creator, t.class, t.spec, t.url ?? `${t.sourceLabel}|${t.date}`].join("|");
+  for (const [lane, name] of [["takes", "creator takes"], ["metaNotes", "meta notes"]]) {
+    const lost = gone(data.creatorTakes?.[lane], prevData.creatorTakes?.[lane], opinion);
+    if (lost.length) errors.push(`removed records: ${lost.length} saved ${name} are gone: ${some(lost.map(t => `${t.creator} on ${t.spec} ${t.class}, ${t.date}`))}. An older one is marked superseded, never deleted. ${restore}`);
+  }
+  const bugs = gone(data.knownBugs?.bugs, prevData.knownBugs?.bugs, b => b.id);
+  if (bugs.length) errors.push(`removed records: ${bugs.length} known bugs are gone: ${some(bugs.map(b => b.id))}. A bug is closed with its fix, never deleted. ${restore}`);
+
+  const before = new Map(prevData.specs.map(s => [`${s.class}|${s.spec}`, s]));
+  const pairs = (data.specs ?? []).map(s => [before.get(`${s.class}|${s.spec}`), s]).filter(([was]) => was);
+  const styles = pairs.filter(([was, s]) => canonical(was.playstyle) !== canonical(s.playstyle)).map(([, s]) => `${s.spec} ${s.class}`);
+  if (styles.length) errors.push(`playstyle changed: ${some(styles)}. No refresh writes these. ${restore}`);
+
+  const line = (b, h) => JSON.stringify([b.date, b.kind, b.forumUrl ?? null, h]);
+  const known = new Set((prevData.ptrBuilds?.builds ?? []).flatMap(b => (b.highlights ?? []).map(h => line(b, h))));
+  const fresh = tierSetUpkeepBuilds(data.ptrBuilds?.builds, phases).map(b => ({ ...b, highlights: (b.highlights ?? []).filter(h => !known.has(line(b, h))) }));
+  const sets = pairs.filter(([was, s]) => ["set2", "set4"].some(k => (was.tierSet?.[k] ?? null) !== (s.tierSet?.[k] ?? null))
+    && !newestSetLineDate(s, fresh) && !specBuildChanges(s, { builds: fresh }).length).map(([, s]) => `${s.spec} ${s.class}`);
+  if (sets.length) errors.push(`tier set changed: the text of ${some(sets)} differs with no new live feed entry for that spec. Log the official post that changed it in data/ptr-builds.json, or restore the committed text; a real correction goes through a reviewed commit`);
   return { errors };
 }
 
@@ -1308,8 +1399,8 @@ async function manifestInputs(root, config, data, publication, evidence, publish
     const text = await git("show", `HEAD:${file}`);
     try { return text ? JSON.parse(text) : null; } catch { return null; }
   };
-  const [specs, registry] = await Promise.all(["data/specs.json", "data/sources.json"].map(committed));
-  const prevData = Array.isArray(specs) ? { specs } : null;
+  const [specs, registry, creatorTakes, knownBugs, ptrBuilds] = await Promise.all(["specs", "sources", "creator-takes", "known-bugs", "ptr-builds"].map(f => committed(`data/${f}.json`)));
+  const prevData = Array.isArray(specs) ? { specs, creatorTakes, knownBugs, ptrBuilds } : null;
   const sources = registry?.sources ?? registry;
   const prevSources = Array.isArray(sources) ? sources : null;
   const errors = [];
@@ -1319,6 +1410,7 @@ async function manifestInputs(root, config, data, publication, evidence, publish
       errors.push("missing or incomplete HEAD:data/specs.json");
     if (!prevSources || data.sources.some(s => !prevSources.some(p => p?.id === s.id && Array.isArray(p.pages))))
       errors.push("missing or incomplete HEAD:data/sources.json");
+    if (!creatorTakes || !ptrBuilds) errors.push("missing HEAD:data/creator-takes.json or HEAD:data/ptr-builds.json");
 
     // A missing newest file can otherwise silently shift the comparison back one day.
     const files = await git("ls-tree", "--name-only", "HEAD:data/history");
@@ -1382,7 +1474,7 @@ if (isMain) {
       process.exit(1);
     }
     if (!evidence) console.log(`  note: no WCL fetch evidence at ${evidencePath} — evidence cross-check skipped (expected for local runs)`);
-    if (!prevData) console.log("  note: no HEAD baseline readable — row-drop, value-move, source-churn and degraded-source hold guards skipped");
+    if (!prevData) console.log("  note: no HEAD baseline readable — row-drop, value-move, source-churn, season-advance, kept-records and degraded-source hold guards skipped");
     if (!prevSources) console.log("  note: no HEAD registry readable — season-label ratchet and degraded-source hold skipped");
     const m = checkManifest(config, manifest, data, now, evidence);
     // Anomaly gate compares the CURRENT computed consensus against the newest history
@@ -1424,6 +1516,9 @@ if (isMain) {
     // A page's season label may only move forward against that same HEAD registry. No ack:
     // a backward label is corrected by hand in a reviewed commit (see checkSeasonRatchet).
     const ratchet = checkSeasonRatchet(data, prevSources);
+    // The two below take no ack either, and for the same reason: restore, or a reviewed commit.
+    const advance = checkSeasonAdvance(data, prevData, prevSources);
+    const kept = checkKeptRecords(data, prevData);
     // A source the manifest calls unreachable/blocked/parse_error/skipped keeps what it owns,
     // against the same HEAD data and registry. No ack: restore, or record what was read.
     const hold = checkDegradedHold(config, manifest, stored, prevData, prevSources);
@@ -1431,7 +1526,7 @@ if (isMain) {
     if ((a.errors.length || churn.errors.length) && typeof proposal === "string" && proposal.trim()) {
       console.log(`  note: the agent PROPOSED an ack (not trusted — only a human re-run with the anomaly_ack or source_churn_ack input can approve): ${proposal.trim()}`);
     }
-    failures.push(...m.errors, ...a.errors, ...pub.errors, ...drop.errors, ...vals.errors, ...ratchet.errors, ...hold.errors, ...churn.errors);
+    failures.push(...m.errors, ...a.errors, ...pub.errors, ...drop.errors, ...vals.errors, ...ratchet.errors, ...advance.errors, ...kept.errors, ...hold.errors, ...churn.errors);
     for (const d of m.degraded) console.log("  degraded: " + d);
     for (const n of [...m.notes, ...a.notes]) console.log("  note: " + n);
     if (!m.errors.length) console.log(`  movement vs ${baseline?.date ?? "—"}: ${a.total} tier moves (${a.twoBand} of ≥2 bands)`);

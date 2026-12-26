@@ -227,6 +227,12 @@ test("freezeSeason DOES freeze a bracket whose pages are split mid-rebuild", asy
     assert.deepEqual(again.kept, ["x/raid"]);
     assert.deepEqual(again.added, []);
     assert.equal(again.wrote, false, "a re-run must not rewrite the archive");
+
+    // `from` asks what the script would write from another copy, and leaves the file alone.
+    const saved = await readFile(path.join(dir, ARCHIVE), "utf8"), asked = await freezeSeason(dir, { liveSeason: "s1", today: "2026-08-14", from: {} });
+    assert.deepEqual(asked.archive.s1.x.raid, { ...record, frozenAt: "2026-08-14" });
+    assert.equal(asked.wrote, false);
+    assert.equal(await readFile(path.join(dir, ARCHIVE), "utf8"), saved);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 

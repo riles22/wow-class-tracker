@@ -13,11 +13,13 @@
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFile, execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { creatorChanges, LOCKED, OPEN_FIELDS, registryProblems } from "../src/check-local-push.mjs";
 import { PHASES } from "../src/normalize.mjs";
+import { openPtrNoteSources } from "../src/official-notes.mjs";
 import { buildPayload, SNAPSHOT_PHASE, snapshotStateOf } from "../src/render.mjs";
 import { loadData } from "../src/validate.mjs";
 
@@ -38,8 +40,9 @@ const page = (id, bracket) => ({ bracket, role: "All", url: `https://example.com
 const requirement = (key, bracket) => ({ key: `${key}-${bracket}`, label: `${key} ${bracket}`, maxAgeDays: 9,
   date: { type: "pages", sourceId: key, bracket }, rows: { type: "ratings", sourceId: key, min: 40 }, published: { maxAgeDays: 90 } });
 
+const RECORDS = ["season-archive/s0", "predictions/s0", "ptr-writeups/0.1"], FROZEN = `forecasts/frozen-${daysAgo(30)}`;
 function writeFixture(root) {
-  for (const dir of ["history", "forecasts"]) mkdirSync(path.join(root, "data", dir), { recursive: true });
+  for (const dir of ["history", "forecasts", "season-archive", "predictions", "ptr-writeups"]) mkdirSync(path.join(root, "data", dir), { recursive: true });
   cpSync(path.join(REPO, "src"), path.join(root, "src"), { recursive: true, filter: from => !from.endsWith("assets") });
   writeFileSync(path.join(root, "package.json"), '{"type":"module"}');
   const roster = JSON.parse(readFileSync(path.join(REPO, "data/specs.json"), "utf8"));
@@ -56,11 +59,16 @@ function writeFixture(root) {
   const values = { S: 95, A: 80, B: 60, C: 40, D: 20 };
   write(root, "scales", { consensus: { spreadThreshold: 40, bands: [["S", 88], ["A", 70], ["B", 50], ["C", 30], ["D", 0]].map(([tier, min]) => ({ tier, min })) },
     scales: { letters: { tiers: TIERS, values } } });
-  write(root, "community", { classes: [] });
-  write(root, "ptr-builds", []);
-  write(root, "creator-takes", { takes: [], metaNotes: [] });
+  const { class: className, spec } = roster[0], person = { name: "Ada", specs: [spec], url: "https://www.youtube.com/@example", credential: "made up" };
+  write(root, "community", { classes: [{ class: className, discord: { name: "A server", url: "https://discord.gg/example" }, creators: [person] }] });
+  write(root, "ptr-builds", { builds: [] });
+  write(root, "creator-takes", { takes: [{ class: className, spec, creator: "Ada", date: daysAgo(30), sentiment: "buff", patchContext: "A closed patch", claim: "a claim", url: "https://youtu.be/aaaaaaaaaaa" }], metaNotes: [] });
+  write(root, "known-bugs", { bugs: [] });
+  write(root, "community-overrides", { creators: [] });
+  write(root, "season-final", {});
+  for (const record of RECORDS) write(root, record, { forecastDate: "none" });
   // Once a cycle ships, validation asks for the forecast frozen before it did.
-  write(root, `forecasts/frozen-${daysAgo(30)}`, { kind: "frozen-forecast", date: daysAgo(30), phase: SNAPSHOT_PHASE.replace(/-live$/, "-ptr"), cells: {} });
+  write(root, FROZEN, { kind: "frozen-forecast", date: daysAgo(30), phase: SNAPSHOT_PHASE.replace(/-live$/, "-ptr"), cells: {} });
   const requirements = [...LISTS.flatMap(id => [requirement(id, "raid"), requirement(id, "mplus")]),
     { key: "numbers", label: "numbers", maxAgeDays: 9, date: { type: "metrics", source: "numbers", namePattern: "^Score$" },
       rows: { type: "metrics", source: "numbers", namePattern: "^Score$", min: 10 } }];
@@ -76,12 +84,12 @@ before(async () => {
   writeFixture(BASE);
   const data = await loadData(BASE);
   writeFileSync(path.join(BASE, "data/history", `${daysAgo(1)}.json`), JSON.stringify({ date: daysAgo(1), specs: snapshotStateOf(buildPayload(data).specs) }));
-  const git = (...args) => execFileSync("git", args, { cwd: BASE, stdio: "pipe" });
-  git("init", "-q");
-  git("add", "data");
-  commit(BASE);
-  git("update-ref", "refs/remotes/origin/master", "HEAD");
+  git(BASE, "init", "-q");
+  git(BASE, "add", "data");
+  publish(BASE);
 });
+const git = (root, ...args) => execFileSync("git", args, { cwd: root, stdio: "pipe" });
+const publish = root => { commit(root); git(root, "update-ref", "refs/remotes/origin/master", "HEAD"); };
 const commit = root => execFileSync("git", ["-c", "user.email=test@example.invalid", "-c", "user.name=Fixture", "commit", "-qam", "fixture", "--no-gpg-sign"], { cwd: root, stdio: "pipe" });
 
 /* A copy of the committed fixture with one change planted in its working tree. */
@@ -100,6 +108,12 @@ const run = (root, ...args) => new Promise(resolve => {
 });
 
 const step = tier => TIERS[TIERS.indexOf(tier) + 1];
+const seasonAt = offset => PHASES.seasonOrder[PHASES.seasonOrder.indexOf(PHASES.liveSeason) + offset];
+/* Alpha's raid page moves to a season with the first `letters` of its letters changed. */
+const moveAlpha = (root, season, letters) => {
+  edit(root, "sources", sources => { sources[0].pages[0].seasonVerified = season; });
+  edit(root, "specs", specs => { for (const spec of specs.slice(0, letters)) spec.ratings.raid.alpha = step(spec.ratings.raid.alpha); });
+};
 /* One bad input per gate, each invisible to the others: small enough for the limits it is
    not meant to break, and under a row that claims nothing unless the case is about rows. */
 const CASES = {
@@ -125,6 +139,13 @@ const CASES = {
   }],
   "one list's churn": [/^ {2}- mass-movement anomaly \(one source's own list\): gamma:mplus changed 6 /, root =>
     edit(root, "specs", specs => { for (const spec of specs.slice(0, 6)) spec.ratings.mplus.gamma = step(spec.ratings.mplus.gamma); })],
+  "season advance": [/^ {2}- season label advance: alpha page raid \/ All .* while 9 of its 40 letters changed/, root => {
+    moveAlpha(root, seasonAt(-1), 0);
+    publish(root);
+    moveAlpha(root, PHASES.liveSeason, 9);
+  }],
+  "a deleted opinion": [/^ {2}- removed records: 1 saved creator takes are gone: Ada on /, root =>
+    edit(root, "creator-takes", saved => { saved.takes = []; })],
 };
 
 test("the publish command fails on each gate's own finding (audit 2026-12-21, E3)", { concurrency: true }, async t => {
@@ -197,6 +218,8 @@ test("npm run gates:local stops a local push on each gate's own finding (audit 2
       const label = planted(t, CASES["season label"][1]);
       const refused = await run(label, LOCAL, `--read=${all}`);
       assert.equal((await run(label, LOCAL, `--read=${all}`, `--approve=${ids(refused)}`)).status, 1);
+      const early = planted(t, CASES["season advance"][1]), advance = await run(early, LOCAL, `--read=${all}`);
+      assert.equal((await run(early, LOCAL, `--read=${all}`, `--approve=${ids(advance)}`)).status, 0, "a person has read the page");
     }),
     t.test("a full refresh is held to its own manifest rows; a half-edited manifest is refused", async t => {
       const full = change => planted(t, root => edit(root, "run-manifest", m => { m.startedAt = new Date().toISOString(); change(m); }));
@@ -216,5 +239,131 @@ test("npm run gates:local stops a local push on each gate's own finding (audit 2
       assert.match(r.stderr, /cannot read the published copy/);
       for (const arg of ["--read=nothing-like-it", "--approve", "--value-ack=fine"]) assert.equal((await run(BASE, LOCAL, arg)).status, 2, arg);
     }),
+  ]);
+});
+
+/* What the nightly's Gate 0 refuses, a local push refuses too (audit 2026-12-25). Before this a
+   changed letter in the saved forecast, a tier scale and a source's address all passed here. */
+test("the locked files and open fields are the ones Gate 0 names in nightly.yml", () => {
+  const workflow = readFileSync(path.join(REPO, ".github/workflows/nightly.yml"), "utf8").replace(/\r\n/g, "\n");
+  const gate = workflow.slice(workflow.indexOf('- name: "Gate 0:')).split("\n      - name:")[0];
+  const compared = [...gate.matchAll(/git diff --quiet HEAD -- ([^;]+);/g)].flatMap(m => m[1].trim().split(/\s+/));
+  assert.ok(compared.length > 1, "Gate 0 no longer compares files the way this test reads");
+  assert.deepEqual([...LOCKED].sort(), compared.sort());
+  const fields = Object.fromEntries([...gate.matchAll(/changedBeyond\("([^"]+)", (\[[^\]]*\])\)/g)].map(m => [m[1], JSON.parse(m[2])]));
+  assert.deepEqual(OPEN_FIELDS, fields);
+});
+
+test("npm run gates:local refuses what Gate 0 refuses, and lets the project's own scripts write their records", { concurrency: true }, async t => {
+  // One finding for each pattern, none more, and no approval for any of them.
+  const refused = async (root, patterns, ...args) => {
+    const r = await run(root, LOCAL, ...args);
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    for (const pattern of patterns) assert.equal(r.failures.filter(line => pattern.test(line)).length, 1, `${pattern}\n${r.stderr}`);
+    assert.equal(r.failures.length, patterns.length, r.stderr);
+    assert.ok(r.failures.every(line => line.includes("(cannot be approved)")), r.stderr);
+  };
+  const passes = async (root, ...args) => {
+    const r = await run(root, LOCAL, ...args);
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout;
+  };
+  await Promise.all([
+    t.test("locked files, old history and new files, on both sides of the commit", async t => {
+      const changed = [...RECORDS, FROZEN, "community-overrides", "required-sources", "scales"], yesterday = `history/${daysAgo(1)}`;
+      const root = planted(t, root => {
+        for (const name of [...changed, yesterday]) edit(root, name, value => { value.edited = true; });
+        const { class: className, spec } = read(root, "specs")[0];
+        write(root, "season-final", { [PHASES.liveSeason]: { gamma: { raid: { frozenAt: day, fromCommit: "0".repeat(40), letters: { [`${className}|${spec}`]: "S" } } } } });
+        for (const name of ["predictions/s9", "notes"]) write(root, name, {});
+        write(root, `history/${daysAgo(3)}`, { date: daysAgo(3), specs: {} });
+      });
+      const at = name => name.replace(".", "\\.");
+      const patterns = [...changed.map(name => new RegExp(`data/${at(name)}\\.json was changed, which no data run may do`)),
+        /season-final\.json is not what `node src\/freeze-season\.mjs` writes/, new RegExp(`${yesterday}\\.json was changed\\. Only the day's own`),
+        /predictions\/s9\.json was added, which no data run may do/, /data\/notes\.json is a new file under data\//, /history\/.* was added\. Only the day's own/];
+      await refused(root, patterns);
+      git(root, "add", "data");
+      commit(root);
+      await refused(root, patterns);
+      await refused(planted(t, root => { for (const name of [RECORDS[0], yesterday]) rmSync(file(root, name)); }), [/season-archive.* was deleted, which/, /history\/.* was deleted\./]);
+    }),
+    t.test("the snapshot, the freezes and the archive pass as their scripts write them, and not with a letter changed", async t => {
+      const root = planted(t, () => {}), alphaRead = "--read=alpha-raid", archive = `season-archive/${PHASES.liveSeason}`;
+      const make = async (...args) => { const r = await run(root, ...args); assert.equal(r.status, 0, r.stderr); };
+      const other = tier => (tier === "D" ? "C" : "D");
+      const tampered = [[archive, ({ brackets: { raid: [row] } }) => { row.tier = other(row.tier); }, /season-archive\/\w+\.json is not what `node src\/freeze-season-archive\.mjs --season \w+` writes/]];
+      // Between cycles no later season is declared, so no list can move ahead of this one.
+      if (seasonAt(1)) {
+        moveAlpha(root, seasonAt(1), 12);
+        await make("src/freeze-season.mjs");
+        tampered.push(["season-final", ({ [PHASES.liveSeason]: { alpha } }) => { const [first] = Object.keys(alpha.raid.letters); alpha.raid.letters[first] = other(alpha.raid.letters[first]); }, /season-final\.json is not what/]);
+      }
+      await make("src/freeze-season-archive.mjs", "--season", PHASES.liveSeason);
+      // From the launch label on, a freeze would no longer be a forecast from before the launch.
+      const beforeLaunch = / PTR$/.test(PHASES.ptr?.label ?? "");
+      await make("src/snapshot.mjs", ...beforeLaunch ? ["--frozen", "--refreeze"] : []);
+      if (beforeLaunch) tampered.push([`forecasts/${readdirSync(path.join(root, "data/forecasts")).sort().at(-1).replace(".json", "")}`,
+        ({ cells }) => { const { raid } = Object.values(cells).find(cell => cell.raid); raid.tier = other(raid.tier); }, /forecasts\/frozen-.* is not what `node src\/snapshot\.mjs --frozen` writes/]);
+      await passes(root, alphaRead);
+      git(root, "add", "data");
+      commit(root);
+      await passes(root, alphaRead);
+      for (const [name, change] of tampered) edit(root, name, change);
+      await refused(root, tampered.map(([, , pattern]) => pattern), alphaRead);
+    }),
+    t.test("data/sources.json: an address and a new source are refused", async t => {
+      await refused(planted(t, root => edit(root, "sources", sources => {
+        sources[1].pages[0].url = "https://example.com/elsewhere";
+        sources.push({ ...sources[0], id: "delta", name: "delta" });
+      })), [/\[registry-.*source "beta" changed .*\(pages\)/, /\[registry-.*source "delta" is new in data\/sources\.json/], "--read=beta-raid");
+    }),
+    t.test("an invented creator is printed", async t => {
+      const out = await passes(planted(t, root => edit(root, "community", ({ classes: [first] }) => {
+        first.creators.push({ ...first.creators[0], name: "Cy" });
+      })));
+      assert.match(out, /^ {2}creator added: Cy \(.*https:\/\/www\.youtube\.com\/@example$/m);
+    }),
+    t.test("a new PTR line needs Blizzard's saved post, and its numbers and directions", { skip: openPtrNoteSources().length ? false : "no cycle is open" }, async t => {
+      const [topic] = openPtrNoteSources(), { class: className, spec } = JSON.parse(readFileSync(file(BASE, "specs"), "utf8"))[0];
+      const line = change => root => edit(root, "ptr-builds", feed => {
+        feed.builds = [{ date: PHASES.ptr.since, kind: "build", realm: "ptr", patch: topic.patch, label: "Notes", specsAffected: [`${spec} ${className}`], forumPostNumber: 2,
+          forumUrl: `https://us.forums.blizzard.com/en/wow/t/${topic.slug}/${topic.topicId}/2`, highlights: [`${spec} ${className} — All damage ${change}.`] }];
+      });
+      const root = planted(t, line("increased by 8%"));
+      await refused(root, [/\[ptr-line-.*PTR notes were not saved.*No Blizzard post is saved here; `node src\/fetch-official-notes\.mjs` saves/]);
+      mkdirSync(path.join(root, "official-notes"));
+      writeFileSync(path.join(root, "official-notes/evidence.json"), JSON.stringify({ checkedAt: startedAt, ptrNotes: { [topic.id]: { status: "success",
+        posts: [{ postNumber: 2, text: `- ${className}\n  - ${spec}\n    - All damage increased by 8%.` }] } } }));
+      await passes(root);
+      line("increased by 18%")(root);
+      await refused(root, [/18% is not in the post's text/]);
+      line("reduced by 8%")(root);
+      await refused(root, [/the line moves 8% down, the post moves it up/]);
+    }),
+  ]);
+});
+
+test("a new source passes only as reviewed code prepared it; its dates and season labels are its own", () => {
+  const entry = (more = {}, page = {}) => ({ id: "delta", kind: "tier-list", scale: "letters", pages: [{ bracket: "raid", role: "All", url: "https://example.com/delta", ...page }], ...more });
+  const known = [{ id: "alpha", pages: [] }, { id: "beta", pages: [] }], seen = { snapshot: day, published: day, seasonVerified: "s1" };
+  const prepared = [entry()], check = (...sources) => registryProblems(sources, known, prepared);
+  assert.deepEqual(check(...known, entry({}, seen)), []);
+  assert.deepEqual(check(known[0], entry({}, seen), known[1]), [], "its place in the list is free");
+  assert.match(check(...known, entry({ scale: "other" }, seen)).join(), /"delta" is new .* equals no entry prepared/);
+  assert.match(check(...known, entry({}, { ...seen, url: "https://example.com/other" })).join(), /equals no entry prepared/);
+  assert.match(registryProblems([...known, entry()], known, []).join(), /equals no entry prepared/);
+  assert.match(check(known[0]).join(), /source "beta" was removed/);
+  assert.match(check(known[1], known[0]).join(), /in another order/);
+  assert.match(check(...known, known[0]).join(), /in another order, or one of them twice/);
+});
+
+test("the creator lines name who was added, removed, rescoped or edited, by class", () => {
+  const person = (name, more = {}) => ({ name, specs: ["Fury"], url: "https://example.com/", latest: "old", ...more });
+  const list = (creators, more = {}) => ({ classes: [{ class: "Warrior", discord: "a", creators, ...more }], generalCreators: [person("Bo")] });
+  const before = list([person("Ada"), person("Cy")]);
+  assert.deepEqual(creatorChanges(list([person("Ada", { latest: "new", verifiedDate: day }), person("Cy")]), before), [], "a newer video changes no membership");
+  assert.deepEqual(creatorChanges(list([person("Ada", { specs: ["Fury", "Arms"], url: "https://example.com/new" }), person("Di")], { discord: "b" }), before), [
+    "rescoped: Ada (Warrior), Fury → Fury, Arms", "edited: Ada (Warrior) (url)", "added: Di (Warrior), Fury, https://example.com/", "removed: Cy (Warrior)", "edited: Warrior itself (discord)"
   ]);
 });
