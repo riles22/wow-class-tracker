@@ -364,8 +364,8 @@ exists. `since` is that post's date.
 | PTR metric names | derive from the marker | series must exist; test allowance |
 | Feed: `realm: "ptr"`, `patch: "12.2"` entries | validation admits them | `thread` key; ptr-watch posture |
 | `spec.ptr` writeups | ptr-watch step 4 applies again | archive and clear (decision 3) |
-| WCL PTR series | raid and M+ testing, DPS only | `src/wcl-ptr-capture.mjs` (2026-12-17); others need a recipe commit |
-| An `era: "ptr"` tier list | no | registry entry, scale, contract row, when an outlet publishes one |
+| WCL PTR series | raid and M+ testing, DPS only; raid over one week, M+ over two (2026-12-25) | `src/wcl-ptr-capture.mjs` (2026-12-17); others need a recipe commit |
+| An `era: "ptr"` tier list | Icy Veins' M+ list: the local run registers it the day it names 12.2 or Season 3 (2026-12-25) | any other: an entry in `preparedSources` (`src/tier-pages.mjs`), its scale and its age limit |
 | Tier-list pages that move to Season 3 early | forecast input and frozen lane, automatic | "s3" in `seasonOrder` (Phase 1) |
 
 Notes on the lanes that need hands:

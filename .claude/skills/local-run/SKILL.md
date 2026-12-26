@@ -149,6 +149,9 @@ consensus lists. Its heartbeat key goes red when the stored `snapshot` is over 4
    and the parse checks. Unattended, restore with
    `git checkout -- data/specs.json data/sources.json`, carry on with the rest of the run, and
    put the pairs, the counts and the page dates at the top of the report.
+4. While the PTR is open and step 2 was not refused, run `node src/tier-pages.mjs look <dir>`. It
+   says whether Icy Veins' Season 3 list is out, and prints the next command. Run that command, then
+   step 3's again. A refusal ends the look. Put what it says in the report.
 
 ## The browser lane, every local run
 
@@ -231,8 +234,8 @@ letters, its numbers and its survivability tiers.
      `data/sources.json` is less than 3 days old, unless no "12.2 PTR raid testing score
      (normalized)" row is stored yet. That date is the last read, landed or held.
    - `node src/wcl-ptr-capture.mjs --pages` prints the addresses and the shape to copy. One
-     ordinary load each; step 3 applies. The pages must show the median of one week. "No data
-     available in table" is an empty page, which is allowed. Never another WCL page.
+     ordinary load each; step 3 applies. The pages must show the median: one week for raid, two for
+     M+. "No data available in table" is an empty page, which is allowed. Never another WCL page.
    - **Read with `get_page_text`, not `javascript_tool`** (Riley allowed it for these pages only,
      2026-12-17). If that is refused too, stop and report it; never work around the filter.
    - Save the capture in the scratchpad, then:
@@ -241,7 +244,7 @@ letters, its numbers and its survivability tiers.
      node src/apply-metrics.mjs <metrics.json>
      ```
      It writes every page's rows or none. It holds a raid week with too few parses, and M+ until
-     the median spec has 85 runs: that is not a fault, and the stored numbers stand. Report the
+     the median spec has 85 runs in two weeks: that is not a fault, and the stored numbers stand. Report the
      median. Never edit a capture to make it pass, except to correct a copying mistake.
    - Stamp `snapshot` on the zone-60 and zone-64 entries after a read that landed or was held,
      including one where every series was held (the checker then exits 1, and its only error is

@@ -39,6 +39,8 @@ import { displayedLivePatch } from "../src/normalize.mjs";
 import { readPageData } from "../src/payload-pack.mjs";
 import { VISIT_COUNTER, VISIT_COUNTER_HOSTS, withoutVisitCounting } from "../src/analytics.mjs";
 import { LIVE_LEADERBOARDS } from "../src/wcl-live.mjs";
+import { preparedSources, registerSource } from "../src/tier-pages.mjs";
+import { loadData } from "../src/validate.mjs";
 import { plantLeaderboards, plantedCoverage } from "./fixtures/leaderboard-rows.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -1850,6 +1852,52 @@ ui("Compare all sorts tiers by scale score, not alphabetically", async page => {
   // Asserting monotonic band order catches either mistake.
   for (let i = 1; i < seen.length; i++) {
     assert.ok(seen[i] >= seen[i - 1], `tier order must follow the scale, not the alphabet (position ${i})`);
+  }
+});
+
+/* The day a written list for the coming season is registered (owner decision 2026-12-25), a reader
+   must be able to tell it from the live lists wherever its letters stand. The page is built from a
+   copy of the data with the prepared entry added and one letter for every spec. */
+test("a registered next-season list says which season it ranks in the footer, the drawer and Compare all", skipOpts, async t => {
+  const { mkdtemp, cp, rm, writeFile } = await import("node:fs/promises"), { tmpdir } = await import("node:os");
+  const root = await mkdtemp(path.join(tmpdir(), "tracker-list-")), [list] = preparedSources;
+  let page, errors;
+  try {
+    for (const dir of ["data", "src"]) await cp(path.join(ROOT, dir), path.join(root, dir), { recursive: true });
+    const data = await loadData(root), today = new Date().toISOString().slice(0, 10);
+    data.sources = data.sources.filter(s => s.id !== list.id);
+    const next = registerSource(list.id, {
+      passed: 3, results: list.pages.map(entry => ({ entry, problems: [] })),
+      stamps: list.pages.map(({ url }) => ({ source: list.id, url, snapshot: today })),
+      ratings: data.specs.map(s => ({ class: s.class, spec: s.spec, bracket: "mplus", source: list.id, tier: "A" }))
+    }, data, today);
+    for (const file of ["sources", "specs"]) await writeFile(path.join(root, "data", `${file}.json`), JSON.stringify(next[file]));
+    const { build } = await import("../src/build.mjs");
+    ({ page, errors } = await newPage("", (await build(root)).outPath));
+
+    const fold = page.locator(`.srcfold[data-source="${list.id}"]`);
+    assert.equal(await fold.locator(".srcname").evaluate(el => el.firstChild.textContent), list.name);
+    assert.equal(await fold.locator(".srccredit").textContent(), list.author, "with its author");
+
+    const cycle = await page.evaluate(() => PHASE.ptr?.label ?? null);
+    await page.locator(".row.clickable .spec-txt").first().click();
+    await waitForOpenDrawer(page);
+    const rows = page.locator(".row.open .srcratings .setrow").filter({ hasText: list.name });
+    await page.click("#allbtn");
+    await page.click('#all-bkt button[data-bkt="mplus"]');
+    const head = page.locator(`table.alltab thead th[data-k="${list.id}"]`);
+    if (!cycle) {
+      assert.deepEqual([await rows.count(), await head.count()], [0, 0], "with no cycle open its letters stand nowhere beside the live ones");
+      return t.diagnostic("no PTR cycle is open: only the footer names the list");
+    }
+    const said = (await rows.textContent()).replace(/\s+/g, " ");
+    assert.ok(said.includes("M+ A") && said.includes(`${cycle} · not in consensus`) && said.includes(list.summary), said);
+    assert.ok((await head.textContent()).includes(list.name));
+    assert.equal(await head.locator(".seasontag").textContent(), `${cycle} list`);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page?.close();
+    await rm(root, { recursive: true, force: true });
   }
 });
 

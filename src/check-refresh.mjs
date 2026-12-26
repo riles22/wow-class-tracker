@@ -55,7 +55,8 @@
          not blame) — or a page's own published date exceeds its published.maxAgeDays
          (lag-class half of the published gate; the dishonesty-class half lives in
          --manifest), or, while a PTR is open, if the local run has not read PTR testing
-         for more than ptrTesting.maxAgeDays. Prints a stable `fingerprint=` line (sorted
+         for more than ptrTesting.maxAgeDays, or the registered next-season list for more
+         than nextSeasonList.maxAgeDays. Prints a stable `fingerprint=` line (sorted
          violation keys) so the heartbeat workflow can comment only on state transitions. A stale key
          whose requirement carries an in-force acceptedStale entry is still a
          violation but is fingerprinted as `<key>.accepted`, which the workflow
@@ -662,6 +663,28 @@ export function ptrTestingFreshness(config, data, now, phases = PHASES) {
   };
 }
 
+/* The written list for the coming season (2026-12-25), modelled on the PTR testing read above and
+   for the same reason: only the local run can read it. The limit is nextSeasonList.maxAgeDays.
+   A page's `snapshot` moves only on a read that passed src/tier-pages.mjs, so a refused page, or
+   one nobody opened, grows old. A page without a date still ranked the old season when the list
+   was registered: the report line says so and nothing is raised.
+   Returns null while the list is not registered, and from the launch label on, because the
+   forecast that reads it has been saved by then (docs/s3-flip-runbook.md, steps 7 and 8). */
+export function nextSeasonListFreshness(config, data, now, phases = PHASES) {
+  const { sourceId: key, maxAgeDays: max } = config.nextSeasonList ?? {}, { ptr } = phases;
+  if (max == null || !String(ptr?.label ?? ptr?.marker ?? "").includes("PTR")) return null;
+  const pages = data.sources.find(s => s.id === key)?.pages;
+  if (!pages) return null;
+  const last = pages.map(p => p.snapshot).filter(Boolean).sort()[0] ?? null, age = last && ageDays(now, last);
+  const waiting = pages.filter(p => !p.snapshot).map(p => p.role).join(", ");
+  return {
+    key, report: `${key}: ${last ? `read ${last} (${age}d, max ${max}d)` : "no dated read"}${waiting ? `; not loaded yet: ${waiting}` : ""}`,
+    violation: last && age <= max ? null
+      : `${key}: the local run has not read the next-season list ${last ? `for ${age} days (max ${max}d; last read ${last})` : "at all"}, and the forecast reads its letters. ` +
+        "Run `node src/tier-pages.mjs look <dir>` (local-run skill, beside the Icy Veins read), or see in the last local runs' reports what stopped it.",
+  };
+}
+
 export function checkFreshness(config, manifest, data, now, { labelFlip = {}, phaseFlip = {}, desktopAt, phases = PHASES } = {}) {
   const violations = [], report = [], keys = [];
   const nowDate = dateOf(now);
@@ -839,6 +862,9 @@ export function checkFreshness(config, manifest, data, now, { labelFlip = {}, ph
   const testing = ptrTestingFreshness(config, data, nowDate, phases);
   if (testing) report.push(testing.report);
   if (testing?.violation) { violations.push(testing.violation); keys.push(PTR_TESTING_KEY); }
+  const nextList = nextSeasonListFreshness(config, data, nowDate, phases);
+  if (nextList) report.push(nextList.report);
+  if (nextList?.violation) { violations.push(nextList.violation); keys.push(nextList.key); }
   // A configured key that itself ends in the suffix would read as accepted downstream.
   for (const key of new Set(keys)) {
     if (key.endsWith(ACCEPTED_SUFFIX) && !acceptedTokens.has(key)) {

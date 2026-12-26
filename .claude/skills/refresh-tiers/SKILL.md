@@ -25,6 +25,7 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
 |---|---|---|
 | Method | `node src/tier-pages.mjs fetch method <dir>` | the same |
 | Icy Veins | `node src/tier-pages.mjs fetch icyveins <dir>` | the same; a 403 is expected: `blocked` |
+| Icy Veins' Season 3 list (`icyveins-ptr`) | `node src/tier-pages.mjs look <dir>`, daily while the PTR is open | never |
 | Wowhead | the owner's browser (local-run, browser lane) | one curl per page with the full header set (`HEADERS` in `src/fetch-published.mjs`; a user agent alone is refused); a 202 or 403 without a `[tier-list=rows]` block is `blocked` |
 | Archon | the owner's browser (local-run, browser lane) | read `source-health/evidence.json` first; a page counts only with `__NEXT_DATA__` in its raw HTML (WebFetch drops it), and a verification page is `blocked` |
 
@@ -58,7 +59,8 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
    - **A preview, or a list labelled "<patch> PTR", is not a live ranking.** Never write its
      letters as live ones or take a date from it. If a registered URL serves only that, skip the
      page, stamp nothing and say so in the manifest row.
-   - An era-gated source (`era: "ptr"`, currently NONE) must verify the OTHER way, as the next patch.
+   - An era-gated source (`era: "ptr"`: `icyveins-ptr`, once it is registered) must verify the OTHER
+     way, as the coming season; no option gets past that. `look` prints the command that registers it.
    - Record each page's OWN date in `published`: JSON-LD `dateModified`, then the in-body "Last
      updated" line, never the visible changelog. **A 200 is not freshness:** if that date
      does not fit what you fetched (an old prerender, a cached copy), say so and do not stamp today.

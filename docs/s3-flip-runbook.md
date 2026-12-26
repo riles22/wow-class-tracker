@@ -205,6 +205,13 @@ under "Past seasons". If one more refresh lands before the merge, redo it with `
 
 `patchName`, `seasonOrder` and `seasonLabels` stay.
 
+If `data/sources.json` holds `icyveins-ptr` (the Season 3 list from the test server), take it out here. Icy
+Veins' live pages carry that opinion now, and the frozen forecast keeps what the list added to it:
+
+```
+node -e "const fs=require('fs'),put=(f,d)=>fs.writeFileSync(f,JSON.stringify(d,null,2)+'\n'),get=f=>JSON.parse(fs.readFileSync(f)),S='data/sources.json',P='data/specs.json',specs=get(P);for(const s of specs)delete s.ratings?.mplus?.['icyveins-ptr'];put(S,get(S).filter(s=>s.id!=='icyveins-ptr'));put(P,specs)"
+```
+
 **15. `src/render.mjs`:** `SNAPSHOT_PHASE` `"12.2-ptr"` becomes `"12.2-live"`. `CONSENSUS_VERSION` goes up
 by one (7 to 8 today), with a line in its version log. Do not touch the projection versions.
 

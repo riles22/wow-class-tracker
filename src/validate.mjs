@@ -273,6 +273,10 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
       if (page.author !== undefined && !(community?.generalCreators ?? []).concat((community?.classes ?? []).flatMap(c => c.creators ?? [])).some(c => c.name === page.author)) {
         errors.push(`sources.json: source "${source.id}" page author "${page.author}" is not a creator in community.json`);
       }
+      // A test-server list exists to feed the forecast, so there the name is required (2026-12-25).
+      if (page.author === undefined && source.kind === "tier-list" && !isLiveEra(source)) {
+        errors.push(`sources.json: source "${source.id}" ${page.bracket} ${page.role} page has no author. The forecast reads this list, so name the registered creator who writes it, or their list and their videos count as two people`);
+      }
     }
     // `era` marks a source whose ratings describe a patch we are not running. Only "ptr"
     // is gated today; the default (absent) is "live". A typo'd value must fail loudly

@@ -5,7 +5,8 @@ import { mkdtemp, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { captureHash, checkPage, checkSource, fetchPages, headingSeason, pageName, parseCapture, parseIcyVeins, parseMethod, readPages, reportLines, SNIPPET } from "../src/tier-pages.mjs";
+import { captureHash, checkPage, checkSource, fetchPages, headingSeason, lookLines, pageName, parseCapture, parseIcyVeins, parseMethod, preparedSources, readPages, registerSource, reportLines,
+  SNIPPET, testListSeason, withPrepared } from "../src/tier-pages.mjs";
 
 /* A made-up roster, registry and phases: nothing here follows data/, which moves daily. */
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -58,6 +59,84 @@ test("the heading decides the season: another season, another patch or a PTR is 
   assert.match(check(silent).problems.join(), /names no season or patch/);
   const read = check(silent, { eraChecked: [pageName(TANKS)] });
   assert.deepEqual([read.problems, read.seasonVerified], [[], "s2"]);
+});
+
+/* Icy Veins' test-server lists (icyveins-ptr). OLD is the heading they carried on 2026-12-25, long
+   after 12.1 went live: "PTR" is still in it, so that word proves nothing about the season. */
+const OLD = "Mythic+ Tank Rankings: PTR Tier List for Midnight (Patch 12.1 / Season 2)", NEW = OLD.replace("12.1 / Season 2", "12.2 / Season 3");
+const [LIST] = preparedSources, listData = { specs: [...specs, { class: "Mage", spec: "Fire", role: "DPS" }], scales: { scales: { [LIST.scale]: scale } }, sources: data.sources };
+const listPages = (headings, tankRows = row("S", "Protection Warrior") + row("B", "Vengeance Demon Hunter") + row("TBD", "Brewmaster Monk")) => new Map(LIST.pages.map((p, i) =>
+  [p.url, { ...parseIcyVeins(icy([row("A", "Fire Mage"), row("S", "Holy Priest"), tankRows][i], [headings].flat()[i] ?? [headings].flat()[0])), readOn: "2026-12-27", published: "2026-12-26" }]));
+const checkList = (pages, options = {}) => checkSource(LIST.id, pages, withPrepared(listData), { phases: PHASES, ...options });
+
+test("a test-server list counts only when its heading names the coming season, whatever else it says", () => {
+  for (const [heading, season] of [[OLD, "s2"], [NEW, "s3"], ["Midnight 12.2 PTR Tier List", "s3"], ["PTR Tier List for Midnight Season 3", "s3"], ["Midnight 12.2.0", "s3"],
+    ["PTR Tier List for Midnight (Patch 12.2 / Season 2)", null], ["Midnight Season 3 | Midnight Season 2", null], ["Midnight 12.0.7 PTR", null], ["Midnight PTR", null], ["12.2 PTR", null], ["Just a moment...", null]]) {
+    assert.equal(testListSeason(heading, PHASES).season, season, heading);
+    assert.equal(checkList(listPages(heading)).passed, season === "s3" ? 3 : 0, heading);
+  }
+  const old = checkList(listPages(OLD));
+  assert.deepEqual([old.ratings, old.stamps], [[], []]);
+  assert.match(old.results[0].problems.join(), /names patch 12\.1 and Season 2\. This list counts once its heading names Season 3 or patch 12\.2, and no other/);
+  const forced = checkList(listPages(OLD), { season: "s3", eraChecked: LIST.pages.map(p => pageName(p.url)) });
+  assert.equal(forced.passed, 0, "no option gets an old list past its heading");
+  assert.doesNotMatch(reportLines(LIST.id, checkList(listPages(NEW))).join(), /freeze-season/, "a list's first season label is not a move");
+  assert.equal(checkList(listPages(NEW), { phases: { ...PHASES, ptr: { marker: "12.2 PTR", label: "12.2" } } }).passed, 3, "still the coming season between the launch and the switch");
+  assert.match(checkList(listPages(NEW), { phases: { ...PHASES, ptr: null } }).results[0].problems.join(), /No test cycle is open/);
+});
+
+test("a test-server list that ranks half the role, or is a challenge page, gives no letters", () => {
+  const half = checkList(listPages(NEW, row("S", "Protection Warrior")));
+  assert.deepEqual([half.passed, half.ratings.map(r => r.spec)], [2, ["Fire", "Holy"]]);
+  assert.match(half.results[2].problems.join(), /1 of 3 specs, missing vengeance-demon-hunter, brewmaster-monk/);
+  const two = listPages(NEW);
+  two.get(LIST.pages[2].url).lists.push([{ name: "Holy Priest", letter: "S" }]);
+  assert.match(checkList(two).results[2].problems.join(), /expected one tier-list table, found 2/);
+  const wall = checkList(new Map(LIST.pages.map(p => [p.url, { ...parseIcyVeins("<title>Just a moment...</title>"), readOn: "2026-12-27", published: null }])));
+  assert.equal(wall.passed, 0);
+  assert.match(wall.results[0].problems.join(), /no ranking with a roster spec.*does not say Midnight/);
+});
+
+test("the daily look says in plain words what the lists rank and what to run next", () => {
+  const look = (pages, options = {}) => lookLines(LIST.id, checkList(pages), "C:/x", { phases: PHASES, ...options });
+  const old = look(listPages(OLD));
+  assert.match(old[0], /^DPS: "Mythic\+ Tank Rankings: PTR Tier List for Midnight \(Patch 12\.1 \/ Season 2\)", page date 2026-12-26: still Season 2$/);
+  assert.equal(old.at(-1), "still Season 2: nothing to load. Look again on the next run");
+  assert.doesNotMatch(old.join(), /register|check/);
+  const first = look(listPages([OLD, OLD, NEW])).join("\n");
+  assert.match(first, /Healer: .*still Season 2\nTank: .*Season 3, 3 of 3 specs, 2 with a letter\na Season 3 list is here \(Tank\)\. Next:\n {2}node src\/tier-pages\.mjs register icyveins-ptr "C:\/x"/);
+  const again = look(listPages(NEW), { registered: true }).join("\n");
+  assert.match(again, /a Season 3 list is here \(DPS, Healer, Tank\)\. Next:\n {2}node src\/tier-pages\.mjs check icyveins-ptr .*\n {2}node src\/apply-ratings.*\n {2}node src\/stamp-sources/);
+  assert.doesNotMatch(again, /register/);
+  const half = look(listPages([OLD, OLD, NEW], row("S", "Protection Warrior"))).join("\n");
+  assert.match(half, /Season 3, but it cannot be loaded: 1 of 3 specs[\s\S]*a Season 3 list is here, but no page of it can be loaded yet/);
+  assert.match(look(listPages("Midnight PTR")).at(-1), /^no page names Season 3\. Report the headings/);
+});
+
+test("a prepared list is registered once, word for word, with the letters of the pages that passed", () => {
+  const result = checkList(listPages([OLD, NEW, NEW])), { sources, specs: rated } = registerSource(LIST.id, result, listData, "2026-12-27");
+  const added = sources.at(-1), bare = structuredClone(added);
+  for (const p of bare.pages) for (const key of ["snapshot", "published", "seasonVerified"]) delete p[key];
+  assert.deepEqual(bare, LIST, "the entry is the reviewed one");
+  assert.deepEqual(added.pages.map(p => [p.snapshot, p.published, p.seasonVerified]), [[undefined, undefined, undefined], ["2026-12-27", "2026-12-26", "s3"], ["2026-12-27", "2026-12-26", "s3"]]);
+  assert.deepEqual(rated.map(s => s.ratings?.mplus), [{ [LIST.id]: "S" }, { [LIST.id]: "B" }, { [LIST.id]: null }, { [LIST.id]: "S" }, undefined], "a page still on the old season gives nothing");
+  assert.deepEqual(sources.slice(0, -1), listData.sources);
+  assert.equal(listData.specs[0].ratings.mplus, undefined, "nothing is changed in place");
+  assert.throws(() => registerSource(LIST.id, result, { specs: rated, sources }), /already registered/);
+  assert.throws(() => registerSource(LIST.id, checkList(listPages(OLD)), listData), /no page passed/);
+  const later = { ...result, stamps: result.stamps.map(s => ({ ...s, seasonVerified: "s4" })) };
+  assert.throws(() => registerSource(LIST.id, later, listData, "2026-12-27"), /called "Icy Veins \(Season 3\)" and the pages rank Season 4/, "next cycle's list never lands under this one's name");
+  const twice = checkList(listPages(NEW, row("S", "Protection Warrior", "Brewmaster Monk") + row("B", "Vengeance Demon Hunter", "Brewmaster Monk")));
+  assert.equal(registerSource(LIST.id, twice, listData, "2026-12-27").specs[2].ratings.mplus[LIST.id], null, "a spec listed twice has no stored letter to keep yet");
+});
+
+test("the prepared entry names its season, its author and only the test-server pages", () => {
+  assert.equal(preparedSources.length, 1);
+  assert.match(LIST.name, /Season 3/);
+  assert.deepEqual([LIST.kind, LIST.era, LIST.scale], ["tier-list", "ptr", "icyveins-ptr"]);
+  assert.deepEqual(LIST.pages.map(p => [p.bracket, p.role, p.author, p.url]), [["DPS", "dps"], ["Healer", "healer"], ["Tank", "tank"]]
+    .map(([role, name]) => ["mplus", role, "Petko", `https://www.icy-veins.com/wow/mythic-ptr-${name}-tier-list`]));
+  assert.deepEqual(withPrepared({ sources: [LIST] }).sources, [LIST], "a registered list is not added twice");
 });
 
 test("a source writes and dates only the pages that passed, and lists the letters that moved", () => {
@@ -143,7 +222,8 @@ test("a fetch stops at the first refusal and never repeats it; only silence gets
 test("the CLI prints the snippet and refuses bad usage", () => {
   const cli = (...args) => spawnSync(process.execPath, [path.join(ROOT, "src", "tier-pages.mjs"), ...args], { encoding: "utf8" });
   assert.equal(cli("--snippet").stdout.trim(), SNIPPET);
-  for (const args of [[], ["fetch", "wowhead", "x"], ["check", "archon", "a", "b", "c"], ["check", "method", "a", "b", "c", "--force"]]) {
+  for (const args of [[], ["fetch", "wowhead", "x"], ["check", "archon", "a", "b", "c"], ["check", "method", "a", "b", "c", "--force"], ["look"], ["look", "icyveins-ptr", "x"],
+    ["register", "icyveins", "x"], ["register", "icyveins-ptr"]]) {
     const r = cli(...args);
     assert.equal(r.status, 1);
     assert.match(r.stderr, /Usage/);

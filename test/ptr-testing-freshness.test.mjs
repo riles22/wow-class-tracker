@@ -97,7 +97,7 @@ test("the real limit fits the skill's reading rhythm and the pages' one-week win
   const every = Number((await read(".claude/skills/local-run/SKILL.md")).match(/`data\/sources\.json` is less than (\d+) days old/)?.[1]);
   assert.ok(every > 0, "local-run step 9 no longer says how often PTR testing is read");
   assert.ok(max > every, `a ${max}-day limit would alert on a healthy read every ${every} days`);
-  assert.ok(max < 7, "the pages show one week, so an alert after day 7 comes too late to read every log");
+  assert.ok(max < 7, "the raid pages show one week, so an alert after day 7 comes too late to read every log");
   assert.ok(!contract.requirements.some(r => r.key === PTR_TESTING_KEY), "a requirement row would make the nightly answer for a read it never does");
   const pages = JSON.parse(await read("data/sources.json")).find(s => s.id === "warcraftlogs").pages;
   for (const zone of [RECIPE.zone, RECIPE.mplusZone]) assert.ok(pages.some(p => p.url === urlOf(zone)), `no registry page for zone ${zone}`);

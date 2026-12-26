@@ -650,7 +650,7 @@ test("validateData rejects a registry whose tier lists are ALL era-gated", async
    describe a source that no longer exists. Rewritten as the DERIVED rule below so it
    re-arms by itself when the 12.2 cycle registers a PTR list, rather than pinning a
    literal id — the same derive-don't-pin lesson f02caec applied to four other fixtures. */
-test("any era-gated PTR tier list is M+ only and covers the full roster with explicit nulls", async () => {
+test("any era-gated PTR tier list is M+ only and covers every role it has loaded with explicit nulls", async () => {
   const { sources, specs } = await loadData(ROOT);
   const ptrLists = sources.filter(s => s.kind === "tier-list" && s.era === "ptr");
   if (!ptrLists.length) return; // empty lane between cycles — re-arms when 12.2 publishes one
@@ -660,9 +660,11 @@ test("any era-gated PTR tier list is M+ only and covers the full roster with exp
       `${ptr.id} must be M+ only`);
     assert.equal(specs.filter(s => s.ratings?.raid?.[ptr.id] !== undefined).length, 0,
       `${ptr.id} must carry no raid ratings`);
-    // Full roster coverage, any upstream TBD stored as an EXPLICIT null, never omitted.
-    const present = specs.filter(s => s.ratings?.mplus && ptr.id in s.ratings.mplus);
-    assert.equal(present.length, 40, `every roster spec carries a ${ptr.id} M+ key`);
+    // Every spec of a loaded page, any upstream TBD stored as an EXPLICIT null, never omitted.
+    // A page without a date still ranks the old season and has given nothing yet (2026-12-25).
+    const loaded = new Set(ptr.pages.filter(p => p.snapshot).map(p => p.role));
+    assert.deepEqual(specs.filter(s => ptr.id in (s.ratings?.mplus ?? {})).map(s => s.spec),
+      specs.filter(s => loaded.has(s.role)).map(s => s.spec), `every spec of a loaded role, and no other, carries a ${ptr.id} M+ key`);
   }
 });
 

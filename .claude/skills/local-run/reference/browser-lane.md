@@ -150,8 +150,9 @@ not moved since 2026-08-25 when the lane took them on.
      `data/sources.json` is less than 3 days old, unless no "12.2 PTR raid testing score
      (normalized)" row is stored yet. That date is the last read, landed or held.
    - `node src/wcl-ptr-capture.mjs --pages` prints the addresses and the shape to copy. One
-     ordinary load each; step 3's rule on challenges applies. The pages must show the median of
-     one week. "No data available in table" is an empty page, which is allowed.
+     ordinary load each; step 3's rule on challenges applies. The pages must show the median: of one
+     week for raid, of two for M+ (since 2026-12-25; the reason is in the file's header).
+     "No data available in table" is an empty page, which is allowed.
      Never another WCL page, never a
      link followed from one.
    - **Read with `get_page_text`, not `javascript_tool`.** The browser tool's filter refuses a
@@ -163,8 +164,8 @@ not moved since 2026-08-25 when the lane took them on.
      node src/wcl-ptr-capture.mjs <capture.json> <metrics.json>
      node src/apply-metrics.mjs <metrics.json>
      ```
-     It writes every page's rows or none, and retires the row of a spec with no logs this week.
-     It holds a raid week with too few parses, and M+ until the median spec has 85 runs; the
+     It writes every page's rows or none, and retires the row of a spec with no logs in the window.
+     It holds a raid week with too few parses, and M+ until the median spec has 85 runs in two weeks; the
      stored numbers stand. Expect M+ to be held for weeks: it is not a fault. Report the median.
      Any other refusal is reported with its message; never edit a
      capture to make it pass except to correct a copying mistake against the page.

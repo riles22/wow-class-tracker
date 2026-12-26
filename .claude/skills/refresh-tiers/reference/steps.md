@@ -37,10 +37,10 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
    ratings, and never take `snapshot` or `published` from it. If a registered URL serves only
    such a preview, that page is unverifiable for this run: skip it and give the reason in the
    manifest row.
-   **Except any era-gated source** (`era: "ptr"` in the registry — currently NONE:
-   `icyveins-ptr` was retired at the 2026-08-18 flip, its letters superseded by the live
-   Icy Veins S2 pages): such a source must era-verify the OTHER way, as the NEXT patch,
-   and a page reading the current season is the wrong page for it. Record each page's OWN date in `published`
+   **Except any era-gated source** (`era: "ptr"` in the registry: `icyveins-ptr`, from the day
+   its Season 3 list appears; `sources.md` says how): such a source must era-verify the OTHER
+   way, as the NEXT patch, and a page reading the current season is the wrong page for it.
+   `src/tier-pages.mjs` holds to that, whatever option is given. Record each page's OWN date in `published`
    (JSON-LD `dateModified`, or the in-body "Last UPDATED" line) as well as `snapshot`.
 3. **Fetch and check the pages with the tested scripts; never write a parser in a run**
    (2026-12-24). `node src/tier-pages.mjs fetch <icyveins|method> <dir>` saves the

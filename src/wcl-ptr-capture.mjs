@@ -13,7 +13,8 @@
      url         exactly as --pages prints it
      title       the page title
      percentile  the selected percentile filter, "50th Percentile"
-     window      the selected range filter, "Over a Range of 1 Week"
+     window      the selected range filter: "Over a Range of 1 Week" on the raid pages,
+                 "Over a Range of 2 Weeks" on the M+ page
      aggregate   the selected aggregate filter: "Aggregate Using Normalized Scores" on the raid
                  pages, "Aggregate Using Per Second Amounts" on the M+ page
      keys        M+ page only: the keystone filter, "All Keystone Levels"
@@ -26,9 +27,14 @@
    75th percentile in its Score column, not the median (seen 2026-12-17), so the addresses
    ask for dataset=50 and the checker requires the page to say so.
 
-   SO DOES THE WINDOW. The default is two weeks, which mixes builds: on 2026-12-17 every
-   Heroic log predated the 12-10 tuning of 18 specs. One week (sample=7) drops a difficulty
-   nobody has tested lately, and its page then reads "No data available in table".
+   SO DOES THE WINDOW, and the two kinds of page differ (2026-12-25).
+   - Raid asks for one week (sample=7). The default, two weeks, mixes builds: on 2026-12-17
+     every Heroic log predated the 12-10 tuning of 18 specs. One week drops a difficulty nobody
+     has tested lately, and its page then reads "No data available in table".
+   - M+ asks for two (sample=14), because MPLUS_MIN_MEDIAN was read off two-week counts: the
+     12.1 addresses carried a 14 (/1/14/0/ in ptr-watch's reference/dormant-wcl-ptr.md). Until
+     2026-12-25 this page asked for one week, and so waited for about twice the testing that had
+     been measured.
 
    The text is copied by hand, so the checker compares what the page states twice: the
    chart and the table name the same specs in the same order, and scores only go down.
@@ -49,9 +55,9 @@
    RAID TESTING IS SHOWN, NOT FORECAST. The published model does not read it; an unpublished trial
    does, and the 12.2 report card grades it (render.mjs, the v15 amendment of 2026-12-17).
 
-   A ROLLING WEEK LOSES SPECS. A spec nobody logged this week is absent from the page. Its stored
-   row would sit in a refreshed ranking with an older week's number, so it is retired. When
-   fewer than half of a role's specs reach MIN_RANK_N, the week is too thin to replace what is
+   A ROLLING WINDOW LOSES SPECS. A spec nobody logged in it is absent from the page. Its stored
+   row would sit in a refreshed ranking with an older read's number, so it is retired. When
+   fewer than half of a role's specs reach MIN_RANK_N, the read is too thin to replace what is
    stored: that series is held and its older numbers stand under their own date.
 
    M+ TESTING FEEDS THE FORECAST, SO IT WAITS FOR ENOUGH RUNS. The published model reads the M+
@@ -59,10 +65,11 @@
    27 DPS specs against the +28 settled M+ consensus (Spearman) was:
      July 8 to 25      56 to 70 runs for the median spec    .29 to .31
      July 28 to Aug 11  85 to 118                           .52 to .72
-   The live consensus managed .21 to .27 over the same dates. So the series is held until the
-   median spec has MPLUS_MIN_MEDIAN runs; on 2026-12-17 it had 20, and landing it would have moved
-   20 of 27 M+ letters. One cycle, a threshold read off its own result, and later builds were
-   also closer to launch: treat 85 as a floor with a reason, not as a law. The median pools every
+   Each count is runs in two weeks. The live consensus managed .21 to .27 over the same dates. So
+   the series is held until the median spec has MPLUS_MIN_MEDIAN runs in two weeks. On 2026-12-17
+   it had 20 in one week, and landing it would have moved 20 of 27 M+ letters; on 2026-12-26 UTC
+   it had 58 in two. One cycle, a threshold read off its own result, and later builds were also
+   closer to launch: treat 85 as a floor with a reason, not as a law. The median pools every
    dungeon and key level, as 12.1's did, so a spec whose testers ran lower keys reads lower.
 
    DPS ONLY (READ_ROLES). The pages measure damage and healing done, which is not how good a
@@ -83,7 +90,7 @@ export const RECIPE = { marker: "12.2 PTR", zone: 60, zoneName: "The Worldcore (
 /* The ptrMetricNamesFor keys this cycle collects, "family.role". The rest (Dummy Dome, tank and
    healer M+, Robydoby) have no 12.2 recipe, so the page finds no such series. */
 export const COLLECTED_SERIES = ["raidTestingScore.DPS", "mplusTesting.DPS"];
-/* The stored names apply-metrics may retire a row of (a rolling week loses specs, below). */
+/* The stored names apply-metrics may retire a row of (a rolling window loses specs, above). */
 export const COLLECTED_NAMES = new Set(COLLECTED_SERIES.map(key => {
   const [family, role] = key.split(".");
   return ptrMetricNamesFor(RECIPE.marker)[family][role];
@@ -101,15 +108,16 @@ const ROLES = [
   { role: "Healer", query: "&class=Healers&metric=hps", title: "Healer Healing" },
 ].filter(r => READ_ROLES.includes(r.role));
 
-const PERCENTILE = "50th Percentile", WINDOW = "Over a Range of 1 Week", AGGREGATE = "Aggregate Using Normalized Scores";
+const PERCENTILE = "50th Percentile", AGGREGATE = "Aggregate Using Normalized Scores";
+const ONE_WEEK = "Over a Range of 1 Week", TWO_WEEKS = "Over a Range of 2 Weeks";
 const PER_SECOND = "Aggregate Using Per Second Amounts", ALL_KEYS = "All Keystone Levels";
 export const PAGES = [...ROLES.flatMap(r => DIFFICULTIES.map(d => ({
-  role: r.role, aggregate: AGGREGATE, difficulty: d.name,
+  role: r.role, aggregate: AGGREGATE, window: ONE_WEEK, difficulty: d.name,
   url: `https://www.warcraftlogs.com/zone/statistics/${RECIPE.zone}?difficulty=${d.id}&dataset=50&sample=7${r.query}`,
   title: `${r.title} Statistics - ${d.name} ${RECIPE.zoneName} | Warcraft Logs`,
 }))), {
-  role: "DPS", aggregate: PER_SECOND, keys: ALL_KEYS, difficulty: "M+",
-  url: `https://www.warcraftlogs.com/zone/statistics/${RECIPE.mplusZone}?metric=dps&class=DPS&dataset=50&sample=7&aggregate=amount`,
+  role: "DPS", aggregate: PER_SECOND, window: TWO_WEEKS, keys: ALL_KEYS, difficulty: "M+",
+  url: `https://www.warcraftlogs.com/zone/statistics/${RECIPE.mplusZone}?metric=dps&class=DPS&dataset=50&sample=14&aggregate=amount`,
   title: `DPS Damage Statistics - ${RECIPE.mplusZoneName} | Warcraft Logs`,
 }];
 
@@ -148,7 +156,7 @@ function readPage(page, want, roster) {
   const errors = [], at = `${want.role} ${want.difficulty}`;
   if (page.title !== want.title) errors.push(`${at}: title is "${page.title}", expected "${want.title}"`);
   if (page.percentile !== PERCENTILE) errors.push(`${at}: percentile filter is "${page.percentile}", expected "${PERCENTILE}"`);
-  if (page.window !== WINDOW) errors.push(`${at}: range filter is "${page.window}", expected "${WINDOW}"`);
+  if (page.window !== want.window) errors.push(`${at}: range filter is "${page.window}", expected "${want.window}"`);
   if (page.aggregate !== want.aggregate) errors.push(`${at}: aggregate filter is "${page.aggregate}", expected "${want.aggregate}"`);
   if (want.keys && page.keys !== want.keys) errors.push(`${at}: keystone filter is "${page.keys}", expected "${want.keys}"`);
   if (!Array.isArray(page.chart) || !Array.isArray(page.rows)) return { errors: [...errors, `${at}: chart and rows must be lists`], rows: [] };
@@ -198,24 +206,24 @@ export function checkPtrCapture(capture, { specs }, { phases = PHASES, now = new
   if (errors.length) return { errors, lines, metrics: [], retire: [], held: [] };
 
   const names = ptrMetricNamesFor(RECIPE.marker).raidTestingScore, asOf = capture.capturedAt.slice(0, 10), metrics = [], retire = [], held = [];
-  /* One role's series: too thin a week holds it, a spec with no logs is retired. */
-  const land = (label, role, bracket, name, unit, values, minMedian = 0) => {
+  /* One role's series: too thin a window holds it, a spec with no logs is retired. */
+  const land = (label, role, bracket, name, unit, values, period, minMedian = 0) => {
     const mine = specs.filter(s => s.role === role), ranked = values.filter(v => v.n >= MIN_RANK_N).length;
     // Over the whole roster: a spec with no runs counts as none, not as missing from the median.
     const runs = mine.map(s => values.find(v => v.class === s.class && v.spec === s.spec)?.n ?? 0).sort((a, b) => a - b);
     if (runs[runs.length >> 1] < minMedian) {
-      held.push(`${label}: the median spec has ${runs[runs.length >> 1]} runs this week and needs ${minMedian}; the stored numbers stand`);
+      held.push(`${label}: the median spec has ${runs[runs.length >> 1]} runs ${period} and needs ${minMedian}; the stored numbers stand`);
       return;
     }
     if (ranked * 2 < mine.length) {
-      held.push(`${label}: only ${ranked} of ${mine.length} specs have ${MIN_RANK_N} or more parses this week; the stored numbers stand`);
+      held.push(`${label}: only ${ranked} of ${mine.length} specs have ${MIN_RANK_N} or more parses ${period}; the stored numbers stand`);
       return;
     }
     const got = new Set(values.map(v => `${v.class}|${v.spec}`));
     for (const s of mine) {
       if (!got.has(`${s.class}|${s.spec}`) && (s.metrics ?? []).some(m => m.source === "warcraftlogs" && m.name === name)) {
         retire.push({ class: s.class, spec: s.spec, source: "warcraftlogs", bracket, name });
-        lines.push(`  retired  ${s.spec} ${s.class}: no logs this week`);
+        lines.push(`  retired  ${s.spec} ${s.class}: no logs ${period}`);
       }
     }
     for (const v of values.toSorted((a, b) => b.value - a.value)) {
@@ -227,12 +235,12 @@ export function checkPtrCapture(capture, { specs }, { phases = PHASES, now = new
     const { values, used, skipped } = combineDifficulties(cuts.filter(c => c.role === role && c.difficulty !== "M+"));
     lines.push(`raid ${role}: ${values.length} specs from ${used.join(", ") || "no difficulty"}`
       + skipped.map(s => `; ${s.difficulty} left out (${s.field} cuts of ${MIN_RANK_N}+ parses, needs ${MIN_FIELD})`).join(""));
-    land(`raid ${role}`, role, "raid", names[role], "score", values);
+    land(`raid ${role}`, role, "raid", names[role], "score", values, "in one week");
   }
   const keys = cuts.find(c => c.difficulty === "M+").rows;
   lines.push(`M+ DPS: ${keys.length} specs`);
   land("M+ DPS", "DPS", "mplus", ptrMetricNamesFor(RECIPE.marker).mplusTesting.DPS, "DPS",
-    keys.map(r => ({ class: r.class, spec: r.spec, value: Math.round(r.score), n: r.n })), MPLUS_MIN_MEDIAN);
+    keys.map(r => ({ class: r.class, spec: r.spec, value: Math.round(r.score), n: r.n })), "in two weeks", MPLUS_MIN_MEDIAN);
   return { errors, lines, metrics, retire, held };
 }
 
@@ -241,7 +249,7 @@ if (isMain) {
   const args = process.argv.slice(2);
   if (args.length === 1 && args[0] === "--pages") {
     for (const p of PAGES) console.log(`${p.role} ${p.difficulty}\n  ${p.url}\n  ${p.title}`);
-    console.log(`\nFrom each: url, title, percentile ("${PERCENTILE}"), window ("${WINDOW}"), aggregate ("${AGGREGATE}"; M+ "${PER_SECOND}"), keys (M+ only, "${ALL_KEYS}"), chart (spec names in order), rows ("Class|Spec|score|max|parses")`);
+    console.log(`\nFrom each: url, title, percentile ("${PERCENTILE}"), window ("${ONE_WEEK}"; M+ "${TWO_WEEKS}"), aggregate ("${AGGREGATE}"; M+ "${PER_SECOND}"), keys (M+ only, "${ALL_KEYS}"), chart (spec names in order), rows ("Class|Spec|score|max|parses")`);
   } else if (args.length === 2 && !args.some(a => a.startsWith("-"))) {
     try {
       const result = checkPtrCapture(JSON.parse(await readFile(path.resolve(args[0]), "utf8")), await loadData(ROOT));
