@@ -93,7 +93,7 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
     `PHASES.livePatch.since` (when set) and `LABEL_FLIP_DUE` (once today is on or after it),
     both in src/normalize.mjs; `LABEL_FLIP_DUE` is the announced release date the owner
     records. **It applies to 12.1.7 as it did to 12.1.5** (owner decision 2026-11-29):
-    `LABEL_FLIP_DUE` is 2026-12-01, so from that day the hold date is 2026-12-01 even while
+    `LABEL_FLIP_DUE` was 2026-12-01, so from that day the hold date is 2026-12-01 even while
     `livePatch.since` still reads 12.1.5's 2026-10-13, and the 12.1.7 launch commit then sets
     `since` to the same day. Taking the later date matters because the patch can go live
     before the launch commit moves `since`. Keyed on that commit alone, a night in the gap

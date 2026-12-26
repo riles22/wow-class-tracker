@@ -1,10 +1,14 @@
-/* Non-null ONLY while the frozen pre-launch forecast is the column's render source (the
-   post-flip grading window — DECISION 2). The projection surfaces then show a RECORD, not
-   a live computation, so they are exempt from the "no forecast in a live-only view" era
-   gate: post-flip the era toggle is gone, everything is the live view, and the record is
-   exactly what the report card grades. projAvailable is the single predicate every
-   projection surface consults — before the flip it is the old era gate unchanged. */
+/* Non-null ONLY while the frozen pre-launch forecast is the column's render source: from the
+   launch label (owner decision 2026-12-25) through the grading window after the season switch
+   (DECISION 2). The projection surfaces then show a RECORD, not a live computation, and say
+   when it was saved. */
 const FROZEN_FC = META.frozenForecast ?? null;
+/* The season switch has closed that record's cycle. Only then is it exempt from the "no
+   forecast in a live-only view" era gate, because the era toggle is gone, everything is the
+   live view, and the record is exactly what the report card grades; and only then is the live
+   consensus the season it forecast. In launch week the toggle and the old season's grades are
+   still there, so everything but the letters and their date works as it did on the PTR. */
+const FC_SWITCHED = !!FROZEN_FC && !PHASE.ptr;
 /* The patch the forecast column describes (2026-12-04, the 12.2 open commit). Derived,
    never a literal (rule 4): the frozen record's own patch while it is the column, else the
    open cycle's patch, else the season after the live one. Until the 12.2 open every
@@ -82,11 +86,14 @@ function forecastBasisSentence(){
     + (f.present.length ? " Thin evidence alone would leave most specs near that average, so we spread the scores out to show an order." : "");
 }
 function forecastButtonTitle(){
+  if(FROZEN_FC) return `Our ${FC_PATCH} forecast, saved on ${FROZEN_FC.date}, before release. A projection, not a source.`;
   const f = forecastInputs();
   return `Our computed ${FC_PATCH} forecast: role average${f.present.map(x => ` + ${x}`).join("")}. A projection, not a source.`;
 }
 // The static lede and legend carry an empty .fcpatch span for the same label.
 document.querySelectorAll(".fcpatch").forEach(el => { el.textContent = FC_PATCH; });
+// From the launch label on the patch is live, and what the page read on its PTR is older than that.
+if(cycleShipped()) document.querySelector("#ptrcaveat .cv-scope").textContent = `what this page read on the ${FC_PATCH} PTR is from before release:`;
 {
   // The phone chip's body is the full caveat, cloned after .fcpatch is filled, with the
   // explanation open and its own "what that means" summary hidden (see .cv-fold).
@@ -153,12 +160,13 @@ const FORECAST_REPORT = META.forecastReport ?? null;
     host.innerHTML = `<a href="forecast-report.html"><b>${whose}: ${esc(report.scorecard.right)} of ${esc(report.scorecard.total)} right</b> at +${esc(report.settleDays)} days</a>${versus.length ? ` <span class="fg-vs">· ${versus.join(' · ')}</span>` : ''} <span class="mnote">Main-letter match · publisher consensus on ${esc(report.actualDate)}.${report.scorecard.unscored ? ` ${esc(report.scorecard.unscored)} predictions unscored.` : ''}</span>`;
   }
 }
-const projAvailable = () => state.era !== "live" || !!FROZEN_FC;
+// The single predicate every projection surface consults.
+const projAvailable = () => state.era !== "live" || FC_SWITCHED;
 /* The consensus an evidence-free cell repeats in a record frozen before v17: the PRE-LAUNCH one,
    the season before the flip. Interpolating the flipped liveLabel turned a true sentence false
    ("the 12.1 baseline" about a forecast whose baseline is 12.0.7; 2026-08-19 audit, B4). */
 const FC_BASE_LABEL = (() => {
-  if(!FROZEN_FC) return PHASE.liveLabel;
+  if(!FC_SWITCHED) return PHASE.liveLabel;
   const order = PHASE.seasonOrder ?? [], i = order.indexOf(PHASE.liveSeason);
   return (i > 0 && PHASE.seasonLabels?.[order[i-1]]) || PHASE.liveLabel;
 })();

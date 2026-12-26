@@ -21,8 +21,8 @@ agent may write them on a branch when told to, and never decides them.
 
 | Value | Where it goes | Now |
 |---|---|---|
-| 12.2 US release date | `LABEL_FLIP_DUE`, `src/normalize.mjs` | to be filled in (planned for mid-February 2027, may move) |
-| Season 3 opening date (US) | `PHASES.liveSince`, `src/normalize.mjs`, and `liveSince`, `src/wcl-live.mjs` | to be filled in |
+| 12.2 US release date | `NEXT_PATCH.release`, `src/normalize.mjs` | 2027-02-16 since 2026-12-25 (Blizzard: "likely the 16th, subject to change") |
+| Season 3 opening date (US) | `NEXT_PATCH.seasonStart` when announced; `PHASES.liveSince`, `src/normalize.mjs`, and `liveSince`, `src/wcl-live.mjs` | to be filled in |
 | Raid zone: id, name, partition, bosses | `LIVE_LEADERBOARDS`, `src/wcl-live.mjs` | to be filled in from the probe (step 5) |
 | Mythic+ zone: id, name, partition, dungeons | the same | to be filled in from the probe (step 5) |
 | Season 3 sim tier and report address | step 24 | to be filled in |
@@ -69,12 +69,16 @@ before and after. *Check:* the only failures are the tests named in "Test edits"
 Each clears when the publisher updates. Read the page. If it really has not changed, leave the alert
 or let the owner accept it by date (`acceptedStale`). Never raise a date by hand.
 
-**4. When Blizzard dates the release** (owner), one small pull request:
-- `src/normalize.mjs`: `LABEL_FLIP_EXPECTED = "12.2"` and `LABEL_FLIP_DUE` = the US release date.
-- `src/render.mjs`: `PHASE_FLIP_DUE` = the Season 3 opening plus two days (today "2027-02-16"). If
-  only 12.2 is dated and it falls after 2027-02-14, move this date too.
+**4. When Blizzard dates or moves something** (owner), one small pull request. First done on 2026-12-25,
+with Blizzard's likely date.
+- `src/normalize.mjs`, `NEXT_PATCH`: `release` is the US date, and both the sentence under the grid and the
+  alert `live-patch-label` read it. `said` and `source` name the post that gives it. Set `mayMove: false`
+  when the date is final, and `seasonStart` when Season 3 is dated.
+- `src/render.mjs`: `PHASE_FLIP_DUE` = the Season 3 opening plus two days. Until Season 3 is dated it is the
+  release plus nine days ("2027-02-25" today), because Season 2 opened a week after its patch.
 
-*Check:* `npm run validate`, `npm run test:quiet`. From the release date the heartbeat alert
+*Check:* `npm run validate`, `npm run build`, `npm run test:quiet`; the section under the grid gives the new
+date. From the release date the heartbeat alert
 `live-patch-label` stays red until step 8 is done. That is its job.
 
 **5. Find the Warcraft Logs zones** (agent): start `wcl-probe.yml` by hand. It only reads. Do it when
@@ -127,6 +131,12 @@ This is the forecast that will be graded, so nothing measured after the launch m
 12.2 without "PTR"; an opened spec card nowhere calls 12.2 "not live"; `node src/check-refresh.mjs --age`
 no longer lists `live-patch-label`.
 
+*Check the forecast too* (since 2026-12-25 it stays through launch week). The title and the section under the
+grid still say "12.2" and "forecast", and the section no longer gives a release date. The forecast column, the
+section, Compare all and the spec cards show the letters of step 7's file and say it was saved on that date,
+before release. If no date shows, step 7 was missed: the page then keeps the computed forecast. Freeze from the
+last commit before this one.
+
 **9. Merge** (owner). Editing `nightly.yml` starts a nightly by itself. Push nothing else until its
 publish, deploy and Tests have finished.
 
@@ -152,8 +162,9 @@ every stored chart has been re-simmed on or after it (`refresh-metrics` skill).
 ## C. Between the launch and the switch
 
 The season is still "s2", so lists that move to Season 3 leave the consensus. Their last Season 2
-letters are kept by `freeze-season.mjs`, which every publish runs, and the page keeps a full column.
-Nothing has to be edited. Each day, look at which season the lists describe:
+letters are kept by `freeze-season.mjs`, which every publish runs, and the page keeps a full column. The
+forecast column is the one saved in step 7, with its date, until the switch and through both grades. A later
+take, test log or tier list no longer moves it. Nothing has to be edited. Each day, look at which season the lists describe:
 
 ```
 node -e "const d=JSON.parse(require('fs').readFileSync('data/sources.json'));for(const s of d.sources??d)if(s.kind==='tier-list')console.log(s.id,JSON.stringify(s.pages.filter(p=>p.seasonVerified&&!p.ancillary).map(p=>[p.bracket,p.role,p.seasonVerified].join(' '))))"
@@ -375,7 +386,7 @@ the switch: step 13 writes it again.
 |---|---|---|
 | `icyveins-published`, `wowhead-published` | from 2027-01-15 and 2027-02-11 | Step 3 |
 | `live-patch-label` | from the release date until step 8 | Do step 8 |
-| `snapshot-phase` | from the day after `PHASE_FLIP_DUE` (2027-02-17 today), daily | Make the switch, or the owner moves the date |
+| `snapshot-phase` | from the day after `PHASE_FLIP_DUE` (2027-02-26 today), daily | Make the switch, or the owner moves the date |
 | `method-published`, `wowmeta` | from 2027-02-17, when both acceptances end | The owner reviews each: accept to a new date, or act |
 | `bloodmallet`, `simulationcraft` | after the launch, while sims are held | Normal until step 24 |
 | `wcl-leaderboard-raid`, `wcl-leaderboard-mplus` "no dated state at all" | from the switch until the first rows | Normal. Do not hide it. |

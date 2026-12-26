@@ -42,7 +42,9 @@ test("12.2 declaration, patch launch and Season 3 switch keep each forecast in i
   for (const phases of [open, launch]) {
     assert.equal(eraTokensFor(phases).__ERA_BASELINE__, "12.1 / Season 2");
     assert.equal(consensus(phases).raid.perSource[0].lane, "frozen");
-    assert.equal(frozenForecastActive(artifact, { snapshotPhase: freeze.phase, ptr: phases.ptr }), false);
+    assert.equal(frozenForecastActive(fixture.frozenForecast, { snapshotPhase: freeze.phase, ptr: phases.ptr }), false);
+    // From the launch label on the page shows what was declared (owner decision 2026-12-25).
+    assert.equal(frozenForecastActive(artifact, { snapshotPhase: freeze.phase, ptr: phases.ptr }), phases === launch);
   }
 
   assert.equal(eraTokensFor(live).__ERA_BASELINE__, "12.2 / Season 3");

@@ -19,7 +19,7 @@ test("the disclosure slot accepts one script body and cannot add script tags", (
 });
 
 // Exercise the same classic script that runs inside the offline page.
-function display({ parts, confidence, score, frozenForecast, forecastReport } = {}) {
+function display({ parts, confidence, score, frozenForecast, forecastReport, ptr = { label: "Upcoming PTR" } } = {}) {
   const grade = { hidden: true }, patch = {};
   const document = {
     querySelectorAll: selector => selector === ".fcpatch" ? [patch] : [],
@@ -27,7 +27,7 @@ function display({ parts, confidence, score, frozenForecast, forecastReport } = 
   };
   const seasonLabels = { old: "Previous", live: "Current", next: "Next" };
   const seasonOrder = Object.keys(seasonLabels);
-  const PHASE = { liveLabel: "Current", liveSeason: "live", seasonLabels, seasonOrder, ptr: { label: "Upcoming PTR" } };
+  const PHASE = { liveLabel: "Current", liveSeason: "live", seasonLabels, seasonOrder, ptr };
   const values = runInNewContext(source + "\n({ basis: forecastBasisSentence(), title: forecastButtonTitle(), visible: projAvailable(), base: FC_BASE_LABEL, key: forecastKey(SPECS), shown: forecastOf(SPECS[0], 'mplus'), words: confidenceWords(SPECS[0].projection.mplus), tip: confidenceTip(SPECS[0].projection.mplus), facts: forecastFacts(SPECS[0].projection.mplus), added: cyclePoints(SPECS[0].projection.mplus) })", {
     PHASE, SEASON_ORDER: seasonOrder, seasonLabelOf: key => seasonLabels[key],
     SPECS: [{ projection: { mplus: { parts, confidence, score } } }], META: { frozenForecast, forecastReport },
@@ -66,7 +66,7 @@ test("a forecast says how much evidence it has and how likely S or A is, in word
   assert.match(live.key, / 1 rests on live results alone, with too little from Upcoming to count yet\./);
   assert.ok(live.shown, "live standing is something to go on");
 
-  const saved = { frozenForecast: { declaredPhase: "Saved-ptr" } };
+  const saved = { ptr: null, frozenForecast: { declaredPhase: "Saved-ptr" } };
   const kept = cell("prior-only", { keys: 7 }, saved);
   assert.equal(kept.words, "too little Saved evidence", "nothing more is coming once it is saved");
   assert.equal(kept.tip, "Too little from Saved counted here when this was saved, so the letter rests on how the spec did in the live game that day");
@@ -85,8 +85,20 @@ test("a cell with nothing to go on is counted as no read, never as a forecast", 
   assert.ok(display({ parts: { shift: 0 } }).shown, "a record frozen under an earlier model is shown whole");
 });
 
+/* Launch week (owner decision 2026-12-25): the saved forecast is on the page, but the season it is
+   about has not started, so the live-only view still has none and today's season is still the live one. */
+test("a saved forecast says its date, and before the season switch it stays out of the live view", () => {
+  const frozenForecast = { declaredPhase: "Next-ptr", date: "2030-02-01" };
+  const launch = display({ frozenForecast, ptr: { label: "Next" } }), after = display({ frozenForecast, ptr: null });
+  for (const { title, patch } of [launch, after]) {
+    assert.equal(title, "Our Next forecast, saved on 2030-02-01, before release. A projection, not a source.");
+    assert.equal(patch, "Next");
+  }
+  assert.deepEqual([launch.visible, launch.base, after.visible, after.base], [false, "Current", true, "Previous"]);
+});
+
 test("the frozen column keeps its original baseline and the grade names its own cycle", () => {
-  const { patch, base, visible, grade } = display({
+  const { patch, base, visible, grade } = display({ ptr: null,
     frozenForecast: { declaredPhase: "Saved-ptr" },
     forecastReport: { comparable: true, forecastPatch: "Older", scorecard: { right: 5, total: 6 },
       settleDays: 14, actualDate: "2026-09-01", baselineScorecard: { right: 4, total: 5 }, oneLetterScorecard: { letter: "A", right: 3, total: 5 } }

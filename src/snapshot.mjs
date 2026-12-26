@@ -60,6 +60,7 @@ async function assertFreezeAllowed(root, date, phase, refreeze, phases) {
       `Freeze before the launch label is set. If it is already set, freeze from the last commit before it (docs/s3-flip-runbook.md)`);
   }
   // The launch label is the first sign that the patch is out; the phase moves a week or more later.
+  // From the label on the page also shows the saved letters, so a freeze would only copy that record.
   if (displayedLivePatch(phases) === phasePatch(phase)) {
     throw new Error(`snapshot --frozen: ${phasePatch(phase)} is already live, so this would not be a forecast from before its launch. ` +
       `Freeze from the last commit before the launch label (docs/s3-flip-runbook.md)`);

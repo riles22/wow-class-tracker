@@ -375,8 +375,9 @@ test("a freeze is refused once the launch label says the patch is live, before a
 test("a second freeze in one cycle needs --refreeze, and never rewrites the first (audit B5)", async () => {
   const dir = await sandbox(), at = date => path.join(dir, "data", "forecasts", `frozen-${date}.json`);
   try {
-    // An earlier cycle's record (the real 12.1 one) does not count as this cycle's.
-    await cp(path.join(ROOT, "data", "forecasts"), path.join(dir, "data", "forecasts"), { recursive: true });
+    // An earlier cycle's record (the real 12.1 one) does not count as this cycle's. It is copied alone:
+    // in launch week the newest real record is the page's own forecast, which nothing here could move.
+    await cp(path.join(ROOT, "data", "forecasts", "frozen-2026-08-11.json"), at("2026-08-11"));
     const old = await readFile(at("2026-08-11"), "utf8"), phase = "77.1-ptr";
     await snapshot(dir, "2026-12-10", { frozen: true, phase });
     const first = await readFile(at("2026-12-10"), "utf8");

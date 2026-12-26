@@ -595,7 +595,7 @@ export function labelFlipViolation(now, { due = LABEL_FLIP_DUE, expected = LABEL
   return `${cycle ? `PHASES.ptr.label is "${ptr.label ?? ptr.marker}"` : `PHASES.livePatch.label is ${current}`} on or after ${due} (LABEL_FLIP_DUE, the recorded ${expected} release date), ` +
     `so the page still names ${shown} as the live patch — ` +
     `set ${cycle ? `PHASES.ptr.label = "${expected}"` : `PHASES.livePatch = { label: "${expected}", since: "<launch date>" }`} in src/normalize.mjs (the owner launch commit). ` +
-    `If the release slipped, move LABEL_FLIP_DUE instead.`;
+    `If the release slipped, move that date (NEXT_PATCH.release) instead.`;
 }
 
 /* The season flip (the SNAPSHOT_PHASE gate; constants in render.mjs). Returns the

@@ -129,6 +129,28 @@ export const PHASES = {
   seasonLabels: { s1: "12.0.7", s2: "12.1", s3: "12.2" },
 };
 
+/* WHAT BLIZZARD HAS SAID ABOUT THE PATCH AND SEASON TO COME (2026-12-25, owner order). The one
+   reviewed place for it. The home page's forecast section prints these facts (build.mjs
+   forecastSummaryHTML) and the label gate below takes its patch and date from here, so the
+   page and the alarm cannot name different days. Copied from official posts, never from
+   memory, and read again on both pages on 2026-12-25:
+   · release: the likely US date. `mayMove` stays true until Blizzard confirms the day.
+     `said` is the day Blizzard named it, in the post at `source`.
+   · seasonStart: the new season's opening day, null until Blizzard dates it.
+   · dungeons, raid: the first 12.2 development notes (`contentSource`, post 1 of 2026-12-03),
+     spelled as there. data/ptr-builds.json keeps them in that entry's "Non-class" line.
+   The section prints them only while the open cycle is this patch's. */
+export const NEXT_PATCH = {
+  patch: "12.2",
+  release: "2027-02-16", mayMove: true,
+  said: "2026-12-14", source: "https://worldofwarcraft.blizzard.com/en-us/news/24317870",
+  seasonStart: null,
+  dungeons: ["Thraegar’s Stand", "The Underrot", "Iron Docks", "Sanguine Depths", "The Stonecore",
+    "Uldaman: Legacy of Tyr", "Magisters’ Terrace", "Maisara Cavern"],
+  raid: { name: "The Worldcore", bosses: 8 },
+  contentSource: "https://us.forums.blizzard.com/en/wow/t/midnight-eclipse-ptr-development-notes/2437748",
+};
+
 /* The label-flip heartbeat gate (12.1.5 owner decision 6). The same shape as
    PHASE_FLIP_DUE in render.mjs: a dated owner action that nothing else would notice being
    missed. If 12.1.5 ships and PHASES.livePatch is never set, the chip keeps announcing
@@ -137,7 +159,7 @@ export const PHASES = {
    INCLUSIVE) while the live patch the page names (displayedLivePatch below) is still OLDER
    than LABEL_FLIP_EXPECTED.
    INERT while LABEL_FLIP_DUE is null. OWNER ACTION: when Blizzard announces the release
-   date, set LABEL_FLIP_DUE to that date. It is then the recorded release date: the
+   date, or moves it, set NEXT_PATCH.release above. It is then the recorded release date: the
    violation text calls it that, and the Bloodmallet hold keys on it until livePatch.since
    exists. The gate asks "older", not "different", so it stays silent once the chip reaches
    12.1.5, at a later in-season patch and after the next season flip (livePatch back to
@@ -149,10 +171,11 @@ export const PHASES = {
    2026-11-17 ("Midnight: Echoes of the Worldcore Arrives on December 1", us.forums.blizzard.com
    topic 2419657; its article adds "with regional maintenance") dates the release
    December 1. The 12.1.7 launch commit set livePatch to 12.1.7 on that day
-   (docs/1217-launch-runbook.md), so the gate is quiet again until the next release date is
-   recorded here. */
-export const LABEL_FLIP_EXPECTED = "12.1.7";
-export const LABEL_FLIP_DUE = "2026-12-01";
+   (docs/1217-launch-runbook.md).
+   Re-armed 2026-12-25 for 12.2 (owner order that day), on the likely date NEXT_PATCH records.
+   The 12.2 launch label quiets it (docs/s3-flip-runbook.md step 8). */
+export const LABEL_FLIP_EXPECTED = NEXT_PATCH.patch;
+export const LABEL_FLIP_DUE = NEXT_PATCH.release;
 
 /* The patch the page shows as live. When the masthead stamp reads "Live:" (build.mjs
    eraTokensFor) it is the patch that stamp names: a cycle's label once it has dropped

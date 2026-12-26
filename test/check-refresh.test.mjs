@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { checkManifest, checkFreshness, checkAnomaly, checkRowDrop, checkValueMove, checkPublished, checkSourceChurn, checkSeasonRatchet, checkSeasonAdvance, checkKeptRecords, parseChurnAck, seasonAdvanceFor, probeDate, probeRows, ageDays, FLOOR_RESTORE_DUE, labelFlipViolation } from "../src/check-refresh.mjs";
-import { LABEL_FLIP_DUE, LABEL_FLIP_EXPECTED } from "../src/normalize.mjs";
+import { LABEL_FLIP_DUE, LABEL_FLIP_EXPECTED, NEXT_PATCH } from "../src/normalize.mjs";
 import { PIPELINE_KEYS, ACCEPTED_SUFFIX, acceptanceProblem, misplacedAcceptances } from "../src/check-refresh.mjs";
 import { phaseFlipViolation } from "../src/check-refresh.mjs";
 import { checkDegradedHold, heldData, STRICTLY_DEGRADED } from "../src/check-refresh.mjs";
@@ -1440,6 +1440,22 @@ test("label-flip gate: the real constants are well-formed and today's state is i
     const r = checkFreshness(config, goodManifest(), freshData(), "2027-06-01");
     assert.ok(!r.fingerprint.includes(LABEL_KEY), r.violations.join("\n"));
   }
+});
+
+/* Owner order 2026-12-25: the page gives the date the alarm keeps, and the season alarm comes after it. */
+test("the launch alarm and the page share one date, and both alarms start on their own day", async () => {
+  assert.deepEqual([LABEL_FLIP_EXPECTED, LABEL_FLIP_DUE], [NEXT_PATCH.patch, NEXT_PATCH.release], "one date feeds the page's sentence and the alarm");
+  const { PHASE_FLIP_DUE } = await import("../src/render.mjs");
+  if (LABEL_FLIP_DUE === null || PHASE_FLIP_DUE === null) return;
+  assert.ok(PHASE_FLIP_DUE > LABEL_FLIP_DUE, "the season never switches before its patch is out");
+  const patch = LABEL_FLIP_EXPECTED, day = (date, n) => new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
+  const alarms = (now, label, phase = `${patch}-ptr`) => [labelFlipViolation(now, { ptr: { marker: `${patch} PTR`, label }, livePatch: null, liveLabel: "0.1" }),
+    phaseFlipViolation(now, { phase })].map(Boolean);
+  assert.deepEqual(alarms(day(LABEL_FLIP_DUE, -1), `${patch} PTR`), [false, false], "silent the day before the release");
+  assert.deepEqual(alarms(LABEL_FLIP_DUE, `${patch} PTR`), [true, false], "release day asks for the launch label");
+  assert.deepEqual(alarms(PHASE_FLIP_DUE, patch), [false, false], "with the label set, launch week is quiet");
+  assert.deepEqual(alarms(day(PHASE_FLIP_DUE, 1), patch), [false, true], "then the season switch is asked for");
+  assert.deepEqual(alarms(day(PHASE_FLIP_DUE, 1), patch, `${patch}-live`), [false, false], "and the switch quiets it");
 });
 
 test("heartbeat: every pipeline and owner-deadline key reds the run every day it persists", async () => {

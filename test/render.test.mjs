@@ -1925,7 +1925,11 @@ test("frozenForecastActive: inert pre-flip, active in the grading window, stands
   const artifact = { kind: "frozen-forecast", phase: "12.1-ptr", date: "2026-08-11", cells: {} };
 
   // pre-flip: the running phase is still the artifact's phase — live machinery renders
-  assert.equal(frozenForecastActive(artifact, { snapshotPhase: "12.1-ptr", ptr: { marker: "12.1 PTR", label: "12.1" } }), false);
+  for (const ptr of [{ marker: "12.1 PTR", label: "12.1 PTR" }, { marker: "12.1 PTR" }])
+    assert.equal(frozenForecastActive(artifact, { snapshotPhase: "12.1-ptr", ptr }), false);
+  // launch week (owner decision 2026-12-25): the label says the patch is out, the season has not switched
+  assert.equal(frozenForecastActive(artifact, { snapshotPhase: "12.1-ptr", ptr: { marker: "12.1 PTR", label: "12.1" } }), true);
+  assert.equal(frozenForecastActive(artifact, { snapshotPhase: "12.2-ptr", ptr: { marker: "12.2 PTR", label: "12.2" } }), false, "a missed freeze never brings back the last cycle's");
   // post-flip grading window: phase moved on, no new PTR cycle — the artifact IS the column
   assert.equal(frozenForecastActive(artifact, { snapshotPhase: "12.1-s2", ptr: null }), true);
   // next cycle opens: a 12.2 PTR exists, so live projections return — without this the
@@ -1957,7 +1961,7 @@ test("applyFrozenForecast substitutes wholesale, stamps provenance, and never in
   assert.equal(specs[0].projection.raid.tier, "A");
   assert.equal(specs[0].projection.raid.score, 70);
   assert.equal(specs[0].projection.raid.frozen, true);
-  assert.match(specs[0].projection.raid.basis, /^Frozen pre-launch forecast, declared 2026-08-11 — /);
+  assert.match(specs[0].projection.raid.basis, /^Saved on 2026-08-11, before release — /);
   assert.match(specs[0].projection.raid.basis, /prior \.55/); // the original basis survives as the tail
   // a bracket the artifact declined stays declined — no fresh number invented
   assert.equal(specs[0].projection.mplus, null);
