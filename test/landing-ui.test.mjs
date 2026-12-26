@@ -357,6 +357,39 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 
   });
 }
 
+/* Chrome keeps one thing on the screen still while the page above it grows, and takes the first it finds in
+   the page's own order. Three sections came before the grid there and stood below it, so a card opened near
+   the end of the grid was pushed off the screen: 12 of 40 specs, most healers and every tank (2026-12-26). */
+test("a card opened near the end of the grid stays where it was clicked", { skip }, async t => {
+  const browser = await launch(t);
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
+    const page = await browser.newPage({ viewport });
+    await page.goto(tracker);
+    await page.waitForFunction(started, null, { timeout: 15000 });
+    await page.evaluate(() => document.fonts.ready.then(() => 1));
+    assert.deepEqual(await page.evaluate(() => {
+      const grid = document.getElementById("matrix"), all = [...grid.parentElement.children];
+      return !CSS.supports("overflow-anchor", "none") ? [] : all.slice(0, all.indexOf(grid)).filter(el => el.getClientRects().length
+        && el.getBoundingClientRect().top > grid.getBoundingClientRect().top && getComputedStyle(el).overflowAnchor !== "none").map(el => el.id || el.className);
+    }), [], "a section shown below the grid, but before it in the page, may not hold the page");
+    for (const fromEnd of [1, 5]) {
+      const moved = await page.evaluate(async fromEnd => {
+        const name = [...document.querySelectorAll(".row .spec-txt")].at(-fromEnd), top = () => name.getBoundingClientRect().top;
+        const still = () => new Promise(done => { let last, since = performance.now(); (function look(){ if (top() !== last) { last = top(); since = performance.now(); } performance.now() - since < 500 ? requestAnimationFrame(look) : done(last); })(); });
+        window.scrollTo(0, top() + scrollY - 300);
+        const was = await still();
+        name.click();
+        const off = await still() - was;
+        closeAllDrawers();
+        await still();
+        return Math.round(off);
+      }, fromEnd);
+      assert.ok(Math.abs(moved) <= 2, `${viewport.width}px, card ${fromEnd} from the end: its name moved ${moved}px`);
+    }
+    await page.close();
+  }
+});
+
 test("a page that grows late keeps the opened spec in place, and a reader who has moved on is left alone", { skip }, async t => {
   const browser = await launch(t);
   // Something 400px tall appears above the grid half a second after the jump, as late fonts can do.

@@ -143,6 +143,11 @@ try {
   main{display:flex; flex-direction:column}
   #viewnote{order:1} .note.standalone{order:2} #ptrcaveat{order:3} #matrix{order:4}
   #movers{order:5} #changes{order:6} #legendwrap{order:7}
+  /* Chrome keeps one thing on the screen still while the page above it grows, and takes the first it
+     finds in the page's own order. These three come before the grid there but stand below it. So a
+     click on one of the last cards, or a late text in it, moved the page 1300px and more past the
+     card's own name (2026-12-26). A section shown below the grid belongs here, or after it in the page. */
+  #movers, #changes, #legendwrap{overflow-anchor:none}
   /* Flex items default to min-width:auto, so any child holding an unshrinkable run of text
      can push itself wider than .wrap. Block children never could; these now can. */
   main > *{min-width:0}
