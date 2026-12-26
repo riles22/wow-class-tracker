@@ -1073,7 +1073,9 @@ test("no agent-writable field can inject markup or a handler into the rendered p
     // Poison the prose of a spec that already HAS a creator take, so every sink in one
     // drawer renders at once.
     const takes = await load("creator-takes.json");
-    const victim = takes.takes.find(x => !x.superseded) ?? takes.takes[0];
+    // The newest one: the page leaves out opinions from before the live season (2026-12-25).
+    const newest = list => list.filter(x => !x.superseded).sort((a, b) => b.date.localeCompare(a.date))[0];
+    const victim = newest(takes.takes) ?? takes.takes[0];
     const specs = await load("specs.json");
     const s = specs.find(x => x.class === victim.class && x.spec === victim.spec) ?? specs[0];
 
@@ -1102,7 +1104,10 @@ test("no agent-writable field can inject markup or a handler into the rendered p
     await save("specs.json", specs);
 
     victim.claim = TEXT_BREAK;                 // creator/class/spec left intact on purpose
-    const note = takes.metaNotes?.[0];
+    // Both halves of its context: the part beside the date, and the part behind the fold.
+    victim.patchContext += ` ${TEXT_BREAK}`;
+    victim.patchContext = victim.patchContext.replace(/^(.*?(?: — |$))/, `$1${MARK}<img src=x onerror=window.__pwned=1>. `);
+    const note = newest(takes.metaNotes ?? []);
     if (note) note.note = ATTR_BREAK;
     await save("creator-takes.json", takes);
 
@@ -4707,7 +4712,7 @@ test("the forecast note is the full sentence at desktop width", skipOpts, async 
 
 /* Audit 2026-12-07. 74 of the 198 takes the live view showed that day were dated before
    Season 2 opened, with nothing saying so. */
-test("a take or meta read dated before the live season says so in visible text", skipOpts, async t => {
+test("a take or meta read dated before the live season says so in visible text", skipOpts, async () => {
   await ensureBrowser();
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   try {
@@ -4716,13 +4721,11 @@ test("a take or meta read dated before the live season says so in visible text",
     const found = await page.evaluate(() => {
       const live = (PHASE.ptr && !PHASE.ptrSunset) ? "live" : state.era;
       setEra(live); render();
-      const isOld = t => !t.superseded && takeEra(t) === "live" && t.date && t.date < PHASE.liveSince;
-      const old = CREATOR_TAKES.find(isOld);
-      if (!old) return null;
-      const s = SPECS.find(x => x.class === old.class && x.spec === old.spec);
+      // The build leaves most of these out since 2026-12-25, so plant one of each kind.
+      const s = SPECS[0], old = { class: s.class, spec: s.spec, creator: "Fixture", date: "2020-01-02", sentiment: "neutral", url: "https://youtu.be/fixture", patchContext: "Season 1" };
+      CREATOR_TAKES.push({ ...old, claim: "Old take" }); META_NOTES.push({ ...old, note: "Old note" });
       openRowFor(s.class, s.spec);
-      const mine = CREATOR_TAKES.filter(t => t.class === s.class && t.spec === s.spec && !t.superseded && eraOk(takeEra(t)));
-      const notes = META_NOTES.filter(n => n.class === s.class && n.spec === s.spec && !n.superseded && eraOk(takeEra(n)));
+      const mine = visibleTakesFor(s), notes = visibleOpinions(META_NOTES, s);
       const drawer = document.querySelector(".row.open .drawer");
       const takeRows = [...drawer.querySelectorAll(".setrow.fresh-item[id*='take']")];
       return { season: seasonNameOf(PHASE.liveSeason),
@@ -4731,11 +4734,64 @@ test("a take or meta read dated before the live season says so in visible text",
         metaExpected: notes.filter(n => n.date < PHASE.liveSince).length,
         tags: drawer.querySelectorAll(".setrow .mnote > .seasontag.old").length };
     });
-    if (!found) return t.skip("no live-view take predates the live season");
+    assert.ok(found.expected.at(-1) && found.metaExpected, "the planted opinions are old ones, and the oldest comes last");
     assert.equal(found.shown.length, found.expected.length, "every visible take has a row");
     found.expected.forEach((old, i) => assert.equal(found.shown[i], old ? `· before ${found.season}` : null,
       `take ${i}: ${old ? "marked" : "not marked"}`));
     assert.equal(found.tags, found.expected.filter(Boolean).length + found.metaExpected, "meta reads carry the same mark");
+  } finally { await page.close(); }
+});
+
+/* Audit 2026-12-25 (B8, G3): the drawer listed opinions oldest first and printed our notes about
+   the record in full. The build now splits and trims them (test/opinions.test.mjs); this holds
+   what the drawer does with the result, on planted opinions, on a desktop and a phone. */
+for (const width of [1280, 375]) test(`creator opinions: newest first, with a fold for the rest and a count of those left out (${width}px)`, skipOpts, async () => {
+  await ensureBrowser();
+  const page = await browser.newPage({ viewport: { width, height: 812 } });
+  try {
+    await page.goto("file://" + DIST);
+    await page.waitForFunction(pageStarted);
+    const view = era => page.evaluate(era => {
+      setEra(era); render();
+      openRowFor(SPECS[0].class, SPECS[0].spec);
+      const boxes = [...document.querySelectorAll(".row.open .drawer .srcbreak")];
+      const box = name => boxes.find(b => b.querySelector(".d-h").textContent.startsWith(name));
+      return ["Creator takes", "Meta outlook"].map(name => box(name) && {
+        said: [...box(name).querySelectorAll(".setrow .pct")].map(e => e.firstChild.textContent.trim()),
+        older: box(name).querySelector(".setbox > p")?.textContent ?? null });
+    }, era);
+    await page.evaluate(() => {
+      PHASE.ptr = { marker: "test-ptr", label: "Test PTR", since: "2030-01-01" }; PHASE.ptrSunset = false;
+      const s = SPECS[0], base = { class: s.class, spec: s.spec, creator: "Fixture", sentiment: "neutral", patchContext: "Season 2 live" };
+      const link = { url: "https://youtu.be/fixture" };
+      CREATOR_TAKES.length = META_NOTES.length = 0;
+      CREATOR_TAKES.push(
+        { ...base, ...link, date: "2030-01-05", claim: "Live one", contextMore: "Measured on dummies only." },
+        { ...base, date: "2030-01-09", claim: "Same day, first", patchContext: "test-ptr — outlook", via: "discord", sourceLabel: "Fixture (Server #chat) — Discord" },
+        { ...base, ...link, date: "2030-01-09", claim: "Same day, second", patchContext: "test-ptr — outlook" },
+        { ...base, ...link, date: "2030-01-07", claim: "Preview", patchContext: "9.9.5 PTR preview — notes", beforePatch: "9.9.5" });
+      META_NOTES.push({ ...base, ...link, date: "2030-01-02", note: "Note one" }, { ...base, ...link, date: "2030-01-03", note: "Note two" });
+      s.olderOpinions = { takes: 3, metaNotes: 1 };
+    });
+    const season = await page.evaluate(() => seasonNameOf(PHASE.liveSeason));
+    const older = [`3 older opinions from before ${season} are not listed.`, `1 older opinion from before ${season} is not listed.`];
+    assert.deepEqual(await view("both"), [{ said: ["Same day, first", "Same day, second", "Preview", "Live one"], older: older[0] }, { said: ["Note two", "Note one"], older: older[1] }]);
+    assert.deepEqual((await view("ptr"))[0], { said: ["Same day, first", "Same day, second"], older: null }, "the PTR view leaves none of its own out");
+    assert.deepEqual((await view("live"))[0], { said: ["Preview", "Live one"], older: older[0] });
+
+    const row = page.locator(".row.open");
+    await row.locator(".dfold > summary", { hasText: /^Creator takes$/ }).click();
+    assert.match(await row.locator(".setrow", { hasText: "Preview" }).innerText(), /9\.9\.5 PTR preview — notes · written before 9\.9\.5 shipped/);
+    const fold = row.locator(".ctxmore");
+    assert.equal(await fold.count(), 1, "only an opinion with more to say has a fold");
+    assert.equal(await fold.getByText("Measured on dummies only.").isVisible(), false);
+    const summary = fold.locator("summary");
+    assert.ok((await summary.boundingBox()).height >= 24, "the fold is a 24px target");
+    await summary.press("Enter");
+    assert.equal(await fold.getByText("Measured on dummies only.").isVisible(), true);
+    const box = await fold.boundingBox(), drawer = await row.locator(".drawer").boundingBox();
+    assert.ok(box.y + box.height <= drawer.y + drawer.height + 1, "the drawer grows with the open fold");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= width, "nothing runs off the side");
   } finally { await page.close(); }
 });
 

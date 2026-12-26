@@ -823,6 +823,10 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
     }
   }
 
+  // Supersede and registry remarks have their own field, which no page prints (2026-12-25).
+  for (const t of [...(creatorTakes?.takes ?? []), ...(creatorTakes?.metaNotes ?? [])])
+    if (t.bookkeeping !== undefined && (typeof t.bookkeeping !== "string" || !t.bookkeeping.trim())) errors.push(`creator-takes.json: ${t.creator} on ${t.spec} (${t.date}) bookkeeping must be text, or left out`);
+
   // --- meta-outlook notes (general-creator qualitative layer) ---
   // INVERSE of the take authority model above: metaNotes may ONLY be authored by a
   // generalCreators entry (the cross-class PTR-news lane — e.g. izen). This keeps the

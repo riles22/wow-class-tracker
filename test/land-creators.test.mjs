@@ -29,6 +29,14 @@ test("a new read replaces the same creator's older one for that spec, patch and 
   assert.deepEqual(landed([onFile({ date: "2026-12-23" })]), [false, false], "one day's separate claims both stand");
 });
 
+test("a read's bookkeeping is saved with it, in both lists", () => {
+  const note = { ...take({ creator: "Everyone", bookkeeping: "First read this cycle." }), note: "Stronger." };
+  delete note.claim;
+  const r = land(base(), { takes: [take({ bookkeeping: "Replaces the 2026-12-10 read." })], metaNotes: [note] });
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual([r.data.creatorTakes.takes, r.data.creatorTakes.metaNotes].map(l => l[0].bookkeeping), ["Replaces the 2026-12-10 read.", "First read this cycle."]);
+});
+
 test("a video older than what is on file lands already superseded", () => {
   assert.deepEqual(landed([onFile({ date: "2026-12-24" })]), [false, true]);
 });

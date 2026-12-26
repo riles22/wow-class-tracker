@@ -10,6 +10,7 @@ import path from "node:path";
 import { SET_KEYWORD, validateData, loadData } from "./validate.mjs";
 import { buildPayload, hasForecast, publicationPayload, shownChance, PHASES, PROJECTION_VERSION } from "./render.mjs";
 import { displayedLivePatch } from "./normalize.mjs";
+import { pageOpinions } from "./opinions.mjs";
 import { listScenario, tierListLimits } from "./source-reliability.mjs";
 import { NOT_FOUND_PAGE, notFoundHTML } from "./not-found-page.mjs";
 import { gradeContext } from "./grade-context.mjs";
@@ -260,12 +261,16 @@ function compactProjection(cell) {
   return { ...cell, parts: points ? { points, chancePct: shownChance(chance), typicalPct: shownChance(typical), evidenceWeight }
     : { testing, dummy, ptrList, general, panel, evidenceWeight } };
 }
-export function interactivePayload(payload) {
+export function interactivePayload(payload, phases = PHASES) {
   const { specs, ptrBuilds, wclCoverage } = payload;
+  // Only the home page gets the shorter opinions; the static pages keep reading the full list.
+  const { creatorTakes, leftOut } = pageOpinions(payload.creatorTakes, phases);
   return {
     ...payload,
+    ...(creatorTakes ? { creatorTakes } : {}),
     specs: specs.map(spec => ({
       ...spec,
+      ...(leftOut.has(`${spec.class}|${spec.spec}`) ? { olderOpinions: leftOut.get(`${spec.class}|${spec.spec}`) } : {}),
       metrics: spec.metrics?.map(compactMetric),
       projection: spec.projection && Object.fromEntries(Object.entries(spec.projection)
         .map(([bracket, cell]) => [bracket, compactProjection(cell)]))
@@ -280,11 +285,11 @@ export function interactivePayload(payload) {
 
 /* Text the home page can start without (audit 2026-12-23): only the notes column of an opened card
    and the footer's patch feed print these fields. They were about a third of the download, and on a
-   slow phone every control waited for them, so they travel in the page's last script. It is still
-   one file with nothing left out. A card's line that says anything about a tier set stays with the
-   rest of the data, because Compare all counts those lines. Page code that prints one of these
-   fields goes through whenText() in the template. */
-const LATE_TEXT = new Set(["creatorTakes.takes.claim", "creatorTakes.metaNotes.note", "specs.buildChanges.lines.text",
+   slow phone every control waited for them, so they travel in the page's last script. A card's line
+   that says anything about a tier set stays with the rest of the data, because Compare all counts
+   those lines. Page code that prints one of these fields goes through whenText() in the template. */
+const LATE_TEXT = new Set(["creatorTakes.takes.claim", "creatorTakes.metaNotes.note",
+  "creatorTakes.takes.contextMore", "creatorTakes.metaNotes.contextMore", "specs.buildChanges.lines.text",
   "specs.ptrSetReview.summary", "ptrBuilds.builds.label", "community.generalCreators.latest",
   "community.classes.creators.latest", "community.classes.creators.credential"]);
 const isSetLine = (path, text) => path === "specs.buildChanges.lines.text" && SET_KEYWORD.test(text);

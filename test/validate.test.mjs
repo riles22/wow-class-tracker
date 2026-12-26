@@ -1586,6 +1586,16 @@ test("a Discord take needs a server-marked author, a Discord sourceLabel and no 
   assert.ok(run((d, t) => { delete t.via; }).some(e => e.includes("has a sourceLabel but no via")));
 });
 
+test("an opinion may carry our bookkeeping as text, in both lists (2026-12-25)", async () => {
+  const data = await loadData(ROOT);
+  for (const lane of ["takes", "metaNotes"]) {
+    const entry = data.creatorTakes[lane].at(-1), errs = value => { entry.bookkeeping = value; return validateData(data); };
+    assert.deepEqual(errs("Supersedes the 2026-12-01 read."), [], lane);
+    for (const bad of ["", " ", 7, null, ["x"]]) assert.ok(errs(bad).some(e => e.includes("bookkeeping must be text")), `${lane} ${JSON.stringify(bad)}`);
+    delete entry.bookkeeping;
+  }
+});
+
 test("a discordMark names one of the class's servers, a role and a date", async () => {
   const data = await loadData(ROOT);
   const entry = data.community.classes.find(c => c.class === "Paladin");

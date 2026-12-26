@@ -880,6 +880,9 @@ try {
   .setrow:last-child{margin-bottom:0}
   .setrow .pc{font-family:var(--mono); font-weight:700; font-size:11px; color:var(--gold); border:1px solid color-mix(in srgb,var(--gold) 40%,transparent); border-radius:5px; padding:2px 6px; height:fit-content; white-space:nowrap}
   .setrow .pct{color:var(--ink-dim)}
+  .ctxmore > summary{display:inline-block; cursor:pointer; padding:5px 0; color:var(--accent-2)}
+  .ctxmore > summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
+  @media(pointer:coarse){ .ctxmore > summary{padding:10px 0} }
   .set-review{font-size:13px; line-height:1.5}
   .setrow + .set-review{border-top:1px solid var(--edge); padding-top:10px}
   .set-review p{margin:4px 0; color:var(--ink-dim)}
@@ -1683,7 +1686,7 @@ try {
     </div>
     <div class="credits-block">
       <h2 class="foot-h">Creators &amp; theorycrafters</h2>
-      <p class="fine" style="margin-top:0">The tiers, sims, and takes here are the work of the WoW community. <b style="color:var(--ink-dim)">Creator takes are cited opinions — quoted, linked (a class-Discord post, which has no public link, is named by who, server and channel), and dated; never altered or presented as our own.</b> Full credit and thanks to everyone whose analysis this aggregates:</p>
+      <p class="fine" style="margin-top:0">The tiers, sims, and takes here are the work of the WoW community. <b style="color:var(--ink-dim)">Creator opinions are our short summaries of what each person said, with the date and a link where there is one.</b> Full credit and thanks to everyone whose analysis this aggregates:</p>
       <div class="creditlist" id="creatorcredits"></div>
       <p class="fine" style="margin-top:13px">Tier &amp; performance data from <a href="https://www.icy-veins.com/" target="_blank" rel="noopener">Icy&nbsp;Veins</a> · <a href="https://www.method.gg/" target="_blank" rel="noopener">Method</a> · <a href="https://www.wowhead.com/" target="_blank" rel="noopener">Wowhead</a> · <a href="https://www.archon.gg/wow" target="_blank" rel="noopener">Archon</a> · <a href="https://www.warcraftlogs.com/" target="_blank" rel="noopener">Warcraft&nbsp;Logs</a> · <a href="https://murlok.io/" target="_blank" rel="noopener">Murlok.io</a> · <a href="https://bloodmallet.com/" target="_blank" rel="noopener">Bloodmallet</a>. This project aggregates and links back to them — it doesn't replace them.</p>
     </div>
@@ -2505,9 +2508,12 @@ function ptrDummyHTML(s){
     </div></div>`;
 }
 
-function visibleTakesFor(s){
-  return CREATOR_TAKES.filter(t=>t.class===s.class && t.spec===s.spec && !t.superseded && eraOk(takeEra(t)));
+// Newest first (2026-12-25). The order on file stays inside one date: sort() is stable.
+function visibleOpinions(list, s){
+  return list.filter(t=>t.class===s.class && t.spec===s.spec && !t.superseded && eraOk(takeEra(t)))
+    .sort((a,b)=>String(b.date??"").localeCompare(String(a.date??"")));
 }
+const visibleTakesFor = s => visibleOpinions(CREATOR_TAKES, s);
 /* A take from a class Discord (via "discord", owner decision 2026-12-06) has no public page,
    so it is cited by who, where and when — its sourceLabel — instead of a link. */
 const takeCite = t => t.via === "discord"
@@ -2521,6 +2527,18 @@ function beforeSeasonNote(t){
   return (!s || s.current || takeEra(t) !== "live") ? ""
     : ` <span class="seasontag old">· before ${esc(seasonNameOf(PHASE.liveSeason) ?? "the live season")}</span>`;
 }
+/* What the page knows about an opinion beside its words. The build has already split the saved
+   context (src/opinions.mjs): the patch and the video here, the rest behind the fold. */
+function opinionContext(t, tuning){
+  return (t.patchContext ? ` · ${esc(t.patchContext)}` : "") +
+    (t.beforePatch ? ` <span class="seasontag old">· written before ${esc(t.beforePatch)} shipped</span>` : "") + beforeSeasonNote(t) + tuning +
+    (t.contextMore ? `<details class="ctxmore"><summary>More about this opinion</summary><div>${esc(t.contextMore)}</div></details>` : "");
+}
+// The page carries the live season's opinions. Older ones are only counted (pageOpinions in the build).
+function olderOpinionsNote(s, list){
+  const n = s.olderOpinions?.[list];
+  return n && eraOk("live") ? `<p class="mnote" style="margin:8px 0 0">${n} older opinion${n===1?"":"s"} from before ${esc(seasonNameOf(PHASE.liveSeason) ?? "the live season")} ${n===1?"is":"are"} not listed.</p>` : "";
+}
 // The forecast counts an overtaken take for less. It never reads a writeup, so a writeup's tag says only when it was written.
 function tuningNote(s, date, counted = true){
   const cutoff = s.outlook?.latestTuning;
@@ -2531,8 +2549,8 @@ function takesHTML(s){
   const takes = visibleTakesFor(s);
   if(!takes.length) return "";
   const rows = takes.map(t=>
-    `<div class="setrow fresh-item" id="${freshTargetId(s,"take",CREATOR_TAKES.indexOf(t))}" tabindex="-1" role="group" aria-label="${esc(t.creator)} take · ${esc(t.date||"")}"><span class="pc" data-sent="${esc(t.sentiment||"")}">${esc(t.sentiment||"take")}</span><span class="pct">${esc(t.claim)} <span class="mnote">— ${takeCite(t)}${t.patchContext?` · ${esc(t.patchContext)}`:""}${beforeSeasonNote(t)}${takeEra(t)==="ptr" ? tuningNote(s,t.date) : ""}</span></span></div>`).join("");
-  return `<div class="srcbreak${cycleOnlyView() ? " dopen" : ""}"><p class="d-h">Creator takes <span class="mnote">(cited opinions · separate from live grades)</span></p><div class="setbox">${rows}</div></div>`;
+    `<div class="setrow fresh-item" id="${freshTargetId(s,"take",CREATOR_TAKES.indexOf(t))}" tabindex="-1" role="group" aria-label="${esc(t.creator)} take · ${esc(t.date||"")}"><span class="pc" data-sent="${esc(t.sentiment||"")}">${esc(t.sentiment||"take")}</span><span class="pct">${esc(t.claim)} <span class="mnote">— ${takeCite(t)}${opinionContext(t, takeEra(t)==="ptr" ? tuningNote(s,t.date) : "")}</span></span></div>`).join("");
+  return `<div class="srcbreak${cycleOnlyView() ? " dopen" : ""}"><p class="d-h">Creator takes <span class="mnote">(cited opinions · separate from live grades)</span></p><div class="setbox">${rows}${olderOpinionsNote(s,"takes")}</div></div>`;
 }
 
 /* Meta outlook: per-spec season/meta reads from the general PTR-news creators (e.g. izen).
@@ -2540,11 +2558,11 @@ function takesHTML(s){
    Never a source-tier/consensus/movement input. Each creator's newest bracket-scoped read
    is one input to our own forecast, named in its basis. */
 function metaNotesHTML(s){
-  const notes = META_NOTES.filter(n=>n.class===s.class && n.spec===s.spec && !n.superseded && eraOk(takeEra(n)));
+  const notes = visibleOpinions(META_NOTES, s);
   if(!notes.length) return "";
   const rows = notes.map(n=>
-    `<div class="setrow"><span class="pc" data-sent="${esc(n.sentiment||"")}">${esc(n.sentiment||"note")}</span><span class="pct">${esc(n.note)} <span class="mnote">— <a href="${esc(safeHref(n.url))}" target="_blank" rel="noopener">${esc(n.creator)}, ${esc(n.date||"")}</a>${n.patchContext?` · ${esc(n.patchContext)}`:""}${beforeSeasonNote(n)}${takeEra(n)==="ptr" ? tuningNote(s,n.date) : ""}</span></span></div>`).join("");
-  return `<div class="srcbreak${cycleOnlyView() ? " dopen" : ""}"><p class="d-h">Meta outlook <span class="mnote">(creators who cover every class, cited. Never part of the live consensus. Each creator's newest read is one input to our ${esc(FC_PATCH)} forecast)</span></p><div class="setbox">${rows}</div></div>`;
+    `<div class="setrow"><span class="pc" data-sent="${esc(n.sentiment||"")}">${esc(n.sentiment||"note")}</span><span class="pct">${esc(n.note)} <span class="mnote">— <a href="${esc(safeHref(n.url))}" target="_blank" rel="noopener">${esc(n.creator)}, ${esc(n.date||"")}</a>${opinionContext(n, takeEra(n)==="ptr" ? tuningNote(s,n.date) : "")}</span></span></div>`).join("");
+  return `<div class="srcbreak${cycleOnlyView() ? " dopen" : ""}"><p class="d-h">Meta outlook <span class="mnote">(creators who cover every class, cited. Never part of the live consensus. Each creator's newest read is one input to our ${esc(FC_PATCH)} forecast)</span></p><div class="setbox">${rows}${olderOpinionsNote(s,"metaNotes")}</div></div>`;
 }
 
 function communityHTML(s){

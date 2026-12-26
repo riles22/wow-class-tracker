@@ -14,6 +14,10 @@
      "latest": { "<creator name>": "<what is known, with the video id and dates>" }
    }
 
+   A read may also carry "bookkeeping": what it replaces and why it is recorded as it is. That
+   text is saved and never published, so "patchContext" keeps to the patch, the video's title and
+   date, and what a reader has to know about the claim.
+
    The judgement stays with the run; the bookkeeping is done here (watch-creators, step 4):
    - a new read replaces that creator's older ones on the same spec, for the same patch and
      the same bracket, whether they are on file or in this batch. It never touches one of the
@@ -44,12 +48,12 @@ import path from "node:path";
 import { LIST_WORDS, listThird, loadData, validateData } from "./validate.mjs";
 import { comparePatchVersions, takeInBracket } from "./render.mjs";
 import { PHASES } from "./normalize.mjs";
+import { previewedPatch as previewed } from "./opinions.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const videoId = url => /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|live\/|shorts\/))([\w-]{11})/.exec(url ?? "")?.[1] ?? null;
 const bracketsOf = t => ["raid", "mplus"].filter(b => takeInBracket(t, b)).join("+");
 const share = (a, b) => ["raid", "mplus"].some(x => takeInBracket(a, x) && takeInBracket(b, x));
-const previewed = t => /^(\d+(?:\.\d+)+) PTR preview/.exec(t.patchContext ?? "")?.[1] ?? null;
 const madeOn = t => /\blive \((\d+(?:\.\d+)+)\)/.exec(t.patchContext ?? "")?.[1] ?? null;
 const TEXT = { takes: "claim", metaNotes: "note" };
 const FILES = { creatorTakes: "creator-takes.json", specs: "specs.json", pendingTranscripts: "pending-transcripts.json", community: "community.json" };

@@ -2771,6 +2771,8 @@ export function publicationPayload(payload) {
   for (const cr of payload.community?.generalCreators ?? []) credit(cr.name, cr.url);
   for (const note of payload.creatorTakes?.metaNotes ?? []) credit(note.creator, note.url);
   // Unpublished by design (v14 to v18 notes): never in the page.
+  // `bookkeeping` is our remark about the record itself, so no page gets it (2026-12-25).
+  const published = list => (list ?? []).filter(t => !t.superseded).map(({ bookkeeping, ...t }) => t);
   const unpublished = new Set(Object.keys(UNPUBLISHED_MODELS).map(name => `${name}Projection`));
   // A creator's scopeNote, laneNote and the like are for maintainers: nothing on the page prints
   // them, so they stay out of it (2026-12-25).
@@ -2782,8 +2784,8 @@ export function publicationPayload(payload) {
     specs: (payload.specs ?? []).map(spec => Object.fromEntries(Object.entries(spec).filter(([field]) => !unpublished.has(field)))),
     creatorCredits: [...byName.values()],
     creatorTakes: payload.creatorTakes ? { ...payload.creatorTakes,
-      takes: (payload.creatorTakes.takes ?? []).filter(t => !t.superseded),
-      metaNotes: (payload.creatorTakes.metaNotes ?? []).filter(n => !n.superseded),
+      takes: published(payload.creatorTakes.takes),
+      metaNotes: published(payload.creatorTakes.metaNotes),
     } : null,
   };
 }

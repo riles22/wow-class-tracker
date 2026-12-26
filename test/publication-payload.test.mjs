@@ -21,8 +21,9 @@ for (const [lane, phases] of [["PHASES as committed", PHASES],
     const published = publicationPayload(analytical);
     assert.equal(JSON.stringify(data.creatorTakes), archiveBefore);
     assert.equal(JSON.stringify(analytical), before, "publication must not mutate its analytical input");
-    assert.deepEqual(published.creatorTakes.takes, data.creatorTakes.takes.filter(t => !t.superseded));
-    assert.deepEqual(published.creatorTakes.metaNotes, data.creatorTakes.metaNotes.filter(t => !t.superseded));
+    const current = list => list.filter(t => !t.superseded).map(({ bookkeeping, ...t }) => t);
+    assert.deepEqual(published.creatorTakes.takes, current(data.creatorTakes.takes));
+    assert.deepEqual(published.creatorTakes.metaNotes, current(data.creatorTakes.metaNotes));
     for (const spec of analytical.specs) {
       const key = `${spec.class}|${spec.spec}`;
       const expected = analytical.meta.frozenForecast ? !!data.frozenForecast.cells[key]?.shadow : true;
@@ -56,11 +57,12 @@ test("credits preserve superseded-only contributors and original first-URL prece
     creatorTakes: { takes: [
       { creator: "Registered", url: "https://youtu.be/registered", superseded: true, claim: "ARCHIVE ONLY" },
       { creator: "Take only", url: "https://youtu.be/old", superseded: true, claim: "ARCHIVE ONLY" },
-      { creator: "Take only", url: "https://youtu.be/current", claim: "VISIBLE" },
+      { creator: "Take only", url: "https://youtu.be/current", claim: "VISIBLE", bookkeeping: "ARCHIVE ONLY" },
       { creator: "Archived author", url: "https://youtu.be/archive", superseded: true, claim: "ARCHIVE ONLY" },
     ], metaNotes: [
       { creator: "General", url: "https://youtu.be/general", superseded: true, note: "ARCHIVE ONLY" },
       { creator: "Meta only", url: "https://youtu.be/meta", superseded: true, note: "ARCHIVE ONLY" },
+      { creator: "General", url: "https://youtu.be/newer", note: "VISIBLE", bookkeeping: "ARCHIVE ONLY" },
     ] } };
   const result = publicationPayload(payload);
   assert.deepEqual(result.creatorCredits, [
