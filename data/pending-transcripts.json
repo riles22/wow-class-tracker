@@ -28,48 +28,6 @@
       "title": "Ret Paladin is STILL GOATED - Patch 12.2 - Season 3 PTR | Midnight",
       "published": "2026-12-24",
       "queuedAt": "2026-12-25"
-    },
-    {
-      "id": "4PuozKOVfs0",
-      "creator": "AutomaticJak",
-      "title": "MERRY CHRISTMAS - RSham M+ | UI in description!",
-      "published": "2026-12-24",
-      "queuedAt": "2026-12-25"
-    },
-    {
-      "id": "mHK9XtTAMG4",
-      "creator": "Azortharion",
-      "title": "State of Hunters on PTR! | Patch 12.2 Season 3 PTR",
-      "published": "2026-12-25",
-      "queuedAt": "2026-12-25"
-    },
-    {
-      "id": "n-cOhvigvIM",
-      "creator": "Azortharion",
-      "title": "They Listened? | BM & MM Hunter Buffed on Patch 12.2 Season 3 PTR",
-      "published": "2026-12-11",
-      "queuedAt": "2026-12-25"
-    },
-    {
-      "id": "gg72-B5XxWU",
-      "creator": "Azortharion",
-      "title": "BM Hunter Nerfed on PTR | Why?",
-      "published": "2026-12-09",
-      "queuedAt": "2026-12-25"
-    },
-    {
-      "id": "IIY_KwDrmZQ",
-      "creator": "Azortharion",
-      "title": "New Hunter Tier Sets! | Patch 12.2 Season 3 PTR | WoW Midnight: Eclipse",
-      "published": "2026-12-06",
-      "queuedAt": "2026-12-25"
-    },
-    {
-      "id": "kBg1YA4BfEA",
-      "creator": "Azortharion",
-      "title": "MM Hunter Patch 12.2 Heroic Raid Test: Azhemoth, Keth'rezar, Forgemaster, Vixilath",
-      "published": "2026-12-03",
-      "queuedAt": "2026-12-25"
     }
   ],
   "skipped": [
@@ -3747,6 +3705,27 @@
       "title": "12.2 PTR M+ keys! Testing new Guardian Druid Builds. Maybe Pally later!",
       "reason": "Transcript read: a stream VOD of Guardian PTR keys whose verdicts (numbers good after the December 22 changes, no Guardian meta, would rather play another tank, possible raid-driven nerf, Protection Paladin preferred) repeat Awoo's 2026-12-23 Guardian and Protection Paladin takes; a reprise, so no new take.",
       "verifiedAt": "2026-12-25"
+    },
+    {
+      "id": "IIY_KwDrmZQ",
+      "creator": "Azortharion",
+      "title": "New Hunter Tier Sets! | Patch 12.2 Season 3 PTR | WoW Midnight: Eclipse",
+      "reason": "Transcript is a walkthrough of each Hunter spec's Season 3 set against its own kit (within-spec); no read against other specs. His 12-06 set overviews are already on file from Trueshot Lodge.",
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "kBg1YA4BfEA",
+      "creator": "Azortharion",
+      "title": "MM Hunter Patch 12.2 Heroic Raid Test: Azhemoth, Keth'rezar, Forgemaster, Vixilath",
+      "reason": "Heroic raid-testing VOD with guests: boss play and tier-set mechanics; the few spec remarks are not tied to him in the captions, so no standing verdict to attribute.",
+      "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "4PuozKOVfs0",
+      "creator": "AutomaticJak",
+      "title": "MERRY CHRISTMAS - RSham M+ | UI in description!",
+      "reason": "12.2 PTR M+ stream with co-players: his remarks that Restoration Shaman is strong and Discipline overtuned repeat his 12-19 M+ reads; other voices in the captions cannot be told apart, so nothing new to attribute.",
+      "verifiedAt": "2026-12-26"
     }
   ],
   "seen": [

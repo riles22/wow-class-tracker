@@ -25,6 +25,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-26T13:35:35.000Z — nightly agent notes
+
+- 2026-12-26 nightly: Method via tier-pages fetch 200, raid 40/40 and M+ 40/40, 0 moves, s2, snapshots 12-25 -> 12-26. Icy Veins first page HTTP 403 (read ended, blocked). Wowhead six pages HTTP 202 AWS WAF challenge (blocked). Archon raid and M+ routes 403 / human verification (blocked). Consensus unchanged.
+- Results: icyveins blocked, method success, wowhead blocked, archon-tiers blocked.
+
 ## 2026-12-25T17:27:23.000Z — nightly agent notes
 
 - 2026-12-25 nightly: Method via tier-pages fetch 200, raid 40/40 and M+ 40/40, 0 moves, s2, snapshots 12-24 -> 12-25. Icy Veins first page HTTP 403 (read ended), Wowhead 6/6 HTTP 202 WAF, Archon raid and M+ 403 (source-health receipt agrees): all held exactly as today's local run left them. No seasonVerified change, so no freeze needed.

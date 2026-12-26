@@ -9588,7 +9588,7 @@
       "via": "discord",
       "sourceLabel": "Azortharion (Trueshot Lodge #beast-mastery-news) — Discord",
       "claim": "The Season 3 set is decently strong and gives Beast Mastery the reactivity and unpredictability it needed, built around casting Kill Command as often as possible.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Hunter",
@@ -9600,7 +9600,7 @@
       "via": "discord",
       "sourceLabel": "Azortharion (Trueshot Lodge #marksmanship-news) — Discord",
       "claim": "The Season 3 set is numerically quite strong and very fun to play; its scaling into large pulls, and how it plays there, are the weak part.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Hunter",
@@ -9612,7 +9612,7 @@
       "via": "discord",
       "sourceLabel": "Azortharion (Trueshot Lodge #sv-ptr) — Discord",
       "claim": "Survival is in a bad state on the 12.2 PTR; players should push for changes now rather than after the patch ships, when it is too late to change it.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Hunter",
@@ -10949,6 +10949,117 @@
       "patchContext": "12.2 PTR — M+ outlook, \"The State of Protection Warrior in Season 3 | Midnight Season 3 PTR\" (published 2026-12-25), his deep dive after development-notes post 11 (2026-12-22) buffed Ravager and Tough as Nails, from Mythic+ keys and his own calibration-chamber tests against three, five and eight targets with every tank on equal item level and defensive trinkets.",
       "url": "https://youtu.be/Puz6pChWc8s?t=1009",
       "claim": "In his equal-gear calibration-chamber tests, Colossus dwarfs every other tank at three targets, with Thane second, and at eight targets it is competitive with Annihilator Demon Hunter. In keys he finds the tank very strong: little damage taken, Shield Wall often available, good threat and good AoE and single-target damage. He says Blizzard seem to be shaping a Protection Warrior season, though time will tell. He dislikes how Colossus now plays, with Revenge spam and a lot of passive damage, and prefers Thane even though it does less damage.",
+      "superseded": false
+    },
+    {
+      "class": "Hunter",
+      "spec": "Beast Mastery",
+      "creator": "Azortharion",
+      "date": "2026-12-09",
+      "sentiment": "nerf",
+      "bracket": "both",
+      "patchContext": "12.2 PTR — outlook after a Beast Mastery set nerf, \"BM Hunter Nerfed on PTR | Why?\" (published 2026-12-09)",
+      "url": "https://youtu.be/gg72-B5XxWU?t=185",
+      "claim": "He says the PTR nerf to Beast Mastery's Season 3 set leaves it the weakest Hunter set and the spec no longer best at any kind of damage, merely matching Marksmanship on pure single target and worse everywhere else, so he calls it effectively a dead spec in both raid and Mythic+. He suspects the nerf was made from raid-test data gathered while the set was bugged.",
+      "bookkeeping": "Superseded by his 12-11 raid read and 12-25 raid and M+ reads from the same queue batch.",
+      "superseded": true
+    },
+    {
+      "class": "Hunter",
+      "spec": "Beast Mastery",
+      "creator": "Azortharion",
+      "date": "2026-12-11",
+      "sentiment": "nerf",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"They Listened? | BM & MM Hunter Buffed on Patch 12.2 Season 3 PTR\" (published 2026-12-11)",
+      "url": "https://youtu.be/n-cOhvigvIM?t=69",
+      "claim": "He reads the Beast Mastery set buff as only undoing the earlier nerf, and says no plausible flat buff fixes the spec in raid because it has no burst, no execute and loses a lot of single target to do AoE; he does not expect that to change for Season 3.",
+      "bookkeeping": "Keeps the 12-09 both-bracket read for its M+ half; his 12-11 M+ remark (the three specs nearly equal in aggregate) was not landed separately because his 12-25 video gives a fuller M+ read.",
+      "superseded": true
+    },
+    {
+      "class": "Hunter",
+      "spec": "Marksmanship",
+      "creator": "Azortharion",
+      "date": "2026-12-11",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"They Listened? | BM & MM Hunter Buffed on Patch 12.2 Season 3 PTR\" (published 2026-12-11)",
+      "url": "https://youtu.be/n-cOhvigvIM?t=57",
+      "claim": "He says Marksmanship was already clearly the best Hunter raid spec on the PTR and the flat 5% buff makes that even more true.",
+      "bookkeeping": "Replaces his 12-06 Trueshot Lodge set-overview read (no bracket named).",
+      "superseded": true
+    },
+    {
+      "class": "Hunter",
+      "spec": "Marksmanship",
+      "creator": "Azortharion",
+      "date": "2026-12-25",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"State of Hunters on PTR!\" (published 2026-12-25)",
+      "url": "https://youtu.be/mHK9XtTAMG4?t=98",
+      "claim": "With all three Hunter specs within about 2% on single target in a raid he describes as damage-amp heavy, he expects Marksmanship to be the rating spec: by far the burstiest, with a flexible cooldown timer and roughly 20% more execute damage than the other two.",
+      "superseded": false
+    },
+    {
+      "class": "Hunter",
+      "spec": "Beast Mastery",
+      "creator": "Azortharion",
+      "date": "2026-12-25",
+      "sentiment": "neutral",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"State of Hunters on PTR!\" (published 2026-12-25)",
+      "url": "https://youtu.be/mHK9XtTAMG4?t=138",
+      "claim": "He thinks the Season 3 raid, with little cleave and the specs close on single target, will be noticeably less bad for Beast Mastery than past raids, while still ranking it behind Marksmanship.",
+      "superseded": false
+    },
+    {
+      "class": "Hunter",
+      "spec": "Survival",
+      "creator": "Azortharion",
+      "date": "2026-12-25",
+      "sentiment": "neutral",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"State of Hunters on PTR!\" (published 2026-12-25)",
+      "url": "https://youtu.be/mHK9XtTAMG4?t=138",
+      "claim": "He thinks the Season 3 raid, with little cleave and the specs close on single target, will be better for Survival than past raids, while still ranking it behind Marksmanship.",
+      "superseded": false
+    },
+    {
+      "class": "Hunter",
+      "spec": "Survival",
+      "creator": "Azortharion",
+      "date": "2026-12-25",
+      "sentiment": "buff",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"State of Hunters on PTR!\" (published 2026-12-25)",
+      "url": "https://youtu.be/mHK9XtTAMG4?t=169",
+      "claim": "For serious key pushing he expects Survival to be the Hunter meta in most keys: excellent priority damage and two-target cleave, solid single target, and a weakness only in large pulls, which he says finishes packs faster as a group even though Marksmanship shows more overall damage.",
+      "superseded": false
+    },
+    {
+      "class": "Hunter",
+      "spec": "Marksmanship",
+      "creator": "Azortharion",
+      "date": "2026-12-25",
+      "sentiment": "mixed",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"State of Hunters on PTR!\" (published 2026-12-25)",
+      "url": "https://youtu.be/mHK9XtTAMG4?t=225",
+      "claim": "In Mythic+ he gives Marksmanship better single target, mass AoE and the most overall damage, but says it suffers on two-target and priority damage, so it looks better on the meter than Survival without timing keys faster.",
+      "superseded": false
+    },
+    {
+      "class": "Hunter",
+      "spec": "Beast Mastery",
+      "creator": "Azortharion",
+      "date": "2026-12-25",
+      "sentiment": "nerf",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"State of Hunters on PTR!\" (published 2026-12-25)",
+      "url": "https://youtu.be/mHK9XtTAMG4?t=332",
+      "claim": "He calls Beast Mastery suboptimal across the board in Mythic+: best at nothing, around half a key level behind the other two Hunter specs and about 7% behind on overall damage, though still playable to the top title.",
       "superseded": false
     }
   ],

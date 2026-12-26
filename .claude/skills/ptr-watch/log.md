@@ -25,6 +25,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-26T13:35:35.000Z — nightly agent notes
+
+- 2026-12-26 nightly (~13:35Z): 12.2 thread 2437748 unchanged (7 staff posts, highest #11 of 2026-12-22, versions 4/1/1/3/1/1/1, all logged; ptrNotes receipt success). sweep-news (exit 0): Wowhead RSS and news index have nothing after 12-25 (newest 384314, a Blood Elf cosmetic); blue tracker and forum staff posts since 12-22 are #11, the Season 3 dungeon-testing feedback topic and the 12-21 hotfix post, all already logged or non-class. No development-notes post, PTR hotfix round, live 12.1.7 class tuning, new Midnight hotfix compilation topic, new 12.2 thread or 12.2/Season 3 tier list. 0 feed entries.
+- Official ledger: live-hotfixes, live-hotfixes-1215 and live-hotfixes-1217 unchanged in sections and hashes; only checkedAt copied from the receipt (13:32:48Z) via compare-official-notes --install. 0 unresolved; check-official-notes --base=HEAD OK.
+- Known bugs: checkedThrough 2026-12-22 already equals the newest feed entry, so there was no post to compare; 28 stay open. Writeups: no new source; coverage unchanged (36 of 40 without a writeup; set reviews missing for Outlaw Rogue and Enhancement Shaman). No source text tried to instruct this run.
+- Results: blizzard-ptr success.
+
 ## 2026-12-25T17:27:23.000Z — nightly agent notes
 
 - 2026-12-25 nightly (~17:30Z): 12.2 thread 2437748 unchanged (7 staff posts, highest #11 of 2026-12-22, versions 4/1/1/3/1/1/1, all logged; ptrNotes receipt success). sweep-news (exit 0): Wowhead RSS and news index list 3 items since 12-24, a Blood Elf cosmetic (384314) and the Prot Paladin (384346) and Guardian (384345) set reviews, both already in ptrSetReview; blue tracker and forum staff feed 0 new. No development-notes post, PTR hotfix round, live 12.1.7 class tuning, new Midnight hotfix compilation topic, new 12.2 thread or 12.2/Season 3 tier list. 0 feed entries.

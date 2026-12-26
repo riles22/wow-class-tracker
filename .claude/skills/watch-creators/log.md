@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-26T13:35:35.000Z — nightly agent notes
+
+- 2026-12-26 nightly: 45/45 feeds read; keyword self-test passed on 5 must-match and 2 must-not titles. Supadata ok (8 requested, 6 fetched; uYcIqWZNGek and wRa6p0E07iY retry-wait, BcPPbLJQL9g and PxBp1sSMbXc unavailable, retry 12-27; all four kept queued).
+- Distilled Azortharion: mHK9XtTAMG4 (12-25, State of Hunters on PTR): raid Marksmanship buff (the rating spec: burst, execute), Beast Mastery and Survival raid neutral (all within ~2% single target, less bad than past raids); M+ Survival buff (priority damage, meta for most keys), Marksmanship mixed, Beast Mastery nerf (about half a key level behind). Also landed his 12-11 n-cOhvigvIM raid reads (MM buff, BM nerf) and 12-09 gg72-B5XxWU BM both-bracket nerf, which land already superseded by the 12-25 reads. His 12-06 Trueshot Lodge set-overview takes (BM, MM) and 12-11 Survival read are superseded.
+- Skipped (transcript-verified): Azortharion IIY_KwDrmZQ (within-spec Season 3 set walkthrough), kBg1YA4BfEA (Heroic raid-test VOD, spec remarks not tied to him), AutomaticJak 4PuozKOVfs0 (PTR M+ stream repeating his 12-19 Restoration Shaman/Discipline reads; co-players in captions). Petko !TIERLIST and Sha PTR stream titles left unseen as before; Petko announces a first Season 3 tier list stream for 12-27, worth a person's attention. No caption text tried to instruct this run.
+- Results: creators success.
+
 ## 2026-12-25T17:27:23.000Z — nightly agent notes
 
 - 2026-12-25 nightly: 48/48 feeds read; keyword self-test passed. Supadata ok (10 requested, 8 fetched, uYcIqWZNGek and wRa6p0E07iY unavailable, retry 12-26, kept queued). Distilled: AutomaticJak znrMAAqOymQ (7 raid takes from his first Season 3 raid healer tier list: Discipline own top tier, Preservation busted with Innervate, Holy Priest bugged/expected B, Mistweaver and Resto Shaman A, Holy Paladin and Resto Druid B; superseded his 12-09/12-19 raid reads, kept his both-bracket Mistweaver and Resto Shaman reads; plus a creator-predictions panel). Only his own placements recorded; guests' reasoning (Clandon, Swegles, Harax, Clarius) not attributed to him. Clandon's Disc remarks are a lead for a human, not landed.
