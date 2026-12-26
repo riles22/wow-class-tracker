@@ -3,6 +3,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { esc } from "./html-safety.mjs";
+import { listsBehind, savedVotes } from "./grade-context.mjs";
 import { PHASES } from "./render.mjs";
 import { openCycle } from "./normalize.mjs";
 import { visitPixelHTML } from "./analytics.mjs";
@@ -17,7 +18,7 @@ export function roleLinks(current) {
   return `<nav class="rolelinks" aria-label="Rankings by role">${links.join(" ")}</nav>`;
 }
 
-function rankings(plan, bracket, label, period) {
+function rankings(plan, bracket, label, period, snapshots) {
   const value = item => item.spec.consensus?.[bracket]?.score ?? -1;
   const sorted = [...plan].sort((a, b) => value(b) - value(a));
   const leaders = sorted.filter(item => value(item) >= 0 && value(item) === value(sorted[0]));
@@ -29,9 +30,13 @@ function rankings(plan, bracket, label, period) {
   const largest = Math.max(...sorted.map(({ spec }) => size(spec)));
   const movers = sorted.filter(({ spec }) => size(spec) === largest);
   const examples = movers.slice(0, 2).map(({ spec }) => `${name(spec)} ${scoreChange(trendFor(spec))}`);
+  // Whose list moved the scores (2026-12-25), read from the two saved days the changes compare.
+  const votesOn = (date, spec) => savedVotes(snapshots.find(s => s.date === date), `${spec.class}|${spec.spec}`, bracket);
+  const cause = largest ? listsBehind(sorted.map(({ spec }) => ({ bracket, changed: size(spec) > 0,
+    before: votesOn(period.start, spec), after: votesOn(period.end, spec) }))) : "";
   const change = period && period.start !== period.end
     ? `<p class="note">${time(period.start)} – ${time(period.end)} · ${largest
-      ? `Largest net change · ${examples.join(", ")}${movers.length > 2 ? ` and ${movers.length - 2} more` : ""}`
+      ? `Largest net change · ${examples.join(", ")}${movers.length > 2 ? ` and ${movers.length - 2} more` : ""}${cause && ` · ${esc(cause)}`}`
       : sorted.some(({ spec }) => trendFor(spec)) ? "No net change in comparable scores." : "No comparable scores."}</p>` : "";
   const rows = sorted.map(({ spec, slug, name: file }) => {
     const c = spec.consensus?.[bracket];
@@ -85,7 +90,7 @@ function raidComparisons(role, plan, coverage, phases) {
 ${tables.join("\n")}</section>`;
 }
 
-export function renderRolePage(role, published, { siteUrl, template, phases = PHASES }) {
+export function renderRolePage(role, published, { siteUrl, template, phases = PHASES, snapshots = [] }) {
   if (!siteUrl || !Object.hasOwn(ROLE_PAGES, role)) throw new Error("Role page requires a known role and site URL.");
   const file = ROLE_PAGES[role];
   const plan = specPagePlan(published).filter(p => p.spec.role === role);
@@ -106,7 +111,7 @@ export function renderRolePage(role, published, { siteUrl, template, phases = PH
     ? `<p class="cta"><a class="open" href="../#src=projection&amp;era=ptr&amp;role=${role}">${esc(openCycle(phases).patch)} forecast for ${role === "DPS" ? role : role.toLowerCase() + "s"}</a></p>` : "";
   const body = `${forecast}<nav class="rolelinks" aria-label="Jump to rankings"><a href="#raid">Raid</a><a href="#mplus">Mythic+</a>${bosses ? '<a href="#bosses">Results by boss</a>' : ""}</nav>` +
     `<p class="note">Ranked by the average tier-list score out of 100. Open a spec for sources and history. <span class="pair-hint">Choose Compare to see the closest score in the same rankings. </span>${comparison}</p>` +
-    BRACKETS.map(([b, label]) => rankings(plan, b, label, period)).join("") + bosses + pastAccuracy + roleLinks(role);
+    BRACKETS.map(([b, label]) => rankings(plan, b, label, period, snapshots)).join("") + bosses + pastAccuracy + roleLinks(role);
   return staticPageHTML(template, {
     __TITLE__: esc(title), __PREVIEW_TITLE__: esc(title),
     __DESCRIPTION__: esc(description), __PREVIEW_DESCRIPTION__: esc(description),
@@ -123,9 +128,9 @@ export function renderRolePage(role, published, { siteUrl, template, phases = PH
   });
 }
 
-export async function renderRolePages(published, { root, siteUrl }) {
+export async function renderRolePages(published, { root, siteUrl, snapshots }) {
   const template = await readFile(path.join(root, "src", "spec-page-template.html"), "utf8");
   return Object.entries(ROLE_PAGES).map(([role, name]) => ({
-    name, html: renderRolePage(role, published, { template, siteUrl })
+    name, html: renderRolePage(role, published, { template, siteUrl, snapshots })
   }));
 }

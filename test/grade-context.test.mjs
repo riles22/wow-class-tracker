@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { consensusFor } from "../src/normalize.mjs";
-import { gradeCheck, gradeContext } from "../src/grade-context.mjs";
+import { gradeCheck, gradeContext, listsBehind, movesFrom, savedVotes } from "../src/grade-context.mjs";
 
 const scales = {
   scales: { letters: { values: { S: 100, A: 80, B: 60 } } },
@@ -77,4 +77,76 @@ test("no attribution from absent or inconsistent records and no claims across se
   meta.movementScope.consensus = true;
   meta.phases.liveSince = "2030-01-16";
   assert.equal(explain().change, undefined);
+});
+
+/* Both days are planted as saved snapshots. Each row is one spec: [ratings before, ratings after]. */
+const named = ["Archon", "Method", "Icy Veins"].map(name => ({ id: name, name, kind: "tier-list", scale: "letters" }));
+const day = ratings => ({
+  date, sourceReceipts: { schemaVersion: 1, liveSeason: "live", sources: named, scales },
+  specs: Object.fromEntries(ratings.map((mine, i) => {
+    const c = consensusFor(mine, named, scales, "raid", "live");
+    return ["C|" + i, { consensus: { raid: c?.tier ?? null }, scores: { raid: c?.score ?? null },
+      consensusSources: { raid: c?.perSource.map(v => v.source) ?? [] }, sourceRatings: { raid: mine } }];
+  }))
+});
+function behind(rows, damage = () => {}) {
+  const first = day(rows.map(r => r[0])), last = day(rows.map(r => r[1]));
+  damage(first);
+  return listsBehind(rows.map((_, i) => {
+    const from = first.specs["C|" + i].scores.raid, to = last.specs["C|" + i].scores.raid;
+    return { bracket: "raid", changed: from !== null && to !== null && from !== to,
+      before: savedVotes(first, "C|" + i, "raid"), after: savedVotes(last, "C|" + i, "raid") };
+  }));
+}
+const flat = { Archon: "A", Method: "A" }, archonUp = [flat, { Archon: "S", Method: "A" }], methodUp = [flat, { Archon: "A", Method: "S" }];
+const bothUp = [flat, { Archon: "S", Method: "S" }], still = [flat, flat];
+
+test("the lists behind a set of score changes are named, and no more is claimed than the record shows", () => {
+  const cases = [
+    ["nothing moved", [still, still], ""],
+    ["no specs", [], ""],
+    ["one list explains all", [archonUp, archonUp, archonUp, still], "All 3 changes come from Archon's list; no other list changed a letter."],
+    ["two changes", [archonUp, archonUp, still], "The 2 changes come from Archon's list; no other list changed a letter."],
+    ["one change", [archonUp, still], "The one change comes from Archon's list; no other list changed a letter."],
+    ["a second list changed letters that cancelled out", [archonUp, [{ Archon: "S", Method: "B" }, { Archon: "B", Method: "S" }]],
+      "The one change comes from Archon's list."],
+    ["there is only one list", [[{ Archon: "A" }, { Archon: "S" }]], "The one change comes from Archon's list."],
+    ["two lists, apart", [archonUp, archonUp, methodUp], "2 of the 3 changes come from Archon's list and 1 from Method's list."],
+    ["two lists, only ever together", [bothUp, bothUp, still], "The 2 changes come from both Archon's list and Method's list."],
+    ["some alone, some together", [archonUp, archonUp, bothUp], "2 of the 3 changes come from Archon's list and 1 from both Archon's list and Method's list."],
+    ["a list was added", [[{ Archon: "A" }, { Archon: "A", "Icy Veins": "S" }], [{ Archon: "B" }, { Archon: "B", "Icy Veins": "S" }]],
+      "The 2 changes come from adding Icy Veins' list; no other list changed a letter."],
+    ["a list left", [[{ Archon: "A", Method: "S" }, { Archon: "A" }], [{ Archon: "B", Method: "S" }, { Archon: "B" }]],
+      "The 2 changes come from dropping Method's list; no other list changed a letter."],
+    ["a list rated one more spec", [[{ Archon: "A" }, { Archon: "A", Method: "S" }], [{ Archon: "A", Method: "A" }, { Archon: "A", Method: "A" }]],
+      "The one change comes from Method's list; no other list changed a letter."]
+  ];
+  for (const [name, rows, sentence] of cases) assert.equal(behind(rows), sentence, name);
+  // Every kind of group at once: single lists first, the largest leading, then all mixed ones as one.
+  const everyone = [{ Archon: "A", Method: "A", "Icy Veins": "A" }, { Archon: "S", Method: "S", "Icy Veins": "S" }];
+  assert.equal(behind([methodUp, archonUp, archonUp, bothUp, everyone]),
+    "2 of the 5 changes come from Archon's list, 1 from Method's list and 2 from more than one list at once.");
+  assert.equal(behind([everyone, still]),
+    "The one change comes from Archon's list, Icy Veins' list and Method's list together.");
+});
+
+test("a day whose votes cannot be proven is never explained, nor used to clear the other lists", () => {
+  const forget = i => snapshot => { snapshot.specs["C|" + i].sourceRatings.raid = { Archon: "B", Method: "B" }; };
+  assert.equal(behind([archonUp, archonUp, archonUp], forget(0)),
+    "2 of the 3 changes come from Archon's list. Our records do not show what moved the other one.");
+  assert.equal(behind([archonUp, archonUp, still], forget(2)), "The 2 changes come from Archon's list.");
+  assert.equal(behind([archonUp, archonUp], snapshot => { delete snapshot.sourceReceipts; }), "");
+});
+
+test("the home page names the lists behind its tier moves, not behind every score change", () => {
+  const rows = [archonUp, [{ Archon: "B", Method: "B" }, { Archon: "A", Method: "B" }], methodUp];
+  const specs = rows.map((r, i) => ({ class: "C", spec: String(i), consensus: { raid: consensusFor(r[1], named, scales, "raid", "live"), mplus: null } }));
+  const baseline = day(rows.map(r => r[0]));
+  for (const id of Object.keys(baseline.specs)) Object.assign(baseline.specs[id].consensusSources, { mplus: [] });
+  for (const i of [0, 1]) specs[i].movement = { raid: { delta: 1, was: "A" } };
+  assert.equal(movesFrom(specs, baseline), "The 2 changes come from Archon's list.");
+  specs[2].movement = { raid: { delta: 1, was: "A" } };
+  assert.equal(movesFrom(specs, baseline), "2 of the 3 changes come from Archon's list and 1 from Method's list.");
+  assert.equal(movesFrom(specs.map(({ movement, ...s }) => s), baseline), "");
+  assert.equal(movesFrom(specs, undefined), "", "no baseline, no claim");
 });

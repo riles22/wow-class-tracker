@@ -838,14 +838,17 @@ ui("the movers strip uses the displayed forecast and its actual inputs", async (
   const data = payload();
   const expected = [];
   /* Part of the gap to live is only the pull toward the role's average, which is not news from the
-     patch. While the forecast is live a spec is listed when the patch's own evidence, everything but
-     how it does today, points the same way (2026-12-23). A frozen record lists every letter change. */
+     patch. While the forecast is live a spec is listed only when the points from the patch's own
+     evidence, everything but how it does today, change its letter and point the way it moved
+     (2026-12-25), and those points are what it prints. A frozen record lists every letter change. */
+  const letterAt = score => data.scales.consensus.bands.find(b => score >= b.min)?.tier;
   const fromPatch = p => Object.entries(p.parts?.points ?? {}).reduce((sum, [k, n]) => k === "standing" || k === "keys" ? sum : sum + n, 0);
   for (const s of data.specs) for (const b of ["raid", "mplus"]) {
     const p = s.projection?.[b], c = s.consensus?.[b];
     if (hasRead(p) && p.score != null && c?.score != null && p.tier && c.tier && p.tier !== c.tier) {
       const delta = p.score - c.score;
-      if (data.meta.frozenForecast || Math.sign(fromPatch(p)) === Math.sign(delta)) expected.push({ cls: s.class, spec: s.spec, delta });
+      if (data.meta.frozenForecast) expected.push({ cls: s.class, spec: s.spec, delta });
+      else if (Math.sign(fromPatch(p)) === Math.sign(delta) && letterAt(p.score - fromPatch(p)) !== p.tier) expected.push({ cls: s.class, spec: s.spec, delta: fromPatch(p) });
     }
   }
   /* A cycle that has just opened reads only its own evidence (2026-12-01, audit F8), and
@@ -872,12 +875,13 @@ ui("the movers strip uses the displayed forecast and its actual inputs", async (
       const read = data.specs.some(s => ["raid", "mplus"].some(b => s.projection?.[b]?.parts?.points?.[key] != null));
       assert.ok((read ? now : missing).includes(name), `${name} must be named as ${read ? "in" : "missing from"} the forecast: ${note}`);
     }
-    assert.ok(note.includes(`A spec is listed only when its ${patch} evidence points the same way.`));
+    assert.ok(note.includes(`Points show how far ${patch} evidence alone moves our score. A spec is listed only when those points change its letter and point the same way as its move from live.`), note);
+    assert.match(await page.locator("#movers summary").textContent(), new RegExp(`specs change tier because of ${reEsc(patch)} evidence`));
   }
   await page.waitForTimeout(150);
   const shown = await page.evaluate(() => [...document.querySelectorAll("#movers .mvr")].map(b => ({
     cls: b.dataset.cls, spec: b.dataset.spec,
-    delta: +(/(-?\d+) pts/.exec(b.textContent)?.[1] ?? NaN),
+    delta: +(/(-?\d+) pts?/.exec(b.textContent)?.[1] ?? NaN),
   })));
   assert.ok(shown.length > 0, "expected movers rows");
 
@@ -925,6 +929,53 @@ ui("the movers strip uses the displayed forecast and its actual inputs", async (
     assert.equal(await page.evaluate(() => document.getElementById("movers").hidden), true,
       "the movers strip must be era-gated out of a 12.0.7-only view");
   }
+});
+
+/* Planted, so each rule of the strip is met on every night's data: a spec that only drifted toward
+   its role's average, one whose evidence was too weak to change the letter, one it pulled the other
+   way, and four that count, whose order by evidence is not their order by gap. */
+ui("the movers strip lists and ranks specs by the points the coming patch's evidence adds", async (page, t) => {
+  const { phases, frozenForecast } = payload().meta;
+  if (!phases.ptr || frozenForecast) return t.skip("the forecast column is not a live computation");
+  const result = await page.evaluate(() => {
+    SCALES.consensus.bands = [{ min: 80, tier: "S" }, { min: 60, tier: "A" }, { min: 40, tier: "B" }, { min: 0, tier: "C" }];
+    const letter = n => SCALES.consensus.bands.find(b => n >= b.min).tier;
+    // [name, live score, forecast score, live standing's points, evidence's points]
+    const plan = [["Drift", 20, 62, 0, 0], ["Weak", 20, 75, 5, 10], ["Against", 90, 70, -5, 15],
+      ["Big", 55, 85, 2, 30], ["Bigger gap", 10, 82, 1, 5], ["Down", 85, 58, 0, -9], ["One", 85, 79, 0, -1]];
+    SPECS.forEach((s, i) => {
+      const [, live, score, standing, panel] = plan[i] ?? [];
+      s.projection = s.consensus = null;
+      if (live == null) return;
+      s.spec = plan[i][0];
+      s.consensus = { raid: { tier: letter(live), score: live, perSource: [] }, mplus: null };
+      s.projection = { raid: { tier: letter(score), score, confidence: "low", basis: "", parts: { evidenceWeight: .5, points: { standing, panel } } }, mplus: null };
+    });
+    renderMovers();
+    const cols = [...document.querySelectorAll("#movers .chlist")];
+    return { summary: document.querySelector("#movers summary").textContent, rows: cols.map(col => [...col.querySelectorAll(".mvr")].map(b =>
+      [b.dataset.spec, b.querySelector(".mvr-t").textContent, b.querySelector(".mvr-d").textContent])) };
+  });
+  assert.deepEqual(result.rows, [[["Big", "B → S", "+30 pts"], ["Bigger gap", "C → S", "+5 pts"]],
+    [["Down", "S → B", "-9 pts"], ["One", "S → A", "-1 pt"]]]);
+  assert.match(result.summary, new RegExp(`4 of ${payload().specs.length} specs change tier because of`));
+});
+
+/* One list can move many specs at once, and the strip then reads as if the specs had changed
+   (2026-12-25). The build names the lists; the forecast's own strip has other inputs. */
+ui("What changed names the lists behind the consensus moves, and never the forecast's", async page => {
+  assert.equal(typeof payload().meta.movesFrom, "string", "the build writes the sentence, empty when nothing moved");
+  const read = (source, from) => page.evaluate(([source, from]) => {
+    META.movesFrom = from;
+    META.movementScope = { consensus: true, ranks: true, projection: true };
+    SPECS.forEach((s, i) => { s.movement = s.projMovement = i ? null : { raid: { delta: 1, was: "C", since: "2030-01-14" } }; });
+    state.source = source;
+    renderChanges();
+    return document.getElementById("changes").textContent;
+  }, [source, from]);
+  assert.match(await read("consensus", "All 3 changes come from <i>One</i>'s list."), /All 3 changes come from <i>One<\/i>'s list\./);
+  assert.doesNotMatch(await read("projection", "All 3 changes come from One's list."), /changes come from/);
+  assert.doesNotMatch(await read("consensus", ""), /undefined|changes come from/);
 });
 
 ui("a change-strip row drills through even when a filter is hiding that spec", async page => {
@@ -3154,6 +3205,66 @@ ui("tracker search matches role names and displayed role abbreviations", async p
     const roles = await page.locator('.row .rolecell').evaluateAll(elements=>elements.map(el=>el.title));
     assert.equal(roles.length, expected, query);
     assert.ok(roles.every(value=>value===role), query);
+  }
+});
+
+/* What players type, and exactly which specs it finds (2026-12-25). Before, the first block found
+   nothing, or for "demo" every Demon Hunter as well. The second worked and must go on finding the same. Read in all three boxes. */
+const DK = "Death Knight", DH = "Demon Hunter";
+const SHORT_NAMES = {
+  dk: [`Blood ${DK}`, `Frost ${DK}`, `Unholy ${DK}`], bdk: [`Blood ${DK}`], fdk: [`Frost ${DK}`], udk: [`Unholy ${DK}`], uhdk: [`Unholy ${DK}`],
+  dh: [`Havoc ${DH}`, `Vengeance ${DH}`, `Devourer ${DH}`], hdh: [`Havoc ${DH}`], vdh: [`Vengeance ${DH}`],
+  bm: ["Beast Mastery Hunter", "Brewmaster Monk"], mm: ["Marksmanship Hunter"], sv: ["Survival Hunter"], mw: ["Mistweaver Monk"], ww: ["Windwalker Monk"],
+  pally: ["Holy Paladin", "Protection Paladin", "Retribution Paladin"], hpal: ["Holy Paladin"], hpally: ["Holy Paladin"], ppal: ["Protection Paladin"],
+  ppally: ["Protection Paladin"], rpal: ["Retribution Paladin"], rpally: ["Retribution Paladin"],
+  sp: ["Shadow Priest"], spriest: ["Shadow Priest"], hpriest: ["Holy Priest"],
+  shammy: ["Elemental Shaman", "Enhancement Shaman", "Restoration Shaman"], rsham: ["Restoration Shaman"],
+  rdruid: ["Restoration Druid"], boomkin: ["Balance Druid"], boomy: ["Balance Druid"], demo: ["Demonology Warlock"], destro: ["Destruction Warlock"],
+  tanks: "Tank", healers: "Healer", heals: "Healer",
+  "frost dk": [`Frost ${DK}`], "DK frost": [`Frost ${DK}`], "bm hunter": ["Beast Mastery Hunter"], "bm monk": ["Brewmaster Monk"], "sp priest": ["Shadow Priest"],
+  "pally tanks": ["Protection Paladin"], "dh tank": [`Vengeance ${DH}`], "dk mage": []
+};
+const WORKED_BEFORE = {
+  ret: ["Retribution Paladin"], disc: ["Discipline Priest"], sub: ["Subtlety Rogue"], resto: ["Restoration Druid", "Restoration Shaman"],
+  ele: ["Elemental Shaman"], hlr: "Healer", tnk: "Tank", tank: "Tank", healer: "Healer", dps: "DPS", brew: ["Brewmaster Monk"],
+  lock: ["Affliction Warlock", "Demonology Warlock", "Destruction Warlock"], aff: ["Affliction Warlock"], "havoc demo": [`Havoc ${DH}`], "demo warlock": ["Demonology Warlock"],
+  "holy pal": ["Holy Paladin"], "death knight blood": [`Blood ${DK}`], "demon hunter": [`Havoc ${DH}`, `Vengeance ${DH}`, `Devourer ${DH}`],
+  arms: ["Arms Warrior"], prot: ["Protection Paladin", "Protection Warrior"], constructor: [], zzz: []
+};
+ui("every short name finds exactly its specs in the search, the Ladder and Compare all", async page => {
+  const roster = payload().specs.map(s => ({ name: `${s.spec} ${s.class}`, role: s.role }));
+  const table = { ...SHORT_NAMES, ...WORKED_BEFORE };
+  const want = Object.fromEntries(Object.entries(table).map(([query, specs]) =>
+    [query, (typeof specs === "string" ? roster.filter(s => s.role === specs).map(s => s.name) : specs).slice().sort()]));
+  for (const name of Object.values(want).flat()) assert.ok(roster.some(s => s.name === name), `${name} is on the roster`);
+  // Each box is driven by its own input event. Enter makes the page's search draw at once.
+  const search = (box, rows) => page.evaluate(({ queries, box, rows }) => {
+    const found = {};
+    for (const query of queries) {
+      const input = document.querySelector(box);
+      input.value = query;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+      found[query] = [...document.querySelectorAll(rows)].map(({ dataset: d }) =>
+        d.idx ? `${SPECS[d.idx].spec} ${SPECS[d.idx].class}` : `${d.spec} ${d.cls}`).sort();
+    }
+    return found;
+  }, { queries: Object.keys(want), box, rows });
+
+  assert.deepEqual(await search("#search", "#matrix .row.clickable"), want, "the page's search");
+  await page.evaluate(() => { document.getElementById("search").value = ""; state.q = ""; render(); });
+
+  await page.locator("#allbtn").click();
+  assert.deepEqual(await search("#all-q", "#all-ov tbody tr"), want, "Compare all");
+  await page.keyboard.press("Escape");
+
+  // The Ladder draws one role at a time and marks what it finds, among the specs that have a bar.
+  await page.locator("#ladderbtn").click();
+  for (const role of ["DPS", "Tank", "Healer"]) {
+    await page.locator(`#ladder-role button[data-lr="${role}"]`).click();
+    const drawn = await page.locator(".ladderrow").evaluateAll(rows => rows.map(g => `${g.dataset.spec} ${g.dataset.cls}`));
+    assert.deepEqual(await search("#ladder-search", ".ladderrow.hit"),
+      Object.fromEntries(Object.entries(want).map(([query, names]) => [query, names.filter(name => drawn.includes(name))])), `the Ladder, ${role}`);
   }
 });
 

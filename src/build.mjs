@@ -13,7 +13,7 @@ import { displayedLivePatch } from "./normalize.mjs";
 import { pageOpinions } from "./opinions.mjs";
 import { listScenario, tierListLimits } from "./source-reliability.mjs";
 import { NOT_FOUND_PAGE, notFoundHTML } from "./not-found-page.mjs";
-import { gradeContext } from "./grade-context.mjs";
+import { gradeContext, movesFrom } from "./grade-context.mjs";
 import { renderSeasonArchive } from "./render-season-archive.mjs";
 import { renderSpecPages, specPageLinksHTML, specPageName, SPEC_PAGE_DIR } from "./render-spec-page.mjs";
 import { renderRolePages, roleLinks } from "./render-role-pages.mjs";
@@ -335,6 +335,7 @@ export async function build(root = ROOT) {
   const interactive = interactivePayload(pagePayload);
   const baseline = data.historySnapshots.find(s => s.date === pagePayload.meta.movementSince);
   for (const spec of interactive.specs) spec.gradeContext = gradeContext(spec, pagePayload, baseline);
+  interactive.meta = { ...interactive.meta, movesFrom: movesFrom(pagePayload.specs, baseline) };
   const inScript = value => JSON.stringify(value).replace(/</g, "\\u003c");
   const { texts, ...packed } = packPayload(interactive, isLateText);
   // Each static block fills its placeholder exactly once. The report stays reachable
@@ -400,7 +401,7 @@ export async function build(root = ROOT) {
      letters are the grid's. The tracker links to them twice: from the static grid's spec
      names, and from the footer's folded "Spec pages" list (both written above). */
   const specPages = await renderSpecPages({ ...pagePayload, bugsCheckedThrough: data.knownBugs?.checkedThrough }, { root, siteUrl: SITE_URL });
-  const rolePages = await renderRolePages(pagePayload, { root, siteUrl: SITE_URL });
+  const rolePages = await renderRolePages(pagePayload, { root, siteUrl: SITE_URL, snapshots: data.historySnapshots });
   // Normalize to LF: the HTML parser normalizes CRLF→LF before the browser hashes inline
   // scripts (a CRLF artifact from a Windows checkout would make the CSP hash unmatchable),
   // and it keeps local (Windows) and CI (Linux) builds byte-identical.

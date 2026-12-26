@@ -35,9 +35,8 @@ Made by **[riles22](https://github.com/riles22)**. A personal project — if you
   rated alternative in the same role.
 - **Watchlist and sharing** — star specs in your browser, pin up to three side by
   side and share a comparison link. Your stars stay private.
-- **Movement** — arrows show changes across snapshots. Biggest movers highlights
-  the largest gaps between live consensus and the forecast, where evidence from
-  the coming patch points the same way.
+- **Movement** — arrows show changes across snapshots. Biggest movers lists
+  the specs whose forecast letter changes because of evidence from the coming patch.
 - **Past seasons** — the [Season 1 archive](https://wowspectracker.com/s1.html)
   preserves that season's final standings.
 - **The Ladder** ranks specs within a role by one metric at a time.

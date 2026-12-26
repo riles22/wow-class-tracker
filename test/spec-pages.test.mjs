@@ -692,6 +692,21 @@ test("spec and role summaries use same-role ties and only the latest comparable 
   const roles = renderRolePage("DPS", published, opts);
   assert.match(roles, /Largest net change · Fire Mage .*\+10 pts.*Frost Mage .*-10 pts/);
   assert.match(roles, /Mythic\+ rankings<\/h2>.*2026-08-20.*2026-08-24.*No net change/);
+  assert.doesNotMatch(roles, /changes come/, "no saved votes, no cause");
+  // The line also names the lists that moved this role's scores, from the two saved days (2026-12-25).
+  const scales = { scales: { ten: { values: { A: 80, B: 60, C: 40 } } },
+    consensus: { spreadThreshold: 40, bands: [{ min: 0, tier: "B" }] } };
+  const day = (date, letters) => ({ date, sourceReceipts: { schemaVersion: 1, liveSeason: "s", scales,
+    sources: ["One", "Two <b>"].map((name, i) => ({ id: "l" + i, name, kind: "tier-list", scale: "ten" })) },
+    specs: Object.fromEntries(Object.entries(letters).map(([spec, [a, b, score]]) => ["Mage|" + spec, { consensus: { raid: "B" },
+      scores: { raid: score }, consensusSources: { raid: ["l0", "l1"] }, sourceRatings: { raid: { l0: a, l1: b } } }])) });
+  const cause = (from, to) => /<h2 id="raid">.*?<\/section>/s.exec(renderRolePage("DPS", published, { ...opts,
+    snapshots: [day(period.end, to), day("2026-08-22", from), day(period.start, from)] }))[0];
+  const start = { Fire: ["B", "C", 50], Frost: ["A", "B", 70], Arcane: ["B", "B", 60] };
+  assert.match(cause(start, { ...start, Fire: ["A", "C", 60], Frost: ["B", "B", 60] }),
+    /-10 pts<\/span> · The 2 changes come from One&#39;s list; no other list changed a letter\.<\/p>/);
+  assert.match(cause(start, { ...start, Fire: ["A", "C", 60], Frost: ["A", "C", 60] }),
+    /1 of the 2 changes comes from One&#39;s list and 1 from Two &lt;b&gt;&#39;s list\.<\/p>/);
   published.history.trends[7].unshift({ start: period.end, end: period.end, rows: {} });
   assert.doesNotMatch(render(), /class="recent"/);
   assert.doesNotMatch(renderRolePage("DPS", published, opts), /Largest net change/);

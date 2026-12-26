@@ -3258,10 +3258,28 @@ function rowHTML(s, idx, simBar, rank, quals){
    </div>`;
 }
 
+/* The short names players type, each with the full names it stands for (2026-12-25). The main
+   search, the Ladder and Compare all share this list. A short name counts only as a whole word and
+   then means exactly these, so "demo" is Demonology and no longer every Demon Hunter too. Any other
+   word is looked for inside the names, which already finds ret, disc, sub, resto, ele and aug. Two or
+   more words may also match as typed, so the grid does not go empty halfway through "havoc demon". */
+const NICKNAMES = {
+  dk:["death knight"], bdk:["blood death knight"], fdk:["frost death knight"], udk:["unholy death knight"], uhdk:["unholy death knight"],
+  dh:["demon hunter"], hdh:["havoc demon hunter"], vdh:["vengeance demon hunter"],
+  bm:["beast mastery","brewmaster"], mm:["marksmanship"], sv:["survival"],
+  brew:["brewmaster"], mw:["mistweaver"], ww:["windwalker"],
+  pally:["paladin"], hpal:["holy paladin"], hpally:["holy paladin"], ppal:["protection paladin"], ppally:["protection paladin"],
+  rpal:["retribution paladin"], rpally:["retribution paladin"],
+  sp:["shadow priest"], spriest:["shadow priest"], hpriest:["holy priest"],
+  shammy:["shaman"], rsham:["restoration shaman"], rdruid:["restoration druid"], boomkin:["balance druid"], boomy:["balance druid"],
+  lock:["warlock"], aff:["affliction"], demo:["demonology"], destro:["destruction"],
+  tanks:["tank"], healers:["healer"], heals:["healer"]
+};
 function matchesSpec(s, query){
   const terms = query.toLowerCase().trim().split(/\s+/);
   const name = [s.spec, s.class, s.role, ROLE_ABBR[s.role]].join(" ").toLowerCase();
-  return terms.every(term=>name.includes(term));
+  return terms.length > 1 && terms.every(term=>name.includes(term))
+    || terms.every(term=>(Object.hasOwn(NICKNAMES, term) ? NICKNAMES[term] : [term]).some(full=>name.includes(full)));
 }
 function passFilters(s){
   if(state.role!=="All" && s.role!==state.role) return false;
@@ -4814,6 +4832,7 @@ function renderChanges(){
     : `No ${esc(label)} tier moves since the baseline.`;
   host.innerHTML = `<details class="changes"><summary><b>What changed</b> ${lane}${ptrOk?` · ${dummyMoves.length} Dummy Dome shifts`:""} · ${fresh} specs with fresh info${ptrOk&&META.latestPtrBuild&&META.latestBuildRealm!=="live"?` · latest PTR build ${esc(fmtDate(META.latestPtrBuild))}`:""}</summary>
     <div class="chlist">${moves.map(line).join("") || `<span class='mnote'>${still}</span>`}
+    ${!onProj && META.movesFrom ? `<span class="mnote">${esc(META.movesFrom)}</span>` : ""}
     ${dummyMoves.map(s=>`<button type="button" class="chjump" data-cls="${esc(s.class)}" data-spec="${esc(s.spec)}"><b>${esc(s.spec)} ${esc(s.class)}</b> Dummy Dome rank ${s.ptrDummy.rankDelta>0?'climbed':'fell'} ${Math.abs(s.ptrDummy.rankDelta)} <span class="mnote">(now #${s.ptrDummy.rank}/${s.ptrDummy.of})</span></button>`).join("")}</div>
     ${freshSpecs.length?`<details class="chfresh"><summary>${freshSpecs.length} specs with fresh info</summary><div class="chlist">${freshSpecs.map(s=>`<button type="button" class="chjump" data-cls="${esc(s.class)}" data-spec="${esc(s.spec)}"><b>${esc(s.spec)} ${esc(s.class)}</b> <span class="mnote">new take or tuning in the last ${NEW_WINDOW_DAYS} days</span></button>`).join("")}</div></details>`:""}
     </details>`;
@@ -4831,7 +4850,8 @@ function renderChanges(){
      boot-time gate would leave a 12.0.7 view showing forecast rows;
    - it does NOT reuse ▲/▼ — those are legend-reserved for movement against the history
      baseline, and this is a different axis entirely (forecast vs live, not now vs before);
-   - the number is labelled as a forecast score delta, never as a tier "drop";
+   - the number is the points the coming patch's evidence adds to our score (a frozen record's gap
+     to live), never a tier "drop";
    - it sits BELOW the PTR caveat, because the biggest movers are exactly the rows most
      driven by tiny-n PTR cuts, and headlining them above their own caveat inverts the
      reading order. */
@@ -4840,15 +4860,19 @@ function renderMovers(){
   if(!host) return;
   // Era-gated like every other projection surface — the FROZEN record is exempt.
   if(filteringLists() || !projAvailable()){ host.hidden = true; host.innerHTML = ""; return; }
+  const letterAt = score => SCALES.consensus.bands.find(x=>score >= x.min)?.tier;
   const rows = [];
   for(const s of SPECS) for(const b of ["raid","mplus"]){
     const p = forecastOf(s, b), c = s.consensus?.[b];
     if(p?.score == null || c?.score == null || !p.tier || !c.tier) continue;
     if(p.tier === c.tier) continue; // a letter change is the threshold — score jitter is not news
     /* The gap to live also holds the pull toward the role's average, which is not news from the
-       patch (2026-12-23). While the forecast is live, the patch's own evidence must point the same way. */
-    if(!FROZEN_FC && Math.sign(cyclePoints(p)) !== Math.sign(p.score - c.score)) continue;
-    rows.push({ s, b, delta: p.score - c.score, from: c.tier, to: p.tier, conf: confidenceWords(p) });
+       patch (2026-12-23). So while the forecast is live, only the points the patch's own evidence
+       adds count (2026-12-25): they must point the way the letter moved, and without them our score
+       must carry another letter. Each card prints the points, so a reader can check this. */
+    const gap = p.score - c.score, points = FROZEN_FC ? gap : cyclePoints(p);
+    if(!FROZEN_FC && (Math.sign(points) !== Math.sign(gap) || letterAt(p.score - points) === p.tier)) continue;
+    rows.push({ s, b, delta: points, from: c.tier, to: p.tier, conf: confidenceWords(p) });
   }
   if(!rows.length){ host.hidden = true; host.innerHTML = ""; return; }
   rows.sort((a,z)=> z.delta - a.delta);
@@ -4857,7 +4881,7 @@ function renderMovers(){
   const cell = r => `<button type="button" class="chjump mvr" data-cls="${esc(r.s.class)}" data-spec="${esc(r.s.spec)}" title="${esc(`${r.s.spec} ${r.s.class} — live ${r.b==="raid"?"raid":"M+"} consensus ${r.from}, our ${FROZEN_FC ? `frozen ${FROZEN_FC.date}` : FC_PATCH} forecast ${r.to} (${r.conf}). A forecast, not a source.`)}">
       <b>${esc(r.s.spec)}</b> <span class="mnote">${esc(r.s.class)} · ${r.b==="raid"?"Raid":"M+"}</span>
       <span class="mvr-t">${esc(r.from)} → ${esc(r.to)}</span>
-      <span class="mvr-d" data-d="${r.delta>0?'up':'down'}">${r.delta>0?"+":""}${r.delta} pts</span>
+      <span class="mvr-d" data-d="${r.delta>0?'up':'down'}">${r.delta>0?"+":""}${r.delta} ${Math.abs(r.delta)===1?"pt":"pts"}</span>
     </button>`;
   host.hidden = false;
   // Count SPECS, not (spec, bracket) pairs — a spec moving in both brackets is one spec.
@@ -4869,8 +4893,8 @@ function renderMovers(){
      after SETTLE_DAYS, so a verdict here would overclaim what the data can support. */
   const basis = FROZEN_FC ? "The frozen forecast uses the evidence available on its declaration date." : forecastBasisSentence();
   const moversTitle = FROZEN_FC ? "Forecast vs. live consensus" : `Into ${esc(FC_PATCH)} — biggest movers`;
-  host.innerHTML = `<details class="movers"><summary><b>${moversTitle}</b> <span class="mnote">${FROZEN_FC ? `our frozen ${esc(FROZEN_FC.date)} forecast against today's live reading — ${FORECAST_REPORT ? 'current comparison; settled report below' : 'not yet a grade'}` : `our forecast vs the live consensus`} · ${movedSpecs} of ${SPECS.length} specs change tier${FROZEN_FC ? "" : ` on ${esc(FC_PATCH)} evidence`}</span></summary>
-    <p class="mnote mvr-note"><b>Our ${esc(FC_PATCH)} forecast</b> — ${esc(basis)} Points show the difference from live consensus.${FROZEN_FC ? "" : ` A spec is listed only when its ${esc(FC_PATCH)} evidence points the same way.`} Open a spec to see its inputs.</p>
+  host.innerHTML = `<details class="movers"><summary><b>${moversTitle}</b> <span class="mnote">${FROZEN_FC ? `our frozen ${esc(FROZEN_FC.date)} forecast against today's live reading — ${FORECAST_REPORT ? 'current comparison; settled report below' : 'not yet a grade'}` : `our forecast vs the live consensus`} · ${movedSpecs} of ${SPECS.length} specs change tier${FROZEN_FC ? "" : ` because of ${esc(FC_PATCH)} evidence`}</span></summary>
+    <p class="mnote mvr-note"><b>Our ${esc(FC_PATCH)} forecast</b> — ${esc(basis)} ${FROZEN_FC ? "Points show the difference from live consensus." : `Points show how far ${esc(FC_PATCH)} evidence alone moves our score. A spec is listed only when those points change its letter and point the same way as its move from live.`} Open a spec to see its inputs.</p>
     <div class="mvr-cols">
       <div><p class="d-h">${FROZEN_FC ? "Forecast above live" : `Rising into ${esc(FC_PATCH)}`}</p><div class="chlist">${risers.map(cell).join("") || "<span class='mnote'>None.</span>"}</div></div>
       <div><p class="d-h">${FROZEN_FC ? "Forecast below live" : `Falling into ${esc(FC_PATCH)}`}</p><div class="chlist">${fallers.map(cell).join("") || "<span class='mnote'>None.</span>"}</div></div>
@@ -5110,7 +5134,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
 
   const L = { bracket:"raid", role:"DPS", seriesKey:"", query:"" };
   let opener = null; // element focus returns to on close (WCAG 2.4.3)
-  // The page search's own rule: every word has to be in the spec, class or role name.
+  // The page search's own rule, short names included (matchesSpec).
   function applyDim(){
     const all = [...ov.querySelectorAll(".ladderrow")];
     const hits = L.query ? all.filter(g=>matchesSpec({ spec:g.dataset.spec, class:g.dataset.cls, role:L.role }, L.query)) : [];
