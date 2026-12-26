@@ -348,7 +348,7 @@ function bugSection(spec, published, phases) {
       return `<li data-bug="${esc(b.status)}"><b>${status} · ${esc(b.title)}</b>${b.detail ? "<br>" + esc(b.detail) : ""}` +
         `<small>Patch ${esc(b.patch)}${b.spec == null ? " · All " + esc(b.class) + " specs" : ""} · Reported ${time(b.reported)} · ${source}</small></li>`;
     });
-    const heading = realm === "live" ? "Live game" : esc(phases.ptr.label) + " · Test realm only";
+    const heading = realm === "live" ? "Live game" : esc(phases.ptr.marker) + " · Test realm only";
     return `<h3>${heading}</h3><ul class="readings">${items.join("")}</ul>`;
   });
   const through = published.bugsCheckedThrough;

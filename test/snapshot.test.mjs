@@ -90,6 +90,9 @@ test("CLI freeze records the same lists-only receipt in both files and scores bo
   const dir = await sandbox();
   try {
     await cp(path.join(ROOT, "src"), path.join(dir, "src"), { recursive: true });
+    // From launch day until the season switch the committed label says the patch is live, and a freeze is refused.
+    const phases = path.join(dir, "src", "normalize.mjs"), { label, marker, since } = PHASES.ptr;
+    await writeFile(phases, (await readFile(phases, "utf8")).replace(`label: "${label}", since: "${since}"`, `label: "${marker}", since: "${since}"`));
     const run = (program, ...args) => execFileSync(program, args, { cwd: dir, encoding: "utf8", stdio: "pipe" });
     run("git", "init", "--quiet");
     run("git", "-c", "user.name=Snapshot test", "-c", "user.email=snapshot@example.invalid",
@@ -355,6 +358,17 @@ test("a freeze is refused once the phase is live, before anything is written (au
     await assert.rejects(() => readSnap(dir, "2026-08-11"), { code: "ENOENT" });
     await snapshot(dir, "2026-08-11", { phase: "12.2-live" });
     assert.equal((await readSnap(dir, "2026-08-11")).phase, "12.2-live", "an ordinary snapshot is untouched by the rule");
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test("a freeze is refused once the launch label says the patch is live, before anything is written", async () => {
+  const dir = await sandbox(), at = label => ({ frozen: true, phase: "77.1-ptr", phases: { ...PHASES, ptr: { marker: "77.1 PTR", label } } });
+  try {
+    await assert.rejects(() => snapshot(dir, "2026-08-12", at("77.1")), /77\.1 is already live/);
+    await assert.rejects(() => snapshot(dir, "2026-08-12", { ...at("77.1"), refreeze: true }), /already live/);
+    await assert.rejects(() => readSnap(dir, "2026-08-12"), { code: "ENOENT" });
+    await snapshot(dir, "2026-08-11", at("77.1 PTR"));
+    assert.equal((await readSnap(dir, "2026-08-11")).frozen, true, "the day before, it is still allowed");
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 

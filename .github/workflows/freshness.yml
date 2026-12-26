@@ -135,7 +135,24 @@ jobs:
             prev="$(gh issue view "$num" --json body --jq .body | sed -n 's/^<!-- freshness-fingerprint: \(.*\) -->$/\1/p' | sed -n 1p)"
             gh issue edit "$num" --body "$body"
             if [ "$prev" != "$FP" ]; then
-              gh issue comment "$num" --body "Stale-source set changed: \`${prev:-unknown}\` → \`${FP}\` — see the refreshed issue body for the current report."
+              # The mail shows this comment alone, so it opens with what was found, in the report's own
+              # sentences without each source's long description. Findings accepted until a date are left out.
+              found="$(sed -n '/\[ACCEPTED until /!s/^  - //p' freshness-report.txt | sed 's/^\([a-z0-9-]*\) (.*) \(is [0-9]\|page self-date\)/\1 \2/' | tr -d '`')"
+              {
+                if [[ ",${FP}," == *",run-age,"* ]]; then
+                  echo "**No nightly has been published for more than a day.** Visitors still see the last published data. If a run failed, its comment on issue 15 holds the reason."
+                  echo
+                fi
+                if [ -n "$found" ]; then
+                  printf 'What the daily check found:\n```\n%s\n```\n' "$found"
+                elif [ -z "$FP" ] || [ "$FP" = clean ]; then
+                  echo "**The daily check itself failed**, so nothing is known about the data today. Its output is in the text of this issue."
+                else
+                  echo "Nothing is open except findings that were accepted until a date."
+                fi
+                echo "Keys before and now: \`${prev:-unknown}\` → \`${FP}\`"
+              } > freshness-comment.md
+              gh issue comment "$num" --body-file freshness-comment.md
             fi
           fi
           # The fingerprint the issue carried BEFORE this run, for the colour step. Empty

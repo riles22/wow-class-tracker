@@ -457,7 +457,7 @@ export function renderForecastReport(report) {
 <meta property="og:image" content="https://wowspectracker.com/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Spec Tracker: every major WoW tier list, one consensus">
+<meta property="og:image:alt" content="Spec Tracker: WoW tier lists, one consensus">
 <meta name="twitter:card" content="summary_large_image">
 ${staticFontsHTML("")}
 <style>

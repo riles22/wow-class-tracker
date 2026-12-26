@@ -10,8 +10,8 @@ import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { loadData } from "./validate.mjs";
-import { buildPayload, ptrTierRead, snapshotStateOf, PROJECTION_VERSION, UNPUBLISHED_MODELS, RANK_VERSION, CONSENSUS_VERSION, SNAPSHOT_PHASE } from "./render.mjs";
-import { consensusTier, PHASES } from "./normalize.mjs";
+import { buildPayload, phasePatch, ptrTierRead, snapshotStateOf, PROJECTION_VERSION, UNPUBLISHED_MODELS, RANK_VERSION, CONSENSUS_VERSION, SNAPSHOT_PHASE } from "./render.mjs";
+import { consensusTier, displayedLivePatch, PHASES } from "./normalize.mjs";
 import { captureSourceReceipts } from "./source-predictions.mjs";
 import { captureCreatorPredictions, validateCreatorPredictions } from "./creator-predictions.mjs";
 import { forecastWindow, launchPair, loadSnapshots, SETTLE_DAYS } from "./report-card.mjs";
@@ -49,15 +49,20 @@ export function freezeListBenchmark(specs, { sources, scales }, targetSeason, da
   return { version: 1, targetSeason, cells };
 }
 
-/* When a freeze may be declared (2026-12-21, audit B5). Both rules guard mistakes that
+/* When a freeze may be declared (2026-12-21, audit B5). These rules guard mistakes that
    nothing later could show: a forecast frozen after the season switch has already read the
    answer, and a second freeze silently becomes the graded one, because the report card and
    the page both take the newest. A retry on the same date is not judged here: snapshot()
    compares it with the saved record and keeps the original (docs/source-predictions.md). */
-async function assertFreezeAllowed(root, date, phase, refreeze) {
+async function assertFreezeAllowed(root, date, phase, refreeze, phases) {
   if (!/-ptr$/.test(phase)) {
     throw new Error(`snapshot --frozen: SNAPSHOT_PHASE is "${phase}", not a PTR phase, so this data is no longer from before the launch. ` +
-      `Freeze before the season switch. If the switch is already made, freeze from the last commit before it (docs/s3-flip-runbook.md)`);
+      `Freeze before the launch label is set. If it is already set, freeze from the last commit before it (docs/s3-flip-runbook.md)`);
+  }
+  // The launch label is the first sign that the patch is out; the phase moves a week or more later.
+  if (displayedLivePatch(phases) === phasePatch(phase)) {
+    throw new Error(`snapshot --frozen: ${phasePatch(phase)} is already live, so this would not be a forecast from before its launch. ` +
+      `Freeze from the last commit before the launch label (docs/s3-flip-runbook.md)`);
   }
   const dir = path.join(root, "data", "forecasts");
   const files = await readdir(dir).catch(error => { if (error.code === "ENOENT") return []; throw error; });
@@ -70,11 +75,11 @@ async function assertFreezeAllowed(root, date, phase, refreeze) {
   }
 }
 
-// `phase` is a parameter for the tests alone: every real caller takes the committed one.
-export async function snapshot(root = ROOT, date = new Date().toISOString().slice(0, 10), { frozen = false, refreeze = false, phase = SNAPSHOT_PHASE } = {}) {
+// `phase` and `phases` are parameters for the tests alone: every real caller takes the committed ones.
+export async function snapshot(root = ROOT, date = new Date().toISOString().slice(0, 10), { frozen = false, refreeze = false, phase = SNAPSHOT_PHASE, phases = PHASES } = {}) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`snapshot date must be YYYY-MM-DD, got "${date}"`);
   if (refreeze && !frozen) throw new Error("snapshot: --refreeze only means something together with --frozen");
-  if (frozen) await assertFreezeAllowed(root, date, phase, refreeze);
+  if (frozen) await assertFreezeAllowed(root, date, phase, refreeze, phases);
   const data = await loadData(root);
   const payload = buildPayload(data);
   const creatorErrors = validateCreatorPredictions(data.creatorPredictions, { specs: data.specs, community: data.community });
