@@ -184,6 +184,8 @@ test("320px landing links, keyboard comparison and first role filter", { skip },
     return body ? route.fulfill({ contentType: "text/html; charset=utf-8", body }) : route.abort();
   });
 
+  // Narrow first, then load: the page moves its role buttons as it crosses 760px, and a key pressed just then is lost.
+  const home = async () => { await page.setViewportSize({ width: 320, height: 812 }); await page.goto(origin + "/"); };
   // Gate on usable content, not noisy CI wall-clock timings.
   await page.addInitScript(selector => document.addEventListener("DOMContentLoaded", () => {
     window.rankingsReady = { count: document.querySelectorAll(selector).length, ms: Math.round(performance.now()) };
@@ -233,11 +235,11 @@ test("320px landing links, keyboard comparison and first role filter", { skip },
       if(!isSpec){
         await page.waitForURL(origin+path+"#"+target);
         assert.ok(await page.locator("#"+target).evaluate(el=>el.matches(":target")), "the same comparison is in view");
-        await page.goto(origin+"/");
+        await home();
       }
     } else {
       // Early in a season there may be too few ratings. Still exercise the tracker.
-      await page.goto(origin + "/");
+      await home();
       const canCompare = await page.evaluate(isSpec => ["raid", "mplus"].some(bracket => {
         const rated = DATA.specs.filter(s => s.role === "DPS" && s.consensus?.[bracket]?.tier &&
           Number.isFinite(s.consensus[bracket].score));
@@ -246,7 +248,6 @@ test("320px landing links, keyboard comparison and first role filter", { skip },
       assert.equal(canCompare, false, "a rated DPS pair needs a comparison link");
       t.diagnostic(`${path} has no eligible pair`);
     }
-    await page.setViewportSize({ width: 320, height: 812 });
     const ready = await page.evaluate(() => window.rankingsReady);
     assert.ok(ready.count > 0, "rankings are present at DOMContentLoaded");
 
