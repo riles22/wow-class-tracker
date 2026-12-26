@@ -11,7 +11,7 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JH8pGR6p8CgDPfqS/EGTWkQPmO6xcAVtcgcBUDqK6QE=' 'sha256-Fes77l0MWp5G2lTHVcjJseu0LeuNDYsAH48HJ7zG2nE=' 'sha256-I8JyznTVcH4rcuD80o0sHZHEQTRM1F5SadmO1DlWklk=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JH8pGR6p8CgDPfqS/EGTWkQPmO6xcAVtcgcBUDqK6QE=' 'sha256-rumyCNJIQDnSx4XuGiCNmV4MjVa1GSY/RZq+1YAx4JQ=' 'sha256-I8JyznTVcH4rcuD80o0sHZHEQTRM1F5SadmO1DlWklk=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
 <title>WoW Tier List · Live S2 + 12.2 PTR Forecast — Spec Tracker</title>
@@ -3130,10 +3130,12 @@ function splitNewSet(text){
 
 
 
-function setEffectTest(s, set){
+
+
+function setEffectTest(s, set, setLinesOnly = false){
   const text = `${set.set2 ?? ""} ${set.set4 ?? ""}`;
   const known = [s.tierSet?.set2, s.tierSet?.set4, ...(s.buildChanges || []).flatMap(b => b.lines.map(l => {
-    const at = l.text.search(SET_WORD); return at < 0 ? l.text : l.text.slice(0, at); }))].join("\n");
+    const at = l.text.search(SET_WORD); return at >= 0 ? l.text.slice(0, at) : setLinesOnly ? "" : l.text; }))].join("\n");
   return clause => (clause.match(/[A-Z][a-z-]+(?: [A-Z][a-z-]+)*/g) || []).some(run => {
     const w = run.split(" ");
     if(w.length === 1) return clause.startsWith(run) && !known.includes(run) && new RegExp("[a-z\\d,] " + run).test(text);
@@ -3186,13 +3188,13 @@ function cycleSetOf(s){
     for(const l of b.lines){ const n = splitNewSet(l.text); if(n && !set) set = { ...n, date: b.date, url: b.forumUrl || b.wowheadUrl || null }; }
   }
   if(!set) return null;
-  const edits = [], lines = new Map(), ofTheSet = setEffectTest(s, set);
+  const edits = [], lines = new Map(), ofTheSet = setEffectTest(s, set), forCount = setEffectTest(s, set, true);
   for(const b of entries){
     if(String(b.date) < String(set.date)) continue;
     for(const l of b.lines){
       if(NEW_SET_MARK.test(l.text)) continue;
       const found = setEditsIn(l.text, set.season, ofTheSet);
-      if(found.edits.length) lines.set(l, found.mixed);
+      if(found.edits.length) lines.set(l, setEditsIn(l.text, set.season, forCount).mixed);
       for(const e of found.edits) edits.push({ ...e, date: b.date, url: b.forumUrl || b.wowheadUrl || null });
     }
   }
