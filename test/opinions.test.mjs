@@ -40,6 +40,11 @@ test("a context without a known shape loses no words but our own remarks", () =>
   // A caveat that follows a dropped remark stays.
   assert.equal(more("Supersedes his 2026-12-09 read; it was made on an alt"), "It was made on an alt.");
   assert.equal(more("Only his own reads are recorded — the numbers are a guess"), "The numbers are a guess.");
+  // Whose words we left out goes with the remark that we did; a caveat behind the same remark stays.
+  for (const rest of ["the build details come from his Mistweaver guest", "the mana reasoning is the guest's", "the hero-tree reasoning is her Restoration Shaman guest's", "the design points come from another tester's write-up"])
+    assert.equal(more(`Only his placement is recorded; ${rest}`), "", rest);
+  assert.equal(more("Only his placement is recorded; he has not tested the spec himself"), "He has not tested the spec himself.");
+  assert.equal(more("The healing figure is his guest's"), "The healing figure is his guest's.");
   // Our own remarks, in the forms they take on file.
   for (const remark of ["Supersedes his 2026-12-09 read, which described the build before that post", "It replaces Ana's 2026-12-09 M+ read for this spec", "His 2026-12-04 both-brackets read, made before the later tuning, stands for raid",
     "Ana's first 12.2 PTR Havoc read; supersedes nothing in the Season 2 live lens", "No bracket is named, so both. ana's first 12.2 PTR read", "Only his placement and his closing remark are recorded",

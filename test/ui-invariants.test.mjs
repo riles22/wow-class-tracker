@@ -4219,7 +4219,7 @@ ui("cycle open: the set box puts each change under its own bonus, whole-set chan
       "Changed Jan 15 (notes): Echo now hits at 30% (was 50%); it stores 300% of the healing from the 2-set bonus."],
     ["Set", "Changed Jan 13 (notes): fixed an issue with both.", "Changed Jan 14 (notes): Fixture Rot damage increased by 100%"],
   ]);
-  assert.deepEqual([seen.edits, seen.other], [4, 4], "four lines edit the set; the one that only mentions it among others counts in both, and last season's set is another change");
+  assert.deepEqual([seen.edits, seen.other], [4, 6], "four lines edit the set; the three that hold another change too count in both, and last season's set is another change");
   assert.deepEqual(await read("Test"), seen, "the launch label changes none of it");
   assert.equal(await page.evaluate(() => { PHASE.ptr = null; return cycleSetHTML(SPECS[0]); }), "", "between cycles there is no such box");
 });

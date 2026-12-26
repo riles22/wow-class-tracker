@@ -25,7 +25,7 @@ const BOOKKEEPING = new RegExp([
   "\\b(?:reads?|takes?)\\b.*\\b(?:stays?|stands?) (?:live|beside|alongside|for (?:raid|M\\+|Mythic\\+))", "\\bboth stand$",
   "^(?:\\S+ )?first \\d+(?:\\.\\d+)+ PTR (?:[\\w-]+ )*(?:read|take)(?: (?:of|for|from) \\S+(?: \\S+)?)?$", "\\bfirst take here$", "\\bwriteup rests on\\b",
   "\\bpredictions panel\\b", "\\bno tier letters or rank list\\b", "^bracket-split from\\b", "^split by bracket\\b", "\\bis named, so both$",
-  "\\bdistilled\\b", "^only\\b.*\\b(?:reads?|lines|placement|part|passage|words|answers|remark|assessment|said)\\b.*\\b(?:is|are) recorded(?: here|:|, including\\b.*)?",
+  "\\bdistilled\\b", "^only\\b.*\\b(?:reads?|lines|placement|part|passage|words|answers|remark|aside|assessment|said)\\b.*\\b(?:is|are) recorded(?: here|:|, including\\b.*)?",
   "\\b(?:is|are) not recorded as (?:his|hers|theirs)$", "^recorded only where\\b",
   "\\b(?:wishlist|rating|mention)\\b.*\\bis not a (?:strength read|read of the spec)\\b", "\\bso (?:they yield )?no (?:new )?take\\b", "\\bnot given a take\\b",
   "\\bregistered (?:for|scope|class(?:es)?)\\b", "\\bfirewalled out\\b", "\\bwrites Method['’]s\\b", "\\bnot folded into this\\b",
@@ -64,10 +64,17 @@ function clausesOf(text, marks) {
 function withoutBookkeeping(text) {
   const sentences = [];
   for (const [sentence] of clausesOf(text, [". "])) {
-    let kept = "", dropped = false;
+    let kept = "", dropped = false, leftOut = false;
     for (const [clause, mark] of clausesOf(sentence, ["; ", " — "])) {
-      // "…; it judged the set as it was" and "… — he says so himself —" lean on the clause before them.
-      if (ours(outsideBrackets(clause).trim()) || (dropped && /^(?:it judged|he says so himself)\b|\b(?:is|are) not$/.test(clause))) { dropped = true; continue; }
+      const bare = outsideBrackets(clause).trim();
+      // "…; it judged the set as it was" and "… — he says so himself —" lean on the clause before them, and so
+      // does whose words we left out: "Only his placement is recorded; the mana reasoning is his guest's".
+      if (ours(bare) || (dropped && /^(?:it judged|he says so himself)\b|\b(?:is|are) not$/.test(clause))
+          || (leftOut && /\b(?:is|are|from) (?:(?:his|her|their|the) (?:\S+ ){0,2}guest|another tester)\b/.test(clause))) {
+        dropped = true;
+        leftOut ||= /^only\b/i.test(bare);
+        continue;
+      }
       dropped = false;
       kept += withoutBracketRemarks(clause).replace(/, so (?:both|raid|M\+)$/, "") + mark;
     }

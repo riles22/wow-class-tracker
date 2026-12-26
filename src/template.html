@@ -2847,9 +2847,11 @@ function setEffectTest(s, set){
    the first bonus, so Frost Death Knight's 4-set cut read as a 2-set one. piece is "2", "4", or
    null for the set as a whole. An edit runs on while its next change is about the set ("it" or
    "its", the set, an effect the set created, or behind a marker no new name at all: "damage
-   reduced by 5%") and stops at the first that is not. */
+   reduced by 5%") and stops at the first that is not. `mixed` says that the line also holds a
+   change outside its edits. */
 function setEditsIn(line, season, ofTheSet){
   const text = line.replace(/^\s*[—–-]\s*/, ""), marks = [...text.matchAll(SET_EDIT_MARK)], edits = [];
+  let mixed = false;
   for(let i = -1; i < marks.length; i++){
     const m = marks[i], from = m ? m.index + m[0].length : 0, part = text.slice(from, marks[i+1]?.index);
     let open = null, start = !!m && m[1] === season;
@@ -2869,14 +2871,15 @@ function setEditsIn(line, season, ofTheSet){
       else if(!runsOn && about && !(open && (!piece || piece === open.piece))) begin(piece, c);
       else if(!runsOn && !about) open = null;
       if(open) open.end = c.index + c[0].length;
+      else mixed = true;
       start = false;
     }
   }
-  return edits.map(e => ({ piece:e.piece, text:e.part.slice(e.at, e.end).trim() }));
+  return { mixed, edits: edits.map(e => ({ piece:e.piece, text:e.part.slice(e.at, e.end).trim() })) };
 }
 /* The open cycle's set for one spec: the newest new-design description in its drawer, and
    every later edit to it, oldest first. Null when the cycle's notes give the spec no new set.
-   `lines` are the feed lines that edit it. */
+   `lines` maps each feed line that edits it to whether the line holds another change too. */
 function cycleSetOf(s){
   if(!PHASE.ptr) return null;
   const entries = (s.buildChanges || []).filter(cycleEntry);
@@ -2885,22 +2888,23 @@ function cycleSetOf(s){
     for(const l of b.lines){ const n = splitNewSet(l.text); if(n && !set) set = { ...n, date: b.date, url: b.forumUrl || b.wowheadUrl || null }; }
   }
   if(!set) return null;
-  const edits = [], lines = [], ofTheSet = setEffectTest(s, set);
+  const edits = [], lines = new Map(), ofTheSet = setEffectTest(s, set);
   for(const b of entries){
     if(String(b.date) < String(set.date)) continue;
     for(const l of b.lines){
       if(NEW_SET_MARK.test(l.text)) continue;
       const found = setEditsIn(l.text, set.season, ofTheSet);
-      if(found.length) lines.push(l);
-      for(const e of found) edits.push({ ...e, date: b.date, url: b.forumUrl || b.wowheadUrl || null });
+      if(found.edits.length) lines.set(l, found.mixed);
+      for(const e of found.edits) edits.push({ ...e, date: b.date, url: b.forumUrl || b.wowheadUrl || null });
     }
   }
   edits.sort((x, y) => String(x.date).localeCompare(String(y.date)));
   return { ...set, edits, lines };
 }
 /* What the open cycle's official notes give one spec, counted for the drawer's opening line:
-   whether it has a new set, how many later lines edit it, and how many other lines there are. A
-   line that only mentions the set among other changes counts in both. */
+   whether it has a new set, how many later lines edit it, and how many lines change something
+   else. A line that does both counts in both: "All damage reduced by 10%" stands in front of a
+   set edit in Havoc's notes, and went uncounted until 2026-12-26. */
 function cycleChangeCount(s){
   const set = cycleSetOf(s);
   let other = 0;
@@ -2908,9 +2912,9 @@ function cycleChangeCount(s){
     for(const l of b.lines){
       const n = splitNewSet(l.text);
       if(n){ if(n.before) other++; continue; }
-      if(!set?.lines.includes(l) || (l.text.search(SET_EDIT_MARK) < 0 && l.text.match(LINE_CLAUSE).length > 1)) other++;
+      if(set?.lines.get(l) !== false) other++;
     }
-  return { set, edits: set?.lines.length ?? 0, other };
+  return { set, edits: set?.lines.size ?? 0, other };
 }
 /* Dotted patch versions compared numerically ("12.1" < "12.1.5" < "12.10") — the client
    copy of render.mjs comparePatchVersions, used only to order the Shipped blocks. */
