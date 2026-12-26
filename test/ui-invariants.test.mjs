@@ -3275,9 +3275,11 @@ ui("a short screen shows whole Compare all rows, and a scrolled dialog keeps its
     return box.top >= 0 && box.bottom <= innerHeight && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === x;
   }, id);
   let taller = 0; // sizes the Legend does not fit: it is shorter between cycles, when it explains no forecast
-  for (const [width, height] of [[568, 320], [844, 390], [320, 568]]) {
+  // The last round is a day without Warcraft Logs, whose cells say so and give a longer date (2026-12-26).
+  for (const [width, height, failed] of [false, true].flatMap(down => [[568, 320, down], [844, 390, down], [320, 568, down]])) {
     await page.setViewportSize({ width, height });
-    const size = `${width}×${height}`;
+    const size = `${width}×${height}${failed ? ", every collection failed" : ""}`;
+    if (failed) await page.evaluate(setWclStatus, [{}, "failed"]);
     await page.evaluate(() => document.getElementById("allbtn").click());
     const whole = await page.evaluate(() => {
       const wrap = document.querySelector("#all-ov .all-wrap"), table = wrap.querySelector("table");

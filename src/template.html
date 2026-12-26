@@ -1350,7 +1350,10 @@ try {
     table.alltab .nm{min-width:114px; width:114px; max-width:114px; white-space:normal; overflow-wrap:anywhere}
     table.alltab .all-role{display:block; margin:2px 0}
     .all-current{min-width:156px}
-    .all-current > .mnote{max-width:145px}
+    /* One line each: a failed collection adds a status and a longer date, and wrapped they made
+       every row 129px tall, so a phone on its side showed no whole row (2026-12-26). */
+    .all-current > .mnote{max-width:none}
+    .all-current > .wcl-status{white-space:nowrap}
   }
   /* A short window: a phone on its side, or a laptop zoomed in. The two pinned heading rows
      took 190 of the table's 228px on a 568×320 phone and left 38px for rows of 71px (audit
