@@ -301,6 +301,9 @@
   - *The entry is reviewed before the list exists.* It waits in code as `preparedSources`, with Petko named
     on each page. `register` adds it word for word, with the letters of the pages that passed, once. The
     author matters because without it one person counts twice, and nothing complained; validation now does.
+  - *The pages may turn on different days.* One still on Season 2 gives no letter and gets no date, and
+    `check` loads it later. A spec such a page holds back is stored as null, and an undated page does not
+    stop a later grade.
   - *Age limit 4 days* (`nextSeasonList`), what the live Icy Veins pages have, since the same run reads both.
   - *Planted lists* moved Mythic+ forecasts only: no live letter, raid forecast or outlook changed.
 - **2026-12-25: PTR M+ logs are asked for over two weeks, not one** (owner decision). The threshold of 85
@@ -311,9 +314,10 @@
 - **2026-12-25: a local push is held to Gate 0, and both gate commands catch three more kinds of wrong
   data** (audit 2026-12-25, owner go-ahead). Planted, a changed letter in the August forecast, the ±
   threshold and a source's address passed `gates:local`. It now refuses what the nightly's Gate 0
-  refuses, from one list that a test compares with `nightly.yml`. A freeze, a season archive and the
-  day's snapshot pass only as their scripts write them; a new source only as reviewed code prepared it;
-  a new PTR line only with Blizzard's saved post. A new creator is printed, not refused.
+  refuses, from one list that a test compares with `nightly.yml`. A freeze or a season archive passes only
+  as its script writes it, and of the history files only the day's own snapshot may change, unless a saved
+  forecast is graded from it. A new source passes only as reviewed code prepared it, and a new PTR line
+  only with Blizzard's saved post. A new creator is printed, not refused.
   - *Both commands* refuse deleted opinions, notes and bugs (400 deleted opinions had moved 13 forecast
     letters), changed playstyles, and tier-set text with no new live entry for the spec.
   - *A false season advance* is refused when under a quarter of the page's own letters changed. This
@@ -321,7 +325,12 @@
     letters. Of the 20 real advances in August 2026, 16 changed 33% to 100%; the other four, Icy Veins on
     August 11, changed none, and would have waited for a person. A wrong label on a day when the list
     really moved still passes: 145 of 8,503 ordinary page readings changed that much.
-  - The last 30 nightly and local data commits, replayed through both, gave no finding from a new check.
+  - The last 30 nightly and local data commits, replayed through both, gave no finding from a new check. None
+    of the 444 commits that touched these files since July 3 had removed an opinion, a note or a bug.
+  - *Archon's season move* needs its dates stamped before its letters. In the usual order the two-read rule
+    held back every new letter, and the new season's label then stood over the old list.
+  - *Not done:* one source's raid list saved as its Mythic+ list, and a bug closed with a post that does not
+    exist, still pass both commands.
 - **2026-12-25: the nightly digest says first whether anybody must act** (audit F3 and F4, owner
   go-ahead). It opened with commit hashes and mixed a new fault into about 14 sources that never
   answer at night. The first line is now "Needs you: nothing." or the names: a source that

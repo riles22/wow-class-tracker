@@ -949,7 +949,7 @@ test("the forecast summary names each role's best, dates its data and says what 
     dungeons: ["One", "Two’s Keep", "Three"], raid: { name: "The Raid", bosses: 5 }, contentSource: "https://example.com/notes" };
   const phases = SUMMARY_PHASES, launch = { ...phases, ptr: { ...phases.ptr, label: "12.2" } };
   const html = (given = published, at = phases, known = facts) => forecastSummaryHTML(given, at, known);
-  const plain = text => text.replace(/<[^>]*>/g, "");
+  const plain = text => text.split(/<[^>]*>/).join("");
   const lines = text => [...text.matchAll(/<li>(.*?)<\/li>/g)].map(m => plain(m[1]));
 
   assert.ok(html().includes('<h2 id="forecast-summary-h">12.2 tier list: our Season 3 forecast</h2>'));
