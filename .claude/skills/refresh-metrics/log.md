@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-27 (~15:27-15:35 UTC, local scheduled run) — Archon numbers and survivability; Warcraft Logs PTR testing read and held
+
+- Archon: 9 pages, 200 metric rows. Mythic DPS and HPS and raid Popularity carry 12-27; Heroic DPS and HPS 12-26; M+ score and M+ Popularity 12-26 (healer rows 12-27). Medians moved +0.0% to +0.4%. Largest: Destruction Mythic +1.5%, Protection Paladin Heroic +1.0%. No value-move finding. Survivability: 40 tiers read, 0 changed.
+- **Warcraft Logs PTR testing (four statistics pages, `get_page_text`, no challenge): both series held.** Normal, Heroic and Mythic raid each read "No data available in table" for the last week, so the raid rows of 2026-12-18 stand. M+ has 27 specs with a median of 52 runs in two weeks (85 needed), so there are still no M+ rows. Both entries are stamped 2026-12-27 as a held read; the next is due 2026-12-30.
+- Murlok, Mythicstats, Bloodmallet, WoWMeta, SimulationCraft and the live Warcraft Logs rows belong to the nightly and were not touched. The manifest was left alone (partial run).
+
 ## 2026-12-26T16:41:21.000Z — nightly agent notes
 
 - 2026-12-26 nightly (second run): Murlok 40 rows (12-26) and Mythicstats 40 rows (period 1095) applied from the collector; check-stable-metrics OK. WCL raid 360 and M+ 320 rows success (yesterday's two future-timestamp cuts cleared), no retired rows. SimC MID2_Raid HEAD 852a46667b unchanged, 24 specs identical. Bloodmallet 22/24 identical (Ret, Sub error body). WoWMeta 40 rows identical, snapshot 09-15. Archon walled.

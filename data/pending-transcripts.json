@@ -2,11 +2,39 @@
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
   "videos": [
     {
-      "id": "BcPPbLJQL9g",
-      "creator": "Petko",
-      "title": "Shadow Priest IS SO FUN WTHHH - Season 3 PTR - Patch 12.2 | Midnight",
-      "published": "2026-12-25",
-      "queuedAt": "2026-12-25"
+      "id": "m0uDDjjcjwQ",
+      "creator": "YoDaTV",
+      "title": "Initial Tank Tierlist for Season 3 of Midnight",
+      "published": "2026-12-27",
+      "queuedAt": "2026-12-27"
+    },
+    {
+      "id": "pb9tELxRc5k",
+      "creator": "izen (Izenhart)",
+      "title": "Midnight Season 3's Best Spec Gameplay Changes | The 30% Faster Spec",
+      "published": "2026-12-26",
+      "queuedAt": "2026-12-27"
+    },
+    {
+      "id": "fPwfqlaShD8",
+      "creator": "Kiratank",
+      "title": "VDH can be good finally or copium? | +20 Magisters' Terrace Vengeance DH PoV! Season 3 PTR",
+      "published": "2026-12-27",
+      "queuedAt": "2026-12-27"
+    },
+    {
+      "id": "15M17Orqnew",
+      "creator": "Sha",
+      "title": "PTR Tanking | War + Brew",
+      "published": "2026-12-27",
+      "queuedAt": "2026-12-27"
+    },
+    {
+      "id": "5AxgqkU3WFM",
+      "creator": "Kiratank",
+      "title": "PTR PTR PTR, what is meta  !KiraUI Updated. | !site",
+      "published": "2026-12-26",
+      "queuedAt": "2026-12-27"
     }
   ],
   "skipped": [
@@ -4293,7 +4321,9 @@
     "aO09qS4XYQs",
     "4Il5gOsb6PQ",
     "58o9-eB5rYs",
-    "WmP0VxJ9ZP0"
+    "WmP0VxJ9ZP0",
+    "BcPPbLJQL9g",
+    "F5Yi-D-mBcg"
   ],
   "seenNote": "Video ids already considered by an earlier run that carry no richer record — migrated 2026-08-08 from backticked ids in watch-creators/log.md when the seen-set stopped being derived from prose. Distilled videos are cited by their take's url, transcript-verified rejects live in skipped[], and queued ones in videos[]; this lane is only for the remainder. Append here when a run dismisses a video at DISCOVERY (pre-cycle date, already-processed) without fetching a transcript."
 }

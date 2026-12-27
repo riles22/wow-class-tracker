@@ -24,6 +24,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-27 (~15:26-15:40 UTC, local scheduled run) — 0 videos read (captions refused) · 0 takes · 0 metaNotes · 5 queued · queue 1 → 5
+
+- 45 of 45 feeds read; 223 unseen since 12-03. The anonymous yt-dlp lane answered HTTP 429 on its first request (YoDaTV m0uDDjjcjwQ), so it stopped there with no retry.
+- The signed-in lane is for videos queued before the run. The only one was Petko BcPPbLJQL9g (12-25, a one-minute Shadow Priest Short): two days on it still has no caption track, while m0uDDjjcjwQ listed its tracks normally in the same session. It left the queue for `seen[]`. Petko F5Yi-D-mBcg (59 seconds, Survival Hunter) went there too, on its measured length.
+- Queued: YoDaTV m0uDDjjcjwQ, izen pb9tELxRc5k, Kiratank fPwfqlaShD8 and 5AxgqkU3WFM (7.5 hours), Sha 15M17Orqnew (3.5 hours).
+- **Petko's first Season 3 tier list was still live at 15:32 UTC** (BCldcuvh0Nk), so it stays unseen and unqueued, and the next sweep lists it again. His 12-26 stream announcing it (7dEeElhYyGo) stays unseen like its predecessors.
+- Nothing was distilled, so no `latest` line moved. No source text tried to instruct this run.
+- **Next run, first:** m0uDDjjcjwQ, a five-minute Season 3 tank tier list: it can place every tank at once and renew the reads of 12-04. Then pb9tELxRc5k, whose chapters name Shadow Priest and Balance, neither with an M+ take. Petko's finished tier list, once YouTube captions it, is the largest single source of M+ reads.
+
 ## 2026-12-26T16:41:21.000Z — nightly agent notes
 
 - 2026-12-26 nightly (second run): 45/45 feeds read. Supadata ok: 1 requested and fetched (VESIyRi-Lzw); BcPPbLJQL9g (Petko, Shadow Priest Season 3 PTR) retry-wait until 2026-12-27, kept queued. Queue now 1.

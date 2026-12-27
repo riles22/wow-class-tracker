@@ -25,6 +25,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-27 (~15:25-15:40 UTC, local scheduled run) — Icy Veins, Wowhead and Archon read; 4 Archon raid tank letters confirmed, 13 raid DPS letters held
+
+- Icy Veins (curl, home connection): 6 pages, 80 rows, 0 changed, page dates still 2026-11-30. Wowhead (Brave): 6 pages, 80 rows, 0 changed, page dates equal to the stored `published`. No challenge on either.
+- **Archon (Brave, nine pages, no challenge): the four raid tank letters held on 12-26 were read again and now count:** Protection Warrior S → A, Vengeance, Guardian and Blood A → B.
+- **Thirteen raid DPS letters differ and wait in `pendingRatings`** (seen 2026-12-27). S → A: Affliction, Assassination, Fire, Frost Mage, Unholy, Arcane, Enhancement. A → B: Survival, Fury, Elemental, Feral. B → C: Outlaw, Beast Mastery. Every one moves down one letter while Archon's Mythic DPS numbers barely moved (median +0.2%), so its band edges moved, not the specs. Tomorrow's read confirms or drops them.
+- Consensus, raid: Blood S 91 → A+ 85; Vengeance B 55 → 49, Guardian A 70 → 64 and Protection Warrior A 67 → 60 inside their letters. M+: no change.
+- Our 12.2 forecast, raid: Vengeance A 61 → B 56, Brewmaster A+ 75 → A 72, Protection Paladin A+ 74 → A 73, Affliction S 88 → A+ 87. Five more raid scores and seven M+ scores moved inside their letters.
+- Method was not re-read: the nightly read it on 12-26 and nothing is queued for recovery. `freeze-season` had nothing to freeze. No list describes Season 3 yet: Icy Veins' PTR address still serves the old Season 2 page (page date 2026-08-09).
+
 ## 2026-12-26T16:41:21.000Z — nightly agent notes
 
 - 2026-12-26 nightly (second run): Method via tier-pages fetch 200, raid 40/40 and M+ 40/40, 0 moves, s2, snapshots already 12-26. Icy Veins first page HTTP 403 (read ended, blocked). Wowhead six pages HTTP 202 AWS WAF challenge (blocked). Archon raid and M+ routes 403 / human verification (blocked). Desktop's 12-26 letters, dates and pendingRatings kept exactly. Consensus unchanged.
