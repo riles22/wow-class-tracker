@@ -11191,6 +11191,108 @@
       "claim": "Names Protection Warrior among the current meta picks, with Vengeance and Blood, and the one to take over Protection Paladin on today's tuning. Awoo thinks it is potentially overtuned and expects a nerf, unless Blizzard wants a Protection Warrior season.",
       "bookkeeping": "Replaces the 2026-12-08 middle-tier read, made before the 2026-12-22 tuning.",
       "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Protection",
+      "creator": "YoDaTV",
+      "date": "2026-12-27",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Initial Tank Tierlist for Season 3 of Midnight\" (published 2026-12-27), a five-minute preliminary tank list after PTR keys around +18/+19 and calibration-chamber dummy tests, ranked on damage because he finds survivability close between all tanks since Season 2.",
+      "url": "https://youtu.be/m0uDDjjcjwQ?t=122",
+      "claim": "Ranks Protection Warrior first and calls it the front runner for the meta tank: the highest single-target damage in his tests (about 280-290k on average, against about 270k on his Vengeance), AoE close to Vengeance without its priority-target drawback, and Execute and Spell Reflect paying off in Stonecore. At PTR key levels he sat in Battle Stance with his health barely moving. He adds that things can change.",
+      "bookkeeping": "Tank list of 2026-12-27; the 2026-12-04 both-brackets first-impression read (tier set) stands for raid.",
+      "superseded": false,
+      "listPlace": {
+        "place": 1,
+        "of": 6
+      },
+      "sentiment": "buff"
+    },
+    {
+      "class": "Demon Hunter",
+      "spec": "Vengeance",
+      "creator": "YoDaTV",
+      "date": "2026-12-27",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Initial Tank Tierlist for Season 3 of Midnight\" (published 2026-12-27), a five-minute preliminary tank list after PTR keys around +18/+19 and calibration-chamber dummy tests, ranked on damage because he finds survivability close between all tanks since Season 2.",
+      "url": "https://youtu.be/m0uDDjjcjwQ?t=62",
+      "claim": "Puts Vengeance in A tier, second behind Protection Warrior: it has the highest AoE damage of the tanks, but a worse damage profile, because its Voidfall meteors hit harder on a single target, so extra mobs pulled onto a priority target cost it priority damage. He recalls its damage on a five-target pull being about 20% below its single-target damage in Season 2 and does not expect that to change.",
+      "bookkeeping": "Tank list of 2026-12-27.",
+      "superseded": false,
+      "listPlace": {
+        "place": 2,
+        "of": 6
+      },
+      "sentiment": "buff"
+    },
+    {
+      "class": "Death Knight",
+      "spec": "Blood",
+      "creator": "YoDaTV",
+      "date": "2026-12-27",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Initial Tank Tierlist for Season 3 of Midnight\" (published 2026-12-27), a five-minute preliminary tank list after PTR keys around +18/+19 and calibration-chamber dummy tests, ranked on damage because he finds survivability close between all tanks since Season 2.",
+      "url": "https://youtu.be/m0uDDjjcjwQ?t=152",
+      "claim": "Places Blood a step below Protection Warrior and Vengeance, level with Protection Paladin: every tank can now survive, so damage decides, and in his eight-target test Blood did about 750k against Warrior's 1 million, with about 250k single target.",
+      "bookkeeping": "Tank list of 2026-12-27; the 2026-12-04 both-brackets first-impression read (tier set) stands for raid.",
+      "superseded": false,
+      "listPlace": {
+        "place": 3.5,
+        "of": 6
+      },
+      "sentiment": "neutral"
+    },
+    {
+      "class": "Paladin",
+      "spec": "Protection",
+      "creator": "YoDaTV",
+      "date": "2026-12-27",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Initial Tank Tierlist for Season 3 of Midnight\" (published 2026-12-27), a five-minute preliminary tank list after PTR keys around +18/+19 and calibration-chamber dummy tests, ranked on damage because he finds survivability close between all tanks since Season 2.",
+      "url": "https://youtu.be/m0uDDjjcjwQ?t=152",
+      "claim": "Places Protection Paladin a step below Protection Warrior and Vengeance, level with Blood: in his eight-target test it did about 750k against Warrior's 1 million, and about 200k single target. He no longer sees a dungeon that demands a Paladin's utility.",
+      "bookkeeping": "Tank list of 2026-12-27.",
+      "superseded": false,
+      "listPlace": {
+        "place": 3.5,
+        "of": 6
+      },
+      "sentiment": "neutral"
+    },
+    {
+      "class": "Druid",
+      "spec": "Guardian",
+      "creator": "YoDaTV",
+      "date": "2026-12-27",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Initial Tank Tierlist for Season 3 of Midnight\" (published 2026-12-27), a five-minute preliminary tank list after PTR keys around +18/+19 and calibration-chamber dummy tests, ranked on damage. He says he played Guardian little and is no Bear expert.",
+      "url": "https://youtu.be/m0uDDjjcjwQ?t=182",
+      "claim": "Ranks Guardian at the bottom with Brewmaster: on the dummies its single-target damage was well below even Protection Paladin's, though its AoE was okay, and it was the only tank that felt the dummies' auto attacks, close to dying outside Incarnation unless he pressed Frenzied Regeneration.",
+      "bookkeeping": "Tank list of 2026-12-27.",
+      "superseded": false,
+      "listPlace": {
+        "place": 5.5,
+        "of": 6
+      },
+      "sentiment": "nerf"
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "creator": "YoDaTV",
+      "date": "2026-12-27",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Initial Tank Tierlist for Season 3 of Midnight\" (published 2026-12-27), a five-minute preliminary tank list after PTR keys around +18/+19 and calibration-chamber dummy tests, ranked on damage. He says he played Brewmaster little and is no Brewmaster expert.",
+      "url": "https://youtu.be/m0uDDjjcjwQ?t=213",
+      "claim": "Ranks Brewmaster at the bottom with Guardian: on the dummies its single-target damage was well below even Protection Paladin's, and Vengeance roughly doubled its AoE damage.",
+      "bookkeeping": "Tank list of 2026-12-27; the 2026-12-04 both-brackets first-impression read (Celestial Infusion) stands for raid.",
+      "superseded": false,
+      "listPlace": {
+        "place": 5.5,
+        "of": 6
+      },
+      "sentiment": "nerf"
     }
   ],
   "metaNotes": [

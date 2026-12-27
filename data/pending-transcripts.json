@@ -2,37 +2,9 @@
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
   "videos": [
     {
-      "id": "m0uDDjjcjwQ",
-      "creator": "YoDaTV",
-      "title": "Initial Tank Tierlist for Season 3 of Midnight",
-      "published": "2026-12-27",
-      "queuedAt": "2026-12-27"
-    },
-    {
       "id": "pb9tELxRc5k",
       "creator": "izen (Izenhart)",
       "title": "Midnight Season 3's Best Spec Gameplay Changes | The 30% Faster Spec",
-      "published": "2026-12-26",
-      "queuedAt": "2026-12-27"
-    },
-    {
-      "id": "fPwfqlaShD8",
-      "creator": "Kiratank",
-      "title": "VDH can be good finally or copium? | +20 Magisters' Terrace Vengeance DH PoV! Season 3 PTR",
-      "published": "2026-12-27",
-      "queuedAt": "2026-12-27"
-    },
-    {
-      "id": "15M17Orqnew",
-      "creator": "Sha",
-      "title": "PTR Tanking | War + Brew",
-      "published": "2026-12-27",
-      "queuedAt": "2026-12-27"
-    },
-    {
-      "id": "5AxgqkU3WFM",
-      "creator": "Kiratank",
-      "title": "PTR PTR PTR, what is meta  !KiraUI Updated. | !site",
       "published": "2026-12-26",
       "queuedAt": "2026-12-27"
     }
@@ -3754,6 +3726,27 @@
       "title": "PATCH 12.2 PTR! BIG NEW SET UP CLASS CHANGES AND M+ TUNING! - World of Warcraft (Livestream)",
       "reason": "3h15m 12.2 PTR Mythic+ key-run livestream with friends: a read-through of the 12-22 tuning list, in-key damage-meter asides (a groupmate's Frost Mage and Survival Hunter in single keys), Outlaw remarks too unclear to attribute to the spec he was playing, and Season 3 speculation; no standing comparative read on a spec in his scope (searched for every Druid, Hunter, Mage, Rogue and Shaman spec).",
       "verifiedAt": "2026-12-26"
+    },
+    {
+      "id": "5AxgqkU3WFM",
+      "creator": "Kiratank",
+      "title": "PTR PTR PTR, what is meta  !KiraUI Updated. | !site",
+      "reason": "7.5h PTR key stream (2026-12-26): his tank remarks repeat his 2026-12-23 Protection Warrior read in one line (probably the strongest tank, Shield Wall reduction likely to be nerfed); the rest is a viewer-answer list of classes looking strong across roles and chatter. No new standing read in his tank scope.",
+      "verifiedAt": "2026-12-27"
+    },
+    {
+      "id": "fPwfqlaShD8",
+      "creator": "Kiratank",
+      "title": "VDH can be good finally or copium? | +20 Magisters' Terrace Vengeance DH PoV! Season 3 PTR",
+      "reason": "33-minute cut of the 2026-12-26 stream 5AxgqkU3WFM (same dialogue): its one tank remark is the same Protection Warrior aside, caption-mangled; no Vengeance verdict despite the title.",
+      "verifiedAt": "2026-12-27"
+    },
+    {
+      "id": "15M17Orqnew",
+      "creator": "Sha",
+      "title": "PTR Tanking | War + Brew",
+      "reason": "3.5h PTR key stream (2026-12-27) that repeats his 2026-12-26 reads: Protection Warrior probably strongest, Warrior and Blood the safer meta picks, Brewmaster with no reason to be brought and a broken energy rhythm. Hero-tree and dungeon-route talk otherwise; no new standing read.",
+      "verifiedAt": "2026-12-27"
     }
   ],
   "seen": [

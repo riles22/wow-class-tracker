@@ -1199,6 +1199,98 @@
           "supersededAtFreeze": false
         }
       ]
+    },
+    {
+      "id": "yodatv-m0uDDjjcjwQ-2026-12-27",
+      "label": "YoDaTV — 2026-12-27 initial Season 3 Mythic+ tank tier list from the 12.2 PTR",
+      "creator": "YoDaTV",
+      "season": "s3",
+      "date": "2026-12-27",
+      "capturedAt": "2026-12-27",
+      "scope": {
+        "brackets": [
+          "mplus"
+        ],
+        "roles": [
+          "Tank"
+        ]
+      },
+      "scopeNote": "A five-minute preliminary list of the six tanks for Season 3 Mythic+, ranked on damage because he finds survivability within about one key level across tanks since Season 2. He warns that some classes were recently reworked and that he played Guardian and Brewmaster little. Only Vengeance gets a letter aloud (A); nativeOrder holds the order as he states it: Protection Warrior the front runner, Vengeance in A, Blood and Protection Paladin a step below, Guardian and Brewmaster lowest.",
+      "nativeOrder": [
+        "Front runner",
+        "A",
+        "A step below",
+        "Lowest"
+      ],
+      "pages": [
+        {
+          "url": "https://youtu.be/m0uDDjjcjwQ",
+          "published": "2026-12-27",
+          "snapshot": "2026-12-27"
+        }
+      ],
+      "rows": [
+        {
+          "key": "Warrior|Protection",
+          "bracket": "mplus",
+          "tier": "Front runner",
+          "date": "2026-12-27",
+          "url": "https://youtu.be/m0uDDjjcjwQ?t=243",
+          "context": "12.2 PTR — Mythic+ tank tier list, creator's own preliminary placement after PTR keys around +18/+19 and calibration-chamber dummy tests",
+          "text": "Explicit: Warrior is the front runner for the meta tank next season, with the highest single-target damage in his tests.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Demon Hunter|Vengeance",
+          "bracket": "mplus",
+          "tier": "A",
+          "date": "2026-12-27",
+          "url": "https://youtu.be/m0uDDjjcjwQ?t=122",
+          "context": "12.2 PTR — Mythic+ tank tier list, creator's own preliminary placement after PTR keys around +18/+19 and calibration-chamber dummy tests",
+          "text": "Explicit: he is definitely going to put Vengeance in A tier, second to Warrior because of its priority-damage profile.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Death Knight|Blood",
+          "bracket": "mplus",
+          "tier": "A step below",
+          "date": "2026-12-27",
+          "url": "https://youtu.be/m0uDDjjcjwQ?t=152",
+          "context": "12.2 PTR — Mythic+ tank tier list, creator's own preliminary placement after PTR keys around +18/+19 and calibration-chamber dummy tests",
+          "text": "Explicit: Blood DK and Paladin are probably just a step below Warrior and Vengeance on damage.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Paladin|Protection",
+          "bracket": "mplus",
+          "tier": "A step below",
+          "date": "2026-12-27",
+          "url": "https://youtu.be/m0uDDjjcjwQ?t=152",
+          "context": "12.2 PTR — Mythic+ tank tier list, creator's own preliminary placement after PTR keys around +18/+19 and calibration-chamber dummy tests",
+          "text": "Explicit: Blood DK and Paladin are probably just a step below Warrior and Vengeance on damage.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Druid|Guardian",
+          "bracket": "mplus",
+          "tier": "Lowest",
+          "date": "2026-12-27",
+          "url": "https://youtu.be/m0uDDjjcjwQ?t=182",
+          "context": "12.2 PTR — Mythic+ tank tier list, creator's own preliminary placement after PTR keys around +18/+19 and calibration-chamber dummy tests",
+          "text": "Explicit: Bear and Brew did pretty poorly in his dummy testing, single target well below even Paladin; he notes he is not a Bear expert.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Monk|Brewmaster",
+          "bracket": "mplus",
+          "tier": "Lowest",
+          "date": "2026-12-27",
+          "url": "https://youtu.be/m0uDDjjcjwQ?t=213",
+          "context": "12.2 PTR — Mythic+ tank tier list, creator's own preliminary placement after PTR keys around +18/+19 and calibration-chamber dummy tests",
+          "text": "Explicit: Bear and Brew did pretty poorly in his dummy testing, single target well below even Paladin; he notes he is not a Brewmaster expert.",
+          "supersededAtFreeze": false
+        }
+      ]
     }
   ]
 }

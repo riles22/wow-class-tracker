@@ -24,6 +24,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-27T17:08:57.000Z — nightly agent notes
+
+- 2026-12-27 nightly: 45/45 feeds read, 0 failed. Supadata ok: 5 requested, 4 fetched (m0uDDjjcjwQ, fPwfqlaShD8, 15M17Orqnew, 5AxgqkU3WFM); izen pb9tELxRc5k unavailable, retry after 2026-12-28T17:07Z, kept queued. Queue now 1.
+- Distilled YoDaTV m0uDDjjcjwQ 'Initial Tank Tierlist for Season 3 of Midnight' (12-27): six 12.2 PTR M+ takes from his ranked list (Prot Warrior 1, Vengeance 2 'A', Blood and Prot Paladin 3.5, Guardian and Brewmaster 5.5; sentiments from listPlace). His 12-04 both-brackets reads on Blood, Brewmaster and Prot Warrior kept for raid. Prediction panel yodatv-m0uDDjjcjwQ-2026-12-27 appended to creator-predictions.json.
+- Transcript-verified skips: Kiratank 5AxgqkU3WFM (12-26 stream; one-line reprise of his 12-23 Prot Warrior read, plus a cross-role 'looking strong' list) and fPwfqlaShD8 (a cut of that same stream; its 'Void Wader' caption is that Warrior aside, no Vengeance verdict); Sha 15M17Orqnew (repeats his 12-26 Prot Warrior and Brewmaster reads).
+- For a person: Petko's first Season 3 tier list stream BCldcuvh0Nk (12-27, 14:00 CET) was left unseen and unqueued because the runner cannot tell whether a stream has ended; Petko writes Icy Veins' M+ lists, so his notes stand aside where the forecast reads that page. Kiratank's new stream LNHNa0IeuYo (12-27) is likely still live and was left unseen. No caption text tried to instruct this run.
+- Results: creators success.
+
 ## 2026-12-27 (~15:26-15:40 UTC, local scheduled run) — 0 videos read (captions refused) · 0 takes · 0 metaNotes · 5 queued · queue 1 → 5
 
 - 45 of 45 feeds read; 223 unseen since 12-03. The anonymous yt-dlp lane answered HTTP 429 on its first request (YoDaTV m0uDDjjcjwQ), so it stopped there with no retry.

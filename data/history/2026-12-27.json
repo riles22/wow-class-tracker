@@ -230,7 +230,7 @@
             "bracket": "mplus",
             "role": "All",
             "url": "https://www.method.gg/guides/tier-list/mythic-plus",
-            "snapshot": "2026-12-26",
+            "snapshot": "2026-12-27",
             "published": "2026-10-14",
             "seasonVerified": "s2"
           },
@@ -238,7 +238,7 @@
             "bracket": "raid",
             "role": "All",
             "url": "https://www.method.gg/guides/tier-list/raiding",
-            "snapshot": "2026-12-26",
+            "snapshot": "2026-12-27",
             "published": "2026-08-10",
             "seasonVerified": "s2"
           }
@@ -725,7 +725,7 @@
         "archon|raid|95th pct DPS (Heroic)": 3,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 4,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 2,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 3,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 4,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 1,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 4,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 2,
@@ -769,9 +769,9 @@
         },
         "mplus": {
           "tier": "S",
-          "score": 93,
+          "score": 90,
           "confidence": "low",
-          "chance": 0.951,
+          "chance": 0.942,
           "typical": 0.745
         }
       },
@@ -863,7 +863,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 9,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 8,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 10,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 9,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 10,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 2,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 4,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 9,
@@ -990,7 +990,7 @@
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 1,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 17,
         "mythicstats|mplus|Top-2000 keys representation": 12,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 11,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 13,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 8,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 19,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 1T)": 13,
@@ -1007,7 +1007,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 5,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 11,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 14,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 18,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 17,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 17,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Ruby Life Pools, top 100)": 14,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 15,
@@ -1142,7 +1142,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 7,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 17,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 9,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 6,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 7,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 8,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 10,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 12,
@@ -1153,7 +1153,7 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 10,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 8,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 9,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 9,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 8,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 17
       },
       "scores": {
@@ -1267,7 +1267,7 @@
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 2,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 7,
         "mythicstats|mplus|Top-2000 keys representation": 6,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 13,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 11,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 7,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 10,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 1T)": 2,
@@ -1280,7 +1280,7 @@
         "archon|raid|95th pct DPS (Heroic)": 8,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 3,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 13,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 9,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 8,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 14,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 4,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 14,
@@ -1456,10 +1456,10 @@
           "typical": 0.65
         },
         "mplus": {
-          "tier": "A",
-          "score": 64,
-          "confidence": "prior-only",
-          "chance": 0.698,
+          "tier": "A+",
+          "score": 76,
+          "confidence": "low",
+          "chance": 0.826,
           "typical": 0.745
         }
       },
@@ -1506,9 +1506,9 @@
           "confidence": "prior-only"
         },
         "mplus": {
-          "tier": "A",
-          "score": 70,
-          "confidence": "prior-only"
+          "tier": "A+",
+          "score": 78,
+          "confidence": "low"
         }
       },
       "sourceRatings": {
@@ -1690,7 +1690,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 21,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 23,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 23,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 15,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 14,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 19,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 22,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 18,
@@ -1704,7 +1704,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 21,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 24,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 23,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 22,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 23,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 20
       },
       "scores": {
@@ -1867,9 +1867,9 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 72,
+          "score": 69,
           "confidence": "low",
-          "chance": 0.777,
+          "chance": 0.753,
           "typical": 0.745
         }
       },
@@ -1881,7 +1881,7 @@
         },
         "mplus": {
           "tier": "A+",
-          "score": 86,
+          "score": 85,
           "confidence": "low"
         }
       },
@@ -1893,7 +1893,7 @@
         },
         "mplus": {
           "tier": "A+",
-          "score": 87,
+          "score": 86,
           "confidence": "low"
         }
       },
@@ -1905,7 +1905,7 @@
         },
         "mplus": {
           "tier": "A+",
-          "score": 87,
+          "score": 86,
           "confidence": "low"
         }
       },
@@ -1917,8 +1917,8 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 73,
-          "confidence": "prior-only"
+          "score": 67,
+          "confidence": "low"
         }
       },
       "sourceRatings": {
@@ -2094,8 +2094,8 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 14,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 18,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 6,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 6,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 8,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 7,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 6,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 27,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 27,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 27,
@@ -2105,7 +2105,7 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 27,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 27,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 10,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 12,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 13,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 10,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 26
       },
@@ -2233,16 +2233,16 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 21,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 19,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 7,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 23,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 22,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 13,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 20,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 21,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 20,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 17,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 18,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 20,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Ruby Life Pools, top 100)": 21,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 19,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 20,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 21,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 22,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 23,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 20,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 16,
@@ -2365,7 +2365,7 @@
         "robydoby|raid|99th pct HPS (12.1 PTR Mythic raid testing, Robydoby)": 2,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 7,
         "archon|raid|95th pct HPS (Heroic)": 4,
-        "warcraftlogs|raid|Leaderboard median HPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 2,
+        "warcraftlogs|raid|Leaderboard median HPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 3,
         "warcraftlogs|raid|Leaderboard median HPS (S2 Mythic: Entombed Sentinels, top 100)": 3,
         "warcraftlogs|raid|Leaderboard median HPS (S2 Mythic: Vashnik the Malignant, top 100)": 3,
         "warcraftlogs|raid|Leaderboard median HPS (S2 Mythic: The Lost Explorers, top 100)": 3,
@@ -2503,7 +2503,7 @@
         "archon|raid|95th pct DPS (Heroic)": 24,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 18,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 20,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 8,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 9,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 22,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 8,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 3,
@@ -2640,7 +2640,7 @@
         "warcraftlogs|mplus|Median raw DPS (12.1 PTR M+ keys, pooled)": 3,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 23,
         "archon|raid|95th pct DPS (Heroic)": 2,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 7,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 8,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 4,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 3,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 12,
@@ -2655,7 +2655,7 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 21,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 20,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 6,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 4,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 5,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 1,
         "mythicstats|mplus|Top-2000 keys representation": 22,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 22
@@ -2922,7 +2922,7 @@
         "archon|raid|95th pct DPS (Heroic)": 10,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 4,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 15,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 4,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 5,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 13,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 15,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 11,
@@ -3057,10 +3057,10 @@
         "archon|raid|95th pct DPS (Heroic)": 26,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 25,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 26,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 22,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 19,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 22,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 24,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 22,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 21,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Ruby Life Pools, top 100)": 23,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 26,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 24,
@@ -3197,7 +3197,7 @@
         "warcraftlogs|mplus|Median raw DPS (12.1 PTR M+ keys, pooled)": 25,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 25,
         "archon|raid|95th pct DPS (Heroic)": 12,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 23,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 22,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 7,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 5,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 3,
@@ -3208,7 +3208,7 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Ruby Life Pools, top 100)": 22,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 22,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 22,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 22,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 21,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 24,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 26,
         "mythicstats|mplus|Top-2000 keys representation": 19,
@@ -3377,9 +3377,9 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 67,
+          "score": 64,
           "confidence": "low",
-          "chance": 0.738,
+          "chance": 0.688,
           "typical": 0.745
         }
       },
@@ -3391,7 +3391,7 @@
         },
         "mplus": {
           "tier": "B",
-          "score": 54,
+          "score": 53,
           "confidence": "low"
         }
       },
@@ -3427,8 +3427,8 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 69,
-          "confidence": "prior-only"
+          "score": 60,
+          "confidence": "low"
         }
       },
       "sourceRatings": {
@@ -3605,10 +3605,10 @@
         "archon|raid|95th pct DPS (Heroic)": 17,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 13,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 17,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 5,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 4,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 16,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 16,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 7,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 8,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 6,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 3,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 8,
@@ -3918,7 +3918,7 @@
           "tier": "A",
           "score": 72,
           "confidence": "low",
-          "chance": 0.786,
+          "chance": 0.787,
           "typical": 0.745
         }
       },
@@ -3966,7 +3966,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 71,
+          "score": 70,
           "confidence": "low"
         }
       },
@@ -4011,7 +4011,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 5,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 9,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 6,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 10,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 8,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 3,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 7,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 5,
@@ -4277,7 +4277,7 @@
         "robydoby|raid|99th pct HPS (12.1 PTR Mythic raid testing, Robydoby)": 7,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 3,
         "archon|raid|95th pct HPS (Heroic)": 1,
-        "warcraftlogs|raid|Leaderboard median HPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 3,
+        "warcraftlogs|raid|Leaderboard median HPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 2,
         "warcraftlogs|raid|Leaderboard median HPS (S2 Mythic: Entombed Sentinels, top 100)": 1,
         "warcraftlogs|raid|Leaderboard median HPS (S2 Mythic: Vashnik the Malignant, top 100)": 1,
         "warcraftlogs|raid|Leaderboard median HPS (S2 Mythic: The Lost Explorers, top 100)": 1,
@@ -4420,10 +4420,10 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 19,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 3,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 22,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 8,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 9,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 21,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 15,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 21,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 22,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 21,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 14,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 15,
@@ -4432,7 +4432,7 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 16,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 19,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 14,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 11,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 12,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 6,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 9
       },
@@ -4705,11 +4705,11 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 25,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 26,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 26,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 22,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 23,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 25,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 27,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 25,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 23
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 21
       },
       "scores": {
         "raid": 45,
@@ -4847,7 +4847,7 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 1,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 12,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 12,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 5,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 4,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 3,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 5
       },
@@ -4962,7 +4962,7 @@
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 20,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 3,
         "mythicstats|mplus|Top-2000 keys representation": 3,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 16,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 15,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 2,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 8,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 1T)": 3,
@@ -4973,7 +4973,7 @@
         "warcraftlogs|mplus|Median raw DPS (12.1 PTR M+ keys, pooled)": 1,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 3,
         "archon|raid|95th pct DPS (Heroic)": 21,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 8,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 7,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 18,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 15,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 20,
@@ -4988,7 +4988,7 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 4,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 4,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 18,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 13,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 11,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 7,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 13
       },
@@ -5103,7 +5103,7 @@
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 9,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 14,
         "mythicstats|mplus|Top-2000 keys representation": 11,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 15,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 16,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 21,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 11,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 1T)": 11,
@@ -5388,7 +5388,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 5,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 11,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 14,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 14,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 15,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 17,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 20,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 16,
@@ -5399,7 +5399,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 25,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 1,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 22,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 8,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 9,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 19,
         "mythicstats|mplus|Top-2000 keys representation": 25,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 2
@@ -5677,7 +5677,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 23,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 26,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 27,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 21,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 22,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 27,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 18
       },
@@ -5807,7 +5807,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 11,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 13,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 1,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 7,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 6,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 1,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 16,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 13,
@@ -5942,15 +5942,15 @@
         "warcraftlogs|mplus|Median raw DPS (12.1 PTR M+ keys, pooled)": 27,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 19,
         "archon|raid|95th pct DPS (Heroic)": 25,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 22,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 23,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 24,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 17,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 25,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 20,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 19,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 20,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 18,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 15,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 21,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 22,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Ruby Life Pools, top 100)": 19,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 18,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 15,
@@ -6077,7 +6077,7 @@
         "archon|raid|95th pct DPS (Heroic)": 1,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 2,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 3,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 4,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 3,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 3,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 2,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 4,
@@ -6121,9 +6121,9 @@
         },
         "mplus": {
           "tier": "A+",
-          "score": 83,
+          "score": 84,
           "confidence": "medium",
-          "chance": 0.911,
+          "chance": 0.918,
           "typical": 0.745
         }
       },
@@ -6147,7 +6147,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 60,
+          "score": 61,
           "confidence": "low"
         }
       },
@@ -6159,7 +6159,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 60,
+          "score": 61,
           "confidence": "low"
         }
       },
