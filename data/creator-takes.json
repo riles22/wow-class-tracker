@@ -19997,10 +19997,11 @@
       "note": "Puts Augmentation at the very top: by far the highest damage in the game on the PTR, because the new set makes its duplicates stronger and longer. Is certain a nerf will come, but thinks even a 30 percent cut would leave it the best.",
       "superseded": false,
       "listPlace": {
-        "place": 1.5,
-        "of": 26
+        "place": 1,
+        "of": 24
       },
-      "sentiment": "positive"
+      "sentiment": "positive",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Shaman",
@@ -20013,10 +20014,11 @@
       "note": "Puts Enhancement among the very best and calls it the most fun spec tested: Doom Winds now procs at least once a pack, and it has strong burst, sustained damage and utility. Dislikes the set, and would not be surprised to see Doom Winds nerfed.",
       "superseded": false,
       "listPlace": {
-        "place": 1.5,
-        "of": 26
+        "place": 3,
+        "of": 24
       },
-      "sentiment": "positive"
+      "sentiment": "positive",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Paladin",
@@ -20029,10 +20031,11 @@
       "note": "Rates Retribution among the top five specs in the game: the set shortens its cooldowns, burst, sustained and priority-target damage are all strong in every build tried, and its utility fits the dungeons.",
       "superseded": false,
       "listPlace": {
-        "place": 4,
-        "of": 26
+        "place": 8,
+        "of": 24
       },
-      "sentiment": "positive"
+      "sentiment": "positive",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Death Knight",
@@ -20045,10 +20048,11 @@
       "note": "Rates both damage Death Knights near the top and equally strong, with the best burst in the game, good sustained damage and the same strong defences. Some runs favour Frost, others Unholy.",
       "superseded": false,
       "listPlace": {
-        "place": 4,
-        "of": 26
+        "place": 3,
+        "of": 24
       },
-      "sentiment": "positive"
+      "sentiment": "positive",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Death Knight",
@@ -20061,10 +20065,11 @@
       "note": "Rates both damage Death Knights near the top and equally strong, with the best burst in the game. Gives Unholy the better execute and a little more to master around the new set's Soul Reaper.",
       "superseded": false,
       "listPlace": {
-        "place": 4,
-        "of": 26
+        "place": 3,
+        "of": 24
       },
-      "sentiment": "positive"
+      "sentiment": "positive",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Rogue",
@@ -20077,10 +20082,11 @@
       "note": "Reverses the earlier disappointment: says Assassination now does very good area and priority-target damage and may be slightly ahead of Subtlety after that spec's two nerfs. Pure single target is weaker, and pressing Shiv for damage is still disliked.",
       "superseded": false,
       "listPlace": {
-        "place": 9,
-        "of": 26
+        "place": 8,
+        "of": 24
       },
-      "sentiment": "positive"
+      "sentiment": "positive",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Mage",
@@ -20093,10 +20099,11 @@
       "note": "Calls Arcane one of the best ranged specs and the toughest Mage, reworked to depend less on lucky procs and competitive on one target and many. Its output falls just short of the top group.",
       "superseded": false,
       "listPlace": {
-        "place": 9,
-        "of": 26
+        "place": 8,
+        "of": 24
       },
-      "sentiment": "positive"
+      "sentiment": "positive",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Rogue",
@@ -20109,10 +20116,11 @@
       "note": "Says Subtlety keeps an excellent set and the highest burst of its tier. Two nerfs in a row took it out of the talk about the meta, but not out of the ten best damage specs.",
       "superseded": false,
       "listPlace": {
-        "place": 9,
-        "of": 26
+        "place": 8,
+        "of": 24
       },
-      "sentiment": "positive"
+      "sentiment": "positive",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Warrior",
@@ -20125,10 +20133,11 @@
       "note": "Places Arms just below the top group. The large set nerf cost it a lot, yet its area and funnel damage stay strong and physical groups want its buff. Single target is a little weak, and a Protection Warrior in the group would make its buff redundant.",
       "superseded": false,
       "listPlace": {
-        "place": 9,
-        "of": 26
+        "place": 8,
+        "of": 24
       },
-      "sentiment": "positive"
+      "sentiment": "positive",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Druid",
@@ -20141,10 +20150,11 @@
       "note": "Places Balance among the top five casters, perhaps the top three: the Keeper of the Grove rework lets it do area damage while hitting one target, and its mass area damage is excellent. Burst is slow to ramp up and single target is on the low side.",
       "superseded": false,
       "listPlace": {
-        "place": 9,
-        "of": 26
+        "place": 8,
+        "of": 24
       },
-      "sentiment": "positive"
+      "sentiment": "positive",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Mage",
@@ -20154,13 +20164,10 @@
       "bracket": "mplus",
       "patchContext": "12.2 PTR — M+ tier list, \"Progressive M+ TIERLIST | #1 Season 3 Update | GUESS WHICH SPEC IS BACK... | Midnight Patch 12.2\" (published 2026-12-27): Petko's first Season 3 list, made for the highest keys after about four weeks of PTR testing and before the new legendary could be tested.",
       "url": "https://youtu.be/qSWGUckhKrs?t=3363",
-      "note": "Says Fire does extremely good burst and overall damage, seen in groups with several strong Fire players. Warns that bugs in its set and mastery inflate the numbers a little and hopes they are fixed soon.",
+      "note": "Holds Fire back as bugged: it does extremely good burst and overall damage, seen in groups with several strong Fire players, but bugs in its set and mastery inflate the numbers a little. Petko hopes they are fixed soon.",
       "superseded": false,
-      "listPlace": {
-        "place": 9,
-        "of": 26
-      },
-      "sentiment": "positive"
+      "sentiment": "mixed",
+      "bookkeeping": "Not placed: the finished list on screen (the owner's screenshot of 2026-12-28) holds it under \"Bugged\"."
     },
     {
       "class": "Demon Hunter",
@@ -20173,10 +20180,11 @@
       "note": "Is happy with Devourer: the new set lifts its damage outside cooldowns, long its weak point, and it does well on one target, a few or many. The tuning is not quite enough to make it the best.",
       "superseded": false,
       "listPlace": {
-        "place": 9,
-        "of": 26
+        "place": 8,
+        "of": 24
       },
-      "sentiment": "positive"
+      "sentiment": "positive",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Warlock",
@@ -20189,10 +20197,11 @@
       "note": "Says Affliction was the strongest spec on the PTR for about a week and still does great damage, but repeated nerfs sent it back to casting Seeds, which costs priority-target damage. With no group buff and little toughness, it stays below the top unless badly overtuned.",
       "superseded": false,
       "listPlace": {
-        "place": 17,
-        "of": 26
+        "place": 15.5,
+        "of": 24
       },
-      "sentiment": "neutral"
+      "sentiment": "neutral",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Shaman",
@@ -20205,10 +20214,11 @@
       "note": "Rates Elemental slightly above average and nowhere near its Season 2 strength: a set that is no fun to play and disappointing numbers on big pulls. Utility and single target are still decent, and a better set could bring it back.",
       "superseded": false,
       "listPlace": {
-        "place": 17,
-        "of": 26
+        "place": 15.5,
+        "of": 24
       },
-      "sentiment": "neutral"
+      "sentiment": "neutral",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Mage",
@@ -20221,10 +20231,11 @@
       "note": "Finds Frost Mage neither good nor bad since its overtuned set was fixed. Mage utility is excellent, but there is little reason to play Frost while another Mage spec does better.",
       "superseded": false,
       "listPlace": {
-        "place": 17,
-        "of": 26
+        "place": 15.5,
+        "of": 24
       },
-      "sentiment": "neutral"
+      "sentiment": "neutral",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Warlock",
@@ -20237,10 +20248,11 @@
       "note": "Is unhappy with Demonology: the best runs skip the new set, Doom adds only about 4 to 5 percent of its damage, and Felguard is still not worth taking. Says Warlocks can reach high damage, but bring no group buff and die easily.",
       "superseded": false,
       "listPlace": {
-        "place": 17,
-        "of": 26
+        "place": 15.5,
+        "of": 24
       },
-      "sentiment": "neutral"
+      "sentiment": "neutral",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Warlock",
@@ -20253,10 +20265,11 @@
       "note": "Calls Destruction a very high-variance spec: the 4-set can chain Soul Fires into big damage, and without that luck it is only fine. Wants the set made consistent, and finds single target still not good enough.",
       "superseded": false,
       "listPlace": {
-        "place": 17,
-        "of": 26
+        "place": 15.5,
+        "of": 24
       },
-      "sentiment": "neutral"
+      "sentiment": "neutral",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Hunter",
@@ -20266,13 +20279,10 @@
       "bracket": "mplus",
       "patchContext": "12.2 PTR — M+ tier list, \"Progressive M+ TIERLIST | #1 Season 3 Update | GUESS WHICH SPEC IS BACK... | Midnight Patch 12.2\" (published 2026-12-27): Petko's first Season 3 list, made for the highest keys after about four weeks of PTR testing and before the new legendary could be tested.",
       "url": "https://youtu.be/qSWGUckhKrs?t=1635",
-      "note": "Puts Marksmanship above the other two Hunter specs because damage on demand is worth more in keys than flat damage, although its totals are not the highest. Single target is a big weakness. Much prefers Dark Ranger to Sentinel.",
+      "note": "Leaves Marksmanship unplaced until it is tested more, while leaning towards A tier: its damage on demand is worth more in keys than flat damage, although its totals are not the highest. Single target is a big weakness. Much prefers Dark Ranger to Sentinel.",
       "superseded": false,
-      "listPlace": {
-        "place": 17,
-        "of": 26
-      },
-      "sentiment": "neutral"
+      "sentiment": "mixed",
+      "bookkeeping": "Not placed: the finished list on screen (the owner's screenshot of 2026-12-28) holds it under \"Unsure yet (need more testing)\"."
     },
     {
       "class": "Druid",
@@ -20285,10 +20295,11 @@
       "note": "Repeats that Feral does fantastic area damage while its single target remains the problem, and says the new set makes its rotation on one target odd. Physical groups will always have a place for it.",
       "superseded": false,
       "listPlace": {
-        "place": 17,
-        "of": 26
+        "place": 15.5,
+        "of": 24
       },
-      "sentiment": "neutral"
+      "sentiment": "neutral",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Priest",
@@ -20301,10 +20312,11 @@
       "note": "Is impressed by Shadow, but not enough to call it a contender: area and spread damage are good, single target is moderate, and the tuning is not there yet. Its shorter Voidform means more frequent cooldowns, but no longer lines up with Power Infusion.",
       "superseded": false,
       "listPlace": {
-        "place": 17,
-        "of": 26
+        "place": 15.5,
+        "of": 24
       },
-      "sentiment": "neutral"
+      "sentiment": "neutral",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Evoker",
@@ -20317,10 +20329,11 @@
       "note": "Says Devastation is not doing badly and is much better than last season: Flameshaper's burst during cooldowns is very strong at any pull size. Single target and damage outside cooldowns are poor, and Scalecommander is no fun in keys.",
       "superseded": false,
       "listPlace": {
-        "place": 17,
-        "of": 26
+        "place": 15.5,
+        "of": 24
       },
-      "sentiment": "neutral"
+      "sentiment": "neutral",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Monk",
@@ -20333,10 +20346,11 @@
       "note": "Places Windwalker around the line between B and A: solid burst, but a weaker set than in Season 2, poor sustained damage and too few defensives, with many deaths in high keys.",
       "superseded": false,
       "listPlace": {
-        "place": 23,
-        "of": 26
+        "place": 21.5,
+        "of": 24
       },
-      "sentiment": "negative"
+      "sentiment": "negative",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Hunter",
@@ -20349,10 +20363,11 @@
       "note": "Calls Survival a big disappointment: priority-target damage is good and the numbers about average, but the burst is weak, and Petko doubts that a few percent of buffs would solve it.",
       "superseded": false,
       "listPlace": {
-        "place": 23,
-        "of": 26
+        "place": 21.5,
+        "of": 24
       },
-      "sentiment": "negative"
+      "sentiment": "negative",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Hunter",
@@ -20365,10 +20380,11 @@
       "note": "Rates Beast Mastery just about average: more focus on Kill Command, but neither burst, sustained, area nor single-target damage stands out. Unlimited mobility is its real advantage.",
       "superseded": false,
       "listPlace": {
-        "place": 23,
-        "of": 26
+        "place": 21.5,
+        "of": 24
       },
-      "sentiment": "negative"
+      "sentiment": "negative",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Rogue",
@@ -20381,10 +20397,11 @@
       "note": "Says Outlaw is undertuned even after two buffs. Uncapping Blade Flurry came with nerfs that leave it better only on very large pulls, while most keys are fought at five to ten enemies.",
       "superseded": false,
       "listPlace": {
-        "place": 25,
-        "of": 26
+        "place": 21.5,
+        "of": 24
       },
-      "sentiment": "negative"
+      "sentiment": "negative",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Demon Hunter",
@@ -20397,10 +20414,11 @@
       "note": "Ranks Havoc as the worst damage spec on the PTR for more than three weeks, and does not understand why it was nerfed. The set forces a play style built on Eye Beam, sustained damage is poor, and it simply needs buffs.",
       "superseded": false,
       "listPlace": {
-        "place": 26,
-        "of": 26
+        "place": 24,
+        "of": 24
       },
-      "sentiment": "negative"
+      "sentiment": "negative",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Warrior",
@@ -20412,7 +20430,7 @@
       "url": "https://youtu.be/qSWGUckhKrs?t=1454",
       "note": "Leaves Fury unplaced until another build is tested, and expects it to be about average. The set nerf ended its near-permanent cooldowns, and as in Season 2 it does poorly on big pulls and fine on moderate ones.",
       "sentiment": "mixed",
-      "bookkeeping": "Not placed in the list aloud (\"unsure yet\", likely B), so the word is not taken from a place.",
+      "bookkeeping": "Not placed: the finished list on screen (the owner's screenshot of 2026-12-28) holds it under \"Unsure yet (need more testing)\".",
       "superseded": false
     },
     {
@@ -20429,7 +20447,8 @@
         "place": 2,
         "of": 6
       },
-      "sentiment": "positive"
+      "sentiment": "positive",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Priest",
@@ -20445,7 +20464,8 @@
         "place": 2,
         "of": 6
       },
-      "sentiment": "positive"
+      "sentiment": "positive",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Paladin",
@@ -20461,7 +20481,8 @@
         "place": 2,
         "of": 6
       },
-      "sentiment": "positive"
+      "sentiment": "positive",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Monk",
@@ -20477,7 +20498,8 @@
         "place": 4.5,
         "of": 6
       },
-      "sentiment": "neutral"
+      "sentiment": "neutral",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Shaman",
@@ -20493,7 +20515,8 @@
         "place": 4.5,
         "of": 6
       },
-      "sentiment": "neutral"
+      "sentiment": "neutral",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Evoker",
@@ -20509,7 +20532,8 @@
         "place": 6,
         "of": 6
       },
-      "sentiment": "negative"
+      "sentiment": "negative",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Priest",
@@ -20521,7 +20545,7 @@
       "url": "https://youtu.be/qSWGUckhKrs?t=602",
       "note": "Leaves Holy Priest unplaced because a bug, apparently in how its set and mastery interact, makes it heal far more than intended. Expects it to drop to about C tier if the bug is fixed without buffs to make up for it.",
       "sentiment": "mixed",
-      "bookkeeping": "Put in a separate bug group, not in the list, so the word is not taken from a place. The bug is on file as hpriest-echo-of-light-300 (same symptom: too much mastery healing with the set).",
+      "bookkeeping": "Not placed: the finished list on screen (the owner's screenshot of 2026-12-28) holds it under \"Bugged\".",
       "superseded": false
     },
     {
@@ -20535,10 +20559,11 @@
       "note": "Names Blood and Protection Paladin the best tanks on the PTR: Blood gets a better set than in Season 2, is stronger defensively, and does good damage with excellent mob control. Expects further adjustments.",
       "superseded": false,
       "listPlace": {
-        "place": 1.5,
+        "place": 2,
         "of": 5
       },
-      "sentiment": "positive"
+      "sentiment": "positive",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Paladin",
@@ -20551,10 +20576,11 @@
       "note": "Names Protection Paladin and Blood the best tanks on the PTR: huge area burst, and utility that fits these dungeons better than any other tank's. Notes that it already survives keys at +19 and +20.",
       "superseded": false,
       "listPlace": {
-        "place": 1.5,
+        "place": 2,
         "of": 5
       },
-      "sentiment": "positive"
+      "sentiment": "positive",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Warrior",
@@ -20564,13 +20590,14 @@
       "bracket": "mplus",
       "patchContext": "12.2 PTR — M+ tier list, \"Progressive M+ TIERLIST | #1 Season 3 Update | GUESS WHICH SPEC IS BACK... | Midnight Patch 12.2\" (published 2026-12-27): Petko's first Season 3 list, made for the highest keys after about four weeks of PTR testing and before the new legendary could be tested.",
       "url": "https://youtu.be/qSWGUckhKrs?t=3018",
-      "note": "Rates Protection Warrior the third-best tank, close behind Blood and Protection Paladin: damage and toughness are on their level after many changes, but its utility is not.",
+      "note": "Rates Protection Warrior among the three best tanks, just behind Blood and Protection Paladin: damage and toughness are on their level after many changes, but its utility is not.",
       "superseded": false,
       "listPlace": {
-        "place": 3.5,
+        "place": 2,
         "of": 5
       },
-      "sentiment": "neutral"
+      "sentiment": "positive",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Druid",
@@ -20581,13 +20608,13 @@
       "patchContext": "12.2 PTR — M+ tier list, \"Progressive M+ TIERLIST | #1 Season 3 Update | GUESS WHICH SPEC IS BACK... | Midnight Patch 12.2\" (published 2026-12-27): Petko's first Season 3 list, made for the highest keys after about four weeks of PTR testing and before the new legendary could be tested.",
       "url": "https://youtu.be/qSWGUckhKrs?t=3185",
       "note": "Calls Guardian solid but not as good as the three leading tanks, with a weaker set than in Season 2. Mark of the Wild means it is picked whenever its tuning matches the others.",
-      "bookkeeping": "Placed aloud in the same tier as Protection Warrior, although described as behind the three leaders, so the two share a place.",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio.",
       "superseded": false,
       "listPlace": {
-        "place": 3.5,
+        "place": 4,
         "of": 5
       },
-      "sentiment": "neutral"
+      "sentiment": "negative"
     },
     {
       "class": "Monk",
@@ -20603,7 +20630,8 @@
         "place": 5,
         "of": 5
       },
-      "sentiment": "negative"
+      "sentiment": "negative",
+      "bookkeeping": "Place read from the finished list on screen (the owner's screenshot of 2026-12-28), which replaced a first reading from the audio."
     },
     {
       "class": "Demon Hunter",
@@ -20615,7 +20643,7 @@
       "url": "https://youtu.be/qSWGUckhKrs?t=2720",
       "note": "Leaves Vengeance unplaced because bugs around its set seem to give it more survivability than intended. It looks very good for now, with strong damage, toughness and utility.",
       "sentiment": "mixed",
-      "bookkeeping": "Put in a separate bug group, not in the list, so the word is not taken from a place.",
+      "bookkeeping": "Not placed: the finished list on screen (the owner's screenshot of 2026-12-28) holds it under \"Bugged\".",
       "superseded": false
     },
     {

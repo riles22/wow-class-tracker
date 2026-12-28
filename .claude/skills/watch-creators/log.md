@@ -24,6 +24,17 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-28 (~21:45-22:15 UTC, local run with Riley) — Petko's list corrected from the finished list on screen · the other two Season 3 lists checked
+
+- **Petko**, qSWGUckhKrs: Riley sent a screenshot of the finished list. All 40 icons were matched against the named spec icons on Wowhead's three M+ pages. Six of the 40 placements read from the audio were wrong:
+  - Enhancement stands one tier below Augmentation, with both damage Death Knights. Retribution is on A+, not with the Death Knights. Outlaw is on B, not below it. None of the three changes its word.
+  - Protection Warrior stands with Blood and Protection Paladin, not with Guardian: `neutral` → `positive`, and Guardian `neutral` → `negative`. This one was audible ("those three tanks are pretty close right now") and was misread.
+  - Fire is held back as bugged (`positive` → `mixed`), Marksmanship as needing more testing (`neutral` → `mixed`). Both leave the list, so the other damage places are now counted among 24, not 26.
+- The prediction panel now holds the whole finished list: 35 placements and five held back, instead of seven and three. Two of the seven spoken ones differed from it: Enhancement (GOAT aloud, Best Candidates on the list) and Marksmanship (A aloud, unsure on the list). Riley approved both the correction and the use of an on-screen list for the panel.
+- Our 12.2 forecast: Fire Mage raid A+ → A. Three M+ scores moved inside their letters: Protection Warrior up, Guardian and Fire down. The live consensus does not read creators and did not move.
+- **The other lists of this cycle, checked for the same fault:** YoDaTV m0uDDjjcjwQ (12-27, tanks) matches its finished list on screen in all six places. AutomaticJak znrMAAqOymQ (12-25, raid healers) names all seven tiers aloud, and no list was on screen in the frames sampled. Awoo EGi8aPcdPyc (12-08, tanks) named its tiers aloud too, and its takes have since been replaced.
+- One caption fetch was tried (m0uDDjjcjwQ) and refused with HTTP 429, so none followed. The two videos were looked at in the player instead.
+
 ## 2026-12-28T21:10:42.000Z — nightly agent notes
 
 - 2026-12-28 nightly: 45/45 feeds read, 0 failed; 222 unseen since 2026-12-03. Title filter self-test: 5/5 must-match titles matched, 2/2 off-topic rejected. Supadata ok: 7 requested, 6 fetched; Sha 9AyniPgMAG4 unavailable, retry after 2026-12-29T21:09Z, kept queued.

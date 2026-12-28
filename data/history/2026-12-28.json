@@ -1867,9 +1867,9 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 69,
+          "score": 61,
           "confidence": "medium",
-          "chance": 0.766,
+          "chance": 0.647,
           "typical": 0.745
         }
       },
@@ -1917,7 +1917,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 67,
+          "score": 59,
           "confidence": "medium"
         }
       },
@@ -3097,17 +3097,17 @@
       },
       "projection": {
         "raid": {
-          "tier": "A+",
-          "score": 74,
+          "tier": "A",
+          "score": 68,
           "confidence": "low",
-          "chance": 0.716,
+          "chance": 0.662,
           "typical": 0.603
         },
         "mplus": {
           "tier": "A",
-          "score": 68,
+          "score": 59,
           "confidence": "low",
-          "chance": 0.688,
+          "chance": 0.551,
           "typical": 0.573
         }
       },
@@ -3155,7 +3155,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 66,
+          "score": 58,
           "confidence": "low"
         }
       },
@@ -6121,9 +6121,9 @@
         },
         "mplus": {
           "tier": "A+",
-          "score": 80,
+          "score": 84,
           "confidence": "medium",
-          "chance": 0.892,
+          "chance": 0.924,
           "typical": 0.745
         }
       },
@@ -6135,7 +6135,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 70,
+          "score": 73,
           "confidence": "low"
         }
       },
@@ -6147,7 +6147,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 61,
+          "score": 64,
           "confidence": "low"
         }
       },
@@ -6159,7 +6159,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 61,
+          "score": 64,
           "confidence": "low"
         }
       },
@@ -6170,8 +6170,8 @@
           "confidence": "prior-only"
         },
         "mplus": {
-          "tier": "A+",
-          "score": 82,
+          "tier": "S",
+          "score": 88,
           "confidence": "medium"
         }
       },
