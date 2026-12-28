@@ -229,6 +229,7 @@ letters, its numbers and its survivability tiers.
    2(b)'s interactive lane runs in the same browser, queue-only. Long `was_live` VODs have
    no browser route. Save each json3 as `<dir>/<videoId>.en.json3`;
    `node src/fetch-captions.mjs <dir> <videoId>` then flattens it without fetching.
+   A tier-list video is also looked at on screen, queued or not (watch-creators, step 3b).
 9. **Warcraft Logs PTR testing** (owner decision 2026-12-17), last in the lane and only while
    the 12.2 cycle is open. The API refuses every PTR zone, so the browser reads four statistics
    pages: DPS specs on Normal, Heroic and Mythic raid, and in M+.

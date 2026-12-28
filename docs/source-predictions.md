@@ -60,6 +60,8 @@ and 3 rank predictions. Each card's total can be checked directly against its re
 `data/creator-predictions.json` is the optional intake ledger. Its initial empty state is
 intentional: historical Season 2 recovery lives in the immutable ledger, not a backdated
 new intake. Only content actually read and explicitly ranked may enter this file.
+A placement is spoken by the creator or read off their finished list on screen (owner decision
+2026-12-28), and `scopeNote` says which. Where the two differ, the finished list is recorded.
 
 ```json
 {
