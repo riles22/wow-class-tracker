@@ -25,6 +25,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-28 (~15:55-16:35 UTC, local scheduled run) — Icy Veins, Wowhead and Archon read; 12 Archon raid DPS letters confirmed, 4 letters newly held
+
+- Icy Veins (curl, home connection): 6 pages, 80 rows, 0 changed, page dates still 2026-11-30. Wowhead (Brave): 6 pages, 80 rows, 0 changed, page dates equal to the stored `published`. No challenge on either.
+- **Archon (Brave, nine pages, no challenge): 12 of the 13 raid DPS letters held on 12-27 were read again and now count.** S → A: Affliction, Assassination, Frost Mage, Unholy, Arcane, Enhancement. A → B: Survival, Fury, Elemental, Feral. B → C: Outlaw, Beast Mastery. The thirteenth, Fire, is back in S and was dropped.
+- **Four new raid letters wait in `pendingRatings`** (seen 2026-12-28): Devourer and Arms S → A, Holy Paladin and Discipline B → C. Holy Paladin and Discipline were confirmed one letter higher, at B, only on 12-26. Tomorrow's read confirms or drops them.
+- Consensus, raid: Arcane S 88 → A+ 81, Assassination A+ 75 → A 68, and Feral, Survival, Beast Mastery and Outlaw B → C (45, 45, 40 and 45 to 39, 39, 34 and 39). Six more scores fell inside their letters. M+: no change.
+- Our 12.2 forecast moved with the new letters and with Petko's list (watch-creators log). Raid, 7 letters: Balance, Augmentation, Devastation, Marksmanship and Frost Mage A+ → A; Windwalker and Destruction A → B. M+, 8 letters: Restoration Druid and Shadow B → A, Protection Paladin and Assassination A → A+; Devastation, Survival, Brewmaster and Windwalker A → B.
+- Method was not re-read: the nightly read it on 12-27 and nothing is queued for recovery. `freeze-season` had nothing to freeze. No list describes Season 3 yet: Icy Veins' PTR address still serves the old Season 2 page (page date 2026-08-09).
+
 ## 2026-12-27T17:08:57.000Z — nightly agent notes
 
 - 2026-12-27 nightly: Method via tier-pages fetch 200, raid 40/40 and M+ 40/40, 0 moves, s2, snapshots stamped 12-27. Icy Veins first page HTTP 403 (read ended, blocked). Wowhead six pages HTTP 202 AWS WAF challenge (blocked). Archon raid and M+ routes 403 / human verification (blocked). Desktop's 12-27 letters, dates and pendingRatings kept exactly. Consensus unchanged.

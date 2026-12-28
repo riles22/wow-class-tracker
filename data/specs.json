@@ -23,37 +23,37 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 168559,
+        "value": 168882,
         "unit": "DPS",
-        "n": 15912,
-        "asOf": "2026-12-27"
+        "n": 15736,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 52.4,
+        "value": 52.3,
         "unit": "%",
-        "n": 15912,
-        "asOf": "2026-12-27"
+        "n": 15736,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 4246,
+        "value": 4247,
         "unit": "score",
-        "n": 84002,
-        "asOf": "2026-12-26"
+        "n": 85519,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "Popularity",
-        "value": 24.5,
+        "value": 24.4,
         "unit": "%",
-        "n": 84002,
-        "asOf": "2026-12-26"
+        "n": 85519,
+        "asOf": "2026-12-28"
       },
       {
         "source": "warcraftlogs",
@@ -122,10 +122,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 154381,
+        "value": 154713,
         "unit": "DPS",
-        "n": 45670,
-        "asOf": "2026-12-26"
+        "n": 45893,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -545,9 +545,9 @@
       }
     ],
     "survivability": {
-      "tier": "S",
+      "tier": "B",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -596,10 +596,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 343887,
+        "value": 345334,
         "unit": "DPS",
-        "n": 11141,
-        "asOf": "2026-12-27"
+        "n": 11119,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -607,17 +607,17 @@
         "name": "Popularity",
         "value": 5.6,
         "unit": "%",
-        "n": 11141,
-        "asOf": "2026-12-27"
+        "n": 11119,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 4034,
+        "value": 4035,
         "unit": "score",
-        "n": 35305,
-        "asOf": "2026-12-26"
+        "n": 36485,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -625,8 +625,8 @@
         "name": "Popularity",
         "value": 3.5,
         "unit": "%",
-        "n": 35305,
-        "asOf": "2026-12-26"
+        "n": 36485,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -772,10 +772,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 308689,
+        "value": 309061,
         "unit": "DPS",
-        "n": 72190,
-        "asOf": "2026-12-26"
+        "n": 72883,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -1220,7 +1220,7 @@
     "survivability": {
       "tier": "S",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -1264,7 +1264,7 @@
         "icyveins": "S",
         "method": "B",
         "wowhead": "B",
-        "archon": "S"
+        "archon": "A"
       },
       "mplus": {
         "icyveins": "A",
@@ -1279,10 +1279,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 332334,
+        "value": 333103,
         "unit": "DPS",
-        "n": 4365,
-        "asOf": "2026-12-27"
+        "n": 4298,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -1290,17 +1290,17 @@
         "name": "Popularity",
         "value": 2.2,
         "unit": "%",
-        "n": 4365,
-        "asOf": "2026-12-27"
+        "n": 4298,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3869,
+        "value": 3880,
         "unit": "score",
-        "n": 17141,
-        "asOf": "2026-12-26"
+        "n": 17669,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -1308,8 +1308,8 @@
         "name": "Popularity",
         "value": 1.7,
         "unit": "%",
-        "n": 17141,
-        "asOf": "2026-12-26"
+        "n": 17669,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -1455,10 +1455,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 290221,
+        "value": 291401,
         "unit": "DPS",
-        "n": 30179,
-        "asOf": "2026-12-26"
+        "n": 30465,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -1903,7 +1903,7 @@
     "survivability": {
       "tier": "S",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -1935,14 +1935,6 @@
       "author": "Taeznak",
       "source": "https://www.wowhead.com/news=384206/interesting-but-bugged-unholy-death-knight-patch-12-2-tier-set-review",
       "summary": "Taeznak likes the timing decisions around extending Soul Reaper. Casting it again resets the growing pulse damage, making the timing especially important during execute. The set favors single targets, and bugs with Mastery and Lesser Ghoul stacks complicate early testing."
-    },
-    "pendingRatings": {
-      "raid": {
-        "archon": {
-          "tier": "A",
-          "seen": "2026-12-27"
-        }
-      }
     }
   },
   {
@@ -1969,10 +1961,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 337604,
+        "value": 338500,
         "unit": "DPS",
-        "n": 10704,
-        "asOf": "2026-12-27"
+        "n": 10657,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -1980,17 +1972,17 @@
         "name": "Popularity",
         "value": 5.4,
         "unit": "%",
-        "n": 10704,
-        "asOf": "2026-12-27"
+        "n": 10657,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 4013,
+        "value": 4014,
         "unit": "score",
-        "n": 34626,
-        "asOf": "2026-12-26"
+        "n": 35540,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -1998,8 +1990,8 @@
         "name": "Popularity",
         "value": 3.4,
         "unit": "%",
-        "n": 34626,
-        "asOf": "2026-12-26"
+        "n": 35540,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -2145,10 +2137,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 293780,
+        "value": 294783,
         "unit": "DPS",
-        "n": 61846,
-        "asOf": "2026-12-26"
+        "n": 62866,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -2593,7 +2585,7 @@
     "survivability": {
       "tier": "S",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -2652,28 +2644,28 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 338114,
+        "value": 337910,
         "unit": "DPS",
-        "n": 5155,
-        "asOf": "2026-12-27"
+        "n": 5031,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 2.6,
+        "value": 2.5,
         "unit": "%",
-        "n": 5155,
-        "asOf": "2026-12-27"
+        "n": 5031,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 4040,
+        "value": 4050,
         "unit": "score",
-        "n": 34794,
-        "asOf": "2026-12-26"
+        "n": 35647,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -2681,8 +2673,8 @@
         "name": "Popularity",
         "value": 3.4,
         "unit": "%",
-        "n": 34794,
-        "asOf": "2026-12-26"
+        "n": 35647,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -2828,10 +2820,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 300935,
+        "value": 302400,
         "unit": "DPS",
-        "n": 36159,
-        "asOf": "2026-12-26"
+        "n": 36894,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -3276,7 +3268,7 @@
     "survivability": {
       "tier": "A",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -3309,6 +3301,14 @@
       "author": "VooDooSaurus",
       "source": "https://www.wowhead.com/news=384214/strong-but-not-rotationally-impactful-devourer-demon-hunter-patch-12-2-tier-set",
       "summary": "VooDooSaurus calls the set strong, with early sims above the Season 2 set: the cheaper Collapsing Star adds about one cast per Void Metamorphosis, and Star Remnants add damage and souls outside it. But it is passive and less complex than the Season 2 set, and the five-stack cap feels arbitrary. No bugs found."
+    },
+    "pendingRatings": {
+      "raid": {
+        "archon": {
+          "tier": "A",
+          "seen": "2026-12-28"
+        }
+      }
     }
   },
   {
@@ -3335,10 +3335,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 171273,
+        "value": 172235,
         "unit": "DPS",
-        "n": 1509,
-        "asOf": "2026-12-27"
+        "n": 1492,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -3346,26 +3346,26 @@
         "name": "Popularity",
         "value": 5,
         "unit": "%",
-        "n": 1509,
-        "asOf": "2026-12-27"
+        "n": 1492,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3755,
+        "value": 3762,
         "unit": "score",
-        "n": 30540,
-        "asOf": "2026-12-26"
+        "n": 31608,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "Popularity",
-        "value": 8.9,
+        "value": 9,
         "unit": "%",
-        "n": 30540,
-        "asOf": "2026-12-26"
+        "n": 31608,
+        "asOf": "2026-12-28"
       },
       {
         "source": "warcraftlogs",
@@ -3434,10 +3434,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 141841,
+        "value": 141330,
         "unit": "DPS",
-        "n": 18141,
-        "asOf": "2026-12-26"
+        "n": 18095,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -3858,9 +3858,9 @@
       }
     ],
     "survivability": {
-      "tier": "A",
+      "tier": "B",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -3909,10 +3909,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 340852,
+        "value": 341222,
         "unit": "DPS",
-        "n": 13918,
-        "asOf": "2026-12-27"
+        "n": 13779,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -3920,17 +3920,17 @@
         "name": "Popularity",
         "value": 7,
         "unit": "%",
-        "n": 13918,
-        "asOf": "2026-12-27"
+        "n": 13779,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3677,
+        "value": 3685,
         "unit": "score",
-        "n": 24927,
-        "asOf": "2026-12-26"
+        "n": 25491,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -3938,8 +3938,8 @@
         "name": "Popularity",
         "value": 2.4,
         "unit": "%",
-        "n": 24927,
-        "asOf": "2026-12-26"
+        "n": 25491,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -4077,10 +4077,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 291409,
+        "value": 292560,
         "unit": "DPS",
-        "n": 45989,
-        "asOf": "2026-12-26"
+        "n": 46290,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -4512,7 +4512,7 @@
     "survivability": {
       "tier": "B",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -4556,7 +4556,7 @@
         "icyveins": "B",
         "method": "C",
         "wowhead": "C",
-        "archon": "A"
+        "archon": "B"
       },
       "mplus": {
         "icyveins": "S",
@@ -4571,10 +4571,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 319029,
+        "value": 318793,
         "unit": "DPS",
-        "n": 1169,
-        "asOf": "2026-12-27"
+        "n": 1164,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -4582,17 +4582,17 @@
         "name": "Popularity",
         "value": 0.6,
         "unit": "%",
-        "n": 1169,
-        "asOf": "2026-12-27"
+        "n": 1164,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3916,
+        "value": 3918,
         "unit": "score",
-        "n": 15682,
-        "asOf": "2026-12-26"
+        "n": 16128,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -4600,8 +4600,8 @@
         "name": "Popularity",
         "value": 1.5,
         "unit": "%",
-        "n": 15682,
-        "asOf": "2026-12-26"
+        "n": 16128,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -4729,10 +4729,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 273151,
+        "value": 273910,
         "unit": "DPS",
-        "n": 25686,
-        "asOf": "2026-12-26"
+        "n": 25995,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -5173,7 +5173,7 @@
     "survivability": {
       "tier": "C",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -5219,14 +5219,6 @@
       "author": "Strangelove",
       "source": "https://us.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/2437755/84",
       "summary": "Strangelove likes how Void Slash changes the rotation but finds it less rewarding against a boss than a builder that can fill all five combo points. Later that day, Blizzard lowered the Energy needed per charge from 225 to 200."
-    },
-    "pendingRatings": {
-      "raid": {
-        "archon": {
-          "tier": "B",
-          "seen": "2026-12-27"
-        }
-      }
     }
   },
   {
@@ -5253,19 +5245,19 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 168670,
+        "value": 169371,
         "unit": "DPS",
-        "n": 2127,
-        "asOf": "2026-12-27"
+        "n": 2129,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 7,
+        "value": 7.1,
         "unit": "%",
-        "n": 2127,
-        "asOf": "2026-12-27"
+        "n": 2129,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -5273,17 +5265,17 @@
         "name": "M+ score (95th pct)",
         "value": 4131,
         "unit": "score",
-        "n": 88043,
-        "asOf": "2026-12-26"
+        "n": 89695,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "Popularity",
-        "value": 25.7,
+        "value": 25.6,
         "unit": "%",
-        "n": 88043,
-        "asOf": "2026-12-26"
+        "n": 89695,
+        "asOf": "2026-12-28"
       },
       {
         "source": "warcraftlogs",
@@ -5342,10 +5334,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 151580,
+        "value": 152507,
         "unit": "DPS",
-        "n": 33716,
-        "asOf": "2026-12-26"
+        "n": 34066,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -5767,7 +5759,7 @@
     "survivability": {
       "tier": "C",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -5827,28 +5819,28 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct HPS (Mythic)",
-        "value": 469976,
+        "value": 471011,
         "unit": "HPS",
-        "n": 6712,
-        "asOf": "2026-12-27"
+        "n": 6742,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 11.5,
+        "value": 11.7,
         "unit": "%",
-        "n": 6712,
-        "asOf": "2026-12-27"
+        "n": 6742,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3664,
+        "value": 3663,
         "unit": "score",
-        "n": 35974,
-        "asOf": "2026-12-27"
+        "n": 36814,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -5856,8 +5848,8 @@
         "name": "Popularity",
         "value": 10.5,
         "unit": "%",
-        "n": 35974,
-        "asOf": "2026-12-27"
+        "n": 36814,
+        "asOf": "2026-12-28"
       },
       {
         "source": "warcraftlogs",
@@ -5944,10 +5936,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct HPS (Heroic)",
-        "value": 362537,
+        "value": 362287,
         "unit": "HPS",
-        "n": 43077,
-        "asOf": "2026-12-26"
+        "n": 43613,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -6369,7 +6361,7 @@
     "survivability": {
       "tier": "A",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -6418,10 +6410,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 338535,
+        "value": 339674,
         "unit": "DPS",
-        "n": 6489,
-        "asOf": "2026-12-27"
+        "n": 6408,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -6429,17 +6421,17 @@
         "name": "Popularity",
         "value": 3.2,
         "unit": "%",
-        "n": 6489,
-        "asOf": "2026-12-27"
+        "n": 6408,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3830,
+        "value": 3838,
         "unit": "score",
-        "n": 6806,
-        "asOf": "2026-12-26"
+        "n": 7281,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -6447,8 +6439,8 @@
         "name": "Popularity",
         "value": 0.7,
         "unit": "%",
-        "n": 6806,
-        "asOf": "2026-12-26"
+        "n": 7281,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -6576,10 +6568,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 278520,
+        "value": 279880,
         "unit": "DPS",
-        "n": 13435,
-        "asOf": "2026-12-26"
+        "n": 13947,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -7011,7 +7003,7 @@
     "survivability": {
       "tier": "A",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -7069,28 +7061,28 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 337444,
+        "value": 339300,
         "unit": "DPS",
-        "n": 1905,
-        "asOf": "2026-12-27"
+        "n": 1859,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 1,
+        "value": 0.9,
         "unit": "%",
-        "n": 1905,
-        "asOf": "2026-12-27"
+        "n": 1859,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3581,
+        "value": 3588,
         "unit": "score",
-        "n": 9281,
-        "asOf": "2026-12-26"
+        "n": 9626,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -7098,8 +7090,8 @@
         "name": "Popularity",
         "value": 0.9,
         "unit": "%",
-        "n": 9281,
-        "asOf": "2026-12-26"
+        "n": 9626,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -7229,10 +7221,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 284595,
+        "value": 285626,
         "unit": "DPS",
-        "n": 13080,
-        "asOf": "2026-12-26"
+        "n": 13114,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -7672,7 +7664,7 @@
     "survivability": {
       "tier": "C",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -7731,10 +7723,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct HPS (Mythic)",
-        "value": 447164,
+        "value": 446454,
         "unit": "HPS",
-        "n": 9105,
-        "asOf": "2026-12-27"
+        "n": 8996,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -7742,17 +7734,17 @@
         "name": "Popularity",
         "value": 15.6,
         "unit": "%",
-        "n": 9105,
-        "asOf": "2026-12-27"
+        "n": 8996,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3800,
+        "value": 3794,
         "unit": "score",
-        "n": 14735,
-        "asOf": "2026-12-27"
+        "n": 15168,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -7760,8 +7752,8 @@
         "name": "Popularity",
         "value": 4.3,
         "unit": "%",
-        "n": 14735,
-        "asOf": "2026-12-27"
+        "n": 15168,
+        "asOf": "2026-12-28"
       },
       {
         "source": "warcraftlogs",
@@ -7848,10 +7840,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct HPS (Heroic)",
-        "value": 347407,
+        "value": 346789,
         "unit": "HPS",
-        "n": 22727,
-        "asOf": "2026-12-26"
+        "n": 23045,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -8273,7 +8265,7 @@
     "survivability": {
       "tier": "A",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -8307,7 +8299,7 @@
         "icyveins": "C",
         "method": "B",
         "wowhead": "C",
-        "archon": "B"
+        "archon": "C"
       },
       "mplus": {
         "icyveins": "A+",
@@ -8322,10 +8314,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 309240,
+        "value": 309869,
         "unit": "DPS",
-        "n": 9315,
-        "asOf": "2026-12-27"
+        "n": 9278,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -8333,17 +8325,17 @@
         "name": "Popularity",
         "value": 4.7,
         "unit": "%",
-        "n": 9315,
-        "asOf": "2026-12-27"
+        "n": 9278,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3727,
+        "value": 3728,
         "unit": "score",
-        "n": 102476,
-        "asOf": "2026-12-26"
+        "n": 104973,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -8351,8 +8343,8 @@
         "name": "Popularity",
         "value": 10.1,
         "unit": "%",
-        "n": 102476,
-        "asOf": "2026-12-26"
+        "n": 104973,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -8498,10 +8490,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 267929,
+        "value": 268569,
         "unit": "DPS",
-        "n": 122111,
-        "asOf": "2026-12-26"
+        "n": 122344,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -8946,7 +8938,7 @@
     "survivability": {
       "tier": "C",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -8979,14 +8971,6 @@
       "author": "Tarlo",
       "source": "https://www.wowhead.com/news=384324/kill-command-feels-more-impactful-with-beast-masterys-tier-set-in-patch-12-2",
       "summary": "Tarlo likes that the set makes Kill Command, weak this expansion, reset and hit harder in single-target and AoE, giving the spec a reactive proc. He faults its randomness: Barbed Shot is cast too rarely to fill the 3-per-minute proc rate, so real procs come less often and less reliably, and it does little for the spec’s weak spots. He notes the Void Claws buff is missing from the cooldown manager."
-    },
-    "pendingRatings": {
-      "raid": {
-        "archon": {
-          "tier": "C",
-          "seen": "2026-12-27"
-        }
-      }
     }
   },
   {
@@ -9013,10 +8997,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 342051,
+        "value": 343609,
         "unit": "DPS",
-        "n": 13490,
-        "asOf": "2026-12-27"
+        "n": 13242,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -9024,17 +9008,17 @@
         "name": "Popularity",
         "value": 6.7,
         "unit": "%",
-        "n": 13490,
-        "asOf": "2026-12-27"
+        "n": 13242,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3691,
+        "value": 3692,
         "unit": "score",
-        "n": 13970,
-        "asOf": "2026-12-26"
+        "n": 14327,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -9042,8 +9026,8 @@
         "name": "Popularity",
         "value": 1.4,
         "unit": "%",
-        "n": 13970,
-        "asOf": "2026-12-26"
+        "n": 14327,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -9172,10 +9156,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 310129,
+        "value": 311277,
         "unit": "DPS",
-        "n": 32581,
-        "asOf": "2026-12-26"
+        "n": 33172,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -9628,7 +9612,7 @@
     "survivability": {
       "tier": "A",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -9672,7 +9656,7 @@
         "icyveins": "B",
         "method": "C",
         "wowhead": "C",
-        "archon": "A"
+        "archon": "B"
       },
       "mplus": {
         "icyveins": "A",
@@ -9687,10 +9671,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 322845,
+        "value": 326369,
         "unit": "DPS",
-        "n": 566,
-        "asOf": "2026-12-27"
+        "n": 564,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -9698,17 +9682,17 @@
         "name": "Popularity",
         "value": 0.3,
         "unit": "%",
-        "n": 566,
-        "asOf": "2026-12-27"
+        "n": 564,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3854,
+        "value": 3855,
         "unit": "score",
-        "n": 7084,
-        "asOf": "2026-12-26"
+        "n": 7351,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -9716,8 +9700,8 @@
         "name": "Popularity",
         "value": 0.7,
         "unit": "%",
-        "n": 7084,
-        "asOf": "2026-12-26"
+        "n": 7351,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -9853,10 +9837,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 286516,
+        "value": 288088,
         "unit": "DPS",
-        "n": 8007,
-        "asOf": "2026-12-26"
+        "n": 8100,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -10300,9 +10284,9 @@
       "tier": "MID2"
     },
     "survivability": {
-      "tier": "C",
+      "tier": "B",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -10334,14 +10318,6 @@
       "author": "DoolB",
       "source": "https://www.wowhead.com/news=384205/lackluster-gameplay-implications-survival-patch-12-2-tier-set-review",
       "summary": "DoolB welcomes stronger cooldowns but finds the new set too passive. Twilight Rot adds little to the rotation, and the four-piece puts damage into a weak generator. Early Mythic+ estimates suggest keeping the previous two-piece alongside the new one could be competitive until Myth-track replacements arrive."
-    },
-    "pendingRatings": {
-      "raid": {
-        "archon": {
-          "tier": "B",
-          "seen": "2026-12-27"
-        }
-      }
     }
   },
   {
@@ -10353,7 +10329,7 @@
         "icyveins": "A+",
         "method": "S",
         "wowhead": "A",
-        "archon": "S"
+        "archon": "A"
       },
       "mplus": {
         "icyveins": "S+",
@@ -10381,28 +10357,28 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 331394,
+        "value": 331929,
         "unit": "DPS",
-        "n": 23402,
-        "asOf": "2026-12-27"
+        "n": 23272,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 11.7,
+        "value": 11.8,
         "unit": "%",
-        "n": 23402,
-        "asOf": "2026-12-27"
+        "n": 23272,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 4018,
+        "value": 4019,
         "unit": "score",
-        "n": 98091,
-        "asOf": "2026-12-26"
+        "n": 100118,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -10410,8 +10386,8 @@
         "name": "Popularity",
         "value": 9.6,
         "unit": "%",
-        "n": 98091,
-        "asOf": "2026-12-26"
+        "n": 100118,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -10557,10 +10533,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 294578,
+        "value": 295493,
         "unit": "DPS",
-        "n": 109656,
-        "asOf": "2026-12-26"
+        "n": 110790,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -11005,7 +10981,7 @@
     "survivability": {
       "tier": "A",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -11038,14 +11014,6 @@
       "author": "Porom",
       "source": "https://www.wowhead.com/news=384338/less-reliable-aoe-more-waiting-for-fun-arcane-mage-tier-set-review-for-patch-12-2",
       "summary": "Porom calls the set boring and wants it redesigned. Five more Arcane Salvo stacks, spent only at the maximum, mean fewer Arcane Barrages, fewer chances at Prismatic Bolt and less reliable area damage. The set's damage bonuses mostly replace nerfs made elsewhere, so Porom expects a roughly neutral result and a set worn only because it out-damages the alternatives."
-    },
-    "pendingRatings": {
-      "raid": {
-        "archon": {
-          "tier": "A",
-          "seen": "2026-12-27"
-        }
-      }
     }
   },
   {
@@ -11072,10 +11040,10 @@
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3688,
+        "value": 3691,
         "unit": "score",
-        "n": 9311,
-        "asOf": "2026-12-26"
+        "n": 9770,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -11083,8 +11051,8 @@
         "name": "Popularity",
         "value": 0.9,
         "unit": "%",
-        "n": 9311,
-        "asOf": "2026-12-26"
+        "n": 9770,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -11212,10 +11180,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 259884,
+        "value": 260760,
         "unit": "DPS",
-        "n": 6551,
-        "asOf": "2026-12-26"
+        "n": 6751,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -11590,10 +11558,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 334649,
+        "value": 340396,
         "unit": "DPS",
-        "n": 660,
-        "asOf": "2026-12-27"
+        "n": 664,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -11601,8 +11569,8 @@
         "name": "Popularity",
         "value": 0.3,
         "unit": "%",
-        "n": 660,
-        "asOf": "2026-12-27"
+        "n": 664,
+        "asOf": "2026-12-28"
       },
       {
         "source": "warcraftlogs",
@@ -11689,7 +11657,7 @@
     "survivability": {
       "tier": "A",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -11720,14 +11688,6 @@
       "author": "MejiroBright",
       "source": "https://eu.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/647937/13",
       "summary": "MejiroBright expects the shorter Meteor cooldown to favor Frostfire because its talents boost Meteor. This first look predates the December 10 changes to stored damage and the fix for the four-piece against a single enemy."
-    },
-    "pendingRatings": {
-      "raid": {
-        "archon": {
-          "tier": "A",
-          "seen": "2026-12-27"
-        }
-      }
     }
   },
   {
@@ -11739,7 +11699,7 @@
         "icyveins": "A",
         "method": "B",
         "wowhead": "B",
-        "archon": "S"
+        "archon": "A"
       },
       "mplus": {
         "icyveins": "B",
@@ -11754,10 +11714,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 333434,
+        "value": 335011,
         "unit": "DPS",
-        "n": 2392,
-        "asOf": "2026-12-27"
+        "n": 2350,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -11765,17 +11725,17 @@
         "name": "Popularity",
         "value": 1.2,
         "unit": "%",
-        "n": 2392,
-        "asOf": "2026-12-27"
+        "n": 2350,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3607,
+        "value": 3608,
         "unit": "score",
-        "n": 28528,
-        "asOf": "2026-12-26"
+        "n": 29436,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -11783,8 +11743,8 @@
         "name": "Popularity",
         "value": 2.8,
         "unit": "%",
-        "n": 28528,
-        "asOf": "2026-12-26"
+        "n": 29436,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -11922,10 +11882,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 292751,
+        "value": 293154,
         "unit": "DPS",
-        "n": 33778,
-        "asOf": "2026-12-26"
+        "n": 34238,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -12379,7 +12339,7 @@
     "survivability": {
       "tier": "C",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -12412,14 +12372,6 @@
       "author": "Rooseidon",
       "source": "https://us.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/2437755/54",
       "summary": "After the December 4 comet nerf, Rooseidon still enjoyed casting Frozen Orb more often but felt that focusing both bonuses on Orb favored Spellslinger too heavily over Frostfire."
-    },
-    "pendingRatings": {
-      "raid": {
-        "archon": {
-          "tier": "A",
-          "seen": "2026-12-27"
-        }
-      }
     }
   },
   {
@@ -12446,19 +12398,19 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 154577,
+        "value": 154654,
         "unit": "DPS",
-        "n": 4086,
-        "asOf": "2026-12-27"
+        "n": 4145,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 13.4,
+        "value": 13.8,
         "unit": "%",
-        "n": 4086,
-        "asOf": "2026-12-27"
+        "n": 4145,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -12466,17 +12418,17 @@
         "name": "M+ score (95th pct)",
         "value": 3662,
         "unit": "score",
-        "n": 16585,
-        "asOf": "2026-12-26"
+        "n": 17141,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "Popularity",
-        "value": 4.8,
+        "value": 4.9,
         "unit": "%",
-        "n": 16585,
-        "asOf": "2026-12-26"
+        "n": 17141,
+        "asOf": "2026-12-28"
       },
       {
         "source": "warcraftlogs",
@@ -12545,10 +12497,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 144221,
+        "value": 144441,
         "unit": "DPS",
-        "n": 16300,
-        "asOf": "2026-12-26"
+        "n": 16710,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -12970,7 +12922,7 @@
     "survivability": {
       "tier": "S",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -13019,37 +12971,37 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct HPS (Mythic)",
-        "value": 440990,
+        "value": 440844,
         "unit": "HPS",
-        "n": 5140,
-        "asOf": "2026-12-27"
+        "n": 5045,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 8.8,
+        "value": 8.7,
         "unit": "%",
-        "n": 5140,
-        "asOf": "2026-12-27"
+        "n": 5045,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3690,
+        "value": 3693,
         "unit": "score",
-        "n": 29123,
-        "asOf": "2026-12-27"
+        "n": 29959,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "Popularity",
-        "value": 8.5,
+        "value": 8.6,
         "unit": "%",
-        "n": 29123,
-        "asOf": "2026-12-27"
+        "n": 29959,
+        "asOf": "2026-12-28"
       },
       {
         "source": "warcraftlogs",
@@ -13136,10 +13088,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct HPS (Heroic)",
-        "value": 360068,
+        "value": 361469,
         "unit": "HPS",
-        "n": 28212,
-        "asOf": "2026-12-26"
+        "n": 28890,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -13561,7 +13513,7 @@
     "survivability": {
       "tier": "A",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -13623,10 +13575,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 340583,
+        "value": 341731,
         "unit": "DPS",
-        "n": 6451,
-        "asOf": "2026-12-27"
+        "n": 6360,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -13634,17 +13586,17 @@
         "name": "Popularity",
         "value": 3.2,
         "unit": "%",
-        "n": 6451,
-        "asOf": "2026-12-27"
+        "n": 6360,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3871,
+        "value": 3860,
         "unit": "score",
-        "n": 18440,
-        "asOf": "2026-12-26"
+        "n": 18837,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -13652,8 +13604,8 @@
         "name": "Popularity",
         "value": 1.8,
         "unit": "%",
-        "n": 18440,
-        "asOf": "2026-12-26"
+        "n": 18837,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -13799,10 +13751,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 286929,
+        "value": 287091,
         "unit": "DPS",
-        "n": 35544,
-        "asOf": "2026-12-26"
+        "n": 35799,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -14247,7 +14199,7 @@
     "survivability": {
       "tier": "A",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -14321,19 +14273,19 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct HPS (Mythic)",
-        "value": 401277,
+        "value": 401275,
         "unit": "HPS",
-        "n": 9273,
-        "asOf": "2026-12-27"
+        "n": 9118,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 15.9,
+        "value": 15.8,
         "unit": "%",
-        "n": 9273,
-        "asOf": "2026-12-27"
+        "n": 9118,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -14341,17 +14293,17 @@
         "name": "M+ score (95th pct)",
         "value": 4247,
         "unit": "score",
-        "n": 89292,
-        "asOf": "2026-12-27"
+        "n": 90984,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "Popularity",
-        "value": 26.1,
+        "value": 26,
         "unit": "%",
-        "n": 89292,
-        "asOf": "2026-12-27"
+        "n": 90984,
+        "asOf": "2026-12-28"
       },
       {
         "source": "warcraftlogs",
@@ -14438,10 +14390,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct HPS (Heroic)",
-        "value": 312971,
+        "value": 313039,
         "unit": "HPS",
-        "n": 58377,
-        "asOf": "2026-12-26"
+        "n": 58715,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -14863,7 +14815,7 @@
     "survivability": {
       "tier": "B",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -14886,6 +14838,14 @@
       "author": "Clarius",
       "source": "https://www.wowhead.com/news=384215/fun-but-needs-tweaks-holy-paladin-patch-12-2-tier-set-review",
       "summary": "Clarius finds the 4-set fun and strong: its two Holy Shocks act as normal ones and, with the PTR mana cost cut, make Beacon of Virtue worth pressing, though it rules out Beacon of Faith. The 2-set is mostly overhealing because it heals the Eternal Flame target, and a bug lets its storage exceed the 33% cap. He expects the set to make Herald of the Sun the pick in raid and M+."
+    },
+    "pendingRatings": {
+      "raid": {
+        "archon": {
+          "tier": "C",
+          "seen": "2026-12-28"
+        }
+      }
     }
   },
   {
@@ -14912,19 +14872,19 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 185652,
+        "value": 186158,
         "unit": "DPS",
-        "n": 4117,
-        "asOf": "2026-12-27"
+        "n": 3999,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 13.6,
+        "value": 13.3,
         "unit": "%",
-        "n": 4117,
-        "asOf": "2026-12-27"
+        "n": 3999,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -14932,17 +14892,17 @@
         "name": "M+ score (95th pct)",
         "value": 3810,
         "unit": "score",
-        "n": 79824,
-        "asOf": "2026-12-26"
+        "n": 82040,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "Popularity",
-        "value": 23.3,
+        "value": 23.4,
         "unit": "%",
-        "n": 79824,
-        "asOf": "2026-12-26"
+        "n": 82040,
+        "asOf": "2026-12-28"
       },
       {
         "source": "warcraftlogs",
@@ -15011,10 +14971,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 155844,
+        "value": 156373,
         "unit": "DPS",
-        "n": 29010,
-        "asOf": "2026-12-26"
+        "n": 29000,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -15434,9 +15394,9 @@
       }
     ],
     "survivability": {
-      "tier": "B",
+      "tier": "C",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -15485,28 +15445,28 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 344018,
+        "value": 345239,
         "unit": "DPS",
-        "n": 13032,
-        "asOf": "2026-12-27"
+        "n": 13124,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 6.5,
+        "value": 6.6,
         "unit": "%",
-        "n": 13032,
-        "asOf": "2026-12-27"
+        "n": 13124,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3957,
+        "value": 3968,
         "unit": "score",
-        "n": 102972,
-        "asOf": "2026-12-26"
+        "n": 105584,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -15514,8 +15474,8 @@
         "name": "Popularity",
         "value": 10.1,
         "unit": "%",
-        "n": 102972,
-        "asOf": "2026-12-26"
+        "n": 105584,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -15661,10 +15621,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 313228,
+        "value": 314552,
         "unit": "DPS",
-        "n": 150427,
-        "asOf": "2026-12-26"
+        "n": 151384,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -16109,7 +16069,7 @@
     "survivability": {
       "tier": "B",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -16168,10 +16128,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct HPS (Mythic)",
-        "value": 401360,
+        "value": 397549,
         "unit": "HPS",
-        "n": 477,
-        "asOf": "2026-12-27"
+        "n": 458,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -16179,26 +16139,26 @@
         "name": "Popularity",
         "value": 0.8,
         "unit": "%",
-        "n": 477,
-        "asOf": "2026-12-27"
+        "n": 458,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3808,
+        "value": 3795,
         "unit": "score",
-        "n": 20429,
-        "asOf": "2026-12-27"
+        "n": 21271,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "Popularity",
-        "value": 6,
+        "value": 6.1,
         "unit": "%",
-        "n": 20429,
-        "asOf": "2026-12-27"
+        "n": 21271,
+        "asOf": "2026-12-28"
       },
       {
         "source": "warcraftlogs",
@@ -16285,10 +16245,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct HPS (Heroic)",
-        "value": 271716,
+        "value": 272045,
         "unit": "HPS",
-        "n": 7243,
-        "asOf": "2026-12-26"
+        "n": 7365,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -16712,7 +16672,7 @@
     "survivability": {
       "tier": "C",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -16735,6 +16695,14 @@
       "author": "LBNinja7",
       "source": "https://youtu.be/1NlIHBC-gh8?t=1741",
       "summary": "LBNinja7 gives this set top marks for excitement among the seven healer sets. Void Shield lets the next Shadow Word: Death count as an execute on any target and summons a Voidwraith that hits hard on arrival, so it works well beyond low-health enemies, but it asks for constant attention to procs and targets. Power is rated 4 out of 5, loosely, because its share of Atonement healing is hard to read from logs. Mostly Mythic+ testing."
+    },
+    "pendingRatings": {
+      "raid": {
+        "archon": {
+          "tier": "C",
+          "seen": "2026-12-28"
+        }
+      }
     }
   },
   {
@@ -16772,28 +16740,28 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct HPS (Mythic)",
-        "value": 450115,
+        "value": 450455,
         "unit": "HPS",
-        "n": 16100,
-        "asOf": "2026-12-27"
+        "n": 16115,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 27.7,
+        "value": 27.9,
         "unit": "%",
-        "n": 16100,
-        "asOf": "2026-12-27"
+        "n": 16115,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3801,
+        "value": 3803,
         "unit": "score",
-        "n": 73642,
-        "asOf": "2026-12-27"
+        "n": 75116,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -16801,8 +16769,8 @@
         "name": "Popularity",
         "value": 21.5,
         "unit": "%",
-        "n": 73642,
-        "asOf": "2026-12-27"
+        "n": 75116,
+        "asOf": "2026-12-28"
       },
       {
         "source": "warcraftlogs",
@@ -16889,10 +16857,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct HPS (Heroic)",
-        "value": 381753,
+        "value": 382449,
         "unit": "HPS",
-        "n": 99001,
-        "asOf": "2026-12-26"
+        "n": 100026,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -17314,7 +17282,7 @@
     "survivability": {
       "tier": "S",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -17374,37 +17342,37 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 337719,
+        "value": 339067,
         "unit": "DPS",
-        "n": 6918,
-        "asOf": "2026-12-27"
+        "n": 6753,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 3.5,
+        "value": 3.4,
         "unit": "%",
-        "n": 6918,
-        "asOf": "2026-12-27"
+        "n": 6753,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3710,
+        "value": 3719,
         "unit": "score",
-        "n": 27849,
-        "asOf": "2026-12-26"
+        "n": 28904,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "Popularity",
-        "value": 2.7,
+        "value": 2.8,
         "unit": "%",
-        "n": 27849,
-        "asOf": "2026-12-26"
+        "n": 28904,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -17550,10 +17518,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 294933,
+        "value": 296211,
         "unit": "DPS",
-        "n": 38675,
-        "asOf": "2026-12-26"
+        "n": 39133,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -17998,7 +17966,7 @@
     "survivability": {
       "tier": "B",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -18042,7 +18010,7 @@
         "icyveins": "A+",
         "method": "B",
         "wowhead": "A",
-        "archon": "S"
+        "archon": "A"
       },
       "mplus": {
         "icyveins": "S+",
@@ -18057,10 +18025,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 334991,
+        "value": 336928,
         "unit": "DPS",
-        "n": 4279,
-        "asOf": "2026-12-27"
+        "n": 4104,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -18068,8 +18036,8 @@
         "name": "Popularity",
         "value": 2.1,
         "unit": "%",
-        "n": 4279,
-        "asOf": "2026-12-27"
+        "n": 4104,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -18077,8 +18045,8 @@
         "name": "M+ score (95th pct)",
         "value": 3989,
         "unit": "score",
-        "n": 14264,
-        "asOf": "2026-12-26"
+        "n": 14538,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -18086,8 +18054,8 @@
         "name": "Popularity",
         "value": 1.4,
         "unit": "%",
-        "n": 14264,
-        "asOf": "2026-12-26"
+        "n": 14538,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -18223,10 +18191,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 288024,
+        "value": 289748,
         "unit": "DPS",
-        "n": 12538,
-        "asOf": "2026-12-26"
+        "n": 12625,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -18671,7 +18639,7 @@
     "survivability": {
       "tier": "A",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -18704,14 +18672,6 @@
       "author": "Whispyr",
       "source": "https://youtu.be/oWNsluNM3FA?t=33",
       "summary": "Whispyr liked the Shiv resets and found the set strong against one target. In larger pulls, he found that Void Wave contributed too little. He tested before the December 10 increase of 20% to Void Wave damage."
-    },
-    "pendingRatings": {
-      "raid": {
-        "archon": {
-          "tier": "A",
-          "seen": "2026-12-27"
-        }
-      }
     }
   },
   {
@@ -18723,7 +18683,7 @@
         "icyveins": "B",
         "method": "B",
         "wowhead": "C",
-        "archon": "B"
+        "archon": "C"
       },
       "mplus": {
         "icyveins": "S",
@@ -18749,10 +18709,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 310787,
+        "value": 312050,
         "unit": "DPS",
-        "n": 382,
-        "asOf": "2026-12-27"
+        "n": 360,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -18760,17 +18720,17 @@
         "name": "Popularity",
         "value": 0.2,
         "unit": "%",
-        "n": 382,
-        "asOf": "2026-12-27"
+        "n": 360,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3668,
+        "value": 3659,
         "unit": "score",
-        "n": 3360,
-        "asOf": "2026-12-26"
+        "n": 3396,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -18778,8 +18738,8 @@
         "name": "Popularity",
         "value": 0.3,
         "unit": "%",
-        "n": 3360,
-        "asOf": "2026-12-26"
+        "n": 3396,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -18915,10 +18875,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 257358,
+        "value": 256698,
         "unit": "DPS",
-        "n": 3563,
-        "asOf": "2026-12-26"
+        "n": 3564,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -19365,7 +19325,7 @@
     "survivability": {
       "tier": "A",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -19390,14 +19350,6 @@
         "2": 250293,
         "3": 350611,
         "5": 471962
-      }
-    },
-    "pendingRatings": {
-      "raid": {
-        "archon": {
-          "tier": "C",
-          "seen": "2026-12-27"
-        }
       }
     }
   },
@@ -19425,28 +19377,28 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 344082,
+        "value": 345178,
         "unit": "DPS",
-        "n": 10887,
-        "asOf": "2026-12-27"
+        "n": 10857,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 5.4,
+        "value": 5.5,
         "unit": "%",
-        "n": 10887,
-        "asOf": "2026-12-27"
+        "n": 10857,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 4207,
+        "value": 4208,
         "unit": "score",
-        "n": 97234,
-        "asOf": "2026-12-26"
+        "n": 99128,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -19454,8 +19406,8 @@
         "name": "Popularity",
         "value": 9.5,
         "unit": "%",
-        "n": 97234,
-        "asOf": "2026-12-26"
+        "n": 99128,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -19601,10 +19553,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 302724,
+        "value": 303241,
         "unit": "DPS",
-        "n": 87267,
-        "asOf": "2026-12-26"
+        "n": 88254,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -20049,7 +20001,7 @@
     "survivability": {
       "tier": "A",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -20093,7 +20045,7 @@
         "icyveins": "B",
         "method": "B",
         "wowhead": "B",
-        "archon": "A"
+        "archon": "B"
       },
       "mplus": {
         "icyveins": "S+",
@@ -20108,37 +20060,37 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 322154,
+        "value": 324400,
         "unit": "DPS",
-        "n": 9540,
-        "asOf": "2026-12-27"
+        "n": 9355,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 4.8,
+        "value": 4.7,
         "unit": "%",
-        "n": 9540,
-        "asOf": "2026-12-27"
+        "n": 9355,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 4226,
+        "value": 4236,
         "unit": "score",
-        "n": 89600,
-        "asOf": "2026-12-26"
+        "n": 91226,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "Popularity",
-        "value": 8.8,
+        "value": 8.7,
         "unit": "%",
-        "n": 89600,
-        "asOf": "2026-12-26"
+        "n": 91226,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -20284,10 +20236,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 278210,
+        "value": 279192,
         "unit": "DPS",
-        "n": 68591,
-        "asOf": "2026-12-26"
+        "n": 69198,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -20732,7 +20684,7 @@
     "survivability": {
       "tier": "S",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -20765,14 +20717,6 @@
       "author": "HawkCorrigan",
       "source": "https://www.wowhead.com/news=384293/boring-uninspired-and-just-plain-weak-elemental-shaman-tier-set-review-for-patch",
       "summary": "HawkCorrigan calls the set weak and dull: a rerun of the Season 1 idea on a less interesting spell that removes rotational decisions, makes holding Void Surge procs awkward, and wastes Lava Burst recharge for Stormbringer. On current tuning he puts it at about 5% DPS in total, only worth equipping over a Mythic Season 2 set at full Mythic, and hopes it is scrapped and remade."
-    },
-    "pendingRatings": {
-      "raid": {
-        "archon": {
-          "tier": "B",
-          "seen": "2026-12-27"
-        }
-      }
     }
   },
   {
@@ -20784,7 +20728,7 @@
         "icyveins": "B",
         "method": "C",
         "wowhead": "B",
-        "archon": "S"
+        "archon": "A"
       },
       "mplus": {
         "icyveins": "A",
@@ -20812,10 +20756,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 330763,
+        "value": 331105,
         "unit": "DPS",
-        "n": 2842,
-        "asOf": "2026-12-27"
+        "n": 2869,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -20823,17 +20767,17 @@
         "name": "Popularity",
         "value": 1.4,
         "unit": "%",
-        "n": 2842,
-        "asOf": "2026-12-27"
+        "n": 2869,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3892,
+        "value": 3893,
         "unit": "score",
-        "n": 25005,
-        "asOf": "2026-12-26"
+        "n": 26113,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -20841,8 +20785,8 @@
         "name": "Popularity",
         "value": 2.5,
         "unit": "%",
-        "n": 25005,
-        "asOf": "2026-12-26"
+        "n": 26113,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -20988,10 +20932,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 290196,
+        "value": 290827,
         "unit": "DPS",
-        "n": 24908,
-        "asOf": "2026-12-26"
+        "n": 25342,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -21436,7 +21380,7 @@
     "survivability": {
       "tier": "S",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -21461,14 +21405,6 @@
         "2": 264139,
         "3": 180866,
         "5": 552121
-      }
-    },
-    "pendingRatings": {
-      "raid": {
-        "archon": {
-          "tier": "A",
-          "seen": "2026-12-27"
-        }
       }
     }
   },
@@ -21509,37 +21445,37 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct HPS (Mythic)",
-        "value": 391957,
+        "value": 390937,
         "unit": "HPS",
-        "n": 11409,
-        "asOf": "2026-12-27"
+        "n": 11270,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 19.6,
+        "value": 19.5,
         "unit": "%",
-        "n": 11409,
-        "asOf": "2026-12-27"
+        "n": 11270,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 4051,
+        "value": 4062,
         "unit": "score",
-        "n": 78607,
-        "asOf": "2026-12-27"
+        "n": 80062,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "Popularity",
-        "value": 23,
+        "value": 22.9,
         "unit": "%",
-        "n": 78607,
-        "asOf": "2026-12-27"
+        "n": 80062,
+        "asOf": "2026-12-28"
       },
       {
         "source": "warcraftlogs",
@@ -21626,10 +21562,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct HPS (Heroic)",
-        "value": 336662,
+        "value": 337055,
         "unit": "HPS",
-        "n": 72277,
-        "asOf": "2026-12-26"
+        "n": 72602,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -22051,7 +21987,7 @@
     "survivability": {
       "tier": "A",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -22085,7 +22021,7 @@
         "icyveins": "A",
         "method": "B",
         "wowhead": "B",
-        "archon": "S"
+        "archon": "A"
       },
       "mplus": {
         "icyveins": "B",
@@ -22111,10 +22047,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 335905,
+        "value": 335902,
         "unit": "DPS",
-        "n": 5678,
-        "asOf": "2026-12-27"
+        "n": 5629,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -22122,17 +22058,17 @@
         "name": "Popularity",
         "value": 2.8,
         "unit": "%",
-        "n": 5678,
-        "asOf": "2026-12-27"
+        "n": 5629,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3591,
+        "value": 3606,
         "unit": "score",
-        "n": 12435,
-        "asOf": "2026-12-26"
+        "n": 12883,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -22140,8 +22076,8 @@
         "name": "Popularity",
         "value": 1.2,
         "unit": "%",
-        "n": 12435,
-        "asOf": "2026-12-26"
+        "n": 12883,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -22279,10 +22215,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 304921,
+        "value": 305913,
         "unit": "DPS",
-        "n": 18365,
-        "asOf": "2026-12-26"
+        "n": 18566,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -22735,7 +22671,7 @@
     "survivability": {
       "tier": "B",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -22767,14 +22703,6 @@
       "author": "Cherry",
       "source": "https://eu.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/647937/15",
       "summary": "Cherry liked the extra Darkglare from Dark Harvest in high Mythic+ keys. It helps keep damage going between major cooldowns."
-    },
-    "pendingRatings": {
-      "raid": {
-        "archon": {
-          "tier": "A",
-          "seen": "2026-12-27"
-        }
-      }
     }
   },
   {
@@ -22801,28 +22729,28 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 338727,
+        "value": 339645,
         "unit": "DPS",
-        "n": 16039,
-        "asOf": "2026-12-27"
+        "n": 15959,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 8,
+        "value": 8.1,
         "unit": "%",
-        "n": 16039,
-        "asOf": "2026-12-27"
+        "n": 15959,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3832,
+        "value": 3834,
         "unit": "score",
-        "n": 71380,
-        "asOf": "2026-12-26"
+        "n": 72940,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -22830,8 +22758,8 @@
         "name": "Popularity",
         "value": 7,
         "unit": "%",
-        "n": 71380,
-        "asOf": "2026-12-26"
+        "n": 72940,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -22977,10 +22905,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 302489,
+        "value": 303819,
         "unit": "DPS",
-        "n": 107892,
-        "asOf": "2026-12-26"
+        "n": 108877,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -23425,7 +23353,7 @@
     "survivability": {
       "tier": "B",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -23483,10 +23411,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 317687,
+        "value": 322330,
         "unit": "DPS",
-        "n": 1643,
-        "asOf": "2026-12-27"
+        "n": 1587,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -23494,17 +23422,17 @@
         "name": "Popularity",
         "value": 0.8,
         "unit": "%",
-        "n": 1643,
-        "asOf": "2026-12-27"
+        "n": 1587,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3553,
+        "value": 3554,
         "unit": "score",
-        "n": 12436,
-        "asOf": "2026-12-26"
+        "n": 12801,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -23512,8 +23440,8 @@
         "name": "Popularity",
         "value": 1.2,
         "unit": "%",
-        "n": 12436,
-        "asOf": "2026-12-26"
+        "n": 12801,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -23659,10 +23587,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 272152,
+        "value": 274180,
         "unit": "DPS",
-        "n": 13294,
-        "asOf": "2026-12-26"
+        "n": 13442,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -24108,7 +24036,7 @@
     "survivability": {
       "tier": "C",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Ranged",
@@ -24167,10 +24095,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 337360,
+        "value": 337686,
         "unit": "DPS",
-        "n": 16261,
-        "asOf": "2026-12-27"
+        "n": 16117,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
@@ -24178,17 +24106,17 @@
         "name": "Popularity",
         "value": 8.1,
         "unit": "%",
-        "n": 16261,
-        "asOf": "2026-12-27"
+        "n": 16117,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 4251,
+        "value": 4252,
         "unit": "score",
-        "n": 85710,
-        "asOf": "2026-12-26"
+        "n": 87591,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
@@ -24196,8 +24124,8 @@
         "name": "Popularity",
         "value": 8.4,
         "unit": "%",
-        "n": 85710,
-        "asOf": "2026-12-26"
+        "n": 87591,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -24343,10 +24271,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 305377,
+        "value": 306286,
         "unit": "DPS",
-        "n": 100271,
-        "asOf": "2026-12-26"
+        "n": 101163,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -24791,7 +24719,7 @@
     "survivability": {
       "tier": "B",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -24824,6 +24752,14 @@
       "author": "Funnynin",
       "source": "https://us.forums.blizzard.com/en/wow/t/feedback-midnight-season-3-tier-set-design/2437755/46",
       "summary": "Funnynin expects Void Burn detonations to work well against packs but offer much less on a lone boss. Saving Colossus Smash for the next pull also means going without fresh stacks in the meantime."
+    },
+    "pendingRatings": {
+      "raid": {
+        "archon": {
+          "tier": "A",
+          "seen": "2026-12-28"
+        }
+      }
     }
   },
   {
@@ -24835,7 +24771,7 @@
         "icyveins": "C",
         "method": "B",
         "wowhead": "C",
-        "archon": "A"
+        "archon": "B"
       },
       "mplus": {
         "icyveins": "A",
@@ -24850,37 +24786,37 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 322763,
+        "value": 322799,
         "unit": "DPS",
-        "n": 1316,
-        "asOf": "2026-12-27"
+        "n": 1276,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 0.7,
+        "value": 0.6,
         "unit": "%",
-        "n": 1316,
-        "asOf": "2026-12-27"
+        "n": 1276,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3722,
+        "value": 3736,
         "unit": "score",
-        "n": 19788,
-        "asOf": "2026-12-26"
+        "n": 20377,
+        "asOf": "2026-12-27"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "Popularity",
-        "value": 1.9,
+        "value": 2,
         "unit": "%",
-        "n": 19788,
-        "asOf": "2026-12-26"
+        "n": 20377,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -25026,10 +24962,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 264265,
+        "value": 264783,
         "unit": "DPS",
-        "n": 23671,
-        "asOf": "2026-12-26"
+        "n": 24060,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -25474,7 +25410,7 @@
     "survivability": {
       "tier": "B",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",
@@ -25507,14 +25443,6 @@
       "author": "Tpek",
       "source": "https://us.forums.blizzard.com/en/wow/t/122-warrior-feedback-addendum/2446024",
       "summary": "After the multi-target fix, Tpek often held Recklessness for Avatar. The set brings Recklessness back sooner while Avatar and Bladestorm keep their usual timing, so the extra cooldown reduction can go unused."
-    },
-    "pendingRatings": {
-      "raid": {
-        "archon": {
-          "tier": "B",
-          "seen": "2026-12-27"
-        }
-      }
     }
   },
   {
@@ -25561,37 +25489,37 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Mythic)",
-        "value": 180192,
+        "value": 180719,
         "unit": "DPS",
-        "n": 2629,
-        "asOf": "2026-12-27"
+        "n": 2590,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "raid",
         "name": "Popularity",
-        "value": 8.7,
+        "value": 8.6,
         "unit": "%",
-        "n": 2629,
-        "asOf": "2026-12-27"
+        "n": 2590,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "M+ score (95th pct)",
-        "value": 3742,
+        "value": 3734,
         "unit": "score",
-        "n": 43258,
-        "asOf": "2026-12-26"
+        "n": 44769,
+        "asOf": "2026-12-28"
       },
       {
         "source": "archon",
         "bracket": "mplus",
         "name": "Popularity",
-        "value": 12.6,
+        "value": 12.8,
         "unit": "%",
-        "n": 43258,
-        "asOf": "2026-12-26"
+        "n": 44769,
+        "asOf": "2026-12-28"
       },
       {
         "source": "warcraftlogs",
@@ -25650,10 +25578,10 @@
         "source": "archon",
         "bracket": "raid",
         "name": "95th pct DPS (Heroic)",
-        "value": 163632,
+        "value": 165352,
         "unit": "DPS",
-        "n": 28622,
-        "asOf": "2026-12-26"
+        "n": 29068,
+        "asOf": "2026-12-27"
       },
       {
         "source": "warcraftlogs",
@@ -26073,9 +26001,9 @@
       }
     ],
     "survivability": {
-      "tier": "S",
+      "tier": "A",
       "source": "archon",
-      "asOf": "2026-12-27"
+      "asOf": "2026-12-28"
     },
     "playstyle": {
       "range": "Melee",

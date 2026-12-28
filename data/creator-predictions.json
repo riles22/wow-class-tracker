@@ -1291,6 +1291,157 @@
           "supersededAtFreeze": false
         }
       ]
+    },
+    {
+      "id": "petko-qSWGUckhKrs-2026-12-27",
+      "label": "Petko — 2026-12-27 first Season 3 Mythic+ tier list from the 12.2 PTR",
+      "creator": "Petko",
+      "season": "s3",
+      "date": "2026-12-27",
+      "capturedAt": "2026-12-28",
+      "scope": {
+        "brackets": [
+          "mplus"
+        ],
+        "roles": [
+          "DPS",
+          "Healer",
+          "Tank"
+        ],
+        "keys": [
+          "Evoker|Augmentation",
+          "Shaman|Enhancement",
+          "Druid|Balance",
+          "Rogue|Subtlety",
+          "Monk|Mistweaver",
+          "Shaman|Restoration",
+          "Hunter|Marksmanship",
+          "Warrior|Fury",
+          "Priest|Holy",
+          "Demon Hunter|Vengeance"
+        ]
+      },
+      "scopeNote": "The first of a weekly series, for the highest keys only, from four weeks of PTR play, logs and talks with other players, before the new legendary could be tested. Petko expects more than a month of changes before launch. The list is on screen and cannot be read from a transcript, so only placements spoken with a tier are captured, plus three specs held back aloud. Specs ranked in words without a tier (for example Retribution among the top five, Havoc the worst damage spec, Blood and Protection Paladin the best tanks) are absent rather than reconstructed. nativeOrder holds only the tiers the audio names for a spec.",
+      "nativeOrder": [
+        "GOAT",
+        "A+",
+        "A"
+      ],
+      "pages": [
+        {
+          "url": "https://youtu.be/qSWGUckhKrs",
+          "published": "2026-12-27",
+          "snapshot": "2026-12-28"
+        }
+      ],
+      "rows": [
+        {
+          "key": "Evoker|Augmentation",
+          "bracket": "mplus",
+          "tier": "GOAT",
+          "date": "2026-12-27",
+          "url": "https://youtu.be/qSWGUckhKrs?t=4445",
+          "context": "12.2 PTR — first Season 3 Mythic+ tier list, creator's own placement after about four weeks of PTR keys and logs",
+          "text": "Explicit: Augmentation is the GOAT, the highest-damage spec in the game and not close, thanks to the new set.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Shaman|Enhancement",
+          "bracket": "mplus",
+          "tier": "GOAT",
+          "date": "2026-12-27",
+          "url": "https://youtu.be/qSWGUckhKrs?t=4342",
+          "context": "12.2 PTR — first Season 3 Mythic+ tier list, creator's own placement after about four weeks of PTR keys and logs",
+          "text": "Explicit: Enhancement is one of the GOAT specs and stands at the top of the list already, mainly because of the Doom Winds rework.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Druid|Balance",
+          "bracket": "mplus",
+          "tier": "A+",
+          "date": "2026-12-27",
+          "url": "https://youtu.be/qSWGUckhKrs?t=3423",
+          "context": "12.2 PTR — first Season 3 Mythic+ tier list, creator's own placement after about four weeks of PTR keys and logs",
+          "text": "Explicit: Balance is next on the A+ tier; its area damage is very strong and its single target on the low side.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Rogue|Subtlety",
+          "bracket": "mplus",
+          "tier": "A+",
+          "date": "2026-12-27",
+          "url": "https://youtu.be/qSWGUckhKrs?t=3641",
+          "context": "12.2 PTR — first Season 3 Mythic+ tier list, creator's own placement after about four weeks of PTR keys and logs",
+          "text": "Explicit: Subtlety probably has the highest burst of the A+ tier it is placed in, after two nerfs.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Monk|Mistweaver",
+          "bracket": "mplus",
+          "tier": "A+",
+          "date": "2026-12-27",
+          "url": "https://youtu.be/qSWGUckhKrs?t=3920",
+          "context": "12.2 PTR — first Season 3 Mythic+ tier list, creator's own placement after about four weeks of PTR keys and logs",
+          "text": "Explicit: Mistweaver and Restoration Shaman are considered A+ tier; a thin toolkit keeps Mistweaver below the leading healers.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Shaman|Restoration",
+          "bracket": "mplus",
+          "tier": "A+",
+          "date": "2026-12-27",
+          "url": "https://youtu.be/qSWGUckhKrs?t=3920",
+          "context": "12.2 PTR — first Season 3 Mythic+ tier list, creator's own placement after about four weeks of PTR keys and logs",
+          "text": "Explicit: Mistweaver and Restoration Shaman are considered A+ tier; Restoration Shaman is tied to physical groups.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Hunter|Marksmanship",
+          "bracket": "mplus",
+          "tier": "A",
+          "date": "2026-12-27",
+          "url": "https://youtu.be/qSWGUckhKrs?t=1635",
+          "context": "12.2 PTR — first Season 3 Mythic+ tier list, creator's own placement after about four weeks of PTR keys and logs",
+          "text": "Explicit: asked whether Marksmanship deserves B tier, the answer is definitely A, only because of its burst.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Warrior|Fury",
+          "bracket": "mplus",
+          "tier": null,
+          "reason": "Conditional: left unplaced until a second build is tested, with B named as the likely tier.",
+          "conditional": true,
+          "date": "2026-12-27",
+          "url": "https://youtu.be/qSWGUckhKrs?t=1454",
+          "context": "12.2 PTR — first Season 3 Mythic+ tier list, creator's own placement after about four weeks of PTR keys and logs",
+          "text": "Fury is left in an unsure group; if it had to be placed this week it would most likely be B.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Priest|Holy",
+          "bracket": "mplus",
+          "tier": null,
+          "reason": "Conditional: held in a bug group outside the list; C is named only for the case of a fix without compensation.",
+          "conditional": true,
+          "date": "2026-12-27",
+          "url": "https://youtu.be/qSWGUckhKrs?t=602",
+          "context": "12.2 PTR — first Season 3 Mythic+ tier list, creator's own placement after about four weeks of PTR keys and logs",
+          "text": "Holy Priest is put in a bug group: it heals far more than intended. Fixed without buffs, it would probably end up in C.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Demon Hunter|Vengeance",
+          "bracket": "mplus",
+          "tier": null,
+          "reason": "Conditional: held in a bug group outside the list until the bugs are fixed.",
+          "conditional": true,
+          "date": "2026-12-27",
+          "url": "https://youtu.be/qSWGUckhKrs?t=2720",
+          "context": "12.2 PTR — first Season 3 Mythic+ tier list, creator's own placement after about four weeks of PTR keys and logs",
+          "text": "Vengeance is put in a bug group: it looks really good, but bugs around the set give it more survivability than it should have.",
+          "supersededAtFreeze": false
+        }
+      ]
     }
   ]
 }

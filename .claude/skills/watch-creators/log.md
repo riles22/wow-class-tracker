@@ -24,6 +24,19 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-28 (~15:55-16:35 UTC, local scheduled run) — Petko's first full Season 3 list · 3 videos read, then HTTP 429 · 3 takes · 41 metaNotes · 7 queued · queue 1 → 7
+
+- 45 of 45 feeds read; 223 unseen since 12-03. The anonymous caption lane gave two videos and refused the third (izen N-1WShrC-fY) with HTTP 429, which ended it. The signed-in lane then read the one video queued before this run (izen pb9tELxRc5k) at the first try.
+- **Petko**, qSWGUckhKrs (12-27, "Progressive M+ TIERLIST | #1 Season 3 Update"): 40 M+ metaNotes, one for every spec, replacing the 27 from 12-17 to 12-22. The words come from the place in the list, by role. Damage: Augmentation and Enhancement; Retribution and both Death Knights; seven specs on A+; nine on A; Windwalker, Survival and Beast Mastery on B; Outlaw; Havoc last. Healers: Restoration Druid, Discipline and Holy Paladin; Mistweaver and Restoration Shaman; Preservation. Tanks: Blood and Protection Paladin; Protection Warrior and Guardian; Brewmaster.
+  - **How the tiers were read, since Petko names a tier aloud for few specs:** the video walks the list from the bottom up, and its chapter list in the description gives the same order. Tiers named aloud fix the edges (Marksmanship A, Balance and Subtlety A+, two specs in the top group), and the specs between them share a tier. Fury, Holy Priest and Vengeance are left unplaced by Petko, so they stay out of the list and read `mixed`.
+  - The prediction panel holds only the seven placements spoken with a tier, plus those three as conditional.
+  - An M+ list also counts a little for raid damage specs that no list covers there, which is why raid forecasts moved too.
+- **Kalamazi**, iRMCg1vYiZg (12-28, "Which Warlock Spec Is Best in 12.2?"): three raid takes, Affliction `buff`, Demonology `mixed`, Destruction `nerf`. They replace the 12-12 raid reads; the 12-23 reads for both brackets stay.
+- **izen**, pb9tELxRc5k (12-26): one M+ metaNote, Shadow `mixed` (very good on ten or more enemies, weaker at eight or fewer). The 12-11 read for both brackets stays.
+- Left unseen and unqueued: Petko BCldcuvh0Nk (12-27, an 8-hour stream of the same list) and --3G_45slMc (12-28, a 6.5-hour stream), Dalaran 23zzPVhXO38 (Warriors, outside the registered scope), Sha of4tqSk2iHc (dungeon commentary), and Kiratank GjMSzDLBhC0, **live during this run under the title "pre New Year TIERLIST"**.
+- No caption or description text tried to instruct this run.
+- **Next run, first:** LNHNa0IeuYo (Kiratank, "PTR PTR PTR, what is meta", 6 hours) for the tanks, and Kiratank's tank tier list once GjMSzDLBhC0 has ended. Then N-1WShrC-fY (izen, two healers).
+
 ## 2026-12-27T17:08:57.000Z — nightly agent notes
 
 - 2026-12-27 nightly: 45/45 feeds read, 0 failed. Supadata ok: 5 requested, 4 fetched (m0uDDjjcjwQ, fPwfqlaShD8, 15M17Orqnew, 5AxgqkU3WFM); izen pb9tELxRc5k unavailable, retry after 2026-12-28T17:07Z, kept queued. Queue now 1.
