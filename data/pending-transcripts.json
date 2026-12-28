@@ -2,41 +2,6 @@
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
   "videos": [
     {
-      "id": "N-1WShrC-fY",
-      "creator": "izen (Izenhart)",
-      "title": "Midnight Season 3's Best Spec Gameplay Changes | The 2 Healers Faceoff",
-      "published": "2026-12-27",
-      "queuedAt": "2026-12-28"
-    },
-    {
-      "id": "LNHNa0IeuYo",
-      "creator": "Kiratank",
-      "title": "PTR PTR PTR, what is meta !KiraUI Updated. | !site",
-      "published": "2026-12-28",
-      "queuedAt": "2026-12-28"
-    },
-    {
-      "id": "H-gGXG3_fsU",
-      "creator": "Kiratank",
-      "title": "Does VDH Outdamage Prot Warrior? | +19 The Stonecore | Vengeance Demon Hunter PoV | Season 3 PTR",
-      "published": "2026-12-28",
-      "queuedAt": "2026-12-28"
-    },
-    {
-      "id": "ExYWQ6LoKz0",
-      "creator": "Kiratank",
-      "title": "How Is Prot Pally This Tanky? | +19 Sanguine Depths | Protection Paladin PoV | Season 3 PTR",
-      "published": "2026-12-28",
-      "queuedAt": "2026-12-28"
-    },
-    {
-      "id": "EVw3Qwh7viE",
-      "creator": "Kiratank",
-      "title": "Last Bear`s damage buff didn't change anything? | +19 Iron Docks | Guardian Druid PoV | Season 3 PTR",
-      "published": "2026-12-27",
-      "queuedAt": "2026-12-28"
-    },
-    {
       "id": "9AyniPgMAG4",
       "creator": "Sha",
       "title": "PTR Tanking | Brew + DK",
@@ -44,10 +9,17 @@
       "queuedAt": "2026-12-28"
     },
     {
-      "id": "vli6-jnYeyc",
+      "id": "4W2Ju64Iu68",
+      "creator": "Harrek",
+      "title": "We Need To Talk About The Tierset - Restoration Shaman Midnight Season 3",
+      "published": "2026-12-28",
+      "queuedAt": "2026-12-28"
+    },
+    {
+      "id": "MjjpwcxjhYU",
       "creator": "Dalaran Gaming",
-      "title": "PATCH 12.2 PTR! ONLY PLAYING THE MOST FUN SPECS OF S3 - World of Warcraft (Livestream)",
-      "published": "2026-12-27",
+      "title": "5 Specs That Are Actually SO Fun in WoW Midnight 12.2",
+      "published": "2026-12-28",
       "queuedAt": "2026-12-28"
     }
   ],
@@ -3789,6 +3761,48 @@
       "title": "PTR Tanking | War + Brew",
       "reason": "3.5h PTR key stream (2026-12-27) that repeats his 2026-12-26 reads: Protection Warrior probably strongest, Warrior and Blood the safer meta picks, Brewmaster with no reason to be brought and a broken energy rhythm. Hero-tree and dungeon-route talk otherwise; no new standing read.",
       "verifiedAt": "2026-12-27"
+    },
+    {
+      "id": "N-1WShrC-fY",
+      "creator": "izen (Izenhart)",
+      "title": "Midnight Season 3's Best Spec Gameplay Changes | The 2 Healers Faceoff",
+      "reason": "Transcript read in full (Supadata, 610 chunks, 2026-12-28 nightly): a gameplay-change walkthrough of Restoration Druid and Holy Paladin from live to the 12.2 PTR (hero-talent switches, tier-set mechanics, cast counts). Every comparison is within one spec; the only cross-spec remark is PTR play rate in high keys, which is not a standing read.",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "id": "LNHNa0IeuYo",
+      "creator": "Kiratank",
+      "title": "PTR PTR PTR, what is meta !KiraUI Updated. | !site",
+      "reason": "Transcript read (Supadata, 3,028 chunks, 2026-12-28 nightly): a 6h PTR key-run stream with chat asides (favourite tank, a Vengeance bug, an Evoker damage aside). He says a tier list will come separately; no comparative verdict in this stream.",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "id": "H-gGXG3_fsU",
+      "creator": "Kiratank",
+      "title": "Does VDH Outdamage Prot Warrior? | +19 The Stonecore | Vengeance Demon Hunter PoV | Season 3 PTR",
+      "reason": "Transcript read in full (Supadata, 392 chunks, 2026-12-28 nightly): a +19 Vengeance key-run cut. Commentary is a bug complaint (about 6% less damage dealt and 6% more taken on PTR) and one-word chat replies; no standing read. A bug explainer yields no take.",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "id": "ExYWQ6LoKz0",
+      "creator": "Kiratank",
+      "title": "How Is Prot Pally This Tanky? | +19 Sanguine Depths | Protection Paladin PoV | Season 3 PTR",
+      "reason": "Transcript read in full (Supadata, 355 chunks, 2026-12-28 nightly): a +19 Protection Paladin key-run cut with party voice and chat asides (a Shadow Priest question outside his scope); no Protection Paladin verdict against other tanks.",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "id": "EVw3Qwh7viE",
+      "creator": "Kiratank",
+      "title": "Last Bear`s damage buff didn't change anything? | +19 Iron Docks | Guardian Druid PoV | Season 3 PTR",
+      "reason": "Transcript read in full (Supadata, 368 chunks, 2026-12-28 nightly): a +19 Guardian key-run cut; its one passage is the same cross-role 'looking strong on PTR' chat list he gave on 12-26 (already skipped as a list-mention), with no Guardian verdict.",
+      "verifiedAt": "2026-12-28"
+    },
+    {
+      "id": "vli6-jnYeyc",
+      "creator": "Dalaran Gaming",
+      "title": "PATCH 12.2 PTR! ONLY PLAYING THE MOST FUN SPECS OF S3 - World of Warcraft (Livestream)",
+      "reason": "Transcript read (Supadata, 2,448 chunks, 2026-12-28 nightly): a 2h PTR key-run livestream on Augmentation Evoker, Arms Warrior and Mistweaver Monk (all outside his registered classes) about how the specs feel; no strength read on a spec in his scope.",
+      "verifiedAt": "2026-12-28"
     }
   ],
   "seen": [

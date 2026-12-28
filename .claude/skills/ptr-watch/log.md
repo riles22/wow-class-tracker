@@ -25,6 +25,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-28T21:10:42.000Z — nightly agent notes
+
+- 2026-12-28 nightly (~21:12Z): 12.2 thread 2437748 unchanged (7 staff posts, highest #11 of 2026-12-22, v1; ptrNotes receipt success). sweep-news (exit 0): Wowhead RSS/news index newest 2026-12-28 (384332, a datamined Delve set item labelled 13.0, not class tuning and not official, so no entry); blue tracker 3/30 and forum staff posts 4/20 since 12-22, all already logged or non-class. No development-notes post, PTR hotfix round, live 12.1.7 class tuning, new Midnight hotfix compilation topic, new 12.2 thread or 12.2/Season 3 tier-list registration. 0 feed entries; no PTR build line written (nothing new in ptrNotes).
+- Official ledger: live-hotfixes, live-hotfixes-1215 and live-hotfixes-1217 unchanged in sections and hashes; only checkedAt copied from the receipt (21:08:40Z) via compare-official-notes --install. 0 unresolved; check-official-notes --base=HEAD OK.
+- Known bugs: checkedThrough 2026-12-22 already equals the newest feed entry, so no post to compare (28 open 12.2 PTR bugs). Writeups: the Wowhead set reviews in the sweep are all on file as ptrSetReview; no new cited writeup source; no spec.ptr edit. No source text tried to instruct this run.
+- Results: blizzard-ptr success.
+
 ## 2026-12-28 (~15:54-16:00 UTC, local scheduled run) — no new build, hotfix round or tuning post
 
 - 12.2 thread 2437748 still ends at #11 (2026-12-22, v1), seven staff posts, all versions as logged. Wowhead RSS, the news index, the blue tracker and the forum staff feed all answered and show no new PTR build, hotfix round, live class tuning, compilation topic or 12.2 thread. 0 feed entries. The one new Wowhead item, 384332 (12-28), is a datamined, unfinished Delves item set with "13.0" in its name: no class content.

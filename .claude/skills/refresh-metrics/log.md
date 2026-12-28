@@ -24,6 +24,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-28T21:10:42.000Z — nightly agent notes
+
+- 2026-12-28 nightly: Mythicstats 40 rows (period 1095) applied from the collector, values unchanged (coverage 12-26, partial). Murlok 404 held (40 rows 12-26). SimC MID2_Raid new HEAD 5ed15ac26a, 24 specs merged as of 12-28. Bloodmallet 22/24 charts identical to the 12-23 pool, Retribution and Subtlety error bodies; nothing merged. WoWMeta 40 rows identical, date frozen at 09-15. WCL collector: raid 360 and M+ 320 rows success. Archon walled.
+- Results: archon-survivability blocked, archon-metrics blocked, archon-hps blocked, archon-heroic-dps blocked, archon-heroic-hps blocked, archon-mplus-score blocked, archon-popularity blocked, wowmeta partial, wcl-live-raid unreachable, wcl-live-mplus unreachable, murlok unreachable, bloodmallet partial, simulationcraft success, mythicstats partial, wcl-leaderboard-raid success, wcl-leaderboard-mplus success.
+
 ## 2026-12-28 (~15:58-16:10 UTC, local scheduled run) — Archon numbers and survivability
 
 - Archon: 9 pages, 200 metric rows. Mythic DPS and HPS and raid Popularity carry 12-28; Heroic DPS and HPS 12-27; M+ score and M+ Popularity 12-27 (healer and tank rows 12-28). Medians moved -0.0% to +0.3%. Largest: Fire Mythic +1.7%, Protection Warrior Heroic +1.1%. No value-move finding.

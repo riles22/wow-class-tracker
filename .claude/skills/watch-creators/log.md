@@ -24,6 +24,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-28T21:10:42.000Z — nightly agent notes
+
+- 2026-12-28 nightly: 45/45 feeds read, 0 failed; 222 unseen since 2026-12-03. Title filter self-test: 5/5 must-match titles matched, 2/2 off-topic rejected. Supadata ok: 7 requested, 6 fetched; Sha 9AyniPgMAG4 unavailable, retry after 2026-12-29T21:09Z, kept queued.
+- Transcript-verified skips (0 takes, 0 metaNotes): izen N-1WShrC-fY (Resto Druid vs Holy Paladin gameplay changes, within-spec only, PTR play rate aside); Kiratank LNHNa0IeuYo (6h key stream, chat asides), H-gGXG3_fsU (Vengeance bug complaint), ExYWQ6LoKz0 (Prot Paladin key cut), EVw3Qwh7viE (Guardian key cut, repeats 12-26 cross-role list); Dalaran Gaming vli6-jnYeyc (Aug/Arms/MW fun stream, outside his classes).
+- Queued: Harrek 4W2Ju64Iu68 (Resto Shaman Season 3 tier set) and Dalaran Gaming MjjpwcxjhYU (5 fun specs in 12.2). Queue now 3. Left unseen: Sha of4tqSk2iHc (Iron Docks dungeon commentary), YoDaTV and Kiratank key-run uploads, and the 12-28 streams of Tactyks, Sha, Megasett and Bansherz (may still be live).
+- For a person: Kiratank GjMSzDLBhC0 "Today making pre New Year TIERLIST" (stream from 12-28 14:34Z) is likely his Season 3 tank list; it was left unseen and unqueued because the runner cannot tell whether a stream has ended. Queue it in the next local run. No caption text tried to instruct this run.
+- Results: creators success.
+
 ## 2026-12-28 (~15:55-16:35 UTC, local scheduled run) — Petko's first full Season 3 list · 3 videos read, then HTTP 429 · 3 takes · 41 metaNotes · 7 queued · queue 1 → 7
 
 - 45 of 45 feeds read; 223 unseen since 12-03. The anonymous caption lane gave two videos and refused the third (izen N-1WShrC-fY) with HTTP 429, which ended it. The signed-in lane then read the one video queued before this run (izen pb9tELxRc5k) at the first try.
