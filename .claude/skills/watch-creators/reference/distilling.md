@@ -247,8 +247,9 @@ Each was learned by a run that got it wrong or nearly did.
     "role": "Healer", "tiers": [["Restoration Shaman"], ["Mistweaver Monk", "Holy Paladin"], …] }]`.
     Every take or metaNote of the same creator, date and bracket whose `patchContext` opens with those
     words then gets `listPlace: { "place", "of" }` and its `sentiment`; a live read from the same video
-    does not. The list holds the specs the audio places, also those you write no read for: leaving one
-    out moves all the others.
+    does not. The list holds the specs the creator places, also those you write no read for: leaving one
+    out moves all the others. Since 2026-12-28 those places come from the finished list on screen
+    where it can be seen (next section).
   - `listPlace` is stored and never printed. Validation refuses a read whose `sentiment` contradicts
     it. A Discord take has no batch: work its place out by the rule above and store it the same way.
   - A letter with no such list ("I'd put it in A") says nothing by itself. Go by what the person says
@@ -260,3 +261,27 @@ Each was learned by a run that got it wrong or nearly did.
   names them, and someone addresses them by name in the transcript at that very passage. The
   take is the guest's, with the host's video as its link. Two out of three is a lead for the report.
   Captions still carry no speakers, so a passage where the host may be talking is not the guest's.
+
+### Owner decision of 2026-12-28: look at the finished list
+
+- **Why.** Petko's first Season 3 M+ list (qSWGUckhKrs, 2026-12-27) ranks all 40 specs in 82 minutes
+  and names a tier aloud for seven. The other places were worked out from the order of the video and
+  its chapters. Riley then sent a screenshot of the finished list, and six of the 40 were wrong. Fire
+  and Marksmanship had been given a place although Petko held them back, Protection Warrior stood a
+  tier too low, and Enhancement, Retribution and Outlaw were one group off. Four words and one forecast
+  letter (Fire Mage raid, A+ to A) changed with the correction.
+- **What was checked.** The other two Season 3 lists in force that day needed no change. YoDaTV's
+  tanks (m0uDDjjcjwQ) matched the screen in all six places. AutomaticJak (znrMAAqOymQ) says all
+  seven tiers aloud over gameplay, with no list in the frames sampled.
+- **How to look.** Open `https://www.youtube.com/watch?v=<id>&t=<seconds>s` a minute before the end,
+  pause, and press `t` for theater mode. In a pane 1024 pixels wide, all 40 icons of Petko's list
+  could be told apart at 480p. An outro can cover the list, so step back until it shows. Read the
+  group names too: the last ones can be "bugged" or "needs testing", which are not tiers.
+- **Match icons, do not recall them.** Wowhead's three M+ tier pages print each spec's name beside its
+  icon. Every spec must turn up once, or be named in the log as missing.
+- **The finished list wins over the audio**, because creators move specs later in the video. Aloud,
+  Petko called Enhancement one of the "GOAT" specs and Marksmanship "definitely" A. The finished
+  list has the first a tier lower and the second unplaced.
+- **Looking is one ordinary page view, signed out**, for a video that ranks specs and never a sweep.
+  It does not replace the captions: the claim text still comes from what the creator says. The
+  player may show captions by itself; do not collect them there after an HTTP 429.

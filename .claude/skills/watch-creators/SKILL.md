@@ -90,12 +90,23 @@ This file is the whole daily procedure. The long versions are below; open one on
    order, also append a dated panel to `data/creator-predictions.json`, following
    [the capture schema](../../../docs/source-predictions.md): the source's native tier order,
    exact spec/bracket scope, lens, publication and capture dates, attributed paraphrases,
-   timestamp links. **Only what the audio states**: never a tier from sentiment, a title, a
-   list shown on screen, a conditional build or an unavailable transcript. Unknown and
-   conditional placements remain null with an exclusion reason. A guest's statement belongs to
-   the guest; an unregistered author needs review before capture. Keep historical panels, and
-   set `supersededAtFreeze` on older replaced statements within the same lens. Never edit
-   `data/predictions/` or `data/forecasts/`. Panels feed only the forecast accuracy report.
+   timestamp links. **Only what the audio states or the finished list shows** (step 3b), and
+   `scopeNote` says which: never a tier from sentiment, a title, a conditional build or an
+   unavailable transcript. Unknown and conditional placements remain null with an exclusion
+   reason. A guest's statement belongs to the guest; an unregistered author needs review before
+   capture. Keep historical panels, and set `supersededAtFreeze` on older replaced statements
+   within the same lens. Never edit `data/predictions/` or `data/forecasts/`. Panels feed only
+   the forecast accuracy report.
+3b. **A tier-list video: look at the finished list** (owner decision 2026-12-28). Creators drag
+   icons without naming every tier, so captions alone misplace specs. When a video ranks at
+   least half of a role's specs:
+   - **Local run:** besides the captions, open the video in the built-in browser, signed out, and
+     pause on the finished list near the end. Match every icon with Wowhead's named spec icons. Where
+     the list and the audio differ, the list wins. A spec held in a "bugged" or "unsure" group has no
+     place: leave it out of `lists` and write `mixed`. Stop at a bot check. If the list cannot be
+     seen, use only the tiers said aloud ([distilling.md](reference/distilling.md)).
+   - **Nightly:** it cannot look. Leave the video in the queue for the local run, write no read
+     from its list, and name it in `runNotes`.
 4. **Supersede — EVERY time you add a take, it is not optional.**
    **`node src/land-creators.mjs <batch.json>` does this step and step 4a.** Put the run's takes,
    metaNotes, set reviews, video lanes and `latest` lines in one batch file (its shape is in the
