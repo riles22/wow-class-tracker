@@ -58,12 +58,16 @@ This file is the whole daily procedure. The long versions are below; open one on
    or YouTube yourself in a nightly run. `cached` is an earlier fetch with its original date.
    `retry-wait`, `provider-cooldown`, `budget-deferred` and `review-required` leave the video
    pending: record the reason and date, reset nothing, fetch no replacement. The owner's
-   recovery path is in `docs/transcript-operations.md`.
+   recovery path is in `docs/transcript-operations.md`. A video the summary lists under
+   `notOriginal` came back translated or in another language: write nothing from it, leave it
+   queued for a local run, and name it in `runNotes`.
    (b) **Local runs:** `node src/fetch-captions.mjs <dir> <videoId> [<videoId> …]`, the video you
    want most first, because it is the day's probe. It writes `<dir>/<videoId>.txt` with a
    "[seconds]" mark every 30 seconds for the deep links, and stops for good at the first HTTP
    4xx or bot check (see Transport below). `--info <videoId> …` prints length, live status and
-   upload date, which still answer while captions are refused.
+   upload date, which still answer while captions are refused. **It reads only the original
+   English**: on a dubbed video YouTube's `en` track is a dub translated back. "Not the original
+   English" means nothing was saved: treat the video as not captioned yet.
    (c) **Neither available** → queue it in `data/pending-transcripts.json` `videos[]`:
    `{id, creator, title, published, queuedAt}`. **Fetch broadly, queue narrowly:** the queue
    spends metered requests, so a video whose title and description name no
@@ -274,6 +278,9 @@ nothing from another video. The cases are in [distilling.md](reference/distillin
   `HTTP Error 4xx`, nothing looser.
 - **The signed-in lane is for the QUEUED BACKLOG only**, a handful of videos in Riley's Brave
   through Claude in Chrome, never a sweep. It stops at the first error of any kind.
+  Before you keep a caption, read `lang` and `tlang` from the player's request and print only those
+  two values: it must be English with no `tlang`. Otherwise it is a translation or a dub: leave
+  that video queued.
   [captions.md](reference/captions.md) has the mechanics. `--cookies-from-browser` is dead here,
   and never read a browser's cookie store. Long finished live streams have no browser route.
 - **The runner cannot fetch YouTube at all** (bot check). That is settled: do not try the android

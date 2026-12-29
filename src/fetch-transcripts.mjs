@@ -42,6 +42,24 @@ export function chunksOf(payload) {
   return chunks.length ? chunks : null;
 }
 
+/* Do these caption lines come from a machine translation? The translator breaks lines without
+   regard to punctuation, so about one line in twenty opens with a comma or full stop standing alone.
+   On 2026-12-28 that held for both saved translations (50 of 980 lines and 22 of 497) and for not
+   one line of the 41 other files. src/fetch-captions.mjs uses it for files the browser lane saved. */
+export function readsTranslated(texts) {
+  const lines = texts.flatMap(t => String(t).split("\n")).filter(l => l.trim());
+  const stray = lines.filter(l => /(?:^|\s)[,.;:?!](?=\s|$)/.test(l)).length;
+  return stray >= 3 && stray / lines.length >= 0.01;
+}
+
+/* Why a transcript is not the video's original English, or null. The request asks for "en", but the
+   provider answers in another language when it has none, and its documentation does not say which
+   track it picks on a video YouTube has dubbed (read 2026-12-28). */
+export function notOriginal({ lang = "en", chunks = [] }) {
+  if (!/^en(?:-|$)/i.test(lang)) return `captions are in ${/^[a-z]{2,3}(?:-\w{1,8})*$/i.test(lang) ? `"${lang}"` : "another language"}`;
+  return readsTranslated(chunks.map(c => c.text)) ? "reads like a machine translation" : null;
+}
+
 /* Map one fetch outcome to a per-video status + whether the run should stop early
    (credential/limit failures burn the remaining budget for nothing). */
 export function statusOf(httpStatus, body) {
@@ -114,12 +132,17 @@ export async function collectBatch({ state, plan, queue, key, now = Date.now,
   const started = now();
   const summary = { attemptedAt: new Date(started).toISOString(), source: 'supadata', mode: 'native',
     offsetUnit: 'ms', requested: 0, fetched: 0, cached: 0,
-    perVideo: { ...plan.perVideo }, verdict: 'ok', note: '' };
+    perVideo: { ...plan.perVideo }, notOriginal: {}, verdict: 'ok', note: '' };
+  const handOver = async (id, transcript) => {
+    const why = notOriginal(transcript);
+    if (why) summary.notOriginal[id] = why;
+    await writeTranscript(id, transcript);
+  };
   for (const id of Object.keys(summary.perVideo)) {
     if (summary.perVideo[id].startsWith('cached:')) {
       if (!key) { summary.perVideo[id] = 'cache-locked'; continue; }
       try {
-        await writeTranscript(id, decryptTranscript(state.cache[id], key));
+        await handOver(id, decryptTranscript(state.cache[id], key));
         summary.cached++;
       } catch {
         summary.perVideo[id] = 'review-required';
@@ -164,7 +187,7 @@ export async function collectBatch({ state, plan, queue, key, now = Date.now,
         transcript: transcript ? encryptTranscript(transcript, key) : null });
       if (state.videos[id].status === 'review-required') summary.perVideo[id] = 'review-required';
       await persist(state); // save both outcomes and successful captions before later work
-      if (transcript) await writeTranscript(id, transcript);
+      if (transcript) await handOver(id, transcript);
       if (stop) { summary.note = `stopped early on ${status} (${id}) — remaining queue untouched`; break; }
       if (id !== plan.videoIds.at(-1)) await sleepImpl(Math.min(1100, Math.max(0, runTimeoutMs - (now() - started))));
     }

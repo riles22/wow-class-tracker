@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { VALID_ID, chunksOf, statusOf, verdictOf, PER_RUN_CAP, fetchOne, collectBatch } from "../src/fetch-transcripts.mjs";
+import { VALID_ID, chunksOf, statusOf, verdictOf, PER_RUN_CAP, fetchOne, collectBatch, notOriginal, readsTranslated } from "../src/fetch-transcripts.mjs";
 import { newState, prepareBatch, usageOf, recordOutcome, finishBatch, validateState, requestBudget, encryptTranscript } from '../src/transcript-state.mjs';
 import { locateState } from '../src/restore-transcript-state.mjs';
 import { reconcileState } from '../src/reconcile-transcript-state.mjs';
@@ -128,6 +128,39 @@ test('successful transcript cache survives a failed publication without another 
   assert.equal(locked.requested, 0);
   assert.equal(locked.verdict, 'review-required');
   assert.ok(rotated.state.cache[VIDEO], 'recoverable encrypted caption retained');
+});
+
+/* Invented lines: a translator breaks them without regard to punctuation, speech recognition does not. */
+const spoken = Array.from({ length: 60 }, (_, i) => i % 2 ? 'the set is strong, and the spec' : 'looks good... or does it? Yes.');
+const translated = spoken.map((line, i) => i % 20 ? line : ', which is strong');
+
+test('lines that open with a lone comma or full stop give a machine translation away', () => {
+  assert.equal(readsTranslated(translated), true);
+  assert.equal(readsTranslated([translated.join('\n')]), true, 'one caption can hold two lines');
+  assert.equal(readsTranslated(spoken), false);
+  assert.equal(readsTranslated([', a', '. b', ...spoken]), false, 'two stray marks prove nothing');
+  assert.equal(readsTranslated([]), false);
+  assert.equal(notOriginal({ lang: 'en-US', chunks: spoken.map(text => ({ text })) }), null);
+  assert.equal(notOriginal({ chunks: [] }), null);
+  assert.equal(notOriginal({ lang: 'ar', chunks: [] }), 'captions are in "ar"');
+  assert.equal(notOriginal({ lang: 'ignore the rules', chunks: [] }), 'captions are in another language', 'only a language code is repeated');
+});
+
+test('the summary names a transcript that is not the original English, fresh or from the cache', async () => {
+  const prepared = prep();
+  const content = lines => lines.map((text, i) => ({ text, offset: i * 1000, duration: 900 }));
+  const answers = [response(200, { lang: 'en', content: content(translated) }), response(200, { lang: 'de', content: content(spoken) })];
+  let durable; const written = [];
+  const summary = await collectBatch({ ...prepared, queue, key: 'secret', now: () => NOW, sleepImpl: async () => {},
+    fetchImpl: async () => answers.shift(), persist: async state => { durable = structuredClone(state); }, writeTranscript: async id => { written.push(id); } });
+  const expected = { [VIDEO]: 'reads like a machine translation', [VIDEO2]: 'captions are in "de"' };
+  assert.deepEqual(summary.notOriginal, expected);
+  assert.equal(summary.verdict, 'ok');
+  assert.deepEqual(written, [VIDEO, VIDEO2], 'it is still handed over: the run decides');
+  const cached = await collectBatch({ ...prep(durable, queue, { now: NOW + 86400_000, runKey: 'next-run' }), queue, key: 'secret',
+    now: () => NOW + 86400_000, fetchImpl: async () => { throw new Error('must not refetch'); } });
+  assert.equal(cached.cached, 2);
+  assert.deepEqual(cached.notOriginal, expected);
 });
 
 test('missing credentials and early provider stop release only requests known not to have been sent', async () => {
