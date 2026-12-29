@@ -46,6 +46,7 @@ test("the track is the creator's own English, then the original automatic one, n
   assert.deepEqual(pickTrack({ subtitles: { en: track("de", "&tlang=en") }, automatic_captions: ENGLISH }), { flag: auto, name: "en-orig" });
   assert.deepEqual(pickTrack({ automatic_captions: { en: track("en") } }), { flag: auto, name: "en" }, "en without tlang is the original");
   assert.deepEqual(pickTrack({ automatic_captions: { en: [...track("en"), ...track("ar", "&tlang=en")] } }), { translatedFrom: "ar" }, "yt-dlp takes the last json3, so that one decides");
+  assert.deepEqual(pickTrack({ automatic_captions: { en: [...track("ar", "&tlang=en"), ...track("en")] } }), { flag: auto, name: "en" }, "a translation elsewhere in the list does not spoil it");
   assert.deepEqual(pickTrack({ automatic_captions: ONLY_DUBS }), { translatedFrom: "bn" });
   for (const none of [{}, undefined, { subtitles: null, automatic_captions: null }, { automatic_captions: { de: track("de"), english: track("en") } },
     { automatic_captions: { "en-orig": [{ ext: "vtt", url: "https://www.youtube.com/api/timedtext?lang=en" }] } }]) assert.equal(pickTrack(none), null);
