@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-29 (~15:08-15:14 UTC, local scheduled run) — Archon numbers and survivability
+
+- Archon: 9 pages, 200 metric rows. Mythic DPS and HPS and raid Popularity carry 12-29; the Heroic numbers, the M+ score and M+ Popularity 12-28. Medians moved 0.0% to +0.4%. Largest: Survival Mythic +0.9%, Restoration Shaman Heroic and Augmentation Heroic 0.6% either way. No value-move finding.
+- Survivability (Mythic raid): 40 tiers read, 6 changed. Blood B → S, Protection Warrior A → S, Protection Paladin C → A, Vengeance B → A, Guardian C → B, Destruction C → B. This list swings a lot for tanks: Blood and Protection Paladin went two steps up a day after going one or two down.
+- Warcraft Logs PTR testing was not due (last read 2026-12-27; next 12-30). Murlok, Mythicstats, Bloodmallet, WoWMeta, SimulationCraft and the live Warcraft Logs rows belong to the nightly and were not touched. The manifest was left alone (partial run).
+
 ## 2026-12-29 (~00:46-00:52 UTC, local run started by hand) — Archon numbers unchanged, 2 survivability tiers moved
 
 - Archon: 9 pages, 0 metric rows written. Every series equals the stored one in value and parse count, although the pages say they were updated on 12-28 at 12:00 UTC.

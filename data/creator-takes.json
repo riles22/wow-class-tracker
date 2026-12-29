@@ -9965,7 +9965,7 @@
       "claim": "Going through the Mythic bosses he expects Destruction to see little play in this raid: unless it turns out best in single target, the fights favour Affliction and Demonology, and its cleave on a couple of intermission add sets is not very relevant next to killing the boss. He sees it as an option only if Affliction were heavily nerfed."
     },
     {
-      "superseded": false,
+      "superseded": true,
       "class": "Death Knight",
       "spec": "Blood",
       "creator": "Tactyks",
@@ -9977,7 +9977,7 @@
       "claim": "He says Blood is looking insane on the PTR, with Dancing Rune Weapon up around 40% of the time if not more and its Season 3 set bringing the cooldown under a minute, and he is sure it will be nerfed before release. His first guess at the raid tank pairing is Blood Death Knight with Protection Paladin, while stressing there are weeks of tuning and boss changes to come."
     },
     {
-      "superseded": false,
+      "superseded": true,
       "class": "Druid",
       "spec": "Guardian",
       "creator": "Tactyks",
@@ -9989,7 +9989,7 @@
       "claim": "He calls Guardian's 12.2 changes and Season 3 set uninspiring and says its damage was horrendously bad in his testing, while it does not feel especially tanky either; he expects Guardian to fall out of favour this patch and blames where its damage comes from, with generators hitting harder than spenders."
     },
     {
-      "superseded": false,
+      "superseded": true,
       "class": "Paladin",
       "spec": "Protection",
       "creator": "Tactyks",
@@ -11073,7 +11073,7 @@
       "url": "https://youtu.be/U0buUXC4o6A?t=8372",
       "claim": "Calls Protection Warrior really busted right now and says it is looking like the best tank, with Blood the one possible exception because of its toolkit. In Sha's three-target test its damage stands out, helped a lot by the Execute phase, and since it now does about as much damage as Blood, Sha can see it leading a physical group.",
       "bookkeeping": "Replaces Sha's 2026-12-25 M+ read (Puz6pChWc8s), which rested on the same tests; the verdict here is firmer.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Warrior",
@@ -11099,7 +11099,7 @@
       "url": "https://youtu.be/U0buUXC4o6A?t=12060",
       "claim": "Says Brewmaster is in a better spot than it was before the last changes, but in the same spot next to every other tank: still bad, with damage much lower than the top tanks do, though not half of it. It feels very tanky and Sha thinks it will still perform fine, but calls it undertuned and dislikes a rotation that swings between feast and famine.",
       "bookkeeping": "Replaces the 2026-12-23 M+ read. With the 2026-12-25 raid read it also covers both halves of the 2026-12-07 read, which is retired.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Monk",
@@ -11434,6 +11434,127 @@
         "of": 6
       },
       "sentiment": "nerf"
+    },
+    {
+      "class": "Warrior",
+      "spec": "Protection",
+      "creator": "Sha",
+      "date": "2026-12-28",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"PTR Tanking | Brew + DK\" (published 2026-12-28), a five-hour stream of PTR keys on Brewmaster and Blood after development-notes post 11 (2026-12-22), in which Sha ranks all six tanks aloud.",
+      "url": "https://youtu.be/9AyniPgMAG4?t=13927",
+      "claim": "Ranks Protection Warrior the best tank right now, with Blood next and the other four a step below: Protection Paladin, Vengeance, Guardian, Brewmaster. Sha calls it a really good, strong tank, but finds the Colossus version boring and the worst it has ever been, while expecting it to be the one people play.",
+      "bookkeeping": "Replaces Sha's 2026-12-26 M+ read: the same verdict, now inside a ranking of all six tanks. Sha's next stream (4q4U4IGQdsA, 2026-12-29) repeats it in one line.",
+      "superseded": false,
+      "listPlace": {
+        "place": 1,
+        "of": 6
+      },
+      "sentiment": "buff"
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "creator": "Sha",
+      "date": "2026-12-28",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"PTR Tanking | Brew + DK\" (published 2026-12-28), a five-hour stream of PTR keys on Brewmaster and Blood after development-notes post 11 (2026-12-22), in which Sha ranks all six tanks aloud.",
+      "url": "https://youtu.be/9AyniPgMAG4?t=13927",
+      "claim": "Ranks Brewmaster last of the six tanks. It feels great defensively, but its damage is tuned low: below par on one target, average on three, and among the lowest of the tanks by about eight. The Season 3 set is stronger than it was, yet still on the weaker end, and Sha expects damage buffs without thinking they will make the spec good.",
+      "bookkeeping": "Replaces Sha's 2026-12-26 M+ read: the same verdict, now inside a ranking of all six tanks. The short raid aside in this stream (t=4772) ends undecided, so the 2026-12-25 raid read stands.",
+      "superseded": false,
+      "listPlace": {
+        "place": 6,
+        "of": 6
+      },
+      "sentiment": "nerf"
+    },
+    {
+      "class": "Hunter",
+      "spec": "Survival",
+      "creator": "Bansherz",
+      "date": "2026-12-29",
+      "bracket": "mplus",
+      "sentiment": "mixed",
+      "patchContext": "12.2 PTR — M+ outlook, \"PTR Testing (4343 io, 10/10M Hunter)\" (published 2026-12-29), a four-hour stream of PTR keys on all three Hunter specs, with other players on voice; only Bansherz's own answers to chat are recorded.",
+      "url": "https://youtu.be/B_FqeFtCruI?t=10231",
+      "claim": "Calls Survival the best Hunter spec for keys on this week's tuning, because it does the most damage to the targets that decide the timer, and likes how the Season 3 set plays. All three Hunter specs are undertuned for now, though, roughly C tier against other classes, which Bansherz expects a tuning pass to change.",
+      "superseded": false
+    },
+    {
+      "class": "Hunter",
+      "spec": "Marksmanship",
+      "creator": "Bansherz",
+      "date": "2026-12-29",
+      "bracket": "mplus",
+      "sentiment": "mixed",
+      "patchContext": "12.2 PTR — M+ outlook, \"PTR Testing (4343 io, 10/10M Hunter)\" (published 2026-12-29), a four-hour stream of PTR keys on all three Hunter specs, with other players on voice; only Bansherz's own answers to chat are recorded.",
+      "url": "https://youtu.be/B_FqeFtCruI?t=10231",
+      "claim": "Puts Marksmanship second of the three Hunter specs for keys: it does the highest overall damage of them, and would be the pick beside two specs that already bring strong priority damage. It feels really good with the extra Lock and Load procs, but like the other two it is undertuned for now, roughly C tier.",
+      "superseded": false
+    },
+    {
+      "class": "Hunter",
+      "spec": "Beast Mastery",
+      "creator": "Bansherz",
+      "date": "2026-12-29",
+      "bracket": "mplus",
+      "sentiment": "nerf",
+      "patchContext": "12.2 PTR — M+ outlook, \"PTR Testing (4343 io, 10/10M Hunter)\" (published 2026-12-29), a four-hour stream of PTR keys on all three Hunter specs, with other players on voice; only Bansherz's own answers to chat are recorded.",
+      "url": "https://youtu.be/B_FqeFtCruI?t=8916",
+      "claim": "Calls Beast Mastery the weakest of the three Hunter specs and a little too weak right now, with both hero talent trees falling short, on a class that is undertuned as a whole. Its new set is fun, but the procs tend to come at the wrong moment. Bansherz stresses that one tuning pass could turn the order around.",
+      "superseded": false
+    },
+    {
+      "class": "Death Knight",
+      "spec": "Blood",
+      "creator": "Tactyks",
+      "date": "2026-12-29",
+      "bracket": "raid",
+      "sentiment": "buff",
+      "patchContext": "12.2 PTR — raid outlook, \"PTR Tank Testing and S3 Dungeon World Tour\" (published 2026-12-29), a four-hour stream of PTR keys with other players on voice; only Tactyks' own answers to chat about raid are recorded. Tactyks says more large tuning passes are almost certain.",
+      "url": "https://youtu.be/ZF7DKz18j0E?t=11704",
+      "claim": "Asked for the best tank next season, Tactyks says it is early, but for raid would favor the three plate tanks right now: Blood and both Protection specs look very solid. Blood is not the obvious top pick any more after its nerf, yet still very strong, and Tactyks can see it being used in raid.",
+      "bookkeeping": "Replaces the 2026-12-10 raid read, made before the nerf it predicted. Raid only: Tactyks writes Method's M+ list.",
+      "superseded": false
+    },
+    {
+      "class": "Paladin",
+      "spec": "Protection",
+      "creator": "Tactyks",
+      "date": "2026-12-29",
+      "bracket": "raid",
+      "sentiment": "buff",
+      "patchContext": "12.2 PTR — raid outlook, \"PTR Tank Testing and S3 Dungeon World Tour\" (published 2026-12-29), a four-hour stream of PTR keys with other players on voice; only Tactyks' own answers to chat about raid are recorded. Tactyks says more large tuning passes are almost certain.",
+      "url": "https://youtu.be/ZF7DKz18j0E?t=11704",
+      "claim": "For raid, Tactyks would favor the plate tanks right now and counts Protection Paladin among them as looking very solid. Earlier in the stream Tactyks says there is a good case for bringing one to raid this coming season, and that it feels much better than expected.",
+      "bookkeeping": "Replaces the 2026-12-10 raid read. The stream's M+ remarks are left out: Tactyks writes Method's M+ list.",
+      "superseded": false
+    },
+    {
+      "class": "Druid",
+      "spec": "Guardian",
+      "creator": "Tactyks",
+      "date": "2026-12-29",
+      "bracket": "raid",
+      "sentiment": "mixed",
+      "patchContext": "12.2 PTR — raid outlook, \"PTR Tank Testing and S3 Dungeon World Tour\" (published 2026-12-29), a four-hour stream of PTR keys, some of them on Guardian to try the Raze buffs, with other players on voice; only Tactyks' own answers to chat about raid are recorded.",
+      "url": "https://youtu.be/ZF7DKz18j0E?t=11730",
+      "claim": "Says Guardian felt very good after the latest changes, but for raid would still favor the plate tanks over it right now: Blood and both Protection specs.",
+      "bookkeeping": "Replaces the 2026-12-10 raid read, which called its damage horrendously bad before post 11 raised Maul, Raze and Ravage.",
+      "superseded": false
+    },
+    {
+      "class": "Evoker",
+      "spec": "Preservation",
+      "creator": "AutomaticJak",
+      "date": "2026-12-21",
+      "bracket": "mplus",
+      "sentiment": "buff",
+      "patchContext": "12.2 PTR — M+ outlook, \"PTR RSham/PRES M+\" (published 2026-12-21), a stream of PTR keys on Restoration Shaman and then Preservation, with other players on voice; only Jak's own reads and answers to chat are recorded.",
+      "url": "https://youtu.be/moDuKsrXAGw?t=6225",
+      "claim": "After playing it in keys, says Preservation feels really good there and does enormous healing, with the new Verdant Embrace changes making it noticeably easier to play. It still takes more setup than most healers, and Jak calls Discipline the more overpowered of the two.",
+      "superseded": false
     }
   ],
   "metaNotes": [

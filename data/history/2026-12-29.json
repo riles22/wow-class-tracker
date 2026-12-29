@@ -316,42 +316,42 @@
             "bracket": "raid",
             "role": "DPS",
             "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/mythic/all-bosses",
-            "snapshot": "2026-12-28",
+            "snapshot": "2026-12-29",
             "seasonVerified": "s2"
           },
           {
             "bracket": "raid",
             "role": "Healer",
             "url": "https://www.archon.gg/wow/tier-list/healer-rankings/raid/mythic/all-bosses",
-            "snapshot": "2026-12-28",
+            "snapshot": "2026-12-29",
             "seasonVerified": "s2"
           },
           {
             "bracket": "raid",
             "role": "Tank",
             "url": "https://www.archon.gg/wow/tier-list/tank-rankings/raid/mythic/all-bosses",
-            "snapshot": "2026-12-28",
+            "snapshot": "2026-12-29",
             "seasonVerified": "s2"
           },
           {
             "bracket": "mplus",
             "role": "DPS",
             "url": "https://www.archon.gg/wow/tier-list/dps-rankings/mythic-plus/10/all-dungeons/this-week",
-            "snapshot": "2026-12-28",
+            "snapshot": "2026-12-29",
             "seasonVerified": "s2"
           },
           {
             "bracket": "mplus",
             "role": "Healer",
             "url": "https://www.archon.gg/wow/tier-list/healer-rankings/mythic-plus/10/all-dungeons/this-week",
-            "snapshot": "2026-12-28",
+            "snapshot": "2026-12-29",
             "seasonVerified": "s2"
           },
           {
             "bracket": "mplus",
             "role": "Tank",
             "url": "https://www.archon.gg/wow/tier-list/tank-rankings/mythic-plus/10/all-dungeons/this-week",
-            "snapshot": "2026-12-28",
+            "snapshot": "2026-12-29",
             "seasonVerified": "s2"
           },
           {
@@ -368,7 +368,7 @@
             "role": "DPS",
             "label": "Heroic rankings — DPS (95th-pct numbers)",
             "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/heroic/all-bosses",
-            "snapshot": "2026-12-28",
+            "snapshot": "2026-12-29",
             "seasonVerified": "s2",
             "ancillary": true
           },
@@ -377,7 +377,7 @@
             "role": "Healer",
             "label": "Heroic rankings — Healer (95th-pct numbers)",
             "url": "https://www.archon.gg/wow/tier-list/healer-rankings/raid/heroic/all-bosses",
-            "snapshot": "2026-12-28",
+            "snapshot": "2026-12-29",
             "seasonVerified": "s2",
             "ancillary": true
           },
@@ -386,7 +386,7 @@
             "role": "Tank",
             "label": "Heroic rankings — Tank (95th-pct numbers)",
             "url": "https://www.archon.gg/wow/tier-list/tank-rankings/raid/heroic/all-bosses",
-            "snapshot": "2026-12-28",
+            "snapshot": "2026-12-29",
             "seasonVerified": "s2",
             "ancillary": true
           }
@@ -789,8 +789,8 @@
       },
       "trialProjection": {
         "raid": {
-          "tier": "A+",
-          "score": 81,
+          "tier": "S",
+          "score": 89,
           "confidence": "low"
         },
         "mplus": {
@@ -801,8 +801,8 @@
       },
       "rivalProjection": {
         "raid": {
-          "tier": "A+",
-          "score": 81,
+          "tier": "S",
+          "score": 89,
           "confidence": "low"
         },
         "mplus": {
@@ -982,7 +982,7 @@
         "mplus": "A"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 18,
+        "archon|raid|95th pct DPS (Mythic)": 19,
         "archon|raid|Popularity": 17,
         "archon|mplus|M+ score (95th pct)": 12,
         "archon|mplus|Popularity": 17,
@@ -1179,14 +1179,14 @@
           "tier": "B",
           "score": 51,
           "confidence": "low",
-          "chance": 0.485,
+          "chance": 0.484,
           "typical": 0.603
         },
         "mplus": {
           "tier": "B",
           "score": 52,
           "confidence": "low",
-          "chance": 0.446,
+          "chance": 0.445,
           "typical": 0.573
         }
       },
@@ -1259,7 +1259,7 @@
         "mplus": "A+"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 13,
+        "archon|raid|95th pct DPS (Mythic)": 14,
         "archon|raid|Popularity": 16,
         "archon|mplus|M+ score (95th pct)": 4,
         "archon|mplus|Popularity": 9,
@@ -1327,7 +1327,7 @@
           "tier": "A+",
           "score": 80,
           "confidence": "low",
-          "chance": 0.834,
+          "chance": 0.833,
           "typical": 0.573
         }
       },
@@ -1459,7 +1459,7 @@
           "tier": "A+",
           "score": 77,
           "confidence": "medium",
-          "chance": 0.854,
+          "chance": 0.853,
           "typical": 0.745
         }
       },
@@ -1532,7 +1532,7 @@
         "mplus": "B"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 6,
+        "archon|raid|95th pct DPS (Mythic)": 5,
         "archon|raid|Popularity": 4,
         "archon|mplus|M+ score (95th pct)": 22,
         "archon|mplus|Popularity": 14,
@@ -1597,7 +1597,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 68,
+          "score": 67,
           "confidence": "low",
           "chance": 0.675,
           "typical": 0.573
@@ -1737,7 +1737,7 @@
           "tier": "A",
           "score": 63,
           "confidence": "low",
-          "chance": 0.61,
+          "chance": 0.611,
           "typical": 0.573
         }
       },
@@ -1876,7 +1876,7 @@
       "shadowProjection": {
         "raid": {
           "tier": "A",
-          "score": 64,
+          "score": 68,
           "confidence": "low"
         },
         "mplus": {
@@ -2001,9 +2001,9 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 64,
+          "score": 63,
           "confidence": "medium",
-          "chance": 0.617,
+          "chance": 0.615,
           "typical": 0.545
         }
       },
@@ -2076,9 +2076,9 @@
         "mplus": "C"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 8,
+        "archon|raid|95th pct DPS (Mythic)": 11,
         "archon|raid|Popularity": 13,
-        "archon|mplus|M+ score (95th pct)": 15,
+        "archon|mplus|M+ score (95th pct)": 16,
         "archon|mplus|Popularity": 25,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 1,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 3,
@@ -2089,7 +2089,7 @@
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Venomous Abyss, pooled)": 16,
         "warcraftlogs|mplus|Median raw DPS (12.1 PTR M+ keys, pooled)": 24,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 11,
-        "archon|raid|95th pct DPS (Heroic)": 20,
+        "archon|raid|95th pct DPS (Heroic)": 21,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 6,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 14,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 18,
@@ -2139,7 +2139,7 @@
           "tier": "A",
           "score": 69,
           "confidence": "low",
-          "chance": 0.699,
+          "chance": 0.695,
           "typical": 0.573
         }
       },
@@ -2212,10 +2212,10 @@
         "mplus": "C"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 10,
+        "archon|raid|95th pct DPS (Mythic)": 8,
         "archon|raid|Popularity": 21,
         "archon|mplus|M+ score (95th pct)": 26,
-        "archon|mplus|Popularity": 23,
+        "archon|mplus|Popularity": 24,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 12,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 23,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 24,
@@ -2277,9 +2277,9 @@
         },
         "mplus": {
           "tier": "B",
-          "score": 53,
+          "score": 52,
           "confidence": "low",
-          "chance": 0.45,
+          "chance": 0.449,
           "typical": 0.573
         }
       },
@@ -2354,7 +2354,7 @@
       "ranks": {
         "archon|raid|95th pct HPS (Mythic)": 3,
         "archon|raid|Popularity": 4,
-        "archon|mplus|M+ score (95th pct)": 5,
+        "archon|mplus|M+ score (95th pct)": 3,
         "archon|mplus|Popularity": 7,
         "warcraftlogs|raid|Median HPS (Mythic, all bosses)": 3,
         "warcraftlogs|mplus|Median HPS (M+, all dungeons)": 7,
@@ -2411,9 +2411,9 @@
         },
         "mplus": {
           "tier": "B",
-          "score": 48,
+          "score": 56,
           "confidence": "medium",
-          "chance": 0.353,
+          "chance": 0.495,
           "typical": 0.545
         }
       },
@@ -2424,8 +2424,8 @@
           "confidence": "low"
         },
         "mplus": {
-          "tier": "B",
-          "score": 54,
+          "tier": "A",
+          "score": 58,
           "confidence": "low"
         }
       },
@@ -2436,8 +2436,8 @@
           "confidence": "low"
         },
         "mplus": {
-          "tier": "B",
-          "score": 54,
+          "tier": "A",
+          "score": 58,
           "confidence": "low"
         }
       },
@@ -2448,8 +2448,8 @@
           "confidence": "low"
         },
         "mplus": {
-          "tier": "B",
-          "score": 54,
+          "tier": "A",
+          "score": 58,
           "confidence": "low"
         }
       },
@@ -2461,7 +2461,7 @@
         },
         "mplus": {
           "tier": "B",
-          "score": 51,
+          "score": 55,
           "confidence": "medium"
         }
       },
@@ -2487,9 +2487,9 @@
       },
       "ranks": {
         "archon|raid|95th pct DPS (Mythic)": 27,
-        "archon|raid|Popularity": 10,
+        "archon|raid|Popularity": 11,
         "archon|mplus|M+ score (95th pct)": 18,
-        "archon|mplus|Popularity": 1,
+        "archon|mplus|Popularity": 2,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 26,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 15,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 10,
@@ -2541,16 +2541,16 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 63,
+          "score": 62,
           "confidence": "low",
           "chance": 0.607,
           "typical": 0.603
         },
         "mplus": {
           "tier": "B",
-          "score": 46,
+          "score": 45,
           "confidence": "low",
-          "chance": 0.353,
+          "chance": 0.326,
           "typical": 0.573
         }
       },
@@ -2562,7 +2562,7 @@
         },
         "mplus": {
           "tier": "B",
-          "score": 53,
+          "score": 51,
           "confidence": "low"
         }
       },
@@ -2574,7 +2574,7 @@
         },
         "mplus": {
           "tier": "B",
-          "score": 53,
+          "score": 51,
           "confidence": "low"
         }
       },
@@ -2586,7 +2586,7 @@
         },
         "mplus": {
           "tier": "B",
-          "score": 53,
+          "score": 51,
           "confidence": "low"
         }
       },
@@ -2624,7 +2624,7 @@
       },
       "ranks": {
         "archon|raid|95th pct DPS (Mythic)": 4,
-        "archon|raid|Popularity": 5,
+        "archon|raid|Popularity": 6,
         "archon|mplus|M+ score (95th pct)": 20,
         "archon|mplus|Popularity": 19,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 5,
@@ -2681,16 +2681,16 @@
       "projection": {
         "raid": {
           "tier": "A",
-          "score": 71,
+          "score": 72,
           "confidence": "low",
-          "chance": 0.706,
+          "chance": 0.707,
           "typical": 0.603
         },
         "mplus": {
           "tier": "B",
           "score": 57,
           "confidence": "low",
-          "chance": 0.511,
+          "chance": 0.513,
           "typical": 0.573
         }
       },
@@ -2765,7 +2765,7 @@
       "ranks": {
         "archon|raid|95th pct DPS (Mythic)": 21,
         "archon|raid|Popularity": 25,
-        "archon|mplus|M+ score (95th pct)": 14,
+        "archon|mplus|M+ score (95th pct)": 13,
         "archon|mplus|Popularity": 25,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 2,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 5,
@@ -2829,7 +2829,7 @@
           "tier": "B",
           "score": 56,
           "confidence": "medium",
-          "chance": 0.498,
+          "chance": 0.496,
           "typical": 0.573
         }
       },
@@ -2841,7 +2841,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 59,
+          "score": 58,
           "confidence": "low"
         }
       },
@@ -2853,7 +2853,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 63,
+          "score": 62,
           "confidence": "low"
         }
       },
@@ -2865,7 +2865,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 63,
+          "score": 62,
           "confidence": "low"
         }
       },
@@ -2877,7 +2877,7 @@
         },
         "mplus": {
           "tier": "B",
-          "score": 57,
+          "score": 56,
           "confidence": "medium"
         }
       },
@@ -2902,7 +2902,7 @@
         "mplus": "A+"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 19,
+        "archon|raid|95th pct DPS (Mythic)": 20,
         "archon|raid|Popularity": 1,
         "archon|mplus|M+ score (95th pct)": 6,
         "archon|mplus|Popularity": 3,
@@ -3107,7 +3107,7 @@
           "tier": "A",
           "score": 59,
           "confidence": "low",
-          "chance": 0.551,
+          "chance": 0.55,
           "typical": 0.573
         }
       },
@@ -3247,7 +3247,7 @@
           "tier": "B",
           "score": 55,
           "confidence": "low",
-          "chance": 0.486,
+          "chance": 0.487,
           "typical": 0.573
         }
       },
@@ -3513,7 +3513,7 @@
           "tier": "A",
           "score": 65,
           "confidence": "medium",
-          "chance": 0.651,
+          "chance": 0.65,
           "typical": 0.545
         }
       },
@@ -3586,9 +3586,9 @@
         "mplus": "A"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 5,
+        "archon|raid|95th pct DPS (Mythic)": 6,
         "archon|raid|Popularity": 13,
-        "archon|mplus|M+ score (95th pct)": 13,
+        "archon|mplus|M+ score (95th pct)": 14,
         "archon|mplus|Popularity": 16,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 9,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 18,
@@ -3652,7 +3652,7 @@
           "tier": "B",
           "score": 54,
           "confidence": "low",
-          "chance": 0.46,
+          "chance": 0.461,
           "typical": 0.573
         }
       },
@@ -3991,8 +3991,8 @@
         "mplus": "A+"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 2,
-        "archon|raid|Popularity": 6,
+        "archon|raid|95th pct DPS (Mythic)": 3,
+        "archon|raid|Popularity": 5,
         "archon|mplus|M+ score (95th pct)": 9,
         "archon|mplus|Popularity": 1,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 21,
@@ -4050,7 +4050,7 @@
           "tier": "A",
           "score": 69,
           "confidence": "low",
-          "chance": 0.669,
+          "chance": 0.668,
           "typical": 0.603
         },
         "mplus": {
@@ -4132,7 +4132,7 @@
       "ranks": {
         "archon|raid|95th pct HPS (Mythic)": 6,
         "archon|raid|Popularity": 7,
-        "archon|mplus|M+ score (95th pct)": 4,
+        "archon|mplus|M+ score (95th pct)": 5,
         "archon|mplus|Popularity": 6,
         "warcraftlogs|raid|Median HPS (Mythic, all bosses)": 2,
         "warcraftlogs|mplus|Median HPS (M+, all dungeons)": 3,
@@ -4191,7 +4191,7 @@
           "tier": "A",
           "score": 68,
           "confidence": "medium",
-          "chance": 0.699,
+          "chance": 0.7,
           "typical": 0.545
         }
       },
@@ -4266,7 +4266,7 @@
       "ranks": {
         "archon|raid|95th pct HPS (Mythic)": 2,
         "archon|raid|Popularity": 1,
-        "archon|mplus|M+ score (95th pct)": 3,
+        "archon|mplus|M+ score (95th pct)": 4,
         "archon|mplus|Popularity": 3,
         "warcraftlogs|raid|Median HPS (Mythic, all bosses)": 5,
         "warcraftlogs|mplus|Median HPS (M+, all dungeons)": 4,
@@ -4398,7 +4398,7 @@
         "mplus": "B"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 11,
+        "archon|raid|95th pct DPS (Mythic)": 10,
         "archon|raid|Popularity": 12,
         "archon|mplus|M+ score (95th pct)": 19,
         "archon|mplus|Popularity": 11,
@@ -4459,14 +4459,14 @@
           "tier": "B",
           "score": 52,
           "confidence": "low",
-          "chance": 0.466,
+          "chance": 0.467,
           "typical": 0.603
         },
         "mplus": {
           "tier": "A",
           "score": 59,
           "confidence": "low",
-          "chance": 0.546,
+          "chance": 0.545,
           "typical": 0.573
         }
       },
@@ -4539,7 +4539,7 @@
         "mplus": "S"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 15,
+        "archon|raid|95th pct DPS (Mythic)": 16,
         "archon|raid|Popularity": 18,
         "archon|mplus|M+ score (95th pct)": 8,
         "archon|mplus|Popularity": 19,
@@ -4596,7 +4596,7 @@
           "tier": "A",
           "score": 68,
           "confidence": "low",
-          "chance": 0.669,
+          "chance": 0.672,
           "typical": 0.603
         },
         "mplus": {
@@ -4814,7 +4814,7 @@
         "mplus": "S"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 3,
+        "archon|raid|95th pct DPS (Mythic)": 2,
         "archon|raid|Popularity": 8,
         "archon|mplus|M+ score (95th pct)": 3,
         "archon|mplus|Popularity": 4,
@@ -4972,7 +4972,7 @@
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Venomous Abyss, pooled)": 6,
         "warcraftlogs|mplus|Median raw DPS (12.1 PTR M+ keys, pooled)": 1,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 3,
-        "archon|raid|95th pct DPS (Heroic)": 21,
+        "archon|raid|95th pct DPS (Heroic)": 20,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 7,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 18,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 15,
@@ -5015,7 +5015,7 @@
           "tier": "A",
           "score": 64,
           "confidence": "low",
-          "chance": 0.624,
+          "chance": 0.623,
           "typical": 0.603
         },
         "mplus": {
@@ -5095,7 +5095,7 @@
         "mplus": "B"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 20,
+        "archon|raid|95th pct DPS (Mythic)": 18,
         "archon|raid|Popularity": 19,
         "archon|mplus|M+ score (95th pct)": 11,
         "archon|mplus|Popularity": 13,
@@ -5162,7 +5162,7 @@
           "tier": "A",
           "score": 72,
           "confidence": "low",
-          "chance": 0.731,
+          "chance": 0.733,
           "typical": 0.573
         }
       },
@@ -5296,7 +5296,7 @@
           "tier": "A+",
           "score": 74,
           "confidence": "medium",
-          "chance": 0.783,
+          "chance": 0.782,
           "typical": 0.545
         }
       },
@@ -5369,7 +5369,7 @@
         "mplus": "C"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 16,
+        "archon|raid|95th pct DPS (Mythic)": 15,
         "archon|raid|Popularity": 15,
         "archon|mplus|M+ score (95th pct)": 25,
         "archon|mplus|Popularity": 21,
@@ -5434,7 +5434,7 @@
           "tier": "A",
           "score": 63,
           "confidence": "low",
-          "chance": 0.617,
+          "chance": 0.616,
           "typical": 0.573
         }
       },
@@ -5509,7 +5509,7 @@
       "ranks": {
         "archon|raid|95th pct DPS (Mythic)": 9,
         "archon|raid|Popularity": 2,
-        "archon|mplus|M+ score (95th pct)": 16,
+        "archon|mplus|M+ score (95th pct)": 15,
         "archon|mplus|Popularity": 7,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 15,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 7,
@@ -5645,7 +5645,7 @@
         "mplus": "B"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 24,
+        "archon|raid|95th pct DPS (Mythic)": 23,
         "archon|raid|Popularity": 22,
         "archon|mplus|M+ score (95th pct)": 27,
         "archon|mplus|Popularity": 21,
@@ -5784,7 +5784,7 @@
         "mplus": "S"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 14,
+        "archon|raid|95th pct DPS (Mythic)": 13,
         "archon|raid|Popularity": 2,
         "archon|mplus|M+ score (95th pct)": 1,
         "archon|mplus|Popularity": 6,
@@ -5852,7 +5852,7 @@
           "tier": "A+",
           "score": 82,
           "confidence": "low",
-          "chance": 0.843,
+          "chance": 0.842,
           "typical": 0.573
         }
       },
@@ -5925,7 +5925,7 @@
         "mplus": "B"
       },
       "ranks": {
-        "archon|raid|95th pct DPS (Mythic)": 23,
+        "archon|raid|95th pct DPS (Mythic)": 24,
         "archon|raid|Popularity": 23,
         "archon|mplus|M+ score (95th pct)": 17,
         "archon|mplus|Popularity": 15,
@@ -5991,7 +5991,7 @@
           "tier": "B",
           "score": 56,
           "confidence": "low",
-          "chance": 0.5,
+          "chance": 0.502,
           "typical": 0.573
         }
       },

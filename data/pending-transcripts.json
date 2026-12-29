@@ -2,11 +2,11 @@
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
   "videos": [
     {
-      "id": "9AyniPgMAG4",
-      "creator": "Sha",
-      "title": "PTR Tanking | Brew + DK",
-      "published": "2026-12-28",
-      "queuedAt": "2026-12-28"
+      "id": "HcYU7vxFbOQ",
+      "creator": "Kalamazi",
+      "title": "LAST Minute WoW Stuff",
+      "published": "2026-12-29",
+      "queuedAt": "2026-12-29"
     }
   ],
   "skipped": [
@@ -3803,6 +3803,349 @@
       "title": "We Need To Talk About The Tierset - Restoration Shaman Midnight Season 3",
       "reason": "Transcript read in full 2026-12-28 (local run, signed-in lane, 8 minutes): a review of the Season 3 set alone, after development-notes post 11, with no read of the spec's strength or place among healers. Its content is Restoration Shaman's ptrSetReview (2026-12-28); no take, so the 2026-12-19 raid take stands.",
       "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "4q4U4IGQdsA",
+      "creator": "Sha",
+      "title": "PTR Prot Paladin + VDH Maybe?",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: repeats the 2026-12-28 tank ranking in one line (Protection Warrior best, by a little too much; Blood next). The mock DPS list made on stream is outside this creator's registered scope.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "of4tqSk2iHc",
+      "creator": "Sha",
+      "title": "+18 Iron Docks Commentary | Season 3 PTR",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: dungeon commentary on a +18 Iron Docks, with no verdict on Brewmaster or Protection Warrior.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "2OLbjk9t0yo",
+      "creator": "Sha",
+      "title": "Talking Tank Tuning and More PTR Testing",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: tank tuning talk of 2026-12-23, older than the reads of 12-25, 12-26 and 12-28 and with the same verdicts.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "pODt4RVNFp4",
+      "creator": "Sha",
+      "title": "PTR we attack",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: PTR keys of 2026-12-23, older than the reads of 12-25, 12-26 and 12-28 and with the same verdicts.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "JSqNCn1AJpY",
+      "creator": "Sha",
+      "title": "More PTR Stuff",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: PTR keys of 2026-12-22, older than the reads of 12-25, 12-26 and 12-28 and with the same verdicts.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "-75RUjAWXnk",
+      "creator": "Sha",
+      "title": "PTR Pwar & VDH Testing",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: Protection Warrior and Vengeance testing of 2026-12-18. Its Brewmaster remarks (fine defensively, too little damage, feast or famine set) are what the 2026-12-28 ranking says again.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "ZuuqqDWucD0",
+      "creator": "Kiratank",
+      "title": "Can a Tank Main Top DPS? | +20 The Stonecore | Feral Druid PoV | Season 3 PTR",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: a Feral key run, outside this creator's six tanks; no tank verdict.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "A_12QJAoYMw",
+      "creator": "Kiratank",
+      "title": "Very tanky | +20 Uldaman | Prot Warrior PoV | Season 3 PTR",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: key run with passing remarks only, no tank verdict. The 2026-12-28 list of all six tanks stands.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "THF0uQLmOOw",
+      "creator": "Kiratank",
+      "title": "Paladin living 21s? | +21 Magisters' Terrace | Prot Paladin PoV | Season 3 PTR",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: key run with passing remarks only, no tank verdict. The 2026-12-28 list of all six tanks stands.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "LuhfiBrpk7A",
+      "creator": "Kiratank",
+      "title": "Your Friends Still don't like Augs? | +20 The Underrot | Protection Warrior PoV | Season 3 PTR",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: key run with passing remarks only, no tank verdict. The 2026-12-28 list of all six tanks stands.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "VBj4nhvtW-Y",
+      "creator": "NeekapHere",
+      "title": "WoW 2026 Year in Review | This Week In WoW December 29th",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: a review of the year; no read of Retribution on the 12.2 PTR.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "b5MQgD4H9Pc",
+      "creator": "NeekapHere",
+      "title": "This Week In WoW December 22nd",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: weekly news; no read of Retribution on the 12.2 PTR.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "WCnDQXaPmd4",
+      "creator": "NeekapHere",
+      "title": "This Week In WoW December 15th",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: weekly news. Calls the Retribution set very fun and says it is not known how good it is, so there is no verdict.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "p562qkcxUN8",
+      "creator": "NeekapHere",
+      "title": "This Week In WoW December 8th",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: weekly news. Notes that the set is Retribution's only 12.2 change and that this creator had not tested it yet.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "jrVAL58eXcs",
+      "creator": "Megasett",
+      "title": "mistweaver PTR keys",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: compares the two Mistweaver hero trees in PTR keys; nothing on where Mistweaver stands. The 2026-12-23 M+ take stands.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "IURI8PwBLo4",
+      "creator": "Megasett",
+      "title": "mistweaver PTR keys",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: compares the two Mistweaver hero trees in PTR keys, with one line aside on raid. The 12-23 M+ and 12-14 raid takes stand.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "mbv_6V6BZ_A",
+      "creator": "Megasett",
+      "title": "mw mythic raid testing",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: Mythic raid testing of 2026-12-11: healers close together, Mistweaver in a decent spot. Older than the 2026-12-14 raid take, which says the same.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "ZueVjhjBdNQ",
+      "creator": "Megasett",
+      "title": "heroic raid testing",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: Heroic raid testing of 2026-12-05 with no verdict on Mistweaver.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "oq6IpaKsMFM",
+      "creator": "Megasett",
+      "title": "heroic raid testing",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: Heroic raid testing of 2026-12-04: Mistweaver in a pretty good spot. Older than the 2026-12-06 and 2026-12-14 raid takes.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "23zzPVhXO38",
+      "creator": "Dalaran Gaming",
+      "title": "Everything Changing for Warriors in WoW Patch 12.2",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: Warrior in 12.2, outside this creator's registered classes.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "Arb8ez14oV8",
+      "creator": "AutomaticJak",
+      "title": "PTR DISC M+ | UI in description!",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: Discipline in PTR keys; repeats the 2026-12-19 M+ and 2026-12-25 raid reads of the spec.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "lcnir7XPj7Q",
+      "creator": "AutomaticJak",
+      "title": "PTR M+ Healing | UI in description!",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: healing PTR keys on 2026-12-17, older than the healer reads of 12-19 and 12-25.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "uc1e8CtMPDI",
+      "creator": "AutomaticJak",
+      "title": "Blizzard Never Found Another Mythic+",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: about Mythic+ as a mode; no read of a healing spec.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "6MLLQxrIQQ4",
+      "creator": "AutomaticJak",
+      "title": "Why Are They Nerfing Healing?",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: two minutes on why healing is cut by 15% for everyone; no read of one spec.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "--3G_45slMc",
+      "creator": "Petko",
+      "title": "🟦SEASON 3 !TIERLIST IS OUT🟦PTR TESTING DIFFERENT SPECS & BUILDS - FINDING THE NEXT GEM",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: PTR stream that stands by the 2026-12-27 tier list, which is already on file.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "BCldcuvh0Nk",
+      "creator": "Petko",
+      "title": "🟦FIRST SEASON 3 !TIERLIST TODAY AT 14:00 CET🟦THE DAY HAS COME - ITS TIME TO BE THE JUDGE",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: the live stream on which the 2026-12-27 tier list was made; that list is on file from qSWGUckhKrs.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "eWUoHM3IYVM",
+      "creator": "Critcake",
+      "title": "Retail keys (4/8 +24s done)",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: live-season keys. This creator says they have not tested Warrior on the PTR since the nerfs.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "EbIBPstVhhg",
+      "creator": "Critcake",
+      "title": "Retail keys (4/8 +24s done)",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: live-season keys. This creator says they have not tested Warrior on the PTR since the nerfs.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "X79iD7wrkak",
+      "creator": "Critcake",
+      "title": "Fury Blasts (literally) on the S3 Midnight PTR - +15 Sanguine Depths",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: Fury in a PTR key on 2026-12-08, strong because of a set bug that has since been fixed. The 2026-12-17 M+ take replaces it.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "K6FfOK6rY0M",
+      "creator": "Critcake",
+      "title": "Keying again (will set up UI on PTR soon to test S3 Warrior & M+)",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: live-season keys on 2026-12-05, with the same remark on the bugged Fury set. The 2026-12-17 M+ take replaces it.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "4Y8oyZHf05c",
+      "creator": "Baze",
+      "title": "+15 Sanguine Depths | Fury Warrior PoV | Midnight Season 3 PTR",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: a Fury key run of 2026-12-08 with a one-line introduction (a blast to play, in week one) and no verdict on strength.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "80OOnXYxo2k",
+      "creator": "Andybrew",
+      "title": "Tips On Tanking High Keys: Ep 1 - Murder Row",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: how to tank a live-season dungeon; nothing on 12.2.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "NJKFyf_8h_0",
+      "creator": "Shadarek",
+      "title": "Thraegar's Stand +12 PTR | Anni Devourer Demon Hunter",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: a Devourer key run with one line that repeats the view on file (Devourer good, Havoc bad).",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "h4bq3SO49is",
+      "creator": "Shadarek",
+      "title": "WoW Midnight Patch 12.2 Delayed | GREAT news (I believe)",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: news of the 12.2 delay; no read of a Demon Hunter spec.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "Qp55afmU-Os",
+      "creator": "Nintern",
+      "title": "These Trinkets Are INSANE! | Devourer & Havoc Season 3 Trinket Analysis",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: a Season 3 trinket review for Devourer and Havoc; no read of either spec.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "qJvMIfh4xlk",
+      "creator": "Hopeful",
+      "title": "Gaming | Liquid Hopeful",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: a stream with no read of a Mage spec.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "nr8dPiLA1K8",
+      "creator": "Hopeful",
+      "title": "Gaming | Liquid Hopeful",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: a stream with no read of a Mage spec.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "63HvLfWFh3A",
+      "creator": "Kalamazi",
+      "title": "Weekend WoW Chillin",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: a stream of 2026-12-21 with no Warlock verdict newer than the reads of 12-23 and 12-28.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "dmebtL9wP58",
+      "creator": "Kalamazi",
+      "title": "Weekend WoW Chillin",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: a stream of 2026-12-20 with no Warlock verdict.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "QVLENvrJLVY",
+      "creator": "Tactyks",
+      "title": "Testing the new Thraegar's Stand Dungeon on the 12.2 PTR",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: dungeon testing on 2026-12-18. Names Blood and Vengeance as the likeliest to be nerfed, without saying for raid; Tactyks writes Method's M+ list, so an M+ read is not recorded. The 2026-12-29 raid reads are newer.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "6lkT1CJywe4",
+      "creator": "Tactyks",
+      "title": "S3 M+ and Tank Testing! Magisters Terrace, Sanguine Depths, and Uldaman",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: dungeon testing on 2026-12-06, mostly on set bonuses. Older than the raid reads of 12-10 and 12-29.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "M2AwrCFSwvA",
+      "creator": "Tactyks",
+      "title": "Heroic Worldcore Raid Testing Day 2, S3 M+ After?",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: Heroic raid testing on 2026-12-04. Its views on Blood, Protection Paladin and Guardian are older than the raid reads of 12-10 and 12-29. It calls Protection Warrior very good for raid, but Tactyks has no Warrior entry. Vengeance was the tank Tactyks was least excited for, which the 12-18 stream contradicts.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "DDA9covZ79M",
+      "creator": "Maximum",
+      "title": "Reviewing the New Raid (The Worldcore)",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: a review of the new raid's bosses; no read of a spec.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "MSpqQfHG07Q",
+      "creator": "Maximum",
+      "title": "New raid bosses! 12.2 review",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: a review of the new raid's bosses; no read of a spec. A 12.2 list is announced as coming, without a date.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "JOJkNwV02-A",
+      "creator": "Obli",
+      "title": "BLIZZARD ARE LISTENING?! / Midnight Patch 12.2 DELAYED",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: news of the 12.2 delay. Calls Unholy bugged, with no verdict on its strength.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "WU4cP1mNi20",
+      "creator": "Azortharion",
+      "title": "MM Hunter Mythic PTR Raid Testing | !PTR | !ui !coaching",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: Marksmanship in Mythic raid testing on 2026-12-11. The takes of that day are already on file from another video, and the 2026-12-25 reads of all three Hunter specs have replaced them.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "IBXb54CrUKc",
+      "creator": "Azortharion",
+      "title": "Patch 12.2 MM Tier Set is really fun!",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: one minute on how the Marksmanship set plays; older than the 12-06 and 12-25 reads.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "6iGduUMzdZs",
+      "creator": "Musguete",
+      "title": "Subtlety Rogue POV The Oracle Heroic Season 3 PTR Testing",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: a raid-testing recording with almost no speech; no read of Subtlety.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "eRTRzb0Mp-s",
+      "creator": "Musguete",
+      "title": "Double POV Heroic Gemellus Prime Season 3 PTR Raid Testing",
+      "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: a raid-testing recording with almost no speech; no read of a Rogue spec.",
+      "verifiedAt": "2026-12-29"
     }
   ],
   "seen": [
@@ -4373,7 +4716,11 @@
     "WmP0VxJ9ZP0",
     "BcPPbLJQL9g",
     "F5Yi-D-mBcg",
-    "g0D8_eekvNc"
+    "g0D8_eekvNc",
+    "7xOlDihRf84",
+    "j91Mkq-lIN4",
+    "XCR1VNK8rf8",
+    "WqRVj69GZ-M"
   ],
   "seenNote": "Video ids already considered by an earlier run that carry no richer record — migrated 2026-08-08 from backticked ids in watch-creators/log.md when the seen-set stopped being derived from prose. Distilled videos are cited by their take's url, transcript-verified rejects live in skipped[], and queued ones in videos[]; this lane is only for the remainder. Append here when a run dismisses a video at DISCOVERY (pre-cycle date, already-processed) without fetching a transcript."
 }
