@@ -41,12 +41,42 @@ const confidenceTip = p => CONF_TIP[p.confidence] ?? (!p.parts?.points
   ? `No PTR evidence at all — this is the ${FC_BASE_LABEL} consensus, not a forecast`
   : FROZEN_FC ? `Too little from ${FC_PATCH} counted here when this was saved, so the letter rests on how the spec did in the live game that day`
   : `Too little from ${FC_PATCH} counts here yet, so the letter rests on how the spec does in the live game today`);
+/* The rankings' names for a confidence level, weakest level first: `name` in a role heading and,
+   capitalized, in the Confidence column, `mark` beside a grade that its heading does not cover. A
+   heading for a bracket on live results alone uses the `mark` too. */
+const CONF_LEVELS = {
+  "prior-only": { name: "live only", mark: "live results only" },
+  low: { name: "low", mark: "low confidence" },
+  medium: { name: "medium", mark: "medium confidence" },
+  high: { name: "high", mark: "high confidence" }
+};
+/* The most common level among these specs in each bracket. The weaker one wins a tie, so a heading
+   never overstates the evidence. A cell with no read has no level to count. A grade on live results
+   alone says so itself, so it sets the heading only where nothing else is left: beside four of those,
+   "low confidence" on the two better supported grades read as a warning. */
+function usualConfidence(rows){
+  const usual = b => {
+    const all = rows.map(s => forecastOf(s, b)?.confidence).filter(Boolean), some = all.filter(x => x !== "prior-only");
+    const count = level => (some.length ? some : all).filter(x => x === level).length;
+    return Object.keys(CONF_LEVELS).reduce((best, level) => count(level) > (best ? count(best) : 0) ? level : best, null);
+  };
+  return { raid: usual("raid"), mplus: usual("mplus") };
+}
+function groupConfidence(usual){
+  const read = [["raid", "Raid"], ["mplus", "M+"]].filter(([b]) => usual?.[b]);
+  if(!read.length) return "";
+  const levels = read.map(([b]) => usual[b] === "prior-only" ? CONF_LEVELS[usual[b]].mark : CONF_LEVELS[usual[b]].name);
+  const text = new Set(levels).size === 1 ? `${levels[0]} for ${read.map(([, label]) => label).join(" and ")}`
+    : read.map(([, label], i) => `${label} ${levels[i]}`).join(" · ");
+  return `<span class="groupconf">Confidence: ${esc(text)}</span>`;
+}
+const confidenceMark = r => `<span class="conf" data-c="${esc(r.conf)}" title="${esc(r.confTip)}">${esc(CONF_LEVELS[r.conf].mark)}</span>`;
 /* A shared label is valid only when both brackets have the same evidence level.
    A single readable grade always names its bracket. Compare all keeps the dots. */
 function confidenceCell({raid, mplus}){
-  const words = { high:"High", medium:"Medium", low:"Low", "prior-only":"Live only" };
+  const word = level => CONF_LEVELS[level].name.replace(/^./, c => c.toUpperCase());
   const mark = (r, bracket, label) => !r.conf ? "" :
-    `<span>${label ? `<small>${label}</small> ` : ""}<span class="conf" data-c="${esc(r.conf)}" data-bracket="${bracket}" title="${esc(r.confTip)}">${esc(words[r.conf])}</span></span>`;
+    `<span>${label ? `<small>${label}</small> ` : ""}<span class="conf" data-c="${esc(r.conf)}" data-bracket="${bracket}" title="${esc(r.confTip)}">${esc(word(r.conf))}</span></span>`;
   const labels = raid.conf && raid.conf === mplus.conf
     ? mark(raid, "both") : mark(raid, "raid", "Raid") + mark(mplus, "mplus", "M+");
   return `<div class="confidence-cell"><span class="mobile-label">Confidence</span>${labels || "—"}</div>`;
@@ -56,6 +86,15 @@ const chanceWords = p => p.parts?.chancePct == null ? "" : `about ${p.parts.chan
 const forecastFacts = p => [`${p.score}/100`, confidenceWords(p), chanceWords(p)].filter(Boolean).join(", ");
 // What the coming patch's own evidence adds to a score: every input but how the spec does today.
 const cyclePoints = p => Object.entries(p.parts?.points ?? {}).reduce((sum, [k, n]) => ["standing", "keys"].includes(k) ? sum : sum + n, 0);
+/* The points by which the coming patch's own evidence moved a letter away from the live one, or 0 when
+   it did not. The gap to live also holds the pull toward the role's average, which is not news from the
+   patch (2026-12-23). So the points must run the way the letter moved, and without them our score must
+   carry another letter (2026-12-25). The rows and "Biggest movers" both ask this, so they agree. */
+function evidenceMove(p, live){
+  if(p?.score == null || live?.score == null || !p.tier || !live.tier || p.tier === live.tier) return 0;
+  const points = cyclePoints(p), without = SCALES.consensus.bands.find(x => p.score - points >= x.min)?.tier;
+  return Math.sign(points) === Math.sign(p.score - live.score) && without !== p.tier ? points : 0;
+}
 function forecastKey(rows){
   const cells = rows.flatMap(s => ["raid","mplus"].map(b => ({ made: !!s.projection?.[b], p: forecastOf(s, b) }))).filter(c => c.made);
   const grades = cells.map(c => c.p).filter(Boolean), unread = cells.length - grades.length;
@@ -102,6 +141,11 @@ function forecastButtonTitle(){
 }
 // The static lede and legend carry an empty .fcpatch span for the same label.
 document.querySelectorAll(".fcpatch").forEach(el => { el.textContent = FC_PATCH; });
+// A saved forecast is no longer early evidence but a record, and its strip gives the date.
+if(FROZEN_FC){
+  document.querySelectorAll(".cv-claim").forEach(el => { el.textContent = `Saved ${FROZEN_FC.date}, before release. Not a source`; });
+  document.querySelectorAll(".fc-movedkey").forEach(el => el.remove()); // a saved forecast no longer moves, so its rows give the live grade only (ratingFor)
+}
 {
   // The phone chip's body is the full caveat, cloned after .fcpatch is filled, with the
   // explanation open and its own "what that means" summary hidden (see .cv-fold).

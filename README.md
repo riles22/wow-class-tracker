@@ -23,8 +23,9 @@ Made by **[riles22](https://github.com/riles22)**. A personal project — if you
   development history. Each spec also shows its live tier-set bonuses.
 - **12.2 forecast** starts each spec at the average for its role and moves it with
   the evidence so far: next-season tier lists, PTR tests, creators who compare
-  classes, class specialists and today's top-key ratings. Every grade shows its
-  confidence and the chance that the spec ends up S or A.
+  classes, class specialists and today's top-key ratings. The rankings show the
+  live grade beside each forecast grade and say how much evidence is behind it. Each
+  spec's card and Compare all give the chance that the spec ends up S or A.
   [Forecast rules](SOURCES.md#forecast) explain which inputs can move a grade.
 - **[Forecast report card](https://wowspectracker.com/forecast-report.html)** compares
   the frozen 12.1 forecast with other predictions against settled Season 2 grades.
@@ -35,7 +36,8 @@ Made by **[riles22](https://github.com/riles22)**. A personal project — if you
   rated alternative in the same role.
 - **Watchlist and sharing** — star specs in your browser, pin up to three side by
   side and share a comparison link. Your stars stay private.
-- **Movement** — arrows show changes across snapshots. Biggest movers lists
+- **Movement** — arrows in the consensus rankings and the What changed box show
+  changes across snapshots. Biggest movers lists
   the specs whose forecast letter changes because of evidence from the coming patch.
 - **Past seasons** — the [Season 1 archive](https://wowspectracker.com/s1.html)
   preserves that season's final standings.
