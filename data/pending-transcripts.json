@@ -9,18 +9,11 @@
       "queuedAt": "2026-12-28"
     },
     {
-      "id": "4W2Ju64Iu68",
-      "creator": "Harrek",
-      "title": "We Need To Talk About The Tierset - Restoration Shaman Midnight Season 3",
+      "id": "GjMSzDLBhC0",
+      "creator": "Kiratank",
+      "title": "Today making pre New Year TIERLIST !KiraUI Updated. | !site",
       "published": "2026-12-28",
-      "queuedAt": "2026-12-28"
-    },
-    {
-      "id": "MjjpwcxjhYU",
-      "creator": "Dalaran Gaming",
-      "title": "5 Specs That Are Actually SO Fun in WoW Midnight 12.2",
-      "published": "2026-12-28",
-      "queuedAt": "2026-12-28"
+      "queuedAt": "2026-12-29"
     }
   ],
   "skipped": [
@@ -3803,6 +3796,20 @@
       "title": "PATCH 12.2 PTR! ONLY PLAYING THE MOST FUN SPECS OF S3 - World of Warcraft (Livestream)",
       "reason": "Transcript read (Supadata, 2,448 chunks, 2026-12-28 nightly): a 2h PTR key-run livestream on Augmentation Evoker, Arms Warrior and Mistweaver Monk (all outside his registered classes) about how the specs feel; no strength read on a spec in his scope.",
       "verifiedAt": "2026-12-28"
+    },
+    {
+      "id": "MjjpwcxjhYU",
+      "creator": "Dalaran Gaming",
+      "title": "5 Specs That Are Actually SO Fun in WoW Midnight 12.2",
+      "reason": "Transcript read in full 2026-12-28 (local run, signed-in lane): five specs picked mainly for how fun they are on the 12.2 PTR, not a strength ranking. Augmentation, Devourer, Destruction and Mistweaver are outside this creator's registered classes. The Arcane passage repeats the 2026-12-25 M+ take in less detail (Spellslinger with Arcane Orb has a place, strong at low target counts), so a new take would only retire the fuller one. 0 takes, 0 metaNotes.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "4W2Ju64Iu68",
+      "creator": "Harrek",
+      "title": "We Need To Talk About The Tierset - Restoration Shaman Midnight Season 3",
+      "reason": "Transcript read in full 2026-12-28 (local run, signed-in lane, 8 minutes): a review of the Season 3 set alone, after development-notes post 11, with no read of the spec's strength or place among healers. Its content is Restoration Shaman's ptrSetReview (2026-12-28); no take, so the 2026-12-19 raid take stands.",
+      "verifiedAt": "2026-12-29"
     }
   ],
   "seen": [
@@ -4372,7 +4379,8 @@
     "58o9-eB5rYs",
     "WmP0VxJ9ZP0",
     "BcPPbLJQL9g",
-    "F5Yi-D-mBcg"
+    "F5Yi-D-mBcg",
+    "g0D8_eekvNc"
   ],
   "seenNote": "Video ids already considered by an earlier run that carry no richer record — migrated 2026-08-08 from backticked ids in watch-creators/log.md when the seen-set stopped being derived from prose. Distilled videos are cited by their take's url, transcript-verified rejects live in skipped[], and queued ones in videos[]; this lane is only for the remainder. Append here when a run dismisses a video at DISCOVERY (pre-cycle date, already-processed) without fetching a transcript."
 }

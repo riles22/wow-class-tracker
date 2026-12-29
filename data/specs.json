@@ -7662,7 +7662,7 @@
       }
     ],
     "survivability": {
-      "tier": "C",
+      "tier": "B",
       "source": "archon",
       "asOf": "2026-12-28"
     },
@@ -12337,7 +12337,7 @@
       "tier": "MID2"
     },
     "survivability": {
-      "tier": "C",
+      "tier": "B",
       "source": "archon",
       "asOf": "2026-12-28"
     },
@@ -21432,11 +21432,12 @@
       "summary": "Driptinus, posting as Ictinus, was disappointed by the opening build. Mana still felt tight in raids, and Deep Healing offered little when allies spent most of a fight near full health. This assessment predates the December 10 healing and set buffs.",
       "changes": [
         "The first build cut the mana costs of Chain Heal, Healing Wave and Riptide by 10%. Driptinus still wanted stronger mana recovery from Resurgence.",
-        "On December 10, Blizzard increased all Restoration healing by 10% and strengthened both set bonuses."
+        "On December 10, Blizzard increased all Restoration healing by 10% and strengthened both set bonuses.",
+        "On December 22, Blizzard cut the 2-set's damage and healing by 33%, lowered the 4-set's storage rate and cap, and moved its release from Nature's Swiftness to Unleash Life."
       ],
-      "set2": "Driptinus likes how Shadow Conduit Totem moves health from the healthiest ally to the most injured. Blizzard increased its damage and healing by 50% on December 10.",
-      "set4": "In early testing, the totem filled its healing reserve long before Nature's Swiftness was ready. Using that cooldown immediately could waste the stored healing on allies who had already recovered.",
-      "watch": "Blizzard doubled both the storage rate and the cap on December 10. Check how much healing actually reaches injured players when Nature's Swiftness releases it.",
+      "set2": "Driptinus likes how Shadow Conduit Totem moves health from the healthiest ally to the most injured. Blizzard increased its damage and healing by 50% on December 10. (Pre-12-15 values — that increase was reverted on December 15, and the bonus's damage and healing were cut by 33% on December 22.)",
+      "set4": "In early testing, the totem filled its healing reserve long before Nature's Swiftness was ready. Using that cooldown immediately could waste the stored healing on allies who had already recovered. (Pre-12-22 design — Unleash Life has released the stored healing since the December 22 build.)",
+      "watch": "On December 22, Blizzard lowered the 4-set's storage rate and cap and moved its release to Unleash Life. Check how much healing actually reaches injured players when it is released.",
       "source": "https://us.forums.blizzard.com/en/wow/t/resto-shaman-feedback-concerns/2438640",
       "asOf": "2026-12-04"
     },
@@ -22006,10 +22007,10 @@
     },
     "ptrSetReview": {
       "marker": "12.2 PTR",
-      "asOf": "2026-12-22",
+      "asOf": "2026-12-28",
       "author": "Harrek",
-      "source": "https://www.wowhead.com/news=384322/a-very-strong-throwback-restoration-shaman-tier-set-review-for-patch-12-2",
-      "summary": "Harrek calls the set very strong and interactive: the totems always heal whoever is lowest, and the stored burst rewards good timing. Farseer can release it about every 30 seconds, Totemic once a minute. His complaints are a bug that often stops the totems partway through boss fights, a five-target cap that can overheal in raids, and having to hold Swiftness for the burst."
+      "source": "https://youtu.be/4W2Ju64Iu68?t=61",
+      "summary": "Harrek likes the set's direction and calls it close to excellent: the totems always heal whoever is lowest, so almost nothing is wasted, and releasing the stored burst with Unleash Life is healthier than the old Nature's Swiftness version, which favored Farseer. Two problems remain: the burst reaches only allies standing almost on top of the target, and it picks five injured players at random. There is also no quick way to see how full the store is."
     }
   },
   {

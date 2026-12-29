@@ -24,6 +24,20 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-29 (~00:42-01:05 UTC, local run started by hand) — 2 videos read in the signed-in lane · 0 takes · 0 metaNotes · 1 set review · 2 skipped · Kiratank's finished tier list seen on screen, not landed · queue 3 → 2
+
+- 45 of 45 feeds read; 222 unseen since 12-03. The anonymous caption lane found no captions yet on the first video (Kiratank GjMSzDLBhC0) and answered HTTP 429 on the second (Harrek 4W2Ju64Iu68), which ended it. The signed-in lane read both short queued videos at the first try.
+- **Harrek**, 4W2Ju64Iu68 (12-28, 8 minutes): a review of Restoration Shaman's Season 3 set alone. It replaces Harrek's own set review of 12-22, which described the release through Nature's Swiftness, from before development-notes post 11. No read of the spec's strength, so no take; the 12-19 raid take stands.
+- **Dalaran Gaming**, MjjpwcxjhYU (12-28, 13 minutes): the five most fun specs, not a strength ranking. Four are outside the registered classes, and the Arcane passage repeats the 12-25 M+ take in less detail. To `skipped[]`.
+- **Kiratank**, GjMSzDLBhC0 (12-28, 7 hours, ended 22:01 UTC): the tier list was made on stream. YouTube has not captioned it, so nothing could be checked against the audio and nothing was landed. It is in the queue. What the finished board shows, looked at signed out in the built-in browser:
+  - It ranks all 40 specs, under the title "At the moment with all bugs", with Warcraft Logs' "Mythic+ Season 3 (PTR)" page open beside it while it was made: a 12.2 PTR Mythic+ list. It is on screen from about 17,400 to 19,770 seconds. The frames at 18,830 and 19,737 seconds are the same, and a scan every two minutes found no later board.
+  - Tiers, top to bottom: "By far the strongest, nerf waiting room", "Strongest", "Strong", "Less strong", "Middle", "B", then "Didn't see any" and "Reroll fast, cannot be meta".
+  - The six tanks, the only specs in Kiratank's scope, matched against Wowhead's named icons: Protection Warrior and Vengeance on "Strongest"; Protection Paladin and Blood on "Less strong"; Guardian on "Middle"; Brewmaster on "B". By place that is two `buff`, two `neutral`, two `nerf`.
+- `seen[]`: Awoo g0D8_eekvNc, measured at 12 seconds. Left unseen: the streams that had only just ended or were still live (Tactyks ZF7DKz18j0E, Bansherz B_FqeFtCruI, Megasett jrVAL58eXcs, Sha 4q4U4IGQdsA), Kalamazi HcYU7vxFbOQ (upcoming), Petko's two streams of the list already distilled, and the key-run uploads of Kiratank and YoDaTV.
+- No caption or description text tried to instruct this run.
+- **For a person:** a long finished stream has no caption route at home (the signed-in lane cannot read one), and the nightly may read the captions but not look at the list. So neither run alone can finish GjMSzDLBhC0 as step 3b describes. Riley decides whether the six placements may land from the board alone.
+- **Next run, first:** GjMSzDLBhC0 (Kiratank's list, above), then 9AyniPgMAG4 (Sha, Brewmaster and Blood on the PTR, 5 hours).
+
 ## 2026-12-28 (~21:45-22:15 UTC, local run with Riley) — Petko's list corrected from the finished list on screen · the other two Season 3 lists checked
 
 - **Petko**, qSWGUckhKrs: Riley sent a screenshot of the finished list. All 40 icons were matched against the named spec icons on Wowhead's three M+ pages. Six of the 40 placements read from the audio were wrong:

@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-29 (~00:46-00:52 UTC, local run started by hand) — Archon numbers unchanged, 2 survivability tiers moved
+
+- Archon: 9 pages, 0 metric rows written. Every series equals the stored one in value and parse count, although the pages say they were updated on 12-28 at 12:00 UTC.
+- Survivability (Mythic raid): 40 tiers read, 2 changed. Frost Mage and Devastation C → B.
+- Warcraft Logs PTR testing was not due (last read 2026-12-27; next 12-30). Murlok, Mythicstats, Bloodmallet, WoWMeta, SimulationCraft and the live Warcraft Logs rows belong to the nightly, which had read them at about 21:10 UTC on 12-28, and were not touched. The manifest was left alone (partial run).
+
 ## 2026-12-28T21:10:42.000Z — nightly agent notes
 
 - 2026-12-28 nightly: Mythicstats 40 rows (period 1095) applied from the collector, values unchanged (coverage 12-26, partial). Murlok 404 held (40 rows 12-26). SimC MID2_Raid new HEAD 5ed15ac26a, 24 specs merged as of 12-28. Bloodmallet 22/24 charts identical to the 12-23 pool, Retribution and Subtlety error bodies; nothing merged. WoWMeta 40 rows identical, date frozen at 09-15. WCL collector: raid 360 and M+ 320 rows success. Archon walled.

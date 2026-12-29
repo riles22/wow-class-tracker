@@ -25,6 +25,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-29 (~00:43-01:00 UTC, local run started by hand) — no new build, hotfix round or tuning post · Restoration Shaman's writeup marked where post 11 overtook it
+
+- Official ledger: the three live hotfix compilations are unchanged, only the check times moved; `check-official-notes` passed. The 12.2 thread (2437748) still ends at post #11 of 12-22, version 1.
+- `sweep-news`: Wowhead RSS and index, newest 12-28 (384332, a datamined Delve item); blue tracker 3 of 30 and forum staff posts 4 of 20 since 12-22, all logged or without class content. No PTR hotfix round, no live 12.1.7 tuning, no new hotfix compilation, no 12.2 or Season 3 tier list. 0 feed entries.
+- **Restoration Shaman's writeup (Driptinus, 12-04) described a set that no longer exists.** Its set text gave the December 10 increase as current, although post #10 reverted it and post #11 cut the bonus by 33%, and it still named Nature's Swiftness as the release. The 2-set and 4-set text now carry dated notes, `watch` names Unleash Life, and one line was added to `changes[]`. Verdict, source and date are untouched. Missed by the 12-23 run that logged post #11.
+- Known bugs: `checkedThrough` 2026-12-22 already equals the newest feed entry, so there was no post to compare. Discord scan not due: no feed entry on or after 2026-12-23.
+
 ## 2026-12-28T21:10:42.000Z — nightly agent notes
 
 - 2026-12-28 nightly (~21:12Z): 12.2 thread 2437748 unchanged (7 staff posts, highest #11 of 2026-12-22, v1; ptrNotes receipt success). sweep-news (exit 0): Wowhead RSS/news index newest 2026-12-28 (384332, a datamined Delve set item labelled 13.0, not class tuning and not official, so no entry); blue tracker 3/30 and forum staff posts 4/20 since 12-22, all already logged or non-class. No development-notes post, PTR hotfix round, live 12.1.7 class tuning, new Midnight hotfix compilation topic, new 12.2 thread or 12.2/Season 3 tier-list registration. 0 feed entries; no PTR build line written (nothing new in ptrNotes).
