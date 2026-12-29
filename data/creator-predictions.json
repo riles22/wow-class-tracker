@@ -1737,6 +1737,100 @@
           "supersededAtFreeze": false
         }
       ]
+    },
+    {
+      "id": "kiratank-GjMSzDLBhC0-2026-12-28",
+      "label": "Kiratank — 2026-12-28 Season 3 Mythic+ tier list from the 12.2 PTR, the six tanks",
+      "creator": "Kiratank",
+      "season": "s3",
+      "date": "2026-12-28",
+      "capturedAt": "2026-12-28",
+      "scope": {
+        "brackets": [
+          "mplus"
+        ],
+        "roles": [
+          "Tank"
+        ]
+      },
+      "scopeNote": "The placements are those of the finished list on screen (about 5 hours 14 minutes into the stream, unchanged when it was last shown), titled \"At the moment with all bugs\", so they describe the PTR as it stood, bugs included. The stream had no captions when this was captured, so nothing said aloud is recorded. The list ranks all 40 specs; only the six tanks, Kiratank's registered scope, are captured. Two more groups stand outside the ranking (\"Didn't see any\" and \"Reroll fast can not be meta\") and hold no tank.",
+      "nativeOrder": [
+        "By far the strongest nerf waiting room",
+        "Strongest",
+        "Strong",
+        "Less strong",
+        "Middle",
+        "B"
+      ],
+      "pages": [
+        {
+          "url": "https://youtu.be/GjMSzDLBhC0",
+          "published": "2026-12-28",
+          "snapshot": "2026-12-28"
+        }
+      ],
+      "rows": [
+        {
+          "key": "Warrior|Protection",
+          "bracket": "mplus",
+          "tier": "Strongest",
+          "date": "2026-12-28",
+          "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
+          "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
+          "text": "Explicit: placed on \"Strongest\" on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Demon Hunter|Vengeance",
+          "bracket": "mplus",
+          "tier": "Strongest",
+          "date": "2026-12-28",
+          "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
+          "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
+          "text": "Explicit: placed on \"Strongest\" on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Paladin|Protection",
+          "bracket": "mplus",
+          "tier": "Less strong",
+          "date": "2026-12-28",
+          "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
+          "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
+          "text": "Explicit: placed on \"Less strong\" on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Death Knight|Blood",
+          "bracket": "mplus",
+          "tier": "Less strong",
+          "date": "2026-12-28",
+          "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
+          "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
+          "text": "Explicit: placed on \"Less strong\" on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Druid|Guardian",
+          "bracket": "mplus",
+          "tier": "Middle",
+          "date": "2026-12-28",
+          "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
+          "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
+          "text": "Explicit: placed on \"Middle\" on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Monk|Brewmaster",
+          "bracket": "mplus",
+          "tier": "B",
+          "date": "2026-12-28",
+          "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
+          "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
+          "text": "Explicit: placed on \"B\" on the finished list.",
+          "supersededAtFreeze": false
+        }
+      ]
     }
   ]
 }

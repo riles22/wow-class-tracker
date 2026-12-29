@@ -769,9 +769,9 @@
         },
         "mplus": {
           "tier": "S",
-          "score": 91,
+          "score": 89,
           "confidence": "medium",
-          "chance": 0.948,
+          "chance": 0.941,
           "typical": 0.745
         }
       },
@@ -819,8 +819,8 @@
         },
         "mplus": {
           "tier": "A+",
-          "score": 82,
-          "confidence": "low"
+          "score": 85,
+          "confidence": "medium"
         }
       },
       "sourceRatings": {
@@ -1457,9 +1457,9 @@
         },
         "mplus": {
           "tier": "A+",
-          "score": 75,
+          "score": 77,
           "confidence": "medium",
-          "chance": 0.834,
+          "chance": 0.854,
           "typical": 0.745
         }
       },
@@ -1471,7 +1471,7 @@
         },
         "mplus": {
           "tier": "A+",
-          "score": 74,
+          "score": 75,
           "confidence": "low"
         }
       },
@@ -1483,7 +1483,7 @@
         },
         "mplus": {
           "tier": "A+",
-          "score": 74,
+          "score": 75,
           "confidence": "low"
         }
       },
@@ -1495,7 +1495,7 @@
         },
         "mplus": {
           "tier": "A+",
-          "score": 74,
+          "score": 75,
           "confidence": "low"
         }
       },

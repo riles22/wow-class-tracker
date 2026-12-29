@@ -24,6 +24,16 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-29 (~01:17-01:40 UTC, local run with Riley) — Kiratank's six tank placements landed from the finished list alone · 6 takes · 1 prediction panel · queue 2 → 1
+
+- Riley answered "Land them" to the question the entry below leaves open, so the finished board of GjMSzDLBhC0 (12-28) is used without captions. This covers this one video; no rule has changed.
+- Six 12.2 PTR M+ takes, the words counted by place among the six tanks: Protection Warrior and Vengeance `buff` (1.5 of 6), Protection Paladin and Blood `neutral` (3.5), Guardian `nerf` (5), Brewmaster `nerf` (6). Each says it is read off the screen and that the reasons are missing. The board's own title, "At the moment with all bugs", is printed with them.
+- They replace Kiratank's M+ reads of 12-19 (Blood, `buff`), 12-23 (Protection Warrior, Protection Paladin, Guardian) and 12-25 (Brewmaster). Only two words changed: Blood `buff` → `neutral`, Protection Paladin `mixed` → `neutral`. Vengeance is Kiratank's first read of that spec. The 12-04 both-brackets reads of Brewmaster and Protection Warrior stand for raid.
+- Prediction panel `kiratank-GjMSzDLBhC0-2026-12-28`: the six tanks only, Kiratank's registered scope. The other 34 placements are outside it and are not recorded.
+- Our 12.2 forecast, M+: Blood S 91 → 89, Vengeance A+ 75 → 77. No letter moved.
+- The video left the queue, so no later run fetches its captions. If the reasons are wanted, a person has to ask for them.
+- **Next run, first:** 9AyniPgMAG4 (Sha, Brewmaster and Blood on the PTR, 5 hours).
+
 ## 2026-12-29 (~00:42-01:05 UTC, local run started by hand) — 2 videos read in the signed-in lane · 0 takes · 0 metaNotes · 1 set review · 2 skipped · Kiratank's finished tier list seen on screen, not landed · queue 3 → 2
 
 - 45 of 45 feeds read; 222 unseen since 12-03. The anonymous caption lane found no captions yet on the first video (Kiratank GjMSzDLBhC0) and answered HTTP 429 on the second (Harrek 4W2Ju64Iu68), which ended it. The signed-in lane read both short queued videos at the first try.

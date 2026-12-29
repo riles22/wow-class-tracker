@@ -10925,7 +10925,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Is Aug Meta Again in Season 3? | +18 Thraegar's Stand Blood DK PoV! 12.2 PTR\" (published 2026-12-19), a key recording with voice chat in which he answers questions about the tanks. It predates the tank lines of development-notes post 11 (2026-12-22). Only lines tied to him as the Blood player are recorded.",
       "url": "https://youtu.be/rdyT_TQIUKU?t=902",
       "claim": "He says Blood is doing the highest damage of all the tanks on the PTR right now and is very tanky, which is why he is playing it: in his words, Blood is the best tank at the moment.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Monk",
@@ -10937,7 +10937,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Is this damage good? | +17 Thraegar's Stand Brewmaster Monk PoV! Season 3 PTR\" (published 2026-12-25), a key recording after development-notes post 11 (2026-12-22) with commentary between pulls. His 2026-12-04 12.2 PTR both-brackets read, made before the later tuning, stands for raid.",
       "url": "https://youtu.be/ctsdC5mBwNo?t=870",
       "claim": "He says Brewmaster needs more buffs: the tank is easy to play, but he finds no answer to why anyone would choose it over another tank, since it brings no extra damage, healing or utility. He adds that even in The War Within Season 3, when it did huge damage, it was not meta, so he finds it hard to imagine it being good now.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Warrior",
@@ -11125,7 +11125,7 @@
       "url": "https://youtu.be/uYcIqWZNGek?t=23523",
       "claim": "Asked whether Protection Warrior is the top tank after so many buffs, Kiratank calls it nice, notes that it does more damage than Brewmaster and Guardian, and expects it to be nerfed.",
       "bookkeeping": "The 2026-12-04 both-brackets read, made before any tuning, stands for raid.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Paladin",
@@ -11138,7 +11138,7 @@
       "url": "https://youtu.be/uYcIqWZNGek?t=23550",
       "claim": "Says Protection Paladin may do less damage than the other strong tanks but can make up for it by healing the group, and could see it being the tank of choice next to a Discipline Priest.",
       "bookkeeping": "First 12.2 PTR read of this spec from Kiratank.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Druid",
@@ -11151,7 +11151,7 @@
       "url": "https://youtu.be/uYcIqWZNGek?t=9301",
       "claim": "Finds Guardian not that nice after the changes: the Druid of the Claw build did not feel good to play and its damage did not look very strong. It is not very bad, but other tanks are simply stronger. Kiratank still wanted to test the Elune's Chosen build again, and does rate Guardian's group buff and utility above Brewmaster's.",
       "bookkeeping": "First 12.2 PTR read of this spec from Kiratank.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Demon Hunter",
@@ -11332,6 +11332,108 @@
       "claim": "Kalamazi expects Destruction to struggle on the Worldcore: its damage profile feels dated for fights full of spread adds and movement, and several bosses look miserable for it. It is second of the three Warlock specs in single target at the moment, so its best chance is the two pure single-target bosses, if tuning favours it.",
       "bookkeeping": "Replaces the 2026-12-12 raid read. The 2026-12-23 read covers both brackets and stays on file beside it.",
       "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Protection",
+      "creator": "Kiratank",
+      "date": "2026-12-28",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Today making pre New Year TIERLIST !KiraUI Updated. | !site\" (published 2026-12-28), a list of all 40 specs made on stream beside the Season 3 PTR logs and titled \"At the moment with all bugs\". The placement is read from the finished list on screen; the stream has no captions yet, so Kiratank's reasons are not recorded.",
+      "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
+      "claim": "Places Protection Warrior on \"Strongest\", the second of the list's six ranked tiers and level with Vengeance: the two best tanks on it.",
+      "bookkeeping": "Tank placements of 2026-12-28, landed from the board alone on Riley's word (2026-12-28). Replaces the 2026-12-23 M+ read, which said the same; the 2026-12-04 both-brackets first look stands for raid.",
+      "superseded": false,
+      "listPlace": {
+        "place": 1.5,
+        "of": 6
+      },
+      "sentiment": "buff"
+    },
+    {
+      "class": "Demon Hunter",
+      "spec": "Vengeance",
+      "creator": "Kiratank",
+      "date": "2026-12-28",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Today making pre New Year TIERLIST !KiraUI Updated. | !site\" (published 2026-12-28), a list of all 40 specs made on stream beside the Season 3 PTR logs and titled \"At the moment with all bugs\". The placement is read from the finished list on screen; the stream has no captions yet, so Kiratank's reasons are not recorded.",
+      "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
+      "claim": "Places Vengeance on \"Strongest\", the second of the list's six ranked tiers and level with Protection Warrior: the two best tanks on it.",
+      "bookkeeping": "Tank placements of 2026-12-28, landed from the board alone on Riley's word (2026-12-28). Kiratank's first 12.2 PTR read of Vengeance.",
+      "superseded": false,
+      "listPlace": {
+        "place": 1.5,
+        "of": 6
+      },
+      "sentiment": "buff"
+    },
+    {
+      "class": "Paladin",
+      "spec": "Protection",
+      "creator": "Kiratank",
+      "date": "2026-12-28",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Today making pre New Year TIERLIST !KiraUI Updated. | !site\" (published 2026-12-28), a list of all 40 specs made on stream beside the Season 3 PTR logs and titled \"At the moment with all bugs\". The placement is read from the finished list on screen; the stream has no captions yet, so Kiratank's reasons are not recorded.",
+      "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
+      "claim": "Places Protection Paladin on \"Less strong\", the fourth of the list's six ranked tiers: level with Blood, behind Protection Warrior and Vengeance among the tanks.",
+      "bookkeeping": "Tank placements of 2026-12-28, landed from the board alone on Riley's word (2026-12-28). Replaces the 2026-12-23 M+ read (less damage than the other strong tanks, made up for by healing the group).",
+      "superseded": false,
+      "listPlace": {
+        "place": 3.5,
+        "of": 6
+      },
+      "sentiment": "neutral"
+    },
+    {
+      "class": "Death Knight",
+      "spec": "Blood",
+      "creator": "Kiratank",
+      "date": "2026-12-28",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Today making pre New Year TIERLIST !KiraUI Updated. | !site\" (published 2026-12-28), a list of all 40 specs made on stream beside the Season 3 PTR logs and titled \"At the moment with all bugs\". The placement is read from the finished list on screen; the stream has no captions yet, so Kiratank's reasons are not recorded.",
+      "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
+      "claim": "Places Blood on \"Less strong\", the fourth of the list's six ranked tiers: level with Protection Paladin, behind Protection Warrior and Vengeance among the tanks.",
+      "bookkeeping": "Tank placements of 2026-12-28, landed from the board alone on Riley's word (2026-12-28). Replaces the 2026-12-19 M+ read (best tank on the PTR), which predates the tank lines of development-notes post 11.",
+      "superseded": false,
+      "listPlace": {
+        "place": 3.5,
+        "of": 6
+      },
+      "sentiment": "neutral"
+    },
+    {
+      "class": "Druid",
+      "spec": "Guardian",
+      "creator": "Kiratank",
+      "date": "2026-12-28",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Today making pre New Year TIERLIST !KiraUI Updated. | !site\" (published 2026-12-28), a list of all 40 specs made on stream beside the Season 3 PTR logs and titled \"At the moment with all bugs\". The placement is read from the finished list on screen; the stream has no captions yet, so Kiratank's reasons are not recorded.",
+      "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
+      "claim": "Places Guardian on \"Middle\", the fifth of the list's six ranked tiers: fifth of the six tanks, ahead of Brewmaster only.",
+      "bookkeeping": "Tank placements of 2026-12-28, landed from the board alone on Riley's word (2026-12-28). Replaces the 2026-12-23 M+ read (not that nice after the changes, other tanks simply stronger), which it agrees with.",
+      "superseded": false,
+      "listPlace": {
+        "place": 5,
+        "of": 6
+      },
+      "sentiment": "nerf"
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "creator": "Kiratank",
+      "date": "2026-12-28",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Today making pre New Year TIERLIST !KiraUI Updated. | !site\" (published 2026-12-28), a list of all 40 specs made on stream beside the Season 3 PTR logs and titled \"At the moment with all bugs\". The placement is read from the finished list on screen; the stream has no captions yet, so Kiratank's reasons are not recorded.",
+      "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
+      "claim": "Places Brewmaster on \"B\", the last of the list's six ranked tiers and below every other tank.",
+      "bookkeeping": "Tank placements of 2026-12-28, landed from the board alone on Riley's word (2026-12-28). Replaces the 2026-12-25 M+ read (no reason to choose it over another tank), which it agrees with; the 2026-12-04 both-brackets first look stands for raid.",
+      "superseded": false,
+      "listPlace": {
+        "place": 6,
+        "of": 6
+      },
+      "sentiment": "nerf"
     }
   ],
   "metaNotes": [
