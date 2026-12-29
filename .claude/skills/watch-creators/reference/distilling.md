@@ -283,5 +283,29 @@ Each was learned by a run that got it wrong or nearly did.
   Petko called Enhancement one of the "GOAT" specs and Marksmanship "definitely" A. The finished
   list has the first a tier lower and the second unplaced.
 - **Looking is one ordinary page view, signed out**, for a video that ranks specs and never a sweep.
-  It does not replace the captions: the claim text still comes from what the creator says. The
-  player may show captions by itself; do not collect them there after an HTTP 429.
+  It does not replace the captions: the claim text still comes from what the creator says, except on
+  a long stream (next section). The player may show captions by itself; do not collect them there
+  after an HTTP 429.
+
+### Owner decision of 2026-12-28: a long stream's finished list is enough
+
+- **Why.** A local run can look at the list. When its caption request fails, the signed-in browser is
+  no help for a long finished stream ([captions.md](captions.md)). The nightly may get the captions but
+  cannot look. So it can happen that no run has both, and the video would stay in the queue for good. The first case was Kiratank's
+  GjMSzDLBhC0 (2026-12-28), a list of all 40 specs finished about five hours into a stream. Riley had
+  its six tank places landed without captions, then made that the rule.
+- **When it applies.** The stream has ended (`--info` prints `was_live`), and the run got no captions:
+  there are none yet, or the probe was refused. Captions that can be read are still read. An ordinary
+  video refused its captions stays queued, because the next run's signed-in lane can read it.
+- **What must be clear without sound:** whose list it is, and which patch and bracket it ranks. Take
+  that from the title, the description, the chapters and the board's own title. A list by a guest, by
+  chat or from another site is not the creator's read, and neither is one made for fun. If any of this
+  is unclear, write nothing, leave the video queued and ask in the report.
+- **Use the last showing.** The first good frame of GjMSzDLBhC0 was not the last time the list was
+  shown. Step through the rest of the stream, about every two minutes, and record the final state.
+- **What to write.** The claim is the place on the list and nothing more: never guess a reason.
+  `patchContext` says that the place is read from the finished list on screen and that the reasons are
+  not recorded, and it quotes the board's own title when that limits the list ("At the moment with
+  all bugs"). The words come from the places, through `lists`, as always.
+- **It replaces older reads like any other read**, also one that gave reasons. `bookkeeping` says what
+  was replaced. The video then leaves the queue, so no later run fetches its captions.

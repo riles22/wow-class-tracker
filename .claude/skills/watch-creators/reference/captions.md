@@ -47,7 +47,8 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
    · **Long `was_live` VODs have no browser route at all**: their captions stream in-band
      over SABR (`sabr=1` videoplayback), so no `timedtext` request ever fires to replay, and
      `get_transcript` 400s on them even for YouTube's own logged-in UI (trusted click,
-     measured on a 9h33m VOD). Those wait for Supadata or for the flag to clear.
+     measured on a 9h33m VOD). Those wait for Supadata or for the flag to clear, except one that
+     ranks specs: its finished list is enough (SKILL.md, step 3b).
    · Do NOT build on `youtubei/v1/get_transcript` generally: anonymous requests 400
      ("Precondition check failed") even with full context + visitorData + SAPISIDHASH, and
      where it does work (logged-in UI, normal videos) it returns coarser sentence-chunk
