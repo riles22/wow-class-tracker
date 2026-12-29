@@ -400,6 +400,7 @@ export function validateData({ specs, sources, scales, community, ptrBuilds, cre
         if (scale?.values?.[w?.tier] === undefined) errors.push(`${at} tier "${w?.tier}" is not on its scale`);
         if (w?.tier === spec.ratings?.[bracket]?.[sourceId]) errors.push(`${at} repeats the letter in force`);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(w?.seen ?? "")) errors.push(`${at} needs the date it was first seen`);
+        if (w?.cut !== undefined && !/^[0-9a-f]{8}$/.test(w.cut)) errors.push(`${at} cut "${w.cut}" is not one archon-capture.mjs writes`);
       }
     }
 

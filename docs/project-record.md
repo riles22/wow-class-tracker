@@ -519,6 +519,25 @@
   pick for every open decision, and doing all of it at once instead of on the dates it proposed. Eleven parts
   were built apart, and a second agent tried to break each one. The evidence quotes private visit and search
   figures and stays out of this public repository.
+- **2026-12-28: a waiting Archon letter is confirmed only by new data.** The two-read rule compared UTC days.
+  That day a run started by hand at 4:42 pm Pacific read Archon again at 00:47 UTC, on the next UTC day, nine
+  hours after the morning run. Every raid and M+ value and parse count was the same, and four letters would
+  have been confirmed by the numbers that raised them (Devourer and Arms S to A, Holy Paladin and Discipline
+  B to C). The run left the letters out by hand.
+  - *The rule now.* `archon-capture.mjs` puts a `cut` on each letter row: a hash of every value and parse count
+    on that page. The waiting letter keeps the `cut` it was first seen in, and a later day's read confirms it
+    only with another one. The same data read again changes nothing: the letter waits on, with its first date.
+    A page whose table has an unreadable number or a missing spec gives no `cut`, so it confirms nothing (review
+    of the pull request: the letters still pass there, and a damaged table would have looked like new data).
+  - *Why not compare with the stored numbers,* as the checker's "unchanged" line does. Letters and numbers are
+    refused apart: a DPS page with a spec missing refuses the tanks' numbers but not their letters. The stored
+    numbers are then older than the waiting letter, and the same data read twice would look new.
+  - *Why not `lastUpdated`:* it is a page date and moves without new data (2026-12-24, all nine pages).
+  - *What it costs.* From December 21 to 28 all seven morning reads after the first found new data on all six
+    letter pages, so none of the 31 letters confirmed by then would have waited longer. A letter already
+    waiting without a `cut` takes one from the next read and is confirmed by the one after.
+  - *The gates are unchanged.* Archon is blocked in the nightly, so its letters must equal the last commit
+    there. `gates:local` compares stored letters and cannot see how one was confirmed, so the merge holds the rule.
 
 ---
 

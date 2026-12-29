@@ -1,13 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, rm, readFile, writeFile, cp } from "node:fs/promises";
+import { mkdtemp, rm, readFile, writeFile, cp, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { loadData } from "../src/validate.mjs";
 import { probeDate, probeRows } from "../src/check-refresh.mjs";
 import { applyMetrics } from "../src/apply-metrics.mjs";
+import { applyRatings } from "../src/apply-ratings.mjs";
 import { SNIPPET, ARCHON_SERIES, fnv1a, captureText, popularityTolerance, checkArchonCapture, readDay, reportLines, stampList } from "../src/archon-capture.mjs";
 import { stampSources } from "../src/stamp-sources.mjs";
 
@@ -533,6 +534,81 @@ test("moved letters are listed, two-step moves marked", () => {
   const to = scale[(scale.indexOf(was) + 2) % scale.length];
   const result = check(withPage(capture, i, rehash({ ...capture.pages[i], tiers: moveIcon(capture.pages[i].tiers, iconOf(spec), to) })));
   assert.deepEqual(result.moves, [`mplus ${spec.spec} ${spec.class}: ${was} -> ${to} (two-step)`]);
+});
+
+const DAMAGED = {
+  "an unreadable value": lines => lines.map((l, j) => (j ? l : l.replace(/^(\S+) \S+/, "$1 ?"))),
+  "an unreadable parse count": lines => lines.map((l, j) => (j ? l : l.replace(/\S+$/, "?"))),
+  "a missing row": lines => lines.slice(1),
+  "no rows": () => []
+};
+test("letter rows name their page's data: its values and parse counts, not its date or popularity", () => {
+  const cuts = capture => new Map(letterPages.map(p => {
+    const mine = check(capture).ratings.filter(r => r.bracket === p.bracket && roleSpecs(p.role).some(s => s.class === r.class && s.spec === r.spec));
+    assert.equal(mine.length, roleCount(p.role));
+    assert.equal(new Set(mine.map(r => r.cut)).size, 1, `${p.bracket} ${p.role}: one page, one cut`);
+    return [`${p.bracket} ${p.role}`, mine[0].cut];
+  }));
+  const first = cuts(fullCapture());
+  for (const cut of first.values()) assert.match(cut, /^[0-9a-f]{8}$/);
+  assert.equal(new Set(first.values()).size, letterPages.length);
+  assert.deepEqual(cuts(fullCapture({ lastUpdated: "2026-10-28T12:00:00Z" })), first, "a later page date is not new data");
+
+  // one spec's parse count moves on one page: that page is re-cut, the other five are not
+  const i = indexOf("raid", "DPS"), base = fullCapture();
+  const line = n => rehash({ ...base.pages[i], numbers: base.pages[i].numbers.map((l, j) => (j ? l : l.replace(/\d+$/, n))) });
+  const recut = cuts(withPage(base, i, line("99999")));
+  assert.deepEqual([...recut].filter(([key, cut]) => cut !== first.get(key)).map(([key]) => key), ["raid DPS"]);
+  const reordered = rehash({ ...base.pages[i], numbers: [...base.pages[i].numbers].reverse() });
+  assert.deepEqual(cuts(withPage(base, i, reordered)), first, "nor is another row order");
+
+  // a table that cannot be read whole names no data: its letters land without a cut
+  for (const [what, numbers] of Object.entries(DAMAGED)) {
+    const damaged = cuts(withPage(base, i, rehash({ ...base.pages[i], numbers: numbers(base.pages[i].numbers) })));
+    assert.equal(damaged.get("raid DPS"), null, what);
+    assert.equal(damaged.get("raid Tank"), first.get("raid Tank"), `${what}: the other pages keep theirs`);
+  }
+});
+
+/* The case of 2026-12-28, end to end. The numbers are never merged here, as on a day when their
+   series is refused and the letters are not: the waiting letter has to know its own data. */
+test("a second read across UTC midnight confirms a waiting letter only when Archon has re-cut its data", async () => {
+  const root = await mkdtemp(path.join(tmpdir(), "archon-two-read-"));
+  try {
+    await cp(path.join(ROOT, "data"), path.join(root, "data"), { recursive: true });
+    const at = f => path.join(root, "data", f), read = async f => JSON.parse(await readFile(at(f), "utf8"));
+    const write = (f, v) => writeFile(at(f), JSON.stringify(v, null, 2) + "\n");
+    // a known start: nothing waits, and the newest saved day has the registry's season labels
+    const specs = await read("specs.json");
+    for (const s of specs) delete s.pendingRatings;
+    await write("specs.json", specs);
+    const newest = "history/" + (await readdir(at("history"))).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().at(-1);
+    await write(newest, { ...await read(newest), sourceReceipts: { sources: await read("sources.json") } });
+
+    const was = FIRE.ratings.raid.archon, now = scale.find(t => t !== was), i = indexOf("raid", "DPS");
+    const land = async (date, opts, numbers = lines => lines) => {
+      const capture = fullCapture(opts), page = capture.pages[i];
+      const result = check(withPage(capture, i, rehash({ ...page, numbers: numbers(page.numbers), tiers: moveIcon(page.tiers, iconOf(FIRE), now) })));
+      const rows = path.join(root, "rows.json");
+      await writeFile(rows, JSON.stringify(result.ratings));
+      const { held } = await applyRatings(rows, root, date);
+      const fire = (await read("specs.json")).find(s => s.class === "Mage" && s.spec === "Fire");
+      return { letter: fire.ratings.raid.archon, waits: fire.pendingRatings?.raid?.archon ?? null, held };
+    };
+    const first = await land("2999-01-02", {});
+    assert.equal(first.letter, was);
+    assert.deepEqual([first.waits.tier, first.waits.seen], [now, "2999-01-02"]);
+    const same = await land("2999-01-03", { lastUpdated: "2026-10-28T12:00:00Z" });
+    assert.deepEqual([same.letter, same.waits], [was, first.waits], "the same data under a later page date");
+    assert.match(same.held.join("\n"), /raid Fire Mage: .* \(waiting since 2999-01-02; its data has not changed\)/);
+    for (const [what, numbers] of Object.entries(DAMAGED)) {
+      const damaged = await land("2999-01-03", {}, numbers);
+      assert.deepEqual([damaged.letter, damaged.waits], [was, first.waits], `the same data with ${what}`);
+    }
+    assert.deepEqual(await land("2999-01-03", { more: 101 }), { letter: now, waits: null, held: [] }, "new data");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test("letters from any list but the bracket's are refused (popularity comes first on raid pages)", () => {
