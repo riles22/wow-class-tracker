@@ -60,6 +60,7 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 - `npm test` runs validation, unit tests and the build smoke test. `npm run test:quiet` is the
   same suite with a compact report: prefer it, and read the names of skipped cases and the line
   saying whether the UI invariants ran. Treat any pass or skip count written down as stale.
+  Locally it splits the slowest files into parts (`src/run-tests.mjs`); with an argument it runs plain `node --test`.
 - `npm run build`, then `npm run serve` (http://localhost:8317; `src/serve.mjs` allowlists pages).
   **Rebuild after a data edit before testing.** Never edit `dist/` by hand. A branch that outlives a
   nightly conflicts there: merge master, run the build and commit the result.

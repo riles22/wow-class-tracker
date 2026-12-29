@@ -306,56 +306,57 @@ const landed = async (page, s, how) => {
   return spec === s.spec + " " + s.class && shown && Math.abs(off) <= 2 ? [] : [`${how}, ${s.spec} ${s.class}: ${spec} is open, ${off}px from its place, name ${shown ? "shown" : "covered"}`];
 };
 
-for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
-  test(`an opened spec is the one on screen, ${viewport.width}px wide`, { skip }, async t => {
-    const browser = await launch(t), missed = [], errors = [];
-    const visit = async (hash, use) => {
-      const page = await browser.newPage({ viewport });
-      page.on("pageerror", error => errors.push(error.message));
-      try {
-        await page.goto(tracker + hash);
-        await page.waitForFunction(started, null, { timeout: 15000 });
-        return await use(page);
-      } finally { await page.close(); }
-    };
-    // The first, a middle and the last spec of each role, in the order this view shows them.
-    const picks = page => page.evaluate(() => {
-      const roles = {};
-      for (const row of document.querySelectorAll(".row")) {
-        const s = SPECS[Number(row.dataset.idx)];
-        (roles[s.role] ??= []).push({ class: s.class, spec: s.spec, slug: slugOf(s) });
-      }
-      return Object.values(roles).flatMap(list => [list[0], list[list.length >> 1], list.at(-1)]);
-    });
-    for (const [how, view] of [["live link", ""], ["forecast link", "src=projection&era=ptr&"]]) {
-      const todo = await visit("#" + view, picks);
-      assert.equal(todo.length, 9);
-      const work = async () => {
-        for (let s; (s = todo.shift());) missed.push(...await visit("#" + view + "spec=" + s.slug, page => landed(page, s, how)));
-      };
-      await Promise.all([work(), work(), work()]);
+// Declared by name, not in a loop, so that the local run can hold them in two parts (src/run-tests.mjs).
+const opensOnScreen = viewport => async t => {
+  const browser = await launch(t), missed = [], errors = [];
+  const visit = async (hash, use) => {
+    const page = await browser.newPage({ viewport });
+    page.on("pageerror", error => errors.push(error.message));
+    try {
+      await page.goto(tracker + hash);
+      await page.waitForFunction(started, null, { timeout: 15000 });
+      return await use(page);
+    } finally { await page.close(); }
+  };
+  // The first, a middle and the last spec of each role, in the order this view shows them.
+  const picks = page => page.evaluate(() => {
+    const roles = {};
+    for (const row of document.querySelectorAll(".row")) {
+      const s = SPECS[Number(row.dataset.idx)];
+      (roles[s.role] ??= []).push({ class: s.class, spec: s.spec, slug: slugOf(s) });
     }
-    await visit("", async page => {
-      const todo = await picks(page);
-      // A link followed in this tab after scrolling: the page loads again, and may not take its old scroll back.
-      for (const s of todo.slice(3, 6)) {
-        await page.evaluate(slug => { window.scrollTo(0, 1700); window.old = true; location.hash = "spec=" + slug; }, s.slug);
-        await page.waitForFunction(() => !window.old && document.querySelector("html.booted .row.open"));
-        missed.push(...await landed(page, s, "link in an open tab"));
-      }
-      await page.evaluate(() => closeAllDrawers());
-      for (const s of todo) {
-        await page.locator("#allbtn").click();
-        await page.locator(`table.alltab tr[data-cls="${s.class}"][data-spec="${s.spec}"]`).first().click();
-        missed.push(...await landed(page, s, "Compare all"));
-        assert.equal(await page.evaluate(() => document.activeElement.textContent), s.spec, "the keyboard goes there too");
-        await page.evaluate(() => closeAllDrawers());
-      }
-    });
-    assert.deepEqual(missed, []);
-    assert.deepEqual(errors, []);
+    return Object.values(roles).flatMap(list => [list[0], list[list.length >> 1], list.at(-1)]);
   });
-}
+  for (const [how, view] of [["live link", ""], ["forecast link", "src=projection&era=ptr&"]]) {
+    const todo = await visit("#" + view, picks);
+    assert.equal(todo.length, 9);
+    const work = async () => {
+      for (let s; (s = todo.shift());) missed.push(...await visit("#" + view + "spec=" + s.slug, page => landed(page, s, how)));
+    };
+    await Promise.all([work(), work(), work()]);
+  }
+  await visit("", async page => {
+    const todo = await picks(page);
+    // A link followed in this tab after scrolling: the page loads again, and may not take its old scroll back.
+    for (const s of todo.slice(3, 6)) {
+      await page.evaluate(slug => { window.scrollTo(0, 1700); window.old = true; location.hash = "spec=" + slug; }, s.slug);
+      await page.waitForFunction(() => !window.old && document.querySelector("html.booted .row.open"));
+      missed.push(...await landed(page, s, "link in an open tab"));
+    }
+    await page.evaluate(() => closeAllDrawers());
+    for (const s of todo) {
+      await page.locator("#allbtn").click();
+      await page.locator(`table.alltab tr[data-cls="${s.class}"][data-spec="${s.spec}"]`).first().click();
+      missed.push(...await landed(page, s, "Compare all"));
+      assert.equal(await page.evaluate(() => document.activeElement.textContent), s.spec, "the keyboard goes there too");
+      await page.evaluate(() => closeAllDrawers());
+    }
+  });
+  assert.deepEqual(missed, []);
+  assert.deepEqual(errors, []);
+};
+test("an opened spec is the one on screen, 1440px wide", { skip }, opensOnScreen({ width: 1440, height: 900 }));
+test("an opened spec is the one on screen, 375px wide", { skip }, opensOnScreen({ width: 375, height: 812 }));
 
 /* Chrome keeps one thing on the screen still while the page above it grows, and takes the first it finds in
    the page's own order. Three sections came before the grid there and stood below it, so a card opened near

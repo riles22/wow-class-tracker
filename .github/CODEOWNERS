@@ -86,3 +86,5 @@
 # deterministic gate keeps the default reporter — but it is what an agent reads a red
 # suite through, so a change here changes what the automation believes about its own tests.
 /src/quiet-reporter.mjs @riles22
+# What `npm run test:quiet` runs: it splits the slowest test files, so it decides which tests ran.
+/src/run-tests.mjs @riles22

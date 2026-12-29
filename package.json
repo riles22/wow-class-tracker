@@ -13,7 +13,7 @@
     "build": "node src/build.mjs",
     "check": "npm run build && npm test",
     "test": "node --test",
-    "test:quiet": "node --test --test-reporter=./src/quiet-reporter.mjs",
+    "test:quiet": "node src/run-tests.mjs",
     "prevalidate": "node src/apply-community-overrides.mjs",
     "validate": "node src/validate.mjs",
     "audit:creators": "node src/audit-creators.mjs",
