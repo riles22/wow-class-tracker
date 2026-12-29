@@ -538,6 +538,15 @@
     waiting without a `cut` takes one from the next read and is confirmed by the one after.
   - *The gates are unchanged.* Archon is blocked in the nightly, so its letters must equal the last commit
     there. `gates:local` compares stored letters and cannot see how one was confirmed, so the merge holds the rule.
+- **2026-12-29 · Simpler rankings.** The row chart tracked live consensus even when the letters
+  were forecasts. It and the live fight profile now stay in spec details. As on Forever, a role
+  heading identifies the group once. The grid keeps the two grades, score and changes together.
+  - On this snapshot, Raid and M+ confidence differed for 14 specs. Show both labels when they
+    differ and share one when they agree. A lone estimate names its bracket. The PTR disclosure
+    keeps the method available above the table, with the warning and confidence counts visible.
+  - The forecast drawer pairs each chance with its baseline and shows the live grade until the
+    season switch. Its inputs expand on demand. Compare all still shows per-bracket odds and dots.
+    This only changes presentation.
 
 ---
 

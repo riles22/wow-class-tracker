@@ -335,6 +335,10 @@ try {
   }
   .seg button:hover{color:var(--ink)}
   .seg button[aria-pressed="true"]{background:var(--accent); color:#160a24}
+  /* Keep the rating and role prominent. The other groups set the scope and order. */
+  .controls :is(#eraseg,#groupseg) button[aria-pressed="true"]{background:var(--edge-2); color:var(--ink)}
+  @media(min-width:760px){.controls-sub .toggle{font-size:12px; color:var(--ink-dim)}}
+  .controls-sub .toggle:has(:checked){color:var(--ink)}
   /* our computed 12.1 forecast — dashed outline keeps it visually distinct from fetched sources */
   .seg button.projbtn{border:1px dashed color-mix(in srgb,var(--gold) 55%,transparent); color:var(--gold)}
   .seg button.projbtn[aria-pressed="true"]{background:var(--gold); border-color:var(--gold); color:#241a06}
@@ -435,12 +439,9 @@ try {
     border:1px solid color-mix(in srgb,var(--gold) 26%,transparent); border-radius:8px; max-width:96ch
   }
   .viewnote b{color:var(--gold)}
-  /* Phones: the live forecast's note rides in the PTR caveat chip (audit 2026-12-07). As its
-     own five-line block it put the PTR view's first card past the 812px opening screen, and
-     as a second chip it still did on CI's Linux fonts (839px). The caveat is always on
-     screen when this note is (both need an era that is not live-only), so its summary gains
-     "our forecast," and its body opens with the note's sentence. */
-  @media(max-width:759px){ .viewnote[data-chip]{display:none} }
+  /* Keep the method in one disclosure at every width. After the switch the PTR
+     caveat goes away and the saved forecast gets its own dated note again. */
+  .viewnote[data-chip]{display:none}
   .cmp-crossrole{margin:0 0 12px; padding:7px 11px; border-radius:7px; max-width:none;
     background:color-mix(in srgb,var(--v-mix) 9%,transparent);
     border:1px solid color-mix(in srgb,var(--v-mix) 30%,transparent)}
@@ -545,28 +546,13 @@ try {
   .tier[data-t="D"]  {color:var(--t-d);     background:color-mix(in srgb,var(--t-d) 15%,transparent);     border-color:color-mix(in srgb,var(--t-d) 42%,transparent)}
   .tier[data-t="F"]  {color:var(--t-f);     background:color-mix(in srgb,var(--t-f) 15%,transparent);     border-color:color-mix(in srgb,var(--t-f) 42%,transparent)}
   .tier[data-t="—"]  {color:var(--ink-faint); background:transparent; border-color:var(--edge); min-width:30px}
-  /* Evidence strength for the projection column. Deliberately quiet at high/medium — the
-     signal a reader needs is which forecasts are THIN, so only those two states carry
-     colour. Letter-spacing keeps three glyphs inside the indicator slot. */
+  /* Compare all uses the compact dot scale. The rankings spell out confidence. */
   .conf{font-size:10px; letter-spacing:-.3px; line-height:1; color:var(--ink-faint); cursor:help; white-space:nowrap}
   .conf[data-c="low"]{color:var(--t-d)}
   .conf[data-c="prior-only"]{color:var(--t-f)}
 
-  /* The indicator slot holds up to TWO things — a movement arrow AND the forecast's
-     confidence dots — and was a fixed 16px sized for the dots alone. In the projection
-     view any spec whose forecast tier moved rendered ~29px of content in that 16px box,
-     and since .tind neither clips nor wraps, the dots spilled ~9px into the NEXT tier
-     column, landing on top of its badge (reported 2026-08-05). The dots were added by the
-     2026-08-02 projection audit to a slot that could already contain an arrow; the
-     both-present case was never sized. `auto` lets the slot take what it needs, and the
-     column widths below reserve room for the worst case. Badges stay left-aligned via
-     justify-self:start, so the columns still read as columns when only one is present. */
-  .tiercell{display:grid; grid-template-columns:34px auto; align-items:center; column-gap:2px; justify-self:start}
-  .tcol{display:flex; flex-direction:column; align-items:stretch; gap:3px; min-width:0}
-  .tcol .tier{width:100%}
-  .tind{display:inline-flex; align-items:center; gap:3px; min-width:0}
-  .tscore{display:block; height:3px; border-radius:3px; background:var(--bg-3); overflow:hidden}
-  .tscore > i{display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+  .tiercell{display:inline-flex; align-items:center; gap:3px; justify-self:start; min-width:0}
+  .tind{display:inline-flex; align-items:center; gap:2px; flex:none}
   /* divergence marker: a ± glyph, not a bare dot — the shape carries the meaning for
      color-blind users, grayscale, and touch (WCAG 1.4.1); amber is reinforcement only */
   .divmark{font-family:var(--mono); font-weight:700; font-size:11px; color:var(--v-mix); cursor:help; flex:none; line-height:1}
@@ -722,39 +708,42 @@ try {
     :is(.sgrid,.fctable) thead th{letter-spacing:0; white-space:nowrap}
     .sgrid tbody th a{font-family:var(--body)}
   }
-  .head, .row{
-    display:grid;
-    /* Console, 2026-08-22. Ten data columns: star+rank, spec, class, role, overall,
-       raid, M+, 30d spark, profile, notes, chevron. The tier columns stay ~40px because
-       the badge chrome is gone — the letter is a bare glyph now, and the movement arrow
-       and confidence dots sit beside it in .tind rather than under it. */
-    grid-template-columns:48px clamp(148px,calc(100vw - 858px),188px) 108px 38px 62px 54px 54px 76px 66px minmax(0,1fr) 16px;
-    /* `gap`, not `column-gap` — measured 2026-08-23. An audit proposed column-gap on the
-       theory that the collapsed .drawer is a dead second track costing ~400px of document.
-       It IS a second track, but forcing row-gap back on and off live moves the document 0px
-       and the row 0px (33px either way) — the collapsed drawer is 1px and the row height
-       does not come from the tracks. What column-gap DOES change is the OPEN state, where it
-       removes the 10px between the row and its drawer: a regression with no saving behind
-       it. Do not re-propose this without re-measuring BOTH states. */
-    align-items:center; gap:10px; padding:5px 14px
+  /* One track per visible cell. A role heading already names every spec's role. */
+  .matrix:not([data-group="role"]){--role-track:40px}
+  .matrix[data-group="role"] .rolecell{display:none}
+  .matrix[data-forecast]{--confidence-track:184px}
+  @media(min-width:1060px){
+    .confidence-cell > span:has([data-bracket="raid"]){min-width:82px}
   }
-  /* Below ~980px the spark and the profile chip go first: both are secondary reads and
-     the notes column earns the width over either. Below ~860 the notes go too. */
-  @media(min-width:760px) and (max-width:979px){
-    .head, .row{grid-template-columns:48px minmax(110px,148px) minmax(84px,108px) 38px 58px 54px 54px minmax(0,1fr) 16px}
-    /* .sparkcell declares display:flex further down the sheet, so an unqualified
-       selector here loses on source order at equal specificity and the column never
-       hid — 10 grid items in 9 columns. Qualified to outrank it. */
-    .head .sparkcell, .row .sparkcell, .head .profcell, .row .profcell{display:none}
+  .head, .row{
+    display:grid; align-items:center; gap:0 12px; padding:6px 14px;
+    grid-template-columns:48px minmax(138px,1.8fr) minmax(98px,1fr) var(--role-track,)
+      88px repeat(2,minmax(92px,.7fr)) var(--confidence-track,) minmax(0,1.5fr) 16px
+  }
+  @media(min-width:760px){
+    /* Leave space before an open drawer, without adding a row gap to every closed spec. */
+    .row .drawer-in{padding-top:14px}
+    .ovcell{margin-right:14px}
+  }
+  @media(min-width:760px) and (max-width:1059px){
+    .matrix[data-forecast]{--confidence-track:148px}
+    .head, .row{
+      column-gap:7px;
+      grid-template-columns:48px minmax(120px,1.4fr) minmax(88px,1fr) var(--role-track,)
+        66px repeat(2,60px) var(--confidence-track,) minmax(0,1.3fr) 16px
+    }
+    .ovcell{margin-right:6px}
   }
   @media(min-width:760px) and (max-width:859px){
-    .head, .row{grid-template-columns:48px minmax(100px,1fr) minmax(78px,108px) 38px 54px 54px 54px 16px}
+    .matrix[data-forecast]{--confidence-track:124px}
+    .head, .row{grid-template-columns:48px minmax(112px,1fr) 88px var(--role-track,)
+      66px repeat(2,60px) var(--confidence-track,) 16px}
     .head .notecell, .row .notecell{display:none}
   }
   .idcell{display:flex; align-items:center; gap:3px; min-width:0}
   .rank{font-family:var(--mono); font-size:11px; font-weight:700; color:var(--ink-struct)}
   .clscell{font-family:var(--mono); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
-  .rolecell{font-family:var(--mono); font-size:10px; letter-spacing:.08em; color:var(--ink-struct)}
+  .row .rolecell{font-family:var(--mono); font-size:10px; letter-spacing:.08em; color:var(--ink-struct)}
   .ovcell{display:flex; align-items:center; gap:6px; min-width:0}
   .ovtrack{flex:1; height:4px; min-width:18px; background:var(--bg-3); border-radius:4px; overflow:hidden}
   .ovtrack i{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,var(--accent),var(--accent-2))}
@@ -766,26 +755,23 @@ try {
      need a plate. The badge treatment survives in the legend and the drawer, where it
      reads as a swatch rather than as data. */
   .row .tier{height:auto; font-size:14px; min-width:0; padding:0; border:0; background:none; border-radius:0}
-  .row .tscore{display:none}
-  /* Console: the letter and its marks are ONE run. The 34px+auto grid below was sized for
-     a badge plate in a 70px column; in a narrow column it gave .tind 4px and the ± and
-     arrows spilled into the next column (2026-08-22). */
-  .row .tiercell{display:inline-flex; align-items:center; gap:3px; min-width:0}
-  .row .tcol{flex-direction:row; align-items:center; gap:0}
-  .row .tcol .tier{width:auto}
-  .row .tind{gap:2px; flex:none}
-  .row .tiercell:has(.fc-live){display:inline-grid; grid-template-columns:auto auto; row-gap:0}
-  .fc-live{grid-column:1/-1; font-size:11px; line-height:1.3; color:var(--ink-dim)}
-  .fc-none{display:block}
-  .tiercell:has(.fc-none) .tcol{display:none}
-  .sparkcell{display:flex; align-items:center; min-width:0}
-  .sparkcell svg{display:block}
-  .profcell{font-family:var(--mono); font-size:10px; color:var(--ink-mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .fc-live{font-size:11px; line-height:1.3; color:var(--ink-dim); white-space:nowrap}
+  .projbreak .fc-live{margin-left:4px; padding-left:8px; border-left:1px solid var(--edge-2)}
+  .fc-none{display:block; color:var(--ink)}
+  .tiercell:has(.fc-none) .tier{display:none}
+  .confidence-cell{display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 12px; font:12px/1.4 var(--body); color:var(--ink-dim)}
+  .confidence-cell .conf{font:inherit; letter-spacing:normal; color:inherit}
+  .confidence-cell .conf[data-c="high"]{color:var(--v-pos)}
+  .confidence-cell .conf[data-c="medium"]{color:var(--accent-2)}
+  .confidence-cell .conf[data-c="prior-only"]{color:var(--gold)}
+  .confidence-cell > span{white-space:nowrap}
+  .confidence-cell small{font:11px var(--mono); color:var(--ink-faint)}
+  .mobile-label{display:none}
   /* The one-line "why". This is the column that answers what moved and who disagrees
      without opening a drawer — and it is the visible-text replacement for the largest
      block of grid tooltips the 2026-08-22 audit counted (367 of 407). */
   .notecell{font-family:var(--mono); font-size:11px; color:var(--ink-mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
-  .head .sparkcell, .head .profcell, .head .notecell{font:inherit; color:inherit; letter-spacing:inherit}
+  .head .notecell{font:inherit; color:inherit; letter-spacing:inherit}
   .notecell .ndiv{color:var(--v-mix)}
   .notecell .nup{color:var(--v-pos)}
   .notecell .ndown{color:var(--v-neg)}
@@ -898,14 +884,20 @@ try {
   .setrow:last-child{margin-bottom:0}
   .setrow .pc{font-family:var(--mono); font-weight:700; font-size:11px; color:var(--gold); border:1px solid color-mix(in srgb,var(--gold) 40%,transparent); border-radius:5px; padding:2px 6px; height:fit-content; white-space:nowrap}
   .setrow .pct{color:var(--ink-dim)}
-  .ctxmore > summary{display:inline-block; cursor:pointer; padding:5px 0; color:var(--accent-2)}
-  .ctxmore > summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
-  @media(pointer:coarse){ .ctxmore > summary{padding:10px 0} }
+  .fc-basis > summary, .ctxmore > summary{display:inline-block; cursor:pointer; padding:5px 0; color:var(--accent-2)}
+  .fc-basis > summary:focus-visible, .ctxmore > summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
+  @media(pointer:coarse){ .fc-basis > summary, .ctxmore > summary{padding:10px 0} }
   .set-review{font-size:13px; line-height:1.5}
   .setrow + .set-review{border-top:1px solid var(--edge); padding-top:10px}
   .set-review p{margin:4px 0; color:var(--ink-dim)}
   .srcbreak{margin-top:12px}
   .srcbreak .setrow{align-items:center}
+  .projbreak .setrow{align-items:baseline; font-family:var(--body)}
+  .projbreak .pc{flex:0 0 46px; text-align:center}
+  .projbreak .setrow + .setrow{padding-top:10px; border-top:1px solid var(--edge)}
+  .fc-grade{color:var(--ink); margin-bottom:3px}
+  .fc-grade b{font:700 15px var(--mono); margin-right:5px}
+  .fc-context{font:12px/1.5 var(--body); color:var(--ink-dim)}
   .srcbreak .pc{color:var(--accent-2); border-color:color-mix(in srgb,var(--accent-2) 40%,transparent)}
   /* Creator-take and meta-note sentiment. The data-sent attribute has been emitted since
      the lane shipped but never had a rule, so every sentiment rendered identically
@@ -927,24 +919,25 @@ try {
     border:1px solid color-mix(in srgb,var(--accent) 26%,transparent); border-radius:8px
   }
   .ptrcaveat b{color:var(--accent); font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase}
-  /* Phones: the caveat is a one-line chip (2026-12-05, owner decision), like the health
-     banner. With a cycle open it took 82px on Windows and more on CI's Linux fonts, and
-     with a NEW badge on the first card that pushed the card below the 812px opening
-     screen the phone invariant requires. The chip's summary still states the claim; its
-     body is a CLONE of the full caveat with the explanation already open (filled at
-     startup, the legend sheet's rule), so the two presentations cannot drift. */
+  /* Reuse the same disclosure for the phone caveat and the desktop forecast. */
   .cv-fold{display:none}
   .cv-fold > summary{display:flex; align-items:center; gap:8px; cursor:pointer; list-style:none; padding:6px 0}
   .cv-fold > summary::-webkit-details-marker{display:none}
   .cv-fold > summary::before{content:"▸"; font-size:9px; color:var(--accent); transition:transform .15s}
   .cv-fold[open] > summary::before{transform:rotate(90deg)}
   .cv-fold > summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
-  .cv-key{color:var(--ink)}
+  .cv-fc:not([hidden]) + .cv-line{display:none}
+  .cv-fc b{color:var(--gold)}
+  .cv-method{margin-left:auto; color:var(--accent-2); text-decoration:underline; text-underline-offset:3px}
+  @media(max-width:759px){.cv-method{display:none}}
   .cv-body, .cv-fcbody{padding:0 0 8px}
   .cv-fcbody b{color:var(--gold)}
   .ptrcaveat .cv-body .caveat-more > summary{display:none}
   html[data-reduce-motion="true"] .cv-fold > summary::before{transition:none}
   @media(pointer:coarse){ .cv-fold > summary{min-height:44px} }
+  .ptrcaveat:has(.cv-fc:not([hidden])){padding:0 12px}
+  .ptrcaveat:has(.cv-fc:not([hidden])) > .cv-wide{display:none}
+  .ptrcaveat:has(.cv-fc:not([hidden])) > .cv-fold{display:block}
   @media(max-width:759px){
     .ptrcaveat{padding:0 12px}
     .ptrcaveat > .cv-wide{display:none}
@@ -1062,6 +1055,10 @@ try {
   @media(pointer:coarse){ .feedfold > summary{min-height:44px} }
   .creditlist a:hover{color:var(--ink)}
 
+  @media(min-width:760px){
+    .spec-meta{display:contents}
+    .spec-meta .mtag{display:none}
+  }
   /* ---------- mobile matrix -> cards ---------- */
   @media(max-width:759px){
     .head{display:none}
@@ -1078,33 +1075,40 @@ try {
       align-self:stretch; gap:3px; border-right:1px solid var(--hair); background:color-mix(in srgb,var(--bg-3) 45%,transparent)}
     .spec-name{grid-column:2; grid-row:1; flex-wrap:wrap; padding-top:9px}
     .chev{grid-column:3; grid-row:1; align-self:center; padding:9px 13px 0 0}
-    .clscell{grid-column:2; grid-row:2}
+    .spec-meta{grid-column:2; grid-row:2; display:flex; gap:2px 8px; align-items:baseline; flex-wrap:wrap}
+    .spec-meta .mtag{font:11px var(--mono); color:var(--ink-faint)}
+    .spec-meta .mqual{font-style:normal}
     .rolecell{grid-column:3; grid-row:2; justify-self:end; padding-right:13px}
     .ovcell{grid-column:3; grid-row:3; justify-self:end; padding-right:13px}
     /* A card's bar is 18px wide; the words under it must not stretch it. */
     .ovcell:has(.ovonly){grid-template-columns:1fr 18px auto}
     .ovcell:has(.ovonly) .ovtrack{grid-column:2}
-    .row .sparkcell, .row .profcell{display:none}
+    .matrix[data-group="role"] .spec-meta{grid-column:2/4; padding-right:12px}
+    .matrix[data-forecast] .row{row-gap:2px}
+    .confidence-cell{grid-column:2/4; grid-row:4; padding:0 10px 6px 0; gap:2px 8px}
+    .confidence-cell .mobile-label{display:inline; color:var(--ink-faint)}
+    .matrix[data-forecast] .metaline{padding-bottom:0}
+    .matrix[data-forecast] .notecell{grid-row:5}
+    .matrix[data-forecast] .idcell{grid-row:1 / span 5}
+    .matrix[data-forecast] .row:has(> .notecell:empty) .idcell{grid-row:1 / span 4}
     .notecell{grid-column:2/4; grid-row:4; white-space:normal; padding:0 13px 9px 0; line-height:1.4}
     .notecell:empty{display:none}
     /* No notes line (no ± spread, no move): span three lines. Spanning the hidden fourth
        still adds its 5px row gap, so the rail ran past the card body. */
     .row:has(> .notecell:empty) .idcell{grid-row:1 / span 3}
     .metaline{grid-column:2; grid-row:3; display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding-bottom:9px}
-    .metaline .mtag{display:inline; font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint)}
+    .metaline .mtag{font:11px var(--mono); text-transform:uppercase; color:var(--ink-faint)}
     /* the patch/fight attribution the hidden .head would otherwise have carried */
     /* No opacity (audit 2026-12-07): at .75 the qualifier read 3.41:1 at 11px. */
     .metaline .mqual{font-style:normal; letter-spacing:.02em; text-transform:none}
   }
-  /* Desktop: the header row already labels the two tier columns, so the inline
-     Raid/M+ labels are hidden — with display:contents the row must contribute
-     exactly 7 grid items or every row misaligns. Mobile shows them again. */
-  .metaline{display:contents}
+  /* Only the two tier cells occupy desktop tracks. Keep each phone label with its grade. */
+  .metaline, .bracket{display:contents}
   .metaline .mtag{display:none}
   @media(max-width:759px){
     .metaline{display:flex}
-    .metaline:has(.conf){display:grid; grid-template-columns:minmax(0,max-content) auto; justify-content:start; gap:6px}
-    .metaline .mtag{display:inline} /* must be re-shown HERE — the rule inside the card block above loses the cascade to the display:none default */
+    .metaline .bracket{display:inline-flex; align-items:center; gap:5px}
+    .metaline .mtag{display:inline}
     .controls{position:static} /* sticky controls ate ~55% of a phone viewport */
     .seg{flex-wrap:wrap} /* the source segment is ~500px unwrapped — wrap instead of forcing horizontal pan */
     /* the reading order below is no longer phone-only — see .wrap in the base sheet */
@@ -1151,8 +1155,7 @@ try {
     .row .spec-txt{font-size:15px}
     .row .clscell, .row .rolecell{font-size:12px}
     .row .ovcell{align-self:start}
-    .row .metaline{gap:6px}
-    .row .metaline .mtag{letter-spacing:0}
+    .row .metaline{gap:10px}
     .drawer-in{padding:0 10px 14px}
     .drawer-grid{padding-left:10px; grid-template-columns:minmax(0,1fr)}
     .spark svg{max-width:calc(100% - 42px); flex-shrink:1; min-width:0}
@@ -1584,15 +1587,16 @@ try {
   <div id="changes"></div>
 
   <details class="legend-wrap" id="legendwrap">
-    <summary>Legend — tiers, PTR read, profile chips</summary>
-  <div class="legend"><!-- three labeled clusters: everything tier-column, everything PTR, the profile chip -->
+    <summary>Legend — tiers, confidence and PTR changes</summary>
+  <div class="legend">
     <div class="grp">
       <span class="lbl" style="margin:0">Tiers</span>
       <span class="grp" id="tierlegend" style="gap:6px"></span>
       <span class="li"><span class="divmark">±</span><span>sources disagree<span class="spreadnote"></span> (consensus)</span></span>
       <!-- the bands the always-visible note above the grid deliberately omits -->
       <span class="li"><span>consensus score → letter: <b>S</b> 88+ · <b>A+</b> 74 · <b>A</b> 58 · <b>B</b> 40 · <b>C</b> below</span></span>
-      <span class="li"><span class="conf" data-c="high" style="margin:0">●●●</span><span class="conf" data-c="low" style="margin:0">●○○</span><span>Dots show how much evidence supports our <span class="fcpatch"></span> forecast. Three is strong, such as outside tier lists and test logs together. One is thin, often one or two opinions. Three empty dots mean there is too little from <span class="fcpatch"></span> to count, so the letter rests on the spec's live results when we made the forecast. Each spec's card also gives the chance that it ends up S or A once the new season's lists settle. Most specs do, so even a B can show 50% or more. <b>No read</b> means we have nothing to go on.</span></span>
+      <span class="li"><span><b>Confidence</b> describes the evidence for each forecast. A single label covers both Raid and M+. If they differ, each gets its own label. <b>Live only</b> means the estimate relies on live results alone. <b>No read</b> means there is too little evidence for an estimate. Open a spec for its chance of finishing in S or A. Most specs do, so even a B can show 50% or more.</span></span>
+      <span class="li"><span>In <b>Compare all</b>, three dots mean high confidence, two medium, one low and three empty dots mean live results only.</span></span>
       <span class="lsep" aria-hidden="true"></span>
       <span class="li"><span class="mv" data-d="up" style="margin:0">▲</span><span class="mv" data-d="down" style="margin:0">▼</span><span>tier / rank moved since the last data change (hover for from-when)</span></span>
     </div>
@@ -1605,10 +1609,6 @@ try {
       <span class="lsep" aria-hidden="true"></span>
       <span class="li"><span class="newbadge" style="margin:0">NEW</span><span>fresh take / tuning for this spec in the last <span id="newwindow">3</span> days — click NEW to open its newest dated entry. A patch post touching more than <span id="newmaxspecs">20</span> specs is in every drawer but badges none</span></span>
       <span class="li"><span class="bugbadge" style="margin:0">BUG</span><span>an open known bug in this spec's kit (BUG·2 = two), dated and sourced — click BUG to open the list. Bugs never move a letter</span></span>
-    </div>
-    <div class="grp">
-      <span class="lbl" style="margin:0">Profile</span>
-      <span class="li"><span class="ptag" style="margin-left:0">AoE-lean</span><span>sim fight profile (DPS) — expand a row for the numbers</span></span>
     </div>
   </div>
   </details>
@@ -1652,7 +1652,17 @@ try {
   <!-- Deliberately NOT a disclosure: template history records that hiding this buried the
        honesty disclaimer from first-time visitors. Condensed in place instead — the claim
        stays visible, the three sentences of explanation fold. -->
-  <div class="ptrcaveat" id="ptrcaveat"><details class="cv-fold"><summary><span class="cv-line"><b>PTR read</b> — <span class="cv-key"><span class="cv-fc" hidden>our forecast, </span>early evidence, not settled fact</span></span></summary><div class="cv-fcbody" hidden></div><div class="cv-body"></div></details><span class="cv-wide"><b>PTR read</b> — <span class="cv-scope">everything <span class="fcpatch"></span> on this page is</span> <b style="text-transform:none;letter-spacing:0;font-family:inherit;font-size:inherit;color:var(--ink)">early evidence, not settled fact</b>. <details class="caveat-more"><summary>what that means</summary>Sim numbers (Bloodmallet, SimC) desync between PTR and live and run immature rotations. PTR log cuts (Warcraft Logs PTR zones, Robydoby) are real player parses, but on tiny, tuning-in-flux samples (n often &lt;100). Treat all of it as directional until ~2 weeks of live logs confirm it.</details></span></div>
+  <div class="ptrcaveat" id="ptrcaveat">
+    <details class="cv-fold">
+      <summary>
+        <span class="cv-fc" hidden><b>Our forecast</b> · Early PTR evidence</span>
+        <span class="cv-line"><b>PTR read</b> · Early evidence, subject to change</span>
+        <span class="cv-method">How it works</span>
+      </summary>
+      <div class="cv-fcbody" hidden></div><div class="cv-body"></div>
+    </details>
+    <span class="cv-wide"><b>PTR read</b> — <span class="cv-scope">everything <span class="fcpatch"></span> on this page is</span> <b style="text-transform:none;letter-spacing:0;font-family:inherit;font-size:inherit;color:var(--ink)">early evidence, not settled fact</b>. <details class="caveat-more"><summary>what that means</summary>Sim numbers (Bloodmallet, SimC) desync between PTR and live and run immature rotations. PTR log cuts (Warcraft Logs PTR zones, Robydoby) are real player parses, but on tiny, tuning-in-flux samples (n often &lt;100). Treat all of it as directional until ~2 weeks of live logs confirm it.</details></span>
+  </div>
 
   <!-- BELOW the PTR caveat, deliberately. The biggest forecast movers are precisely the
        rows driven hardest by tiny-n PTR cuts, so headlining them above their own caveat
@@ -2019,7 +2029,7 @@ const FROZEN_SOURCES = (() => {
     const sum = document.querySelector('.ctlsum-h');
     if (sum) sum.textContent = sum.textContent.replace(/\s*Era ·/, '');
     const leg = document.querySelector('#legendwrap > summary');
-    if (leg) leg.textContent = 'Legend — tiers, profile chips';
+    if (leg) leg.textContent = 'Legend — tiers and confidence';
   }
 }
 // From launch day the label reads "12.2" without PTR, while the cycle stays open until the season switch.
@@ -2257,20 +2267,9 @@ function ratingFor(s, bracket){
 function tierEl(r, mv){
   const arrow = mv ? `<span class="mv" data-d="${mv.delta>0?'up':'down'}" title="was ${esc(mv.was)} on ${esc(mv.since)}">${mv.delta>0?'▲':'▼'}</span>` : '';
   const dot = r.div ? `<span class="divmark" title="Sources disagree on this rating${SPREAD_MIN != null ? ` by ${SPREAD_MIN}+ points` : ""}" aria-label="sources diverge">±</span>` : '';
-  // 0–100 within-tier meter for the two computed views (consensus + our projection).
-  const meter = ((state.source==="consensus" || state.source==="projection") && r.score>=0)
-    ? `<span class="tscore" title="${state.source==="consensus"?"Consensus":"Projection"} score ${r.displayScore ?? r.score}/100 (position within tier)"><i style="width:${r.score}%"></i></span>` : '';
-  /* Confidence, in the GRID rather than only the tooltip (2026-08-02 projection audit,
-     P4a). 21 of 40 raid forecasts have a base that is 100% the 12.0.7 consensus — no PTR
-     term at all — and they rendered as a letter indistinguishable from a well-evidenced
-     one. The caveat existed, in a basis string reachable only by hovering or opening the
-     drawer. A forecast that is mostly last patch has to LOOK different while scanning.
-     Projection view only: confidence describes the forecast, and painting it over a
-     fetched source's letters would attribute our uncertainty to them. */
-  const conf = (state.source === "projection" && r.conf && CONF_GLYPH[r.conf])
-    ? `<span class="conf" data-c="${esc(r.conf)}" title="${esc(r.confTip)}" aria-label="${esc(r.confWords)}">${CONF_GLYPH[r.conf]}</span>` : '';
-  const live = r.live ? `<span class="fc-live">${r.noRead ? '<span class="fc-none">No read</span>' : ''}Live ${esc(r.live)}</span>` : "";
-  return `<span class="tiercell"><span class="tcol"><span class="tier" data-t="${esc(r.tier)}" title="${esc(r.tip)}">${esc(r.tier)}</span>${meter}</span><span class="tind">${arrow}${dot}${conf}</span>${live}</span>`;
+  const fallback = r.noRead
+    ? `<span class="fc-live"><span class="fc-none">No read</span>${r.live ? "Live " + esc(r.live) : ""}</span>` : "";
+  return `<span class="tiercell"><span class="tier" data-t="${esc(r.tier)}" title="${esc(r.tip)}">${esc(r.tier)}</span><span class="tind">${arrow}${dot}</span>${fallback}</span>`;
 }
 
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -2348,20 +2347,28 @@ function sourceBreakdownHTML(s){
   const surv = s.survivability
     ? `<div class="setrow"><span class="pc">Survive</span><span class="pct">Archon raid survivability tier: <b>${esc(s.survivability.tier)}</b>${s.survivability.asOf?` <span class="mnote">· ${esc(s.survivability.asOf)}</span>`:""}${seasonChip(s.survivability.asOf)}</span></div>`
     : "";
-  // Our computed 12.1 forecast, PTR views only — full component math shown so the
-  // number is auditable, never oracular. Not a source; never feeds consensus.
-  // What the chance would be with no evidence, so a reader can tell a good chance from an ordinary one.
-  const usual = p => p.parts?.typicalPct == null || !chanceWords(p) ? "" : `; it would be ${p.parts.typicalPct}% with no evidence`
-    + (p.parts.chancePct >= 50 && !/^[SA]/.test(p.tier) ? `. Most specs end up there, so even a ${p.tier} can show 50% or more` : "");
-  const projLine = (p, b) => !p ? "—" : !forecastOf(s, b) ? esc(NO_READ) : `<b>${esc(p.tier)}</b> (${esc(forecastFacts(p) + usual(p))}) <span class="mnote">— ${esc(p.basis)}</span>`;
+  // The estimate, the live comparison and the odds have different meanings.
+  const projLine = b => {
+    const live = !FC_SWITCHED && (s.published ?? s.consensus)?.[b]?.tier;
+    const comparison = live ? ` <span class="fc-live">Live ${esc(live)}</span>` : "";
+    const p = forecastOf(s, b);
+    if(!p) return esc(NO_READ) + comparison;
+    const odds = p.parts?.chancePct == null ? "" : `<div>${esc(p.parts.chancePct)}% chance of S or A${p.parts.typicalPct == null ? "" : ` (${esc(p.parts.typicalPct)}% with no evidence)`}</div>`;
+    const explanation = p.basis ? `<details class="fc-basis"><summary>Why this ${b === "raid" ? "Raid" : "M+"} grade</summary>${esc(p.basis)}</details>` : "";
+    return `<div class="fc-grade"><b>${esc(p.tier)}</b> ${esc(p.score)}/100 · ${esc(confidenceWords(p))}${comparison}</div>${odds}${explanation}`;
+  };
   /* The PTR view keeps to the cycle (owner decision 2026-12-05): the source letters describe
      the live season, so that view shows the cycle's forecast, opened, and not the ratings. */
   const ptrView = cycleOnlyView();
   const proj = (s.projection && projAvailable())
-    ? `<div class="srcbreak projbreak${ptrView || state.source === "projection" ? " dopen" : ""}"><p class="d-h">Our ${esc(FC_PATCH)} forecast ${FROZEN_FC ? `<span class="mnote">· saved on ${esc(FROZEN_FC.date)}, before release — it no longer changes, and it is the one we grade</span>` : `<span class="mnote">· computed by this site from PTR evidence and today's live results, starting at the average for the spec's role — not a source, and it never feeds the consensus</span>`}</p><div class="setbox">
-        <div class="setrow"><span class="pc" style="color:var(--gold)">Raid</span><span class="pct">${projLine(s.projection.raid, "raid")}</span></div>
-        <div class="setrow"><span class="pc" style="color:var(--gold)">M+</span><span class="pct">${projLine(s.projection.mplus, "mplus")}</span></div>
-      </div></div>`
+    ? `<div class="srcbreak projbreak${ptrView || state.source === "projection" ? " dopen" : ""}">
+        <p class="d-h">Our ${esc(FC_PATCH)} forecast${FROZEN_FC ? ` <span class="mnote">· saved on ${esc(FROZEN_FC.date)}, before release</span>` : ""}</p>
+        <div class="setbox">
+          <div class="setrow"><span class="pc">Raid</span><div class="pct">${projLine("raid")}</div></div>
+          <div class="setrow"><span class="pc">M+</span><div class="pct">${projLine("mplus")}</div></div>
+          ${["raid","mplus"].some(b => forecastOf(s,b)?.parts?.chancePct != null) ? '<div class="fc-context">Most specs finish in S or A, so even a B can show 50% or more.</div>' : ""}
+        </div>
+      </div>`
     : "";
   const toolIds = s.role === "Healer" ? ["qelive", "raidbots"] : ["raidbots", "bloodmallet"];
   const tools = toolIds.map(id => {
@@ -3121,63 +3128,6 @@ function unreadOrder(a, b, brackets){
 
 const ROLE_ABBR = { DPS:"DPS", Healer:"HLR", Tank:"TNK" };
 
-/* Consensus spark over the last SPARK_POINTS snapshots. The series is already in the
-   payload — historySeries() ships per-spec raid/mplus score arrays — so it costs no new
-   data. ONE constraint, and it is load-bearing: history.enriched marks which snapshots carry
-   EXACT scores; earlier points are reconstructed from tier midpoints, and render.mjs is
-   explicit that drawing them identically "reads as a score move that never happened".
-   At 72x14 there is no room for two line styles, so the series simply STARTS at the
-   first enriched point or latest scoring reset, whichever came later. */
-const SPARK_POINTS = 12;
-function sparkStart(h){
-  const exact = h?.enriched?.findIndex(Boolean) ?? -1;
-  return exact < 0 ? -1 : Math.max(exact, h.restarts?.at(-1) ?? 0);
-}
-/* The column header used to be the literal string "30d". SPARK_POINTS is a point COUNT,
-   not a duration, so the two only agree at a daily cadence — and at the real one (48
-   snapshots over 54 days) the window is ELEVEN days. The true span was reachable only
-   through the per-row title=, on a column that renders at >=980px, i.e. every landscape
-   tablet, where a title does not exist. Derive the label from the dates the tips already
-   read, so no cadence change can make it lie again. */
-function sparkHeadLabel(){
-  const H = DATA.history, dates = (H && H.dates) || [];
-  const start = sparkStart(H);
-  if(start < 0 || dates.length < 2) return "Trend";
-  const n = Math.min(SPARK_POINTS, dates.length - start);
-  const from = dates[dates.length - n], to = dates[dates.length - 1];
-  const days = Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
-  return Number.isFinite(days) && days > 0 ? days + "d" : "Trend";
-}
-function sparkCell(s){
-  const H = DATA.history;
-  const row = H && H.specs && H.specs[`${s.class}|${s.spec}`];
-  const blank = '<span class="sparkcell" aria-hidden="true"></span>';
-  if(!row) return blank;
-  const start = sparkStart(H);
-  if(start < 0) return blank;
-  const raid = row.raid || [], mp = row.mplus || [];
-  const pts = [];
-  for(let i = start; i < Math.max(raid.length, mp.length); i++){
-    const v = [raid[i], mp[i]].filter(x => typeof x === "number");
-    pts.push(v.length ? v.reduce((a,b)=>a+b,0)/v.length : null);
-  }
-  const tail = pts.slice(-SPARK_POINTS).filter(v => v != null);
-  if(tail.length < 2) return blank;
-  const W = 72, Hh = 14, lo = Math.min(...tail), hi = Math.max(...tail);
-  const span = (hi - lo) || 1;
-  const d = tail.map((v,i) => {
-    const x = (i / (tail.length - 1)) * W;
-    const y = Hh - 1.5 - ((v - lo) / span) * (Hh - 3);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(" ");
-  const delta = tail[tail.length-1] - tail[0];
-  const stroke = delta > 1.5 ? "var(--v-pos)" : delta < -1.5 ? "var(--v-neg)" : "var(--ink-mute)";
-  const dates = H.dates || [];
-  const from = dates[Math.max(0, dates.length - tail.length)] || "";
-  const tip = `Consensus 0-100 across the last ${tail.length} snapshots${from?` (from ${esc(from)})`:""} — ${Math.round(tail[0])} to ${Math.round(tail[tail.length-1])}`;
-  return `<span class="sparkcell" title="${esc(tip)}"><svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(tip)}"><polyline points="${d}" fill="none" stroke="${stroke}" stroke-width="1.4" stroke-linejoin="round"/></svg></span>`;
-}
-
 /* The one-line "why". Movement first, because that is what changed; otherwise the widest
    disagreement, spelled out with each source's own letter. Both come straight off the
    payload (spec.movement, consensus[bracket].perSource, which already carries a label).
@@ -3204,18 +3154,12 @@ function noteCell(s){
     const mv = showMv ? (projView ? s.projMovement?.[b] : s.movement?.[b]) : null;
     if(!mv) continue;
     const cls = mv.delta > 0 ? "nup" : "ndown";
-    const label = b==="raid"?"raid":"m+", now = ratingFor(s,b).tier;
+    const label = b==="raid"?"Raid":"M+", now = ratingFor(s,b).tier;
     bits.push(`<span class="${cls}">${label} ${esc(mv.was)}→${esc(now)}</span>`);
     text.push(`${label} ${str(mv.was)}→${str(now)}`);
   }
-  // The forecast's own line (2026-12-23), kept while a frozen record is the column. The lists' disagreement below is about the live grade.
-  const chances = !(state.source === "projection" && projAvailable()) ? [] : ["raid","mplus"].map(b => [b === "raid" ? "raid" : "M+", forecastOf(s, b)?.parts?.chancePct]).filter(([, n]) => n != null);
-  if(chances.length){
-    const line = chances.map(([label, n]) => `${n}% ${label}`).join(", ") + " chance of S or A";
-    bits.push(esc(line)); text.push(line);
-    full.push("our estimate of where the spec ends up once the new season's lists settle");
-  }
-  if(!bits.length){
+  // Only the live lists can disagree. Forecast odds belong with their context in the card.
+  if(!bits.length && state.source !== "projection"){
     for(const b of ["raid","mplus"]){
       const c = s.consensus?.[b];
       if(!c || !c.diverges) continue;
@@ -3223,7 +3167,7 @@ function noteCell(s){
       if(rated.length < 2) continue;
       const byScore = [...rated].sort((a,b) => b.score - a.score);
       const hi = byScore[0], lo = byScore[byScore.length - 1];
-      const label = b==="raid"?"raid":"m+";
+      const label = b==="raid"?"Raid":"M+";
       const name = p => str(p.label || p.source);
       bits.push(`<span class="ndiv">±</span> ${label} — ${esc(name(hi))} ${esc(hi.tier)} ↔ ${esc(name(lo))} ${esc(lo.tier)}`);
       text.push(`± ${label} — ${name(hi)} ${hi.tier} ↔ ${name(lo)} ${lo.tier}`);
@@ -3234,7 +3178,7 @@ function noteCell(s){
   }
   if(!bits.length) return '<span class="notecell"></span>';
   const line = text.join(" · ");
-  const tip = full.length ? `${line} — ${chances.length ? "" : "all sources · "}${full.join(" · ")}` : line;
+  const tip = full.length ? `${line} — all sources · ${full.join(" · ")}` : line;
   return `<span class="notecell" title="${esc(tip)}">${bits.join(" · ")}</span>`;
 }
 
@@ -3250,15 +3194,18 @@ function rowHTML(s, idx, simBar, rank, quals){
   /* The row's accessible name (audit 2026-12-07, October F32). Unlabelled, a role=button
      takes its name from everything inside it: the star glyph, the rank, and the whole
      drawer once it is open. This says what the row shows, in the view it shows it. */
+  const ratings = { raid:ratingFor(s, "raid"), mplus:ratingFor(s, "mplus") };
   const tierWord = b => {
-    const r = ratingFor(s, b);
+    const r = ratings[b];
     return `${quals?.[b] ? quals[b] + " " : ""}${r.noRead ? "no read yet" : r.tier === "—" ? "unrated" : r.tier}`
       + (r.conf ? `, ${r.confWords}` : "") + (r.live ? `, live consensus ${r.live}` : "");
   };
   const rowLabel = `${s.spec} ${s.class}, ${s.role}. Overall ${ov != null ? Math.round(ov) + (only ? `, ${only === "raid" ? "raid" : "Mythic+"} only` : "") : state.source === "projection" ? "no read yet" : "unrated"}. Raid ${tierWord("raid")}, Mythic+ ${tierWord("mplus")}.`;
-  // The Class / Role / verdict COLUMNS folded into the spec cell and the drawer
-  // (rebrand 2d): class name inline in class colour, role as a small chip; the verdict
-  // and the sim profile chip were already in the drawer, which is their real home.
+  const forecast = state.source === "projection";
+  const bracket = (b, label) => {
+    const patch = !forecast && quals[b] ? ` <i class="mqual">${esc(quals[b])}</i>` : "";
+    return `<span class="bracket"><span class="mtag">${label}${patch}</span>${tierEl(ratings[b], mvOf(s,b))}</span>`;
+  };
   return `
    <div class="row clickable ${hasPtr?'has-ptr':''}" data-idx="${idx}">
      <span class="idcell">
@@ -3272,18 +3219,17 @@ function rowHTML(s, idx, simBar, rank, quals){
        <span class="cbar" style="background:${color}"></span>
        <button type="button" class="spec-txt" aria-label="${esc(rowLabel)}" aria-controls="drawer-${slugOf(s)}" aria-expanded="false">${esc(s.spec)}</button>${newBadgeHTML(s)}${bugBadgeHTML(s)}
      </div>
-     <span class="clscell cls" style="color:${CLASS_COLOR_TEXT[s.class] || color}" title="${esc(s.class)}">${esc(s.class)}</span>
+     <div class="spec-meta">
+       <span class="clscell cls" style="color:${CLASS_COLOR_TEXT[s.class] || color}" title="${esc(s.class)}">${esc(s.class)}</span>
+       ${forecast ? `<span class="mtag"><i class="mqual">${esc(quals.raid)}</i></span>` : ""}
+     </div>
      <span class="rolecell" title="${esc(s.role)}">${esc(ROLE_ABBR[s.role] || s.role)}</span>
      <div class="ovcell" title="${only ? `Overall — the ${only === "raid" ? "Raid" : "M+"} score alone: ${only === "raid" ? "M+" : "Raid"} has no score in this view` : "Overall — mean of the Raid and M+ scores under the current view (the number the Overall sort orders by)"}">${
        ov!=null
         ? `<span class="ovtrack" aria-hidden="true"><i style="width:${Math.round(ov)}%"></i></span><span class="ovnum">${Math.round(ov)}</span>${only ? `<span class="ovonly">${only === "raid" ? "Raid" : "M+"} only</span>` : ""}`
         : `<span class="ovnum" style="color:var(--ink-faint)">—</span>`}</div>
-     <div class="metaline">
-       <span class="mtag">Raid${quals?.raid ? ` <i class="mqual">${esc(quals.raid)}</i>` : ""}</span>${tierEl(ratingFor(s,"raid"), mvOf(s,"raid"))}
-       <span class="mtag">M+${quals?.mplus ? ` <i class="mqual">${esc(quals.mplus)}</i>` : ""}</span>${tierEl(ratingFor(s,"mplus"), mvOf(s,"mplus"))}
-     </div>
-     ${sparkCell(s)}
-     <span class="profcell"${s.fightProfile?.tag ? ` title="Sim fight profile — ${esc(s.fightProfile.tag)}"` : ""}>${s.fightProfile?.tag ? esc(s.fightProfile.tag) : ""}</span>
+     <div class="metaline">${bracket("raid","Raid")}${bracket("mplus","M+")}</div>
+     ${forecast ? confidenceCell(ratings) : ""}
      ${noteCell(s)}
      <span class="chev">▸</span>
      ${simBar && typeof s.fightProfile?.metricsUsed?.[simBar.key]==="number" ? `<div class="rowbar" aria-hidden="true" title="Sim ${simBar.label} DPS ${Math.round(s.fightProfile.metricsUsed[simBar.key]).toLocaleString('en-US')}${s.fightProfile.asOf?` · ${esc(s.fightProfile.asOf)}${(seasonOfDate(s.fightProfile.asOf)||{}).name?` · ${esc(seasonOfDate(s.fightProfile.asOf).name)}`:""}`:""}"><i style="width:${(s.fightProfile.metricsUsed[simBar.key]/simBar.max*100).toFixed(1)}%;background:${color}"></i></div>` : ""}
@@ -3376,15 +3322,17 @@ function render(){
       // The live patch, read from PHASE (2026-12-05): this said "12.0.7" outright, a
       // Season 1 label still on screen in the 12.2 PTR view of Season 2's letters.
       const letters = srcName ? `<b>${esc(srcName)}'s ${esc(PHASE.liveLabel)} tiers</b>` : `the <b>${esc(PHASE.liveLabel)} consensus</b>`;
-      // The one always-visible projection disclosure (title attributes do not exist on
-      // touch) — it must never describe the frozen record as a live computation.
+      // The disclosure must never describe the frozen record as a live computation.
       const fcNote = projView
         ? `${FROZEN_FC ? `<b>Our ${esc(FC_PATCH)} forecast</b>, saved on ${esc(FROZEN_FC.date)}, before release. It no longer changes, and it is the one we grade.`
           : `<b>Our own forecast</b> — ${esc(forecastBasisSentence())}`} A projection, not a source: it never feeds the consensus.` : "";
       note.toggleAttribute("data-chip", projView && !FC_SWITCHED);
       { const mark = document.querySelector("#ptrcaveat .cv-fc"), body = document.querySelector("#ptrcaveat .cv-fcbody");
         if(mark) mark.hidden = !fcNote;
-        if(body){ body.hidden = !fcNote; body.innerHTML = fcNote; } }
+        if(body){
+          body.hidden = !fcNote;
+          body.innerHTML = fcNote ? fcNote + " Open a spec for its live grades and the odds of reaching S or A. Most specs do, so even a B can show 50% or more." : "";
+        } }
       note.innerHTML = projView
         ? fcNote
         : ptrListView
@@ -3473,8 +3421,12 @@ function render(){
   };
   const rh = columnHead('raid','Raid'), mh = columnHead('mplus','M+');
   const quals = { raid: rh.qual, mplus: mh.qual };
+  const forecast = state.source === "projection";
+  matrix.dataset.group = state.group;
+  matrix.toggleAttribute("data-forecast", forecast);
   let html = `<div class="head">
-      <div>#</div>${hcell('spec','Spec')}${hcell('class','Class')}<div>Role</div>${hcell('overall','Overall')}${hcell('raid',rh.label,rh.aria)}${hcell('mplus',mh.label,mh.aria)}<div class="sparkcell">${sparkHeadLabel()}</div><div class="profcell">Profile</div><div class="notecell">Notes</div><div></div>
+      <div>#</div>${hcell('spec','Spec')}${hcell('class','Class')}<div class="rolecell">Role</div>${hcell('overall','Overall')}${hcell('raid',rh.label,rh.aria)}${hcell('mplus',mh.label,mh.aria)}
+      ${forecast ? "<div>Confidence</div>" : ""}<div class="notecell">${forecast ? "Changes" : "Notes"}</div><div></div>
     </div>`;
 
   if(ordered.length===0){
@@ -3592,7 +3544,7 @@ function render(){
         ? `${nRaid}-source (raid) / ${nMplus}-source (M+) consensus`
         : `${verified}-source consensus`;
       if(ns) ns.textContent = (activeView || prefix + coverage + (dated ? ` — ${dated}` : ""))
-        + ` · ${activeView ? "snapshot " : ""}${META.latestSnapshot ?? "—"}`;
+        + ` · ${META.latestSnapshot ?? "—"}`;
     }
   }
   // restore drawers that were open before this re-render (fresh DOM, current-era content)
@@ -3612,10 +3564,9 @@ function render(){
   document.getElementById('sortsel')?.classList.toggle('engaged', state.sort!=='overall');
   document.getElementById('search')?.classList.toggle('engaged', !!state.q);
   document.querySelectorAll('#groupseg button').forEach(b=> b.setAttribute('aria-pressed', String(b.dataset.g === state.group)));
-  // Show choices otherwise hidden in the closed phone filters.
+  // The date line already names the selected ratings. Only repeat a separate era choice.
   document.getElementById('phone-view').textContent = [
-    state.era !== 'both' && document.querySelector('#eraseg [aria-pressed="true"]')?.textContent,
-    state.source === 'projection' ? 'Forecast' : TIER_SOURCES.find(s=>s.id===state.source)?.name,
+    state.era !== 'both' && !(state.era === 'ptr' && forecast) && document.querySelector('#eraseg [aria-pressed="true"]')?.textContent,
     state.ptrOnly && 'PTR-tracked only', state.starOnly && 'Starred',
     state.group !== STATE_DEFAULTS.group && document.querySelector('#groupseg [aria-pressed="true"]').textContent,
     state.sort !== 'overall' && document.getElementById('sortsel').selectedOptions[0]?.textContent
@@ -3893,7 +3844,7 @@ const srcseg = document.getElementById('srcseg');
 srcseg.innerHTML =
   `<button data-source="consensus" aria-pressed="true">Consensus</button>` +
   `<select class="srcsel" id="srcsel" aria-label="Show one tier list's own ratings">` +
-    `<option value="">Source ▾</option>` +
+    `<option value="">Source</option>` +
     TIER_SOURCES.map(s=>{
       // An era:"ptr" list describing the next season is its DEFINITION, not a transition
       // state — it never gets a season suffix. For everything else the suffix follows the

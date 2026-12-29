@@ -232,7 +232,7 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
   this cycle ranks them. `EXPERT_QUORUM` = 3 now serves only the outlook arrow and the older models.
   `MIN_RANK_N` is 10.
 - **"No read" is only for a cell with no input at all** (`hasForecast`; `forecastOf` on the page). One
-  resting on live results alone is `prior-only` and marked ○○○. The printed score is spread out to show
+  resting on live results alone is `prior-only`, labeled “Live only” in rankings and ○○○ in Compare all. The printed score is spread out to show
   an order; the chance of ending up S or A comes from the unspread one, to the nearest 5%. Most specs do
   end up there, so a B can show 50% or more: every place that explains the chance says so.
 - Four others run unpublished: v17 (`former`), v15 (`rival`), v16 (`trial`) and v13 (`shadow`). The
@@ -265,9 +265,12 @@ never feed scoring. A frozen snapshot's saved scores are never edited.
 The UI invariants pin most of this. Read the record before you restyle anything here.
 
 **Grid and cards**
-- Eleven grid items at 980px and wider, nine from 860px, eight below, cards under 760px. The item
-  count must equal the column count at every width. Tier columns are 54px: re-measure overflow in
-  the consensus and forecast views after a width change.
+- The ranking grid has eight columns by role. Add Role when grouping by class or ranking all,
+  and Confidence for forecasts. Notes drop below 860px. Switch to cards below 760px.
+  Match header and row tracks and check both consensus and forecast for overflow.
+- A single confidence label covers both Raid and M+ only when they agree. Label each bracket
+  otherwise. The card holds live comparisons and S/A chances. A missing forecast still shows
+  “No read” beside the available live grade. Keep fight profiles and charts inside spec drawers.
 - Tests read rows by class. Keep exactly two `.tier` elements per row, raid then M+, with the letter
   as text, plus `.spec-txt`, `.cls`, `.newbadge`, `.conf`, `.mv`, `.head .hqual`, `.row[data-idx]`.
   Keep `.metaline{display:contents}`.
@@ -278,7 +281,7 @@ The UI invariants pin most of this. Read the record before you restyle anything 
   describe.
 - **Every score says what it is.** A Compare all column names its season, its PTR test or list, or
   "our estimate" (`colChip`), and an Overall resting on one bracket names that bracket (`.ovonly`).
-- The spark header and the ± threshold are read from data. Never type them in.
+- Read the ± threshold from data. Never type it in.
 
 **Reading order**
 - The bar carries the name, patch chip, search, Ladder, Compare all and the legend button. Anything

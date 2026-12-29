@@ -41,6 +41,16 @@ const confidenceTip = p => CONF_TIP[p.confidence] ?? (!p.parts?.points
   ? `No PTR evidence at all — this is the ${FC_BASE_LABEL} consensus, not a forecast`
   : FROZEN_FC ? `Too little from ${FC_PATCH} counted here when this was saved, so the letter rests on how the spec did in the live game that day`
   : `Too little from ${FC_PATCH} counts here yet, so the letter rests on how the spec does in the live game today`);
+/* A shared label is valid only when both brackets have the same evidence level.
+   A single readable grade always names its bracket. Compare all keeps the dots. */
+function confidenceCell({raid, mplus}){
+  const words = { high:"High", medium:"Medium", low:"Low", "prior-only":"Live only" };
+  const mark = (r, bracket, label) => !r.conf ? "" :
+    `<span>${label ? `<small>${label}</small> ` : ""}<span class="conf" data-c="${esc(r.conf)}" data-bracket="${bracket}" title="${esc(r.confTip)}">${esc(words[r.conf])}</span></span>`;
+  const labels = raid.conf && raid.conf === mplus.conf
+    ? mark(raid, "both") : mark(raid, "raid", "Raid") + mark(mplus, "mplus", "M+");
+  return `<div class="confidence-cell"><span class="mobile-label">Confidence</span>${labels || "—"}</div>`;
+}
 // The build has already rounded the chance (shownChance in render.mjs). Records before v18 have none.
 const chanceWords = p => p.parts?.chancePct == null ? "" : `about ${p.parts.chancePct}% likely to end up S or A`;
 const forecastFacts = p => [`${p.score}/100`, confidenceWords(p), chanceWords(p)].filter(Boolean).join(", ");
@@ -52,10 +62,10 @@ function forecastKey(rows){
   if(!cells.length) return "No forecast grades in this selection.";
   const low = grades.filter(p => p.confidence === "low").length;
   const prior = grades.filter(p => p.confidence === "prior-only");
-  return (grades.length ? `${low} of ${grades.length} forecast grades have low confidence.` : `No ${FC_PATCH} forecast grades here yet.`)
-    + (!prior.length ? "" : !prior[0].parts?.points ? ` ${prior.length} have no PTR evidence.`
-      : ` ${prior.length} ${prior.length === 1 ? "rests" : "rest"} on live results alone, with too little from ${FC_PATCH} to count${FROZEN_FC ? "" : " yet"}.`)
-    + (unread ? ` No read = too little from ${FC_PATCH} to go on${FROZEN_FC ? "" : " yet"} (${unread}); the live grade is shown instead.` : "");
+  return (grades.length ? `${low} of ${grades.length} ${grades.length === 1 ? "grade has" : "grades have"} low confidence.` : `No ${FC_PATCH} forecast grades here yet.`)
+    + (!prior.length ? "" : !prior[0].parts?.points ? ` ${prior.length} ${prior.length === 1 ? "has" : "have"} no PTR evidence.`
+      : ` ${prior.length} ${prior.length === 1 ? "rests" : "rest"} on live results alone.`)
+    + (unread ? ` No read = too little from ${FC_PATCH} to go on${FROZEN_FC ? "" : " yet"} (${unread}).` : "");
 }
 /* What the LIVE forecast is actually built from today, read off the cells' own parts
    (2026-12-05, visitor audit), heaviest input first. The disclosure and the button title used

@@ -60,23 +60,23 @@ test("a forecast says how much evidence it has and how likely S or A is, in word
   assert.deepEqual([low.facts, low.words, low.added], ["67/100, low confidence, about 65% likely to end up S or A", "low confidence", 12],
     "today's results are not something the coming patch added");
   assert.match(low.tip, /^Low confidence: thin evidence/);
-  assert.equal(low.key.trim(), "1 of 1 forecast grades have low confidence.");
+  assert.equal(low.key.trim(), "1 of 1 grade has low confidence.");
   const live = cell("prior-only", { keys: 7 });
   assert.deepEqual([live.words, live.added], ["too little Upcoming evidence yet", 0], "never 'none': the card may show a writeup or two tank specialists that don't count");
   assert.equal(live.tip, "Too little from Upcoming counts here yet, so the letter rests on how the spec does in the live game today");
-  assert.match(live.key, / 1 rests on live results alone, with too little from Upcoming to count yet\./);
+  assert.match(live.key, / 1 rests on live results alone\.$/);
   assert.ok(live.shown, "live standing is something to go on");
 
   const saved = { ptr: null, frozenForecast: { declaredPhase: "Saved-ptr" } };
   const kept = cell("prior-only", { keys: 7 }, saved);
   assert.equal(kept.words, "too little Saved evidence", "nothing more is coming once it is saved");
   assert.equal(kept.tip, "Too little from Saved counted here when this was saved, so the letter rests on how the spec did in the live game that day");
-  assert.match(kept.key, / 1 rests on live results alone, with too little from Saved to count\./);
+  assert.match(kept.key, / 1 rests on live results alone\.$/);
   // A record frozen before v18 has no points and no chance, and its evidence-free cells were the live consensus.
   const old = display({ confidence: "prior-only", score: 57, parts: { testing: null, evidenceWeight: 1 }, ...saved });
   assert.deepEqual([old.facts, old.added], ["57/100, no Saved evidence", 0]);
   assert.equal(old.tip, "No PTR evidence at all — this is the Previous consensus, not a forecast");
-  assert.match(old.key, / 1 have no PTR evidence\./);
+  assert.match(old.key, / 1 has no PTR evidence\./);
 });
 
 test("a cell with nothing to go on is counted as no read, never as a forecast", () => {

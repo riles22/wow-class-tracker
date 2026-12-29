@@ -318,20 +318,21 @@ ui("ratings summary and baseline labels follow the selected view on desktop and 
     assert.equal(await page.locator("#srcseg .projbtn").textContent(), label);
     await pickSource(page, "projection");
     await check(label);
-    const cells = data.specs.flatMap(s => ["raid", "mplus"].map(b => ({ p: s.projection?.[b], c: s.consensus?.[b] }))).filter(x => x.p);
-    const grades = cells.filter(x => hasRead(x.p)), unread = cells.length - grades.length;
-    const low = grades.filter(x => x.p.confidence === "low").length;
+    const cells = data.specs.flatMap(s => ["raid", "mplus"].map(b => s.projection?.[b])).filter(Boolean);
+    const grades = cells.filter(hasRead), unread = cells.length - grades.length;
+    const low = grades.filter(p => p.confidence === "low").length;
     if (grades.length) assert.ok((await page.locator("#active-key").innerText()).includes(`${low} of ${grades.length}`));
-    const live = grades.filter(x => x.p.confidence === "prior-only" && x.p.parts?.points).length;
+    const live = grades.filter(p => p.confidence === "prior-only" && p.parts?.points).length;
     if (live) assert.ok((await page.locator("#active-key").innerText()).includes(`${live} ${live === 1 ? "rests" : "rest"} on live results alone`));
-    if (!switched(data.meta))
-      assert.equal(await page.locator(".row .fc-none:visible").count(), cells.filter(x => !hasRead(x.p) && x.c).length);
-    const labelled = await page.locator(".row").evaluateAll(rows=>rows.map(row=>[Number(row.dataset.idx),
-      ...[...row.querySelectorAll(".tiercell")].map(c=>c.querySelector(".fc-live")?.lastChild.textContent ?? null)]));
-    for(const [idx,...labels] of labelled){
+    const labelled = await page.locator(".row").evaluateAll(rows => rows.map(row => [Number(row.dataset.idx),
+      ...[...row.querySelectorAll(".tiercell")].map(c => c.querySelector(".fc-live")?.textContent ?? null)]));
+    for (const [idx, ...labels] of labelled) {
       const spec = data.specs[idx];
-      assert.deepEqual(labels,["raid","mplus"].map(b=>!switched(data.meta) && spec.projection?.[b] && spec.consensus?.[b]
-        ? "Live " + spec.consensus[b].tier : null));
+      assert.deepEqual(labels, ["raid", "mplus"].map(b => {
+        if (hasRead(spec.projection?.[b])) return null;
+        const live = !switched(data.meta) && spec.consensus?.[b]?.tier;
+        return live ? "No readLive " + live : "No read";
+      }));
     }
     if (unread && !switched(data.meta)) {
       assert.ok((await page.locator("#active-key").innerText()).includes(`to go on${data.meta.frozenForecast ? "" : " yet"} (${unread})`));
@@ -368,49 +369,54 @@ ui("a forecast cell with nothing to go on says No read beside the live grade, an
   assert.deepEqual(await tiersOf(page, fx.cls, fx.spec), ["—", fx.mplus], "the role's average is never printed as this spec's letter");
   assert.equal((await cell.locator(".fc-live").textContent()).replace(/\s+/g, " "), `No readLive ${fx.live}`);
   assert.equal(await cell.locator(".tier").first().isVisible(), false, "the label stands in for the letter");
-  assert.equal(await row.locator(".conf").count(), 1, "only the M+ letter carries dots");
+  assert.deepEqual(await row.locator(".confidence-cell .conf").evaluateAll(els => els.map(el => el.dataset.bracket)), ["mplus"]);
+  assert.match(await row.locator(".confidence-cell").innerText(), /M\+/, "the lone confidence label says which bracket it covers");
   assert.match(await row.locator(".spec-txt").getAttribute("aria-label"), /no read yet, live consensus/);
-  assert.equal(await row.locator(".notecell").textContent(), "55% M+ chance of S or A", "no chance for a cell with no read");
+  assert.equal(await row.locator(".notecell").textContent(), "", "the chance and any live disagreement stay off this forecast row");
   assert.ok((await page.locator("#active-key").innerText()).includes(`to go on yet (${fx.unread})`));
   await row.locator(".spec-txt").click();
   await waitForOpenDrawer(page);
   const card = await row.locator(".projbreak").textContent();
   assert.match(card, new RegExp(`No ${reEsc(fcPatchOf(payload().meta))} read yet: there is not enough from creators, test results or outside tier lists to go on\\.`));
-  assert.match(card, /about 55% likely to end up S or A; it would be 60% with no evidence\. Most specs end up there, so even a B can show 50% or more\)/);
+  assert.match(card, /55% chance of S or A \(60% with no evidence\)/);
+  assert.match(card, /Most specs finish in S or A, so even a B can show 50% or more/);
+  assert.doesNotMatch(await row.locator(".projbreak .setrow").first().innerText(), /%/, "no odds without a read");
 });
 
-/* v18 answers "how good will this spec be" with a chance as well as a letter. A chance held only in
-   a tooltip would not exist on a phone, so every surface prints it, and only for our forecast. */
-ui("a forecast's chance of S or A is visible text in the grid, the card and Compare all, and only there", async (page, t) => {
+ui("forecast chances stay in the spec card and Compare all, with live comparisons in the card", async (page, t) => {
   const data = payload();
   const pct = (s, b) => hasRead(s.projection?.[b]) ? s.projection[b].parts?.chancePct ?? null : null;
   const priced = data.specs.filter(s => pct(s, "raid") != null && pct(s, "mplus") != null);
   // The frozen record keeps its chances too: the season switch must not take the line away.
   if (!(data.meta.phases.ptr || data.meta.frozenForecast) || !priced.length) return t.skip("no forecast with a chance in it");
-  const notes = () => page.locator(".row").evaluateAll(rows => rows.map(r => {
-    const n = r.querySelector(".notecell");
-    return { idx: +r.dataset.idx, text: n.textContent, tip: n.title, wide: n.getBoundingClientRect().width > 0 };
-  }));
-  for (const n of await notes()) assert.doesNotMatch(n.text + n.tip, /chance of S or A/, "the live view gives no chance");
+  for (const text of await page.locator(".row").allInnerTexts()) assert.doesNotMatch(text, /chance of S or A/, "the live view gives no chance");
   await pickSource(page, "projection");
   for (const width of [1440, 375]) {
     await page.setViewportSize({ width, height: 900 });
-    const seen = await notes();
-    assert.equal(seen.length, data.specs.length);
-    for (const n of seen) {
-      const s = data.specs[n.idx], parts = [["raid", "raid"], ["mplus", "M+"]].filter(([b]) => pct(s, b) != null).map(([b, label]) => `${pct(s, b)}% ${label}`);
-      if (!parts.length) continue;
-      assert.ok(n.text.includes(`${parts.join(", ")} chance of S or A`), `${s.spec} ${s.class} at ${width}px: ${n.text}`);
-      assert.ok(n.wide, `${s.spec} ${s.class}: the line has room at ${width}px`);
-      assert.match(n.tip, /our estimate of where the spec ends up once the new season's lists settle/);
-    }
+    const rows = page.locator(".row");
+    assert.equal(await rows.count(), data.specs.length);
+    for (const text of await rows.allInnerTexts()) assert.doesNotMatch(text, /%|±/, "no odds or live disagreement in a forecast row");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
   }
   const spec = priced[0], row = page.locator(`.row[data-idx="${data.specs.indexOf(spec)}"]`);
   await row.locator(".spec-txt").click();
   await waitForOpenDrawer(page);
-  const card = await row.locator(".projbreak").textContent();
-  for (const b of ["raid", "mplus"]) assert.ok(card.includes(`about ${pct(spec, b)}% likely to end up S or A; it would be ${spec.projection[b].parts.typicalPct}% with no evidence`), card);
+  const lines = row.locator(".projbreak .setrow");
+  for (const [i, b] of ["raid", "mplus"].entries()) {
+    const line = lines.nth(i);
+    assert.equal(await line.isVisible(), true);
+    const text = await line.innerText();
+    const p = spec.projection[b];
+    assert.ok(text.includes(`${pct(spec, b)}% chance of S or A (${p.parts.typicalPct}% with no evidence)`), text);
+    if (p.basis) {
+      const why = line.locator(".fc-basis");
+      assert.equal(await why.evaluate(el => el.open), false);
+      await why.locator("summary").click();
+      assert.ok((await why.innerText()).includes(p.basis), "the grade's inputs are available on tap");
+    }
+    const live = spec.consensus?.[b]?.tier;
+    assert.deepEqual(await line.locator(".fc-live:visible").allInnerTexts(), live && !switched(data.meta) ? ["Live " + live] : []);
+  }
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.click("#allbtn");
@@ -1408,37 +1414,35 @@ ui("a PTR tier list shows its own patch and ratings and is unavailable in the li
   assert.equal(shown, words[feeding], "the derived tier-list count matches the consensus composition");
 });
 
-ui("the 12.1 forecast column shows its evidence strength, and only there", async page => {
+ui("forecast confidence is shared only when both brackets agree, and names each bracket otherwise", async (page, t) => {
   const data = payload();
-  // Projection view, Both era — the only place confidence describes what is on screen.
-  await page.evaluate(() => document.querySelector('#srcseg button[data-source="projection"]').click());
-  await page.waitForTimeout(150);
-
-  const shown = await page.evaluate(() => [...document.querySelectorAll(".row.clickable")].map(r => ({
-    spec: r.querySelector(".spec-txt")?.textContent.trim(),
-    cls: r.querySelector(".cls")?.textContent.trim(),
-    conf: [...r.querySelectorAll(".conf")].map(c => c.dataset.c)
-  })));
-  assert.ok(shown.length > 0);
-
-  // Every rendered marker must match the payload's confidence for that spec+bracket —
-  // the grid may not claim more (or less) evidence than the projection actually has.
-  let checked = 0;
-  for (const row of shown) {
-    const spec = data.specs.find(s => s.spec === row.spec && s.class === row.cls);
-    if (!spec?.projection) continue;
-    const expected = ["raid", "mplus"]
-      .filter(b => hasRead(spec.projection[b])).map(b => spec.projection[b].confidence);
-    assert.deepEqual(row.conf, expected, `${row.cls} ${row.spec}: grid confidence must equal payload confidence`);
-    checked += expected.length;
+  if (!data.meta.phases.ptr && !data.meta.frozenForecast) return t.skip("no forecast");
+  await pickSource(page, "projection");
+  const words = { high: "High", medium: "Medium", low: "Low", "prior-only": "Live only" };
+  for (const width of [1440, 760, 375, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const shown = await page.locator(".row").evaluateAll(rows => rows.map(row => {
+      const cell = row.querySelector(".confidence-cell");
+      return {
+        idx: +row.dataset.idx, text: cell?.innerText ?? "",
+        labels: [...row.querySelectorAll(".confidence-cell .conf")].map(el =>
+          [el.dataset.bracket, el.dataset.c, el.offsetWidth ? el.innerText : ""])
+      };
+    }));
+    assert.equal(shown.length, data.specs.length);
+    for (const row of shown) {
+      const spec = data.specs[row.idx], who = `${spec.spec} ${spec.class} at ${width}px`;
+      const reads = ["raid", "mplus"].filter(b => hasRead(spec.projection?.[b]));
+      const shared = reads.length === 2 && spec.projection.raid.confidence === spec.projection.mplus.confidence;
+      const expected = (shared ? ["both"] : reads).map(b => {
+        const c = spec.projection[b === "both" ? "raid" : b].confidence;
+        if (b !== "both") assert.ok(row.text.includes(b === "raid" ? "Raid" : "M+"), who + " needs bracket names");
+        return [b, c, words[c]];
+      });
+      assert.deepEqual(row.labels, expected, who + " must state the confidence in words");
+    }
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
   }
-  const reads = data.specs.flatMap(s => ["raid", "mplus"].map(b => s.projection?.[b])).filter(hasRead);
-  assert.equal(checked, reads.length, "every forecast letter carries its marker, and a cell with no read has none");
-
-  // The audit's P4a case must be visible, not merely encoded: low/prior-only cells exist
-  // and are distinguishable from high ones.
-  const weak = shown.flatMap(r => r.conf).filter(c => c === "low" || c === "prior-only").length;
-  assert.equal(weak, reads.filter(p => p.confidence === "low" || p.confidence === "prior-only").length, "thin forecasts are marked as thin");
 
   // A fetched source's letters are NOT ours to caveat — no marker outside the forecast.
   await pickSource(page, "icyveins");
@@ -2562,11 +2566,12 @@ for (const [patch, liveSeason, date, projectionVersion, ptr = null] of [
       }));
       if (movers != null && hasMover) assert.equal(movers, false, "the movers strip must render for the frozen record");
 
-      // the ALWAYS-VISIBLE viewnote (the touch-legibility surface — title attributes do
-      // not exist on a phone) must describe the record as a record, never as a live
-      // computation. This was the review's finding #2: every other relabel landed, and
-      // the one surface everyone can see still said "live consensus blended with…".
-      const viewnote = await page.evaluate(() => document.getElementById("viewnote")?.textContent ?? "");
+      // Launch week keeps the explanation in the PTR disclosure. After the switch the
+      // disclosure is gone, so the forecast must still identify the saved record itself.
+      if (ptr) await page.locator("#ptrcaveat .cv-fold > summary").click();
+      const note = page.locator(ptr ? "#ptrcaveat .cv-fcbody" : "#viewnote");
+      assert.equal(await note.isVisible(), true);
+      const viewnote = await note.textContent();
       assert.ok(viewnote.includes(`Our ${patch} forecast, saved on ${date}, before release.`), viewnote);
       assert.doesNotMatch(viewnote, /live consensus blended/, "the visible caption must not describe a live computation");
 
@@ -2719,27 +2724,37 @@ ui("a 12.0.7-only view hides every PTR-derived summary surface", async (page, t)
     `"What changed" leaked the PTR build date into the live-only view: "${live.summary.trim()}"`);
 });
 
-/* The spark column header must state the window it actually shows. It was the literal
-   "30d" while SPARK_POINTS is a point COUNT, so the two only agree at a daily cadence —
-   at the real one the window is ~11 days, and the true span was reachable only through a
-   per-row title=, on a column that renders at >=980px where touch cannot read it. */
-test("the spark header states the real window, not a hard-coded duration", skipOpts, async t => {
-  const { page } = await newPage();
-  const head = (await page.textContent(".head .sparkcell"))?.trim() ?? "";
-  await page.close();
+ui("rankings leave fight profiles and score charts in the spec drawer", async page => {
+  const { specs, history, meta } = payload();
+  const checkGrid = async () => {
+    assert.equal(await page.locator("#matrix :is(.sparkcell,.profcell,.spark,.fchips)").count(), 0);
+    assert.doesNotMatch(await page.locator(".head").innerText(), /profile|trend/i);
+  };
+  await checkGrid();
+  if (meta.phases.ptr || meta.frozenForecast) {
+    await pickSource(page, "projection");
+    await checkGrid();
+    await pickSource(page, "consensus");
+  }
 
-  assert.notEqual(head, "30d", "the header must not be the old hard-coded literal");
-  assert.match(head, /^(\d+d|Trend)$/, `header should be "<n>d" or "Trend", got "${head}"`);
-
-  // No enriched history in this artifact: the window cannot be checked, so say so (2026-10-04 audit, F71).
-  if (head === "Trend") { t.skip("no enriched history: the header's window was not checked"); return; }
-  const { history } = payload();
-  const dates = history?.dates ?? [];
-  const start = Math.max((history?.enriched ?? []).findIndex(Boolean), history?.restarts?.at(-1) ?? 0);
-  const n = Math.min(12, dates.length - start);
-  const days = Math.round((Date.parse(dates.at(-1)) - Date.parse(dates[dates.length - n])) / 86400000);
-  assert.equal(head, days + "d",
-    `header "${head}" disagrees with the payload's own dates (${days}d over the last ${n} snapshots)`);
+  // A new season can start without sims or with only one snapshot.
+  const profile = specs.findIndex(s => s.fightProfile?.labels && s.fightProfile.tag);
+  const timeline = specs.findIndex(s => {
+    const h = history?.specs?.[`${s.class}|${s.spec}`];
+    return [h?.raid, h?.mplus].some(scores => scores?.length >= 2 && scores.some(n => n != null));
+  });
+  for (const [idx, title, selector] of [[profile, "Fight profile", ".fchips .ptag"], [timeline, "Timeline", ".spark svg"]]) {
+    if (idx < 0) continue;
+    const row = page.locator(`.row[data-idx="${idx}"]`);
+    if (await row.locator(".spec-txt").getAttribute("aria-expanded") !== "true") {
+      await row.locator(".spec-txt").click();
+      await waitForOpenDrawer(page);
+    }
+    await row.locator(".dfold > summary", { hasText: new RegExp("^" + title + "$") }).click();
+    const item = row.locator(selector).first();
+    assert.equal(await item.isVisible(), true, title + " is still available after opening the section");
+    if (title === "Fight profile") assert.equal(await item.textContent(), specs[idx].fightProfile.tag);
+  }
 });
 
 ui("phone rankings jump and comparison picks work without opening drawers", async page => {
@@ -3574,10 +3589,19 @@ ui("supporting labels and comparison names meet small-text contrast", async page
       return {text:el.textContent.trim().slice(0,80),ratio:(Math.max(light,dark)+0.05)/(Math.min(light,dark)+0.05)};
     });
   });
+  assert.equal(await page.locator(".rolecell:visible").count(), 0, "role headings already name each row’s role");
+  await page.locator('#groupseg [data-g="rank"]').click();
+  assert.equal(await page.locator(".row .rolecell:visible").count(), payload().specs.length);
   await page.locator('.row .spec-txt').first().click();
-  const main = await contrast('.rank, .rolecell, .profcell, .notecell, .dfold-full');
+  const main = await contrast('.rank, .row .rolecell, .notecell, .dfold-full');
   assert.ok(main.length>=payload().specs.length*2, "main roster rank and role labels are covered");
   assert.deepEqual(main.filter(row=>row.ratio<4.5), [], 'main supporting text has at least 4.5:1 contrast');
+  if (payload().meta.phases.ptr || payload().meta.frozenForecast) {
+    await pickSource(page, "projection");
+    const labels = await contrast(".confidence-cell .conf, .confidence-cell small");
+    assert.deepEqual(labels.filter(row => row.ratio < 4.5), [], "forecast confidence labels are readable");
+    await pickSource(page, "consensus");
+  }
   await page.locator('#allbtn').click();
   const all = await contrast('.all-spec');
   assert.equal(all.length, payload().specs.length);
@@ -4974,7 +4998,7 @@ test("the phone opening screen fits a complete card in the PTR view, with the fo
     assert.equal(await page.evaluate(() => state.source), "projection", "the PTR tab opens on the forecast");
     assert.equal(await page.locator("#viewnote").isVisible(), false, "no second block for the forecast note on a phone");
     const chip = page.locator("#ptrcaveat .cv-fold"), summary = page.locator("#ptrcaveat .cv-fold > summary");
-    assert.match(await summary.innerText(), /PTR read — our forecast, early evidence, not settled fact/i);
+    assert.match(await summary.innerText(), /our forecast[\s\S]*early (?:PTR )?evidence/i);
     const box = await page.locator(".row").first().boundingBox();
     assert.ok(box.y + box.height <= 812, `a whole card is visible without scrolling (bottom ${Math.round(box.y + box.height)})`);
     await summary.click();
@@ -4991,18 +5015,21 @@ test("the phone opening screen fits a complete card in the PTR view, with the fo
   } finally { await page.close(); }
 });
 
-test("the forecast note is the full sentence at desktop width", skipOpts, async t => {
+ui("desktop keeps the forecast explanation in a single PTR disclosure", async (page, t) => {
   const { phases, frozenForecast } = payload().meta;
   if (!phases.ptr || phases.ptrSunset) return t.skip("no open cycle");
-  await ensureBrowser();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  try {
-    await page.goto("file://" + DIST + "#src=projection");
-    await page.waitForFunction(pageStarted);
-    assert.match(await page.locator("#viewnote").innerText(), frozenForecast ? /Our .* forecast, saved on .*, before release\..*A projection, not a source/
-      : /Our own forecast — each spec starts at the average for its role.*A projection, not a source: it never feeds the consensus\./);
-  } finally { await page.close(); }
-});
+  assert.equal(await page.locator("#viewnote").isVisible(), false);
+  const chip = page.locator("#ptrcaveat .cv-fold"), summary = chip.locator(":scope > summary");
+  assert.equal(await chip.isVisible(), true);
+  assert.match(await summary.innerText(), /our forecast[\s\S]*early (?:PTR )?evidence/i);
+  const body = chip.locator(".cv-fcbody");
+  assert.equal(await body.isVisible(), false);
+  await summary.click();
+  assert.equal(await body.isVisible(), true);
+  const text = await body.innerText();
+  assert.match(text, frozenForecast ? /Our .* forecast, saved on .*, before release\./i : /Our own forecast — each spec starts at the average for its role/i);
+  assert.match(text, /A projection, not a source: it never feeds the consensus\./);
+}, "#src=projection");
 
 /* Audit 2026-12-07. 74 of the 198 takes the live view showed that day were dated before
    Season 2 opened, with nothing saying so. */
