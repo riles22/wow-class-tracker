@@ -3,15 +3,16 @@
 
    The ratings file is an array of:
      { "class": "Rogue", "spec": "Outlaw", "bracket": "raid"|"mplus",
-       "source": "<source id>", "tier": "S"|"A"|... }
+       "source": "<source id>", "tier": "S"|"A"|..., "cut"?: "<the data the letter rests on>" }
    Matching is exact on class + spec; anything unmatched is reported and
    nothing is written unless every row matched a known spec.
 
    THE TWO-READ RULE (owner decision 2026-12-21). A source named in scales.json
    consensus.twoReadSources redraws its bands every day, so its new letter is stored only
    when the reads of two different days agree. Until then the letter in force stays in
-   `ratings` and the new one waits in `pendingRatings.<bracket>.<source>` as { tier, seen },
-   which the drawer and the spec page show. From December 5 to 21 Archon alone caused all 40
+   `ratings` and the new one waits in `pendingRatings.<bracket>.<source>` as { tier, seen, cut },
+   which the drawer and the spec page show. The two reads must also be of different data (see
+   twoReadLetter). From December 5 to 21 Archon alone caused all 40
    consensus letter changes, and 18 of them went straight back. A page that has moved to
    another season is exempt: holding last season's letters under the new label would be false. */
 
@@ -22,12 +23,16 @@ import { validateData, loadData } from "./validate.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-/* One letter under the two-read rule: what to store, and what still waits. The date is the
-   day of the read, so reading the same page twice in a day never confirms itself. */
-export function twoReadLetter(current, pending, tier, date) {
+/* One letter under the two-read rule: what to store, and what still waits. The date is the UTC
+   day of the read. It cannot stand alone: on 2026-12-28 two reads nine hours apart fell on two
+   UTC days while Archon had not re-cut its data. So a row also names its data (`cut`, from
+   archon-capture.mjs), and only data the waiting letter was not first seen in confirms it. A read
+   that cannot show that, for want of a cut on either side, leaves the letter waiting. */
+export function twoReadLetter(current, pending, tier, date, cut = null) {
   if (current == null || tier == null || tier === current) return { tier, pending: null };
-  if (pending?.tier !== tier) return { tier: current, pending: { tier, seen: date } };
-  return date > pending.seen ? { tier, pending: null } : { tier: current, pending };
+  if (pending?.tier !== tier) return { tier: current, pending: { tier, seen: date, ...(cut && { cut }) } };
+  if (!pending.cut) return { tier: current, pending: { ...pending, ...(cut && { cut }) } };
+  return cut && cut !== pending.cut && date > pending.seen ? { tier, pending: null } : { tier: current, pending };
 }
 
 const labelOf = (sources, id, bracket, role) => (sources ?? []).find(s => s.id === id)?.pages
@@ -65,11 +70,12 @@ export async function applyRatings(ratingsPath, root = ROOT, date = new Date().t
     const pending = spec.pendingRatings?.[row.bracket]?.[row.source] ?? null;
     const label = labelOf(data.sources, row.source, row.bracket, spec.role);
     const next = twoRead.has(row.source) && label !== null && label === labelOf(saved, row.source, row.bracket, spec.role)
-      ? twoReadLetter(was, pending, row.tier, date) : { tier: row.tier, pending: null };
+      ? twoReadLetter(was, pending, row.tier, date, row.cut) : { tier: row.tier, pending: null };
     spec.ratings[row.bracket][row.source] = next.tier;
     if (next.pending) {
       ((spec.pendingRatings ??= {})[row.bracket] ??= {})[row.source] = next.pending;
-      held.push(`${row.bracket} ${spec.spec} ${spec.class}: ${was} stays, ${row.source} now shows ${row.tier}`);
+      held.push(`${row.bracket} ${spec.spec} ${spec.class}: ${was} stays, ${row.source} now shows ${row.tier}`
+        + (pending?.tier === row.tier ? ` (waiting since ${pending.seen}${row.cut && row.cut === pending.cut ? "; its data has not changed" : ""})` : ""));
     } else if (pending) {
       delete spec.pendingRatings[row.bracket][row.source];
       if (!Object.keys(spec.pendingRatings[row.bracket]).length) delete spec.pendingRatings[row.bracket];
@@ -105,7 +111,7 @@ if (isMain) {
     const result = await applyRatings(path.resolve(ratingsPath));
     console.log(`✓ applied ${result.applied} rating(s) across ${result.specs} specs → data/specs.json`);
     if (result.held.length) {
-      console.log(`  ${result.held.length} new letter(s) wait for a second day's read (scales.json consensus.twoReadSources):`);
+      console.log(`  ${result.held.length} new letter(s) wait for a later day's read of new data (scales.json consensus.twoReadSources):`);
       for (const line of result.held) console.log("  - " + line);
     }
   } catch (error) {

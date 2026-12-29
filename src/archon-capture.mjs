@@ -53,6 +53,10 @@
    the capture's word: it is refused too while another page of the capture shows a season it
    is not filed under, and a capture where no page shows one says so for a person to check.
 
+   Each letter row carries its page's `cut`, a hash of the numbers the page ranks by. It is
+   how apply-ratings tells a second read of the same data from a read of new data (the
+   two-read rule), whatever the clock or `lastUpdated` says.
+
    Each series is written whole or not at all, and refusing one never blocks another.
    apply-metrics has no archon retire path, so a spec missing upstream refuses its series
    rather than leaving that spec's stored row from an older cut inside a refreshed family. */
@@ -319,17 +323,23 @@ export function checkArchonCapture(capture, { specs, sources, scales }, { config
   }
 
   const twoStep = (was, now) => was != null && Math.abs(order.indexOf(was) - order.indexOf(now)) >= 2;
+  /* Which data cut a page shows: every spec's number and parse count, the two fields the
+     "unchanged" test below compares. Not lastUpdated, which moves without new data. */
+  const cutOf = r => {
+    const rows = [...r.table.rows.values()].map(x => `${x.icon} ${x.value} ${x.n}`);
+    return rows.length ? fnv1a(rows.sort().join("\n")) : null;
+  };
   const recut = r => [...(r.table?.rows.values() ?? [])].some(x => x.n != null && x.n !== storedRow(x.spec, r.bracket, r.family)?.n);
 
   function letters(s, ok) {
     for (const r of ok) {
       if (r.letterProblem) { s.problems.push(`${where(r)}: ${r.letterProblem}`); continue; }
-      const read = r.letterRead;
+      const read = r.letterRead, cut = cutOf(r);
       for (const p of read.problems) s.problems.push(`${where(r)}: ${p}`);
       if (read.missing.length) s.problems.push(`${where(r)}: missing ${read.missing.join(", ")}`);
       for (const [icon, tier] of read.tiers) {
         const spec = byIcon.get(icon);
-        s.rows.push({ class: spec.class, spec: spec.spec, bracket: s.bracket, source: "archon", tier });
+        s.rows.push({ class: spec.class, spec: spec.spec, bracket: s.bracket, source: "archon", tier, cut });
         const was = spec.ratings?.[s.bracket]?.archon ?? null;
         if (was !== tier) s.moves.push(`${s.bracket} ${nameOf(spec)}: ${was} -> ${tier}${twoStep(was, tier) ? " (two-step)" : ""}`);
       }

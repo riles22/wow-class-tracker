@@ -207,6 +207,7 @@ letters, its numbers and its survivability tiers.
      ```
    - The stamp command dates exactly the entries the checker lists. Never write `published` for
      Archon: `lastUpdated` is not a page date.
+   - Merge the letters of a second run too: data Archon has not re-cut cannot confirm a waiting one.
 5. **Wowhead:** run the expression `node src/tier-pages.mjs --snippet` prints in each of the
    six pages, save the outputs as `{ capturedAt, transport, pages: [...] }` in the
    scratchpad, make step 6's copy, then check, merge and date them:

@@ -169,6 +169,7 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 - **Two-read rule** (`consensus.twoReadSources`, Archon only): a new letter is stored once two
   days' reads agree. Until then `apply-ratings.mjs` keeps the letter in force and writes the new one
   to `pendingRatings`, which the pages show. A season change is exempt. Never edit it by hand.
+  The second read confirms only if Archon has re-cut that page's data since the first (`cut`).
 - The letter comes from the exact mean. The printed score is that mean rounded, held inside its
   letter's band (`shownScore`); `savedScore` corrects older snapshots as they are read.
 - The bands are also written in two places in `template.html`: "S from 88 up" above the grid, and
