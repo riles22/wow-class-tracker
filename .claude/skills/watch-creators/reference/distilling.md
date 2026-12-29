@@ -289,9 +289,9 @@ Each was learned by a run that got it wrong or nearly did.
 
 ### Owner decision of 2026-12-28: a long stream's finished list is enough
 
-- **Why.** A local run can look at the list but has no caption route for a long finished stream
-  ([captions.md](captions.md)). The nightly may get the captions but cannot look. So no single run
-  has both, and such a video would stay in the queue for good. The first case was Kiratank's
+- **Why.** A local run can look at the list. When its caption request fails, the signed-in browser is
+  no help for a long finished stream ([captions.md](captions.md)). The nightly may get the captions but
+  cannot look. So it can happen that no run has both, and the video would stay in the queue for good. The first case was Kiratank's
   GjMSzDLBhC0 (2026-12-28), a list of all 40 specs finished about five hours into a stream. Riley had
   its six tank places landed without captions, then made that the rule.
 - **When it applies.** The stream has ended (`--info` prints `was_live`), and the run got no captions:

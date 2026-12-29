@@ -105,8 +105,8 @@ This file is the whole daily procedure. The long versions are below; open one on
      the list and the audio differ, the list wins. A spec held in a "bugged" or "unsure" group has no
      place: leave it out of `lists` and write `mixed`. Stop at a bot check. If the list cannot be
      seen, use only the tiers said aloud ([distilling.md](reference/distilling.md)).
-   - **A long finished stream has no caption route at home, so its finished list is enough** (owner
-     decision 2026-12-28). It must plainly be the creator's own, with its patch and bracket known.
+   - **A long finished stream whose captions the local run cannot get: its finished list is enough**
+     (owner decision 2026-12-28), if it is plainly the creator's own, with its patch and bracket known.
      Each take's `patchContext` and the panel's `scopeNote` say that it was read off the screen and
      that the reasons are missing. Any other video refused its captions stays queued.
    - **Nightly:** it cannot look. Leave the video in the queue for the local run, write no read
