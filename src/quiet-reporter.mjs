@@ -23,11 +23,13 @@
  * context costs nothing. `npm test` is deliberately NOT redefined; this is a
  * sibling script, so pointing the agent lane here cannot move a gate by accident.
  *
- * Usage: npm run test:quiet
+ * Usage: npm run test:quiet. That is src/run-tests.mjs, which splits the slowest files on a local
+ * PC and hands this reporter all their events as one run (2026-12-28). Elsewhere it starts plain
+ * `node --test` with this reporter.
  * The reporter path must stay RELATIVE (`./src/quiet-reporter.mjs`) — an absolute
  * Windows path fails with ERR_UNSUPPORTED_ESM_URL_SCHEME.
  *
- * The exit code comes from the test runner, not the reporter, so a red run still
+ * The exit code comes from the test runner or run-tests.mjs, not the reporter, so a red run still
  * exits 1 and still fails `&&` chains.
  *
  * MEASURED 2026-08-15 on the real suite: 84,423 bytes (tap) -> 63 bytes, counts intact.
