@@ -29,7 +29,7 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
    **AUTHENTICATED FALLBACK when the anonymous lane is 429-blocked (owner-approved
    2026-08-24, QUEUE-ONLY):** the 2026-08-23/24 caption 429 is an IP-scoped abuse flag on
    `timedtext` that EXEMPTS authenticated traffic (measured: the same endpoint returned
-   200 for Riley's logged-in Chrome while every anonymous client — including the real
+   200 for the signed-in Chrome session while every anonymous client — including the real
    player with a valid PO token — got 429). Facts that bound HOW to authenticate, all
    measured 2026-08-24:
    · `--cookies-from-browser chrome` is DEAD on this machine — Chrome's App-Bound
@@ -37,7 +37,7 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
      Do not retry it; the fix is not a yt-dlp version.
    · The durable lane is a **cookies.txt export** (e.g. "Get cookies.txt LOCALLY", exported
      from a PRIVATE window so YouTube does not rotate the main session away) passed via
-     `--cookies <file>`. Riley supplies the file; never read browser cookie stores directly.
+     `--cookies <file>`. The owner supplies the file; never read browser cookie stores directly.
    · The interactive lane is fetching INSIDE the logged-in browser session (credentials
      never leave Chrome): replay the player's own pot-bearing `timedtext` URL captured from
      the network log while CC is on, then save the json3. A BARE `captionTracks[].baseUrl`
@@ -53,11 +53,11 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
      ("Precondition check failed") even with full context + visitorData + SAPISIDHASH, and
      where it does work (logged-in UI, normal videos) it returns coarser sentence-chunk
      segments than the json3 track.
-   Scope discipline: authenticated fetching ties volume to Riley's Google account, so it is
+   Scope discipline: authenticated fetching ties volume to the signed-in account, so it is
    a bridge for the QUEUED BACKLOG (a handful of videos), never for breadth sweeps — an
    unfiltered sweep through the account is exactly the volume shape that flagged the IP.
    Pace `--sleep-requests 3`+ and stop on the first error of any kind.
-   **Since 2026-10-30 the interactive lane runs in Riley's Brave** (the same browser
+   **Since 2026-10-30 the interactive lane runs in the designated Brave session** (the same browser
    local-run's browser lane uses, through Claude in Chrome), and scheduled local runs use it
    unattended for the queue. It is not immune: on 2026-10-30 the logged-in player's own
    pot-bearing request came back 429, and the run stopped there with no retry. Mechanics

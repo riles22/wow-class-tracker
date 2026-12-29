@@ -4,7 +4,7 @@
 - Prefer minimal diffs.
 - Run unit tests relevant to changed files.
 - Ask before adding new dependencies.
-- Put code, test, workflow and docs changes on a branch and open a pull request. Riley approves
+- Put code, test, workflow and docs changes on a branch and open a pull request. The owner approves
   the merge. Only the nightly and a local data refresh push straight to `master`.
 
 <!-- Generated agent adapter: start -->

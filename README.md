@@ -9,6 +9,8 @@ as evidence arrives on the public test realm (PTR).
 
 Made by **[riles22](https://github.com/riles22)**. A personal project — if you fork, share, or repost it, please keep the credit.
 
+[More WoW tools](https://github.com/riles22#world-of-warcraft)
+
 ## What it shows
 
 - **Consensus tiers** average the available grades from Icy Veins, Method, Wowhead

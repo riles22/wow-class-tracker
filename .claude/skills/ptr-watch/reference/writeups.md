@@ -47,9 +47,9 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
       that now works is worse than no note. Check the guides' own era before diffing (title
       or body self-identification), and treat a stale title over a Season-2 body as Season 2 —
       the blue-tracker precedent, body over title.
-   c. **Class Discords** — `discord-scan` reads them in Riley's signed-in Brave in a local
+   c. **Class Discords** — `discord-scan` reads them in the designated signed-in Brave session in a local
       run (never the nightly; hard rule 6, 2026-12-06), and `paste-discord` takes what
-      Riley pastes. A nightly cannot read them: name the spec in the run report instead.
+      the owner pastes. A nightly cannot read them: name the spec in the run report instead.
    d. **Community sites / HackMD guides** in `community.json` `sites[]` — the BM and MM
       Hunter writeups came from hackmd.io.
    e. **The spec's registered expert** in `community.json`. Every uncovered spec has one,

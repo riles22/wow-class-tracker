@@ -28,7 +28,7 @@ existing state. No subscription or new monthly allowance was assumed. See
 [transcript operations](transcript-operations.md).
 
 The prepared Archon access request was sent September 6 at 19:04 UTC after approval
-of these five follow-ups. Gmail confirmed Sent. No paid service was authorized.
+of these five follow-ups. No paid service was authorized.
 Dependency PR #57 was updated against current master, passed the full browser matrix,
 and merged as `5fec496f0be5bd2857947b08812d0856bc5a21b4`.
 

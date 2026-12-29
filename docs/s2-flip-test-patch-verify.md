@@ -87,9 +87,9 @@ file runs, so the invariants always see the current phase's page).
 ## Deliverables
 
 - Patch (test/ only, 6 files; `git apply --check` clean against pristine `0bafe22`):
-  `C:\Users\Riley\AppData\Local\Temp\claude\C--Users-Riley-Documents-Projects-WoW-Class-Tracker\fe9f0a68-16fc-4bee-907c-36abba8866a4\scratchpad\s2-flip-test-patch.diff`
+  `docs/s2-flip-test-patch.diff`
 - This log:
-  `C:\Users\Riley\AppData\Local\Temp\claude\C--Users-Riley-Documents-Projects-WoW-Class-Tracker\fe9f0a68-16fc-4bee-907c-36abba8866a4\scratchpad\s2-flip-test-patch-verify.md`
+  `docs/s2-flip-test-patch-verify.md`
 
 ---
 

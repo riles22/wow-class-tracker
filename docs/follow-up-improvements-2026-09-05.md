@@ -23,7 +23,7 @@ the representation chart from `/period/latest`, with period/season, role-share a
 roster checks. Omitted nonzero observations block replacement; an existing omitted
 zero remains unchanged. Undated unchanged observations retain their previous dates.
 
-> **Amendment (Riley, 2026-09-25): "Show those specs as blank."** The block above
+> **Amendment (owner, 2026-09-25): "Show those specs as blank."** The block above
 > now applies only to an omitted spec whose stored share is above 0.5 percentage
 > points. At or below that bound, a stored 0 included, the stored observation is
 > retired: removed, so the drawer drops that spec's Mythicstats line and Compare

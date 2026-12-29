@@ -108,8 +108,8 @@ The 17 red tests, by cause:
 
 ## Owner decisions (2026-12-01, do not re-ask)
 
-Each was put to Riley as its own question on 2026-12-01, with the recommendation first.
-Riley took the recommended option on all six.
+Each was put to the owner as its own question on 2026-12-01, with the recommendation first.
+The owner took the recommended option on all six.
 
 1. **Eclipse is a full forecast cycle.** `PHASES.ptr` is set, with a PTR build feed,
    per-spec writeups, creator takes and a live forecast column, then a freeze and a +14
@@ -289,7 +289,7 @@ under v14 and the shadow alike. Raid testing keeps every role, because the audit
 D3's role cut on M+ only. The meta-nudge marker question above was not part of D3; it was
 decided the same day (item 10).
 
-**Item 10, 2026-12-04.** Riley answered both questions on 2026-12-04, and the change that
+**Item 10, 2026-12-04.** The owner answered both questions on 2026-12-04, and the change that
 added this paragraph builds them.
 
 - *The scorecard chip stays.* `#forecast-grade` is the page's only link to
@@ -457,4 +457,4 @@ Every merge in this plan, this runbook included, follows the push rule in
 `docs/1215-launch-runbook.md`: no nightly in progress, queued or pending, the previous
 master commit's publish, deploy and Tests finished, and
 `gh pr merge <N> --squash --match-head-commit <sha>`. Work from a worktree, never the main
-checkout: the local 07:00 `wow-ptr-watch` task runs there.
+checkout: the local `wow-ptr-watch` task runs there.

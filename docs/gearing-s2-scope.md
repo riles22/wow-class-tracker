@@ -109,7 +109,7 @@ fixtures):**
 
 ## The decisions
 
-### ⚑ DECISION G1 (Riley, 2026-08-12): guide consensus ranks, stat fit breaks ties
+### ⚑ DECISION G1 (owner, 2026-08-12): guide consensus ranks, stat fit breaks ties
 
 Top-5-per-slot is ordered first by **how many harvested guides name the item for that slot**, and
 within a consensus tier by secondary-stat fit. This is the tracker's own multi-source-consensus
@@ -123,7 +123,7 @@ alternatives** for the five catalyzable slots; and both Icy Veins and Wowhead pu
 trinket rankings** (S/A/B/C/D) — the one place a guide ranks multiple items per slot, and the
 obvious fix for trinkets currently scoring 0 and tying.
 
-### ⚑ DECISION G2 (Riley, 2026-08-12): the plan shows both signals — coverage AND upgrade delta
+### ⚑ DECISION G2 (owner, 2026-08-12): the plan shows both signals — coverage AND upgrade delta
 
 A source's value combines (a) how many of your ranked items drop there, weighted by slot, and
 (b) what you would actually gain over your current gear. Both are shown as **named components**,
@@ -137,7 +137,7 @@ comparable item level per candidate, per difficulty/key level. `boss.dropLevels`
 explicit that "equal-ilvl secondary fit" and "ilvl delta" are different quantities that must not be
 silently summed into one score.
 
-### ⚑ DECISION G3 (Riley, 2026-08-12): remove the SimC reference pipeline from gearing entirely
+### ⚑ DECISION G3 (owner, 2026-08-12): remove the SimC reference pipeline from gearing entirely
 
 Deleted: 7 modules in `gearing/src` (~4,553 lines), 4 test files (~2,027 lines), ~600 lines of
 `validate-data.mjs`, and `gearing/data/simc-audit/` (**30 MB, 368 committed files**, ~94% of
@@ -161,7 +161,7 @@ weights", `:380`) — it **stays**, and G2 makes it more central. The **tracker'
 (26 `SimC nightly Patchwerk DPS` metric rows, the `m:simc` Compare-all column, Bloodmallet fight
 profiles) is a separate lane that never feeds gearing and is **untouched**.
 
-### ⚑ DECISION G4 (Riley, 2026-08-12): harvest Icy Veins + Wowhead + Method
+### ⚑ DECISION G4 (owner, 2026-08-12): harvest Icy Veins + Wowhead + Method
 
 Three independent human-authored sources, each publishing per-slot items with boss-level sources
 and item IDs — enough for real consensus rather than agree/disagree.
@@ -228,7 +228,7 @@ backfilled names still face the encounter-roster gate. Catalyst counts re-pinned
 
 ---
 
-### ⚑ DECISION G9 (Riley, 2026-08-18, launch-day review): the enhancements lane
+### ⚑ DECISION G9 (owner, 2026-08-18, launch-day review): the enhancements lane
 
 Enchants, gems, and consumables per spec, harvested from the SAME three guide sources and
 ranked by the SAME distinct-sources consensus count the gear candidates use — ties broken
@@ -299,7 +299,7 @@ catalyst-charge budgeting, diminishing-returns and breakpoint modeling — all r
 page should keep saying so rather than implying a solver it does not have. Running any simulator
 ourselves.
 
-### ⚑ DECISION G5 (Riley, 2026-08-12): retire the healer model lane with SimC
+### ⚑ DECISION G5 (owner, 2026-08-12): retire the healer model lane with SimC
 
 Delete `healer-reference-rankings.json` and the dormant `healerItemScore` path. It holds zero
 records, its provider is permission-pending, and — the load-bearing reason — the dormant code is
@@ -307,7 +307,7 @@ written for the reference-mode-first architecture G1 replaces, so a future licen
 would need it rewritten regardless. Under G1 healers rank by consensus like every other spec, so
 retiring this closes no coverage gap. The README/ADR account stays as history.
 
-### ⚑ DECISION G6 (Riley, 2026-08-12): `custom` weights survive as a FULL override
+### ⚑ DECISION G6 (owner, 2026-08-12): `custom` weights survive as a FULL override
 
 Decided against the recommended tiebreak-only demotion. Picking custom weights drives the entire
 ordering and consensus is ignored — the power-user escape hatch stays exactly as powerful as it is
@@ -321,7 +321,7 @@ a `title=`, per the tracker's own touch-legibility rule). Keeping the word "weig
 acceptable precisely *because* these are the user's own numbers; it must not borrow the vocabulary
 of a simulated stat weight.
 
-### ⚑ DECISION G7 (Riley, 2026-08-12): one "Build" selector listing real published combinations
+### ⚑ DECISION G7 (owner, 2026-08-12): one "Build" selector listing real published combinations
 
 The two selectors orphaned by G3 (`Ranking profile`, `Encounter` — both fed by the SimC manifest)
 collapse into a single **Build** control whose options are exactly the combinations a source
@@ -337,7 +337,7 @@ their published combinations, each labeled with the source that published it.
 Resulting setup card: **Specialization · Build · Scoring method** (consensus | custom) — three
 controls where there are four today.
 
-### ⚑ DECISION G8 (Riley, 2026-08-12): trinket letter tiers stay per-source, never merged
+### ⚑ DECISION G8 (owner, 2026-08-12): trinket letter tiers stay per-source, never merged
 
 Decided against normalizing the two letter scales onto a shared axis. A trinket shows
 `Icy Veins: S · Wowhead: A` side by side and the reader judges.
@@ -354,11 +354,11 @@ Note this leaves today's real defect unfixed in ranking terms: 5 of 14 raid trin
 secondaries and the rest score 0 and tie. Showing both sources' letters replaces a meaningless
 ranked order with honest unranked information, which is the improvement — not a ranked trinket list.
 
-**REVISED (Riley, 2026-08-18, launch-day review):** trinkets now RANK — but by
+**REVISED (owner, 2026-08-18, launch-day review):** trinkets now RANK — but by
 **guide-consensus count alone** (how many of the three guides name the trinket, dense
 ranking, ties share a number), never by stat fit and never by merged letters. This keeps
 both of G8's original refusals intact (no shared letter axis; no fit scores on an
-effect-driven slot) while giving the slot the best/second-best ordering Riley wanted: the
+effect-driven slot) while giving the slot the best/second-best ordering the owner wanted: the
 consensus COUNT is the same coverage quantity every other slot already uses, so no new
 scale is invented. Unnamed trinkets follow the ranked set explicitly unranked. Shipped
 with the same pass: out-of-catalog guide picks (117 crafted, 55 world at ship time)

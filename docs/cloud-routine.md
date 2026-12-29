@@ -20,7 +20,7 @@ Setup lives at **claude.ai/code/routines** → New routine. Settings:
 | **Branch pushes** | **Enable "Allow unrestricted branch pushes"** for this repo. This is the fix for the first run landing nothing: by default routines push a `claude/…` branch and open a PR, which never triggers the deploy (that fires only on a push to `master`). With the toggle on, the routine's `git push origin master` in step 5 works. |
 | Environment secrets | `WCL_CLIENT_ID` and `WCL_CLIENT_SECRET` — the Warcraft Logs API client (register free at warcraftlogs.com/api/clients if you haven't). Lets the metrics refresh authenticate as you via the sanctioned API instead of scraping HTML from a datacenter IP. |
 | Environment | Network access ON (default); no setup script needed (`pip install -U yt-dlp` happens in-run) |
-| Trigger | Schedule → Daily → 3:10 AM local |
+| Trigger | Schedule → Daily |
 | After saving | **Run once immediately** — the first run doubles as the cloud-connectivity test; read its report's CLOUD CONNECTIVITY section |
 
 The local `wow-ptr-watch` scheduled task should be **disabled** once the cloud routine's

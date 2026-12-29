@@ -1,6 +1,6 @@
 # Published-date gate — scope
 
-*2026-08-04. Both owner decisions locked in-session (Riley): deterministic evidence step +
+*2026-08-04. The owner confirmed both decisions: deterministic evidence step +
 staleness threshold; severity split by violation class. Implementation is a
 CODEOWNERS-boundary change (gate contract + gatekeeper code + workflow), so it lands as
 an owner-merged interactive PR, not nightly-agent work.*
@@ -40,7 +40,7 @@ Why nothing caught it:
   value satisfies every current invariant.
 
 Cost of the gap: a 22-move rebuild of a projection input (`ptrTierRead`, w=0.25 on every
-M+ forecast) went missing for two days, caught only because Riley happened to look.
+M+ forecast) went missing for two days, caught only because the owner happened to look.
 
 ## Decisions (locked 2026-08-04)
 
@@ -78,7 +78,7 @@ joins by adding the block, no code):
   (today: only `icyveins-ptr`).
 - **9 days for icyveins-ptr**: the page rebuilds weekly (Sundays 14:00 CEST), so its
   published age runs 0–7 days when healthy; 9 = one full cycle + 2 days slack. In the
-  incident (stored 07-26), the alarm fires 08-04 — the day Riley caught it by hand.
+  incident (stored 07-26), the alarm fires 08-04 — the day the owner caught it by hand.
 - Contract self-check: a `published` block on a requirement whose registry pages carry no
   `published` field fails `--manifest` red (a gate pointed at nothing is a config bug).
 - Update the icyveins-ptr row's comment: "content staleness UPSTREAM is not gated here"

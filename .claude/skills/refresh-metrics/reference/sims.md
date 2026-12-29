@@ -13,7 +13,7 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
   did in mid-September, so the pool has been **24** since, read from 45-46 profiles, and
   Balance, Augmentation and Devastation are still absent as of 2026-12-08):
   - **The report NAME follows the sim tier.** `MID1_Raid` through Season 1; **`MID2_Raid`** since
-    the 2026-09-03 adoption (Riley, value_move_ack in a reviewed local run). `MID1_Raid.txt` has
+    the 2026-09-03 adoption (owner, value_move_ack in a reviewed local run). `MID1_Raid.txt` has
     been a 272-byte in-progress stub carrying the SAME build header as MID2 since 2026-09-01 — it
     is not a fallback and must not be read as one.
   - **Transport:** prefer the plain-text `MID2_Raid.txt` `DPS Ranking:` block (~1.4 MB) when

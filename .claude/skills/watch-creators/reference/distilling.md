@@ -75,7 +75,7 @@ pruned.
   page rather than assuming; three runs missed it and logged M+ takes anyway. **Pre-existing
   violations are an owner decision, not yours** — two live M+ Prot Paladin takes were flagged
   (08-12, 08-13); the 08-09 one was superseded on 2026-08-14 as stale (a creator's older live
-  take dilutes the newer), and the 08-10 one still awaits Riley. Flag, never retire.
+  take dilutes the newer), and the 08-10 one still awaits the owner. Flag, never retire.
   **Wowhead's bylines do not trigger this firewall** (owner decision 2026-10-06): a Wowhead
   list counts as the site's, not its byline author's. Dratnos (raid DPS and raid tank),
   tettles (M+ DPS), AutomaticJak (M+ healer) and YoDaTV (M+ tank) all author Wowhead lists
@@ -256,7 +256,7 @@ Each was learned by a run that got it wrong or nearly did.
     about strength; when they say nothing, it is `neutral`.
   - **New reads only.** What was saved before keeps its word, because an old take is never edited.
 - **A registered guest needs no question any more.** Until 2026-12-25 every guest's read waited for
-  Riley to confirm the voice (five takes landed that way in December), and another stayed a lead. A guest's read
+  the owner to confirm the voice (five takes landed that way in December), and another stayed a lead. A guest's read
   now lands when all three hold: the guest is registered for that spec, the description or a chapter
   names them, and someone addresses them by name in the transcript at that very passage. The
   take is the guest's, with the host's video as its link. Two out of three is a lead for the report.
@@ -266,7 +266,7 @@ Each was learned by a run that got it wrong or nearly did.
 
 - **Why.** Petko's first Season 3 M+ list (qSWGUckhKrs, 2026-12-27) ranks all 40 specs in 82 minutes
   and names a tier aloud for seven. The other places were worked out from the order of the video and
-  its chapters. Riley then sent a screenshot of the finished list, and six of the 40 were wrong. Fire
+  its chapters. The owner then sent a screenshot of the finished list, and six of the 40 were wrong. Fire
   and Marksmanship had been given a place although Petko held them back, Protection Warrior stood a
   tier too low, and Enhancement, Retribution and Outlaw were one group off. Four words and one forecast
   letter (Fire Mage raid, A+ to A) changed with the correction.
@@ -292,7 +292,7 @@ Each was learned by a run that got it wrong or nearly did.
 - **Why.** A local run can look at the list. When its caption request fails, the signed-in browser is
   no help for a long finished stream ([captions.md](captions.md)). The nightly may get the captions but
   cannot look. So it can happen that no run has both, and the video would stay in the queue for good. The first case was Kiratank's
-  GjMSzDLBhC0 (2026-12-28), a list of all 40 specs finished about five hours into a stream. Riley had
+  GjMSzDLBhC0 (2026-12-28), a list of all 40 specs finished about five hours into a stream. The owner had
   its six tank places landed without captions, then made that the rule.
 - **When it applies.** The stream has ended (`--info` prints `was_live`), and the run got no captions:
   there are none yet, or the probe was refused. Captions that can be read are still read. An ordinary

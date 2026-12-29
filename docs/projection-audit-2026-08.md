@@ -247,7 +247,7 @@ principle — corroboration, not deletion — and reactivates on its own if a se
 creator is ever registered. It is also the option most consistent with how every other
 layer of this tracker already treats a lone source.
 
-This one needs Riley's call: it removes a signal he deliberately added, and unlike P1 the
+This one needs the owner's call: it removes a signal they deliberately added, and unlike P1 the
 current behaviour is not internally incoherent — just single-sourced.
 
 ## P3 resolved — shipped as PROJECTION_VERSION 6 (2026-08-02)
@@ -424,7 +424,7 @@ can start writing it now.
 ### v9 — the owner reweight (2026-08-04, same day, after v8 shipped)
 
 Distinct from everything above: **not an audit finding — an editorial prior, recorded as
-such.** Riley: "we are giving a little too much weight to the baseline… shift some more
+such.** The owner: "we are giving a little too much weight to the baseline… shift some more
 weight into the actual creator / expert takes and maybe the math of ptr changes and
 reviews." All three decisions clicked in-session: prior .55→.35 and PTR list .25→.30 in
 the base blend; outlook shift cap ±7→±10 (dated verdict 10, tally 4/7/10, expert-driven

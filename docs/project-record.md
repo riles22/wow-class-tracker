@@ -763,8 +763,8 @@ pages. Keep generated files in `dist/` synchronized through the build.
    run report.)*
 6. **Discord is read only through the `discord-scan` skill** (owner decision 2026-12-06,
    which replaced "Discord content is never fetched"): a local, signed-in browser read of
-   the class servers in Riley's own Brave, never the nightly, an API, a bot or a token.
-   Riley accepted the account-flag risk. What it reads lands in three lanes and no other:
+   the class servers in the designated Brave session, never the nightly, an API, a bot or a token.
+   The owner accepted the account-flag risk. What it reads lands in three lanes and no other:
    the open cycle's `spec.ptr` writeups, creator takes from authors the server itself
    marks as experts (`discordMark`, below), and `data/known-bugs.json`. Posts are
    distilled, never transcribed; raw text stays in the session scratchpad; and a player
@@ -832,7 +832,7 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   is required on every writeup (the `UNDATED_WRITEUPS` grandfather list in validate.mjs has
   been empty since that commit), and only a writeup dated on or after `PHASES.ptr.since`
   counts toward the forecast. **Writeups are
-  attributed distillations and auto-confirm on landing** (policy 2026-07-06: Riley
+  attributed distillations and auto-confirm on landing** (policy 2026-07-06: the owner
   defers to the cited theorycrafters — no review gate). The honesty lives in the
   mandatory provenance: every writeup MUST carry `source: <url>` (or
   `sourceLabel: "<who> — Discord"` for unlinkable posts); validation enforces it.
@@ -840,7 +840,7 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   editorial call. The old `draft: true` flag is retired (treated as confirmed if ever
   encountered).
   **Creator takes ARE the writeup fallback — but as an aggregate, never promoted into
-  `ptr.verdict`** (Riley, 2026-08-03, superseding the 08-02 note that kept them out
+  `ptr.verdict`** (owner, 2026-08-03, superseding the 08-02 note that kept them out
   entirely: "we picked these experts for a reason: they are experts"). The distinction is
   the whole point. Writing one take's sentiment into `ptr.verdict` would hand a single
   YouTube video the full dated-verdict outlook shift — Feral has exactly one take — which
@@ -1048,7 +1048,7 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   baseline the report card demands we beat, 0.207 for the best single list we hold, and **−0.279**
   for Method. The ordering is the part that works; when the tracker looks out of step, measure
   LEVEL before touching rank.
-  **Quorum REMOVED for healers and tanks** (v11, 2026-08-07, Riley — decided against a
+  **Quorum REMOVED for healers and tanks** (v11, 2026-08-07, owner — decided against a
   stated objection): one creator may now cross a band edge for those two roles; DPS still
   needs `EXPERT_QUORUM`. Coverage was attempted first and came up empty — a sweep of all
   14 transcribable tank/healer creators found no raid-scoped 12.1 content to distil, and
@@ -1227,7 +1227,7 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
 - **Zone-54 raid testing covers ALL ROLES** (2026-07-09): healer (hps) and tank cuts
   merge under the SAME metric name as DPS — "12.1 PTR raid testing score (normalized)" —
   so within-role ranks and the projection consume them with no special-casing.
-- **The grid is "Console"** (2026-08-22 UX audit, direction C — chosen by Riley from three
+- **The grid is "Console"** (2026-08-22 UX audit, direction C — chosen by the owner from three
   candidates; the audit canvas records the two that lost and why). The row went from five
   columns to **eleven grid items** — star+rank · spec · class · role · overall · raid · M+ ·
   trend spark · profile · notes · chevron — with a mono body at 12px and a 33px row. Measured:
@@ -1303,7 +1303,7 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   word boundary with the full text in the `title`, and everything past `FEED_OPEN` (4) folds.
   6,535 -> ~700px.
   (c) **The spec drawer is a collapsed accordion**, 4,443px -> ~350px with everything folded.
-  Riley chose `<details>` over tabs specifically so find-in-page and a whole-read screenshot
+  The owner chose `<details>` over tabs specifically so find-in-page and a whole-read screenshot
   still reach the content — every section is PRESENT, just closed. **Source ratings opens
   by default** (2026-12-05, visitor audit): it is the answer to "why this letter", and
   one click to reach it was one too many. A section opens when it carries `.dopen`: Source
@@ -1368,7 +1368,7 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   counted off the payload's `buildChanges`, so class-wide lines count. The post stays in
   every drawer and the feed; creator takes always qualify. Measured then: median 7 specs
   per post, 8 of 43 posts above 20.
-- **The masthead is a 60px command bar** (audit stage 5, Riley's call after seeing it mocked
+- **The masthead is a 60px command bar** (audit stage 5, the owner's call after seeing it mocked
   against the shipped grid). The 302px masthead and the 100px health banner were 402 of the
   637px that preceded the first spec row; the page now reaches the grid at **363px** and
   shows **15 specs above the fold** on a 1440x900 screen (27 once the grid is scrolled to the
@@ -1681,7 +1681,7 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   The tracker footer links directly to the forecast report when the build generates it.
   **Visit counting** (2026-12-08, three owner choices: GoatCounter, a separate GoatCounter
   site per tracker, an image pixel on the script-free pages). The dashboard is
-  https://wowspectracker.goatcounter.com/ (Riley's account; the Forever tracker gets its
+  https://wowspectracker.goatcounter.com/ (owner account; the Forever tracker gets its
   own site there, wired in its own repository). `src/analytics.mjs` is the only place the
   site code and the script's address and hash are written, and it holds the reasons.
   - **The tracker page** loads GoatCounter's script. The head script injects it (the
@@ -1772,7 +1772,7 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   `qual`, threaded into `rowHTML` as `quals` and rendered in the mobile-only `.mtag`.
   **Any new explanatory `title=` in the grid needs a visible counterpart or it does not
   exist for half the audience.**
-- **Footer order** (2026-08-05, Riley; amended at the 2026-08-18 launch review): the
+- **Footer order** (2026-08-05, owner; amended at the 2026-08-18 launch review): the
   footer opens with **Sources & snapshot dates** and the build feed, then the "Past
   seasons" archive links and the credits. The `.footbrand` identity block this bullet
   used to place was REMOVED entirely at the launch review — do not reintroduce it.
@@ -1789,9 +1789,9 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   href is still a finding.
 - **Tracker switch** (2026-12-07, owner decision): the masthead's identity line carries a
   two-item switch, `.gameswitch`: "Retail" as plain text (this page) and "Forever" as the
-  page's one link to Riley's WoW: Forever tracker, https://forever.wowspectracker.com/.
-  That tracker is a separate public repo (`riles22/wow-forever-tracker`, local folder
-  `Documents\Projects\WoW Forever Tracker`) with its own data, rules and deploy, and its
+  page's one link to the owner's WoW: Forever tracker, https://forever.wowspectracker.com/.
+  That tracker is a separate public repo (`riles22/wow-forever-tracker`) with its own
+  data, rules and deploy, and its
   masthead links back here. Links are the only tie: no data of either tracker is written
   into the other. Static spec and role pages also offer a version switch using
   `src/sister-site.mjs`. On the tracker the switch must never
@@ -1841,7 +1841,7 @@ layer, with honesty rules and access etiquette. Keep it in sync when adding sour
   apply-metrics.mjs `playstyle` key (or `complexity` key to merge just that field).
   Surfaced in the **Compare** overlay's Mobility / Utility / Complexity rows.
   It used to feed the **Spec Finder**, a weighted-scoring quiz over the whole roster —
-  **removed 2026-08-05** (Riley) along with its CSS, its 281-line IIFE and its
+  **removed 2026-08-05** (owner) along with its CSS, its 281-line IIFE and its
   `view=finder` deep link. `.fopt`/`.fopts` and the `.finder-*` overlay shell survive it:
   The Ladder's series picker uses the former, every modal on the page uses the latter, so
   the names are legacy rather than dead code. Keep harvesting playstyle — Compare reads
@@ -2029,7 +2029,7 @@ drawer lanes and the badge, from the payload's resolved realm. Until decision 5,
 (`showCycle` in drawerHTML, `newBadgeHTML`) hid the WHOLE feed and every badge in the
 live-only view during a cycle, live entries included. Between cycles nothing changed, and
 fixture-driven "cycle open:" UI invariants pin all three views.
-**With a cycle open, its entries lead the drawer** (owner decision 2026-12-05, after Riley
+**With a cycle open, its entries lead the drawer** (owner decision 2026-12-05, after the owner
 found no 12.2 content in the cards): a fourth lane, "{cycle label} changes" (`cycleEntry`:
 realm `ptr` while a cycle is open, which render.mjs `specBuildChanges` already limits to the
 cycle's patch), comes first and opens with the drawer, in the Both and PTR views. Before it
@@ -2400,7 +2400,7 @@ search, including hotfixes, and check the development thread's JSON for new
 posts. Keep live tuning separate. When there is no open forecast cycle,
 follow the in-season preview rules.
 
-### Creator transcript breadth — local vs nightly (2026-08-08, Riley)
+### Creator transcript breadth — local vs nightly (2026-08-08, owner)
 Title-filtering before a transcript fetch is **run-mode dependent**, because the two
 transcript sources cost wildly different amounts. A **local run uses yt-dlp and must NOT
 keyword-filter** — fetch every unseen video from a tracked creator and let the transcript

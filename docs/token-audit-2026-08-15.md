@@ -1,6 +1,6 @@
 # Context / token audit — 2026-08-15
 
-Prompted by Riley asking whether the tips in Anthropic's "maximizing the value of your
+Prompted by the owner asking whether the tips in Anthropic's "maximizing the value of your
 Claude Code sessions" post could be folded into this project's automation.
 
 Short answer: two of them map cleanly, two must **not** be adopted, and the audit turned up
@@ -217,7 +217,7 @@ into the scratchpad, outside the repo.
 
 Two lessons, both now in the agent's memory: **commit incrementally** rather than batching an
 hour of edits into the working tree, and stage anything expensive to regenerate outside the
-repo as you go. Riley runs more than one session against this directory.
+repo as you go. The owner runs more than one session against this directory.
 
 One casualty is visible in the history: an unrelated `refresh-metrics/SKILL.md` fix from this
 audit (the stale "fetch via r.jina.ai" Mythicstats instruction) was swept into commit

@@ -33,7 +33,7 @@ runs (2026-07-31), which were sound but left drift the next nightly had to absor
   07-30 Archon Popularity repair, a 40-row ~100% value move — is exactly what a local
   run is for. The human review replaces the `value_move_ack` input (or `anomaly_ack`, or
   `source_churn_ack` for one outlet's rebuilt list). **A person approves each finding, never
-  the agent.** Show Riley the line `npm run gates:local` printed, with its id. Only when they
+  the agent.** Show the owner the line `npm run gates:local` printed, with its id. Only when they
   have approved that finding in the conversation, add `--approve=<id>` for it. The id is made
   from the finding's text, so changed numbers need a new approval. A go-ahead for the run, or
   for the push, approves no finding. **Say so in the
@@ -137,8 +137,8 @@ runs (2026-07-31), which were sound but left drift the next nightly had to absor
 
 CI runs the full refresh nightly (`.github/workflows/nightly.yml`; the cron says 10:37 UTC,
 but GitHub creates the runs hours later, as the push rule below records). **A scheduled local
-task exists again**: Riley's Claude desktop task `wow-ptr-watch` runs this skill unattended
-daily at 07:00 local time, verified 2026-10-04 and again 2026-12-09 against the machine's
+task exists again**: the local task `wow-ptr-watch` runs this skill unattended
+daily, verified 2026-10-04 and again 2026-12-09 against the machine's
 task list. That reverses the 2026-08-14 note here, which said the local task was
 retired along with the claude.ai cloud routine (`docs/cloud-routine.md` records why). **No order
 holds between the two** (2026-12-25): the scheduled nightly started after the desktop run on 9 of
@@ -196,7 +196,7 @@ heartbeat key goes red once the stored `snapshot` is more than 4 days old (`maxA
    `letters changed:` line counts the letters each list changed. A finding that starts
    `mass-movement anomaly (one source's own list): icyveins:` or
    `tier movement anomaly vs last snapshot` means the change is bigger than the nightly
-   would publish without a human ack. With Riley at the keyboard, show them the counts, the
+   would publish without a human ack. With the owner at the keyboard, show them the counts, the
    page dates and the parse checks; their approval of that finding, by its id and recorded in
    the commit message, is the ack (see "Human-acked fixes"). A scheduled run is unattended and cannot ack: restore
    with `git checkout -- data/specs.json data/sources.json`, carry on with the rest of the

@@ -1,6 +1,6 @@
 # Archon aggregate access request
 
-Status: sent September 6, 2026 at 19:04 UTC, following Riley's approval of all five next steps. Gmail confirmed the message in Sent. Awaiting a response; no paid service authorized.
+Status: sent September 6, 2026 at 19:04 UTC, following the owner's approval of all five next steps. Awaiting a response; no paid service authorized.
 
 To: support@warcraftlogs.com
 
@@ -23,7 +23,7 @@ Ordinary requests currently receive verification challenges. We would prefer an 
 Is an approved aggregate feed or export available for this use? If so, what access process, attribution/licensing conditions, refresh limits, and costs apply? Please do not activate a paid service; I would review any pricing first. If there is no public interface, is there a supported manual export or another contact for this request?
 
 Thank you,
-Riley
+[signature omitted]
 
 ---
 

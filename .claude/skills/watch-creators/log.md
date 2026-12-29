@@ -45,9 +45,9 @@ history matters, cite the commit that added it.
 - No caption or description text tried to instruct this run.
 - **Next run, first:** HcYU7vxFbOQ (Kalamazi, 12-29, nearly 4 hours, not captioned yet).
 
-## 2026-12-29 (~01:17-01:40 UTC, local run with Riley) — Kiratank's six tank placements landed from the finished list alone · 6 takes · 1 prediction panel · queue 2 → 1
+## 2026-12-29 (~01:17-01:40 UTC, local run with the owner) — Kiratank's six tank placements landed from the finished list alone · 6 takes · 1 prediction panel · queue 2 → 1
 
-- Riley answered "Land them" to the question the entry below leaves open, so the finished board of GjMSzDLBhC0 (12-28) is used without captions. This covers this one video; no rule has changed.
+- The owner answered "Land them" to the question the entry below leaves open, so the finished board of GjMSzDLBhC0 (12-28) is used without captions. This covers this one video; no rule has changed.
 - Six 12.2 PTR M+ takes, the words counted by place among the six tanks: Protection Warrior and Vengeance `buff` (1.5 of 6), Protection Paladin and Blood `neutral` (3.5), Guardian `nerf` (5), Brewmaster `nerf` (6). Each says it is read off the screen and that the reasons are missing. The board's own title, "At the moment with all bugs", is printed with them.
 - They replace Kiratank's M+ reads of 12-19 (Blood, `buff`), 12-23 (Protection Warrior, Protection Paladin, Guardian) and 12-25 (Brewmaster). Only two words changed: Blood `buff` → `neutral`, Protection Paladin `mixed` → `neutral`. Vengeance is Kiratank's first read of that spec. The 12-04 both-brackets reads of Brewmaster and Protection Warrior stand for raid.
 - Prediction panel `kiratank-GjMSzDLBhC0-2026-12-28`: the six tanks only, Kiratank's registered scope. The other 34 placements are outside it and are not recorded.
@@ -66,16 +66,16 @@ history matters, cite the commit that added it.
   - The six tanks, the only specs in Kiratank's scope, matched against Wowhead's named icons: Protection Warrior and Vengeance on "Strongest"; Protection Paladin and Blood on "Less strong"; Guardian on "Middle"; Brewmaster on "B". By place that is two `buff`, two `neutral`, two `nerf`.
 - `seen[]`: Awoo g0D8_eekvNc, measured at 12 seconds. Left unseen: the streams that had only just ended or were still live (Tactyks ZF7DKz18j0E, Bansherz B_FqeFtCruI, Megasett jrVAL58eXcs, Sha 4q4U4IGQdsA), Kalamazi HcYU7vxFbOQ (upcoming), Petko's two streams of the list already distilled, and the key-run uploads of Kiratank and YoDaTV.
 - No caption or description text tried to instruct this run.
-- **For a person:** a long finished stream has no caption route at home (the signed-in lane cannot read one), and the nightly may read the captions but not look at the list. So neither run alone can finish GjMSzDLBhC0 as step 3b describes. Riley decides whether the six placements may land from the board alone.
+- **For a person:** a long finished stream has no caption route at home (the signed-in lane cannot read one), and the nightly may read the captions but not look at the list. So neither run alone can finish GjMSzDLBhC0 as step 3b describes. The owner decides whether the six placements may land from the board alone.
 - **Next run, first:** GjMSzDLBhC0 (Kiratank's list, above), then 9AyniPgMAG4 (Sha, Brewmaster and Blood on the PTR, 5 hours).
 
-## 2026-12-28 (~21:45-22:15 UTC, local run with Riley) — Petko's list corrected from the finished list on screen · the other two Season 3 lists checked
+## 2026-12-28 (~21:45-22:15 UTC, local run with the owner) — Petko's list corrected from the finished list on screen · the other two Season 3 lists checked
 
-- **Petko**, qSWGUckhKrs: Riley sent a screenshot of the finished list. All 40 icons were matched against the named spec icons on Wowhead's three M+ pages. Six of the 40 placements read from the audio were wrong:
+- **Petko**, qSWGUckhKrs: the owner sent a screenshot of the finished list. All 40 icons were matched against the named spec icons on Wowhead's three M+ pages. Six of the 40 placements read from the audio were wrong:
   - Enhancement stands one tier below Augmentation, with both damage Death Knights. Retribution is on A+, not with the Death Knights. Outlaw is on B, not below it. None of the three changes its word.
   - Protection Warrior stands with Blood and Protection Paladin, not with Guardian: `neutral` → `positive`, and Guardian `neutral` → `negative`. This one was audible ("those three tanks are pretty close right now") and was misread.
   - Fire is held back as bugged (`positive` → `mixed`), Marksmanship as needing more testing (`neutral` → `mixed`). Both leave the list, so the other damage places are now counted among 24, not 26.
-- The prediction panel now holds the whole finished list: 35 placements and five held back, instead of seven and three. Two of the seven spoken ones differed from it: Enhancement (GOAT aloud, Best Candidates on the list) and Marksmanship (A aloud, unsure on the list). Riley approved both the correction and the use of an on-screen list for the panel.
+- The prediction panel now holds the whole finished list: 35 placements and five held back, instead of seven and three. Two of the seven spoken ones differed from it: Enhancement (GOAT aloud, Best Candidates on the list) and Marksmanship (A aloud, unsure on the list). The owner approved both the correction and the use of an on-screen list for the panel.
 - Our 12.2 forecast: Fire Mage raid A+ → A. Three M+ scores moved inside their letters: Protection Warrior up, Guardian and Fire down. The live consensus does not read creators and did not move.
 - **The other lists of this cycle, checked for the same fault:** YoDaTV m0uDDjjcjwQ (12-27, tanks) matches its finished list on screen in all six places. AutomaticJak znrMAAqOymQ (12-25, raid healers) names all seven tiers aloud, and no list was on screen in the frames sampled. Awoo EGi8aPcdPyc (12-08, tanks) named its tiers aloud too, and its takes have since been replaced.
 - One caption fetch was tried (m0uDDjjcjwQ) and refused with HTTP 429, so none followed. The two videos were looked at in the player instead.
@@ -151,7 +151,7 @@ history matters, cite the commit that added it.
 
 ## 2026-12-25 (~16:05 UTC, interactive follow-up) — Sha registered for Protection Warrior too · 1 queued · queue 9 → 10
 
-- **Riley's answer to the scope question in the entry below: add Protection Warrior.** Sha now has a Warrior entry scoped to Protection, beside the Brewmaster one, on the same channel id. Guardian, Blood, Vengeance and Protection Paladin stay outside the scope.
+- **The owner's answer to the scope question in the entry below: add Protection Warrior.** Sha now has a Warrior entry scoped to Protection, beside the Brewmaster one, on the same channel id. Guardian, Blood, Vengeance and Protection Paladin stay outside the scope.
 - Puz6pChWc8s, "The State of Protection Warrior in Season 3" (12-25), is queued. Captions were not asked for again: this morning's run was refused with HTTP 429.
 - Protection Warrior has four specialist voices for 12.2 in M+ and two in raid, and a tank needs three. So a raid read in this video would be the one that counts most. No take was written and no forecast moved.
 - The Protection Warrior remarks in older Sha videos (FSWpneiNX2I of 12-10, r8PE2enGlWU of 12-23) were outside the scope when those were read. No take comes from the log's summary of them, only from a transcript.
@@ -163,7 +163,7 @@ history matters, cite the commit that added it.
 
 - The signed-in lane is for videos queued before the run. The only one was Kiratank uYcIqWZNGek, a finished live stream of 7 hours 17 minutes, and long finished streams have no browser route. So nothing was read.
 - Petko 58o9-eB5rYs measures 43 seconds, so it went to `seen[]`. BcPPbLJQL9g (Shadow) and PxBp1sSMbXc (Retribution) are 60-second Shorts and stay unseen and unqueued.
-- **For Riley, a scope question:** Sha published Puz6pChWc8s, "The State of Protection Warrior in Season 3" (12-25), a whole video on that spec. Sha is registered for Brewmaster only, so it was not queued. Widening the scope is a person's edit.
+- **For the owner, a scope question:** Sha published Puz6pChWc8s, "The State of Protection Warrior in Season 3" (12-25), a whole video on that spec. Sha is registered for Brewmaster only, so it was not queued. Widening the scope is a person's edit.
 - Dalaran VESIyRi-Lzw (12-23, a livestream of 3 hours 15 minutes) is a general stream and stays unseen.
 - Audit: HIGH 0, MED 3 (the same count as yesterday). No title or description tried to instruct this run.
 - **Next run, first:** znrMAAqOymQ, the first Season 3 PTR healer tier list by AutomaticJak: it ranks the healers, so it also owes a `creator-predictions` panel for whatever the audio states. Then 9kDifraowxI (Dalaran on Mage, where no spec has a scoped take), 8vVYDHU90mM (Megasett on the Mistweaver set), the Kiratank keys pg8JPstu6mo, rdyT_TQIUKU and ctsdC5mBwNo, then the streams uYcIqWZNGek, M6iUW__K90M and wRa6p0E07iY. The first Season 3 tier list by Petko is announced for Sunday 12-27.
@@ -202,12 +202,12 @@ history matters, cite the commit that added it.
 ## 2026-12-24 (~02:00-04:15 UTC, interactive session) — 4 videos read · 14 takes · 0 metaNotes · 3 tank creators registered, 1 creator rejected
 
 - **Registered** (17 entries, one per class, each scoped to its tank spec): Andybrew (`UCU_CMLvXKLZLYSiG0JBEfuQ`) and Kiratank (`UCwa-QYI3nMiIg5pH2VkIEVw`, channel name Kiratank_tv) for all six tanks; Awoo (`UC-YoOqRX1_3-N1fhHu7DhqA`) for five, not Brewmaster, because Awoo defers to others on it. Every channel id matched the author on the live RSS feed. Credentials: method.gg articles of 2025-04-14 (Andybrew) and 2025-09-22 (Kiratank). No title, rank or team was found for Awoo; that entry rests on the testing shown.
-- **Rejected: MOARCOOKIEZ** (`UCOvXcLqO-OYKsD7fAimdnlw`). The one 12.2 video, zLHBW2ULP4o (12-03), reads the healer tier-set tooltips out on the first day, untested, and never says how strong a healer will be. No title, rank or team was found. Recording it would also have counted as a ranking of the healers, on remarks about sets alone. **Keystoned** stays out: FVNz1HuQLJU builds its list on the Warcraft Logs PTR data the forecast already reads. Riley approved the registrations, the takes and both rejections.
+- **Rejected: MOARCOOKIEZ** (`UCOvXcLqO-OYKsD7fAimdnlw`). The one 12.2 video, zLHBW2ULP4o (12-03), reads the healer tier-set tooltips out on the first day, untested, and never says how strong a healer will be. No title, rank or team was found. Recording it would also have counted as a ranking of the healers, on remarks about sets alone. **Keystoned** stays out: FVNz1HuQLJU builds its list on the Warcraft Logs PTR data the forecast already reads. The owner approved the registrations, the takes and both rejections.
 - Andybrew Wek6aNFLqvw (12-07): six M+ takes and one raid take (Guardian). The letters appear only in the video's chapter list, so there is no prediction panel.
 - Awoo EGi8aPcdPyc (12-08): five M+ takes, and the first Season 3 panel in creator-predictions.json (the tiers are named aloud: Cheesecake, Solid, Unsalted bean). Vengeance is `mixed`: top tier as it plays now, expected to fall once its bugs are fixed.
 - Kiratank 7KN8OTB1ziY (12-04): two takes for both brackets, Brewmaster and Protection Warrior. The remarks on Blood, Vengeance and Guardian were about their sets only and those on Protection Paladin were in passing, so none was written, although they would have filled the gaps that are left.
 - Tank voices this cycle, raid and M+: Blood 2/1 → 2/3, Brewmaster 2/2 → 3/4, Guardian 1/0 → 2/2, Protection Paladin 1/0 → 1/2, Protection Warrior 1/1 → 2/4, Vengeance 0/0 → 0/2. A tank needs three in a bracket. Shown forecasts that moved: Blood M+ S 88 → S 93, Brewmaster raid A 72 → A+ 76.
-- **Captions:** the anonymous yt-dlp lane answered HTTP 429 on its first request at about 02:00 UTC and was stopped with no retry. Riley allowed these four videos, and no others, through the signed-in Brave; all four were read there without a refusal.
+- **Captions:** the anonymous yt-dlp lane answered HTTP 429 on its first request at about 02:00 UTC and was stopped with no retry. The owner allowed these four videos, and no others, through the signed-in Brave; all four were read there without a refusal.
 - **Next run, first:** Kiratank uYcIqWZNGek (12-23, a PTR stream about the meta) and Awoo 00D3UIVvQ9w (12-23, the new Guardian changes; M6iUW__K90M carries the same title). Both came after the 12-22 tank tuning. One clear M+ read from Kiratank on Guardian, Protection Paladin or Vengeance would give that tank its third voice.
 - The three feeds add about 45 uploads to the unseen list, many of them WoW: Forever or live keys. Awoo says Mythic+ videos are moving to Patreon and channel memberships, with WoW: Forever on the public channel until January.
 
@@ -228,7 +228,7 @@ history matters, cite the commit that added it.
 
 ## 2026-12-23 (~16:10-17:00 UTC, local scheduled run) — 6 videos read · 7 takes · 0 metaNotes · 3 skipped · queue 0 → 0
 
-44 of 44 feeds read; 204 unseen in-cycle videos (since 2026-12-03). The anonymous yt-dlp lane answered HTTP 429 on its first caption and was stopped with no retry. The six videos below were read through the caption track in Riley's Brave.
+44 of 44 feeds read; 204 unseen in-cycle videos (since 2026-12-03). The anonymous yt-dlp lane answered HTTP 429 on its first caption and was stopped with no retry. The six videos below were read through the caption track in the designated Brave session.
 
 - Obli 3fvR_iH5jAs (12-22, after post 11): Unholy mixed and Frost buff, both M+. Another Obli video of the same date, from before the post, already has takes for both specs; same-date takes are never superseded, so both pairs stand.
 - Shadarek motc8lDUwjw (12-22): Shadarek's first 12.2 PTR reads, Havoc nerf and Devourer buff, both M+.
@@ -269,7 +269,7 @@ history matters, cite the commit that added it.
 
 ## 2026-12-20 (owner follow-up) · 3 guest takes from AutomaticJak's healer test · queue unchanged (0)
 
-Riley confirmed the guest voices in fCvpJcNBkoc, so three closing reads landed under their own names, all 12.2 PTR raid, dated by publication (12-19): Harrek on Restoration Shaman (7834 s, mixed, supersedes his 12-16 raid take), Clarius on Holy Paladin (7528 s, nerf, his first take this cycle) and YouTee on Preservation (7285 s, buff, supersedes his 12-16 raid take). Clarius's first look is also the source of the 12-04 Holy Paladin writeup; that writeup says he gave no grade, and this later read does give one, so both stay. Not landed: the Mistweaver tester (called Swaggles; Harrek's chapter list spells it Sweggles). He has no registry entry, and two web searches and spiritbloom.pro gave no public page or credential to verify one.
+The owner confirmed the guest voices in fCvpJcNBkoc, so three closing reads landed under their own names, all 12.2 PTR raid, dated by publication (12-19): Harrek on Restoration Shaman (7834 s, mixed, supersedes his 12-16 raid take), Clarius on Holy Paladin (7528 s, nerf, his first take this cycle) and YouTee on Preservation (7285 s, buff, supersedes his 12-16 raid take). Clarius's first look is also the source of the 12-04 Holy Paladin writeup; that writeup says he gave no grade, and this later read does give one, so both stay. Not landed: the Mistweaver tester (called Swaggles; Harrek's chapter list spells it Sweggles). He has no registry entry, and two web searches and spiritbloom.pro gave no public page or credential to verify one.
 
 ## 2026-12-20 (~17:20 UTC, local scheduled run) · 3 videos read · 3 takes · 0 metaNotes · queue 1→0
 
@@ -330,7 +330,7 @@ Riley confirmed the guest voices in fCvpJcNBkoc, so three closing reads landed u
 
 ## 2026-12-17 (~16:15 UTC, owner follow-up) · 2 guest takes from Harrek's session · queue unchanged (1)
 
-Riley confirmed the two guest voices in [Harrek's healer Dummy Dome session](https://www.youtube.com/watch?v=iPNqfvcdvmk), so their closing reads landed under their own names: Clandon on Discipline (8221 s and 8665 s) and YouTee on Preservation (8433 s), both 12.2 PTR raid, buff. Dated by publication (12-16) with the 12-12 recording date in the framing; post 10 changed neither spec. YouTee's is Preservation's first expert read this cycle and moves its raid forecast A+ 85 → S 89; nothing else moved. Clandon's unscoped 12-08 take stays live: a raid take does not replace a both-brackets read. YouTee quoted a number for the Merithra's Blessing change that does not match the official notes, so the take leaves it out. The Monk and Holy Paladin guests were not part of the confirmation and stay unattributed.
+The owner confirmed the two guest voices in [Harrek's healer Dummy Dome session](https://www.youtube.com/watch?v=iPNqfvcdvmk), so their closing reads landed under their own names: Clandon on Discipline (8221 s and 8665 s) and YouTee on Preservation (8433 s), both 12.2 PTR raid, buff. Dated by publication (12-16) with the 12-12 recording date in the framing; post 10 changed neither spec. YouTee's is Preservation's first expert read this cycle and moves its raid forecast A+ 85 → S 89; nothing else moved. Clandon's unscoped 12-08 take stays live: a raid take does not replace a both-brackets read. YouTee quoted a number for the Merithra's Blessing change that does not match the official notes, so the take leaves it out. The Monk and Holy Paladin guests were not part of the confirmation and stay unattributed.
 
 ## 2026-12-17 (~15:40 UTC, local scheduled run) · 2 videos read · 1 take · 0 metaNotes · queue 2→1
 

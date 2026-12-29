@@ -82,7 +82,7 @@ beats spec, meta only bites at the high end" framing. Everything else is small p
    any Positive verdict, including `draft:true` writeups distilled from unconfirmed Wowhead
    articles, at ~.12 weight. *Fix (small, in render.mjs `outlookFor`):* gate the verdict
    path on the draft flag so draft specs fall through to the buff/nerf-line balance instead
-   of inheriting a full verdict; self-heals when Riley confirms (deletes the draft flag).
+   of inheriting a full verdict; self-heals when the owner confirms (deletes the draft flag).
    Relabel the chip "rising in 12.1 **(PTR)**"; add a muted "outlook: draft" caveat chip
    when the basis is a draft. This is the one place unverified data drives a hard signal.
 

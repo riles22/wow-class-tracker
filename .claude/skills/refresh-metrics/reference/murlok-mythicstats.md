@@ -57,7 +57,7 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
     and take the fetch date when it is older (audit 2026-12-21, B1). If a source-owned update timestamp
     or Last-Modified date becomes available, it is preserved. Missing chart specs get no fabricated zero,
     and no stored share is carried into a period that did not print it. **Owner decision
-    (Riley, 2026-09-25): "Show those specs as blank."** An omitted spec whose stored share
+    (owner, 2026-09-25): "Show those specs as blank."** An omitted spec whose stored share
     is at most `MYTHICSTATS_RETIRE_MAX_SHARE` (0.5 percentage points, defined once in
     `src/fetch-stable-metrics.mjs`), a stored 0 included, is RETIRED: the collector lists
     it under `updates.retire` and `receipt.retiredSpecs`, `apply-metrics.mjs` removes that

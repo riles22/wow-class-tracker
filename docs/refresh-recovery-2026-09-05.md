@@ -1,6 +1,6 @@
 # Audit release and refresh recovery — September 5, 2026
 
-Riley approved all recommendations in the [audit handoff](audit-fixes-2026-09-05.md), including publication. All thirteen audit findings are now addressed in code or by the approved source policy. This release preserves the September 5 nightly data and adds fresh gearing guides, recurring maintenance, and publication safeguards.
+The owner approved all recommendations in the [audit handoff](audit-fixes-2026-09-05.md), including publication. All thirteen audit findings are now addressed in code or by the approved source policy. This release preserves the September 5 nightly data and adds fresh gearing guides, recurring maintenance, and publication safeguards.
 
 ## What is fresh, and what still fails
 
@@ -61,4 +61,4 @@ Blizzard's [official 12.1.5 development notes](https://us.forums.blizzard.com/en
 
 **Recommendation: add a separate, explicitly patch-scoped notes preview first, keeping the forecast cycle closed.** A full new forecast requires a migration. A read-only simulated `PHASES.ptr` flip replaced all 80 published frozen forecast cells, changing 55 letters and 76 scores without new 12.1.5 evidence. It reused 39 unscoped old writeups, exposed 267 archived PTR metric rows and 27 Dummy Dome records, and actually consumed old dummy evidence in 26 forecast cells. The existing 29 feed entries also lack cycle fields. A config-only flip would misrepresent old evidence as a new forecast.
 
-The scoped preview would sit outside the existing build/outlook inputs and be polled nightly with official post-version receipts. Full forecasting additionally needs explicit cycle ownership across writeups, metrics, dummies, creator reads, and frozen-report presentation. No new cycle or Season 3 has been enabled by this audit; that new product-scope choice is pending Riley's preference.
+The scoped preview would sit outside the existing build/outlook inputs and be polled nightly with official post-version receipts. Full forecasting additionally needs explicit cycle ownership across writeups, metrics, dummies, creator reads, and frozen-report presentation. No new cycle or Season 3 has been enabled by this audit; that new product-scope choice is pending the owner's preference.

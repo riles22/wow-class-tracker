@@ -12,7 +12,7 @@ measure objective spec strength or change any live ranking or model weight.
   spec/bracket cells. Missing placements, missing outcomes and missing baseline cells have
   explicit counts and exclusions. Roles are ranked separately.
 - The primary view answers **how many were right** and shows each original prediction
-  beside the dated outcome. Riley chose main-letter matching: A−, A and A+ all count as A,
+  beside the dated outcome. The owner chose main-letter matching: A−, A and A+ all count as A,
   and S+ counts as S. This applies consistently to the model, sites and creator tier lists.
   The displayed original labels are never rewritten. This is a coarse label match, not a
   calibration of what each author meant by a tier. A source's simple count does not depend
