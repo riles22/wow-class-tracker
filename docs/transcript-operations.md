@@ -69,6 +69,9 @@ a potentially chargeable retry after review.
 
 `summary.json` reports requests sent this run, captions newly fetched, captions
 reused, per-video outcomes, cooldown dates, and a rolling 30-day request count.
+`notOriginal` names each transcript that came back in another language, or whose
+lines break like a machine translation (since 2026-12-28). It is still handed to the
+agent, which leaves the video queued. The caption is cached, so that costs no request.
 The ledger retains 90 days of attempts. Every request sent, plus unresolved
 reservations, counts conservatively. This measures this collector's activity
 since initialization; it is **not** the provider's billing ledger and excludes

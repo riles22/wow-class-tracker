@@ -427,7 +427,8 @@ workflow input counts: `anomaly_ack`, `value_move_ack` or `source_churn_ack`.
 - **Transcripts:** a local run fetches every unseen video published since the cycle opened and lets
   the transcript decide; the nightly filters by title, because its 25 requests a run are metered.
   Fetch broadly, queue narrowly: do not queue off-topic videos a local run failed on, but queue every
-  one the next run should read, because nothing reads a name in a log.
+  one the next run should read, because nothing reads a name in a log. Read only a video's original
+  English: on a dubbed one, YouTube's `en` track is a dub translated back.
 - **Community links:** flag a dead invite for a person; never replace one automatically.
 
 ## Automation

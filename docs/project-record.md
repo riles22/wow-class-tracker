@@ -503,6 +503,17 @@
   collection to write again. A nightly's publish takes in only files the repository already holds, so every
   night after the switch would have been refused. The switch now writes an empty receipt
   (`node src/wcl-coverage.mjs --start`), the rehearsal does the same, and a test fails if the file is missing.
+- **2026-12-28: captions are read from the video's own English track** (owner request).
+  - *Why.* The caption script asked for the automatic track `en`. On a video YouTube has dubbed, yt-dlp
+    lists every dub's captions under that name too, translated back into English, and downloads the last
+    one. Four videos are known to have been read that way since September, two of them behind eight live
+    reads. All eight refused videos that were measured would have been translations as well.
+  - *What.* `src/fetch-captions.mjs` first reads the track list, which costs no caption request. Then it
+    takes the creator's own English subtitles, else `en-orig`, else `en` when nothing translated it. A
+    video with only a translation is named and nothing is saved. A file the browser lane saved is judged
+    by how its lines break, and the nightly's summary names such a transcript under `notOriginal`.
+  - *Not done:* the eight reads stand as they were, for the owner to decide. No caption was downloaded to
+    test this. The measurements are in watch-creators' `reference/captions.md`, the last section.
 - **2026-12-25: where that day's audit went** (`docs/audit-2026-12-25.md`). The owner approved its list, its own
   pick for every open decision, and doing all of it at once instead of on the dates it proposed. Eleven parts
   were built apart, and a second agent tried to break each one. The evidence quotes private visit and search

@@ -183,3 +183,39 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
   free. The nightly's service had counted 56 requests in the 30 days to 12-24, against a limit of
   25 in one night. It asks again for a video without captions after 1, 2, 4 and 7 days
   (`docs/transcript-operations.md`), so a live or upcoming stream still stays out of the queue.
+
+## A dubbed video's `en` track is a translation (2026-12-28)
+
+- **What happens.** YouTube dubs some videos into other languages and captions every dub. yt-dlp then
+  lists one entry per dub under the automatic name `en`, each with `tlang=en` in its address: that
+  dub's captions, machine-translated back into English. The video's own entry stands among them, and
+  yt-dlp downloads the last one. Until 2026-12-28 the recipe and the script asked for `en`. The
+  original has a name of its own, `en-orig` (`lang=en`, no `tlang`).
+- **Measured** with yt-dlp 2026.12.12, video information only, by the last json3 under `en`. A
+  translation on all eight videos refused with a 429 that were looked at (m0uDDjjcjwQ, znrMAAqOymQ,
+  N-1WShrC-fY, uc1e8CtMPDI, 8kQG912OCnI, X79iD7wrkak, r8PE2enGlWU, 4W2Ju64Iu68) and on four that had
+  landed (1NlIHBC-gh8, yYMvIw1Arn8, 9pmu8UGX7TM, IHejgfDKrAo). The original on qSWGUckhKrs, uYcIqWZNGek
+  and TbNAgwh8rr4. **Judge by the last entry, never the first:** on four of these the original stands
+  first and a Spanish dub last, and a first look called two of them clean. A video with 20 dubs has a
+  track list of 11 MB.
+- **What it does to the text.** Names go through two translations: "Obedience Priest" for Discipline,
+  "Corruption" for Affliction, "Reaper of Souls" for Soul Reaper.
+- **How to recognise one without its address.** The translator breaks lines without regard to
+  punctuation, so about one line in twenty opens with a lone comma or full stop. That held for both
+  saved translations and for no line of 41 other files. In the text of older sessions it picked out
+  9pmu8UGX7TM and IHejgfDKrAo before their track lists confirmed them. `readsTranslated`
+  (`src/fetch-transcripts.mjs`) tests it on a file the browser lane saved and on the nightly's
+  transcripts.
+- **The browser lane** replays whatever the player asked for, and so far that was the original: no
+  stray mark in the nine videos whose text is still in the saved sessions, two of them with about 20
+  dubs (pb9tELxRc5k, vL4TdeyRpBw). The player would ask for a translation with auto-translate chosen,
+  and for another language with a dub playing.
+- **The nightly** asks its provider for `lang=en&mode=native`. The provider's documentation does not
+  say which track it picks on a dubbed video, and it answers in another language when it has no English.
+  So the script can only report it, under `notOriginal` in the summary.
+- **Whether translations cause the 429s is likely but not proven.** All eight refused videos above
+  were translations, and 41 of the 43 saved files are originals. But four translations landed too. The
+  Forever tracker asks for `en-orig` on the same PC and met no 429 from 12-14 to 12-28. Keep the one
+  probe and the stop, and compare after a few weeks of asking for `en-orig`.
+- **Limit.** `en-orig` is what YouTube heard in the English audio. For a creator who speaks another
+  language it would be an English dub. No registered creator is known to.
