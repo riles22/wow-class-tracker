@@ -1137,6 +1137,30 @@ test("degraded-source hold: survivability and fight profiles are held too", () =
     /Mage Fire raid "95th pct HPS \(Mythic\)": added/);
 });
 
+test("degraded-source hold: a letter waiting for its second read is held with its source's letters", () => {
+  const waits = { tier: "A", seen: "2026-10-01", cut: "0000000a" };
+  const before = edited(w => { w.specs[0].pendingRatings = { raid: { arch: { ...waits } } }; });
+  const after = fn => { const w = structuredClone(before); fn(w.specs[0], w); return w; };
+  const blocked = now => holdOf({ "arch-tiers": "blocked" }, now, before).errors;
+  assert.deepEqual(blocked(after(() => {})), [], "kept exactly");
+  for (const [change, said] of [
+    [s => { delete s.pendingRatings; }, /"arch-tiers" blocked .*Mage Fire raid waiting letter: removed/],
+    [s => { delete s.pendingRatings.raid.arch; }, /Mage Fire raid waiting letter: removed/],
+    [s => { s.pendingRatings.raid.arch.tier = "S"; }, /Mage Fire raid waiting letter: tier "A" → "S"/],
+    [s => { s.pendingRatings.raid.arch.seen = "2026-09-30"; }, /waiting letter: seen "2026-10-01" → "2026-09-30"/],
+    [s => { s.pendingRatings.raid.arch.cut = "0000000b"; }, /waiting letter: cut "0000000a" → "0000000b"/],
+    [(s, w) => { w.specs[1].pendingRatings = { raid: { arch: { ...waits } } }; }, /Priest Holy raid waiting letter: added/]
+  ]) {
+    const errors = blocked(after(change));
+    assert.equal(errors.length, 1);
+    assert.match(errors[0], said);
+  }
+  // It belongs to its own source's letters: another blocked source, or a read of this one, leaves it free.
+  const dropped = after(s => { delete s.pendingRatings; });
+  assert.deepEqual(holdOf({ iv: "blocked", "arch-dps": "blocked" }, dropped, before).errors, []);
+  for (const result of ["partial", "success"]) assert.deepEqual(holdOf({ "arch-tiers": result }, dropped, before).errors, [], result);
+});
+
 test("degraded-source hold: a page no pages probe names is held only when every owner is degraded", () => {
   /* Archon's "Mythic rankings" pages belong to its number families jointly. One family that
      landed may have stamped its page, so a mixed night passes; a night with every owner
