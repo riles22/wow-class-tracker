@@ -25,6 +25,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-29 (~15:06-15:15 UTC, local scheduled run) — no new build, hotfix round or tuning post
+
+- Official ledger: the three live hotfix compilations (2336376, 2382684, 2437078) are identical, so only the check times moved; `check-official-notes --base=HEAD` passed. The 12.2 thread (2437748) still ends at post #11 of 2026-12-22, version 1, seven staff posts.
+- `sweep-news`: the Wowhead RSS and index, the blue tracker (3 of 30) and the forum staff posts (4 of 20) all answered. The newest item is still 384332 of 12-28, a datamined Delve set item. No PTR hotfix round, no live 12.1.7 tuning, no new hotfix compilation topic, no new 12.2 thread. 0 feed entries.
+- Known bugs: `checkedThrough` 2026-12-22 already equals the newest feed entry, so there was no post to compare. 28 stay open.
+- Discord scan not due: the newest feed entry (2026-12-22) is older than the scanned-through date (2026-12-23).
+- Coverage unchanged: 36 specs have no writeup, and Outlaw and Enhancement have no set review. No text from a source tried to instruct this run.
+
 ## 2026-12-29 (~00:43-01:00 UTC, local run started by hand) — no new build, hotfix round or tuning post · Restoration Shaman's writeup marked where post 11 overtook it
 
 - Official ledger: the three live hotfix compilations are unchanged, only the check times moved; `check-official-notes` passed. The 12.2 thread (2437748) still ends at post #11 of 12-22, version 1.

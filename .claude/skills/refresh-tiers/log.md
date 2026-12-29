@@ -25,6 +25,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-29 (~15:07-15:14 UTC, local scheduled run) — Icy Veins, Wowhead and Archon read · no stored letter changed · 6 Archon letters waiting
+
+- Icy Veins (curl, home connection): 6 pages, 80 rows, 0 changed, page dates still 2026-11-30. The 12.2 PTR pages still describe Season 2 (page date 2026-08-09), so nothing was loaded.
+- Wowhead (Brave): 6 pages, 80 rows, 0 changed. Page dates: raid DPS and tanks 12-02, raid healers 11-03, M+ DPS 10-22, healers 10-13, tanks 10-23. No challenge.
+- Archon (Brave): 9 pages, no challenge. Raid letters come from data cut on 12-29, M+ letters from 12-28. No stored letter changed. Six raid letters wait for a second read: Arms and Devourer S → A, Holy Paladin and Discipline B → C (first seen 12-28); Havoc S → A and Mistweaver A → B (first seen today).
+- The four from 12-28 did not confirm today. They were stored before the `cut` rule landed that night, so there was no older cut to compare; today's read recorded one. They can count from Archon's next new cut, normally on 12-30.
+- `npm run gates:local` passed with all ten keys; `freeze-season` had nothing to freeze.
+- Shown: the live consensus did not move in either bracket.
+
 ## 2026-12-29 (~00:44-00:52 UTC, local run started by hand) — Icy Veins and Wowhead unchanged · Archon's raid letters read but not merged
 
 - Icy Veins (curl, home connection): 6 pages, 80 rows, 0 changed, page dates still 2026-11-30. Wowhead (Brave): 6 pages, 80 rows, 0 changed, page dates equal to the stored `published`. No challenge on either.

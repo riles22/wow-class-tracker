@@ -1831,6 +1831,64 @@
           "supersededAtFreeze": false
         }
       ]
+    },
+    {
+      "id": "sha-9AyniPgMAG4-2026-12-28",
+      "label": "Sha — 2026-12-28 spoken order of the six tanks for Season 3 Mythic+, from the 12.2 PTR",
+      "creator": "Sha",
+      "season": "s3",
+      "date": "2026-12-28",
+      "capturedAt": "2026-12-29",
+      "scope": {
+        "brackets": [
+          "mplus"
+        ],
+        "roles": [
+          "Tank"
+        ],
+        "keys": [
+          "Warrior|Protection",
+          "Monk|Brewmaster"
+        ]
+      },
+      "scopeNote": "Spoken, not read off a list: answering chat during a stream of PTR keys, after showing dummy-test results for the tanks, Sha ranks all six. The order said is Protection Warrior, then Blood, then a step below Protection Paladin and Vengeance, followed by Guardian and Brewmaster. Only the two specs in Sha's registered scope are captured. The places are those of the spoken order; Sha gives no letters.",
+      "nativeOrder": [
+        "1st",
+        "2nd",
+        "3rd",
+        "4th",
+        "5th",
+        "6th"
+      ],
+      "pages": [
+        {
+          "url": "https://youtu.be/9AyniPgMAG4",
+          "published": "2026-12-28",
+          "snapshot": "2026-12-29"
+        }
+      ],
+      "rows": [
+        {
+          "key": "Warrior|Protection",
+          "bracket": "mplus",
+          "tier": "1st",
+          "date": "2026-12-28",
+          "url": "https://youtu.be/9AyniPgMAG4?t=13927",
+          "context": "12.2 PTR — spoken Mythic+ ranking of the six tanks, creator's own order during PTR keys after development-notes post 11",
+          "text": "Explicit: named the best tank right now, ahead of Blood.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Monk|Brewmaster",
+          "bracket": "mplus",
+          "tier": "6th",
+          "date": "2026-12-28",
+          "url": "https://youtu.be/9AyniPgMAG4?t=13927",
+          "context": "12.2 PTR — spoken Mythic+ ranking of the six tanks, creator's own order during PTR keys after development-notes post 11",
+          "text": "Explicit: named last in the order, after Guardian.",
+          "supersededAtFreeze": false
+        }
+      ]
     }
   ]
 }

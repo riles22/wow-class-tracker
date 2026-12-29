@@ -24,6 +24,20 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-29 (~15:07-15:25 UTC, local scheduled run) — the anonymous caption lane works again: 53 videos fetched · 9 takes · 0 metaNotes · 1 prediction panel · 49 skipped · 4 seen · queue 1 → 1
+
+- 45 of 45 feeds read; 224 unseen since 12-03. Captions came down one video at a time with no HTTP 429, for the first time in weeks, so this run also worked through older videos of the cycle.
+- **Sha**, 9AyniPgMAG4 (12-28, 5 hours, the queued video): ranks all six tanks for 12.2 PTR keys: Protection Warrior, Blood, Protection Paladin, Vengeance, Guardian, Brewmaster. Two M+ takes by place, Protection Warrior `buff` (1 of 6) and Brewmaster `nerf` (6 of 6), in place of the 12-26 ones. The words are the same. Panel `sha-9AyniPgMAG4-2026-12-28` holds those two placements, Sha's registered scope.
+- **Tactyks**, ZF7DKz18j0E (12-29, 4 hours): raid only, because Tactyks writes Method's M+ list. Blood and Protection Paladin `buff`, Guardian `mixed` (was `nerf`), in place of the 12-10 reads. Vengeance got one passing remark ("still does a ton of damage"), too little for a take. Protection Warrior is praised, but Tactyks has no Warrior entry.
+- **Bansherz**, B_FqeFtCruI (12-29, 4 hours): first 12.2 reads, M+. Survival and Marksmanship `mixed`, Beast Mastery `nerf`; all three undertuned for now.
+- **AutomaticJak**, moDuKsrXAGw (12-21): Preservation M+ `buff`.
+- **Skipped, 49**: each captions file was searched for that creator's registered specs and those passages were read in context. Most are streams older than a read already on file. The reasons are in `skipped[]`.
+- **Seen, 4**: a 32-second clip (7xOlDihRf84), and three Musguete raid and dungeon recordings of 12-08 to 12-12 that still have no caption track while other videos list one (j91Mkq-lIN4, XCR1VNK8rf8, WqRVj69GZ-M).
+- Left unseen: the three streams still live, upcoming or processing (one each from Awoo, Sha and Petko), key recordings with no captions (four from YoDaTV, one each from Kiratank and Hopeful), and live-season key streams that name nothing from 12.2.
+- Shown, our 12.2 forecast only, no letter moved. Raid: Beast Mastery 63 → 62, Marksmanship 71 → 72. M+: Preservation 48 → 56, and one point down each for Balance, Restoration Druid, Devastation and Beast Mastery.
+- No caption or description text tried to instruct this run.
+- **Next run, first:** HcYU7vxFbOQ (Kalamazi, 12-29, nearly 4 hours, not captioned yet).
+
 ## 2026-12-29 (~01:17-01:40 UTC, local run with Riley) — Kiratank's six tank placements landed from the finished list alone · 6 takes · 1 prediction panel · queue 2 → 1
 
 - Riley answered "Land them" to the question the entry below leaves open, so the finished board of GjMSzDLBhC0 (12-28) is used without captions. This covers this one video; no rule has changed.
