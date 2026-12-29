@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import fs, { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -11,6 +11,9 @@ import { SPLIT, declaredNames, partsOf, plainReason, splitProblems } from "../sr
    run: the same tests, each once, the same counts and the same verdict as plain `node --test`. */
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+/* package.json allows Node 20, where run-tests.mjs starts a plain run. An empty object, because a
+   `skip` key skips whatever its value is. */
+const splits = fs.globSync ? {} : { skip: "Node before 22 cannot split a run" };
 const RUNNER = pathToFileURL(path.join(ROOT, "src", "run-tests.mjs")).href;
 
 /* A small project in a temporary folder, never under test/, where the real suite would run it. */
@@ -59,7 +62,7 @@ test("skips itself", t => t.skip("not today"));
 for (const n of [1, 2]) test(\`generated \${n}\`, () => {});
 `;
 
-test("a split run is the plain run: the same files, the same tests once each, the same counts", t => {
+test("a split run is the plain run: the same files, the same tests once each, the same counts", splits, t => {
   const ok = `import { test } from "node:test"; test("ran", () => {});\n`;
   const dir = tree(t, {
     "test/mixed.test.mjs": MIXED,
@@ -85,7 +88,7 @@ test("a split run is the plain run: the same files, the same tests once each, th
     "a name no part can be given by itself goes to the last one");
 });
 
-test("a failure in any part, and a part that crashes, turn the run red", t => {
+test("a failure in any part, and a part that crashes, turn the run red", splits, t => {
   const files = body => ({ "test/slow.test.mjs": `import { test } from "node:test";\nimport assert from "node:assert/strict";\n${body}` });
   for (const at of [0, 1, 2]) {
     const dir = tree(t, files([0, 1, 2].map(n => `test("number ${n}", () => assert.equal(${n}, ${n === at ? 9 : n}));`).join("\n")));
@@ -99,7 +102,7 @@ test("a failure in any part, and a part that crashes, turn the run red", t => {
   assert.equal(r.code, 1, r.out);
 });
 
-test("a declared test that no part ran turns a run without a failure red, by name", t => {
+test("a declared test that no part ran turns a run without a failure red, by name", splits, t => {
   const dir = tree(t, { "test/slow.test.mjs": `import { test } from "node:test";
 test("first", () => {});
 test("second", () => {});
@@ -131,7 +134,7 @@ test("only a name that stands in the file once is given to a part", () => {
 
 test("only a bare local run with Playwright is split; every gate still runs plain node --test", () => {
   const local = { args: [], env: {}, playwright: true };
-  assert.equal(plainReason(local), null);
+  assert.equal(plainReason(local), fs.globSync ? null : "Node before 22");
   assert.ok(plainReason({ ...local, args: ["--test-concurrency=1"] }));
   assert.ok(plainReason({ ...local, env: { CI: "true" } }));
   assert.ok(plainReason({ ...local, playwright: false }));
