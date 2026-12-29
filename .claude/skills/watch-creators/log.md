@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-29T18:20:01.000Z — nightly agent notes
+
+- 2026-12-29 nightly: 45/45 feeds, 169 unseen since 2026-12-03 (keyword-filtered list read). Supadata ok: Kalamazi HcYU7vxFbOQ 'LAST Minute WoW Stuff' (about 3.8h stream) read by search for Warlock specs/PTR/tier/buff/nerf: enjoyment and design remarks only (12.2 Affliction fun, Destruction feels dated), no comparative read -> skipped[]. 0 takes, 0 metaNotes.
+- Queued for the LOCAL run (step 3b, finished list must be looked at; the nightly cannot): Kiratank aD0saLgljSg 'I Ranked Every Tank, Healer & DPS for Season 3' (2026-12-29, chapters: tank tier list 00:17, DPS and healers 12:10). Kiratank is scoped to the six tanks.
+- Leads for a person, left unseen: Petko gk3yZVAyvgw '!TIERLIST IS OUT' (2026-12-29) and earlier 'FIRST SEASON 3 TIERLIST' stream titles; Petko writes Icy Veins' M+ lists, so his Season 3 list is the local run's icyveins-ptr look. Remaining PTR key streams (Awoo, Sha, YoDaTV, Kiratank Feral) are gameplay; left unseen.
+- Results: creators success.
+
 ## 2026-12-29 (~15:07-15:25 UTC, local scheduled run) — the anonymous caption lane works again: 53 videos fetched · 9 takes · 0 metaNotes · 1 prediction panel · 49 skipped · 4 seen · queue 1 → 1
 
 - 45 of 45 feeds read; 224 unseen since 12-03. Captions came down one video at a time with no HTTP 429, for the first time in weeks, so this run also worked through older videos of the cycle.

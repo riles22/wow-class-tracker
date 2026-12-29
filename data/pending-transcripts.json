@@ -2,9 +2,9 @@
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
   "videos": [
     {
-      "id": "HcYU7vxFbOQ",
-      "creator": "Kalamazi",
-      "title": "LAST Minute WoW Stuff",
+      "id": "aD0saLgljSg",
+      "creator": "Kiratank",
+      "title": "I Ranked Every Tank, Healer & DPS for Season 3",
       "published": "2026-12-29",
       "queuedAt": "2026-12-29"
     }
@@ -4145,6 +4145,13 @@
       "creator": "Musguete",
       "title": "Double POV Heroic Gemellus Prime Season 3 PTR Raid Testing",
       "reason": "Captions fetched 2026-12-29 (local run), searched for this creator's specs and those passages read: a raid-testing recording with almost no speech; no read of a Rogue spec.",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "HcYU7vxFbOQ",
+      "creator": "Kalamazi",
+      "title": "LAST Minute WoW Stuff",
+      "reason": "Transcript verified 2026-12-29 (nightly, transcript-fetch, about 3.8h stream, searched for Warlock spec names, PTR, 12.2, tier, buff/nerf and those passages read): a chat-and-questing stream. Warlock remarks are about enjoyment and design (12.2 PTR Affliction and Lock fun, Destruction feeling dated and wanting an AoE overhaul, the 12.2 set growing on him) and trinket choices; no comparative strength read against other specs, so nothing for takes[].",
       "verifiedAt": "2026-12-29"
     }
   ],

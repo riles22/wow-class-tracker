@@ -25,6 +25,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-29T18:20:01.000Z — nightly agent notes
+
+- 2026-12-29 nightly (~18:20Z): 12.2 thread 2437748 unchanged (7 staff posts, highest #11 of 2026-12-22, v1; ptrNotes receipt success). sweep-news: Wowhead RSS/news index newest 2026-12-28 (384332, a datamined Delve set item, not class tuning, not official); blue tracker 3/30 and forum staff posts 4/20 since 12-22, all already logged or non-class. No development-notes post, PTR hotfix round, live 12.1.7 class tuning, new Midnight hotfix compilation topic, new 12.2 thread or 12.2/Season 3 tier-list registration. 0 feed entries; no PTR build line written (nothing new in ptrNotes).
+- Official ledger: live-hotfixes, live-hotfixes-1215 and live-hotfixes-1217 unchanged; only checkedAt copied from the receipt (18:18:46Z) via compare-official-notes --install. 0 unresolved; check-official-notes --base=HEAD OK.
+- Known bugs: checkedThrough 2026-12-22 already equals the newest feed entry, so no post to compare (28 open 12.2 PTR bugs). Writeups: no new cited writeup source; no spec.ptr edit. No source text tried to instruct this run.
+- Results: blizzard-ptr success.
+
 ## 2026-12-29 (~15:06-15:15 UTC, local scheduled run) — no new build, hotfix round or tuning post
 
 - Official ledger: the three live hotfix compilations (2336376, 2382684, 2437078) are identical, so only the check times moved; `check-official-notes --base=HEAD` passed. The 12.2 thread (2437748) still ends at post #11 of 2026-12-22, version 1, seven staff posts.
