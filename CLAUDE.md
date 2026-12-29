@@ -267,7 +267,8 @@ The UI invariants pin most of this. Read the record before you restyle anything 
 
 **Grid and cards**
 - By role the grid has seven columns: rank, spec, class, overall, the two grades and the chevron. Live
-  views add Notes from 860px. Grouping by class or ranking all adds Role, and Confidence in the forecast.
+  views add Notes from 860px. Long notes wrap so every grade stays visible. Grouping by class or ranking all
+  adds Role, and Confidence in the forecast.
   Below 760px rows are cards. Header, cells and tracks must match in every view.
 - A forecast row gives the live grade beside each letter: `up from B` or `down from S` when the coming
   patch's own evidence moved it (`evidenceMove`, which "Biggest movers" uses too), else `live A`. A saved

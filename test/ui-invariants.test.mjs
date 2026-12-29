@@ -1656,6 +1656,40 @@ ui("header cells, row cells and column tracks match in every view, and no grade 
   }
 });
 
+/* By class and Rank all cut the disagreement notes off, and the rest was only in a hover title (2026-12-29).
+   The planted notes are the longest the page prints, because the next refresh can bring them. */
+ui("no note is cut off, in any grouping, from 1440px down to a phone", async page => {
+  await pickSource(page, "consensus");
+  for (const planted of [false, true]) {
+    if (planted) await page.evaluate(() => {
+      const [hi, lo] = TIER_SOURCES.map(s => s.name).sort((a, b) => b.length - a.length);
+      SPECS.forEach((s, i) => {
+        s.movement = i % 2 ? { raid: { was: "A+", delta: 1 }, mplus: { was: "A+", delta: -1 } } : null;
+        s.consensus.raid = { ...s.consensus.raid, tier: "A+", diverges: true, perSource: [{ source: hi, tier: "A+", score: 90 }, { source: lo, tier: "A+", score: 10 }] };
+        s.consensus.mplus = { ...s.consensus.mplus, tier: "A+" };
+      });
+      render();
+    });
+    for (const group of ["role", "class", "rank"]) {
+      await page.locator(`#groupseg button[data-g="${group}"]`).evaluate(b => b.click());
+      for (const width of [1440, 1100, 1060, 1059, 980, 940, 900, 860, 375, 320]) {
+        await resizeTo(page, width);
+        const seen = await page.evaluate(() => {
+          const notes = [...document.querySelectorAll("#matrix > .row > .notecell")].filter(el => el.textContent.trim());
+          const words = list => list.map(el => el.textContent);
+          return { shown: notes.filter(el => el.getClientRects().length).length, of: notes.length,
+            cut: words(notes.filter(el => el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight + 1)),
+            // A plain space before a letter lets the line end between an outlet and its letter.
+            parted: words(notes.filter(el => / [A-Z][+-]?(?: |→|$)/.test(el.textContent))) };
+        });
+        const where = `${group}, ${width}px${planted ? ", longest notes" : ""}`;
+        if (planted) assert.equal(seen.of, payload().specs.length, where);
+        assert.deepEqual(seen, { shown: seen.of, of: seen.of, cut: [], parted: [] }, where);
+      }
+    }
+  }
+});
+
 /* Only the first heading used to be measured. One that wraps further down hid the row under it. */
 ui("a focused row stays clear of its role heading on a phone, whichever heading is tallest", async (page, t) => {
   const data = payload();
@@ -1699,6 +1733,7 @@ ui("the legend and its sheet say what each confidence level and the live text me
   for (const host of ["#legendwrap", "#legend-ov"]) {
     const text = (await page.locator(host).textContent()).replace(/\s+/g, " ");
     for (const level of ["High means ", "Medium means ", "Low means ", "Live only, or live results only, is the weakest level", "No read means "]) assert.ok(text.includes(level), `${host}: ${level}`);
+    assert.ok(text.includes("It leaves out grades that rest on live results alone, unless they all do. Any grade at another level says so beside the letter."), host);
     assert.match(text, /Most specs do, so even a B can show 50% or more\./, host);
     // Between cycles no row compares a forecast with the live grade.
     const open = !!meta.phases.ptr && !meta.phases.ptrSunset;
@@ -2842,6 +2877,7 @@ for (const [patch, liveSeason, date, projectionVersion, ptr = null] of [
       const note = page.locator(ptr ? "#ptrcaveat .cv-fcbody" : "#viewnote");
       assert.equal(await note.isVisible(), true);
       const viewnote = await note.textContent();
+      assert.doesNotMatch(viewnote, /up from|down from/, "a saved forecast's rows have no colors to explain");
       assert.ok(viewnote.includes(`Our ${patch} forecast, saved on ${date}, before release.`), viewnote);
       assert.doesNotMatch(viewnote, /live consensus blended/, "the visible caption must not describe a live computation");
 
@@ -5263,6 +5299,11 @@ const stripSays = (text, frozen) => {
   for (const words of ["our forecast", "not a source", frozen ? `saved ${frozen.date}, before release` : "early evidence, not settled fact"]) assert.ok(line.includes(words), `"${words}" is missing from "${line}"`);
 };
 
+/* The rows' green and red are explained where a reader asks how the forecast works, not only in the
+   legend. A saved forecast's rows have neither color. */
+const explainsColors = (text, frozen, phases) => frozen ? assert.doesNotMatch(text, /up from|down from/)
+  : assert.ok(text.includes(`Green “up from” and red “down from” mark letters that ${fcPatchOf({ phases })} evidence moved away from the live grade. A plain “live” grade can still differ, usually because of the starting average.`), text);
+
 /* Audit 2026-12-07. The forecast note ran to five lines on a phone, which put the PTR view's
    first card past the opening screen (715 to 831px of 812). The default-view test above
    never saw it. */
@@ -5287,6 +5328,7 @@ test("the phone opening screen fits a complete card in the PTR view, with the fo
     assert.match(body, /\. Open a spec for the odds of reaching S or A\./);
     assert.match(body, frozenForecast ? /Our .* forecast, saved on .*, before release\./i : /Our own forecast — each spec starts at the average for its role/i, "the chip opens to what the forecast is made of");
     assert.match(body, /A projection, not a source: it never feeds the consensus\./);
+    explainsColors(body, frozenForecast, phases);
     await page.evaluate(() => render());
     assert.equal(await chip.evaluate(el => el.open), true, "a re-render keeps it open");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 375);
@@ -5313,6 +5355,8 @@ ui("desktop keeps the forecast explanation in a single PTR disclosure", async (p
   assert.match(text, frozenForecast ? /Our .* forecast, saved on .*, before release\./i : /Our own forecast — each spec starts at the average for its role/i);
   assert.match(text, /A projection, not a source: it never feeds the consensus\./);
   assert.match(text, /\. Open a spec for the odds of reaching S or A\./, "the live grades are in the rows, so they are no reason to open one");
+  explainsColors(text, frozenForecast, phases);
+  assert.doesNotMatch(await page.locator("#viewnote").textContent(), /up from|down from/, "the color key belongs only in the fold");
 }, "#src=projection");
 
 /* Audit 2026-12-07. 74 of the 198 takes the live view showed that day were dated before
