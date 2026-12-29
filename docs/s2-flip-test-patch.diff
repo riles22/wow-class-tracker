@@ -489,7 +489,7 @@ index 0fb6089..77adc08 100644
    assert.equal(clamped.tier, "A", "one edge at most");
    assert.ok(clamped.score >= 58, "clamped inside the adjacent band, never beyond it");
  });
-@@ -1574,8 +1701,16 @@ test("expert quorum: the meta nudge stays inside the band the expert term chose"
+@@ -1574,7 +1701,15 @@ test("expert quorum: the meta nudge stays inside the band the expert term chose"
      { class: "X", spec: "E", creator: "gc2", sentiment: "positive", date: "2026-07-29", bracket: "both" }
    ];
    const p = projectionFor(spec, "raid", NUDGE_SCALES, notes, [], octet);
@@ -507,7 +507,6 @@ index 0fb6089..77adc08 100644
 +  }
  });
  
- /* v11 (2026-08-07, Riley): the quorum requirement is REMOVED for healers and tanks, so a
 @@ -1592,6 +1727,20 @@ test("expert quorum is role-scoped: one creator moves a healer/tank letter, neve
      ptr: { verdict: "Mixed", asOf: "2026-07-01" } };
    const solo = [TK("only-voice", "nerf")];

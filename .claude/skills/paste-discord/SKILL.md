@@ -1,14 +1,14 @@
 ---
 name: paste-discord
-description: Fold manually-pasted theorycrafter content (Discord posts, class-server analysis, anything the tracker may not fetch) into the tracker's creator-take layer, and into spec writeups only while a PTR cycle is open, with full provenance. Use when Riley pastes raw text from a class Discord or says "here's an update from Discord", "paste-in", "add this take", "I read this in <server>".
+description: Fold manually-pasted theorycrafter content (Discord posts, class-server analysis, anything the tracker may not fetch) into the tracker's creator-take layer, and into spec writeups only while a PTR cycle is open, with full provenance. Use when the owner pastes raw text from a class Discord or says "here's an update from Discord", "paste-in", "add this take", "I read this in <server>".
 ---
 
 # Paste-in — Discord and other unfetchable sources
 
 The class Discords are where the best theorycrafting actually happens. Since 2026-12-06
 (owner decision, hard rule 6) there are two sanctioned paths for that content: the
-**`discord-scan` skill**, which reads the servers itself in Riley's signed-in browser, and
-**this skill**, for what Riley reads and pastes. Both land through the same three lanes
+**`discord-scan` skill**, which reads the servers itself in the designated signed-in browser session, and
+**this skill**, for what the owner reads and pastes. Both land through the same three lanes
 (writeup, server-marked take, known bug) with provenance strong enough that a stranger can
 judge it, and this skill's rules on dates, verdicts and distilling bind the scan too.
 
@@ -16,11 +16,11 @@ judge it, and this skill's rules on dates, verdicts and distilling bind the scan
 
 Three failure modes, in order of how easy they are to commit:
 
-1. **Presenting Riley's read as the source's read.** The verdict must be the *source's*, never
+1. **Presenting the owner's read as the source's read.** The verdict must be the *source's*, never
    the distiller's. This is the same rule the writeup layer already lives by, and pasting
    makes it easier to break, because the raw text is right there and paraphrasing shades into
    editorializing.
-2. **Undated content.** A Discord post has no page to date. Riley is the *only* possible
+2. **Undated content.** A Discord post has no page to date. The owner is the *only* possible
    source of that date, and once the writeup lands the chance to record it is gone forever —
    that is exactly how the 12.1 cycle closed with 19 writeups that can never be dated.
 3. **Republishing someone's words.** Copying a private-community post verbatim into a public
@@ -37,7 +37,7 @@ deliverable. It exists only long enough to distill from.
 
 ### 2. Collect the provenance triple — who / where / when
 
-**Server names (owner-confirmed, 2026-07-31).** These are the Discords Riley actually reads,
+**Server names (owner-confirmed, 2026-07-31).** These are the default servers,
 per class — use them for the `(<Server>)` part of `sourceLabel` unless a paste explicitly
 names a different server:
 
@@ -45,7 +45,7 @@ names a different server:
 |---|---|---|
 | Warrior | Skyhold | |
 | Paladin | Hammer of Wrath | |
-| Hunter | Trueshot Lodge | **Riley does not use Warcraft Hunter's Union** — never attribute a paste there (it stays in the registry as a community link only) |
+| Hunter | Trueshot Lodge | **Warcraft Hunter's Union** — never attribute a paste there (it stays in the registry as a community link only) |
 | Rogue | Ravenholdt | |
 | Priest | Warcraft Priests | |
 | Death Knight | Acherus | Blood-specific content: Death's Advance |
@@ -67,7 +67,7 @@ Every pasted item needs all three before anything is written:
   (SimC dev, Icy Veins Arms author)")
 - **where** — the server, and the channel if it narrows things ("Hammer of Wrath
   #theorycrafting")
-- **when** — the date the source *said* it. If Riley only remembers reading it, the date they
+- **when** — the date the source *said* it. If the owner only remembers reading it, the date they
   read it is honest and acceptable — it bounds the age correctly. **Ask if it wasn't given.**
   Never infer it from context, and never use today's date as a stand-in.
 
@@ -123,8 +123,8 @@ writes no `spec.ptr` at all: no new writeup, no `changes[]` line, no `watch` edi
   carries `via: "discord"` and `sourceLabel` "<Who> (<Server> #channel) — Discord" and no
   `url`. If the author is not in `community.json` yet, add them with the mark, a `specs`
   scope matching what they write about, `transcribable: false`, and no `url` unless they
-  have a real one (a guide byline). Riley cannot confirm a role from a paste alone: check
-  the profile in the server, or ask Riley to read it off, before writing the mark.
+  have a real one (a guide byline). The owner cannot confirm a role from a paste alone: check
+  the profile in the server, or ask the owner to read it off, before writing the mark.
   `sentiment` is the post's own overall read; a post that reports changes without grading
   the spec is `mixed`. A letter or a ranked list follows watch-creators, "A spoken tier".
   Supersede and registry remarks go in `bookkeeping`, which no page prints, never in
@@ -143,13 +143,13 @@ writes no `spec.ptr` at all: no new writeup, no `changes[]` line, no `watch` edi
   moves no forecast; a "12.2 PTR — …" take joins the 12.2 forecast's expert panel, and a
   "12.2 PTR — …" metaNote dated on or after `since` counts in it too (CLAUDE.md, the
   forecast's evidence window).
-- **Otherwise the run report** (the session's closing report to Riley): an unlinkable read
+- **Otherwise the run report** (the session's closing report to the owner): an unlinkable read
   from an author the server does not mark, or an author outside their scope for that spec,
   has no honest lane on the site.
   (An unlinkable Discord post that is a spec's overall 12.2 read is the writeup lane above,
   with `sourceLabel`.) Report who / where / when, a one-line gist in the tracker's words
   (never the pasted text), and why it did not land. Registering or rescoping the author is
-  Riley's edit (Gotchas). Never force the read into `spec.ptr`, `takes[]` or `metaNotes[]`
+  the owner's edit (Gotchas). Never force the read into `spec.ptr`, `takes[]` or `metaNotes[]`
   to keep it.
 
 **Known bugs** (`data/known-bugs.json`, owner decision 2026-12-06). A bug report lands
@@ -196,13 +196,13 @@ npm run build && npm run test:quiet
 
 Then, per the project rule, if data changed: `node src/snapshot.mjs`.
 
-Show Riley the diff before committing — this is an interactive workflow, so rule 5
+Show the owner the diff before committing — this is an interactive workflow, so rule 5
 (plan-first) applies in full.
 
 ## Gotchas
 
 - **`data/community-overrides.json` is owner-only.** If a paste implies a creator should be
-  added or rescoped, that is Riley's edit, not the agent's. Gate 0 fails the night on an
+  added or rescoped, that is the owner's edit, not the agent's. Gate 0 fails the night on an
   agent edit there.
 - **A paste is not a tier.** Nothing here ever writes `ratings` or feeds the consensus —
   only `tier-list` sources do that (hard rule 3). A Discord post saying "Fury is S-tier" is a

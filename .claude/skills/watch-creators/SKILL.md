@@ -247,7 +247,7 @@ nothing from another video. The cases are in [distilling.md](reference/distillin
 
 - **A creator who writes one of our registered lists gives no take in that list's bracket**:
   Tactyks writes Method's M+ list, so Tactyks is RAID ONLY. Wowhead bylines are exempt (owner
-  decision 2026-10-06). An existing violation is Riley's call: flag it, never retire it.
+  decision 2026-10-06). An existing violation is the owner's call: flag it, never retire it.
 - **Never add a creator who reads our own lists aloud.** Already rejected, do not research again:
   Samiccus, Geezax, Salty Clams, PiTyy, Goop, Atlas, Rook, MissMarvel, Touchpadwarrior,
   MOARCOOKIEZ, Keystoned. Maxroll bylines wait for a reviewed edit of `CREATOR_HOSTS`.
@@ -280,7 +280,7 @@ nothing from another video. The cases are in [distilling.md](reference/distillin
   reading (step 2(c)).
   `src/fetch-captions.mjs` does the probe and the stop; its stop conditions are `^ERROR` and
   `HTTP Error 4xx`, nothing looser.
-- **The signed-in lane is for the QUEUED BACKLOG only**, a handful of videos in Riley's Brave
+- **The signed-in lane is for the QUEUED BACKLOG only**, a handful of videos in the designated Brave session
   through Claude in Chrome, never a sweep. It stops at the first error of any kind.
   Before you keep a caption, read `lang` and `tlang` from the player's request and print only those
   two values: it must be English with no `tlang`. Otherwise it is a translation or a dub: leave

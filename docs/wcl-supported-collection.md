@@ -73,7 +73,7 @@ pre-collection baseline; a later commit is not the same baseline.
 
 Archon's exact tiers, percentiles, survivability, and encounter aggregates are a separate
 access question. The [prepared support request](archon-access-request-2026-09-05.md)
-asks for a sanctioned feed/export and terms; Riley chose to send it personally. A paid
+asks for a sanctioned feed/export and terms; the owner chose to send it personally. A paid
 subscription, indexed page, or schema type alone does not establish aggregate access.
 
 ## A new season

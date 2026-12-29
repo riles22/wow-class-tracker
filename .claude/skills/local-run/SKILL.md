@@ -1,6 +1,6 @@
 ---
 name: local-run
-description: Run a tracker refresh (full or spot-fix) from a local/interactive session and push it to master safely — the local counterpart of the nightly, with the publish gates run by `npm run gates:local`. Use when Riley says "local run", "evening restore", "run the refresh here", or is pushing a data fix from a residential IP.
+description: Run a tracker refresh (full or spot-fix) from a local/interactive session and push it to master safely — the local counterpart of the nightly, with the publish gates run by `npm run gates:local`. Use when the owner says "local run", "evening restore", "run the refresh here", or is pushing a data fix from a residential IP.
 ---
 
 # Local run — the manual counterpart of the nightly
@@ -90,7 +90,7 @@ The long versions are two files. Open the matching part, not the whole file:
 
 ## Human-acked fixes: a finding is approved by a person, one at a time
 
-Show Riley the line `npm run gates:local` printed, with its id. Only when they have approved that
+Show the owner the line `npm run gates:local` printed, with its id. Only when they have approved that
 finding in the conversation, add `--approve=<id>` for it. A go-ahead for the run, or for the
 push, approves no finding, and changed numbers get a new id and need a new approval. **The commit
 message is the ack record**: name each approved finding, what was corrupt, what the fix is and
@@ -103,7 +103,7 @@ page and the page's own date.
 
 ## Scope — decide this before touching anything
 
-Riley's desktop task `wow-ptr-watch` runs this skill unattended every day at 07:00 local time. The
+The local task `wow-ptr-watch` runs this skill unattended each day. The
 nightly (`.github/workflows/nightly.yml`) may run before it or after it, because GitHub starts it hours
 late. **Default scope is residential-only catch-up**, the things a datacenter runner cannot do:
 
@@ -147,7 +147,7 @@ consensus lists. Its heartbeat key goes red when the stored `snapshot` is over 4
    leave the consensus unsaved, and the gate reads a mass movement. The
    `letters changed:` line counts the letters each list changed. A finding that starts
    `mass-movement anomaly (one source's own list): icyveins:`, `season label advance: icyveins` or
-   `tier movement anomaly vs last snapshot` needs an ack: show Riley the counts, the page dates
+   `tier movement anomaly vs last snapshot` needs an ack: show the owner the counts, the page dates
    and the parse checks. Unattended, restore with
    `git checkout -- data/specs.json data/sources.json data/season-final.json`, carry on with the rest of the run, and
    put the pairs, the counts and the page dates at the top of the report.
@@ -158,7 +158,7 @@ consensus lists. Its heartbeat key goes red when the stored `snapshot` is over 4
 ## The browser lane, every local run
 
 Right after Icy Veins (owner decisions 2026-10-27). Wowhead and Archon wall the runners, and
-Riley's own browser loads both as ordinary pages. For Archon this is the only route to its
+The designated browser loads both as ordinary pages. For Archon this is the only route to its
 letters, its numbers and its survivability tiers.
 
 1. **Check the browser first** (`list_connected_browsers`, then `tabs_context_mcp`). No Chrome
@@ -220,7 +220,7 @@ letters, its numbers and its survivability tiers.
    `data/season-final.json` to the scratchpad**, then run the Icy Veins step 3 gate per site (its
    freeze first, if a season moved), with every key read so far in `--read`. Archon's numbers can also print `value move:` (one row) and `family median move:`
    (a whole family); the checker's `check-refresh --manifest will flag:` lines show both before
-   the merge. Attended, show Riley each finding with the checker's series line: their approval of
+   the merge. Attended, show the owner each finding with the checker's series line: their approval of
    each by its id is the ack. Unattended, copy the three files back (a `git checkout` would also
    undo Icy Veins), carry on, and report the findings at the top.
 7. **Archon manifest rows**, in a full refresh only: one honest row for each of the eight
@@ -241,7 +241,7 @@ letters, its numbers and its survivability tiers.
    - `node src/wcl-ptr-capture.mjs --pages` prints the addresses and the shape to copy. One
      ordinary load each; step 3 applies. The pages must show the median: one week for raid, two for
      M+. "No data available in table" is an empty page, which is allowed. Never another WCL page.
-   - **Read with `get_page_text`, not `javascript_tool`** (Riley allowed it for these pages only,
+   - **Read with `get_page_text`, not `javascript_tool`** (the owner allowed it for these pages only,
      2026-12-17). If that is refused too, stop and report it; never work around the filter.
    - Save the capture in the scratchpad, then:
      ```

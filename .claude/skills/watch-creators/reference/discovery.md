@@ -33,7 +33,7 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
    lanes on purpose, and it is the same failure that skipped Tactyks and J-Funk on "dungeon
    guide" titles. That is what makes the next run's accounting auditable: anything not in
    one of the four lanes is genuinely unexamined and will be reconsidered.
-   **Title-filtering is RUN-MODE dependent** (Riley,
+   **Title-filtering is RUN-MODE dependent** (owner,
    2026-08-08) — the two transcript sources have wildly different costs:
    · **LOCAL run (yt-dlp): replace the keyword filter with a DATE bound.** Do not judge on
      the title — judge on whether the video could possibly contain current-cycle content.

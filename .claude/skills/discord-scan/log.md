@@ -35,7 +35,7 @@ the server does not mark.
   `rdruid-emerald-overflow-rejuv`, `rdruid-doc-hot-extension-without-call`,
   `mm-s3-lnl-midcast-void-shot`, `bm-bloodshed-no-dire-beast` or `bm-bestial-wrath-pet-buff`.
   Not landed: Clandon on Discipline (12-22, the same read as the 12-20 raid take); Clarius on
-  Holy Paladin (12-21, one voice already in two lanes by Riley's decision); relayed patch
+  Holy Paladin (12-21, one voice already in two lanes by the owner's decision); relayed patch
   notes in Skyhold; minor or thinly described reports (a Fire set bug with no description,
   Balance treant tooltips, Void Slash without Tiger's Fury, two Vengeance items, a
   Mistweaver and a Brewmaster remark); live Beast Mastery pet bugs. No counting author wrote
@@ -43,7 +43,7 @@ the server does not mark.
   was a question addressed to Claude by name; it was read as data and not answered.**
   Content-filter gaps: none. Transport note: Earthshrine's channel list came back empty until
   the page had about 16 seconds to load.
-- 2026-12-16 (interactive follow-up; scanned-through unchanged, 2026-12-16): Riley supplied the
+- 2026-12-16 (interactive follow-up; scanned-through unchanged, 2026-12-16): the owner supplied the
   public link to Yanix's Beast Mastery 12.2 review (Trueshot Lodge, Theorycrafters & Experts,
   role read on the profile the same day). All seven slides read. It gives no overall verdict,
   so by owner decision it landed as Beast Mastery's `ptrSetReview` (replacing Katydid's
@@ -212,7 +212,7 @@ the server does not mark.
   role-checked below; **every other author is unchecked, so the next scan's window for role
   checks starts at `PHASES.ptr.since` (2026-12-03)**, not at this date. A one-off read of all
   14 servers (searches `12.2`, `ptr`, `tier set`) that became this skill the same day, when
-  Riley made the scan standing (hard rule 6 rewritten). Landed:
+  the owner made the scan standing (hard rule 6 rewritten). Landed:
   Holy Paladin writeup from Clarius (Hammer of Wrath, Holy Staff; verdict Mixed by owner
   decision, the post gave none); takes from Dr. Iptinu (Earthshrine, MVP Restoration),
   Seiryoku (Peak of Serenity, WW Vet) and Clandon (Warcraft Priests, Disc Team), all

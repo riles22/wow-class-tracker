@@ -34,7 +34,7 @@ numbers that matter on the day, they move with the data.
    template boot reads it with a falsy-safe guard; both covered by the pre-staged
    flip-day test patch.)
 2. **`src/render.mjs`**: `SNAPSHOT_PHASE` `"12.1-ptr"` → **`"12.1-live"`** (owner decision,
-   Riley 2026-08-15 — nothing in the code picks the string, and every post-flip snapshot is
+   2026-08-15 — nothing in the code picks the string, and every post-flip snapshot is
    permanently stamped with it, so it was settled ahead of the day rather than in review.
    Chosen over `"s2"` because the field has always carried the PATCH phase, not the season:
    it parallels the outgoing `"12.1-ptr"`, `report-card.mjs`'s `launchPair` defaults
@@ -107,7 +107,7 @@ numbers that matter on the day, they move with the data.
    real work. The COLUMN needs no keeping: per DECISION 3 as amended (2026-08-12) it
    leaves the UI at the flip with the rest of the PTR receipts. Retire = era/registry
    change that removes it from the forecast term.
-   **MECHANISM DECIDED (owner, Riley 2026-08-15): remove the `icyveins-ptr` entry from
+   **MECHANISM DECIDED (owner, 2026-08-15): remove the `icyveins-ptr` entry from
    `data/sources.json` entirely.** Not a retype. The "retype to live" path stays ruled out
    (it would hand Icy Veins 2 of 3 consensus votes), and keeping it as a `reference` footer
    link was considered and declined. Removal costs nothing verifiable: as of 2026-08-15 its
@@ -185,7 +185,7 @@ numbers that matter on the day, they move with the data.
    suppresses every consensus arrow, and post-flip there is no projection lane either, so the
    strip has nothing to narrate and its sanity assertion fails.
    **The message the bump is supposed to produce did not exist — it does now** (owner
-   decision, Riley 2026-08-15: build it rather than correct the docs down to the behaviour).
+   decision, 2026-08-15: build it rather than correct the docs down to the behaviour).
    Step 2, `src/render.mjs`'s `applyFrozenForecast` note and `docs/s2-transition-scope.md:95`
    all promised the strip would read *"Season 2 baseline established"*, and that string was
    nowhere in `src/template.html` — `renderChanges()` simply hid the strip when every lane
@@ -329,7 +329,7 @@ Gate 3 measures ~31 moves against `maxTotalMoves` 25 on today's data (re-measure
 day — it moves if method/archon flip their pages first), and a **scheduled** run can never
 carry an anomaly ack. Worse, publish snapshots only after Gate 3, so the baseline never
 advances and every subsequent night fails identically — a stuck pipeline.
-**Chosen (Riley, 2026-08-12): LOCAL RUN** — the flip commit + step-9 verification happen
+**Chosen (owner, 2026-08-12): LOCAL RUN** — the flip commit + step-9 verification happen
 here and are pushed directly; no anomaly-ack plumbing. (The dispatch alternative —
 `workflow_dispatch` with `anomaly_ack: "S2 transition: liveSeason flipped 2026-08-18"`,
 shape pinned by test/check-refresh.test.mjs:499 — remains the documented fallback.) Expect the REFRESH job's completion gate to red on a
@@ -348,7 +348,7 @@ not a data problem; the refresh agents escalated correctly through the 08-11 fli
   artifact's projectionVersion while frozen. Covered by a doctored-payload Playwright
   invariant. The grade chip still waits for settlement (~09-01).
 
-- ✅ **DECIDED 2026-08-12 — option (b), the sunset happens AT the flip** (Riley, choosing
+- ✅ **DECIDED 2026-08-12 — option (b), the sunset happens AT the flip** (owner, choosing
   against the recommended (a); recorded as DECISION 3's amendment in
   s2-transition-scope.md). No template pass; `ptrSunset` is deleted in the flip commit
   (step 1); the receipts live on in the drawer's frozen basis strings and the immutable

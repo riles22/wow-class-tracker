@@ -103,13 +103,13 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
    disclosures, retained ratings and the grade link.
 5. Data-changing workflows run **plan-first** in interactive sessions: propose the diff, then
    apply. The nightly has nobody to ask; its gates stand in for that.
-6. **Discord is read only through the `discord-scan` skill** (Riley's signed-in Brave; never the
+6. **Discord is read only through the `discord-scan` skill** (the designated signed-in Brave session; never the
    nightly, an API, a bot or a token). It writes to three places only: the open cycle's `spec.ptr`
    writeups, takes from authors the server itself marks as experts, and `data/known-bugs.json`.
    Distill, never transcribe. Raw text stays in the scratchpad. Never name an unmarked player.
    Nothing from Discord writes `ratings` or a letter.
 7. **Code, test, workflow and docs changes go through a pull request** (owner decision
-   2026-12-15), whichever agent wrote them, and Riley approves the merge. Only the nightly and a
+   2026-12-15), whichever agent wrote them, and the owner approves the merge. Only the nightly and a
    local data refresh under the local-run skill push straight to `master`, and a local push needs
    `npm run gates:local` to pass first. Merge when no nightly
    publish, deploy or Tests run is in progress. Merging an edit to `nightly.yml` or
@@ -197,7 +197,7 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 - Creators are verified `classes[].creators` entries, scoped by `specs` where they specialize.
   `transcribable: false` marks people read in writing only, or no longer polled. The page prints
   `credential`, and `latest` up to "— distilled"; our own remarks go in `scopeNote` or `laneNote`.
-  `data/community-overrides.json` is edited by Riley only.
+  `data/community-overrides.json` is edited by the owner only.
 - `takes[]` need `sentiment` (buff, nerf, neutral, mixed), `patchContext` and `date`. Discord takes
   carry `via: "discord"`, a `sourceLabel` and no `url`, and need the author's `discordMark`.
   Supersede and registry remarks go in `bookkeeping`, which is never published.
@@ -394,6 +394,8 @@ age limit, row floor and anomaly limits. `data/run-manifest.json` is the record 
   characters, because the runner cannot write under `.claude/`. Publish copies them into each
   `log.md`. A sentence saying "for a person" opens the next digest. Local runs edit `log.md`
   directly, newest first, and leave the field out.
+- **Logs and run notes are public.** Use “the owner” and repo-relative paths. Omit personal
+  names and emails of maintainers, local schedules, device IDs and session identifiers.
 
 ### Gates (`check-refresh --manifest`)
 An agent never waives a gate. It writes its evidence in `anomalyAckProposal`, and only a person's
@@ -506,7 +508,7 @@ the browser reads.
 ```
 data/     specs · sources · scales · ptr-builds · community · creator-takes · known-bugs ·
           required-sources (contract) · run-manifest (last run) · official-notes (hotfix ledger) ·
-          pending-transcripts (queue) · community-overrides (Riley only) ·
+          pending-transcripts (queue) · community-overrides (owner only) ·
           season-final · season-archive/ · ptr-writeups/ · forecasts/ · predictions/ (append-only,
           closed to the agent) · history/ (snapshots)
 src/      build.mjs · template.html · tracker-disclosures.js · render.mjs (scoring, forecast) ·

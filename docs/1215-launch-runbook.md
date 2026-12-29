@@ -13,6 +13,7 @@ forecast or the report card. 12.1.5 is a mid-season patch, not a forecast cycle:
 
 Every command is Windows PowerShell 5.1. It has no `&&`, so run one line at a time and stop
 at the first red. Run everything from a worktree, never from a checkout with unpushed work.
+The examples use Git’s shared directory to find the main checkout from any worktree.
 
 ## Owner decisions this runbook applies (2026-09-26, do not re-ask)
 
@@ -36,7 +37,7 @@ at the first red. Run everything from a worktree, never from a checkout with unp
 | Launch data edits | nowhere | hand-applied on launch morning (B4) |
 
 **Where the launch branch lives (as of 2026-09-26).** `claude/1215-launch` is a local ref in
-the main repo (`C:\Users\Riley\Documents\Projects\WoW Class Tracker\.git`). It is not
+the main repo (`.git`). It is not
 pushed. Its only worktree is a Claude staging directory under
 `%TEMP%\claude\...\scratchpad\wt\launch`. The ref itself is stored in the main repo, so it
 survives a Temp cleanup. Only the worktree registration goes stale, and the
@@ -155,8 +156,8 @@ deploy and Tests have finished.
       third-party guess): a separate owner commit sets `LABEL_FLIP_DUE` in
       `src/normalize.mjs` to that date. Push rule applies. Keep it out of the launch branch.
 - [ ] Keep the local `wow-ptr-watch` task off master on launch day. That Claude desktop task
-      runs the local-run skill daily at 07:00 local time and can push. Step 0 of
-      `C:\Users\Riley\.claude\scheduled-tasks\wow-ptr-watch\SKILL.md` ends the run without
+      runs the local-run skill daily and can push. Step 0 of
+      the local task file (`SKILL.md`) ends the run without
       touching the repo when the local date is `2026-10-13` (owner decision 2026-10-06). If
       the release date moves, change that date in the same sitting as `LABEL_FLIP_DUE`.
 - [ ] After #81 squash-merges and this runbook is on master, move the launch branch onto
@@ -165,7 +166,7 @@ deploy and Tests have finished.
       point whatever #81's final head is, because the launch commits start after it.
 
       ```powershell
-      cd "C:\Users\Riley\Documents\Projects\WoW Class Tracker"
+      Set-Location -LiteralPath (Split-Path -Parent (git rev-parse --path-format=absolute --git-common-dir))
       git fetch origin
       if ((gh pr view 81 --json state --jq .state) -ne 'MERGED') { throw '#81 is not merged yet: stop here' }
       git worktree prune
@@ -188,7 +189,7 @@ deploy and Tests have finished.
       - Read the `git worktree list` output. If `claude/1215-launch` is shown at
         `..\wct-1215-launch`, the `Test-Path` line reuses that worktree. If it is shown at
         any other path that still exists, such as the staging worktree under
-        `AppData\Local\Temp\claude\`, run `git worktree remove "<that path>"` first and
+        `%TEMP%\claude\`, run `git worktree remove "<that path>"` first and
         then rerun the `Test-Path` line. `git worktree remove` refuses a worktree with
         uncommitted changes; the staging worktree has none. The branch ref stays in the
         main repo either way.
@@ -273,14 +274,14 @@ patch notes, fetched that day. Write the date down as `YYYY-MM-DD`; it is `since
 baselines from it in a throwaway worktree:
 
 ```powershell
-cd "C:\Users\Riley\Documents\Projects\WoW Class Tracker"
+Set-Location -LiteralPath (Split-Path -Parent (git rev-parse --path-format=absolute --git-common-dir))
 git fetch origin
 git rev-parse origin/master > $env:TEMP\1215-master-at-b1.txt
 git worktree add --detach ..\wct-1215-base origin/master
 cd ..\wct-1215-base
 node src/check-refresh.mjs --age > $env:TEMP\1215-age-baseline.txt
 node -e 'Promise.all([import(''./src/render.mjs''),import(''./src/validate.mjs'')]).then(async([r,v])=>{const d=await v.loadData(''.''),p=r.buildPayload(d),pick=f=>p.specs.map(s=>[s.class,s.spec,s[f]??null]);console.log(require(''crypto'').createHash(''sha256'').update(JSON.stringify([pick(''consensus''),pick(''projection''),d.frozenForecast??null,p.history])).digest(''hex''))})' > $env:TEMP\1215-payload-before.txt
-cd "C:\Users\Riley\Documents\Projects\WoW Class Tracker"
+Set-Location -LiteralPath (Split-Path -Parent (git rev-parse --path-format=absolute --git-common-dir))
 git worktree remove ..\wct-1215-base
 ```
 
@@ -297,7 +298,7 @@ browser.** Always run the rebase, even if the pre-launch rebase ran. These are t
 lines as in "Before launch day" (read the notes there), without the fetch:
 
 ```powershell
-cd "C:\Users\Riley\Documents\Projects\WoW Class Tracker"
+Set-Location -LiteralPath (Split-Path -Parent (git rev-parse --path-format=absolute --git-common-dir))
 if ((gh pr view 81 --json state --jq .state) -ne 'MERGED') { throw '#81 is not merged yet: stop here' }
 git worktree prune
 git worktree list
@@ -519,13 +520,13 @@ made against an older master. Redo the launch-morning edits on top of the new ma
       in a throwaway worktree on the fetched `origin/master`:
 
       ```powershell
-      cd "C:\Users\Riley\Documents\Projects\WoW Class Tracker"
+      Set-Location -LiteralPath (Split-Path -Parent (git rev-parse --path-format=absolute --git-common-dir))
       git fetch origin
       git log --oneline -2 origin/master
       git worktree add --detach ..\wct-1215-after origin/master
       cd ..\wct-1215-after
       node src/check-refresh.mjs --age > $env:TEMP\1215-age-after.txt
-      cd "C:\Users\Riley\Documents\Projects\WoW Class Tracker"
+      Set-Location -LiteralPath (Split-Path -Parent (git rev-parse --path-format=absolute --git-common-dir))
       git worktree remove ..\wct-1215-after
       $before = ((Select-String -Path $env:TEMP\1215-age-baseline.txt -Pattern '^fingerprint=(.*)$').Matches[0].Groups[1].Value) -split ','
       $after = ((Select-String -Path $env:TEMP\1215-age-after.txt -Pattern '^fingerprint=(.*)$').Matches[0].Groups[1].Value) -split ','
@@ -596,7 +597,7 @@ Trigger, all three, read from a `wcl-probe.yml` log:
   (spec, boss) cut stored today has 10 or more entries there.
 - (c) The Kith'ix matrix line for `"encounter":3513` at that partition, `"difficulty":5`,
   `"size":20` has `"entries"` above 0. Any Mythic ranking counts. This is the owner's
-  decision of 2026-09-26, in Riley's words: "Kith'ix just has to exist".
+  decision of 2026-09-26, in the owner's words: "Kith'ix just has to exist".
 
 Ignore `shortOfTrigger` and `atMinimum` on the `"trigger":"mythic-entries"` line. They apply
 the superseded 2026-09-25 reading (10 or more per Kith'ix spec cut). Under the 2026-09-26
@@ -782,9 +783,9 @@ consensus letters, and launch week is when tier lists move most. Refresh it at l
 then at least every 4 days (its `maxAgeDays`). The local-run skill now does it first in
 every run (audit 2026-10-04, F1), so the scheduled `wow-ptr-watch` task covers it; that
 task skips 10-13, which makes its 10-14 run the launch +1 refresh. A large rewrite needs
-Riley's ack: when `check-refresh --manifest` prints the per-source churn line for
+The owner's ack: when `check-refresh --manifest` prints the per-source churn line for
 `icyveins` (or the consensus movement line), an unattended run keeps the stored letters
-and reports the counts, and Riley reviews them in an attended local run.
+and reports the counts, and the owner reviews them in an attended local run.
 
 **C4. Gearing: Kith'ix loot and Venomstones** — **CLOSED 2026-10-28 without landing: the
 owner removed the gear explorer from the project that day, so there is no raid catalog,

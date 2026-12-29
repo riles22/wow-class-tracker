@@ -113,7 +113,7 @@ the existing `applyHash`/`writeHash` state like every other view.
   role, sort for this view). Exploration state (search text, per-column filters) stays
   out of the URL deliberately: a link is a destination, not a session recording.
 
-## v2 (2026-08-03, Riley's field report)
+## v2 (2026-08-03, the owner's field report)
 
 - **The sort bug that buried the top spec.** A missing rank scored -1 — the same sort
   score as rank #1 (-rank). Sorting any rank column with role=All interleaved every

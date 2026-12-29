@@ -54,7 +54,7 @@ mirror log is byte-identical to the tracked copy and was excluded for the same r
 
 ## Provenance
 
-- Source: `.agents/skills/{ptr-watch,watch-creators}/log.md` on Riley's local machine.
+- Source: `.agents/skills/{ptr-watch,watch-creators}/log.md` on the local checkout.
 - Archived 2026-08-13, during a reconciliation of the `.agents/` mirror against `.claude/`.
   That reconciliation overwrote the mirror's stale `SKILL.md` files but deliberately left
   every `log.md` untouched, which is how this history was found rather than destroyed.

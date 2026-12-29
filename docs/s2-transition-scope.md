@@ -1,8 +1,8 @@
 # Season 2 transition — scope
 
-**Status:** SCOPED 2026-08-04, decisions locked same day (Riley; all four recorded
+**Status:** SCOPED 2026-08-04, decisions locked same day (owner; all four recorded
 inline at their ⚑ sites).
-Covers three things Riley asked for in one arc: what launch week does to this tracker,
+Covers three things the owner asked for in one arc: what launch week does to this tracker,
 what "tracking everything live for S2" means, and how the next PTR cycle (12.2) starts
 without rebuilding what 12.1 taught us. The launch-day owner checklist itself already
 exists (CLAUDE.md: freeze → phase flip → report card); this scope is everything AROUND
@@ -72,7 +72,7 @@ The messy part. Blizzard flips in one day; our eight sources flip over days-to-w
 reads exactly this off the page; it just doesn't store it). The UI shows a small
 "updating for 12.1" chip on sources still serving S1.
 
-⚑ **DECISION 1 (Riley, 2026-08-04): S2-only consensus with a count chip.** The
+⚑ **DECISION 1 (owner, 2026-08-04): S2-only consensus with a count chip.** The
 consensus averages only sources whose pages verify as S2, and the column says how many
 opinions it currently rests on ("consensus of 2") until the registry recovers to full
 strength. Honest and self-repairing — the alternative (averaging S1 and S2 lists in one
@@ -80,7 +80,7 @@ number) mixes two seasons in the page's core column. `consensusFor` gains a
 seasonVerified filter; the divergence dot logic is unchanged (spread among fewer
 sources is still spread).
 
-**The frozen forecast during the window.** ⚑ **DECISION 2 (Riley, 2026-08-04):
+**The frozen forecast during the window.** ⚑ **DECISION 2 (owner, 2026-08-04):
 frozen + labeled, then graded on the page.** The column keeps rendering the frozen
 forecast, relabeled "Our pre-launch call" with a being-graded note; when the report
 card lands (+14, refreshed +28) its verdict surfaces as a small grade chip on the
@@ -99,24 +99,24 @@ probe (wcl-probe.yml exists for exactly this class of job) enumerates new zones,
 confirms partition/difficulty ids, and the owner freezes the new recipe into
 fetch-wcl.mjs — same review path as the 2026-07-17 zone-52 recipe.
 
-**Sunset of PTR surfaces.** ⚑ **DECISION 3 (Riley, 2026-08-04): fade at settlement
+**Sunset of PTR surfaces.** ⚑ **DECISION 3 (owner, 2026-08-04): fade at settlement
 (+14).** The Dummy Dome drawer box, zone-54/56 metric rows, the PTR columns in Compare
 all/Ladder, and the icyveins-ptr column stay up through the grading window as the
 forecast's receipts, then leave the UI once the report card lands. The underlying rows
 stay in specs.json as history either way — this is a rendering sunset, not a deletion.
 
-⚑ **DECISION 3 AMENDED (Riley, 2026-08-12): the sunset happens AT the flip.** The B6
+⚑ **DECISION 3 AMENDED (owner, 2026-08-12): the sunset happens AT the flip.** The B6
 review surfaced the collision this decision had with the flip mechanics: the flip sets
 `PHASES.ptr` to null, which hides every receipt surface on flip day — honouring the
 original +14 date would have cost a template pass extending the frozen-forecast
-exemption to each receipt gate. Riley chose the flip-day sunset as a recorded reversal
+exemption to each receipt gate. The owner chose the flip-day sunset as a recorded reversal
 (the keep-until-+14 option was presented and recommended; this is the deliberate
 cheaper path, not an inherited accident). The receipts live on in the drawer's frozen
 basis strings and the immutable forecast artifact; the underlying rows still stay in
 specs.json as history. Consequence: `PHASES.ptrSunset` never flips true and is
 REMOVED in the flip commit — the ptr-null pin IS the sunset now.
 
-**Season-1 archive page.** ⚑ **DECISION 6 (Riley, 2026-08-12): footer-linked frozen
+**Season-1 archive page.** ⚑ **DECISION 6 (owner, 2026-08-12): footer-linked frozen
 archive.** This scope retained S1 DATA everywhere but scoped no visitor-facing surface
 — after the flip, Season 1 would have been readable only in raw JSON and git history
 (confirmed gap, 2026-08-12 review). Now: `node src/freeze-season-archive.mjs` (one-shot,
@@ -161,7 +161,7 @@ in place for them to build on, and there are two full weeks between launch and +
   in the drawer as "the 12.1 read" history until creators' S2 content replaces the
   qualitative layer take-by-take (watch-creators keeps running; takes now live-era).
 - **The gearing lane** ⚑ **DECISION 4, superseded same day.** The original decision
-  ("stub it, build after the report card") was made before Riley revealed the gearing
+  ("stub it, build after the report card") was made before the owner revealed the gearing
   project already EXISTS — a standalone Season 2 gear & loot explorer imported as the
   `s2-gearing` branch and merged into `gearing/` (2026-08-04, audited below). The stub
   became an integration plan:

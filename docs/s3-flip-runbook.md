@@ -12,7 +12,7 @@ There are two separate days, and one job that sits between them:
 | **Season 3 opens** | Nothing in the repository by itself | The page keeps showing Season 2 |
 | **The switch** (Season 3 open, and at least two tier lists describe it) | Season 3 becomes the live season, in one commit | The frozen forecast, history and archives |
 
-**Who does what.** *Owner* means Riley decides it and either makes the edit or orders it in that
+**Who does what.** *Owner* means the maintainer decides it and either makes the edit or orders it in that
 session. *Agent* means Claude may prepare or run it. The freeze, the launch label, the switch and
 every `PHASES`, `SNAPSHOT_PHASE`, `PHASE_FLIP_DUE` and `LABEL_FLIP_*` value are the owner's. An
 agent may write them on a branch when told to, and never decides them.

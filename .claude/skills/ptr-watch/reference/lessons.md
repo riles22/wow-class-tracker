@@ -78,7 +78,7 @@ run looked healthy and recorded something false.
   the repaired heading and apply the new section against the 2026-10-14 entry.
 
 **Owner decisions (2026-10-06).** Three practices grew up in the pruned range without a
-recorded decision; Riley settled them on 2026-10-06.
+recorded decision; the owner settled them on 2026-10-06.
 - **A line under a bare hero-talent heading** (a `Hero Talents › <Tree>` block that is a
   sibling of the spec blocks, with no spec heading over it) is logged in the hero-tree form,
   `Class (<Tree> hero talents) — …`, as on the 2026-08-18 and 08-20 Hellcaller entries, and

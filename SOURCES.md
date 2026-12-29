@@ -198,7 +198,7 @@ The heartbeat alerts when intake verification is more than 48 hours old.
   Hammer of Wrath (Paladin) · Warcraft Priests (Priest) · Ravenholdt (Rogue) ·
   Earthshrine (Shaman) · Council of the Black Harvest (Warlock) · Skyhold (Warrior).
   Since 2026-12-06 (owner decision, replacing "links only") only the
-  [Discord scan](.claude/skills/discord-scan/SKILL.md) reads them in Riley's
+  [Discord scan](.claude/skills/discord-scan/SKILL.md) reads them in the owner's
   signed-in Brave after a new PTR build or hotfix. Never use the nightly, an API,
   a bot or a token. Limit contributions to the open cycle's writeups,
   takes from authors the server itself marks as experts (`discordMark` in
@@ -282,7 +282,7 @@ Preserve the last verified observations and dates when a read fails.
 - **Icy Veins** — check the registered tier pages first on each desktop run.
   Hosted reads have returned 403 since 2026-09-23. Use the normal home connection
   and `src/tier-pages.mjs` (`fetch`, then `check`). No proxies or challenge solving.
-- **Wowhead and Archon** — use ordinary page loads in Riley's Brave for the
+- **Wowhead and Archon** — use ordinary page loads in the designated Brave session for the
   registered tier pages. For Archon, `src/archon-capture.mjs` checks Mythic
   throughput and M+ score lists, popularity, survivability and numeric metrics.
   Heroic rankings supply separate numbers only. Skip per-boss and per-dungeon pages.

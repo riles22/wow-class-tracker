@@ -162,7 +162,7 @@ not moved since 2026-08-25 when the lane took them on.
      Never another WCL page, never a
      link followed from one.
    - **Read with `get_page_text`, not `javascript_tool`.** The browser tool's filter refuses a
-     script's output here as "Cookie/query string data". Riley allowed the page-text reader
+     script's output here as "Cookie/query string data". The owner allowed the page-text reader
      for these pages only (2026-12-17). If that is refused too, stop and report it; the
      rule against working around the filter stands everywhere else.
    - Save the capture in the scratchpad, then:

@@ -1,6 +1,6 @@
 # Forecast accountability implementation — September 8, 2026
 
-Riley authorized all fixes, additions and live publication following the
+The owner authorized all fixes, additions and live publication following the
 [forecast audit](forecast-audit-2026-09-08.md). The implementation preserves the original
 forecast, history, model weights and live inputs. The report's original 41% exact / 89%
 within-one-band result is unchanged.
