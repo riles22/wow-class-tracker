@@ -11,7 +11,7 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JH8pGR6p8CgDPfqS/EGTWkQPmO6xcAVtcgcBUDqK6QE=' 'sha256-tIkjJ3jgCXBh+kbAwTmd0VnbRYsOe4xR9A4h43DYQ7g=' 'sha256-MBPGFm23zCrfy9bnIc6yrckMaqWfMxFdnFCQ0hbOpgQ=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JH8pGR6p8CgDPfqS/EGTWkQPmO6xcAVtcgcBUDqK6QE=' 'sha256-+ngXiQC+izMKeVN1PQBYpc9chtYLgW+bQv5dzBPXq7o=' 'sha256-MBPGFm23zCrfy9bnIc6yrckMaqWfMxFdnFCQ0hbOpgQ=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
 <title>WoW Tier List · Live S2 + 12.2 PTR Forecast — Spec Tracker</title>
@@ -341,6 +341,10 @@ try {
   .seg button:hover{color:var(--ink)}
   .seg button[aria-pressed="true"]{background:var(--accent); color:#160a24}
 
+  .controls :is(#eraseg,#groupseg) button[aria-pressed="true"]{background:var(--edge-2); color:var(--ink)}
+  @media(min-width:760px){.controls-sub .toggle{font-size:12px; color:var(--ink-dim)}}
+  .controls-sub .toggle:has(:checked){color:var(--ink)}
+
   .seg button.projbtn{border:1px dashed color-mix(in srgb,var(--gold) 55%,transparent); color:var(--gold)}
   .seg button.projbtn[aria-pressed="true"]{background:var(--gold); border-color:var(--gold); color:#241a06}
   .seg button.projbtn:disabled{opacity:.35; cursor:not-allowed}
@@ -442,10 +446,7 @@ try {
   .viewnote b{color:var(--gold)}
 
 
-
-
-
-  @media(max-width:759px){ .viewnote[data-chip]{display:none} }
+  .viewnote[data-chip]{display:none}
   .cmp-crossrole{margin:0 0 12px; padding:7px 11px; border-radius:7px; max-width:none;
     background:color-mix(in srgb,var(--v-mix) 9%,transparent);
     border:1px solid color-mix(in srgb,var(--v-mix) 30%,transparent)}
@@ -551,27 +552,12 @@ try {
   .tier[data-t="F"]  {color:var(--t-f);     background:color-mix(in srgb,var(--t-f) 15%,transparent);     border-color:color-mix(in srgb,var(--t-f) 42%,transparent)}
   .tier[data-t="—"]  {color:var(--ink-faint); background:transparent; border-color:var(--edge); min-width:30px}
 
-
-
   .conf{font-size:10px; letter-spacing:-.3px; line-height:1; color:var(--ink-faint); cursor:help; white-space:nowrap}
   .conf[data-c="low"]{color:var(--t-d)}
   .conf[data-c="prior-only"]{color:var(--t-f)}
 
-
-
-
-
-
-
-
-
-
-  .tiercell{display:grid; grid-template-columns:34px auto; align-items:center; column-gap:2px; justify-self:start}
-  .tcol{display:flex; flex-direction:column; align-items:stretch; gap:3px; min-width:0}
-  .tcol .tier{width:100%}
-  .tind{display:inline-flex; align-items:center; gap:3px; min-width:0}
-  .tscore{display:block; height:3px; border-radius:3px; background:var(--bg-3); overflow:hidden}
-  .tscore > i{display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+  .tiercell{display:inline-flex; align-items:center; gap:3px; justify-self:start; min-width:0}
+  .tind{display:inline-flex; align-items:center; gap:2px; flex:none}
 
 
   .divmark{font-family:var(--mono); font-weight:700; font-size:11px; color:var(--v-mix); cursor:help; flex:none; line-height:1}
@@ -727,39 +713,54 @@ try {
     :is(.sgrid,.fctable) thead th{letter-spacing:0; white-space:nowrap}
     .sgrid tbody th a{font-family:var(--body)}
   }
-  .head, .row{
-    display:grid;
 
 
 
-
-    grid-template-columns:48px clamp(148px,calc(100vw - 858px),188px) 108px 38px 62px 54px 54px 76px 66px minmax(0,1fr) 16px;
-
-
-
-
-
-
-
-    align-items:center; gap:10px; padding:5px 14px
+  .matrix{--grade-track:minmax(92px,.7fr)}
+  .matrix:not([data-forecast]){--notes-track:minmax(0,1.5fr)}
+  .matrix:not([data-group="role"]){--role-track:40px}
+  .matrix[data-group="role"] .rolecell{display:none}
+  .matrix[data-forecast]{--grade-track:minmax(116px,1.4fr)}
+  .matrix[data-forecast][data-group="role"]{--grade-track:minmax(228px,1.2fr)}
+  .matrix[data-forecast]:not([data-group="role"]){--confidence-track:184px}
+  @media(min-width:1060px){
+    .confidence-cell > span:has([data-bracket="raid"]){min-width:82px}
   }
+  .head, .row{
+    display:grid; align-items:center; gap:0 12px; padding:6px 14px;
+    grid-template-columns:48px minmax(138px,1.8fr) minmax(98px,1fr) var(--role-track,)
+      88px repeat(2,var(--grade-track)) var(--confidence-track,) var(--notes-track,) 16px
+  }
+  @media(min-width:760px){
 
-
-  @media(min-width:760px) and (max-width:979px){
-    .head, .row{grid-template-columns:48px minmax(110px,148px) minmax(84px,108px) 38px 58px 54px 54px minmax(0,1fr) 16px}
-
-
-
-    .head .sparkcell, .row .sparkcell, .head .profcell, .row .profcell{display:none}
+    .row .drawer-in{padding-top:14px}
+    .ovcell{margin-right:14px}
+  }
+  @media(min-width:760px) and (max-width:1059px){
+    .matrix{--grade-track:60px}
+    .matrix:not([data-forecast]){--notes-track:minmax(0,1.3fr)}
+    .matrix[data-forecast][data-group]{--grade-track:minmax(108px,1.2fr)}
+    .matrix[data-forecast]:not([data-group="role"]){--confidence-track:148px}
+    .head, .row{
+      column-gap:7px;
+      grid-template-columns:48px minmax(120px,1.4fr) minmax(88px,1fr) var(--role-track,)
+        66px repeat(2,var(--grade-track)) var(--confidence-track,) var(--notes-track,) 16px
+    }
+    .ovcell{margin-right:6px}
   }
   @media(min-width:760px) and (max-width:859px){
-    .head, .row{grid-template-columns:48px minmax(100px,1fr) minmax(78px,108px) 38px 54px 54px 54px 16px}
+    .matrix[data-forecast][data-group="role"]{--grade-track:minmax(82px,1fr)}
+    .matrix[data-forecast]:not([data-group="role"]){--grade-track:84px; --confidence-track:96px}
+    .head, .row{grid-template-columns:48px minmax(112px,1fr) 88px var(--role-track,)
+      66px repeat(2,var(--grade-track)) var(--confidence-track,) 16px}
     .head .notecell, .row .notecell{display:none}
+
+    .matrix[data-forecast]:not([data-group="role"]) .tiercell{flex-direction:column; align-items:flex-start; gap:0}
   }
   .idcell{display:flex; align-items:center; gap:3px; min-width:0}
   .rank{font-family:var(--mono); font-size:11px; font-weight:700; color:var(--ink-struct)}
   .clscell{font-family:var(--mono); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
-  .rolecell{font-family:var(--mono); font-size:10px; letter-spacing:.08em; color:var(--ink-struct)}
+  .row .rolecell{font-family:var(--mono); font-size:10px; letter-spacing:.08em; color:var(--ink-struct)}
   .ovcell{display:flex; align-items:center; gap:6px; min-width:0}
   .ovtrack{flex:1; height:4px; min-width:18px; background:var(--bg-3); border-radius:4px; overflow:hidden}
   .ovtrack i{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,var(--accent),var(--accent-2))}
@@ -771,26 +772,37 @@ try {
 
 
   .row .tier{height:auto; font-size:14px; min-width:0; padding:0; border:0; background:none; border-radius:0}
-  .row .tscore{display:none}
+  .fc-live{font-size:11px; line-height:1.3; color:var(--ink-dim); white-space:nowrap}
+  .projbreak .fc-live{margin-left:4px; padding-left:8px; border-left:1px solid var(--edge-2)}
 
 
+  .matrix[data-forecast] .tiercell{flex-wrap:wrap; align-items:baseline; gap:0 6px; font:12px/1.4 var(--body)}
+  .matrix[data-forecast] .tiercell .tier{justify-content:flex-start}
 
-  .row .tiercell{display:inline-flex; align-items:center; gap:3px; min-width:0}
-  .row .tcol{flex-direction:row; align-items:center; gap:0}
-  .row .tcol .tier{width:auto}
-  .row .tind{gap:2px; flex:none}
-  .row .tiercell:has(.fc-live){display:inline-grid; grid-template-columns:auto auto; row-gap:0}
-  .fc-live{grid-column:1/-1; font-size:11px; line-height:1.3; color:var(--ink-dim)}
-  .fc-none{display:block}
-  .tiercell:has(.fc-none) .tcol{display:none}
-  .sparkcell{display:flex; align-items:center; min-width:0}
-  .sparkcell svg{display:block}
-  .profcell{font-family:var(--mono); font-size:10px; color:var(--ink-mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  @media(min-width:760px){.matrix[data-forecast] .tiercell .tier{min-width:calc(2ch + .04em)}}
+  .tiercell .fc-live{font-size:12px}
+  .tiercell .fc-live[data-d="up"]{color:var(--v-pos)}
+  .tiercell .fc-live[data-d="down"]{color:var(--v-neg)}
+  .tiercell .conf{white-space:nowrap}
+
+
+  .tiercell .fc-live:has(+ .conf)::after{content:" ·"; color:var(--ink-faint)}
+  @media(min-width:760px){.matrix[data-forecast] .bracket:first-child .tiercell{padding-right:10px}}
+  .fc-none{color:var(--ink); white-space:nowrap}
+  .tiercell:has(.fc-none) .tier{display:none}
+  .confidence-cell{display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 12px; font:12px/1.4 var(--body); color:var(--ink-dim)}
+  .row .conf{font:inherit; letter-spacing:normal; color:var(--ink-dim)}
+  .confidence-cell .conf[data-c="high"]{color:var(--v-pos)}
+  .confidence-cell .conf[data-c="medium"]{color:var(--accent-2)}
+  .confidence-cell .conf[data-c="prior-only"]{color:var(--gold)}
+  .confidence-cell > span{white-space:nowrap}
+  .confidence-cell small{font:11px var(--mono); color:var(--ink-faint)}
+  .mobile-label{display:none}
 
 
 
   .notecell{font-family:var(--mono); font-size:11px; color:var(--ink-mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
-  .head .sparkcell, .head .profcell, .head .notecell{font:inherit; color:inherit; letter-spacing:inherit}
+  .head .notecell{font:inherit; color:inherit; letter-spacing:inherit}
   .notecell .ndiv{color:var(--v-mix)}
   .notecell .nup{color:var(--v-pos)}
   .notecell .ndown{color:var(--v-neg)}
@@ -821,6 +833,9 @@ try {
   }
   .grouphdr a{float:right; padding:8px 0; margin:-8px 0; color:var(--accent-2); font:600 12px/16px var(--body); text-transform:none; letter-spacing:normal}
   .grouphdr a:focus-visible{outline:2px solid var(--accent-2)}
+  .grouphdr:has(.groupconf){display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px}
+  .grouphdr:has(.groupconf) a{margin-left:auto; position:relative; z-index:1} /* its tap area stays above the text below it */
+  .groupconf{font:12px/16px var(--body); letter-spacing:normal; text-transform:none; color:var(--ink-dim)}
 
 
 
@@ -903,14 +918,20 @@ try {
   .setrow:last-child{margin-bottom:0}
   .setrow .pc{font-family:var(--mono); font-weight:700; font-size:11px; color:var(--gold); border:1px solid color-mix(in srgb,var(--gold) 40%,transparent); border-radius:5px; padding:2px 6px; height:fit-content; white-space:nowrap}
   .setrow .pct{color:var(--ink-dim)}
-  .ctxmore > summary{display:inline-block; cursor:pointer; padding:5px 0; color:var(--accent-2)}
-  .ctxmore > summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
-  @media(pointer:coarse){ .ctxmore > summary{padding:10px 0} }
+  .fc-basis > summary, .ctxmore > summary{display:inline-block; cursor:pointer; padding:5px 0; color:var(--accent-2)}
+  .fc-basis > summary:focus-visible, .ctxmore > summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
+  @media(pointer:coarse){ .fc-basis > summary, .ctxmore > summary{padding:10px 0} }
   .set-review{font-size:13px; line-height:1.5}
   .setrow + .set-review{border-top:1px solid var(--edge); padding-top:10px}
   .set-review p{margin:4px 0; color:var(--ink-dim)}
   .srcbreak{margin-top:12px}
   .srcbreak .setrow{align-items:center}
+  .projbreak .setrow{align-items:baseline; font-family:var(--body)}
+  .projbreak .pc{flex:0 0 46px; text-align:center}
+  .projbreak .setrow + .setrow{padding-top:10px; border-top:1px solid var(--edge)}
+  .fc-grade{color:var(--ink); margin-bottom:3px}
+  .fc-grade b{font:700 15px var(--mono); margin-right:5px}
+  .fc-context{font:12px/1.5 var(--body); color:var(--ink-dim)}
   .srcbreak .pc{color:var(--accent-2); border-color:color-mix(in srgb,var(--accent-2) 40%,transparent)}
 
 
@@ -933,23 +954,24 @@ try {
   }
   .ptrcaveat b{color:var(--accent); font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase}
 
-
-
-
-
-
   .cv-fold{display:none}
   .cv-fold > summary{display:flex; align-items:center; gap:8px; cursor:pointer; list-style:none; padding:6px 0}
   .cv-fold > summary::-webkit-details-marker{display:none}
   .cv-fold > summary::before{content:"▸"; font-size:9px; color:var(--accent); transition:transform .15s}
   .cv-fold[open] > summary::before{transform:rotate(90deg)}
   .cv-fold > summary:focus-visible{outline:2px solid var(--accent-2); outline-offset:2px; border-radius:3px}
-  .cv-key{color:var(--ink)}
+  .cv-fc:not([hidden]) + .cv-line{display:none}
+  .cv-fc b{color:var(--gold)}
+  .cv-method{margin-left:auto; color:var(--accent-2); text-decoration:underline; text-underline-offset:3px}
+  @media(max-width:759px){.cv-method{display:none}}
   .cv-body, .cv-fcbody{padding:0 0 8px}
   .cv-fcbody b{color:var(--gold)}
   .ptrcaveat .cv-body .caveat-more > summary{display:none}
   html[data-reduce-motion="true"] .cv-fold > summary::before{transition:none}
   @media(pointer:coarse){ .cv-fold > summary{min-height:44px} }
+  .ptrcaveat:has(.cv-fc:not([hidden])){padding:0 12px}
+  .ptrcaveat:has(.cv-fc:not([hidden])) > .cv-wide{display:none}
+  .ptrcaveat:has(.cv-fc:not([hidden])) > .cv-fold{display:block}
   @media(max-width:759px){
     .ptrcaveat{padding:0 12px}
     .ptrcaveat > .cv-wide{display:none}
@@ -1067,6 +1089,10 @@ try {
   @media(pointer:coarse){ .feedfold > summary{min-height:44px} }
   .creditlist a:hover{color:var(--ink)}
 
+  @media(min-width:760px){
+    .spec-meta{display:contents}
+    .spec-meta .mtag{display:none}
+  }
 
   @media(max-width:759px){
     .head{display:none}
@@ -1083,33 +1109,49 @@ try {
       align-self:stretch; gap:3px; border-right:1px solid var(--hair); background:color-mix(in srgb,var(--bg-3) 45%,transparent)}
     .spec-name{grid-column:2; grid-row:1; flex-wrap:wrap; padding-top:9px}
     .chev{grid-column:3; grid-row:1; align-self:center; padding:9px 13px 0 0}
-    .clscell{grid-column:2; grid-row:2}
+    .spec-meta{grid-column:2; grid-row:2; display:flex; gap:2px 8px; align-items:baseline; flex-wrap:wrap}
+    .spec-meta .mtag{font:11px var(--mono); color:var(--ink-faint)}
+    .spec-meta .mqual{font-style:normal}
     .rolecell{grid-column:3; grid-row:2; justify-self:end; padding-right:13px}
     .ovcell{grid-column:3; grid-row:3; justify-self:end; padding-right:13px}
 
     .ovcell:has(.ovonly){grid-template-columns:1fr 18px auto}
     .ovcell:has(.ovonly) .ovtrack{grid-column:2}
-    .row .sparkcell, .row .profcell{display:none}
+    .matrix[data-group="role"] .spec-meta{grid-column:2/4; padding-right:12px}
+    .matrix[data-forecast] .row{row-gap:2px}
+    .confidence-cell{grid-column:2/4; grid-row:4; padding:0 10px 6px 0; gap:2px 8px}
+    .confidence-cell .mobile-label{display:inline; color:var(--ink-faint)}
+
+    .matrix[data-forecast] .idcell{grid-row:1 / span 3}
+    .matrix[data-forecast]:not([data-group="role"]) .idcell{grid-row:1 / span 4}
+    .matrix[data-forecast]:not([data-group="role"]) .metaline{padding-bottom:0}
+
+    .groupconf{order:1; flex-basis:100%}
     .notecell{grid-column:2/4; grid-row:4; white-space:normal; padding:0 13px 9px 0; line-height:1.4}
     .notecell:empty{display:none}
 
 
     .row:has(> .notecell:empty) .idcell{grid-row:1 / span 3}
     .metaline{grid-column:2; grid-row:3; display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding-bottom:9px}
-    .metaline .mtag{display:inline; font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint)}
+    .metaline .mtag{font:11px var(--mono); text-transform:uppercase; color:var(--ink-faint)}
 
 
     .metaline .mqual{font-style:normal; letter-spacing:.02em; text-transform:none}
   }
 
-
-
-  .metaline{display:contents}
+  .metaline, .bracket{display:contents}
   .metaline .mtag{display:none}
   @media(max-width:759px){
     .metaline{display:flex}
-    .metaline:has(.conf){display:grid; grid-template-columns:minmax(0,max-content) auto; justify-content:start; gap:6px}
-    .metaline .mtag{display:inline} /* must be re-shown HERE — the rule inside the card block above loses the cascade to the display:none default */
+    .metaline .bracket{display:inline-flex; align-items:center; gap:5px}
+    .metaline .mtag{display:inline}
+
+
+    .matrix[data-forecast] .metaline{gap:2px 12px}
+    .matrix[data-forecast] .metaline .bracket{align-items:baseline}
+    .matrix[data-forecast][data-group="role"] .metaline{grid-column:2/4; padding-right:10px}
+    .matrix[data-forecast][data-group="role"] .spec-meta{grid-column:2; padding-right:0}
+    .matrix[data-forecast][data-group="role"] .ovcell{grid-row:2}
     .controls{position:static} /* sticky controls ate ~55% of a phone viewport */
     .seg{flex-wrap:wrap} /* the source segment is ~500px unwrapped — wrap instead of forcing horizontal pan */
 
@@ -1156,8 +1198,7 @@ try {
     .row .spec-txt{font-size:15px}
     .row .clscell, .row .rolecell{font-size:12px}
     .row .ovcell{align-self:start}
-    .row .metaline{gap:6px}
-    .row .metaline .mtag{letter-spacing:0}
+    .row .metaline{gap:10px}
     .drawer-in{padding:0 10px 14px}
     .drawer-grid{padding-left:10px; grid-template-columns:minmax(0,1fr)}
     .spark svg{max-width:calc(100% - 42px); flex-shrink:1; min-width:0}
@@ -1589,15 +1630,17 @@ try {
   <div id="changes"></div>
 
   <details class="legend-wrap" id="legendwrap">
-    <summary>Legend — tiers, PTR read, profile chips</summary>
-  <div class="legend"><!-- three labeled clusters: everything tier-column, everything PTR, the profile chip -->
+    <summary>Legend — tiers, confidence and PTR changes</summary>
+  <div class="legend">
     <div class="grp">
       <span class="lbl" style="margin:0">Tiers</span>
       <span class="grp" id="tierlegend" style="gap:6px"></span>
       <span class="li"><span class="divmark">±</span><span>sources disagree<span class="spreadnote"> by 40+ points</span> (consensus)</span></span>
       <!-- the bands the always-visible note above the grid deliberately omits -->
       <span class="li"><span>consensus score → letter: <b>S</b> 88+ · <b>A+</b> 74 · <b>A</b> 58 · <b>B</b> 40 · <b>C</b> below</span></span>
-      <span class="li"><span class="conf" data-c="high" style="margin:0">●●●</span><span class="conf" data-c="low" style="margin:0">●○○</span><span>Dots show how much evidence supports our <span class="fcpatch">12.2</span> forecast. Three is strong, such as outside tier lists and test logs together. One is thin, often one or two opinions. Three empty dots mean there is too little from <span class="fcpatch">12.2</span> to count, so the letter rests on the spec's live results when we made the forecast. Each spec's card also gives the chance that it ends up S or A once the new season's lists settle. Most specs do, so even a B can show 50% or more. <b>No read</b> means we have nothing to go on.</span></span>
+      <span class="li"><span><b>Confidence</b> describes the evidence behind each forecast. <b>High</b> means strong evidence, such as outside tier lists and test logs together. <b>Medium</b> means one strong kind of evidence, or several opinions together. <b>Low</b> means thin evidence, often one or two opinions. <b>Live only</b>, or live results only, is the weakest level: the estimate rests on live results alone. <b>No read</b> means there is too little evidence for an estimate. Grouped by role, the heading gives the usual level and a grade that differs says so. In the other groupings, one label covers both Raid and M+ unless they differ. Open a spec for its chance of finishing in S or A. Most specs do, so even a B can show 50% or more.</span></span>
+      <span class="li livelegend"><span><span class="fc-movedkey"><b>up from</b> and <b>down from</b> mark a forecast that <span class="fcpatch">12.2</span> evidence pushed away from the live grade. </span><b>live</b> is the spec's grade today. A forecast can <span class="fc-movedkey">also </span>differ from it because every spec starts at the average for its role.<span class="fc-movedkey"> How our own forecast moved from one update to the next is in <b>What changed</b>.</span></span></span>
+      <span class="li"><span>In <b>Compare all</b>, three dots mean high confidence, two medium, one low and three empty dots mean live results only.</span></span>
       <span class="lsep" aria-hidden="true"></span>
       <span class="li"><span class="mv" data-d="up" style="margin:0">▲</span><span class="mv" data-d="down" style="margin:0">▼</span><span>tier / rank moved since the last data change (hover for from-when)</span></span>
     </div>
@@ -1610,10 +1653,6 @@ try {
       <span class="lsep" aria-hidden="true"></span>
       <span class="li"><span class="newbadge" style="margin:0">NEW</span><span>fresh take / tuning for this spec in the last <span id="newwindow">3</span> days — click NEW to open its newest dated entry. A patch post touching more than <span id="newmaxspecs">20</span> specs is in every drawer but badges none</span></span>
       <span class="li"><span class="bugbadge" style="margin:0">BUG</span><span>an open known bug in this spec's kit (BUG·2 = two), dated and sourced — click BUG to open the list. Bugs never move a letter</span></span>
-    </div>
-    <div class="grp">
-      <span class="lbl" style="margin:0">Profile</span>
-      <span class="li"><span class="ptag" style="margin-left:0">AoE-lean</span><span>sim fight profile (DPS) — expand a row for the numbers</span></span>
     </div>
   </div>
   </details>
@@ -1654,10 +1693,21 @@ try {
     <div id="trend-results" aria-live="polite"></div>
   </section>
 
-  <!-- Deliberately NOT a disclosure: template history records that hiding this buried the
-       honesty disclaimer from first-time visitors. Condensed in place instead — the claim
-       stays visible, the three sentences of explanation fold. -->
-  <div class="ptrcaveat" id="ptrcaveat"><details class="cv-fold"><summary><span class="cv-line"><b>PTR read</b> — <span class="cv-key"><span class="cv-fc" hidden>our forecast, </span>early evidence, not settled fact</span></span></summary><div class="cv-fcbody" hidden></div><div class="cv-body"></div></details><span class="cv-wide"><b>PTR read</b> — <span class="cv-scope">everything <span class="fcpatch">12.2</span> on this page is</span> <b style="text-transform:none;letter-spacing:0;font-family:inherit;font-size:inherit;color:var(--ink)">early evidence, not settled fact</b>. <details class="caveat-more"><summary>what that means</summary>Sim numbers (Bloodmallet, SimC) desync between PTR and live and run immature rotations. PTR log cuts (Warcraft Logs PTR zones, Robydoby) are real player parses, but on tiny, tuning-in-flux samples (n often &lt;100). Treat all of it as directional until ~2 weeks of live logs confirm it.</details></span></div>
+  <!-- The claim is always in plain sight: template history records that hiding it buried the
+       honesty disclaimer from first-time visitors. Only the explanation folds. So the summary
+       line of each fold must say by itself that this is early evidence, not settled fact, and
+       that our forecast is not a source. tracker-disclosures.js words a saved forecast's line. -->
+  <div class="ptrcaveat" id="ptrcaveat">
+    <details class="cv-fold">
+      <summary>
+        <span class="cv-fc" hidden><b>Our forecast</b> · <span class="cv-claim">Early evidence, not settled fact, and not a source</span></span>
+        <span class="cv-line"><b>PTR read</b> · Early evidence, not settled fact</span>
+        <span class="cv-method">How it works</span>
+      </summary>
+      <div class="cv-fcbody" hidden></div><div class="cv-body"></div>
+    </details>
+    <span class="cv-wide"><b>PTR read</b> — <span class="cv-scope">everything <span class="fcpatch">12.2</span> on this page is</span> <b style="text-transform:none;letter-spacing:0;font-family:inherit;font-size:inherit;color:var(--ink)">early evidence, not settled fact</b>. <details class="caveat-more"><summary>what that means</summary>Sim numbers (Bloodmallet, SimC) desync between PTR and live and run immature rotations. PTR log cuts (Warcraft Logs PTR zones, Robydoby) are real player parses, but on tiny, tuning-in-flux samples (n often &lt;100). Treat all of it as directional until ~2 weeks of live logs confirm it.</details></span>
+  </div>
 
   <!-- BELOW the PTR caveat, deliberately. The biggest forecast movers are precisely the
        rows driven hardest by tiny-n PTR cuts, so headlining them above their own caveat
@@ -2145,7 +2195,9 @@ const FROZEN_SOURCES = (() => {
     const sum = document.querySelector('.ctlsum-h');
     if (sum) sum.textContent = sum.textContent.replace(/\s*Era ·/, '');
     const leg = document.querySelector('#legendwrap > summary');
-    if (leg) leg.textContent = 'Legend — tiers, profile chips';
+    if (leg) leg.textContent = 'Legend — tiers and confidence';
+
+    document.querySelector('#legendwrap .livelegend')?.remove();
   }
 }
 
@@ -2282,20 +2334,69 @@ const confidenceTip = p => CONF_TIP[p.confidence] ?? (!p.parts?.points
   : FROZEN_FC ? `Too little from ${FC_PATCH} counted here when this was saved, so the letter rests on how the spec did in the live game that day`
   : `Too little from ${FC_PATCH} counts here yet, so the letter rests on how the spec does in the live game today`);
 
+
+
+const CONF_LEVELS = {
+  "prior-only": { name: "live only", mark: "live results only" },
+  low: { name: "low", mark: "low confidence" },
+  medium: { name: "medium", mark: "medium confidence" },
+  high: { name: "high", mark: "high confidence" }
+};
+
+
+
+
+function usualConfidence(rows){
+  const usual = b => {
+    const all = rows.map(s => forecastOf(s, b)?.confidence).filter(Boolean), some = all.filter(x => x !== "prior-only");
+    const count = level => (some.length ? some : all).filter(x => x === level).length;
+    return Object.keys(CONF_LEVELS).reduce((best, level) => count(level) > (best ? count(best) : 0) ? level : best, null);
+  };
+  return { raid: usual("raid"), mplus: usual("mplus") };
+}
+function groupConfidence(usual){
+  const read = [["raid", "Raid"], ["mplus", "M+"]].filter(([b]) => usual?.[b]);
+  if(!read.length) return "";
+  const levels = read.map(([b]) => usual[b] === "prior-only" ? CONF_LEVELS[usual[b]].mark : CONF_LEVELS[usual[b]].name);
+  const text = new Set(levels).size === 1 ? `${levels[0]} for ${read.map(([, label]) => label).join(" and ")}`
+    : read.map(([, label], i) => `${label} ${levels[i]}`).join(" · ");
+  return `<span class="groupconf">Confidence: ${esc(text)}</span>`;
+}
+const confidenceMark = r => `<span class="conf" data-c="${esc(r.conf)}" title="${esc(r.confTip)}">${esc(CONF_LEVELS[r.conf].mark)}</span>`;
+
+
+function confidenceCell({raid, mplus}){
+  const word = level => CONF_LEVELS[level].name.replace(/^./, c => c.toUpperCase());
+  const mark = (r, bracket, label) => !r.conf ? "" :
+    `<span>${label ? `<small>${label}</small> ` : ""}<span class="conf" data-c="${esc(r.conf)}" data-bracket="${bracket}" title="${esc(r.confTip)}">${esc(word(r.conf))}</span></span>`;
+  const labels = raid.conf && raid.conf === mplus.conf
+    ? mark(raid, "both") : mark(raid, "raid", "Raid") + mark(mplus, "mplus", "M+");
+  return `<div class="confidence-cell"><span class="mobile-label">Confidence</span>${labels || "—"}</div>`;
+}
+
 const chanceWords = p => p.parts?.chancePct == null ? "" : `about ${p.parts.chancePct}% likely to end up S or A`;
 const forecastFacts = p => [`${p.score}/100`, confidenceWords(p), chanceWords(p)].filter(Boolean).join(", ");
 
 const cyclePoints = p => Object.entries(p.parts?.points ?? {}).reduce((sum, [k, n]) => ["standing", "keys"].includes(k) ? sum : sum + n, 0);
+
+
+
+
+function evidenceMove(p, live){
+  if(p?.score == null || live?.score == null || !p.tier || !live.tier || p.tier === live.tier) return 0;
+  const points = cyclePoints(p), without = SCALES.consensus.bands.find(x => p.score - points >= x.min)?.tier;
+  return Math.sign(points) === Math.sign(p.score - live.score) && without !== p.tier ? points : 0;
+}
 function forecastKey(rows){
   const cells = rows.flatMap(s => ["raid","mplus"].map(b => ({ made: !!s.projection?.[b], p: forecastOf(s, b) }))).filter(c => c.made);
   const grades = cells.map(c => c.p).filter(Boolean), unread = cells.length - grades.length;
   if(!cells.length) return "No forecast grades in this selection.";
   const low = grades.filter(p => p.confidence === "low").length;
   const prior = grades.filter(p => p.confidence === "prior-only");
-  return (grades.length ? `${low} of ${grades.length} forecast grades have low confidence.` : `No ${FC_PATCH} forecast grades here yet.`)
-    + (!prior.length ? "" : !prior[0].parts?.points ? ` ${prior.length} have no PTR evidence.`
-      : ` ${prior.length} ${prior.length === 1 ? "rests" : "rest"} on live results alone, with too little from ${FC_PATCH} to count${FROZEN_FC ? "" : " yet"}.`)
-    + (unread ? ` No read = too little from ${FC_PATCH} to go on${FROZEN_FC ? "" : " yet"} (${unread}); the live grade is shown instead.` : "");
+  return (grades.length ? `${low} of ${grades.length} ${grades.length === 1 ? "grade has" : "grades have"} low confidence.` : `No ${FC_PATCH} forecast grades here yet.`)
+    + (!prior.length ? "" : !prior[0].parts?.points ? ` ${prior.length} ${prior.length === 1 ? "has" : "have"} no PTR evidence.`
+      : ` ${prior.length} ${prior.length === 1 ? "rests" : "rest"} on live results alone.`)
+    + (unread ? ` No read = too little from ${FC_PATCH} to go on${FROZEN_FC ? "" : " yet"} (${unread}).` : "");
 }
 
 
@@ -2332,6 +2433,11 @@ function forecastButtonTitle(){
 }
 
 document.querySelectorAll(".fcpatch").forEach(el => { el.textContent = FC_PATCH; });
+
+if(FROZEN_FC){
+  document.querySelectorAll(".cv-claim").forEach(el => { el.textContent = `Saved ${FROZEN_FC.date}, before release. Not a source`; });
+  document.querySelectorAll(".fc-movedkey").forEach(el => el.remove()); // a saved forecast no longer moves, so its rows give the live grade only (ratingFor)
+}
 {
 
 
@@ -2529,6 +2635,8 @@ function ratingFor(s, bracket){
     if(!p) return { tier:"—", score:-1, div:false, noRead:true, live,
                     tip:s.projection?.[bracket] ? NO_READ : "No forecast and no live grade for this bracket" };
     return { tier:p.tier, score:p.score, div:false, conf:p.confidence, confWords:confidenceWords(p), confTip:confidenceTip(p), live,
+
+             moved:FROZEN_FC ? 0 : evidenceMove(p, (s.published ?? s.consensus)?.[bracket]),
              tip:`Our ${FC_PATCH} ${bracket==="raid"?"raid":"M+"} projection: ${p.tier} (${forecastFacts(p)}) — ${p.basis}` };
   }
   const src = TIER_SOURCES.find(x => x.id === state.source);
@@ -2549,23 +2657,17 @@ function ratingFor(s, bracket){
   return { tier, score:SCALES.scales[src.scale].values[tier] ?? 0, div:false, tip:`${src.name}: ${tier}` };
 }
 
+
+
+function forecastEl(r, usual){
+  const live = !r.live ? "" : `<span class="fc-live" data-d="${r.moved > 0 ? "up" : r.moved < 0 ? "down" : "same"}">${r.moved > 0 ? "up from" : r.moved < 0 ? "down from" : "live"} ${esc(r.live)}</span>`;
+  const conf = usual && r.conf && r.conf !== usual ? confidenceMark(r) : "";
+  return `<span class="tiercell"><span class="tier" data-t="${esc(r.tier)}" title="${esc(r.tip)}">${esc(r.tier)}</span>${r.noRead ? '<span class="fc-none">No read</span>' : ""}${live}${conf}</span>`;
+}
 function tierEl(r, mv){
   const arrow = mv ? `<span class="mv" data-d="${mv.delta>0?'up':'down'}" title="was ${esc(mv.was)} on ${esc(mv.since)}">${mv.delta>0?'▲':'▼'}</span>` : '';
   const dot = r.div ? `<span class="divmark" title="Sources disagree on this rating${SPREAD_MIN != null ? ` by ${SPREAD_MIN}+ points` : ""}" aria-label="sources diverge">±</span>` : '';
-
-  const meter = ((state.source==="consensus" || state.source==="projection") && r.score>=0)
-    ? `<span class="tscore" title="${state.source==="consensus"?"Consensus":"Projection"} score ${r.displayScore ?? r.score}/100 (position within tier)"><i style="width:${r.score}%"></i></span>` : '';
-
-
-
-
-
-
-
-  const conf = (state.source === "projection" && r.conf && CONF_GLYPH[r.conf])
-    ? `<span class="conf" data-c="${esc(r.conf)}" title="${esc(r.confTip)}" aria-label="${esc(r.confWords)}">${CONF_GLYPH[r.conf]}</span>` : '';
-  const live = r.live ? `<span class="fc-live">${r.noRead ? '<span class="fc-none">No read</span>' : ''}Live ${esc(r.live)}</span>` : "";
-  return `<span class="tiercell"><span class="tcol"><span class="tier" data-t="${esc(r.tier)}" title="${esc(r.tip)}">${esc(r.tier)}</span>${meter}</span><span class="tind">${arrow}${dot}${conf}</span>${live}</span>`;
+  return `<span class="tiercell"><span class="tier" data-t="${esc(r.tier)}" title="${esc(r.tip)}">${esc(r.tier)}</span><span class="tind">${arrow}${dot}</span></span>`;
 }
 
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -2644,19 +2746,27 @@ function sourceBreakdownHTML(s){
     ? `<div class="setrow"><span class="pc">Survive</span><span class="pct">Archon raid survivability tier: <b>${esc(s.survivability.tier)}</b>${s.survivability.asOf?` <span class="mnote">· ${esc(s.survivability.asOf)}</span>`:""}${seasonChip(s.survivability.asOf)}</span></div>`
     : "";
 
-
-
-  const usual = p => p.parts?.typicalPct == null || !chanceWords(p) ? "" : `; it would be ${p.parts.typicalPct}% with no evidence`
-    + (p.parts.chancePct >= 50 && !/^[SA]/.test(p.tier) ? `. Most specs end up there, so even a ${p.tier} can show 50% or more` : "");
-  const projLine = (p, b) => !p ? "—" : !forecastOf(s, b) ? esc(NO_READ) : `<b>${esc(p.tier)}</b> (${esc(forecastFacts(p) + usual(p))}) <span class="mnote">— ${esc(p.basis)}</span>`;
+  const projLine = b => {
+    const live = !FC_SWITCHED && (s.published ?? s.consensus)?.[b]?.tier;
+    const comparison = live ? ` <span class="fc-live">Live ${esc(live)}</span>` : "";
+    const p = forecastOf(s, b);
+    if(!p) return esc(NO_READ) + comparison;
+    const odds = p.parts?.chancePct == null ? "" : `<div>${esc(p.parts.chancePct)}% chance of S or A${p.parts.typicalPct == null ? "" : ` (${esc(p.parts.typicalPct)}% with no evidence)`}</div>`;
+    const explanation = p.basis ? `<details class="fc-basis"><summary>Why this ${b === "raid" ? "Raid" : "M+"} grade</summary>${esc(p.basis)}</details>` : "";
+    return `<div class="fc-grade"><b>${esc(p.tier)}</b> ${esc(p.score)}/100 · ${esc(confidenceWords(p))}${comparison}</div>${odds}${explanation}`;
+  };
 
 
   const ptrView = cycleOnlyView();
   const proj = (s.projection && projAvailable())
-    ? `<div class="srcbreak projbreak${ptrView || state.source === "projection" ? " dopen" : ""}"><p class="d-h">Our ${esc(FC_PATCH)} forecast ${FROZEN_FC ? `<span class="mnote">· saved on ${esc(FROZEN_FC.date)}, before release — it no longer changes, and it is the one we grade</span>` : `<span class="mnote">· computed by this site from PTR evidence and today's live results, starting at the average for the spec's role — not a source, and it never feeds the consensus</span>`}</p><div class="setbox">
-        <div class="setrow"><span class="pc" style="color:var(--gold)">Raid</span><span class="pct">${projLine(s.projection.raid, "raid")}</span></div>
-        <div class="setrow"><span class="pc" style="color:var(--gold)">M+</span><span class="pct">${projLine(s.projection.mplus, "mplus")}</span></div>
-      </div></div>`
+    ? `<div class="srcbreak projbreak${ptrView || state.source === "projection" ? " dopen" : ""}">
+        <p class="d-h">Our ${esc(FC_PATCH)} forecast${FROZEN_FC ? ` <span class="mnote">· saved on ${esc(FROZEN_FC.date)}, before release</span>` : ""}</p>
+        <div class="setbox">
+          <div class="setrow"><span class="pc">Raid</span><div class="pct">${projLine("raid")}</div></div>
+          <div class="setrow"><span class="pc">M+</span><div class="pct">${projLine("mplus")}</div></div>
+          <div class="fc-context">Our own estimate, not a source.${["raid","mplus"].some(b => forecastOf(s,b)?.parts?.chancePct != null) ? " Most specs finish in S or A, so even a B can show 50% or more." : ""}</div>
+        </div>
+      </div>`
     : "";
   const toolIds = s.role === "Healer" ? ["qelive", "raidbots"] : ["raidbots", "bloodmallet"];
   const tools = toolIds.map(id => {
@@ -3423,61 +3533,6 @@ const ROLE_ABBR = { DPS:"DPS", Healer:"HLR", Tank:"TNK" };
 
 
 
-const SPARK_POINTS = 12;
-function sparkStart(h){
-  const exact = h?.enriched?.findIndex(Boolean) ?? -1;
-  return exact < 0 ? -1 : Math.max(exact, h.restarts?.at(-1) ?? 0);
-}
-
-
-
-
-
-
-function sparkHeadLabel(){
-  const H = DATA.history, dates = (H && H.dates) || [];
-  const start = sparkStart(H);
-  if(start < 0 || dates.length < 2) return "Trend";
-  const n = Math.min(SPARK_POINTS, dates.length - start);
-  const from = dates[dates.length - n], to = dates[dates.length - 1];
-  const days = Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
-  return Number.isFinite(days) && days > 0 ? days + "d" : "Trend";
-}
-function sparkCell(s){
-  const H = DATA.history;
-  const row = H && H.specs && H.specs[`${s.class}|${s.spec}`];
-  const blank = '<span class="sparkcell" aria-hidden="true"></span>';
-  if(!row) return blank;
-  const start = sparkStart(H);
-  if(start < 0) return blank;
-  const raid = row.raid || [], mp = row.mplus || [];
-  const pts = [];
-  for(let i = start; i < Math.max(raid.length, mp.length); i++){
-    const v = [raid[i], mp[i]].filter(x => typeof x === "number");
-    pts.push(v.length ? v.reduce((a,b)=>a+b,0)/v.length : null);
-  }
-  const tail = pts.slice(-SPARK_POINTS).filter(v => v != null);
-  if(tail.length < 2) return blank;
-  const W = 72, Hh = 14, lo = Math.min(...tail), hi = Math.max(...tail);
-  const span = (hi - lo) || 1;
-  const d = tail.map((v,i) => {
-    const x = (i / (tail.length - 1)) * W;
-    const y = Hh - 1.5 - ((v - lo) / span) * (Hh - 3);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(" ");
-  const delta = tail[tail.length-1] - tail[0];
-  const stroke = delta > 1.5 ? "var(--v-pos)" : delta < -1.5 ? "var(--v-neg)" : "var(--ink-mute)";
-  const dates = H.dates || [];
-  const from = dates[Math.max(0, dates.length - tail.length)] || "";
-  const tip = `Consensus 0-100 across the last ${tail.length} snapshots${from?` (from ${esc(from)})`:""} — ${Math.round(tail[0])} to ${Math.round(tail[tail.length-1])}`;
-  return `<span class="sparkcell" title="${esc(tip)}"><svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(tip)}"><polyline points="${d}" fill="none" stroke="${stroke}" stroke-width="1.4" stroke-linejoin="round"/></svg></span>`;
-}
-
-
-
-
-
-
 function noteCell(s){
   const bits = [];
 
@@ -3486,8 +3541,7 @@ function noteCell(s){
   const text = [];
   const full = [];
   const str = v => v == null ? "" : String(v);   // esc()'s null rule, without the escaping
-  const projView = state.source === "projection" && state.era !== "live";
-  const showMv = state.source === "consensus" || projView;
+  const showMv = state.source === "consensus";
   if(s.published) for(const b of ["raid","mplus"]){
     const from = s.published[b]?.tier, to = s.consensus[b]?.tier;
     if(from === to) continue;
@@ -3496,19 +3550,12 @@ function noteCell(s){
     bits.push(esc(diff));
   }
   for(const b of ["raid","mplus"]){
-    const mv = showMv ? (projView ? s.projMovement?.[b] : s.movement?.[b]) : null;
+    const mv = showMv ? s.movement?.[b] : null;
     if(!mv) continue;
     const cls = mv.delta > 0 ? "nup" : "ndown";
-    const label = b==="raid"?"raid":"m+", now = ratingFor(s,b).tier;
+    const label = b==="raid"?"Raid":"M+", now = ratingFor(s,b).tier;
     bits.push(`<span class="${cls}">${label} ${esc(mv.was)}→${esc(now)}</span>`);
     text.push(`${label} ${str(mv.was)}→${str(now)}`);
-  }
-
-  const chances = !(state.source === "projection" && projAvailable()) ? [] : ["raid","mplus"].map(b => [b === "raid" ? "raid" : "M+", forecastOf(s, b)?.parts?.chancePct]).filter(([, n]) => n != null);
-  if(chances.length){
-    const line = chances.map(([label, n]) => `${n}% ${label}`).join(", ") + " chance of S or A";
-    bits.push(esc(line)); text.push(line);
-    full.push("our estimate of where the spec ends up once the new season's lists settle");
   }
   if(!bits.length){
     for(const b of ["raid","mplus"]){
@@ -3518,7 +3565,7 @@ function noteCell(s){
       if(rated.length < 2) continue;
       const byScore = [...rated].sort((a,b) => b.score - a.score);
       const hi = byScore[0], lo = byScore[byScore.length - 1];
-      const label = b==="raid"?"raid":"m+";
+      const label = b==="raid"?"Raid":"M+";
       const name = p => str(p.label || p.source);
       bits.push(`<span class="ndiv">±</span> ${label} — ${esc(name(hi))} ${esc(hi.tier)} ↔ ${esc(name(lo))} ${esc(lo.tier)}`);
       text.push(`± ${label} — ${name(hi)} ${hi.tier} ↔ ${name(lo)} ${lo.tier}`);
@@ -3529,31 +3576,32 @@ function noteCell(s){
   }
   if(!bits.length) return '<span class="notecell"></span>';
   const line = text.join(" · ");
-  const tip = full.length ? `${line} — ${chances.length ? "" : "all sources · "}${full.join(" · ")}` : line;
+  const tip = full.length ? `${line} — all sources · ${full.join(" · ")}` : line;
   return `<span class="notecell" title="${esc(tip)}">${bits.join(" · ")}</span>`;
 }
 
-function rowHTML(s, idx, simBar, rank, quals){
+function rowHTML(s, idx, simBar, rank, quals, usual){
   const color = CLASS_COLOR[s.class] || "#888";
   const hasPtr = !!s.ptr;
 
 
-  const projView = state.source==="projection" && state.era!=="live";
-  const showMv = state.source==="consensus" || projView;
-  const mvOf = (s,b) => showMv ? (projView ? s.projMovement?.[b] : s.movement?.[b]) : null;
+  const mvOf = (s,b) => state.source==="consensus" ? s.movement?.[b] : null;
   const ov = overallOf(s), only = overallOnly(s);
 
 
 
+  const ratings = { raid:ratingFor(s, "raid"), mplus:ratingFor(s, "mplus") };
   const tierWord = b => {
-    const r = ratingFor(s, b);
+    const r = ratings[b];
     return `${quals?.[b] ? quals[b] + " " : ""}${r.noRead ? "no read yet" : r.tier === "—" ? "unrated" : r.tier}`
       + (r.conf ? `, ${r.confWords}` : "") + (r.live ? `, live consensus ${r.live}` : "");
   };
   const rowLabel = `${s.spec} ${s.class}, ${s.role}. Overall ${ov != null ? Math.round(ov) + (only ? `, ${only === "raid" ? "raid" : "Mythic+"} only` : "") : state.source === "projection" ? "no read yet" : "unrated"}. Raid ${tierWord("raid")}, Mythic+ ${tierWord("mplus")}.`;
-
-
-
+  const forecast = state.source === "projection";
+  const bracket = (b, label) => {
+    const patch = !forecast && quals[b] ? ` <i class="mqual">${esc(quals[b])}</i>` : "";
+    return `<span class="bracket"><span class="mtag">${label}${patch}</span>${forecast ? forecastEl(ratings[b], usual?.[b]) : tierEl(ratings[b], mvOf(s,b))}</span>`;
+  };
   return `
    <div class="row clickable ${hasPtr?'has-ptr':''}" data-idx="${idx}">
      <span class="idcell">
@@ -3567,19 +3615,17 @@ function rowHTML(s, idx, simBar, rank, quals){
        <span class="cbar" style="background:${color}"></span>
        <button type="button" class="spec-txt" aria-label="${esc(rowLabel)}" aria-controls="drawer-${slugOf(s)}" aria-expanded="false">${esc(s.spec)}</button>${newBadgeHTML(s)}${bugBadgeHTML(s)}
      </div>
-     <span class="clscell cls" style="color:${CLASS_COLOR_TEXT[s.class] || color}" title="${esc(s.class)}">${esc(s.class)}</span>
+     <div class="spec-meta">
+       <span class="clscell cls" style="color:${CLASS_COLOR_TEXT[s.class] || color}" title="${esc(s.class)}">${esc(s.class)}</span>
+       ${forecast ? `<span class="mtag"><i class="mqual">${esc(quals.raid)}</i></span>` : ""}
+     </div>
      <span class="rolecell" title="${esc(s.role)}">${esc(ROLE_ABBR[s.role] || s.role)}</span>
      <div class="ovcell" title="${only ? `Overall — the ${only === "raid" ? "Raid" : "M+"} score alone: ${only === "raid" ? "M+" : "Raid"} has no score in this view` : "Overall — mean of the Raid and M+ scores under the current view (the number the Overall sort orders by)"}">${
        ov!=null
         ? `<span class="ovtrack" aria-hidden="true"><i style="width:${Math.round(ov)}%"></i></span><span class="ovnum">${Math.round(ov)}</span>${only ? `<span class="ovonly">${only === "raid" ? "Raid" : "M+"} only</span>` : ""}`
         : `<span class="ovnum" style="color:var(--ink-faint)">—</span>`}</div>
-     <div class="metaline">
-       <span class="mtag">Raid${quals?.raid ? ` <i class="mqual">${esc(quals.raid)}</i>` : ""}</span>${tierEl(ratingFor(s,"raid"), mvOf(s,"raid"))}
-       <span class="mtag">M+${quals?.mplus ? ` <i class="mqual">${esc(quals.mplus)}</i>` : ""}</span>${tierEl(ratingFor(s,"mplus"), mvOf(s,"mplus"))}
-     </div>
-     ${sparkCell(s)}
-     <span class="profcell"${s.fightProfile?.tag ? ` title="Sim fight profile — ${esc(s.fightProfile.tag)}"` : ""}>${s.fightProfile?.tag ? esc(s.fightProfile.tag) : ""}</span>
-     ${noteCell(s)}
+     <div class="metaline">${bracket("raid","Raid")}${bracket("mplus","M+")}</div>
+     ${forecast ? (usual ? "" : confidenceCell(ratings)) : noteCell(s)}
      <span class="chev">▸</span>
      ${simBar && typeof s.fightProfile?.metricsUsed?.[simBar.key]==="number" ? `<div class="rowbar" aria-hidden="true" title="Sim ${simBar.label} DPS ${Math.round(s.fightProfile.metricsUsed[simBar.key]).toLocaleString('en-US')}${s.fightProfile.asOf?` · ${esc(s.fightProfile.asOf)}${(seasonOfDate(s.fightProfile.asOf)||{}).name?` · ${esc(seasonOfDate(s.fightProfile.asOf).name)}`:""}`:""}"><i style="width:${(s.fightProfile.metricsUsed[simBar.key]/simBar.max*100).toFixed(1)}%;background:${color}"></i></div>` : ""}
      <div class="drawer" id="drawer-${slugOf(s)}" inert></div>
@@ -3672,14 +3718,16 @@ function render(){
 
       const letters = srcName ? `<b>${esc(srcName)}'s ${esc(PHASE.liveLabel)} tiers</b>` : `the <b>${esc(PHASE.liveLabel)} consensus</b>`;
 
-
       const fcNote = projView
         ? `${FROZEN_FC ? `<b>Our ${esc(FC_PATCH)} forecast</b>, saved on ${esc(FROZEN_FC.date)}, before release. It no longer changes, and it is the one we grade.`
           : `<b>Our own forecast</b> — ${esc(forecastBasisSentence())}`} A projection, not a source: it never feeds the consensus.` : "";
       note.toggleAttribute("data-chip", projView && !FC_SWITCHED);
       { const mark = document.querySelector("#ptrcaveat .cv-fc"), body = document.querySelector("#ptrcaveat .cv-fcbody");
         if(mark) mark.hidden = !fcNote;
-        if(body){ body.hidden = !fcNote; body.innerHTML = fcNote; } }
+        if(body){
+          body.hidden = !fcNote;
+          body.innerHTML = fcNote ? fcNote + " Open a spec for the odds of reaching S or A. Most specs do, so even a B can show 50% or more." : "";
+        } }
       note.innerHTML = projView
         ? fcNote
         : ptrListView
@@ -3768,23 +3816,28 @@ function render(){
   };
   const rh = columnHead('raid','Raid'), mh = columnHead('mplus','M+');
   const quals = { raid: rh.qual, mplus: mh.qual };
+  const forecast = state.source === "projection";
+  matrix.dataset.group = state.group;
+  matrix.toggleAttribute("data-forecast", forecast);
   let html = `<div class="head">
-      <div>#</div>${hcell('spec','Spec')}${hcell('class','Class')}<div>Role</div>${hcell('overall','Overall')}${hcell('raid',rh.label,rh.aria)}${hcell('mplus',mh.label,mh.aria)}<div class="sparkcell">${sparkHeadLabel()}</div><div class="profcell">Profile</div><div class="notecell">Notes</div><div></div>
+      <div>#</div>${hcell('spec','Spec')}${hcell('class','Class')}<div class="rolecell">Role</div>${hcell('overall','Overall')}${hcell('raid',rh.label,rh.aria)}${hcell('mplus',mh.label,mh.aria)}
+      ${!forecast ? '<div class="notecell">Notes</div>' : state.group === "role" ? "" : "<div>Confidence</div>"}<div></div>
     </div>`;
 
   if(ordered.length===0){
     html += `<div class="empty">No specs match these filters.<button type="button" id="clearfilters" class="finderbtn">Clear filters</button></div>`;
   } else {
-    let cur=null, n=0;
+    let cur=null, n=0, usual=null;
     ordered.forEach(s=>{
       const group = state.group === "rank" ? null : s[state.group];
       if(group !== cur){
         cur = group;
         n = 0;
         const link = state.group === "role" ? `<a href="roles/${esc(group.toLowerCase())}.html">Live ${esc(group)} tier list →</a>` : "";
-        html += `<div class="grouphdr"><span role="heading" aria-level="2">${esc(group)}</span>${link}</div>`;
+        usual = forecast && state.group === "role" ? usualConfidence(ordered.filter(x => x.role === group)) : null;
+        html += `<div class="grouphdr"><span role="heading" aria-level="2">${esc(group)}</span>${groupConfidence(usual)}${link}</div>`;
       }
-      html += rowHTML(s, idxOf.get(s), simBar, ++n, quals);
+      html += rowHTML(s, idxOf.get(s), simBar, ++n, quals, usual);
     });
   }
 
@@ -3887,7 +3940,7 @@ function render(){
         ? `${nRaid}-source (raid) / ${nMplus}-source (M+) consensus`
         : `${verified}-source consensus`;
       if(ns) ns.textContent = (activeView || prefix + coverage + (dated ? ` — ${dated}` : ""))
-        + ` · ${activeView ? "snapshot " : ""}${META.latestSnapshot ?? "—"}`;
+        + ` · ${META.latestSnapshot ?? "—"}`;
     }
   }
 
@@ -3909,8 +3962,7 @@ function render(){
   document.querySelectorAll('#groupseg button').forEach(b=> b.setAttribute('aria-pressed', String(b.dataset.g === state.group)));
 
   document.getElementById('phone-view').textContent = [
-    state.era !== 'both' && document.querySelector('#eraseg [aria-pressed="true"]')?.textContent,
-    state.source === 'projection' ? 'Forecast' : TIER_SOURCES.find(s=>s.id===state.source)?.name,
+    state.era !== 'both' && !(state.era === 'ptr' && forecast) && document.querySelector('#eraseg [aria-pressed="true"]')?.textContent,
     state.ptrOnly && 'PTR-tracked only', state.starOnly && 'Starred',
     state.group !== STATE_DEFAULTS.group && document.querySelector('#groupseg [aria-pressed="true"]').textContent,
     state.sort !== 'overall' && document.getElementById('sortsel').selectedOptions[0]?.textContent
@@ -3926,13 +3978,14 @@ const controlsEl = document.querySelector('.controls');
 function setStickyOffsets(){
   const sticky = getComputedStyle(controlsEl).position === 'sticky';
   const head = matrix.querySelector('.head');
-  const group = matrix.querySelector('.grouphdr');
+
+  const group = Math.max(0, ...[...matrix.querySelectorAll('.grouphdr')].map(el => el.offsetHeight));
 
 
 
   const sizes = {
     '--controls-h': sticky ? controlsEl.offsetHeight : 0,
-    '--group-h': group?.offsetHeight ?? 0,
+    '--group-h': group,
     '--head-h': head && head.offsetParent !== null ? head.offsetHeight : 0
   };
   const root = document.documentElement.style;
@@ -4188,7 +4241,7 @@ const srcseg = document.getElementById('srcseg');
 srcseg.innerHTML =
   `<button data-source="consensus" aria-pressed="true">Consensus</button>` +
   `<select class="srcsel" id="srcsel" aria-label="Show one tier list's own ratings">` +
-    `<option value="">Source ▾</option>` +
+    `<option value="">Source</option>` +
     TIER_SOURCES.map(s=>{
 
 
@@ -5212,7 +5265,6 @@ function renderMovers(){
   const host = document.getElementById('movers');
   if(!host) return;
   if(filteringLists() || !projAvailable()){ host.hidden = true; host.innerHTML = ""; return; }
-  const letterAt = score => SCALES.consensus.bands.find(x=>score >= x.min)?.tier;
   const rows = [];
   for(const s of SPECS) for(const b of ["raid","mplus"]){
     const p = forecastOf(s, b), c = s.consensus?.[b];
@@ -5220,10 +5272,8 @@ function renderMovers(){
     if(p.tier === c.tier) continue; // a letter change is the threshold — score jitter is not news
 
 
-
-
-    const gap = p.score - c.score, points = FC_SWITCHED ? gap : cyclePoints(p);
-    if(!FC_SWITCHED && (Math.sign(points) !== Math.sign(gap) || letterAt(p.score - points) === p.tier)) continue;
+    const points = FC_SWITCHED ? p.score - c.score : evidenceMove(p, c);
+    if(!FC_SWITCHED && !points) continue;
     rows.push({ s, b, delta: points, from: c.tier, to: p.tier, conf: confidenceWords(p) });
   }
   if(!rows.length){ host.hidden = true; host.innerHTML = ""; return; }

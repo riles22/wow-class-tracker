@@ -29,10 +29,10 @@ function display({ parts, confidence, score, frozenForecast, forecastReport, ptr
   const seasonLabels = { old: "Previous", live: "Current", next: "Next" };
   const seasonOrder = Object.keys(seasonLabels);
   const PHASE = { liveLabel: "Current", liveSeason: "live", seasonLabels, seasonOrder, ptr };
-  const values = runInNewContext(source + "\n({ basis: forecastBasisSentence(), title: forecastButtonTitle(), visible: projAvailable(), base: FC_BASE_LABEL, key: forecastKey(SPECS), shown: forecastOf(SPECS[0], 'mplus'), words: confidenceWords(SPECS[0].projection.mplus), tip: confidenceTip(SPECS[0].projection.mplus), facts: forecastFacts(SPECS[0].projection.mplus), added: cyclePoints(SPECS[0].projection.mplus) })", {
+  const values = runInNewContext(source + "\n({ basis: forecastBasisSentence(), title: forecastButtonTitle(), visible: projAvailable(), base: FC_BASE_LABEL, key: forecastKey(SPECS), shown: forecastOf(SPECS[0], 'mplus'), words: confidenceWords(SPECS[0].projection.mplus), tip: confidenceTip(SPECS[0].projection.mplus), facts: forecastFacts(SPECS[0].projection.mplus), added: cyclePoints(SPECS[0].projection.mplus), heading: rows => groupConfidence(usualConfidence(rows)), evidenceMove })", {
     PHASE, SEASON_ORDER: seasonOrder, seasonLabelOf: key => seasonLabels[key],
     SPECS: [{ projection: { mplus: { parts, confidence, score } } }], META: { frozenForecast, forecastReport },
-    document, esc, state: { era: "live" }
+    document, esc, state: { era: "live" }, SCALES: { consensus: { bands: [{ min: 80, tier: "S" }, { min: 60, tier: "A" }, { min: 0, tier: "B" }] } }
   });
   return { ...values, grade, patch: patch.textContent };
 }
@@ -60,23 +60,52 @@ test("a forecast says how much evidence it has and how likely S or A is, in word
   assert.deepEqual([low.facts, low.words, low.added], ["67/100, low confidence, about 65% likely to end up S or A", "low confidence", 12],
     "today's results are not something the coming patch added");
   assert.match(low.tip, /^Low confidence: thin evidence/);
-  assert.equal(low.key.trim(), "1 of 1 forecast grades have low confidence.");
+  assert.equal(low.key.trim(), "1 of 1 grade has low confidence.");
   const live = cell("prior-only", { keys: 7 });
   assert.deepEqual([live.words, live.added], ["too little Upcoming evidence yet", 0], "never 'none': the card may show a writeup or two tank specialists that don't count");
   assert.equal(live.tip, "Too little from Upcoming counts here yet, so the letter rests on how the spec does in the live game today");
-  assert.match(live.key, / 1 rests on live results alone, with too little from Upcoming to count yet\./);
+  assert.match(live.key, / 1 rests on live results alone\.$/);
   assert.ok(live.shown, "live standing is something to go on");
 
   const saved = { ptr: null, frozenForecast: { declaredPhase: "Saved-ptr" } };
   const kept = cell("prior-only", { keys: 7 }, saved);
   assert.equal(kept.words, "too little Saved evidence", "nothing more is coming once it is saved");
   assert.equal(kept.tip, "Too little from Saved counted here when this was saved, so the letter rests on how the spec did in the live game that day");
-  assert.match(kept.key, / 1 rests on live results alone, with too little from Saved to count\./);
+  assert.match(kept.key, / 1 rests on live results alone\.$/);
   // A record frozen before v18 has no points and no chance, and its evidence-free cells were the live consensus.
   const old = display({ confidence: "prior-only", score: 57, parts: { testing: null, evidenceWeight: 1 }, ...saved });
   assert.deepEqual([old.facts, old.added], ["57/100, no Saved evidence", 0]);
   assert.equal(old.tip, "No PTR evidence at all — this is the Previous consensus, not a forecast");
-  assert.match(old.key, / 1 have no PTR evidence\./);
+  assert.match(old.key, / 1 has no PTR evidence\./);
+});
+
+/* Planted, because on a given night the published levels may hold no tie and no unread bracket. */
+test("a role heading gives the usual confidence of its rows, the weaker level on a tie, and skips a bracket with no read", () => {
+  const { heading } = display(), unread = { confidence: "none", parts: { evidenceWeight: 0 } };
+  const rows = (raid, mplus) => raid.map((confidence, i) => ({ projection: { raid: confidence ? { confidence } : unread, mplus: mplus[i] ? { confidence: mplus[i] } : unread } }));
+  const check = (raid, mplus, label, reason) => {
+    const expected = label ? `<span class="groupconf">${label}</span>` : "";
+    assert.equal(heading(rows(raid, mplus)), expected, reason);
+  };
+  check(["low", "low", "high"], ["low", "medium", "low"], "Confidence: low for Raid and M+");
+  check(["prior-only", "prior-only", "low"], ["medium", "medium", "high"], "Confidence: Raid low · M+ medium", "a grade on live results alone says so itself");
+  check(["prior-only", "prior-only"], ["medium", "low"], "Confidence: Raid live results only · M+ low", "unless the bracket has nothing else");
+  check(["high", "medium"], ["low", "prior-only"], "Confidence: Raid medium · M+ low");
+  check(["high", null, null], ["high", "low", "low"], "Confidence: Raid high · M+ low", "a cell with no read does not count");
+  check([null, null], ["medium", "medium"], "Confidence: medium for M+");
+  check([null], [null], "", "nothing is said without a read");
+});
+
+test("only the coming patch's own evidence moves a letter from live", () => {
+  const { evidenceMove } = display();
+  const p = (score, tier, points) => ({ score, tier, parts: { points } });
+  assert.equal(evidenceMove(p(85, "S", { panel: 30, standing: 2 }), { score: 55, tier: "B" }), 30);
+  assert.equal(evidenceMove(p(58, "B", { panel: -9 }), { score: 85, tier: "S" }), -9);
+  assert.equal(evidenceMove(p(62, "A", { standing: 9 }), { score: 20, tier: "B" }), 0, "the pull toward the role's average is not news");
+  assert.equal(evidenceMove(p(75, "A", { panel: 10 }), { score: 20, tier: "B" }), 0, "too weak to change the letter");
+  assert.equal(evidenceMove(p(70, "A", { panel: 15 }), { score: 90, tier: "S" }), 0, "it pulled the other way");
+  assert.equal(evidenceMove(p(70, "A", { panel: 15 }), { score: 65, tier: "A" }), 0, "the letters are the same");
+  assert.equal(evidenceMove(p(70, "A", { panel: 15 }), null), 0, "there is no live grade");
 });
 
 test("a cell with nothing to go on is counted as no read, never as a forecast", () => {

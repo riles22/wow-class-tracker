@@ -86,7 +86,8 @@ the same order and 0 is chance.
 - A page in `data/sources.json` can name its writer as `author`. Once the
   forecast reads that page as a next-season list, the same person's videos no
   longer count beside it.
-- Three empty dots mean a forecast rests on live results alone: there may be a
+- "Live only" or "live results only" in the rankings, and three empty dots in
+  Compare all, mean a forecast rests on live results alone: there may be a
   writeup, or one or two tank specialists, but nothing the forecast counts. "No
   read" means there was no input at all.
 - The [forecast study](docs/forecast-research-2026-12-23.md) explains the

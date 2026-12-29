@@ -233,7 +233,7 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
   this cycle ranks them. `EXPERT_QUORUM` = 3 now serves only the outlook arrow and the older models.
   `MIN_RANK_N` is 10.
 - **"No read" is only for a cell with no input at all** (`hasForecast`; `forecastOf` on the page). One
-  resting on live results alone is `prior-only` and marked ○○○. The printed score is spread out to show
+  resting on live results alone is `prior-only`, labeled “Live only” in rankings and ○○○ in Compare all. The printed score is spread out to show
   an order; the chance of ending up S or A comes from the unspread one, to the nearest 5%. Most specs do
   end up there, so a B can show 50% or more: every place that explains the chance says so.
 - Four others run unpublished: v17 (`former`), v15 (`rival`), v16 (`trial`) and v13 (`shadow`). The
@@ -266,12 +266,20 @@ never feed scoring. A frozen snapshot's saved scores are never edited.
 The UI invariants pin most of this. Read the record before you restyle anything here.
 
 **Grid and cards**
-- Eleven grid items at 980px and wider, nine from 860px, eight below, cards under 760px. The item
-  count must equal the column count at every width. Tier columns are 54px: re-measure overflow in
-  the consensus and forecast views after a width change.
+- By role the grid has seven columns: rank, spec, class, overall, the two grades and the chevron. Live
+  views add Notes from 860px. Grouping by class or ranking all adds Role, and Confidence in the forecast.
+  Below 760px rows are cards. Header, cells and tracks must match in every view.
+- A forecast row gives the live grade beside each letter: `up from B` or `down from S` when the coming
+  patch's own evidence moved it (`evidenceMove`, which "Biggest movers" uses too), else `live A`. A saved
+  forecast says `live A` only, and nothing after the season switch. A missing letter is “No read”. These
+  rows have no notes and no `.mv`: "What changed" lists our own moves.
+- Confidence is said once. By role the heading gives the usual level, and only a grade that differs has
+  a `.conf`. "Live results only" sets the heading only when the whole bracket rests on them. Elsewhere
+  the Confidence column shares one label when both brackets agree and names each bracket otherwise.
+  `CONF_LEVELS` holds the rankings' wording. S/A chances, fight profiles and charts stay in the card.
 - Tests read rows by class. Keep exactly two `.tier` elements per row, raid then M+, with the letter
-  as text, plus `.spec-txt`, `.cls`, `.newbadge`, `.conf`, `.mv`, `.head .hqual`, `.row[data-idx]`.
-  Keep `.metaline{display:contents}`.
+  as text, plus `.spec-txt`, `.cls`, `.newbadge`, `.head .hqual`, `.row[data-idx]`, and `.conf` and
+  `.mv` as above. Keep `.metaline{display:contents}`.
 - `.wrap` is a flex column: any new full-width child holding unbroken text needs `min-width:0`.
 - No `content-visibility` on rows: it shifts rows during a click.
 - **Touch legibility:** `title` does not exist on a phone. Every explanation in the grid needs
@@ -279,7 +287,7 @@ The UI invariants pin most of this. Read the record before you restyle anything 
   describe.
 - **Every score says what it is.** A Compare all column names its season, its PTR test or list, or
   "our estimate" (`colChip`), and an Overall resting on one bracket names that bracket (`.ovonly`).
-- The spark header and the ± threshold are read from data. Never type them in.
+- Read the ± threshold from data. Never type it in.
 
 **Reading order**
 - The bar carries the name, patch chip, search, Ladder, Compare all and the legend button. Anything
@@ -287,8 +295,9 @@ The UI invariants pin most of this. Read the record before you restyle anything 
 - While a cycle is open, launch week included, the patch chip opens the forecast view, and a section
   under the grid (`forecastSummaryHTML`) serves its letters and Blizzard's dates. Otherwise neither shows.
   Without scripts the chip leads to that section, where a grade resting on live results alone says so.
-- Caveats, the 0–100 note and the source warnings stay above the grid. On a phone the first card
-  fits the 375×812 opening screen.
+- Caveats, the 0–100 note and the source warnings stay above the grid. The caveat's visible line says
+  “not settled fact” and, for our forecast, “not a source”: only the explanation folds. On a phone the
+  first card fits the 375×812 opening screen.
 - The footer starts with sources and dates, then the feed, past seasons and credits. Do not bring
   back the old footer brand block, the Spec Finder, the gear explorer or the per-fight view.
 

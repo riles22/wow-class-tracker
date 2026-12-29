@@ -552,6 +552,35 @@
     negative lookahead in `--test-name-pattern` did not work for that: it ran the other parts' tests again.
   - *Nothing else changed.* `npm test`, CI, the deploy and the nightly run plain `node --test`, and so does this
     command with an argument, in CI or without Playwright.
+- **2026-12-29 · Simpler rankings (PR #221).** The row chart tracked live consensus even when the letters
+  were forecasts. It and the live fight profile now stay in spec details. As on Forever, a role
+  heading identifies the group once. This only changes presentation.
+  - *What left the forecast rows:* the trend chart, the fight profile, the chance of S or A, the "Changes"
+    column with its ▲▼, and the confidence of every single grade. The chances are on each spec's card and
+    in Compare all.
+  - *The live grade stays beside each forecast grade.* On this snapshot 55 of 80 letters differed from the
+    live one, and the PR's first version no longer said so. "Changes" compared today's forecast with our own
+    of December 27: Augmentation showed a red "Raid A+→A" while live was B, so the forecast was up, and Arms
+    fell from S in both brackets and showed nothing. Our own day-to-day moves stay in "What changed", with
+    their date.
+  - *"up from" and "down from" are for the patch's own evidence only*, 26 grades on 20 specs that day. The
+    rest of a gap can be our model starting at the role's average, which is not news from the patch. The rule
+    is the one "Biggest movers" had since 2026-12-25, now one function (`evidenceMove`), so the two agree.
+    A saved forecast's rows say plain "live B" in launch week: the live grade can still move after the save,
+    and that is no news in the record.
+  - *Confidence is said once per role*, because it barely varies inside one: 26 of 27 DPS were low in both
+    brackets, all 7 healers low and medium, all 6 tanks medium in M+. A grade that differs says so itself,
+    five that day. A tie takes the weaker level. A grade on live results alone is marked even when it is the
+    most common: with "Raid live only" as the tank heading, the two better supported tanks carried "low
+    confidence" and read as the doubtful ones. By class and Rank all mix the roles, so they keep the column:
+    one label when both brackets agree, one for each otherwise.
+  - *The caveat's claim is back in plain sight.* The first version put "not settled fact" and "not a source"
+    behind "How it works". Only the explanation folds now. The legend defines each level, which until then was
+    in `title` text alone, and phones have none.
+  - *The sticky stack measures the tallest role heading.* It read the first one only, and the confidence text
+    can wrap in one role and not in another.
+  - The forecast drawer pairs each chance with its baseline and shows the live grade until the season switch.
+    Its inputs expand on demand. Compare all still shows per-bracket odds and dots.
 
 ---
 
