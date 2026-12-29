@@ -2224,6 +2224,10 @@ is no ack and no workflow input. The agent restores what the source owns from HE
 if the run did read some of it (a page's `published` date, say), records the row `success`
 or `partial` with what it read. A local catch-up that keeps the nightly's manifest prints
 one such line for each source it refreshed (local-run skill, step 5).
+Since 2026-12-28 a `ratings` probe also owns the letters waiting for a second read (`pendingRatings`).
+Archon is blocked in every nightly, and until then a waiting letter could be dropped, added or
+changed there without a finding. None ever was: replayed over the ten nightlies from 2026-12-21 to
+12-28, seven of which carried 1 to 13 waiting letters, the wider hold fires on none.
 
 ### Tier lists (every `tier-list` source — currently Icy Veins / Method / Wowhead / Archon)
 *(WoWMeta was retyped to `kind: "metrics"` on 2026-07-31 — its letters clustered on player

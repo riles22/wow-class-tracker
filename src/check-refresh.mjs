@@ -1236,7 +1236,8 @@ export function checkKeptRecords(data, prevData, phases = PHASES) {
    row-drop guard and the staleness gate already resolve, never a hand-kept field list:
      · a `pages` date probe owns the registry pages it matches (every field: snapshot,
        published, seasonVerified, …);
-     · a `ratings` rows probe owns that source's letter in every bracket of every spec;
+     · a `ratings` rows probe owns that source's letter in every bracket of every spec, and
+       the letter waiting for its second read (`pendingRatings`, the two-read rule);
      · a `metrics` (or `leaderboardChecks`) probe owns every metric row it matches, whole;
      · `fightProfiles` owns spec.fightProfile for its source, `ptrDummy` spec.ptrDummy,
        and `survivability` spec.survivability.
@@ -1311,8 +1312,13 @@ export function heldData(config, data) {
     for (const probe of [req.date, req.rows]) {
       if (!probe) continue;
       if (probe.type === "ratings") {
-        for (const s of specs) for (const [bracket, letters] of Object.entries(s.ratings ?? {})) {
-          own(`rating|${s.class}|${s.spec}|${bracket}|${probe.sourceId}`, `${who(s)} ${bracket} letter`, req.key, letters?.[probe.sourceId]);
+        for (const s of specs) {
+          for (const [bracket, letters] of Object.entries(s.ratings ?? {})) {
+            own(`rating|${s.class}|${s.spec}|${bracket}|${probe.sourceId}`, `${who(s)} ${bracket} letter`, req.key, letters?.[probe.sourceId]);
+          }
+          for (const [bracket, waiting] of Object.entries(s.pendingRatings ?? {})) {
+            own(`waiting|${s.class}|${s.spec}|${bracket}|${probe.sourceId}`, `${who(s)} ${bracket} waiting letter`, req.key, waiting?.[probe.sourceId]);
+          }
         }
       } else if (probe.type === "metrics" || probe.type === "leaderboardChecks") {
         const name = nameTest(probe);

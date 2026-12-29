@@ -404,7 +404,8 @@ workflow input counts: `anomaly_ack`, `value_move_ack` or `source_churn_ack`.
   letters changed. There is no waiver: restore the label, record the
   row `partial` with the season the page shows, and let a person correct it.
 - **Degraded sources are held.** A source recorded unreachable, blocked, parse_error or skipped must
-  match the last commit exactly, dates included. If you read some of it, the row is `partial`.
+  match the last commit exactly, dates and waiting letters included. If you read some of it, the row is
+  `partial`.
 
 ### Source rules
 - **Blocked means blocked.** Never bypass a verification page, use a proxy for one, or stamp a date
