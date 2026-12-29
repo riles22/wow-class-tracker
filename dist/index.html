@@ -11,7 +11,7 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JH8pGR6p8CgDPfqS/EGTWkQPmO6xcAVtcgcBUDqK6QE=' 'sha256-U3rFNGlhEnCkpd0bb1GlBJe/uROvEd3Z1qmv3v7JbEA=' 'sha256-MBPGFm23zCrfy9bnIc6yrckMaqWfMxFdnFCQ0hbOpgQ=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JH8pGR6p8CgDPfqS/EGTWkQPmO6xcAVtcgcBUDqK6QE=' 'sha256-rEKEnQ7PZAJ64z1mG8Hxp64qLLoQOYBgwlsGj68M8VQ=' 'sha256-MBPGFm23zCrfy9bnIc6yrckMaqWfMxFdnFCQ0hbOpgQ=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
 <title>WoW Tier List · Live S2 + 12.2 PTR Forecast — Spec Tracker</title>
@@ -718,6 +718,7 @@ try {
 
   .matrix{--grade-track:minmax(92px,.7fr)}
   .matrix:not([data-forecast]){--notes-track:minmax(0,1.5fr)}
+  .matrix:not([data-forecast]):not([data-group="role"]){--notes-track:minmax(0,1.8fr)}
   .matrix:not([data-group="role"]){--role-track:40px}
   .matrix[data-group="role"] .rolecell{display:none}
   .matrix[data-forecast]{--grade-track:minmax(116px,1.4fr)}
@@ -738,7 +739,7 @@ try {
   }
   @media(min-width:760px) and (max-width:1059px){
     .matrix{--grade-track:60px}
-    .matrix:not([data-forecast]){--notes-track:minmax(0,1.3fr)}
+    .matrix:not([data-forecast])[data-group]{--notes-track:minmax(0,1.3fr)}
     .matrix[data-forecast][data-group]{--grade-track:minmax(108px,1.2fr)}
     .matrix[data-forecast]:not([data-group="role"]){--confidence-track:148px}
     .head, .row{
@@ -800,8 +801,7 @@ try {
   .mobile-label{display:none}
 
 
-
-  .notecell{font-family:var(--mono); font-size:11px; color:var(--ink-mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+  .notecell{font-family:var(--mono); font-size:11px; line-height:1.3; color:var(--ink-mute); text-wrap:balance; min-width:0}
   .head .notecell{font:inherit; color:inherit; letter-spacing:inherit}
   .notecell .ndiv{color:var(--v-mix)}
   .notecell .nup{color:var(--v-pos)}
@@ -1127,7 +1127,7 @@ try {
     .matrix[data-forecast]:not([data-group="role"]) .metaline{padding-bottom:0}
 
     .groupconf{order:1; flex-basis:100%}
-    .notecell{grid-column:2/4; grid-row:4; white-space:normal; padding:0 13px 9px 0; line-height:1.4}
+    .notecell{grid-column:2/4; grid-row:4; padding:0 13px 9px 0; line-height:1.4}
     .notecell:empty{display:none}
 
 
@@ -1638,7 +1638,7 @@ try {
       <span class="li"><span class="divmark">±</span><span>sources disagree<span class="spreadnote"> by 40+ points</span> (consensus)</span></span>
       <!-- the bands the always-visible note above the grid deliberately omits -->
       <span class="li"><span>consensus score → letter: <b>S</b> 88+ · <b>A+</b> 74 · <b>A</b> 58 · <b>B</b> 40 · <b>C</b> below</span></span>
-      <span class="li"><span><b>Confidence</b> describes the evidence behind each forecast. <b>High</b> means strong evidence, such as outside tier lists and test logs together. <b>Medium</b> means one strong kind of evidence, or several opinions together. <b>Low</b> means thin evidence, often one or two opinions. <b>Live only</b>, or live results only, is the weakest level: the estimate rests on live results alone. <b>No read</b> means there is too little evidence for an estimate. Grouped by role, the heading gives the usual level and a grade that differs says so. In the other groupings, one label covers both Raid and M+ unless they differ. Open a spec for its chance of finishing in S or A. Most specs do, so even a B can show 50% or more.</span></span>
+      <span class="li"><span><b>Confidence</b> describes the evidence behind each forecast. <b>High</b> means strong evidence, such as outside tier lists and test logs together. <b>Medium</b> means one strong kind of evidence, or several opinions together. <b>Low</b> means thin evidence, often one or two opinions. <b>Live only</b>, or live results only, is the weakest level: the estimate rests on live results alone. <b>No read</b> means there is too little evidence for an estimate. Grouped by role, the heading gives the usual level. It leaves out grades that rest on live results alone, unless they all do. Any grade at another level says so beside the letter. In the other groupings, one label covers both Raid and M+ unless they differ. Open a spec for its chance of finishing in S or A. Most specs do, so even a B can show 50% or more.</span></span>
       <span class="li livelegend"><span><span class="fc-movedkey"><b>up from</b> and <b>down from</b> mark a forecast that <span class="fcpatch">12.2</span> evidence pushed away from the live grade. </span><b>live</b> is the spec's grade today. A forecast can <span class="fc-movedkey">also </span>differ from it because every spec starts at the average for its role.<span class="fc-movedkey"> How our own forecast moved from one update to the next is in <b>What changed</b>.</span></span></span>
       <span class="li"><span>In <b>Compare all</b>, three dots mean high confidence, two medium, one low and three empty dots mean live results only.</span></span>
       <span class="lsep" aria-hidden="true"></span>
@@ -3541,21 +3541,24 @@ function noteCell(s){
   const text = [];
   const full = [];
   const str = v => v == null ? "" : String(v);   // esc()'s null rule, without the escaping
+
+  const unit = v => esc(v).replace(/ /g, "&nbsp;");
   const showMv = state.source === "consensus";
   if(s.published) for(const b of ["raid","mplus"]){
     const from = s.published[b]?.tier, to = s.consensus[b]?.tier;
     if(from === to) continue;
     const diff = `${b==="raid"?"Raid":"M+"} ${from}→${to ?? "—"}`;
     text.push(diff);
-    bits.push(esc(diff));
+    bits.push(unit(diff));
   }
   for(const b of ["raid","mplus"]){
     const mv = showMv ? s.movement?.[b] : null;
     if(!mv) continue;
     const cls = mv.delta > 0 ? "nup" : "ndown";
     const label = b==="raid"?"Raid":"M+", now = ratingFor(s,b).tier;
-    bits.push(`<span class="${cls}">${label} ${esc(mv.was)}→${esc(now)}</span>`);
-    text.push(`${label} ${str(mv.was)}→${str(now)}`);
+    const move = `${label} ${str(mv.was)}→${str(now)}`;
+    bits.push(`<span class="${cls}">${unit(move)}</span>`);
+    text.push(move);
   }
   if(!bits.length){
     for(const b of ["raid","mplus"]){
@@ -3567,7 +3570,7 @@ function noteCell(s){
       const hi = byScore[0], lo = byScore[byScore.length - 1];
       const label = b==="raid"?"Raid":"M+";
       const name = p => str(p.label || p.source);
-      bits.push(`<span class="ndiv">±</span> ${label} — ${esc(name(hi))} ${esc(hi.tier)} ↔ ${esc(name(lo))} ${esc(lo.tier)}`);
+      bits.push(`<span class="ndiv">±</span>&nbsp;${label} — ${unit(`${name(hi)} ${hi.tier}`)} ${unit(`↔ ${name(lo)} ${lo.tier}`)}`);
       text.push(`± ${label} — ${name(hi)} ${hi.tier} ↔ ${name(lo)} ${lo.tier}`);
 
       full.push(`${label}: ` + rated.map(p => `${name(p)} ${p.tier}`).join(", "));
@@ -3726,7 +3729,9 @@ function render(){
         if(mark) mark.hidden = !fcNote;
         if(body){
           body.hidden = !fcNote;
-          body.innerHTML = fcNote ? fcNote + " Open a spec for the odds of reaching S or A. Most specs do, so even a B can show 50% or more." : "";
+
+          const colors = FROZEN_FC ? "" : ` Green “up from” and red “down from” mark letters that ${esc(FC_PATCH)} evidence moved away from the live grade. A plain “live” grade can still differ, usually because of the starting average.`;
+          body.innerHTML = fcNote ? fcNote + colors + " Open a spec for the odds of reaching S or A. Most specs do, so even a B can show 50% or more." : "";
         } }
       note.innerHTML = projView
         ? fcNote

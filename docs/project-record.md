@@ -581,6 +581,15 @@
     can wrap in one role and not in another.
   - The forecast drawer pairs each chance with its baseline and shows the live grade until the season switch.
     Its inputs expand on demand. Compare all still shows per-bracket odds and dots.
+- **2026-12-29 · Ranking notes and forecast explanations (follow-up to PR #221).**
+  - At 900px, Consensus cut off 11 of 26 notes by role and all 26 by class or rank. The last
+    grade was only available on hover. Notes now wrap with each outlet beside its grade. The
+    two views with a Role column give Notes more room on wide screens.
+  - The legend explains why the tank Raid heading can say "low" even when four of six grades
+    use live results alone. Those grades set the heading only when every read in that bracket
+    relies on live results alone.
+  - "How it works" explains when patch evidence earns a green or red comparison. Saved
+    forecasts have no such comparisons, so the explanation stays out of their wording.
 
 ---
 
