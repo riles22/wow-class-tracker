@@ -515,6 +515,8 @@
   - *The rule now.* `archon-capture.mjs` puts a `cut` on each letter row: a hash of every value and parse count
     on that page. The waiting letter keeps the `cut` it was first seen in, and a later day's read confirms it
     only with another one. The same data read again changes nothing: the letter waits on, with its first date.
+    A page whose table has an unreadable number or a missing spec gives no `cut`, so it confirms nothing (review
+    of the pull request: the letters still pass there, and a damaged table would have looked like new data).
   - *Why not compare with the stored numbers,* as the checker's "unchanged" line does. Letters and numbers are
     refused apart: a DPS page with a spec missing refuses the tanks' numbers but not their letters. The stored
     numbers are then older than the waiting letter, and the same data read twice would look new.

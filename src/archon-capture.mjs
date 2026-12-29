@@ -324,11 +324,11 @@ export function checkArchonCapture(capture, { specs, sources, scales }, { config
 
   const twoStep = (was, now) => was != null && Math.abs(order.indexOf(was) - order.indexOf(now)) >= 2;
   /* Which data cut a page shows: every spec's number and parse count, the two fields the
-     "unchanged" test below compares. Not lastUpdated, which moves without new data. */
-  const cutOf = r => {
-    const rows = [...r.table.rows.values()].map(x => `${x.icon} ${x.value} ${x.n}`);
-    return rows.length ? fnv1a(rows.sort().join("\n")) : null;
-  };
+     "unchanged" test below compares. Not lastUpdated, which moves without new data. None when
+     a number is unreadable or a spec is missing: a damaged table hashes differently too, and
+     would pass for new data. */
+  const cutOf = ({ table: t }) => (t.shared.length || t.value.length || t.missing.length ? null
+    : fnv1a([...t.rows.values()].map(x => `${x.icon} ${x.value} ${x.n}`).sort().join("\n")));
   const recut = r => [...(r.table?.rows.values() ?? [])].some(x => x.n != null && x.n !== storedRow(x.spec, r.bracket, r.family)?.n);
 
   function letters(s, ok) {

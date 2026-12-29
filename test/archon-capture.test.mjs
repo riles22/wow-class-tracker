@@ -536,6 +536,12 @@ test("moved letters are listed, two-step moves marked", () => {
   assert.deepEqual(result.moves, [`mplus ${spec.spec} ${spec.class}: ${was} -> ${to} (two-step)`]);
 });
 
+const DAMAGED = {
+  "an unreadable value": lines => lines.map((l, j) => (j ? l : l.replace(/^(\S+) \S+/, "$1 ?"))),
+  "an unreadable parse count": lines => lines.map((l, j) => (j ? l : l.replace(/\S+$/, "?"))),
+  "a missing row": lines => lines.slice(1),
+  "no rows": () => []
+};
 test("letter rows name their page's data: its values and parse counts, not its date or popularity", () => {
   const cuts = capture => new Map(letterPages.map(p => {
     const mine = check(capture).ratings.filter(r => r.bracket === p.bracket && roleSpecs(p.role).some(s => s.class === r.class && s.spec === r.spec));
@@ -555,6 +561,13 @@ test("letter rows name their page's data: its values and parse counts, not its d
   assert.deepEqual([...recut].filter(([key, cut]) => cut !== first.get(key)).map(([key]) => key), ["raid DPS"]);
   const reordered = rehash({ ...base.pages[i], numbers: [...base.pages[i].numbers].reverse() });
   assert.deepEqual(cuts(withPage(base, i, reordered)), first, "nor is another row order");
+
+  // a table that cannot be read whole names no data: its letters land without a cut
+  for (const [what, numbers] of Object.entries(DAMAGED)) {
+    const damaged = cuts(withPage(base, i, rehash({ ...base.pages[i], numbers: numbers(base.pages[i].numbers) })));
+    assert.equal(damaged.get("raid DPS"), null, what);
+    assert.equal(damaged.get("raid Tank"), first.get("raid Tank"), `${what}: the other pages keep theirs`);
+  }
 });
 
 /* The case of 2026-12-28, end to end. The numbers are never merged here, as on a day when their
@@ -573,9 +586,9 @@ test("a second read across UTC midnight confirms a waiting letter only when Arch
     await write(newest, { ...await read(newest), sourceReceipts: { sources: await read("sources.json") } });
 
     const was = FIRE.ratings.raid.archon, now = scale.find(t => t !== was), i = indexOf("raid", "DPS");
-    const land = async (date, opts) => {
+    const land = async (date, opts, numbers = lines => lines) => {
       const capture = fullCapture(opts), page = capture.pages[i];
-      const result = check(withPage(capture, i, rehash({ ...page, tiers: moveIcon(page.tiers, iconOf(FIRE), now) })));
+      const result = check(withPage(capture, i, rehash({ ...page, numbers: numbers(page.numbers), tiers: moveIcon(page.tiers, iconOf(FIRE), now) })));
       const rows = path.join(root, "rows.json");
       await writeFile(rows, JSON.stringify(result.ratings));
       const { held } = await applyRatings(rows, root, date);
@@ -588,6 +601,10 @@ test("a second read across UTC midnight confirms a waiting letter only when Arch
     const same = await land("2999-01-03", { lastUpdated: "2026-10-28T12:00:00Z" });
     assert.deepEqual([same.letter, same.waits], [was, first.waits], "the same data under a later page date");
     assert.match(same.held.join("\n"), /raid Fire Mage: .* \(waiting since 2999-01-02; its data has not changed\)/);
+    for (const [what, numbers] of Object.entries(DAMAGED)) {
+      const damaged = await land("2999-01-03", {}, numbers);
+      assert.deepEqual([damaged.letter, damaged.waits], [was, first.waits], `the same data with ${what}`);
+    }
     assert.deepEqual(await land("2999-01-03", { more: 101 }), { letter: now, waits: null, held: [] }, "new data");
   } finally {
     await rm(root, { recursive: true, force: true });
