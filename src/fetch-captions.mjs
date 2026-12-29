@@ -22,7 +22,7 @@
    kept, and the unread ones are named so that the run can queue those worth reading.
    Exit 1: bad usage, or no yt-dlp. */
 
-import { readFile, writeFile, mkdir, access, rename } from "node:fs/promises";
+import { readFile, writeFile, mkdir, access, rename, rm } from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -116,15 +116,16 @@ export async function fetchCaptions(dir, ids, { run = ytDlp, pause = 4000, log =
     if (saved && readsTranslated((captions.events ?? []).map(e => (e.segs ?? []).map(s => s.utf8 ?? "").join("")))) {
       outcome = { status: "translated", why: `the lines of ${path.basename(file)} break like a machine translation` };
     }
-    const result = { id, fetched: !saved, ...outcome };
+    const result = { id, fetched: !saved, ...outcome }, textFile = path.join(dir, `${id}.txt`);
+    if (outcome.status === "translated") await rm(textFile, { force: true }); // an earlier version may have written it
     if (outcome.status === "landed") {
       const text = flattenCaptions(captions);
       result.minutes = Math.ceil(Number(/\[(\d+)\][^\n]*\n$/.exec(text)?.[1] ?? 0) / 60);
       result.chars = text.length;
-      await writeFile(path.join(dir, `${id}.txt`), text);
+      await writeFile(textFile, text);
     }
     results.push(result);
-    log(result.status === "landed" ? `✓ ${id}: ${result.chars} characters, about ${result.minutes} minutes (${saved ? "file already here" : "track " + result.track}) → ${path.join(dir, id + ".txt")}`
+    log(result.status === "landed" ? `✓ ${id}: ${result.chars} characters, about ${result.minutes} minutes (${saved ? "file already here" : "track " + result.track}) → ${textFile}`
       : result.status === "none" ? `- ${id}: no captions. ${result.why}`
       : result.status === "translated" ? `- ${id}: not the original English. ${result.why}. No text saved: write no read from it, and queue it if it is worth reading`
       : `✗ ${id}: refused`);

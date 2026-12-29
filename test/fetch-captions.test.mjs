@@ -78,11 +78,12 @@ test("a saved file whose lines break like a translation is not flattened", () =>
   const line = (utf8, i) => ({ tStartMs: i * 3000, segs: [{ utf8 }] }), log = [];
   const translated = { events: Array.from({ length: 100 }, (_, i) => line(i % 20 ? "a clear statement about" : ", which is strong", i)) };
   await writeFile(path.join(dir, `${ONE}.en.json3`), JSON.stringify(translated));
+  await writeFile(path.join(dir, `${ONE}.txt`), "[0] what the script made of it before it knew\n");
   const { results, stopped } = await fetchCaptions(dir, [ONE], { run: () => assert.fail("a saved file is never fetched again"), pause: 0, log: l => log.push(l) });
   assert.equal(stopped, false);
   assert.equal(results[0].status, "translated");
   assert.match(log[0], /break like a machine translation/);
-  assert.deepEqual(await readdir(dir), [`${ONE}.en.json3`]);
+  assert.deepEqual(await readdir(dir), [`${ONE}.en.json3`], "text from an earlier run goes too");
 }));
 
 test("a refused track list ends the run too, and the video's own words cannot", () => inFolder(async dir => {
