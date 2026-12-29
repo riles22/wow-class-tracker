@@ -512,8 +512,9 @@
     takes the creator's own English subtitles, else `en-orig`, else `en` when nothing translated it. A
     video with only a translation is named and nothing is saved. A file the browser lane saved is judged
     by how its lines break, and the nightly's summary names such a transcript under `notOriginal`.
-  - *Not done:* the eight reads stand as they were, for the owner to decide. No caption was downloaded to
-    test this. The measurements are in watch-creators' `reference/captions.md`, the last section.
+  - *Checked live* with two caption requests the owner allowed, 1NlIHBC-gh8 and yYMvIw1Arn8. Both landed at
+    the first try, and all eight reads hold up against the original words, so none was changed. The
+    measurements are in watch-creators' `reference/captions.md`, the last section.
 - **2026-12-25: where that day's audit went** (`docs/audit-2026-12-25.md`). The owner approved its list, its own
   pick for every open decision, and doing all of it at once instead of on the dates it proposed. Eleven parts
   were built apart, and a second agent tried to break each one. The evidence quotes private visit and search

@@ -215,7 +215,11 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
   So the script can only report it, under `notOriginal` in the summary.
 - **Whether translations cause the 429s is likely but not proven.** All eight refused videos above
   were translations, and 41 of the 43 saved files are originals. But four translations landed too. The
-  Forever tracker asks for `en-orig` on the same PC and met no 429 from 12-14 to 12-28. Keep the one
-  probe and the stop, and compare after a few weeks of asking for `en-orig`.
+  Forever tracker asks for `en-orig` on the same PC and met no 429 from 12-14 to 12-28. The first two
+  requests of this script for `en-orig` landed as well (12-29, about 02:28 UTC), under two hours after
+  that day's 429. Keep the one probe and the stop, and compare after a few weeks.
+- **What it cost.** The eight live reads taken from 1NlIHBC-gh8 and yYMvIw1Arn8 were compared with the
+  original on 12-28 and hold up. Both runs had seen that the text was a translation and kept only
+  the clear statements.
 - **Limit.** `en-orig` is what YouTube heard in the English audio. For a creator who speaks another
   language it would be an English dub. No registered creator is known to.
