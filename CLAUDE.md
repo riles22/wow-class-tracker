@@ -60,6 +60,7 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 - `npm test` runs validation, unit tests and the build smoke test. `npm run test:quiet` is the
   same suite with a compact report: prefer it, and read the names of skipped cases and the line
   saying whether the UI invariants ran. Treat any pass or skip count written down as stale.
+  Locally it splits the slowest files into parts (`src/run-tests.mjs`); with an argument it runs plain `node --test`.
 - `npm run build`, then `npm run serve` (http://localhost:8317; `src/serve.mjs` allowlists pages).
   **Rebuild after a data edit before testing.** Never edit `dist/` by hand. A branch that outlives a
   nightly conflicts there: merge master, run the build and commit the result.
@@ -406,7 +407,8 @@ workflow input counts: `anomaly_ack`, `value_move_ack` or `source_churn_ack`.
   letters changed. There is no waiver: restore the label, record the
   row `partial` with the season the page shows, and let a person correct it.
 - **Degraded sources are held.** A source recorded unreachable, blocked, parse_error or skipped must
-  match the last commit exactly, dates included. If you read some of it, the row is `partial`.
+  match the last commit exactly, dates and waiting letters included. If you read some of it, the row is
+  `partial`.
 
 ### Source rules
 - **Blocked means blocked.** Never bypass a verification page, use a proxy for one, or stamp a date

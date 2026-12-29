@@ -538,6 +538,20 @@
     waiting without a `cut` takes one from the next read and is confirmed by the one after.
   - *The gates are unchanged.* Archon is blocked in the nightly, so its letters must equal the last commit
     there. `gates:local` compares stored letters and cannot see how one was confirmed, so the merge holds the rule.
+- **2026-12-28: `npm run test:quiet` splits the slowest test files** (owner order that day, `src/run-tests.mjs`).
+  `node --test` runs files side by side but the tests in a file one by one, so `ui-invariants` set the time.
+  - *Measured* one after the other on the owner's PC (16 logical cores, nothing else running): 146 s plain, 72 s
+    split. Firefox took 111 s, WebKit 79 s. Memory in use rose by 4.2 GB at most (Firefox 7.2 GB). Each engine
+    ran the same tests as the plain run, subtests included, with the same outcomes.
+  - *More would not help.* The processor is the limit for all but the last seconds. Fifteen processes took as long
+    as eleven and twice the memory; starting other long files early saved two seconds.
+  - *After `ui-invariants` the slowest was `landing-ui`* (79 s by itself for 7 tests), then `validate` (55 s).
+    Both are split too. Two of the `landing-ui` tests came from a loop, which a name list cannot take apart, so
+    they are declared by name now.
+  - *The last part is told what to skip*, not what to run, so a new or generated name can never be left out. A
+    negative lookahead in `--test-name-pattern` did not work for that: it ran the other parts' tests again.
+  - *Nothing else changed.* `npm test`, CI, the deploy and the nightly run plain `node --test`, and so does this
+    command with an argument, in CI or without Playwright.
 - **2026-12-29 · Simpler rankings.** The row chart tracked live consensus even when the letters
   were forecasts. It and the live fight profile now stay in spec details. As on Forever, a role
   heading identifies the group once. The grid keeps the two grades, score and changes together.
@@ -2219,6 +2233,10 @@ is no ack and no workflow input. The agent restores what the source owns from HE
 if the run did read some of it (a page's `published` date, say), records the row `success`
 or `partial` with what it read. A local catch-up that keeps the nightly's manifest prints
 one such line for each source it refreshed (local-run skill, step 5).
+Since 2026-12-28 a `ratings` probe also owns the letters waiting for a second read (`pendingRatings`).
+Archon is blocked in every nightly, and until then a waiting letter could be dropped, added or
+changed there without a finding. None ever was: replayed over the ten nightlies from 2026-12-21 to
+12-28, seven of which carried 1 to 13 waiting letters, the wider hold fires on none.
 
 ### Tier lists (every `tier-list` source — currently Icy Veins / Method / Wowhead / Archon)
 *(WoWMeta was retyped to `kind: "metrics"` on 2026-07-31 — its letters clustered on player
