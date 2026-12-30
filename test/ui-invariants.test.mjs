@@ -623,7 +623,7 @@ ui("a site already on the next season keeps its final letters, dated as such, in
   });
   assert.equal(planted.dates, "final Dec 10");
   const heading = await page.locator("#matrix .grouphdr").evaluateAll((els, role) => els.find(el => el.textContent.includes(`Live ${role} tier list`)).textContent, planted.role);
-  assert.match(heading, /final Dec 10/);
+  assert.match(heading, /final Dec\s10/);
   assert.doesNotMatch(heading, /Dec 28/, "the new list's date is not these letters' date");
   const card = await page.evaluate(({ cls, spec, name }) => {
     const row = [...new DOMParser().parseFromString(shortCardHTML(SPECS.find(s => s.class === cls && s.spec === spec)), "text/html").querySelectorAll(".srcratings tr")].find(tr => tr.querySelector("th").textContent === name);
@@ -1528,7 +1528,7 @@ ui("a list for the coming patch stands in the forecast under its own name, and n
   if (phases.ptr && !phases.ptrSunset) {
     await pickSource(page, "projection");
     const row = page.locator(`.row[data-idx="${index}"]`);
-    assert.match(await row.locator(".others").innerText(), /^Fixture list (?:raid )?D/, "its own letter, under its own name");
+    assert.match(await row.locator(".others").innerText(), /(?:^|, )Fixture list (?:raid )?D/, "its own letter, under its own name");
     assert.match(await page.locator("#others-note").textContent(), /Who has ranked .*Fixture list raid, Jan 1/);
     for (const other of await page.locator(`.row:not([data-idx="${index}"]) .others`).allInnerTexts()) assert.doesNotMatch(other, /Fixture list/, "a spec the list leaves out says nothing of it");
     assert.doesNotMatch(await page.locator("#others-note").innerText(), /No .* list yet: Fixture/);
@@ -2275,12 +2275,13 @@ ui("Compare all distinguishes 'no such measurement' from 'not fetched', and era-
   const cols = () => page.$$eval("table.alltab thead tr:first-child th", th => th.map(x => x.dataset.k || "nm"));
   const live = await cols(), { meta } = payload();
   assert.ok(!live.some(k => ["projection", "c:delta", "c:takes", "c:notes", "m:ptr", "icyveins-ptr"].includes(k)), `the live table keeps to the live patch: ${live.join(" ")}`);
-  assert.ok(live.includes("consensus") && live.includes("icyveins"), "live-era columns remain");
+  const lists = await page.evaluate(() => ({ all: TIER_SOURCES.map(s => s.id), live: liveLists().filter(s => countsIn(s, "raid")).map(s => s.id), next: hasForecastView() ? nextLists().map(l => l.src.id) : [] }));
+  assert.ok(live.includes("consensus") && lists.live.length && lists.live.every(id => live.includes(id)), "live-era columns remain");
   if (!meta.phases.ptr && !meta.frozenForecast) return;
   await page.click('#all-era [data-aera="ptr"]');
   const forecast = await cols();
   assert.ok(forecast.includes("projection"), "the forecast is one press away, also as the saved record of a closed cycle");
-  assert.ok(!forecast.includes("icyveins") && !forecast.includes("m:simc"), "without the live lists and ranks beside it");
+  assert.ok(!forecast.some(k => lists.all.includes(k) && !lists.next.includes(k)) && !forecast.includes("m:simc"), "without the live lists and ranks beside it");
 });
 
 ui("Compare all sorts tiers by scale score, not alphabetically", async page => {
@@ -2348,7 +2349,7 @@ test("a registered next-season list says which season it ranks in the footer, th
       assert.deepEqual([await rows.count(), await head.count()], [0, 0], "with no cycle open its letters stand nowhere beside the live ones");
       return t.diagnostic("no PTR cycle is open: only the footer names the list");
     }
-    const said = (await rows.textContent()).replace(/\s+/g, " ");
+    const said = (await rows.last().textContent()).replace(/\s+/g, " "); // the site's own list may have moved on too
     assert.ok(said.includes(`${short} Mythic+ A`), said);
     await page.keyboard.press("Escape");
     await pickSource(page, "consensus");
@@ -2785,8 +2786,8 @@ test("the drawer names a letter that waits for its second read", skipOpts, async
     await page.goto("file://" + DIST);
     await page.waitForFunction(pageStarted, null, { timeout: 15000 });
     const text = await page.evaluate(() => {
-      const s = SPECS.find(x => x.ratings?.raid?.archon);
-      s.pendingRatings = { raid: { archon: { tier: "Z", seen: "2030-01-02" } } };
+      const { id } = liveLists().find(src => countsIn(src, "raid")), s = SPECS.find(x => countedLetter(x, "raid", id));
+      s.pendingRatings = { raid: { [id]: { tier: "Z", seen: "2030-01-02" } } };
       return new DOMParser().parseFromString(shortCardHTML(s), "text/html").body.textContent;
     });
     assert.match(text, /showed Z on Jan 2, counts if the next day agrees/);
@@ -2813,8 +2814,9 @@ ui("the live card opens on every site's letter and its list's date, with the res
         const vote = votes.find(v => v.source === src.id), [letter, href, says] = rows.get(src.name)[at];
         if (!vote) { assert.match(letter, /^(–|TBD)$/, `${who} ${b}: ${src.name} has no vote`); continue; }
         const mine = src.pages.filter(p => p.bracket === b && !p.ancillary), page = mine.find(p => p.role === s.role) ?? mine.find(p => p.role === "All" || p.role == null);
-        assert.deepEqual([letter, href], [vote.tier, page.url], `${who} ${b}: ${src.name}'s letter, linked to its list`);
-        assert.ok(says.includes(day(page.published ?? page.snapshot)), `${who} ${b}: ${src.name} is dated: "${says}"`);
+        const final = vote.lane === "frozen"; // saved when the site moved to the next season: its page shows other letters now
+        assert.deepEqual([letter, href], [vote.tier, final ? null : page.url], `${who} ${b}: ${src.name}'s letter, linked to its list`);
+        assert.ok(says.includes(final ? `final ${day(vote.frozenAsOf)}` : day(page.published ?? page.snapshot)), `${who} ${b}: ${src.name} is dated: "${says}"`);
       }
       assert.ok(votes.every(v => data.sources.some(x => x.id === v.source && rows.has(x.name))), `${who} ${b}: every vote has its row`);
     });
@@ -3058,6 +3060,7 @@ for (const [patch, liveSeason, date, projectionVersion, ptr = null] of [
       });
       assert.ok(reads.includes(`Each creator's newest read as of ${date} is one input to our ${patch} forecast`), reads.slice(0, 300));
 
+      await waitForShortCard(page); // an opening card has no visible text yet
       assert.doesNotMatch(await page.locator(".row.open .sc tr:first-child th").first().innerText(), /saved/i, "the first line of the sum is its starting point");
       assert.match(await page.locator(".row.open .sc .avgrow th").first().innerText(), new RegExp(`^Our estimate, saved ${date}, `));
       assert.equal(await page.locator(".row.open .sc h3").filter({ hasText: "Who else has ranked it" }).count(), ptr ? 1 : 0, "no heading over nothing");
@@ -5052,8 +5055,8 @@ const pickPatch = async (page, aera) => {
 };
 ui("Compare all: its patch switch moves the page's, and each patch draws its own columns", async page => {
   const data = payload(), frozen = switched(data.meta);
-  const listsFor = b => data.sources.filter(s => s.kind === "tier-list" && (s.era ?? "live") === "live" && s.pages.some(p => p.bracket === b && !p.ancillary)).map(s => s.id);
-  await page.evaluate(cycle => { PHASE.ptr = cycle; PHASE.ptrSunset = false; setView(false); syncControls(); render(); }, ALL_CYCLE);
+  const listsFor = b => data.sources.filter(x => data.specs.some(s => s.consensus?.[b]?.perSource?.some(v => v.source === x.id))).map(x => x.id);
+  const next = await page.evaluate(cycle => { PHASE.ptr = cycle; PHASE.ptrSunset = false; setView(false); syncControls(); render(); return nextLists().map(l => l.src.id); }, ALL_CYCLE);
   await page.click("#allbtn");
   const pressed = () => page.$eval('#all-era button[aria-pressed="true"]', b => b.dataset.aera);
   assert.deepEqual(await page.locator("#all-era button").allTextContents(), await page.locator("#srcseg button").allTextContents(), "the same two choices, in the same words, as the page's own");
@@ -5068,7 +5071,7 @@ ui("Compare all: its patch switch moves the page's, and each patch draws its own
   const forecast = await allCols(page);
   assert.deepEqual(forecast.slice(0, frozen ? 2 : 5), frozen ? ["nm", "overall"] : ["nm", "overall", "raid.consensus", "raid.projection", "raid.c:delta"], "today, then our estimate, then the change");
   for (const k of ["c:takes", "c:notes", "c:bugs"]) assert.ok(forecast.includes(k), `the forecast draws ${k}`);
-  assert.ok(!forecast.some(k => k === "m:wcl" || listsFor("raid").some(id => k.endsWith("." + id))), `no live list or rank in it: ${forecast.join(" ")}`);
+  assert.ok(!forecast.some(k => k === "m:wcl" || listsFor("raid").some(id => !next.includes(id) && k.endsWith("." + id))), `no live list or rank in it: ${forecast.join(" ")}`);
   // The page behind the table moved with it.
   const behind = await page.evaluate(() => ({ pressed: document.querySelector('#srcseg button[aria-pressed="true"]')?.dataset.source, hash: location.hash }));
   assert.equal(behind.pressed, "projection", "the page's own switch shows the same patch");

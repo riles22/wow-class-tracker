@@ -11,7 +11,7 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JH8pGR6p8CgDPfqS/EGTWkQPmO6xcAVtcgcBUDqK6QE=' 'sha256-zictTPL+Mpjbb7eHOEOh/D9a4pT+YeBYrrjq/XlaX6w=' 'sha256-MBPGFm23zCrfy9bnIc6yrckMaqWfMxFdnFCQ0hbOpgQ=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JH8pGR6p8CgDPfqS/EGTWkQPmO6xcAVtcgcBUDqK6QE=' 'sha256-KmaFgu/odf4UQOa1ZFu6IKF+ruiCAKg9AV1X9W4L/Og=' 'sha256-MBPGFm23zCrfy9bnIc6yrckMaqWfMxFdnFCQ0hbOpgQ=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
 <title>WoW Tier List · Live S2 + 12.2 PTR Forecast — Spec Tracker</title>
@@ -750,6 +750,7 @@ try {
 
   .matrix[data-forecast][data-switched]{--now:initial !important; --span:2}
   .hcol, .hsort[data-b]{justify-content:center; text-align:center}
+  .grouphdr .gd.fin{white-space:normal; line-height:1.25} /* "final Dec 30" is wider than its column */
   .hsort .hold{flex-basis:100%; color:var(--gold)}
   .ovhead{justify-self:end; margin-right:14px}
   .ovcell{justify-self:end; margin-right:14px; text-align:right; min-width:0}
@@ -4138,7 +4139,7 @@ function groupHTML(group, members, view, usual){
   if(view.forecast) return `<div class="grouphdr">${title}${groupConfidence(usual)}${view.others ? `<span class="gplace">${placesHeading(members)}</span>` : ""}</div>`;
   const late = (src, b) => listOutdated(src, b, role) ? " old" : "";
   const dates = ["raid","mplus"].map(b=>`<span class="gd gdl" data-b="${b}">list dated</span>${
-    view.lists.map(src=>`<span class="gd${late(src,b)}" data-b="${b}">${esc(listDateWords(src, b, role))}</span>`).join("")}`).join("");
+    view.lists.map(src=>`<span class="gd${late(src,b)}${finalVote(src,b,role) ? " fin" : ""}" data-b="${b}">${esc(listDateWords(src, b, role)).replace(/ (\d+)$/, "&nbsp;$1")}</span>`).join("")}`).join("");
   const shown = ["raid","mplus"].filter(b=>state.show === "both" || state.show === b);
   const phone = view.lists.map(src=>{
     const words = [...new Set(shown.map(b=>listDateWords(src, b, role)))];
