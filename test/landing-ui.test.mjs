@@ -56,7 +56,7 @@ test("the linked consensus table works before the payload and preserves keyboard
     };
   });
   await page.goto(site.url, { waitUntil: "commit" });
-  const link = page.locator(".sgrid a").first();
+  const link = page.locator(".sgrid tbody a").first();
   await link.waitFor({ state: "visible", timeout: 6000 });
   assert.ok((await link.boundingBox()).y < 844, "a spec can be read before the data script arrives");
   assert.equal(await page.locator(".controls").isVisible(), false);
@@ -117,7 +117,7 @@ test("the grid and a card's grades work before the last script, and its notes fi
   const waiting = await page.locator(".row .drawer-grid > :last-child").allTextContents();
   assert.equal(waiting.length, 2);
   for (const text of waiting) assert.match(text, /^Loading this spec’s notes\./, "a card says its notes are on the way");
-  assert.ok(await page.locator(".row.open .drawer-grid > :first-child .srcbreak").first().isVisible(), "its grades are there already");
+  assert.ok(await page.locator(".row.open .sc .srcratings").first().isVisible(), "its grades are there already");
   assert.equal(await page.locator("#buildfeed .srcitem").count(), 0);
   // A NEW badge pressed in the gap opens its card now and shows its item once the text is in.
   const badged = await page.evaluate(() => [...document.querySelectorAll(".row")].findIndex((row, i) => i > 1 && row.querySelector(".newbadge")));

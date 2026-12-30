@@ -132,7 +132,7 @@ come. Both are expected, until 14 days after the switch.
 - `test/normalize.test.mjs`: the test named in "Test edits", launch row.
 - The launch wording in the prompts and skills ("Text that names the season", launch column).
 
-*Check:* `npm run validate`, `npm run build`, `npm run test:quiet`; the page's patch chip and stamp say
+*Check:* `npm run validate`, `npm run build`, `npm run test:quiet`; the page's patch switch and stamp say
 12.2 without "PTR"; an opened spec card nowhere calls 12.2 "not live"; `node src/check-refresh.mjs --age`
 no longer lists `live-patch-label`.
 

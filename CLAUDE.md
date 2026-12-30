@@ -165,8 +165,8 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
 
 ### `data/scales.json`
 - Each scale maps tiers onto one 0–100 axis. Consensus is the plain mean of the lists that count,
-  mapped through `consensus.bands`; ± shows when the spread is at least `spreadThreshold` (40).
-  A bracket with no letters at all fails validation.
+  mapped through `consensus.bands`. `spreadThreshold` (40) flags a wide spread in the payload; the rows
+  show every list's letter instead of a mark. A bracket with no letters at all fails validation.
 - **Two-read rule** (`consensus.twoReadSources`, Archon only): a new letter is stored once two
   days' reads agree. Until then `apply-ratings.mjs` keeps the letter in force and writes the new one
   to `pendingRatings`, which the pages show. A season change is exempt. Never edit it by hand.
@@ -233,7 +233,7 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
   this cycle ranks them. `EXPERT_QUORUM` = 3 now serves only the outlook arrow and the older models.
   `MIN_RANK_N` is 10.
 - **"No read" is only for a cell with no input at all** (`hasForecast`; `forecastOf` on the page). One
-  resting on live results alone is `prior-only`, labeled “Live only” in rankings and ○○○ in Compare all. The printed score is spread out to show
+  resting on live results alone is `prior-only`, labeled “live results only”. The printed score is spread out to show
   an order; the chance of ending up S or A comes from the unspread one, to the nearest 5%. Most specs do
   end up there, so a B can show 50% or more: every place that explains the chance says so.
 - Four others run unpublished: v17 (`former`), v15 (`rival`), v16 (`trial`) and v13 (`shadow`). The
@@ -266,62 +266,79 @@ never feed scoring. A frozen snapshot's saved scores are never edited.
 The UI invariants pin most of this. Read the record before you restyle anything here.
 
 **Grid and cards**
-- By role the grid has seven columns: rank, spec, class, overall, the two grades and the chevron. Live
-  views add Notes from 860px. Long notes wrap so every grade stays visible. Grouping by class or ranking all
-  adds Role, and Confidence in the forecast.
-  Below 760px rows are cards. Header, cells and tracks must match in every view.
-- A forecast row gives the live grade beside each letter: `up from B` or `down from S` when the coming
-  patch's own evidence moved it (`evidenceMove`, which "Biggest movers" uses too), else `live A`. A saved
-  forecast says `live A` only, and nothing after the season switch. A missing letter is “No read”. These
-  rows have no notes and no `.mv`: "What changed" lists our own moves.
+- **One patch switch** (`#srcseg`: Live | forecast) moves the letters, the cards and Compare all together,
+  and a second (`#showseg`) picks Raid, M+ or both. Nothing else may pick a patch: three controls once did,
+  and could disagree. `setView` is the only way in.
+- **Every site has its own column** (owner decision 2026-12-29), for raid and again for M+: the average with
+  its score, then one plain letter a site, read off the votes the average counted. The role heading dates
+  each list, and an outdated one is said to be. A list that counts nowhere has no column. A site already on
+  the next season keeps its final letters, dated “final” and without a link.
+- A forecast row gives today's letter, our estimate (dashed, with its score), then `▲ up` or `▼ down` only
+  where the coming patch's own evidence moved it (`evidenceMove`, which "Biggest movers" uses too). Beside
+  them stand the places creators and next-season lists gave the spec. A missing letter is “No read”. After the
+  season switch today's letters go, because they are another season's. "What changed" lists our own moves.
 - Confidence is said once. By role the heading gives the usual level, and only a grade that differs has
-  a `.conf`. "Live results only" sets the heading only when the whole bracket rests on them. Elsewhere
-  the Confidence column shares one label when both brackets agree and names each bracket otherwise.
-  `CONF_LEVELS` holds the rankings' wording. S/A chances, fight profiles and charts stay in the card.
+  a `.conf`; in the other groupings every grade has one. "Live results only" sets the heading only when the
+  whole bracket rests on them. `CONF_LEVELS` holds the wording. S/A chances, fight profiles and charts stay
+  in the card.
+- From 1060px class and role have columns, below that they stand under the name, and under 760px rows are
+  cards. Header, role heading and rows share one set of tracks in every view, and no label, date or letter
+  may touch the next: a test measures both.
 - Tests read rows by class. Keep exactly two `.tier` elements per row, raid then M+, with the letter
-  as text, plus `.spec-txt`, `.cls`, `.newbadge`, `.head .hqual`, `.row[data-idx]`, and `.conf` and
-  `.mv` as above. Keep `.metaline{display:contents}`.
+  as text, plus `.spec-txt`, `.cls`, `.newbadge`, `.head .hqual`, `.row[data-idx]`, and `.conf`
+  as above. Sites' letters are `.sl`, never `.tier`. Keep `.metaline{display:contents}` from 760px up.
 - `.wrap` is a flex column: any new full-width child holding unbroken text needs `min-width:0`.
 - No `content-visibility` on rows: it shifts rows during a click.
 - **Touch legibility:** `title` does not exist on a phone. Every explanation in the grid needs
-  visible text too, and the column qualifier (`.hqual`, `.mtag`) must name the patch the letters
+  visible text too, and the column qualifier (`.hqual`, `.mqual`) must name the patch the letters
   describe.
+- **Compare all opens on the table behind it**: the same patch, ranking, order, roles and letters, with more
+  columns. Logs, sims and player numbers need Raid or M+ picked, because each measures one ranking.
 - **Every score says what it is.** A Compare all column names its season, its PTR test or list, or
   "our estimate" (`colChip`), and an Overall resting on one bracket names that bracket (`.ovonly`).
-- Read the ± threshold from data. Never type it in.
 
 **Reading order**
-- The bar carries the name, patch chip, search, Ladder, Compare all and the legend button. Anything
-  added there must not cost it a second row at 1440, 1024, 375 or 320px.
-- While a cycle is open, launch week included, the patch chip opens the forecast view, and a section
-  under the grid (`forecastSummaryHTML`) serves its letters and Blizzard's dates. Otherwise neither shows.
-  Without scripts the chip leads to that section, where a grade resting on live results alone says so.
-- Caveats, the 0–100 note and the source warnings stay above the grid. The caveat's visible line says
-  “not settled fact” and, for our forecast, “not a source”: only the explanation folds. On a phone the
+- The bar carries the name, search, Ladder, Compare all and the legend button, and between cycles a chip
+  naming the patch. Anything added there must not cost it a second row at 1440, 1024, 375 or 320px.
+- While a cycle is open, launch week included, a section under the grid (`forecastSummaryHTML`) serves the
+  forecast's letters and Blizzard's dates. Without scripts the served table's caption leads to it, and a
+  grade there resting on live results alone says so.
+- Caveats, the score note and the source warnings stay above the grid. The forecast's caveat says
+  “not settled fact” and “not a source” in its visible line: only the explanation folds. The live table shows
+  nothing from the test realm: "Biggest movers" and each live card's PTR part carry their own caveat.
+  The forecast also says who has ranked the coming patch and which sites have not. On a phone the
   first card fits the 375×812 opening screen.
 - The footer starts with sources and dates, then the feed, past seasons and credits. Do not bring
   back the old footer brand block, the Spec Finder, the gear explorer or the per-fight view.
 
 **Drawer**
-- Sections are folded but present in the page, so find-in-page reaches them. Source ratings opens by
-  default; with a cycle open, so do its changes and new tier set.
+- A card opens short (owner decision 2026-12-29). Live: every site's letter for raid and M+, with its list's
+  date, and how firm each average is. Forecast: the estimate as a sum that adds up, and who else has ranked
+  the spec. **Full details** holds the older, longer card, and stays as the reader left it.
+- Sections are folded but present in the page, so find-in-page reaches them. With a cycle open, its changes
+  and new tier set are open inside Full details. NEW and BUG open it by themselves.
 - Opinions run newest first. The build (`src/opinions.mjs`) leaves out live ones from before the season,
   but a spec keeps its newest, and cuts our own remarks from the rest.
-- Era views place feed entries and bugs by realm (`feedEntryShown`). The live view hides PTR
-  entries, Both shows everything, and the PTR view shows the cycle only, with our forecast as the
-  columns. A closed cycle's PTR numbers say they were measured before this one.
+- Cards place feed entries and bugs by realm (`feedEntryShown`). A live card shows both patches, and a
+  forecast card the coming one only. `state.era` "live", which hides everything from the test realm, is
+  reached only by an old link or between cycles. A closed cycle's PTR numbers say they were measured before
+  this one.
 - NEW opens the drawer on the exact entry. A post reaching more than 20 specs badges nobody.
 
 **State**
-- Deep links use the hash: `#spec=`, `cmp=`, `view=`, `era=`, `src=`, `fresh=`. An unknown value, or
-  an old `fight=`, is ignored and the rest still applies. Only `landOn` scrolls to an opened spec.
+- Deep links use the hash: `#spec=`, `cmp=`, `view=`, `era=`, `src=`, `show=`, `fresh=`. An unknown value,
+  or an old `fight=`, is ignored and the rest still applies. Links from before the one switch keep their
+  meaning: `src=<site>` sorts by that site's column, and `era=ptr` opens the forecast. Only `landOn`
+  scrolls to an opened spec.
 - The three overlays are correct dialogs, and ignoring `prefers-reduced-motion` is deliberate (the
   page has its own switch). Both were reported as bugs once; do not "fix" them.
 - Top, Close all and the compare tray float over the page. `clearFloats` scrolls a focused control
   clear of them, and a button that hides itself hands keyboard focus on. After a click or tap, Close
   all hands it to the card across the middle of the window, and that card must not move: all above it
   folds at once, with one scroll to make up for it.
-- **Exclude outdated lists** is a view. It never changes the published grades, history or forecast.
+- **Leave out outdated lists** is a view. It never changes the published grades, history or forecast, and
+  strikes the letters it leaves out. In the forecast the same switch leaves out creators' rankings from
+  before a spec's latest tuning, and changes no estimate.
 
 **Page start**
 - Content under the bar is hidden until the script has drawn the grid and the fonts are in (at most
