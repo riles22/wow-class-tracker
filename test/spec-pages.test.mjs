@@ -154,7 +154,7 @@ test("every spec has exactly one page, its letters are the payload's, and the si
       assert.doesNotMatch(page, /<script|__[A-Z_]+__|\r/);
       assert.equal(page.match(/<h1>/g)?.length, 1);
       assertGameSwitch(page, file, "Forever");
-      assert.ok(page.includes(`../#era=live&amp;role=${role}`));
+      assert.ok(page.includes(`../#role=${role}`));
       assert.equal(page.includes(`"../#src=projection&amp;era=ptr&amp;role=${role}"`), 
         Boolean(forecastLabel(plan.map(p => p.spec).filter(s => s.role === role), PHASES)), `${file}: the forecast link follows the cycle`);
       const grade = published.meta.forecastReport;

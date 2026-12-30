@@ -590,6 +590,47 @@
     relies on live results alone.
   - "How it works" explains when patch evidence earns a green or red comparison. Saved
     forecasts have no such comparisons, so the explanation stays out of their wording.
+- **2026-12-29 · Every site's letter in the row, one patch switch and a short card (owner request).** The owner
+  was still confused by the forecast, "especially when looking at the table and then the compare all section",
+  and found the Forever tracker easier to read because its table shows what each source says. Two decisions
+  were put to them with mockups: letters in every row (chosen over a two-line row and over letters in the card
+  only), and one patch switch in place of three controls. This reopens "New comparison features and a new card
+  design for phones" on the audit of December 25's "Leave alone" list.
+  - *What confused.* The table and Compare all described different things under the same words. Compare all
+    opened on raid alone with the roles mixed, so its top specs were not the table's; it put the live average,
+    the forecast and an outlook arrow side by side, and in about a quarter of the cells the arrow pointed away
+    from the estimate, which never read it. In the table a site's letters needed a menu, one site at a time.
+    Three controls picked a patch (View, Era and the gold chip), and two of them could disagree: 12.2 cards
+    under 12.1 letters.
+  - *A column a site.* The letters come from the votes the average counted (`perSource`), so a column cannot
+    show a letter the average left out. A list that has moved to the next season has no column. The dates moved
+    into the role headings, since a site can update its healers and leave its tanks. With every letter in
+    view, the ± mark and the Notes column said nothing new, and both went. `spreadThreshold` stays in the data.
+  - *Raid / M+ / Both.* Ten letters a row is the densest this table has been. One tap cuts it to five, which is
+    Forever's table.
+  - *The forecast row is three plain columns:* today, our estimate, and what the coming patch's evidence did.
+    "live B" and "up from B" inside one cell became a column and a mark. Our letters are dashed everywhere, so
+    none passes for a published one. "Tied 5th of 24" replaced nothing: the places creators gave were only in
+    their notes. Equal places are stored as their middle, and are printed as the tie they are.
+  - *Who has not ranked it.* The forecast names the sites with no list for the coming patch. The switch that
+    leaves out outdated lists leaves out creators' rankings older than a spec's latest tuning there. The
+    estimate itself does not change: it already counts such a read for half.
+  - *The short card.* The older card opened on a column of folded sections. The estimate is now a sum (average for the role,
+    then each kind of evidence, then the total), which adds up exactly because the model reports whole points.
+    Blizzard's buffs and nerfs are counted there with the reason the estimate does not read them, said only
+    where the two point apart.
+  - *Compare all* is the same table with more columns. "Change" calls a letter up or down only where the
+    patch's evidence moved it. The outlook column went; the arrow is still in the side-by-side comparison, and
+    says that our estimate doesn't read it. Confidence is in words, not dots.
+  - *The gold chip went* while a cycle is open: the switch names both patches. Without scripts the served
+    table's caption leads to the forecast's letters. Old links keep their meaning (`applyHash`).
+  - *Found by the review:* cards still told the reader to press "Both", which had become the raid and M+
+    switch; an old Compare all link opened both rankings instead of raid; a Ladder bar opened a forecast card
+    without the number it came from; and a site already on the next season would have shown its new list's
+    date over its final letters. Each has a test.
+  - *Found by the new tests:* a card's row moved 3px as it opened, because the closed drawer took a share of
+    the row's minimum height; the confidence line covered 6px of the role page's link on phones; and at
+    1060px the forecast table was 22px wider than its frame.
 
 ---
 

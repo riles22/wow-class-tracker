@@ -29,7 +29,6 @@ const NO_READ = `No ${FC_PATCH} read yet: there is not enough from creators, tes
    how the spec does in the live game; in an older frozen record it repeated the live consensus.
    The words are "too little", never "nothing": the card may show a writeup, or one or two tank
    specialists, that the forecast does not count. */
-const CONF_GLYPH = { high: "●●●", medium: "●●○", low: "●○○", "prior-only": "○○○" };
 const CONF_TIP = {
   high: "High confidence: strong evidence for this spec and bracket, such as outside tier lists and test logs together",
   medium: "Medium confidence: one strong kind of evidence, such as an outside tier list, or several opinions together",
@@ -41,11 +40,10 @@ const confidenceTip = p => CONF_TIP[p.confidence] ?? (!p.parts?.points
   ? `No PTR evidence at all — this is the ${FC_BASE_LABEL} consensus, not a forecast`
   : FROZEN_FC ? `Too little from ${FC_PATCH} counted here when this was saved, so the letter rests on how the spec did in the live game that day`
   : `Too little from ${FC_PATCH} counts here yet, so the letter rests on how the spec does in the live game today`);
-/* The rankings' names for a confidence level, weakest level first: `name` in a role heading and,
-   capitalized, in the Confidence column, `mark` beside a grade that its heading does not cover. A
-   heading for a bracket on live results alone uses the `mark` too. */
+/* The words for a confidence level, weakest level first: `name` in a role heading and in the Confidence
+   column, `mark` beside a grade that its heading does not cover. */
 const CONF_LEVELS = {
-  "prior-only": { name: "live only", mark: "live results only" },
+  "prior-only": { name: "live results only", mark: "live results only" },
   low: { name: "low", mark: "low confidence" },
   medium: { name: "medium", mark: "medium confidence" },
   high: { name: "high", mark: "high confidence" }
@@ -65,22 +63,12 @@ function usualConfidence(rows){
 function groupConfidence(usual){
   const read = [["raid", "Raid"], ["mplus", "M+"]].filter(([b]) => usual?.[b]);
   if(!read.length) return "";
-  const levels = read.map(([b]) => usual[b] === "prior-only" ? CONF_LEVELS[usual[b]].mark : CONF_LEVELS[usual[b]].name);
+  const levels = read.map(([b]) => CONF_LEVELS[usual[b]].name);
   const text = new Set(levels).size === 1 ? `${levels[0]} for ${read.map(([, label]) => label).join(" and ")}`
     : read.map(([, label], i) => `${label} ${levels[i]}`).join(" · ");
   return `<span class="groupconf">Confidence: ${esc(text)}</span>`;
 }
 const confidenceMark = r => `<span class="conf" data-c="${esc(r.conf)}" title="${esc(r.confTip)}">${esc(CONF_LEVELS[r.conf].mark)}</span>`;
-/* A shared label is valid only when both brackets have the same evidence level.
-   A single readable grade always names its bracket. Compare all keeps the dots. */
-function confidenceCell({raid, mplus}){
-  const word = level => CONF_LEVELS[level].name.replace(/^./, c => c.toUpperCase());
-  const mark = (r, bracket, label) => !r.conf ? "" :
-    `<span>${label ? `<small>${label}</small> ` : ""}<span class="conf" data-c="${esc(r.conf)}" data-bracket="${bracket}" title="${esc(r.confTip)}">${esc(word(r.conf))}</span></span>`;
-  const labels = raid.conf && raid.conf === mplus.conf
-    ? mark(raid, "both") : mark(raid, "raid", "Raid") + mark(mplus, "mplus", "M+");
-  return `<div class="confidence-cell"><span class="mobile-label">Confidence</span>${labels || "—"}</div>`;
-}
 // The build has already rounded the chance (shownChance in render.mjs). Records before v18 have none.
 const chanceWords = p => p.parts?.chancePct == null ? "" : `about ${p.parts.chancePct}% likely to end up S or A`;
 const forecastFacts = p => [`${p.score}/100`, confidenceWords(p), chanceWords(p)].filter(Boolean).join(", ");
@@ -95,8 +83,8 @@ function evidenceMove(p, live){
   const points = cyclePoints(p), without = SCALES.consensus.bands.find(x => p.score - points >= x.min)?.tier;
   return Math.sign(points) === Math.sign(p.score - live.score) && without !== p.tier ? points : 0;
 }
-function forecastKey(rows){
-  const cells = rows.flatMap(s => ["raid","mplus"].map(b => ({ made: !!s.projection?.[b], p: forecastOf(s, b) }))).filter(c => c.made);
+function forecastKey(rows, brackets = ["raid","mplus"]){
+  const cells = rows.flatMap(s => brackets.map(b => ({ made: !!s.projection?.[b], p: forecastOf(s, b) }))).filter(c => c.made);
   const grades = cells.map(c => c.p).filter(Boolean), unread = cells.length - grades.length;
   if(!cells.length) return "No forecast grades in this selection.";
   const low = grades.filter(p => p.confidence === "low").length;
@@ -187,6 +175,150 @@ if(FROZEN_FC){
     host.innerHTML = `<b>Older ratings still in the consensus:</b> ${[...groups].map(([reach, who]) =>
       `${listed(who)} ${who.length > 1 ? 'each carry' : 'carries'} ${esc(reach)}`).join(' · ')}.`;
   }
+}
+/* ---------- who else has ranked the coming patch (2026-12-29) ----------
+   Our forecast is one estimate. Beside it stand the letters and places other people have published for
+   the same patch, in their own terms: an outlet's next-season list as letters, a creator's own ranking
+   as the place it gave the spec. A place is never turned into a letter here. */
+const publisherOf = id => id.replace(/-ptr$/, "");
+const listName = src => src.name.replace(/\s*\([^)]*\)$/, "");
+/* Outlets with letters for the coming patch: a test-realm list, or a live outlet whose every page for
+   that ranking has moved to the next season (nextPatchTierSources in normalize.mjs). */
+function nextLists(){
+  if(!PHASE.ptr) return [];
+  return TIER_SOURCES.map(src => ({ src, brackets: ["raid", "mplus"].filter(b => {
+    const pages = (src.pages || []).filter(p => p.bracket === b && !p.ancillary);
+    return (isPtrSource(src.id) || (pages.length && pages.every(p => seasonStateOf(p) === "ahead")))
+      && SPECS.some(s => s.ratings?.[b]?.[src.id] != null);
+  }) })).filter(x => x.brackets.length);
+}
+/* Every place a creator gave a spec for the open cycle, read once a render. Equal places are stored as
+   their middle, so 8 shared by seven specs is a tie for 5th. A saved forecast stands beside the
+   rankings of its day. Where a creator writes an outlet's list, that list speaks for both (render.mjs). */
+let PLACES = new Map();
+const rankingsOf = n => ["raid", "mplus"].includes(n.bracket) ? [n.bracket] : ["raid", "mplus"];
+function readPlaces(){
+  PLACES = new Map();
+  if(!PHASE.ptr) return;
+  const roleOf = new Map(SPECS.map(s => [`${s.class}|${s.spec}`, s]));
+  const authors = new Set(nextLists().flatMap(l => (l.src.pages || []).filter(p => p.author && l.brackets.includes(p.bracket)).map(p => `${p.author}|${p.bracket}`)));
+  const placed = [...META_NOTES, ...CREATOR_TAKES].filter(n => n.listPlace && !n.superseded && takeEra(n) === "ptr"
+    && !(FROZEN_FC && n.date > FROZEN_FC.date) && !rankingsOf(n).every(b => authors.has(`${n.creator}|${b}`)) && roleOf.has(`${n.class}|${n.spec}`));
+  const list = n => `${n.creator}|${n.bracket}|${roleOf.get(`${n.class}|${n.spec}`).role}`;
+  const size = n => placed.filter(x => x.creator === n.creator).length;
+  placed.sort((a, b) => size(b) - size(a) || a.creator.localeCompare(b.creator));
+  for(const n of placed){
+    const key = `${n.class}|${n.spec}`, s = roleOf.get(key), { place, of } = n.listPlace;
+    const ties = placed.filter(x => list(x) === list(n) && x.listPlace.place === place).length;
+    PLACES.set(key, [...(PLACES.get(key) ?? []), { creator:n.creator, bracket:n.bracket, role:s.role, date:n.date, url:n.url, note:n.note ?? n.claim,
+      place, of, first:place - (ties - 1) / 2, tied:ties > 1, older:!!s.outlook?.latestTuning && n.date < s.outlook.latestTuning }]);
+  }
+}
+const allPlaces = () => [...PLACES.values()].flat();
+const olderPlaces = () => allPlaces().filter(p => p.older).length;
+// The places on screen: those of the ranking shown, and without the older ones if the reader left them out.
+const placesOf = (s, show = state.show) => (PLACES.get(`${s.class}|${s.spec}`) ?? []).filter(p => (show === "both" || rankingsOf(p).includes(show)) && !(state.fresh && p.older));
+const nth = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+const placeWords = p => `${p.tied ? "tied " : ""}${nth(p.first)}`;
+const rankName = b => ({ raid:"raid", mplus:"M+" })[b] ?? "raid and M+";
+const monthDays = dates => { const d = [...new Set(dates)].sort(), a = fmtDate(d[0]), z = fmtDate(d.at(-1));
+  return d.length < 2 ? a : `${a} to ${a.split(" ")[0] === z.split(" ")[0] ? z.split(" ")[1] : z}`; };
+// The one ranking every place and letter on screen is for, or null when they cover both.
+function othersBracket(view){
+  const bs = new Set([...view.next.flatMap(l => l.brackets), ...SPECS.flatMap(s => placesOf(s)).flatMap(rankingsOf)].filter(b => state.show === "both" || b === state.show));
+  return bs.size === 1 ? [...bs][0] : null;
+}
+const othersLabel = view => { const b = othersBracket(view), what = !view.next.length ? "Creators' places" : SPECS.some(s => placesOf(s).length) ? "Letters and places" : "Letters";
+  return b ? `${what}, ${rankName(b)}` : what; };
+function othersHTML(s, view){
+  const alone = othersBracket(view), places = placesOf(s);
+  const letters = view.next.map(({ src, brackets }) => {
+    const own = brackets.filter(b => (state.show === "both" || b === state.show) && Object.hasOwn(s.ratings?.[b] ?? {}, src.id));
+    if(!own.length) return "";
+    return `<span>${esc(listName(src))} ${own.map(b => { const t = s.ratings[b][src.id];
+      return `${alone ? "" : `${rankName(b)} `}${t == null ? "TBD" : `<span class="sl" data-t="${esc(t)}">${esc(t)}</span>`}`; }).join(", ")}</span>`;
+  });
+  const said = places.map(p => `<span>${esc(p.creator)} ${alone ? "" : `${rankName(p.bracket)} `}<b>${esc(placeWords(p))}</b>${places.length === 1 ? ` of ${esc(p.of)}` : ""}${p.older ? ' <span class="older">older</span>' : ""}</span>`);
+  return [...letters, ...said].filter(Boolean).join(", ") || '<span class="none">not ranked yet</span>';
+}
+/* The estimate as a sum: where it starts, what each kind of evidence adds, and where it ends. The terms
+   are the ones the forecast itself reports (basis in render.mjs), so they add up to the score. A record
+   saved by an older model reports no such terms, and keeps its one sentence. */
+const TERM_NAMES = { "role average": s => `Average ${s.role === "DPS" ? "DPS spec" : s.role.toLowerCase()}`, "raid testing interest": () => "How much it is played in raid tests" };
+function estimateSum(s, p){
+  const terms = [], rest = [];
+  // A saved forecast's reasons open with the day it was saved, which the card's total line gives.
+  for(const part of (p.basis ?? "").replace(/^Saved on [^—]*— /, "").split(" · ")){
+    const m = /^(.+?) ([+−-]?\d+)(?: \((.+)\))?$/.exec(part);
+    if(m) terms.push({ name:TERM_NAMES[m[1]]?.(s) ?? m[1].replace(/^./, c => c.toUpperCase()), points:m[2], who:m[3] });
+    else rest.push(part);
+  }
+  return { terms, rest };
+}
+const sentence = text => text.replace(/^./, c => c.toUpperCase()).replace(/\d{4}-\d\d-\d\d/g, d => fmtDate(d)).replace(/[^.!?]$/, "$&.");
+function forecastCardHTML(s){
+  const live = b => (s.published ?? s.consensus)?.[b];
+  const one = b => {
+    const p = forecastOf(s, b), now = FC_SWITCHED ? null : live(b);
+    const today = now ? `today <span class="sl" data-t="${esc(now.tier)}">${esc(now.tier)}</span>` : "";
+    if(!p) return `<div><h3>${BRACKET_NAMES[b]}: no read yet${today && `, ${today}`}</h3><p>${esc(NO_READ)}</p></div>`;
+    const { terms, rest } = estimateSum(s, p), move = FROZEN_FC ? 0 : evidenceMove(p, live(b));
+    const head = `${BRACKET_NAMES[b]} <span class="tier est" data-t="${esc(p.tier)}">${esc(p.tier)}</span> ${today}${move ? ` <span class="fcmove" data-d="${move > 0 ? "up" : "down"}">${move > 0 ? "▲ up" : "▼ down"}</span>` : ""}`;
+    const row = t => `<tr><th scope="row" style="font-weight:400">${esc(t.name)}${t.who ? ` <small>${esc(t.who)}</small>` : ""}</th><td class="n" data-d="${/^\+/.test(t.points) ? "up" : /^[−-]/.test(t.points) ? "down" : ""}">${esc(t.points)}</td></tr>`;
+    return `<div><h3>${head}</h3>${terms.length ? `<table class="sct"><tbody>${terms.map(row).join("")}<tr class="avgrow"><th scope="row">Our estimate${FROZEN_FC ? `, saved ${esc(FROZEN_FC.date)}` : ""}, ${esc(confidenceWords(p))}</th><td class="n">${esc(p.score)}</td></tr></tbody></table>` : `<p>${esc(p.score)} out of 100, ${esc(confidenceWords(p))}.</p>`}${rest.filter(Boolean).map(x => `<p><small>${esc(sentence(x))}</small></p>`).join("")}</div>`;
+  };
+  return `<div class="sc-cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))">${one("raid")}${one("mplus")}${PHASE.ptr ? `<div><h3>Who else has ranked it</h3>${whoRankedHTML(s)}${tuningWords(s)}</div>` : ""}</div>`;
+}
+function whoRankedHTML(s){
+  if(!PHASE.ptr) return "";
+  const lists = nextLists(), have = new Set(lists.map(l => publisherOf(l.src.id)));
+  const letters = lists.flatMap(({ src, brackets }) => brackets.filter(b => s.ratings?.[b]?.[src.id] != null).map(b => { const page = listPage(src, b, s.role);
+    return `<p><b>${esc(listName(src))}</b> ${BRACKET_NAMES[b]} <span class="sl" data-t="${esc(s.ratings[b][src.id])}">${esc(s.ratings[b][src.id])}</span>, <a href="${esc(safeHref(page?.url || src.url))}" target="_blank" rel="noopener">${esc(srcDate(src, b, s.role) || "its list")}</a></p>`; }));
+  const many = { DPS:"DPS specs", Healer:"healers", Tank:"tanks" }[s.role] ?? "specs";
+  const places = (PLACES.get(`${s.class}|${s.spec}`) ?? []).map(p =>
+    `<p><b>${esc(p.creator)}</b> ${esc(placeWords(p))} of ${esc(p.of)} ${esc(many)} in ${rankingsOf(p).map(b => BRACKET_NAMES[b]).join(" and ")}, <a href="${esc(safeHref(p.url))}" target="_blank" rel="noopener">video of ${esc(fmtDate(p.date))}</a>${p.older ? ' <span class="seasontag old">from before its latest tuning</span>' : ""}</p>`);
+  const missing = TIER_SOURCES.filter(src => !isPtrSource(src.id) && !have.has(src.id)).map(src => src.name);
+  return [...letters, ...places].join("") + (letters.length + places.length ? "" : `<p>Nobody we follow has placed this spec for ${esc(FC_PATCH)} yet.</p>`)
+    + (missing.length ? `<p><small>No ${esc(FC_PATCH)} list yet from ${esc(listedAnd(missing))}.</small></p>` : "");
+}
+/* What Blizzard's notes did to it so far. The estimate does not read them (they say what changed, not
+   where a spec ends up), so they can point the other way, and the card says that where they do. */
+function tuningWords(s){
+  const { buffs = 0, nerfs = 0 } = s.outlook ?? {};
+  if(!PHASE.ptr || FROZEN_FC || !(buffs + nerfs)) return "";
+  const n = (x, word) => x ? `${x} ${word}${x === 1 ? "" : "s"}` : "", moves = ["raid", "mplus"].map(b => Math.sign(evidenceMove(forecastOf(s, b), (s.published ?? s.consensus)?.[b])));
+  const against = (moves.includes(1) && nerfs > buffs) || (moves.includes(-1) && buffs > nerfs);
+  return `<p><b>Blizzard's ${esc(FC_PATCH)} notes so far:</b> ${[n(buffs, "buff"), n(nerfs, "nerf")].filter(Boolean).join(" and ")}.${against ? " Our estimate points the other way. It does not count tuning lines, because they say what changed and not where the spec ends up." : ""}</p>`;
+}
+// Over one role's column: whose ranking it is, or how long the lists are when several people made one.
+function placesHeading(members){
+  const ps = members.flatMap(s => placesOf(s)), who = new Set(ps.map(p => p.creator)), of = new Set(ps.map(p => p.of));
+  if(!ps.length) return "";
+  return esc(`${who.size === 1 ? [...who][0] : of.size === 1 ? `place out of ${[...of][0]}` : `${who.size} creators`}, ${monthDays(ps.map(p => p.date))}`);
+}
+/* The forecast's own source line: who has ranked the patch, for what, and which of the live table's
+   sites have not. A site that is missing here is not late: nobody has published for it yet. */
+function renderOthersNote(view){
+  const host = document.getElementById("others-note");
+  host.hidden = !view.forecast || !PHASE.ptr;
+  if(host.hidden){ host.innerHTML = ""; return; }
+  const by = new Map();
+  for(const p of allPlaces()) by.set(p.creator, [...(by.get(p.creator) ?? []), p]);
+  const roles = [["DPS", "DPS", "DPS"], ["Healer", "healer", "healers"], ["Tank", "tank", "tanks"]];
+  const creators = [...by].map(([name, ps]) => {
+    const count = roles.map(([r, one, many]) => { const n = ps.filter(p => p.role === r).length; return n ? `${n} ${n === 1 ? one : many}` : ""; }).filter(Boolean);
+    return `<span class="ow"><b>${esc(name)}</b><span class="owc"> ${esc(count.join(", "))}, ${esc(monthDays(ps.map(p => p.date)))}</span></span>`;
+  });
+  const lists = view.next.map(({ src, brackets }) => { const dates = (src.pages || []).filter(p => brackets.includes(p.bracket) && !p.ancillary).map(p => p.published ?? p.snapshot).filter(Boolean);
+    return `<span class="ow"><b>${esc(listName(src))}</b> ${brackets.map(rankName).join(" and ")}${dates.length ? `, ${esc(monthDays(dates))}` : ""}</span>`; });
+  const have = new Set(view.next.map(l => publisherOf(l.src.id)));
+  const missing = TIER_SOURCES.filter(src => !isPtrSource(src.id) && !have.has(src.id)).map(src => src.name);
+  const covered = new Set([...view.next.flatMap(l => l.brackets), ...allPlaces().flatMap(rankingsOf)]);
+  const gaps = ["raid", "mplus"].filter(b => !covered.has(b)).map(rankName);
+  const patch = esc(FC_PATCH);
+  host.innerHTML = (lists.length || creators.length
+      ? `<p><b>Who has ranked ${patch}:</b> ${[...lists, ...creators].join(" ")}${creators.length && covered.size === 1 ? ` <span class="ow">All in ${rankName([...covered][0])}.</span>` : ""}</p>` : "")
+    + `<p>${missing.length ? `<b>No ${patch} list yet:</b> ${esc(listedAnd(missing))}.` : ""}${gaps.length ? ` Nobody has ranked ${gaps.join(" or ")} for ${patch} yet.` : ""}</p>`;
 }
 const FORECAST_REPORT = META.forecastReport ?? null;
 {

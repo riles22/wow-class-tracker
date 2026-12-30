@@ -19,7 +19,7 @@ letters to a common 0–100 scale. Lists marked `era: "ptr"` stay separate.
 
 **Outage retention (owner-confirmed 2026-09-05).** Keep the last verified
 in-season letters and dates. Published consensus identifies older contributors.
-**Exclude outdated lists** recalculates only the affected roles and brackets
+**Leave out outdated lists** recalculates only the affected roles and brackets
 using the contract's publication and collection limits at the latest registry
 snapshot. Frozen votes remain eligible. If no votes remain, show no grade.
 The optional view leaves saved rankings, history and forecasts intact.
@@ -52,7 +52,7 @@ The desktop run looks for it daily and registers it the day it appears
 (`preparedSources` in `src/tier-pages.mjs`, owner decision 2026-12-25). Any other
 list needs owner review under the [PTR runbook](docs/122-ptr-cycle-runbook.md).
 Give it its own scale, keep shared tiers aligned with live scores, name its author and store its
-letters in `spec.ratings`. It can inform the forecast and appear in the PTR view.
+letters in `spec.ratings`. It can inform the forecast and appear in the forecast view.
 
 Icy Veins' 12.1 PTR list illustrates why. On 2026-07-31 it differed from the
 live M+ list for 33 of 40 specs and used B+ before the live scale supported it.
@@ -86,9 +86,8 @@ the same order and 0 is chance.
 - A page in `data/sources.json` can name its writer as `author`. Once the
   forecast reads that page as a next-season list, the same person's videos no
   longer count beside it.
-- "Live only" or "live results only" in the rankings, and three empty dots in
-  Compare all, mean a forecast rests on live results alone: there may be a
-  writeup, or one or two tank specialists, but nothing the forecast counts. "No
+- "Live results only", in the rankings and in Compare all, means a forecast rests
+  on live results alone: there may be a writeup, or one or two tank specialists, but nothing the forecast counts. "No
   read" means there was no input at all.
 - The [forecast study](docs/forecast-research-2026-12-23.md) explains the
   published v18 model and what each input was worth over many seasons. The
@@ -149,7 +148,7 @@ remove it. The code and data are in git history, last at `649bf2b`.
 ## 4 · Survivability
 
 **Archon raid survivability tier list** (S/A/B/C per spec) — the roster-cut axis;
-shown in each drawer's Source ratings box.
+shown in each card's Full details, under Survivability and tools.
 
 ## 5 · Live tuning and PTR evidence
 

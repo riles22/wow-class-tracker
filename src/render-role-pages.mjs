@@ -121,7 +121,7 @@ export function renderRolePage(role, published, { siteUrl, template, phases = PH
     __SPEC__: `WoW Midnight ${role}`,
     __KICKER__: `${esc(season)} · ${plan.length} specs · Live rankings`,
     __SEASON_CHIP__: esc(`${season} · ${phases.liveLabel}`.toUpperCase()),
-    __TRACKER_HREF__: `../#era=live&amp;role=${role}`,
+    __TRACKER_HREF__: `../#role=${role}`,
     __SOURCES_NOTE__: "Open a spec for links to each tier list behind its grades.",
     __SITE_NOTICE__: siteNoticeLinesHTML(),
     __GAME_SWITCH__: gameSwitchHTML(role),

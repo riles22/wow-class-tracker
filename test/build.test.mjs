@@ -187,21 +187,18 @@ test("build produces the tracker and fetchable launcher icons", async () => {
     assert.ok(html.includes(`“${PHASES.patchName}”`), "the masthead stamp names the live patch");
     const seasonName = s => `Season ${PHASES.seasonOrder.indexOf(s) + 1}`;
     const eraDisplay = PHASES.ptr ? PHASES.ptr.label : (PHASES.livePatch?.label ?? PHASES.liveLabel);
-    // the chip carries a full and a short form since the 2026-08-22 bar compression
-    assert.ok(html.includes(`<span class="pc-full">${eraDisplay} — ${PHASES.patchName.toUpperCase()}</span>`),
-      "masthead chip must carry the PHASES-derived era");
-    /* While a cycle is open, from its first day on the PTR until the season switch, the chip opens its
-       forecast and its phone form says so, and one summary of it is in the page (2026-12-23, 2026-12-25). */
+    /* The chip names the patch between cycles, in a full and a phone form. While a cycle is open the patch
+       switch over the table names both patches, so there is no chip (owner decision 2026-12-29). */
     const cycleOpen = !PHASES.ptrSunset && !!PHASES.ptr;
-    assert.ok(html.includes(`<span class="pc-short">${cycleOpen ? eraDisplay.replace(/ PTR$/, "") + " forecast" : eraDisplay}</span>`),
-      "…and its phone form must carry the patch too, so attribution survives a mobile screenshot");
-    assert.equal(html.split('<a class="patchchip" href="#forecast-summary"').length - 1, cycleOpen ? 1 : 0, "the chip is a link only while there is a forecast to open, and works without scripts");
+    assert.equal(html.includes(`<span class="patchchip"><span class="pc-full">${eraDisplay} — ${PHASES.patchName.toUpperCase()}</span><span class="pc-short">${eraDisplay}</span></span>`), !cycleOpen,
+      "the masthead chip carries the PHASES-derived era, between cycles only");
+    assert.equal(html.includes('class="patchchip"'), !cycleOpen);
     assert.equal(html.split('id="forecast-summary"').length - 1, cycleOpen ? 1 : 0);
     // The release date the page gives is the one the heartbeat waits for (owner order 2026-12-25).
     if (cycleOpen && PHASES.ptr.label === `${LABEL_FLIP_EXPECTED} PTR` && LABEL_FLIP_DUE)
       assert.ok(html.includes(` ${LABEL_FLIP_EXPECTED} ${NEXT_PATCH.mayMove ? "around" : "on"} <time datetime="${LABEL_FLIP_DUE}">`));
     // Texts the page's script fills are already in the served page (audit 2026-12-25).
-    assert.doesNotMatch(html, /<span class="(?:fcpatch|spreadnote)"><\/span>/);
+    assert.doesNotMatch(html, /<span class="fcpatch"><\/span>/);
     assert.ok(html.includes(`${PHASES.liveLabel} / ${seasonName(PHASES.liveSeason)}`), "baseline line must carry liveLabel + season");
     /* The feed heading: an open PTR cycle's build feed carries its patch label; between
        cycles it is named for the SEASON (2026-09-25), because the list is the season's feed
@@ -233,27 +230,25 @@ test("a mid-season livePatch moves the comparison date label and live display to
   const dormant = eraTokensFor(between);
   const launched = eraTokensFor({ ...between, livePatch });
 
-  assert.equal(launched.__ERA_CHIP__, `${livePatch.label} — ${PHASES.patchName.toUpperCase()}`);
-  assert.equal(launched.__ERA_SHORT__, livePatch.label);
+  assert.equal(launched.__ERA_CHIP__,
+    `<span class="patchchip"><span class="pc-full">${livePatch.label} — ${PHASES.patchName.toUpperCase()}</span><span class="pc-short">${livePatch.label}</span></span>`);
   assert.equal(launched.__ERA_TRACKED_STAMP__, `<b>Live:</b> ${livePatch.label} “${PHASES.patchName}”`);
   // The baseline names the consensus SEASON, which a mid-season patch does not restart.
   assert.equal(launched.__ERA_BASELINE__, `${PHASES.liveLabel} / Season ${PHASES.seasonOrder.indexOf(PHASES.liveSeason) + 1}`);
   assert.ok(!launched.__ERA_BASELINE__.includes(livePatch.label), "the baseline must stay on liveLabel");
   const moved = Object.keys(launched).filter(k => launched[k] !== dormant[k]).sort();
-  assert.deepEqual(moved, ["__ERA_CHIP__", "__ERA_SHORT__", "__ERA_TRACKED_STAMP__"],
-    "only the three patch-naming tokens may read livePatch");
+  assert.deepEqual(moved, ["__ERA_CHIP__", "__ERA_TRACKED_STAMP__"], "only the two patch-naming tokens may read livePatch");
   // An open PTR cycle still outranks it, exactly as before livePatch existed.
   const ptr = { marker: "12.2 PTR", label: "12.2 PTR" };
   const preview = eraTokensFor({ ...between, ptr, ptrSunset: false });
   assert.match(preview.__ERA_TITLE__, /Live S\d+ \+ 12\.2 PTR Forecast/);
   assert.match(preview.__ERA_DESCRIPTION__, /live WoW Midnight Season \d+.*12\.2 PTR forecast/);
-  assert.deepEqual([preview.__ERA_CHIP__.split(" — ")[0], preview.__ERA_SHORT__], ["12.2 PTR", "12.2 forecast"], "the phone chip says what it opens");
+  assert.equal(preview.__ERA_CHIP__, "", "the patch switch names both patches while a cycle is open");
   // Launch week (owner decision 2026-12-25): the words people search for stay until the season switch.
   const launch = eraTokensFor({ ...between, ptr: { ...ptr, label: "12.2" } });
   assert.match(launch.__ERA_TITLE__, /Live S\d+ \+ 12\.2 Forecast/);
   assert.match(launch.__ERA_DESCRIPTION__, /live WoW Midnight Season \d+.*12\.2 forecast/);
-  assert.match(launch.__ERA_CHIP_OPEN__, /<a class="patchchip" href="#forecast-summary"/);
-  assert.deepEqual([launch.__ERA_CHIP__.split(" — ")[0], launch.__ERA_SHORT__], ["12.2", "12.2 forecast"]);
+  assert.equal(launch.__ERA_CHIP__, "");
   assert.doesNotMatch(Object.values(launch).join(), /PTR/);
   for (const closed of [dormant, eraTokensFor({ ...between, ptr, ptrSunset: true })]) {
     assert.doesNotMatch(closed.__ERA_TITLE__ + closed.__ERA_DESCRIPTION__, /PTR|forecast/i);
@@ -263,7 +258,7 @@ test("a mid-season livePatch moves the comparison date label and live display to
   /* The whole page. Build into a temp root, never the shared dist/, twice: with the REAL
      PHASES.livePatch forced to null, then set to the fixture (the launch edit's exact
      effect: the payload builder sees it too). PHASES.ptr stays as it really is, so the
-     expected swaps come from the real ptr state: the three tokens between cycles, none at
+     expected swaps come from the real ptr state: the two tokens between cycles, none at
      all while a PTR cycle is open. The live comparison patch is independent of the PTR chip. With
      those swapped back, the page must be byte-identical to the dormant build: same
      payload, so the same column qualifiers, drawer headings and frozen-forecast qualifier
@@ -274,8 +269,7 @@ test("a mid-season livePatch moves the comparison date label and live display to
   const pageMoved = Object.keys(pageLaunched).filter(k => pageLaunched[k] !== pageDormant[k]).sort();
   assert.deepEqual(pageMoved, PHASES.ptr ? [] : moved);
   const markup = {
-    __ERA_CHIP__: v => `<span class="pc-full">${v}</span>`,
-    __ERA_SHORT__: v => `<span class="pc-short">${v}</span>`,
+    __ERA_CHIP__: v => v,
     __ERA_TRACKED_STAMP__: v => `<span>${v}</span>`,
   };
   const { mkdtemp, cp, rm, writeFile } = await import("node:fs/promises");
@@ -827,9 +821,12 @@ test("the page markup names every spec and its consensus letters, ahead of the s
     for (const cls of ["row", "tier", "spec-txt", "cls", "head"])
       assert.ok(!new RegExp(`class="[^"]*\\b${cls}\\b`).test(mount[1].replace(/class="sg-t"|class="sgrid"/g, "")), `the static grid uses no .${cls}`);
     assert.ok(!/<script|\bstyle=|\bon[a-z]+=/i.test(mount[1]), "no scripts, inline styles or handlers");
-    // Owner decision 2026-12-08: the table's only links are the 40 spec-page links, one a row.
-    // (It held no link until then.) Each is a page this same build wrote.
-    const hrefs = [...mount[1].matchAll(/<a\b[^>]*>/g)].map(m => m[0]);
+    // Owner decision 2026-12-08: the rows' only links are the 40 spec-page links, one a row.
+    // (They held no link until then.) Each is a page this same build wrote. With a cycle open the
+    // caption leads to the forecast's section, as the chip did for a reader without scripts.
+    const { PHASES } = await import("../src/normalize.mjs");
+    assert.deepEqual([...caption.matchAll(/<a\b[^>]*>/g)].map(m => m[0]), PHASES.ptr && !PHASES.ptrSunset ? ['<a href="#forecast-summary">'] : []);
+    const hrefs = [...mount[1].replace(caption, "").matchAll(/<a\b[^>]*>/g)].map(m => m[0]);
     assert.equal(hrefs.length, 40, "one link a row and no other");
     for (const a of hrefs) assert.match(a, /^<a href="specs\/[a-z0-9]+(?:-[a-z0-9]+)*\.html" aria-label="[^"]+">$/, a);
     for (const row of rows) await readFile(path.join(root, "dist", ...row[5].split("/")), "utf8");

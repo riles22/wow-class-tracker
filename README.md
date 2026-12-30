@@ -14,10 +14,11 @@ Made by **[riles22](https://github.com/riles22)**. A personal project — if you
 ## What it shows
 
 - **Consensus tiers** average the available grades from Icy Veins, Method, Wowhead
-  and Archon on a 0–100 scale. A ± marks a spread of at least 40 points. Inspect
-  any single source or select **Exclude outdated lists** to recalculate the live
-  view. The published grades, history and forecast stay unchanged.
-- **Era toggle** — during a PTR cycle, view live rankings, the next patch or both.
+  and Archon on a 0–100 scale. Every site's own raid and Mythic+ letter stands
+  beside the average, with its list's date. Select **Leave out outdated lists** to
+  recalculate the live view. The published grades, history and forecast stay unchanged.
+- **One patch switch** — during a PTR cycle, switch between the live rankings and
+  the forecast for the next patch. A second switch picks raid, Mythic+ or both.
 - **Performance data** includes Warcraft Logs leaderboard medians (DPS/HPS),
   Archon 95th-percentile throughput and M+ score, Murlok top-50 ratings and
   Bloodmallet fight profiles. These numbers stay separate from consensus grades.
@@ -25,9 +26,10 @@ Made by **[riles22](https://github.com/riles22)**. A personal project — if you
   development history. Each spec also shows its live tier-set bonuses.
 - **12.2 forecast** starts each spec at the average for its role and moves it with
   the evidence so far: next-season tier lists, PTR tests, creators who compare
-  classes, class specialists and today's top-key ratings. The rankings show the
-  live grade beside each forecast grade and say how much evidence is behind it. Each
-  spec's card and Compare all give the chance that the spec ends up S or A.
+  classes, class specialists and today's top-key ratings. The rankings show today's
+  letter beside each estimate, say how much evidence is behind it, and list who else
+  has ranked the patch. Each spec's card shows the estimate as a sum. Full details and
+  Compare all give the chance that the spec ends up S or A.
   [Forecast rules](SOURCES.md#forecast) explain which inputs can move a grade.
 - **[Forecast report card](https://wowspectracker.com/forecast-report.html)** compares
   the frozen 12.1 forecast with other predictions against settled Season 2 grades.
@@ -44,12 +46,12 @@ Made by **[riles22](https://github.com/riles22)**. A personal project — if you
 - **Past seasons** — the [Season 1 archive](https://wowspectracker.com/s1.html)
   preserves that season's final standings.
 - **The Ladder** ranks specs within a role by one metric at a time.
-  **Compare all** shows source grades, consensus, forecast and metric ranks
-  together. A dot (`·`) marks an inapplicable metric and a dash (`—`) marks missing data.
+  **Compare all** opens on the same specs in the same order as the main table and
+  adds metric ranks, sims and the forecast's inputs. A dot (`·`) marks an inapplicable metric and a dash (`—`) marks missing data.
 - **Community** — find dated creator opinions, class Discords and known spec bugs.
   Eligible opinions can inform the forecast. They never count as live tier lists.
 
-Every row expands to a drawer with the full breakdown.
+Every row opens a short card with each site's letter, and Full details holds the rest.
 
 ## Quick start (development)
 

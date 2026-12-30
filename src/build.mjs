@@ -98,11 +98,14 @@ export function staticGridHTML(published, phases = PHASES) {
   const snapshot = published.meta?.latestSnapshot;
   const dated = /^\d{4}-\d{2}-\d{2}$/.test(snapshot ?? "")
     ? ` Latest snapshot <time datetime="${snapshot}">${snapshot}</time>.` : "";
+  // Without scripts there is no patch switch, so the table itself leads to the forecast under it.
+  const cycle = openCycle(phases);
+  const forecast = cycle ? ` <a href="#forecast-summary">See our ${esc(cycle.replace(/\s+PTR$/i, ""))} forecast</a>` : "";
   const rows = staticGridRows(published).map(r =>
     `<tr><th scope="row"><a href="${esc(r.page)}" aria-label="${esc(`${r.spec} ${r.class}`)}">${esc(r.spec)}</a></th><td>${esc(r.class)}</td><td>${esc(r.role)}</td>` +
     `<td class="sg-t">${esc(r.raid)}</td><td class="sg-t">${esc(r.mplus)}</td></tr>`);
   return `<table class="sgrid">\n` +
-    `<caption>WoW Midnight tier list consensus, ${esc(season)} (${esc(phases.liveLabel)}): every spec's raid and Mythic+ letter, compared within role.${dated}</caption>\n` +
+    `<caption>WoW Midnight tier list consensus, ${esc(season)} (${esc(phases.liveLabel)}): every spec's raid and Mythic+ letter, compared within role.${dated}${forecast}</caption>\n` +
     `<thead><tr><th scope="col">Spec</th><th scope="col">Class</th><th scope="col">Role</th><th scope="col">Raid</th><th scope="col">Mythic+</th></tr></thead>\n` +
     `<tbody>\n${rows.join("\n")}\n</tbody>\n</table>`;
 }
@@ -219,23 +222,12 @@ export function eraTokensFor(phases) {
       : "WoW Tier List for Midnight Raid and Mythic+ — Spec Tracker"),
     __ERA_DESCRIPTION__: esc(`Compare live WoW Midnight ${live} raid and Mythic+ rankings for DPS, healers and tanks. ` +
       (preview ? `See how the ${preview} forecast differs from live tiers.` : "See consensus tiers, source ratings, dates and patch notes.")),
-    // masthead chip: "12.1 PTR — CURSE OF ULA'TEK" while a cycle's PTR was open, "12.1 — …"
-    // off liveLabel once the ptr lane sunset, and the in-season patch once livePatch is set.
-    __ERA_CHIP__: `${eraDisplay} — ${phases.patchName.toUpperCase()}`,
-    // While a cycle is open the chip links to its forecast (audit 2026-12-23): on a
-    // phone the forecast's own button sits inside the closed filters. As served it leads to
-    // the section under the grid, so it works without scripts; the page's script gives it
-    // the address of the interactive view.
-    __ERA_CHIP_OPEN__: preview ? `<a class="patchchip" href="#forecast-summary" title="Open our ${esc(preview)} forecast">` : `<span class="patchchip">`,
-    __ERA_CHIP_CLOSE__: preview ? `<span class="vh">: open the forecast</span></a>` : "</span>",
-    // the phone form of the same chip: the era without the patch name, which is 192px wide
-    // and forced its own row in the compressed bar (2026-08-22). While a cycle is open it says
-    // what a tap opens (owner decision 2026-12-25): the first phone screen shows live letters
-    // only, and "12.2 PTR" did not say that a 12.2 forecast is here.
-    __ERA_SHORT__: preview ? `${preview.replace(/\s+PTR$/i, "")} forecast` : eraDisplay,
+    /* The masthead chip names the patch between cycles ("12.1.7 — CURSE OF ULA'TEK"; the phone form has
+       no patch name, which is 192px wide and forced its own row in the compressed bar, 2026-08-22).
+       While a cycle is open there is no chip (owner decision 2026-12-29): it opened the forecast, a
+       third control for what the patch switch over the table now does alone, on a phone too. */
+    __ERA_CHIP__: preview ? "" : `<span class="patchchip"><span class="pc-full">${esc(`${eraDisplay} — ${phases.patchName.toUpperCase()}`)}</span><span class="pc-short">${esc(eraDisplay)}</span></span>`,
     __ERA_BASELINE__: `${phases.liveLabel} / ${seasonName(phases.liveSeason)}`,
-    // static fallback only — boot overwrites it from PHASE.ptr.label (template ~:1239)
-    __ERA_PTR_BTN__: phases.ptr?.label ?? "",
     // "build feed" is PTR vocabulary. Between cycles the same list is mostly live
     // hotfixes and class-tuning posts, so it is a patch feed (audit 2026-08-22). Named for
     // the SEASON since 2026-09-25: it is the season's one list, and 12.1.5's entries join
@@ -243,7 +235,6 @@ export function eraTokensFor(phases) {
     __ERA_FEED_HEADING__: phases.ptr ? `${eraDisplay} build feed` : `${seasonName(phases.liveSeason)} patch feed`,
     // __ERA_FOOTCOVER__ retired 2026-08-18: the footer identity block it fed was
     // removed at Riley's request; the masthead chip + baseline carry the same era info.
-    __ERA_LIVE_LABEL__: phases.liveLabel,
     // the masthead stamp: which patch this tracker is ABOUT and whether it has shipped.
     // The label itself is the tell — it carries " PTR" only while the patch is on the PTR.
     __ERA_TRACKED_STAMP__: phases.ptr
@@ -436,12 +427,10 @@ export async function build(root = ROOT) {
      page: a feed line containing the archive-links placeholder passed validation, got that
      link's HTML written into the middle of the JSON, and the page's script no longer parsed
      (audit 2026-12-21, C4). */
-  const spread = pagePayload.scales?.consensus?.spreadThreshold;
   const sharedTokens = { ...eraTokensFor(PHASES), __ARCHIVE_LINKS__: archiveLinks,
-    // The page's script writes the same two texts. Served empty, they left holes in the sentences
-    // around them for a reader without scripts (audit 2026-12-25).
-    '<span class="fcpatch"></span>': `<span class="fcpatch">${esc(forecastPatchOf(pagePayload))}</span>`,
-    '<span class="spreadnote"></span>': `<span class="spreadnote">${spread != null ? ` by ${spread}+ points` : ""}</span>` };
+    // The page's script writes the same text. Served empty, it left holes in the sentences
+    // around it for a reader without scripts (audit 2026-12-25).
+    '<span class="fcpatch"></span>': `<span class="fcpatch">${esc(forecastPatchOf(pagePayload))}</span>` };
   for (const token of Object.keys(sharedTokens)) {
     if (!template.includes(token)) throw new Error(`src/template.html is missing the ${token} placeholder`);
   }
