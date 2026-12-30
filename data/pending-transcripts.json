@@ -2,11 +2,18 @@
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
   "videos": [
     {
-      "id": "aD0saLgljSg",
-      "creator": "Kiratank",
-      "title": "I Ranked Every Tank, Healer & DPS for Season 3",
-      "published": "2026-12-29",
-      "queuedAt": "2026-12-29"
+      "id": "6x3SwGRXIP8",
+      "creator": "Awoo",
+      "title": "12.2 PTR M+ keys! Testing new Guardian Druid Builds. Maybe Pally later!",
+      "published": "2026-12-30",
+      "queuedAt": "2026-12-30"
+    },
+    {
+      "id": "5FAW5jjLcQg",
+      "creator": "Petko",
+      "title": "🟦SEASON 3 !TIERLIST IS OUT🟦PTR TESTING DIFFERENT SPECS & BUILDS - NEW YEARS VIBE IS REAL",
+      "published": "2026-12-30",
+      "queuedAt": "2026-12-30"
     }
   ],
   "skipped": [
@@ -4153,6 +4160,566 @@
       "title": "LAST Minute WoW Stuff",
       "reason": "Transcript verified 2026-12-29 (nightly, transcript-fetch, about 3.8h stream, searched for Warlock spec names, PTR, 12.2, tier, buff/nerf and those passages read): a chat-and-questing stream. Warlock remarks are about enjoyment and design (12.2 PTR Affliction and Lock fun, Destruction feeling dated and wanting an AoE overhaul, the 12.2 set growing on him) and trinket choices; no comparative strength read against other specs, so nothing for takes[].",
       "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "nV92KHUsSpc",
+      "creator": "Petko",
+      "title": "Class Changes *PREDICTION* - Which Classes Are *MOST* Likely To Be BUFFED / NERFED | Patch 12.2 - S3",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a prediction of which specs Blizzard will tune next (nerfs: Augmentation, Discipline, Protection Warrior, both damage Death Knights; buffs: Outlaw, Havoc, Beast Mastery; bug fixes: Fire, Restoration Shaman). Its remarks on strength repeat the 2026-12-27 tier list in a line each, so no notes beside that list.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "iURThVP1ZMg",
+      "creator": "Kiratank",
+      "title": "Play Any Comp, Just Have Augmentation... | Tierlist",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a one-minute clip on group building: Augmentation fits every group and any tank works. No read of one tank against another, and only the six tanks are in Kiratank's registered scope.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "JC9Bt5WRbEU",
+      "creator": "Megasett",
+      "title": "I Was Wrong About Master of Harmony • Mistweaver Season 3 PTR",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a comparison within Mistweaver (Master of Harmony against Conduit of the Celestials in PTR keys): Master of Harmony does more damage from about +18, Conduit is safer. No comparison with other healers; the 2026-12-23 M+ read stands.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "kD5qhUlTwuA",
+      "creator": "Sha",
+      "title": "The State of Protection Paladin in Season 3 | Midnight Season 3 PTR",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a deep dive on Protection Paladin in 12.2 PTR keys, a spec outside Sha's registered scope (Brewmaster, Protection Warrior): very durable, strong utility, lowest damage of the tanks, a likely bug with Vanguard during Sentinel, expected to be buffed. A lead for a person who may widen the scope.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "gk3yZVAyvgw",
+      "creator": "Petko",
+      "title": "🟦SEASON 3 !TIERLIST IS OUT🟦PTR TESTING DIFFERENT SPECS & BUILDS - FINDING THE NEXT GEM",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a stream of PTR keys on several specs; its spec remarks (Augmentation overtuned, the Elemental set weak) repeat the 2026-12-27 tier list in a line each.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "2kLu4pReG_Y",
+      "creator": "Sam",
+      "title": "The Most Op Bug? - Frost DK - Insane Damage!",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a guide to a Frost Death Knight bug that chains Obliterates under Bloodlust in the live game. No read of the spec against others.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "G7ygzXQdg3Q",
+      "creator": "Bansherz",
+      "title": "Retail Keys (4343 io, 10/10M Hunter) !talents !restedxp !folio",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a stream of live keys with almost no commentary on Hunter.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "USRTu1pPkJQ",
+      "creator": "Hopeful",
+      "title": "Gaming | Liquid Hopeful",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: PTR keys on Fire Mage, then a WoW: Forever raid. Remarks on Arcane are about how it plays, and Hopeful says he does not know which Mage spec is better; no read of Arcane or Frost.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "APTxadHuC-0",
+      "creator": "Andybrew",
+      "title": "+25 High Keys World of Warcraft",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live +25 keys; Andybrew says he is not playing the PTR and gives no read of a tank for either season.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "oaYxHe5O260",
+      "creator": "Bansherz",
+      "title": "+24 King Rest | BM Hunter PoV",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a recording of one live key on Beast Mastery, without a verdict on the spec.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "Ysw0dDitk_E",
+      "creator": "Dalaran Gaming",
+      "title": "FARMING ALL TALEBOUND REWARDS BEFORE PATCH 12.2 IS HERE - World of Warcraft (Livestream)",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a live stream of event rewards and puzzles; no class read.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "VojLfSWKTJE",
+      "creator": "Andybrew",
+      "title": "+25 High Keys World of Warcraft",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live +25 keys, no read of a tank.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "OUN63sBjtjs",
+      "creator": "Bansherz",
+      "title": "Talebound Gaming (4343 io, 10/10M Hunter) !talents !restedxp !folio",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a chat stream of 2026-12-28. Its Hunter remarks (Survival the likely pick for next season, Marksmanship close, Beast Mastery behind) are the same as the fuller 2026-12-29 M+ reads.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "W9IwYSxzsLE",
+      "creator": "Shindigg",
+      "title": "WE'RE BACK BABY",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a stream of 2026-12-28; Shindigg has played about three PTR keys and has no view of damage yet.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "7dEeElhYyGo",
+      "creator": "Petko",
+      "title": "🟦FIRST SEASON 3 !TIERLIST TOMORROW🟦OKAY THE LIZZARDS CANT KEEP GETTING AWAY WITH IT BRO",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a stream of PTR keys the day before Petko's 2026-12-27 tier list, which holds the same verdicts in full.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "k_mNYYvFiG4",
+      "creator": "Shindigg",
+      "title": "WE'RE BACK BABY",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a WoW: Forever and chat stream of 2026-12-27; Shindigg says he has hardly played the PTR, and only remarks that Subtlety is probably still decent after its nerfs.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "4g3cvWv-87Y",
+      "creator": "Sam",
+      "title": "+23 Blinding Vale - Frost DK PoV",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a recording of one live key with almost no speech.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "FFd9S9ofYLU",
+      "creator": "Petko",
+      "title": "🟦FIRST SEASON 3 !TIERLIST THIS SUNDAY🟦HAPPY CHRISTMAS - HAPPY HOLIDAYS - (EXCEPT MAGES)",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a stream of PTR keys two days before Petko's 2026-12-27 tier list, which holds the same verdicts in full.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "h9DrU9ze-uo",
+      "creator": "Kalamazi",
+      "title": "Christmas Gingerbread ALLIGATOR BROOD COOKING",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a cooking stream of 2026-12-25. Its Warlock remarks (Affliction fits the raid best, Destruction worst) are the same as the fuller 2026-12-28 raid reads.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "7HmU1OUrx3Y",
+      "creator": "Petko",
+      "title": "🟦FIRST SEASON 3 !TIERLIST THIS SUNDAY🟦9/6 MYTHIC ITEMS DROPPING FROM EARLY BOSSES",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a stream of PTR keys three days before Petko's 2026-12-27 tier list, which holds the same verdicts in full.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "HoSFmUsqrBk",
+      "creator": "LBNinja7",
+      "title": "RETAIL Tank 0-3400 | Healer tries Tanking!",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a stream of live tanking keys; it only points to LBNinja7's own video on the healer sets, already read.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "1KBfk7hATrA",
+      "creator": "Petko",
+      "title": "🟦FIRST SEASON 3 !TIERLIST THIS SUNDAY🟦NEW CLASS !CHANGES - DKs, Sub Rogue, Arms NERFED",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a stream of PTR keys four days before Petko's 2026-12-27 tier list, which holds the same verdicts in full.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "YBnELBYBm18",
+      "creator": "Petko",
+      "title": "🟦CLASS CHANGES TODAY? PATCH SNIFFER FOUND IT🟦TESTING DIFFERENT SPECS - PATCH 12.2 PTR - S3",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a 2026-12-23 stream whose verdicts are those of Petko's tier-list video of 2026-12-27, which is on file.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "evN4hcM_Kns",
+      "creator": "izen (Izenhart)",
+      "title": "Midnight Season 3's Calibration Chamber | DPS Testing Instanced Zone Is Amazing!",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: an explainer of the Calibration Chamber (the PTR's dummy room), with no read of a spec.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "-VEnlsfgfnU",
+      "creator": "LBNinja7",
+      "title": "RETAIL Tank 0-3400 | Healer tries Tanking!",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a healer learns to tank in live-season dungeons; no 12.2 read.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "tZ372uXoo6w",
+      "creator": "Andybrew",
+      "title": "CRAZY FAST +25 Den of Nalorakk | Blood Death Knight POV",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: one live key on Blood Death Knight; no 12.2 read.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "2pUCmofzJr8",
+      "creator": "Shindigg",
+      "title": "25 resil on the table",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live +25 keys; no 12.2 read of Outlaw or Assassination.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "wOjD5lsCYeI",
+      "creator": "Critcake",
+      "title": "Retail keys (4/8 +24s done)",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live keys. In answers to viewers Critcake again puts Arms ahead of Fury for Season 3 Mythic+ (strong in AoE, weak on a single target, where Fury is best), which are the verdicts of 2026-12-17 on file. It was made before the December 22 build cut Arms's set in AoE by 75% and raised Fury's, so it is not recorded as a newer read.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "Y4Yq9Nt0hBw",
+      "creator": "Andybrew",
+      "title": "The Journey to +25 Resilient",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live +25 keys; no 12.2 read of a tank.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "nKAvtHhBymQ",
+      "creator": "Andybrew",
+      "title": "The Journey to +25 Resilient",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live +25 keys. In a line Andybrew says Blood is probably still the best Season 3 tank, after a while without playing the PTR; the fuller read of 2026-12-16 is on file.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "-6zIos56gbU",
+      "creator": "Andybrew",
+      "title": "TANKING WORLD FIRST +25 King's Rest | Blood Death Knight POV",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: one live key on Blood Death Knight; no 12.2 read.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "bThBmcZMk6M",
+      "creator": "NeekapHere",
+      "title": "This Is Something Only WoW Can Do",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: an essay on WoW as a game; no read of Retribution.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "syztp2_UtME",
+      "creator": "izen (Izenhart)",
+      "title": "Midnight Season 3 - Nemesis Boss & NEW Delve Challenge Modes | Loot, Rewards & Difficulty",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: the Season 3 Delve boss and its challenge modes; no read of a spec.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "qXg2-378964",
+      "creator": "Bansherz",
+      "title": "+24 Voidscar Arena | BM Hunter PoV",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: one live key on Beast Mastery; no 12.2 read.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "k6EIfAVcgrE",
+      "creator": "Critcake",
+      "title": "Retail keys",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live keys. Critcake says Arms still looks better than Fury for Season 3, which is the read of 2026-12-17 on file, and that nothing can be judged on this tuning.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "mllHYOw-ddI",
+      "creator": "Bansherz",
+      "title": "+24 Altar of Fangs | BM Hunter PoV",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: one live key on Beast Mastery; no 12.2 read.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "gfcWh5z-H-0",
+      "creator": "Shindigg",
+      "title": "GOING FOR 25 RESIL",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live keys. The only Season 3 remark is that Subtlety will play Trickster, and Shindigg is registered for Outlaw and Assassination.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "GnnEywAT_Ok",
+      "creator": "Hopeful",
+      "title": "Gaming | Liquid Hopeful",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live keys. Hopeful calls Season 3 Mage horrible and not fun on the PTR, without a spec or a reason; the fuller read of 2026-12-20 is on file.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "87JVURBOtsY",
+      "creator": "Shadarek",
+      "title": "Barrows Deep Warlock Raid | !BiS !Spec",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a raid stream in WoW: Forever; nothing on Havoc or Devourer in 12.2.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "FuTTYYifEmo",
+      "creator": "LBNinja7",
+      "title": "RETAIL Tank 0-3400 | Healer tries Tanking!",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a healer learns to tank in live-season dungeons. LBNinja7 says Mistweaver looks good on the PTR, which is the read of 2026-12-23 on file.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "wM11-RuDPug",
+      "creator": "Shindigg",
+      "title": "GOING FOR 25 RESIL",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live keys; no 12.2 read of Outlaw or Assassination.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "L8e3IGBKoA8",
+      "creator": "Andybrew",
+      "title": "FOLIO BUFFED! +25 RESIL Incoming",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live +25 keys; no 12.2 read of a tank.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "aa1-G2YPyeY",
+      "creator": "izen (Izenhart)",
+      "title": "Mythic+ Is Saved | New Mechanics In S3 Dungeon Are The Way To Go",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a walkthrough of the new Season 3 dungeon; no read of a spec.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "7K0obrhUVpk",
+      "creator": "Andybrew",
+      "title": "FOLIO BUFFS +25 Murder Row | Blood Death Knight POV",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: one live key on Blood Death Knight; no 12.2 read.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "dxyxHy1gLog",
+      "creator": "Andybrew",
+      "title": "TANKING WORLD FIRST +25 Ruby Life Pools | Blood Death Knight POV",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: one live key on Blood Death Knight; no 12.2 read.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "h8FdM6z7M6E",
+      "creator": "Hopeful",
+      "title": "Gaming | Liquid Hopeful",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live keys; no 12.2 read of Arcane or Frost.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "GUavgJn8baM",
+      "creator": "Shadarek",
+      "title": "LARGE Buffs to the Omnium Folio!",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live-season buffs to the Omnium Folio; no read of Havoc or Devourer.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "5kEuzTHplzQ",
+      "creator": "Andybrew",
+      "title": "Things I Hate About Tanking Currently...",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: what Andybrew dislikes about tanking in the live season; no 12.2 read of a tank.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "pV0oViyGwz4",
+      "creator": "Obli",
+      "title": "PATCH 12.2 DELAYED #worldofwarcraft #warcraft",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a half-minute clip on the 12.2 delay; no read of a spec.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "EMGy-RA_IEM",
+      "creator": "Shindigg",
+      "title": "timing every 25 probably",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live keys; no 12.2 read of Outlaw or Assassination.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "VWUeFUX2kQA",
+      "creator": "Hopeful",
+      "title": "Gaming | Liquid Hopeful",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live keys; no 12.2 read of Arcane or Frost.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "IA9PaNKuzJE",
+      "creator": "Andybrew",
+      "title": "+25 Keys as Blood DK",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live +25 keys; Season 3 dungeons are discussed, but no tank.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "z_zrKFL6XqM",
+      "creator": "Critcake",
+      "title": "Keys keys keys",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live keys. Critcake calls Arms decently tuned for Season 3 Mythic+ and too early to judge; the fuller read of 2026-12-17 is on file.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "DL_YkrQimNU",
+      "creator": "Critcake",
+      "title": "Keying again surely we get a +24 today",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live keys. Critcake repeats two remarks on the Season 3 Fury set (no funnel since the fix, Recklessness out of step with Avatar), both on file from 2026-12-05 and 2026-12-17.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "91WegEY7GdM",
+      "creator": "Hopeful",
+      "title": "Gaming | Liquid Hopeful",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live raid; the voices are mixed and the only 12.2 remark is on Fire, which Hopeful is not registered for.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "Q-oikCOoF6Q",
+      "creator": "Kalamazi",
+      "title": "FULL 12.2 PTR Mythic Raid Testing Boss Breakdown | The Worldcore",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a breakdown of seven Mythic raid bosses; no read of a Warlock spec. Kalamazi's raid review of 2026-12-28 is on file.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "AgdRaoDeLrg",
+      "creator": "LBNinja7",
+      "title": "RETAIL Tank 0-3400 | Healer tries Tanking!",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a healer learns to tank in live-season dungeons; Restoration Druid on the PTR is only called pretty fun.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "S6Lzx5r3T-M",
+      "creator": "Shadarek",
+      "title": "[4360] Havoc Keyge | !BiS !Spec",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live Havoc keys with several voices; one asks about the Havoc nerfs on the PTR and nobody answers.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "hg9fm9MMd6A",
+      "creator": "Hopeful",
+      "title": "Gaming | Liquid Hopeful",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live raid; no 12.2 read of Arcane or Frost.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "lB-VRyEqOL4",
+      "creator": "Critcake",
+      "title": "M+ o'clock",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live keys; no 12.2 read of Arms or Fury.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "Tt3toNLlSNs",
+      "creator": "Shadarek",
+      "title": "[4360] Havoc Keyge | !BiS !Spec",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live Havoc keys. Asked about Season 3 Havoc, Shadarek says it takes more PTR play to tell.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "VTbmKrTm7DM",
+      "creator": "Critcake",
+      "title": "Raid o'clock",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a live raid with several voices; no 12.2 read of Arms or Fury.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "taSvfDsGBcM",
+      "creator": "LBNinja7",
+      "title": "RETAIL Tank 0-3400 | Healer tries Tanking!",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a healer learns to tank in live-season dungeons. LBNinja7 says little can be read from PTR logs and has mostly played Mistweaver there; no read of a healer.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "0DILsGKhugg",
+      "creator": "Critcake",
+      "title": "Retail Mplussing",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live keys; no 12.2 read of Arms or Fury beyond a pointer to Critcake's own PTR video, which is on file.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "FicMMtsYlBM",
+      "creator": "Shadarek",
+      "title": "[4357] Havoc Keys | !BiS !Spec",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live Havoc keys. Shadarek expects a Fel-Scarred season because the new set suits it better, but says nothing has been tuned yet and that this may change; a remark on hero talents, not on how strong Havoc is.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "XWrtI05NxsE",
+      "creator": "Hopeful",
+      "title": "Gaming | Liquid Hopeful",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live raid and keys. Hopeful says Arcane feels worse on the PTR and that strength cannot be judged there; the fuller read of 2026-12-20 is on file.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "IzeZpOSxpVc",
+      "creator": "Musguete",
+      "title": "Sub rogue with 4M opener on Season 3? 👀 #worldofwarcraft #warcraft #leagueoflegends #gaming",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a one-minute clip; the captions hold a few words and no read.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "K3qJU1FgGBE",
+      "creator": "Hopeful",
+      "title": "Gaming | Liquid Hopeful",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a live stream with raid; no 12.2 read of Arcane or Frost.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "LEm3Wq09KX8",
+      "creator": "NeekapHere",
+      "title": "Retribution Paladin Weapon Choices for Raid | Which to Pick?",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live-season weapon choices for Retribution; no 12.2 read.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "mvb9TNgR2qY",
+      "creator": "Shadarek",
+      "title": "*FIXED* A Second Folio bug has hit the .7 Patch | WoW Midnight 12.1.7",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a bug in the live-season Omnium Folio; no read of Havoc or Devourer.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "9UuzYV_eafw",
+      "creator": "Obli",
+      "title": "Where TF is my tank dude?? @awootank  #warcraft #worldofwarcraft",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a clip of a few seconds; no read.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "bxz2MmiFDR0",
+      "creator": "Obli",
+      "title": "New Trinkets and Items Death Knights want in Season 3",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: Season 3 items for Death Knights; no read of Frost or Unholy as a spec.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "Pvy574A4K2s",
+      "creator": "Zorthas",
+      "title": "Everything We Know About Season 3 Loot",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: how Season 3 loot works; no read of a spec.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "Enlx4RF7DrM",
+      "creator": "Hopeful",
+      "title": "Gaming | Liquid Hopeful",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a live raid with several voices from before the first tuning; Frost is called okay and the sentence on Arcane breaks off. The fuller read of 2026-12-20 is on file.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "tF6EXIxbADQ",
+      "creator": "LBNinja7",
+      "title": "Retail WoW... Needs Some WORK.",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: what LBNinja7 would change about retail WoW; no 12.2 read of a healer.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "C6bMqhkjWro",
+      "creator": "Azortharion",
+      "title": "4170 Hunter M+ - Can we get 0.1% title playing only 4-8hrs/week? | !PTR | !ui !coaching",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: live Hunter keys with several voices; Azortharion only says the Season 3 set bonuses look good, without naming a spec.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "mr7nIDQzak4",
+      "creator": "Dratnos",
+      "title": "New Raid! Worldcore Bosses Tested & Explained - PTR Deep Dive",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a walkthrough of the Season 3 raid bosses; no read of Arms or Fury.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "OKyff-0qFQw",
+      "creator": "LBNinja7",
+      "title": "RETAIL Tank 0-3400 | Healer tries Tanking!",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a healer learns to tank in live-season dungeons, recorded before LBNinja7 had played the PTR.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "RtKO8XFZCfk",
+      "creator": "Dratnos",
+      "title": "New Gear & Trinkets in Season 3 - PTR Deep Dive",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: Season 3 gear and trinkets; no read of Arms or Fury as a spec.",
+      "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "fiaZqJtcksA",
+      "creator": "LBNinja7",
+      "title": "RETAIL Tank 0-3400 | Healer tries Tanking!",
+      "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a healer learns to tank in live-season dungeons; no 12.2 read of a healer.",
+      "verifiedAt": "2026-12-30"
     }
   ],
   "seen": [

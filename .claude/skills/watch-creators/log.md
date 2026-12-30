@@ -24,6 +24,23 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-30 (~15:07-15:40 UTC, local scheduled run) — the backlog back to 12-03 is worked through: 88 transcripts · 17 takes · 1 metaNote · 80 skipped · queue 1 → 2
+
+- 45 of 45 feeds read; 178 unseen since 12-03, 66 of them left on sight (WoW: Forever, PvP, clips). Captions came down one at a time with no HTTP 429, so the run went back to 12-03.
+- **Kiratank**, aD0saLgljSg (12-29, the queued video): M+ on all six tanks, from the finished list looked at on screen, now with the reasons. Protection Warrior and Vengeance `buff`, Protection Paladin and Blood `neutral`, Guardian and Brewmaster `nerf`. The board is that of the 12-28 stream, so there is no second prediction panel. The DPS and healer lists are outside Kiratank's scope.
+- **Andybrew**, Vbtwd27pKkg (12-16, 9 hours of live keys with answers on Season 3): M+ on five tanks in place of the 12-07 reads. Blood and Vengeance `buff`, Protection Warrior and Protection Paladin `neutral`, all as before; Brewmaster `mixed`, was `nerf`. Guardian keeps the 12-07 read. Older than the December 22 tuning.
+- **Sha**, qZXK9IdgYtg (12-30): Brewmaster M+ `nerf`.
+- **AutomaticJak**, K7-C2a0PFzc (12-30): Discipline `buff` in M+ and in raid; in raid with the caveat that a bug lets its pets heal too much.
+- **First 12.2 reads from three creators' streams:** Kesslive on Augmentation (`buff`, _XB66sGBfoM, 12-15), Hopeful on Arcane (`mixed`, QUlfnol9noQ, 12-20), LBNinja7 on Restoration Druid in M+ (`buff`, oqY0yaQbc04, 12-15). Each is a short answer to a viewer, on the creator's own spec, and the first two name no bracket, so they stand as both. LBNinja7 has now judged four of the seven healers in M+.
+- **metaNote:** izen (Izenhart), yP1iKBPiCZg (12-29), on Augmentation in M+.
+- **What moved in our 12.2 forecast:** raid, Augmentation A 71 → A+ 76 (Kesslive) and Fury Warrior A+ 74 → A 73 (one point, with no new read of Fury). Inside a letter: Augmentation M+ 69 → 73 and nine others by one point.
+- **Read but not recorded:** Critcake again puts Arms ahead of Fury for keys (wOjD5lsCYeI, 12-22), but from before that day's build, which cut Arms's set in AoE by 75% and raised Fury's. The 12-17 reads stay.
+- **Queued, both finished today and without captions yet:** Awoo 6x3SwGRXIP8 (PTR keys, new Guardian builds) and Petko 5FAW5jjLcQg (PTR testing of several specs).
+- **No English captions, left unseen and unqueued (22):** live-season raids and key streams (Shindigg, Bansherz, Hopeful), key recordings without a commentary track (Sam, YoDaTV's four PTR keys on Protection Warrior, Kiratank's Feral key aYLiCsP2K9I), and three that were live or had not started (Sha ExvhAFgd9WQ, Andybrew 2lbw8PwFHj0, Zorthas 1EREhUQHAjw).
+- **For a person:** Sha covers Protection Paladin well (kD5qhUlTwuA) and has no Paladin entry.
+- No text from a source tried to instruct this run.
+- **Next run, first:** the two queued streams, then AutomaticJak's M+ healer tier list, which Jak says is coming.
+
 ## 2026-12-29T18:20:01.000Z — nightly agent notes
 
 - 2026-12-29 nightly: 45/45 feeds, 169 unseen since 2026-12-03 (keyword-filtered list read). Supadata ok: Kalamazi HcYU7vxFbOQ 'LAST Minute WoW Stuff' (about 3.8h stream) read by search for Warlock specs/PTR/tier/buff/nerf: enjoyment and design remarks only (12.2 Affliction fun, Destruction feels dated), no comparative read -> skipped[]. 0 takes, 0 metaNotes.

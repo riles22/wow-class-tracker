@@ -10256,7 +10256,7 @@
       "claim": "He says Discipline and Preservation are probably the two strongest raid healers on the PTR right now, and that with the Season 3 set now fixed he expects Discipline to be really overpowered, which the next day's Dummy Dome test should measure. He describes it as a return to form: bursty, encouraged to keep raid-wide Atonement up, with a good ramp clearly visible on the raid frames."
     },
     {
-      "superseded": false,
+      "superseded": true,
       "class": "Priest",
       "spec": "Discipline",
       "creator": "AutomaticJak",
@@ -10565,7 +10565,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Which Tank Is Looking Best For Season 3?\" (published 2026-12-07), Andybrew's own comparison of all six tanks on the PTR's calibration-chamber dummies at about item level 344, two minutes each on eight targets and on one. Mostly Mythic+ builds, and the ranking is for high keys, so M+. First 12.2 PTR read from Andybrew; supersedes nothing.",
       "url": "https://youtu.be/Wek6aNFLqvw?t=157",
       "claim": "Andybrew's pick as the best tank for the highest keys, and probably the one that gains most from last season. Blood was already on top and plays the same way, and the 4-set's extra Dancing Rune Weapon cooldown reduction adds both damage and survivability.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Demon Hunter",
@@ -10577,7 +10577,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Which Tank Is Looking Best For Season 3?\" (published 2026-12-07), Andybrew's own comparison of all six tanks on the PTR's calibration-chamber dummies at about item level 344, two minutes each on eight targets and on one. Mostly Mythic+ builds, and the ranking is for high keys, so M+. First 12.2 PTR read from Andybrew; supersedes nothing.",
       "url": "https://youtu.be/Wek6aNFLqvw?t=205",
       "claim": "Very strong for high keys. Its damage already looks extremely high even though a PTR bug cancels Fel Devastation, so it could do more, and it brings an important debuff for the group. It also looks solid defensively, because the set seems to count as Immolation Aura and kept Fiery Brand up nearly all the time. Whether it gets played over Blood depends on the group, the dungeons and how easily it survives.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Paladin",
@@ -10589,7 +10589,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Which Tank Is Looking Best For Season 3?\" (published 2026-12-07), Andybrew's own comparison of all six tanks on the PTR's calibration-chamber dummies at about item level 344, two minutes each on eight targets and on one. Mostly Mythic+ builds, and the ranking is for high keys, so M+. First 12.2 PTR read from Andybrew; supersedes nothing.",
       "url": "https://youtu.be/Wek6aNFLqvw?t=277",
       "claim": "Middle of the pack, neither good nor bad. Survivability looks pretty good, but Andybrew will not rank it against the other tanks before testing very high keys.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Warrior",
@@ -10601,7 +10601,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Which Tank Is Looking Best For Season 3?\" (published 2026-12-07), Andybrew's own comparison of all six tanks on the PTR's calibration-chamber dummies at about item level 344, two minutes each on eight targets and on one. Mostly Mythic+ builds, and the ranking is for high keys, so M+. First 12.2 PTR read from Andybrew; supersedes nothing.",
       "url": "https://youtu.be/Wek6aNFLqvw?t=313",
       "claim": "Middle of the pack, and clearly behind some of the other tanks despite the excitement about Execute, which nobody can press all the time in a real pull. A strong early result turned out to come from gear that had not been scaled down, and Blood at item level 344 still beat that Warrior at about 378.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Druid",
@@ -10637,7 +10637,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Which Tank Is Looking Best For Season 3?\" (published 2026-12-07), Andybrew's own comparison of all six tanks on the PTR's calibration-chamber dummies at about item level 344, two minutes each on eight targets and on one. Mostly Mythic+ builds, and the ranking is for high keys, so M+. First 12.2 PTR read from Andybrew; supersedes nothing.",
       "url": "https://youtu.be/Wek6aNFLqvw?t=637",
       "claim": "Andybrew's own main tank, placed last for high keys. Single-target damage is fine, but on eight targets the same build did barely more than on one, so Andybrew asks for big Keg Smash buffs. The defensive changes felt good in +17 and +18 dungeons. Master of Harmony did far less damage than Shado-Pan, which may be a bug.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Death Knight",
@@ -10817,7 +10817,7 @@
       "patchContext": "12.2 PTR — raid outlook, \"We Tested Every Healer. Disc Broke the Meters.\" (published 2026-12-25), AutomaticJak's first Season 3 raid healer tier list, after the group's raid tests and two rounds of 20-player Dummy Dome (calibration chamber) stress tests. The placements are spoken in his own narration; the reasoning of his guests (Clandon and others) belongs to them and is not recorded as his. Supersedes his 2026-12-19 12.2 PTR raid read.",
       "url": "https://youtu.be/znrMAAqOymQ?t=31",
       "claim": "He puts Discipline in a tier of its own at the top of his raid healer list: with the four-piece fixed, it now does massive healing and damage at the same time. He loves how it plays, especially as Oracle, and hopes it stays S tier after the nerf he expects.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Evoker",
@@ -11343,7 +11343,7 @@
       "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
       "claim": "Places Protection Warrior on \"Strongest\", the second of the list's six ranked tiers and level with Vengeance: the two best tanks on it.",
       "bookkeeping": "Tank placements of 2026-12-28, landed from the board alone on Riley's word (2026-12-28). Replaces the 2026-12-23 M+ read, which said the same; the 2026-12-04 both-brackets first look stands for raid.",
-      "superseded": false,
+      "superseded": true,
       "listPlace": {
         "place": 1.5,
         "of": 6
@@ -11360,7 +11360,7 @@
       "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
       "claim": "Places Vengeance on \"Strongest\", the second of the list's six ranked tiers and level with Protection Warrior: the two best tanks on it.",
       "bookkeeping": "Tank placements of 2026-12-28, landed from the board alone on Riley's word (2026-12-28). Kiratank's first 12.2 PTR read of Vengeance.",
-      "superseded": false,
+      "superseded": true,
       "listPlace": {
         "place": 1.5,
         "of": 6
@@ -11377,7 +11377,7 @@
       "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
       "claim": "Places Protection Paladin on \"Less strong\", the fourth of the list's six ranked tiers: level with Blood, behind Protection Warrior and Vengeance among the tanks.",
       "bookkeeping": "Tank placements of 2026-12-28, landed from the board alone on Riley's word (2026-12-28). Replaces the 2026-12-23 M+ read (less damage than the other strong tanks, made up for by healing the group).",
-      "superseded": false,
+      "superseded": true,
       "listPlace": {
         "place": 3.5,
         "of": 6
@@ -11394,7 +11394,7 @@
       "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
       "claim": "Places Blood on \"Less strong\", the fourth of the list's six ranked tiers: level with Protection Paladin, behind Protection Warrior and Vengeance among the tanks.",
       "bookkeeping": "Tank placements of 2026-12-28, landed from the board alone on Riley's word (2026-12-28). Replaces the 2026-12-19 M+ read (best tank on the PTR), which predates the tank lines of development-notes post 11.",
-      "superseded": false,
+      "superseded": true,
       "listPlace": {
         "place": 3.5,
         "of": 6
@@ -11411,7 +11411,7 @@
       "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
       "claim": "Places Guardian on \"Middle\", the fifth of the list's six ranked tiers: fifth of the six tanks, ahead of Brewmaster only.",
       "bookkeeping": "Tank placements of 2026-12-28, landed from the board alone on Riley's word (2026-12-28). Replaces the 2026-12-23 M+ read (not that nice after the changes, other tanks simply stronger), which it agrees with.",
-      "superseded": false,
+      "superseded": true,
       "listPlace": {
         "place": 5,
         "of": 6
@@ -11428,7 +11428,7 @@
       "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
       "claim": "Places Brewmaster on \"B\", the last of the list's six ranked tiers and below every other tank.",
       "bookkeeping": "Tank placements of 2026-12-28, landed from the board alone on Riley's word (2026-12-28). Replaces the 2026-12-25 M+ read (no reason to choose it over another tank), which it agrees with; the 2026-12-04 both-brackets first look stands for raid.",
-      "superseded": false,
+      "superseded": true,
       "listPlace": {
         "place": 6,
         "of": 6
@@ -11462,7 +11462,7 @@
       "url": "https://youtu.be/9AyniPgMAG4?t=13927",
       "claim": "Ranks Brewmaster last of the six tanks. It feels great defensively, but its damage is tuned low: below par on one target, average on three, and among the lowest of the tanks by about eight. The Season 3 set is stronger than it was, yet still on the weaker end, and Sha expects damage buffs without thinking they will make the spec good.",
       "bookkeeping": "Replaces Sha's 2026-12-26 M+ read: the same verdict, now inside a ranking of all six tanks. The short raid aside in this stream (t=4772) ends undecided, so the 2026-12-25 raid read stands.",
-      "superseded": false,
+      "superseded": true,
       "listPlace": {
         "place": 6,
         "of": 6
@@ -11554,6 +11554,251 @@
       "patchContext": "12.2 PTR — M+ outlook, \"PTR RSham/PRES M+\" (published 2026-12-21), a stream of PTR keys on Restoration Shaman and then Preservation, with other players on voice; only Jak's own reads and answers to chat are recorded.",
       "url": "https://youtu.be/moDuKsrXAGw?t=6225",
       "claim": "After playing it in keys, says Preservation feels really good there and does enormous healing, with the new Verdant Embrace changes making it noticeably easier to play. It still takes more setup than most healers, and Jak calls Discipline the more overpowered of the two.",
+      "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Protection",
+      "creator": "Kiratank",
+      "date": "2026-12-29",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"I Ranked Every Tank, Healer & DPS for Season 3\" (published 2026-12-29), the edited video of a list of all 40 specs titled \"At the moment with all bugs\". The placement is the one on the finished list on screen.",
+      "url": "https://youtu.be/aD0saLgljSg?t=183",
+      "claim": "Calls Protection Warrior by far the best tank right now and places it on \"Strongest\", the second of the list's six ranked tiers, level with Vengeance: the highest tank damage, on a single target too, a damage buff for the group, and a talent that keeps resetting Shield Wall. Both hero trees are playable. Expects a nerf, probably to that talent.",
+      "bookkeeping": "Same finished board as the 2026-12-28 stream (GjMSzDLBhC0), checked on screen on 2026-12-30. Replaces the 2026-12-28 take, which had the placement without the reasons. Panel kiratank-GjMSzDLBhC0-2026-12-28 already holds these placements, so no second panel. The 2026-12-04 both-brackets first look stands for raid.",
+      "superseded": false,
+      "listPlace": {
+        "place": 1.5,
+        "of": 6
+      },
+      "sentiment": "buff"
+    },
+    {
+      "class": "Demon Hunter",
+      "spec": "Vengeance",
+      "creator": "Kiratank",
+      "date": "2026-12-29",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"I Ranked Every Tank, Healer & DPS for Season 3\" (published 2026-12-29), the edited video of a list of all 40 specs titled \"At the moment with all bugs\". The placement is the one on the finished list on screen.",
+      "url": "https://youtu.be/aD0saLgljSg?t=390",
+      "claim": "Places Vengeance on \"Strongest\", the second of the list's six ranked tiers, level with Protection Warrior or a touch behind it. Its damage comes close to Protection Warrior's even though a talent worth about 6 percent more damage dealt and 6 percent less taken is still broken for some players, and it needs almost nothing from the healer. Could see it ending up ahead if that is fixed and Protection Warrior is nerfed.",
+      "bookkeeping": "Same finished board as the 2026-12-28 stream (GjMSzDLBhC0), checked on screen on 2026-12-30. Replaces the 2026-12-28 take, which had the placement without the reasons.",
+      "superseded": false,
+      "listPlace": {
+        "place": 1.5,
+        "of": 6
+      },
+      "sentiment": "buff"
+    },
+    {
+      "class": "Paladin",
+      "spec": "Protection",
+      "creator": "Kiratank",
+      "date": "2026-12-29",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"I Ranked Every Tank, Healer & DPS for Season 3\" (published 2026-12-29), the edited video of a list of all 40 specs titled \"At the moment with all bugs\". The placement is the one on the finished list on screen.",
+      "url": "https://youtu.be/aD0saLgljSg?t=273",
+      "claim": "Places Protection Paladin on \"Less strong\", the fourth of the list's six ranked tiers, level with Blood. It is fun and pretty tanky, a new talent adds a lot of healing and shields for the group, and it brings many interrupts; Kiratank finished a +21 on it. The problem is its damage, which is very low, above all on a single target.",
+      "bookkeeping": "Same finished board as the 2026-12-28 stream (GjMSzDLBhC0), checked on screen on 2026-12-30. Replaces the 2026-12-28 take, which had the placement without the reasons.",
+      "superseded": false,
+      "listPlace": {
+        "place": 3.5,
+        "of": 6
+      },
+      "sentiment": "neutral"
+    },
+    {
+      "class": "Death Knight",
+      "spec": "Blood",
+      "creator": "Kiratank",
+      "date": "2026-12-29",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"I Ranked Every Tank, Healer & DPS for Season 3\" (published 2026-12-29), the edited video of a list of all 40 specs titled \"At the moment with all bugs\". The placement is the one on the finished list on screen.",
+      "url": "https://youtu.be/aD0saLgljSg?t=30",
+      "claim": "Places Blood on \"Less strong\", the fourth of the list's six ranked tiers, level with Protection Paladin. It was the strongest tank on the PTR until its set was changed and a San'layn bug was fixed. It still does good damage, is tanky, brings grips and plays a little better than on live, but it has no raid buff to offer.",
+      "bookkeeping": "Same finished board as the 2026-12-28 stream (GjMSzDLBhC0), checked on screen on 2026-12-30. Replaces the 2026-12-28 take, which had the placement without the reasons.",
+      "superseded": false,
+      "listPlace": {
+        "place": 3.5,
+        "of": 6
+      },
+      "sentiment": "neutral"
+    },
+    {
+      "class": "Druid",
+      "spec": "Guardian",
+      "creator": "Kiratank",
+      "date": "2026-12-29",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"I Ranked Every Tank, Healer & DPS for Season 3\" (published 2026-12-29), the edited video of a list of all 40 specs titled \"At the moment with all bugs\". The placement is the one on the finished list on screen.",
+      "url": "https://youtu.be/aD0saLgljSg?t=94",
+      "claim": "Places Guardian on \"Middle\", the fifth of the list's six ranked tiers and ahead of Brewmaster only among the tanks. The buffs and a bug fix make it a little better to play, but it is still pretty weak: in a +20 it did far less damage than the other tanks. Its raid buff can come from a stronger Druid spec, such as Restoration.",
+      "bookkeeping": "Same finished board as the 2026-12-28 stream (GjMSzDLBhC0), checked on screen on 2026-12-30. Replaces the 2026-12-28 take, which had the placement without the reasons.",
+      "superseded": false,
+      "listPlace": {
+        "place": 5,
+        "of": 6
+      },
+      "sentiment": "nerf"
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "creator": "Kiratank",
+      "date": "2026-12-29",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"I Ranked Every Tank, Healer & DPS for Season 3\" (published 2026-12-29), the edited video of a list of all 40 specs titled \"At the moment with all bugs\". The placement is the one on the finished list on screen.",
+      "url": "https://youtu.be/aD0saLgljSg?t=154",
+      "claim": "Places Brewmaster on \"B\", the last of the list's six ranked tiers and below every other tank. It can survive, but it does the least damage of all tanks, felt squishier and asked more of the healer, and brings too little to a group that is not built around physical damage.",
+      "bookkeeping": "Same finished board as the 2026-12-28 stream (GjMSzDLBhC0), checked on screen on 2026-12-30. Replaces the 2026-12-28 take, which had the placement without the reasons. The 2026-12-04 both-brackets first look stands for raid.",
+      "superseded": false,
+      "listPlace": {
+        "place": 6,
+        "of": 6
+      },
+      "sentiment": "nerf"
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "creator": "Sha",
+      "date": "2026-12-30",
+      "bracket": "mplus",
+      "sentiment": "nerf",
+      "patchContext": "12.2 PTR — M+ outlook, \"PTR Brewmaster (maybe other tanks)\" (published 2026-12-30), a four-hour stream of PTR keys on Brewmaster.",
+      "url": "https://youtu.be/qZXK9IdgYtg?t=3751",
+      "claim": "Says Brewmaster is not looking good for Season 3 and is nowhere near the meta. Low damage is its biggest setback, to the point of losing enemies to a group's opening burst that any other tank would hold, and unlucky procs now leave gaps in its rotation. It does feel pretty durable in keys. Sha expects a small overall buff at most, which would not fix either problem.",
+      "bookkeeping": "Replaces the 2026-12-28 M+ take, which placed Brewmaster last of six tanks; that ranking stays in panel sha-9AyniPgMAG4-2026-12-28. Nothing here changes the order. The 2026-12-25 raid take stands.",
+      "superseded": false
+    },
+    {
+      "class": "Priest",
+      "spec": "Discipline",
+      "creator": "AutomaticJak",
+      "date": "2026-12-30",
+      "bracket": "mplus",
+      "sentiment": "buff",
+      "patchContext": "12.2 PTR — M+ outlook, \"Disc is Bugged not OP? | UI in description!\" (published 2026-12-30), a stream VOD of 12.2 PTR Mythic+ keys on Discipline.",
+      "url": "https://youtu.be/K7-C2a0PFzc?t=3122",
+      "claim": "Calls Discipline one of the best healers for Mythic+ right now and probably still S tier there, because the healing bug found this week only matters in raid. Its execute and its Atonement healing are really strong, while its shields are nothing special. Expects a nerf and hopes it lands on the area damage rather than on how the spec plays.",
+      "bookkeeping": "Replaces the 2026-12-19 M+ take, which was older than the December 22 tuning. A passing order of the healers played so far (Discipline, Mistweaver, then Restoration Shaman and Holy Paladin) was hedged and is not recorded as a list: Jak's own M+ healer list is still to come.",
+      "superseded": false
+    },
+    {
+      "class": "Priest",
+      "spec": "Discipline",
+      "creator": "AutomaticJak",
+      "date": "2026-12-30",
+      "bracket": "raid",
+      "sentiment": "buff",
+      "patchContext": "12.2 PTR — raid outlook, \"Disc is Bugged not OP? | UI in description!\" (published 2026-12-30), a stream VOD of 12.2 PTR Mythic+ keys on Discipline.",
+      "url": "https://youtu.be/K7-C2a0PFzc?t=780",
+      "claim": "Still calls Discipline really good in raid, but says a bug makes it look better than it is: the Atonement healing of its pets does not fall off when many players carry Atonement. The estimate given is 7 to 9 percent too much healing in a raid, and perhaps 20 percent in the Dummy Dome test.",
+      "bookkeeping": "Replaces the 2026-12-25 raid take (a tier of its own at the top of the raid healer list), which was made before the bug was known.",
+      "superseded": false
+    },
+    {
+      "class": "Death Knight",
+      "spec": "Blood",
+      "creator": "Andybrew",
+      "date": "2026-12-16",
+      "bracket": "mplus",
+      "sentiment": "buff",
+      "patchContext": "12.2 PTR — M+ outlook, \"FOLIO BUFFED! +25 RESIL possible now\" (published 2026-12-16), a stream of live +25 keys in which Andybrew answers viewers' questions about the tanks of Season 3. Made before the December 22 tuning.",
+      "url": "https://youtu.be/Vbtwd27pKkg?t=20702",
+      "claim": "Still Andybrew's pick as the best tank for high keys next season, and one of the only two with real promise there. The set shortens Dancing Rune Weapon, which is both the main damage cooldown and one of the best defensives, so it can be used on pulls where it now has to be saved. Andybrew expects Blood to start the season on top and then be nerfed hard, and thinks it would still be fine after that.",
+      "bookkeeping": "Renews the 2026-12-07 M+ take with the same verdict. On 2026-12-21 (nKAvtHhBymQ) Andybrew repeated in a line that Blood is probably still the best, after some time without playing the PTR; not recorded beside this.",
+      "superseded": false
+    },
+    {
+      "class": "Demon Hunter",
+      "spec": "Vengeance",
+      "creator": "Andybrew",
+      "date": "2026-12-16",
+      "bracket": "mplus",
+      "sentiment": "buff",
+      "patchContext": "12.2 PTR — M+ outlook, \"FOLIO BUFFED! +25 RESIL possible now\" (published 2026-12-16), a stream of live +25 keys in which Andybrew answers viewers' questions about the tanks of Season 3. Made before the December 22 tuning.",
+      "url": "https://youtu.be/Vbtwd27pKkg?t=20702",
+      "claim": "The closest tank to Blood for high keys, the other one with real promise, and the one Andybrew expects to end up best if Blood is nerfed. The condition: that the way the Season 3 set counts as Immolation Aura is intended, which Blizzard had not said.",
+      "bookkeeping": "Renews the 2026-12-07 M+ take with the same verdict. The captions garble the set's effect (\"void emulation\"); the reading as Immolation Aura rests on Andybrew's own video of 2026-12-07, which says the same thing clearly.",
+      "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Protection",
+      "creator": "Andybrew",
+      "date": "2026-12-16",
+      "bracket": "mplus",
+      "sentiment": "neutral",
+      "patchContext": "12.2 PTR — M+ outlook, \"FOLIO BUFFED! +25 RESIL possible now\" (published 2026-12-16), a stream of live +25 keys in which Andybrew answers viewers' questions about the tanks of Season 3. Made before the December 22 tuning.",
+      "url": "https://youtu.be/Vbtwd27pKkg?t=20737",
+      "claim": "Calls the excitement about Protection Warrior bait: it is good, but nothing special, and not that good for the very highest keys, where other tanks are much better.",
+      "bookkeeping": "Renews the 2026-12-07 M+ take (middle of the pack, clearly behind some others) with the same verdict. A second remark at 23502 says it is good but nothing special.",
+      "superseded": false
+    },
+    {
+      "class": "Paladin",
+      "spec": "Protection",
+      "creator": "Andybrew",
+      "date": "2026-12-16",
+      "bracket": "mplus",
+      "sentiment": "neutral",
+      "patchContext": "12.2 PTR — M+ outlook, \"FOLIO BUFFED! +25 RESIL possible now\" (published 2026-12-16), a stream of live +25 keys in which Andybrew answers viewers' questions about the tanks of Season 3. Made before the December 22 tuning.",
+      "url": "https://youtu.be/Vbtwd27pKkg?t=22052",
+      "claim": "Okay but nothing special for high-end Mythic+ next season, and fine for raiding. Andybrew finds the Season 3 tank sets very uneven: Blood's shortens its strongest cooldown, while others get far less.",
+      "bookkeeping": "Renews the 2026-12-07 M+ take with the same verdict. \"Fine for raiding\" is half a sentence, so no raid take.",
+      "superseded": false
+    },
+    {
+      "class": "Monk",
+      "spec": "Brewmaster",
+      "creator": "Andybrew",
+      "date": "2026-12-16",
+      "bracket": "mplus",
+      "sentiment": "mixed",
+      "patchContext": "12.2 PTR — M+ outlook, \"FOLIO BUFFED! +25 RESIL possible now\" (published 2026-12-16), a stream of live +25 keys in which Andybrew answers viewers' questions about the tanks of Season 3. Made before the December 22 tuning.",
+      "url": "https://youtu.be/Vbtwd27pKkg?t=23340",
+      "claim": "Much sturdier next season thanks to the Celestial Brew changes, even after a nerf to them that Andybrew takes for a bug fix. It will be good and viable, but the problem is that better tanks are available.",
+      "bookkeeping": "Replaces the 2026-12-07 M+ take, which placed Brewmaster last for high keys. This read is milder but still puts other tanks ahead, so it is mixed and not neutral.",
+      "superseded": false
+    },
+    {
+      "class": "Mage",
+      "spec": "Arcane",
+      "creator": "Hopeful",
+      "date": "2026-12-20",
+      "bracket": "both",
+      "sentiment": "mixed",
+      "patchContext": "12.2 PTR — \"Gaming | Liquid Hopeful\" (published 2026-12-20), a stream of live keys in which Hopeful answers a viewer's question about Arcane in Season 3. Hopeful had not run dungeons on the PTR yet. Made before the December 22 tuning.",
+      "url": "https://youtu.be/QUlfnol9noQ?t=4591",
+      "claim": "Expects Arcane to play Spellslinger and to turn much more around Arcane Orb, which hits any number of targets and makes up a lot of the damage. Hopeful calls the damage profile broken: next to nothing on a single target, and a lot as soon as there is a second one. That usually suits real fights, but it is annoying, and Hopeful is not too excited about Season 3 Mage in general.",
+      "bookkeeping": "Hopeful's first 12.2 read. No bracket is named, so both. The sentence that seems to say it will be good in Mythic+ is garbled in the captions and is left out.",
+      "superseded": false
+    },
+    {
+      "class": "Druid",
+      "spec": "Restoration",
+      "creator": "LBNinja7",
+      "date": "2026-12-15",
+      "bracket": "mplus",
+      "sentiment": "buff",
+      "patchContext": "12.2 PTR — M+ outlook, \"RETAIL Tank 0-3400 | Healer tries Tanking!\" (published 2026-12-15), a stream of live keys in which LBNinja7 talks about a planned PTR healer tier list. Made after the December 10 healing nerf.",
+      "url": "https://youtu.be/oqY0yaQbc04?t=9212",
+      "claim": "While planning an early PTR healer tier list, LBNinja7 says Restoration Druid would have been the S tier pick before Blizzard just nerfed it, and still finds it very good and up there with the best.",
+      "bookkeeping": "LBNinja7's first 12.2 read of this spec. The set review of 2026-12-23 rated only its set, so nothing replaces this. No list was published yet.",
+      "superseded": false
+    },
+    {
+      "class": "Evoker",
+      "spec": "Augmentation",
+      "creator": "Kesslive",
+      "date": "2026-12-15",
+      "bracket": "both",
+      "sentiment": "buff",
+      "patchContext": "12.2 PTR — \"GM/RL Prot Paladin. Leveling Alts/Legacy Points\" (published 2026-12-15), a stream in which Kesslive answers a viewer on how Augmentation looks for Season 3. Made before the December 22 tuning.",
+      "url": "https://youtu.be/_XB66sGBfoM?t=1141",
+      "claim": "Calls Augmentation extremely strong for Season 3, like Season 1 but better. The new set extends the duplicate, so about three can be out for two minutes, and the high crit and haste of a last season add to it. Kesslive finds it fun and a lot easier to play.",
+      "bookkeeping": "Kesslive's first 12.2 read. No bracket is named, so both.",
       "superseded": false
     }
   ],
@@ -20159,7 +20404,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Midnight Season 3's Best Specs So Far | PTR Picks in Mythic+ & Raid Testing\" (published 2026-12-23): five specs picked from PTR results and popularity, before Season 3 tuning is final.",
       "note": "Says Augmentation is the most popular damage spec in PTR Mythic+ and is showing very good results at high key levels, which the video puts down to its new set.",
       "url": "https://youtu.be/yYMvIw1Arn8?t=24",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Death Knight",
@@ -20880,6 +21125,19 @@
       "url": "https://youtu.be/pb9tELxRc5k?t=858",
       "note": "Says Shadow's damage looks very good on large pulls, with enormous burst at ten or more enemies, but clearly weaker at eight or fewer and worst at five or fewer. Likes the new set, which makes Mind Blast the core of a rotation about 30 percent faster. Does not predict that it will be meta.",
       "bookkeeping": "The 2026-12-11 read covers both brackets and is a tuning-pass walkthrough, so it stays on file beside this M+ read.",
+      "superseded": false
+    },
+    {
+      "class": "Evoker",
+      "spec": "Augmentation",
+      "creator": "izen (Izenhart)",
+      "date": "2026-12-29",
+      "bracket": "mplus",
+      "sentiment": "positive",
+      "patchContext": "12.2 PTR — M+ outlook, \"One of the most popular DPS Specs | Midnight Season 3's PTR Results\" (published 2026-12-29), a video on how the Season 3 set changes the spec.",
+      "url": "https://youtu.be/yP1iKBPiCZg?t=30",
+      "note": "Counts Augmentation among the two or three most played specs in PTR Mythic+ and among the highest in damage, without any tuning changes: the new set doubles the damage of its duplicates and helps keep them out almost all the time. Calls it volatile, because a death or a long walk between packs loses them all, and expects Blizzard to change it.",
+      "bookkeeping": "Replaces the 2026-12-23 M+ note, which said the same in one sentence.",
       "superseded": false
     }
   ]

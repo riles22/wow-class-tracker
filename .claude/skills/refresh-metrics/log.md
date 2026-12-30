@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-30 (~15:08-15:14 UTC, local run) — Archon numbers and survivability · PTR testing pages read, both held
+
+- Archon: 9 pages, 200 metric rows. Mythic DPS and HPS and raid Popularity carry 12-30; the Heroic numbers, the M+ score and M+ Popularity 12-29. Medians moved 0.0% to +0.2%. Largest: Discipline Mythic +2.2%, Fire Mythic +1.2%, Preservation Heroic -1.0%. No value-move finding.
+- Survivability (Mythic raid): 40 tiers read, 6 changed. Frost Mage B → C, Blood S → A, Brewmaster S → A, Protection Paladin A → B, Vengeance A → C, Guardian B → C. Most of yesterday's tank moves went back.
+- Warcraft Logs PTR testing (last read 12-27, so due): four pages read as page text. Raid: "No data available in table" on Normal, Heroic and Mythic, because nobody has tested in the last week; held, and the rows of 12-18 stand. M+: 27 damage specs, 75 runs for the median spec in two weeks against the 85 it needs; held. Both registry entries carry today's date as the last read. No letter moved with this step.
+- Murlok, Mythicstats, Bloodmallet, WoWMeta, SimulationCraft and the live Warcraft Logs rows belong to the nightly and were not touched. The manifest was left alone (partial run).
+
 ## 2026-12-29T18:20:01.000Z — nightly agent notes
 
 - 2026-12-29 nightly: SimC MID2_Raid HEAD c48e56e447 (Last-Modified 2026-12-29) merged 24 DPS specs. Mythicstats period 1095: 39 rows applied, Outlaw Rogue retired by the collector. Murlok DPS page 404, held. WoWMeta unchanged (2026-09-15). Bloodmallet 22/24 identical, Ret and Sub error body, nothing merged. WCL raid 359/360 (Enhancement encounter 3455 future-timestamp cut), M+ 320/320. Archon walled.
