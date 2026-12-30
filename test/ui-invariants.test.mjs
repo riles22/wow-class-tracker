@@ -584,6 +584,22 @@ ui("every site has its own column of its own letters, for raid and for Mythic+",
   }
 });
 
+/* Where our fonts don't load, the reader's own stand in, and they can be a good deal wider: the two
+   switches then needed 336px of a 320px phone (2026-12-29, seen only on GitHub's Linux). */
+ui("a phone page fits its screen in a wide system font too", async page => {
+  const views = payload().meta.phases.ptr ? ["", "#src=projection&era=ptr"] : [""];
+  for (const hash of views) {
+    await openSharedView(page, hash || "#show=both");
+    await page.addStyleTag({ content: ':root{--body:Verdana,"DejaVu Sans",sans-serif !important; --mono:"Courier New","DejaVu Sans Mono",monospace !important}' });
+    for (const width of [320, 360, 375]) {
+      await resizeTo(page, width, 812);
+      assert.ok(await page.evaluate(() => document.fonts.ready.then(() => document.documentElement.scrollWidth)) <= width, `${hash || "live"} at ${width}px`);
+      const cut = await page.locator("#viewbar button, #roleseg button").evaluateAll((els, w) => els.filter(el => { const r = el.getBoundingClientRect(); return r.right > w || r.left < 0 || el.scrollWidth > el.clientWidth + 1; }).map(el => el.textContent.trim()), width);
+      assert.deepEqual(cut, [], `${hash || "live"} at ${width}px: every switch is whole`);
+    }
+  }
+});
+
 /* Faults the review of 2026-12-29 found, which every other test had passed. */
 ui("with one ranking on screen no empty column is left, and the words are about that ranking", async page => {
   const data = payload(), forecast = !!(data.meta.phases.ptr || data.meta.frozenForecast);
@@ -651,6 +667,7 @@ ui("orders and links hold when the ranking, the grouping or the page around them
   // The Ladder draws live numbers, so its bar opens the card that holds them.
   await openSharedView(page, "#src=projection&era=ptr");
   await page.locator("#ladderbtn").click();
+  await page.waitForFunction(() => document.activeElement?.id === "ladder-close"); // it takes the focus as it opens
   const bar = page.locator("#ladder-ov .ladderrow:not(.ladder-ptr)").first();
   if (await bar.count()) {
     await bar.press("Enter");
