@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-30T18:02:10.000Z — nightly agent notes
+
+- 2026-12-30 nightly: 45/45 feeds, 92 unseen since 2026-12-03; keyword filter self-test matched 4/4 must-match titles, 59 hits (34 WoW: Forever). Supadata verdict review-required: Awoo 6x3SwGRXIP8 unavailable (retry 2026-12-31), Petko 5FAW5jjLcQg HTTP 400 'provider may have consumed a request; no automatic retry'. Both stay queued; for a person: Petko's Season 3 tier-list stream needs the owner's recovery path (docs/transcript-operations.md) or the local run. 0 takes, 0 metaNotes.
+- Queued Kiratank AyacZjijaG4 'Is One Better Than The Other? | Tierlist Q&A' (2026-12-30; description names Midnight 12.2 Season 3; Kiratank is scoped to the six tanks). If it shows a finished list, the local run must look at it (step 3b). Left unseen: Kiratank Feral PTR key run (outside his tank scope), YoDaTV/Sha PTR key runs, Dalaran Gaming PvP, izen and Megasett cosmetics, Forever videos.
+- Results: creators success.
+
 ## 2026-12-30 (~15:07-15:40 UTC, local scheduled run) — the backlog back to 12-03 is worked through: 88 transcripts · 17 takes · 1 metaNote · 80 skipped · queue 1 → 2
 
 - 45 of 45 feeds read; 178 unseen since 12-03, 66 of them left on sight (WoW: Forever, PvP, clips). Captions came down one at a time with no HTTP 429, so the run went back to 12-03.
