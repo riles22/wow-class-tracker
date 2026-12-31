@@ -38,9 +38,9 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
     series as before. A spec with fewer than 50 ranked players, likely in a new season's first
     days, carries Murlok's adjustment, which it does not explain.
   · Scores fell between the last v3 read (12-26) and the first v4 one (12-30): 31 of 40, by 12 at
-    the median and 112 at most. From 11-21 on, the median had never fallen between two reads. Inactive players
-    leaving the lists would explain it; that is not confirmed. All 40 rows land together, so ranks
-    within a role still compare like with like.
+    the median and 112 at most. From 11-21 to 12-26 the median fell between two reads only once, by 1.
+    Inactive players leaving the lists would explain it; that is not confirmed. All 40 rows land
+    together, so ranks within a role still compare like with like.
 - **Mythicstats** (mythicstats.com): per-spec representation % in the top 2000 keys per
   weekly period — metric name "Top-2000 keys representation", unit "%". **Server-rendered:
   fetch `https://mythicstats.com/period/latest` directly — r.jina.ai is Cloudflare-403 on

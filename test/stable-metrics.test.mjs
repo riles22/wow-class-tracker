@@ -92,6 +92,9 @@ test("Murlok v4 is read from its ranking alone, and only while it says what the 
   const news = html.match(/<nav>[\s\S]*<\/nav>/)[0];
   assert.match(news, /<time\b[^>]*datetime=/);
   assert.deepEqual(parse(html.replace(news, news + news)), top);
+  // Nor does anything outside the ranking count when it looks exactly like a part of it.
+  const updated = html.match(/<dt\b[^>]*> Updated <\/dt> <dd>[\s\S]*?<\/dd>/)[0], row = html.match(/<a class="[^"]*ranking-spec-item[\s\S]*?<\/a>/)[0];
+  for (const decoy of [updated.replace(/12-30T/, "12-29T"), row, row.replace("4311", "4999")]) assert.deepEqual(parse(html.replace("<nav>", `<nav>${decoy}`)), top);
   assert.throws(() => parse(html.replace(/<time datetime="[^"]+">/, "<span>")), /timestamp/);
   assert.throws(() => parse(html.replace(/> Updated </, "> Season start <")), /timestamp/);
   // A second number beside the rating could be mistaken for it, so the whole page is refused.

@@ -107,7 +107,7 @@ the same order and 0 is chance.
 | **SimulationCraft nightly** | Best hero-variant Patchwerk DPS per DPS spec from the official `MID2_Raid` report | Single-target simulation with fixed gear. Both sim sources moved to MID2 on 2026-09-03. |
 | **Robydoby PTR raid sheets** | Historical 12.1 PTR raid testing, 99th-percentile raw DPS and HPS from curated WCL zone 54 parses | Optional public CSV outside the refresh contract. Credit Robydoby with a visible link wherever used. |
 | **WoWMeta** | Lower bound of the 95% confidence interval for each spec's mean Blizzard M+ rating across logged players | Use `lowerBound` from `data.wowmeta.com`. Reclassified on 2026-07-31 because the default letters clustered by player count and the HTML served a stale prerender. |
-| **Mythicstats** | Representation % in the top 2000 keys per weekly period | true meta-share (the axis Murlok's fixed-50 sample can't measure); ordinary HTML at `/period/latest`, following its current-period redirect |
+| **Mythicstats** | Representation % in the top 2000 keys per weekly period | true meta-share (the axis Murlok's sample, capped at 50, can't measure); ordinary HTML at `/period/latest`, following its current-period redirect |
 
 The build ranks eligible measurements within each role. Keep the dates and
 warnings on older Bloodmallet and WoWMeta data until fresh evidence passes

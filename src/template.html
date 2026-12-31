@@ -5249,7 +5249,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
     if(e.era==="ptr") pre.push(`<b style="color:var(--v-mix)">${esc(e.ptrPatch ?? PHASE.liveLabel)} PTR</b> — directional, not empirical${e.preCycle ? preCycleNote() : ""}`
       + (thinN ? ` · <b class="thin-n">&dagger;</b> marks the ${thinN} row${thinN===1?"":"s"} built on fewer than 100 parses` : ""));
     if(e.source==="bloodmallet"||e.source==="simulationcraft") pre.push('<b>Sim</b> — theoretical (SimulationCraft), not logged play');
-    if(e.source==="murlok") pre.push("Top-50 <b>ceiling</b> — mean of each spec's best 50 players, <b>not</b> popularity");
+    if(e.source==="murlok") pre.push("Top-50 <b>ceiling</b> — mean of each spec's best active players, up to 50, <b>not</b> popularity");
     if(e.sampleKind==="leaderboard-entries") pre.push(leaderboardExplanation()
       + (thinN ? ` · <b class="thin-n">&dagger;</b> marks ${thinN} row${thinN===1?"":"s"} with fewer than 100 leaderboard entries` : ""));
     const unitLabel = e.unit==="%" ? "percent" : e.unit==="/100" ? "0–100 score" : (e.unit||"value");
@@ -5523,7 +5523,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
         names:{ DPS:"M+ score (95th pct)", Tank:"M+ score (95th pct)", Healer:"M+ score (95th pct)" } },
       { key:"pop", label:"Popularity", era:"live", tip:"Archon M+ popularity — how many players run the spec, not how well it performs. Rank within role.",
         names:{ DPS:"Popularity", Tank:"Popularity", Healer:"Popularity" } },
-      { key:"murlok", label:"Murlok ceiling", era:"live", tip:"Murlok top-50 CEILING — the average rating of each spec's best 50 players. Not popularity. Rank within role.",
+      { key:"murlok", label:"Murlok ceiling", era:"live", tip:"Murlok top-50 CEILING — the average rating of each spec's best active players, up to 50. Not popularity. Rank within role.",
         names:{ DPS:"Top-50 avg M+ rating (ceiling)", Tank:"Top-50 avg M+ rating (ceiling)", Healer:"Top-50 avg M+ rating (ceiling)" } },
       { key:"wowmeta", label:"WoWMeta LB", era:"live", tip:"WoWMeta lower-bound 95% CI rating (Blizzard API, population-wide). Rank within role.",
         names:{ DPS:"M+ lower-bound 95% CI rating (Blizzard API, population-wide)", Tank:"M+ lower-bound 95% CI rating (Blizzard API, population-wide)", Healer:"M+ lower-bound 95% CI rating (Blizzard API, population-wide)" } },
