@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-31T18:09:59.000Z — nightly agent notes
+
+- 2026-12-31 nightly: 45/45 feeds, 81 unseen since 2026-12-03; keyword filter self-test matched 5/5 must-match and rejected 2/2 must-not titles, 42 title hits (19 WoW: Forever). Supadata verdict review-required: Petko wh6FrP21fkY (Season 3 tier-list stream) HTTP 400 'provider may have consumed a request; no automatic retry'; Kalamazi G9V2oXddxnM unavailable (retry 2027-01-01). Both stay queued; for a person: Petko's Season 3 tier-list stream needs the local run (step 3b, finished list) or the owner's recovery path (docs/transcript-operations.md). 0 takes, 0 metaNotes.
+- Queued izen mLxRQpl3K5o 'The 2 Most Played DPS In Mythic+ | Midnight Season 3 PTR' (2026-12-31; description: Unholy DK and Enhancement Shaman talent, set and tuning changes for 12.2). Left unseen: Awoo wPA8yIadPcs / V-79Uoc8njM (12.2 PTR M+ tank/healer testing streams, live status unprovable on the runner; a local run should judge them), Kiratank Feral PTR key run (outside his tank scope), Sha PTR Prot Warrior key-run stream, Sam Frost DK key runs, Dalaran Gaming PvP and AI-spoiler videos, Forever videos.
+- Results: creators success.
+
 ## 2026-12-31 (~15:25-15:35 UTC, local scheduled run) — 18 transcripts · 3 takes (Critcake on Arms and Fury) · 0 metaNotes · 16 skipped · 5 seen · queue 3 → 2
 
 - 45 of 45 feeds read; 100 unseen since 12-03, 57 of them older ones that earlier runs left (mostly WoW: Forever, PvP and clips). Captions came down one at a time with no HTTP 429. Long streams were searched for the creator's specs and the passages around each hit read, not read whole.

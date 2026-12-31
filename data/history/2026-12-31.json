@@ -230,7 +230,7 @@
             "bracket": "mplus",
             "role": "All",
             "url": "https://www.method.gg/guides/tier-list/mythic-plus",
-            "snapshot": "2026-12-30",
+            "snapshot": "2026-12-31",
             "published": "2026-10-14",
             "seasonVerified": "s2"
           },
@@ -238,7 +238,7 @@
             "bracket": "raid",
             "role": "All",
             "url": "https://www.method.gg/guides/tier-list/raiding",
-            "snapshot": "2026-12-30",
+            "snapshot": "2026-12-31",
             "published": "2026-08-10",
             "seasonVerified": "s2"
           }
@@ -771,7 +771,7 @@
           "tier": "S",
           "score": 89,
           "confidence": "medium",
-          "chance": 0.941,
+          "chance": 0.94,
           "typical": 0.745
         }
       },
@@ -851,8 +851,8 @@
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 7,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 26,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 8,
-        "mythicstats|mplus|Top-2000 keys representation": 8,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 6,
+        "mythicstats|mplus|Top-2000 keys representation": 10,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 5,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 15,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 2,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 5T)": 3,
@@ -868,7 +868,7 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 4,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 9,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 9,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 10,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 9,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Ruby Life Pools, top 100)": 7,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 11,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 12,
@@ -909,7 +909,7 @@
           "tier": "A+",
           "score": 80,
           "confidence": "low",
-          "chance": 0.83,
+          "chance": 0.831,
           "typical": 0.573
         }
       },
@@ -989,8 +989,8 @@
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 11,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 1,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 17,
-        "mythicstats|mplus|Top-2000 keys representation": 16,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 14,
+        "mythicstats|mplus|Top-2000 keys representation": 13,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 17,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 8,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 19,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 1T)": 13,
@@ -1049,7 +1049,7 @@
           "tier": "A",
           "score": 70,
           "confidence": "low",
-          "chance": 0.722,
+          "chance": 0.724,
           "typical": 0.573
         }
       },
@@ -1129,8 +1129,8 @@
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 8,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 16,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 5,
-        "mythicstats|mplus|Top-2000 keys representation": 6,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 5,
+        "mythicstats|mplus|Top-2000 keys representation": 9,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 4,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 20,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 21,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Venomous Abyss, pooled)": 7,
@@ -1184,9 +1184,9 @@
         },
         "mplus": {
           "tier": "B",
-          "score": 52,
+          "score": 53,
           "confidence": "low",
-          "chance": 0.445,
+          "chance": 0.447,
           "typical": 0.573
         }
       },
@@ -1266,8 +1266,8 @@
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 3,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 2,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 7,
-        "mythicstats|mplus|Top-2000 keys representation": 7,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 1,
+        "mythicstats|mplus|Top-2000 keys representation": 8,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 14,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 7,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 10,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 1T)": 2,
@@ -1282,7 +1282,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 13,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 8,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 14,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 4,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 3,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 14,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 13,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 11,
@@ -1406,7 +1406,7 @@
         "archon|mplus|Popularity": 5,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses, tank)": 6,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons, tank)": 4,
-        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 6,
+        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 5,
         "mythicstats|mplus|Top-2000 keys representation": 5,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing, tank)": 3,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 4,
@@ -1415,7 +1415,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 6,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 2,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 5,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 5,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 6,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 5,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 4,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 5,
@@ -1457,9 +1457,9 @@
         },
         "mplus": {
           "tier": "A+",
-          "score": 76,
+          "score": 77,
           "confidence": "medium",
-          "chance": 0.853,
+          "chance": 0.854,
           "typical": 0.745
         }
       },
@@ -1539,7 +1539,7 @@
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 6,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 24,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 18,
-        "mythicstats|mplus|Top-2000 keys representation": 18,
+        "mythicstats|mplus|Top-2000 keys representation": 13,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 11,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 1,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 1T)": 9,
@@ -1597,7 +1597,7 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 68,
+          "score": 67,
           "confidence": "low",
           "chance": 0.675,
           "typical": 0.573
@@ -1678,8 +1678,8 @@
         "archon|mplus|Popularity": 18,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 14,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 4,
-        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 13,
-        "mythicstats|mplus|Top-2000 keys representation": 13,
+        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 12,
+        "mythicstats|mplus|Top-2000 keys representation": 16,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 10,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 15,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 1T)": 16,
@@ -1700,11 +1700,11 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 18,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 23,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 12,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 4,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 3,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 21,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 24,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 23,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 23,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 24,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 20
       },
       "scores": {
@@ -1737,7 +1737,7 @@
           "tier": "A",
           "score": 63,
           "confidence": "low",
-          "chance": 0.61,
+          "chance": 0.612,
           "typical": 0.573
         }
       },
@@ -1834,7 +1834,7 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 3,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 1,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 3,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 4,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 5,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 4,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 5,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 4
@@ -1869,7 +1869,7 @@
           "tier": "A",
           "score": 61,
           "confidence": "medium",
-          "chance": 0.647,
+          "chance": 0.648,
           "typical": 0.745
         }
       },
@@ -1949,7 +1949,7 @@
         "warcraftlogs|raid|Median HPS (Mythic, all bosses)": 4,
         "warcraftlogs|mplus|Median HPS (M+, all dungeons)": 5,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 6,
-        "mythicstats|mplus|Top-2000 keys representation": 6,
+        "mythicstats|mplus|Top-2000 keys representation": 5,
         "warcraftlogs|raid|Median DPS (Mythic, healer)": 7,
         "warcraftlogs|mplus|Median HPS (12.1 PTR M+ testing)": 7,
         "robydoby|raid|99th pct HPS (12.1 PTR Mythic raid testing, Robydoby)": 4,
@@ -2082,8 +2082,8 @@
         "archon|mplus|Popularity": 25,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 1,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 3,
-        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 20,
-        "mythicstats|mplus|Top-2000 keys representation": 18,
+        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 21,
+        "mythicstats|mplus|Top-2000 keys representation": 16,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 26,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 5,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Venomous Abyss, pooled)": 16,
@@ -2139,7 +2139,7 @@
           "tier": "A",
           "score": 73,
           "confidence": "low",
-          "chance": 0.756,
+          "chance": 0.754,
           "typical": 0.573
         }
       },
@@ -2218,7 +2218,7 @@
         "archon|mplus|Popularity": 23,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 12,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 23,
-        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 24,
+        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 26,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 19,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 3,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 1T)": 12,
@@ -2234,7 +2234,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 19,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 7,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 22,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 13,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 12,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 21,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 20,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 18,
@@ -2246,7 +2246,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 23,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 20,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 16,
-        "mythicstats|mplus|Top-2000 keys representation": 26,
+        "mythicstats|mplus|Top-2000 keys representation": 24,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 15
       },
       "scores": {
@@ -2279,7 +2279,7 @@
           "tier": "B",
           "score": 52,
           "confidence": "low",
-          "chance": 0.449,
+          "chance": 0.444,
           "typical": 0.573
         }
       },
@@ -2358,8 +2358,8 @@
         "archon|mplus|Popularity": 7,
         "warcraftlogs|raid|Median HPS (Mythic, all bosses)": 3,
         "warcraftlogs|mplus|Median HPS (M+, all dungeons)": 7,
-        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 4,
-        "mythicstats|mplus|Top-2000 keys representation": 5,
+        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 7,
+        "mythicstats|mplus|Top-2000 keys representation": 7,
         "warcraftlogs|raid|Median DPS (Mythic, healer)": 4,
         "warcraftlogs|mplus|Median HPS (12.1 PTR M+ testing)": 1,
         "robydoby|raid|99th pct HPS (12.1 PTR Mythic raid testing, Robydoby)": 2,
@@ -2411,9 +2411,9 @@
         },
         "mplus": {
           "tier": "B",
-          "score": 56,
+          "score": 55,
           "confidence": "medium",
-          "chance": 0.494,
+          "chance": 0.475,
           "typical": 0.545
         }
       },
@@ -2492,9 +2492,9 @@
         "archon|mplus|Popularity": 2,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 26,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 15,
-        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 10,
-        "mythicstats|mplus|Top-2000 keys representation": 11,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 2,
+        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 11,
+        "mythicstats|mplus|Top-2000 keys representation": 6,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 1,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 13,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 25,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Venomous Abyss, pooled)": 8,
@@ -2507,7 +2507,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 22,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 6,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 3,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 4,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 5,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 4,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 8,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Ruby Life Pools, top 100)": 3,
@@ -2516,7 +2516,7 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 3,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 21,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 22,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 15,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 16,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 18,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 21
       },
@@ -2550,7 +2550,7 @@
           "tier": "B",
           "score": 45,
           "confidence": "low",
-          "chance": 0.327,
+          "chance": 0.328,
           "typical": 0.573
         }
       },
@@ -2630,7 +2630,7 @@
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 5,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 19,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 19,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 7,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 6,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 3,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 1T)": 1,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 2T)": 3,
@@ -2650,14 +2650,14 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 15,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 20,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 19,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Ruby Life Pools, top 100)": 18,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Ruby Life Pools, top 100)": 19,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 21,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 21,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 20,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 6,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 4,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 1,
-        "mythicstats|mplus|Top-2000 keys representation": 20,
+        "mythicstats|mplus|Top-2000 keys representation": 21,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 22
       },
       "scores": {
@@ -2690,7 +2690,7 @@
           "tier": "B",
           "score": 57,
           "confidence": "low",
-          "chance": 0.514,
+          "chance": 0.516,
           "typical": 0.573
         }
       },
@@ -2770,8 +2770,8 @@
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 2,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 5,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 22,
-        "mythicstats|mplus|Top-2000 keys representation": 20,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 3,
+        "mythicstats|mplus|Top-2000 keys representation": 24,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 2,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 24,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 16,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 1T)": 10,
@@ -2789,13 +2789,13 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 25,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Ruby Life Pools, top 100)": 25,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 23,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 23,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 24,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 21,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 24,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 23,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 22,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 24,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 26,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 25,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 24,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 22,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 24,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 16
       },
@@ -2829,7 +2829,7 @@
           "tier": "B",
           "score": 56,
           "confidence": "medium",
-          "chance": 0.493,
+          "chance": 0.495,
           "typical": 0.573
         }
       },
@@ -2909,7 +2909,7 @@
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 27,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 21,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 6,
-        "mythicstats|mplus|Top-2000 keys representation": 4,
+        "mythicstats|mplus|Top-2000 keys representation": 3,
         "simulationcraft|raid|SimC nightly Patchwerk DPS": 24,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 4,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 13,
@@ -2929,7 +2929,7 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 9,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 8,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 3,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 9,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 10,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Ruby Life Pools, top 100)": 6,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 6,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 5,
@@ -2969,7 +2969,7 @@
           "tier": "A+",
           "score": 79,
           "confidence": "low",
-          "chance": 0.823,
+          "chance": 0.821,
           "typical": 0.573
         }
       },
@@ -3046,8 +3046,8 @@
         "archon|mplus|Popularity": 23,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 19,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 25,
-        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 25,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 17,
+        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 24,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 18,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 23,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 20,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 1T)": 15,
@@ -3062,9 +3062,9 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 24,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 22,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Ruby Life Pools, top 100)": 23,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 26,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 24,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 23,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 25,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 23,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 24,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 16,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 27,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 20,
@@ -3074,7 +3074,7 @@
         "archon|raid|Popularity": 25,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 25,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 26,
-        "mythicstats|mplus|Top-2000 keys representation": 20,
+        "mythicstats|mplus|Top-2000 keys representation": 24,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 24
       },
       "scores": {
@@ -3105,9 +3105,9 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 59,
+          "score": 60,
           "confidence": "low",
-          "chance": 0.553,
+          "chance": 0.558,
           "typical": 0.573
         }
       },
@@ -3186,8 +3186,8 @@
         "archon|mplus|Popularity": 11,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 4,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 22,
-        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 21,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 19,
+        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 20,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 20,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 27,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 4,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 1T)": 18,
@@ -3211,7 +3211,7 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 21,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 24,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 26,
-        "mythicstats|mplus|Top-2000 keys representation": 23,
+        "mythicstats|mplus|Top-2000 keys representation": 18,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 19,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 27,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 21,
@@ -3247,7 +3247,7 @@
           "tier": "B",
           "score": 55,
           "confidence": "low",
-          "chance": 0.489,
+          "chance": 0.492,
           "typical": 0.573
         }
       },
@@ -3326,7 +3326,7 @@
         "archon|mplus|Popularity": 6,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses, tank)": 4,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons, tank)": 2,
-        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 5,
+        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 6,
         "mythicstats|mplus|Top-2000 keys representation": 6,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing, tank)": 6,
         "wowmeta|mplus|M+ lower-bound 95% CI rating (Blizzard API, population-wide)": 5,
@@ -3335,7 +3335,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 5,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 5,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 6,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 6,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 5,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 6,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 6,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 6,
@@ -3379,7 +3379,7 @@
           "tier": "B",
           "score": 56,
           "confidence": "medium",
-          "chance": 0.561,
+          "chance": 0.554,
           "typical": 0.745
         }
       },
@@ -3458,7 +3458,7 @@
         "archon|mplus|Popularity": 5,
         "warcraftlogs|raid|Median HPS (Mythic, all bosses)": 1,
         "warcraftlogs|mplus|Median HPS (M+, all dungeons)": 1,
-        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 5,
+        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 4,
         "mythicstats|mplus|Top-2000 keys representation": 4,
         "warcraftlogs|raid|Median DPS (Mythic, healer)": 2,
         "warcraftlogs|mplus|Median HPS (12.1 PTR M+ testing)": 5,
@@ -3513,7 +3513,7 @@
           "tier": "A",
           "score": 65,
           "confidence": "medium",
-          "chance": 0.64,
+          "chance": 0.646,
           "typical": 0.545
         }
       },
@@ -3592,8 +3592,8 @@
         "archon|mplus|Popularity": 16,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 9,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 18,
-        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 11,
-        "mythicstats|mplus|Top-2000 keys representation": 14,
+        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 14,
+        "mythicstats|mplus|Top-2000 keys representation": 18,
         "simulationcraft|raid|SimC nightly Patchwerk DPS": 12,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 1,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 12,
@@ -3652,7 +3652,7 @@
           "tier": "B",
           "score": 53,
           "confidence": "low",
-          "chance": 0.458,
+          "chance": 0.451,
           "typical": 0.573
         }
       },
@@ -3784,9 +3784,9 @@
         },
         "mplus": {
           "tier": "A+",
-          "score": 83,
+          "score": 82,
           "confidence": "medium",
-          "chance": 0.868,
+          "chance": 0.867,
           "typical": 0.545
         }
       },
@@ -3875,7 +3875,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 1,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 2,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 1,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 5,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 4,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 1,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 1,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 2,
@@ -3918,7 +3918,7 @@
           "tier": "A+",
           "score": 79,
           "confidence": "medium",
-          "chance": 0.881,
+          "chance": 0.879,
           "typical": 0.745
         }
       },
@@ -3999,7 +3999,7 @@
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 6,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 4,
         "mythicstats|mplus|Top-2000 keys representation": 5,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 20,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 7,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 18,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 17,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 2T)": 16,
@@ -4012,10 +4012,10 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 9,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 6,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 9,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 3,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 4,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 7,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 5,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 6,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 4,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 5,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 6,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Ruby Life Pools, top 100)": 5,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 8,
@@ -4057,7 +4057,7 @@
           "tier": "A+",
           "score": 76,
           "confidence": "low",
-          "chance": 0.778,
+          "chance": 0.78,
           "typical": 0.573
         }
       },
@@ -4136,7 +4136,7 @@
         "archon|mplus|Popularity": 6,
         "warcraftlogs|raid|Median HPS (Mythic, all bosses)": 2,
         "warcraftlogs|mplus|Median HPS (M+, all dungeons)": 3,
-        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 6,
+        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 5,
         "mythicstats|mplus|Top-2000 keys representation": 6,
         "warcraftlogs|raid|Median DPS (Mythic, healer)": 1,
         "warcraftlogs|mplus|Median HPS (12.1 PTR M+ testing)": 3,
@@ -4189,9 +4189,9 @@
         },
         "mplus": {
           "tier": "A",
-          "score": 68,
+          "score": 69,
           "confidence": "medium",
-          "chance": 0.697,
+          "chance": 0.706,
           "typical": 0.545
         }
       },
@@ -4325,7 +4325,7 @@
           "tier": "A",
           "score": 63,
           "confidence": "medium",
-          "chance": 0.605,
+          "chance": 0.609,
           "typical": 0.545
         }
       },
@@ -4404,8 +4404,8 @@
         "archon|mplus|Popularity": 11,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 17,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 17,
-        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 16,
-        "mythicstats|mplus|Top-2000 keys representation": 15,
+        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 15,
+        "mythicstats|mplus|Top-2000 keys representation": 12,
         "simulationcraft|raid|SimC nightly Patchwerk DPS": 23,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 16,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 6,
@@ -4419,7 +4419,7 @@
         "archon|raid|95th pct DPS (Heroic)": 10,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Nek'zali the Soulcoiler, top 100)": 19,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Entombed Sentinels, top 100)": 3,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 22,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Vashnik the Malignant, top 100)": 21,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Lost Explorers, top 100)": 10,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 21,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 15,
@@ -4466,7 +4466,7 @@
           "tier": "A",
           "score": 59,
           "confidence": "low",
-          "chance": 0.545,
+          "chance": 0.548,
           "typical": 0.573
         }
       },
@@ -4546,8 +4546,8 @@
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 25,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 14,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 9,
-        "mythicstats|mplus|Top-2000 keys representation": 9,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 18,
+        "mythicstats|mplus|Top-2000 keys representation": 18,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 19,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 9,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 23,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 2T)": 15,
@@ -4570,7 +4570,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 11,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 11,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 2,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 16,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 15,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 25
       },
       "scores": {
@@ -4601,9 +4601,9 @@
         },
         "mplus": {
           "tier": "A+",
-          "score": 76,
+          "score": 75,
           "confidence": "low",
-          "chance": 0.79,
+          "chance": 0.786,
           "typical": 0.573
         }
       },
@@ -4701,14 +4701,15 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 25,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 27,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Ruby Life Pools, top 100)": 27,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 25,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 26,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 26,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 26,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 23,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 25,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 27,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 25,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 21
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 21,
+        "mythicstats|mplus|Top-2000 keys representation": 27
       },
       "scores": {
         "raid": 39,
@@ -4740,7 +4741,7 @@
           "tier": "B",
           "score": 50,
           "confidence": "low",
-          "chance": 0.402,
+          "chance": 0.399,
           "typical": 0.573
         }
       },
@@ -4844,7 +4845,7 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 1,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 1,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 1,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 12,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 13,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 12,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 5,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 3,
@@ -4961,7 +4962,7 @@
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 20,
         "murlok|mplus|Top-50 avg M+ rating (ceiling)": 3,
         "mythicstats|mplus|Top-2000 keys representation": 2,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 16,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 15,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 2,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 8,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 1T)": 3,
@@ -4980,7 +4981,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 20,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Altar of Fangs, top 100)": 5,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 6,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 5,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 6,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 3,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Ruby Life Pools, top 100)": 9,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 5,
@@ -5021,7 +5022,7 @@
           "tier": "A",
           "score": 72,
           "confidence": "low",
-          "chance": 0.733,
+          "chance": 0.732,
           "typical": 0.573
         }
       },
@@ -5100,9 +5101,9 @@
         "archon|mplus|Popularity": 13,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 16,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 9,
-        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 14,
+        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 13,
         "mythicstats|mplus|Top-2000 keys representation": 11,
-        "simulationcraft|raid|SimC nightly Patchwerk DPS": 15,
+        "simulationcraft|raid|SimC nightly Patchwerk DPS": 16,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 21,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 11,
         "warcraftlogs|raid|Median raw DPS (12.1 PTR Dummy Dome, 1T)": 11,
@@ -5128,7 +5129,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 16,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 15,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 14,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 18,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 17,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 12
       },
       "scores": {
@@ -5161,7 +5162,7 @@
           "tier": "A",
           "score": 72,
           "confidence": "low",
-          "chance": 0.733,
+          "chance": 0.737,
           "typical": 0.573
         }
       },
@@ -5400,7 +5401,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 22,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 9,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 19,
-        "mythicstats|mplus|Top-2000 keys representation": 23,
+        "mythicstats|mplus|Top-2000 keys representation": 22,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 2
       },
       "scores": {
@@ -5433,7 +5434,7 @@
           "tier": "A",
           "score": 63,
           "confidence": "low",
-          "chance": 0.616,
+          "chance": 0.618,
           "typical": 0.573
         }
       },
@@ -5512,8 +5513,8 @@
         "archon|mplus|Popularity": 7,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 15,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 7,
-        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 12,
-        "mythicstats|mplus|Top-2000 keys representation": 10,
+        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 10,
+        "mythicstats|mplus|Top-2000 keys representation": 7,
         "simulationcraft|raid|SimC nightly Patchwerk DPS": 21,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 22,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 24,
@@ -5571,7 +5572,7 @@
           "tier": "B",
           "score": 57,
           "confidence": "low",
-          "chance": 0.518,
+          "chance": 0.521,
           "typical": 0.573
         }
       },
@@ -5650,7 +5651,7 @@
         "archon|mplus|Popularity": 21,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 13,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 27,
-        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 26,
+        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 25,
         "mythicstats|mplus|Top-2000 keys representation": 23,
         "simulationcraft|raid|SimC nightly Patchwerk DPS": 22,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 12,
@@ -5676,7 +5677,7 @@
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Twin Fangs, top 100)": 23,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 26,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 27,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 22,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 23,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Sszorak, top 100)": 27,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 18
       },
@@ -5818,7 +5819,7 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 11,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: The Coiled Altar, top 100)": 3,
         "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Ula'tek, top 100)": 7,
-        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 17,
+        "warcraftlogs|raid|Leaderboard median DPS (S2 Mythic: Kith'ix, top 100)": 18,
         "warcraftlogs|raid|12.2 PTR raid testing score (normalized)": 7
       },
       "scores": {
@@ -5851,7 +5852,7 @@
           "tier": "A+",
           "score": 76,
           "confidence": "low",
-          "chance": 0.791,
+          "chance": 0.79,
           "typical": 0.573
         }
       },
@@ -5930,8 +5931,8 @@
         "archon|mplus|Popularity": 15,
         "warcraftlogs|raid|Median rDPS (Mythic, all bosses)": 20,
         "warcraftlogs|mplus|Median rDPS (M+, all dungeons)": 10,
-        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 15,
-        "mythicstats|mplus|Top-2000 keys representation": 17,
+        "murlok|mplus|Top-50 avg M+ rating (ceiling)": 16,
+        "mythicstats|mplus|Top-2000 keys representation": 15,
         "simulationcraft|raid|SimC nightly Patchwerk DPS": 9,
         "warcraftlogs|mplus|Median rDPS (12.1 PTR M+ testing)": 25,
         "robydoby|raid|99th pct DPS (12.1 PTR Mythic raid testing, Robydoby)": 18,
@@ -5950,7 +5951,7 @@
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Den of Nalorakk, top 100)": 19,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Kings' Rest, top 100)": 15,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Murder Row, top 100)": 21,
-        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Ruby Life Pools, top 100)": 19,
+        "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Ruby Life Pools, top 100)": 18,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Temple of Sethraliss, top 100)": 18,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: The Blinding Vale, top 100)": 15,
         "warcraftlogs|mplus|Leaderboard median DPS (S2 M+10: Voidscar Arena, top 100)": 16,
@@ -5988,9 +5989,9 @@
         },
         "mplus": {
           "tier": "B",
-          "score": 55,
+          "score": 54,
           "confidence": "low",
-          "chance": 0.482,
+          "chance": 0.471,
           "typical": 0.573
         }
       },
@@ -6120,9 +6121,9 @@
         },
         "mplus": {
           "tier": "A+",
-          "score": 84,
+          "score": 85,
           "confidence": "medium",
-          "chance": 0.924,
+          "chance": 0.927,
           "typical": 0.745
         }
       },
