@@ -44,6 +44,8 @@ function metric(spec, source, value, asOf) {
   return { class: spec.class, spec: spec.spec, source, bracket: "mplus", ...STABLE_SERIES[source], value, asOf };
 }
 
+/* Murlok v4 (live since 2026-12-27). Everything is read inside the page's one <main>: the news
+   column beside it has dates and links of its own. */
 export function parseMurlok(html, { roster, role, liveSeason, checkedAt }) {
   validateRoster(roster);
   html = safeBody(html);
@@ -51,8 +53,14 @@ export function parseMurlok(html, { roster, role, liveSeason, checkedAt }) {
   const title = text(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "");
   const season = title.match(/\bMidnight Season (\d+)\b/i)?.[1];
   if (!season || `s${season}` !== liveSeason || !title.includes("Mythic+")) throw new Error("Murlok season/content could not be verified");
-  const dates = [...html.matchAll(/<time\b([^>]*)>([\s\S]*?)<\/time>/gi)]
-    .filter(m => /^Updated\b/i.test(text(m[2]))).map(m => attributes(m[1]).datetime);
+  const mains = [...html.matchAll(/<main\b[^>]*>([\s\S]*?)<\/main>/gi)];
+  if (mains.length !== 1) throw new Error("Missing or ambiguous Murlok ranking section");
+  const main = mains[0][1];
+  // The page's own words for the number, so another ranking cannot land under our series name.
+  if (!/\baverage rating\b[^.]{0,60}\b50\b/i.test(text(main))) throw new Error("Murlok no longer describes an average of up to 50 players");
+  const dates = [...main.matchAll(/<dt\b[^>]*>([\s\S]*?)<\/dt>\s*<dd\b[^>]*>([\s\S]*?)<\/dd>/gi)]
+    .filter(m => text(m[1]) === "Updated")
+    .flatMap(m => [...m[2].matchAll(/<time\b([^>]*)>/gi)].map(t => attributes(t[1]).datetime));
   if (dates.length !== 1 || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(dates[0])
     || Number.isNaN(Date.parse(dates[0])) || Date.parse(dates[0]) > Date.parse(checkedAt)) {
     throw new Error("Murlok is missing one valid source-owned update timestamp");
@@ -61,19 +69,18 @@ export function parseMurlok(html, { roster, role, liveSeason, checkedAt }) {
   const roleRoster = roster.filter(s => s.role === role);
   const byLabel = new Map(roleRoster.map(s => [normalize(`${s.spec} ${s.class}`), s]));
   const rows = [], ranks = [], seen = new Set();
-  for (const anchor of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+  for (const anchor of main.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
     const attrs = attributes(anchor[1]);
-    if (!hasClass(attrs, "meta-item")) continue;
-    const labels = [...anchor[2].matchAll(/<div\b([^>]*)>([^<>]*)<\/div>/gi)]
-      .filter(m => hasClass(attributes(m[1]), "h3")).map(m => text(m[2]));
-    const spec = byLabel.get(normalize(labels[1]));
-    const numeric = [...anchor[2].matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/gi)]
-      .filter(m => hasClass(attributes(m[1]), "vi-media-object")).map(m => text(m[2]));
-    if (labels.length !== 2 || !/^\d+$/.test(labels[0]) || !spec || seen.has(metricKey(spec))
-      || numeric.length !== 1 || !/^\d+(?:\.\d+)?$/.test(numeric[0])) throw new Error("Malformed, duplicate, or unmatched Murlok leaderboard row");
+    if (!hasClass(attrs, "ranking-spec-item")) continue;
+    // One rank, one name and one stat list per row; a second number in the list is refused.
+    const [labels, names, stats] = [/<p\b[^>]*>([\s\S]*?)<\/p>/gi, /<h2\b[^>]*>([\s\S]*?)<\/h2>/gi, /<ul\b[^>]*>([\s\S]*?)<\/ul>/gi]
+      .map(cell => [...anchor[2].matchAll(cell)].map(m => text(m[1])));
+    const spec = names.length === 1 ? byLabel.get(normalize(names[0])) : undefined;
+    if (labels.length !== 1 || !/^\d+$/.test(labels[0]) || !spec || seen.has(metricKey(spec))
+      || stats.length !== 1 || !/^\d+(?:\.\d+)?$/.test(stats[0])) throw new Error("Malformed, duplicate, or unmatched Murlok leaderboard row");
     const expectedPath = `/${spec.class.toLowerCase().replace(/ /g, "-")}/${spec.spec.toLowerCase().replace(/ /g, "-")}/m+`;
     if (attrs.href !== expectedPath) throw new Error(`Murlok href/label mismatch for ${metricKey(spec)}`);
-    const value = Math.round(Number(numeric[0]));
+    const value = Math.round(Number(stats[0]));
     if (value <= 0 || value > 10000) throw new Error("Murlok rating is outside the supported range");
     seen.add(metricKey(spec)); ranks.push(Number(labels[0])); rows.push(metric(spec, "murlok", value, asOf));
   }

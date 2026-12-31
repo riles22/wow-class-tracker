@@ -2,22 +2,25 @@
   "capturedAt": "2026-09-05T17:59:11.122Z",
   "files": {
     "murlok-dps.html": {
-      "url": "https://murlok.io/meta/dps/m+",
-      "finalUrl": "https://murlok.io/meta/dps/m+",
-      "originalSha256": "8cac7ba76e582b3226f8d5662e497f9b7c38a51c1b7f6cdbc2b88c40c2bd0728",
-      "originalBytes": 71302
+      "url": "https://murlok.io/rankings/specs/dps/m+",
+      "finalUrl": "https://murlok.io/rankings/specs/dps/m+",
+      "capturedAt": "2026-12-31T00:35:29.526Z",
+      "originalSha256": "085abecdb156b272de52816affd6bfe63e87c57684ea11c6a2b53888c1545622",
+      "originalBytes": 72045
     },
     "murlok-healer.html": {
-      "url": "https://murlok.io/meta/healer/m+",
-      "finalUrl": "https://murlok.io/meta/healer/m+",
-      "originalSha256": "ad03df1ee5f052323bfed3be54d5e702773b51abf4886d71f75976f3bfcc7df8",
-      "originalBytes": 42311
+      "url": "https://murlok.io/rankings/specs/healer/m+",
+      "finalUrl": "https://murlok.io/rankings/specs/healer/m+",
+      "capturedAt": "2026-12-31T00:35:30.575Z",
+      "originalSha256": "e1bc368cc09240e0d07dd0751303d96656f9f73e88ada0f220bcb22cb7a077f6",
+      "originalBytes": 44730
     },
     "murlok-tank.html": {
-      "url": "https://murlok.io/meta/tank/m+",
-      "finalUrl": "https://murlok.io/meta/tank/m+",
-      "originalSha256": "99e21b78eac6a482a362a52dee862c86f8b33b09a838afab870a5674f493e8f8",
-      "originalBytes": 40911
+      "url": "https://murlok.io/rankings/specs/tank/m+",
+      "finalUrl": "https://murlok.io/rankings/specs/tank/m+",
+      "capturedAt": "2026-12-31T00:35:31.632Z",
+      "originalSha256": "28ab87d8eb1f33d57decb67f484fb9a99241c10861dd72d6a11b973ecc1e7a75",
+      "originalBytes": 43453
     },
     "mythicstats-1079.html": {
       "url": "https://mythicstats.com/period/latest",

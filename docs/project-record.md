@@ -631,6 +631,13 @@
   - *Found by the new tests:* a card's row moved 3px as it opened, because the closed drawer took a share of
     the row's minimum height; the confidence line covered 6px of the role page's link on phones; and at
     1060px the forecast table was 22px wider than its frame.
+- **2026-12-30 · Murlok's new address (owner request).** Murlok's v4 redesign of 2026-12-27 moved its spec
+  rankings from `/meta/<role>/m+` to `/rankings/specs/<role>/m+` and changed the markup, so four nights
+  got a 404 and held the 12-26 numbers, as designed. The reader, the registry and the footer link moved
+  together, with new recorded pages for the tests. The page now says it averages "up to 50" active players
+  and adjusts small samples, so the number was checked before it was trusted: for ten specs the score is
+  the plain mean of the 50 players Murlok lists, rounded down. The series name stays. The reader now also
+  refuses the page if it stops describing that average.
 
 ---
 

@@ -20,7 +20,9 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
   The parser fixtures and regression tests live under `test/fixtures/stable-metrics`
   and `test/stable-metrics.test.mjs`; changed upstream markup needs a reviewed parser
   fix plus fixtures, never an ad-hoc bypass of the receipt checker.
-- **Murlok** meta pages (plain GET; **r.jina.ai does NOT work on murlok**):
+- **Murlok** spec rankings, `https://murlok.io/rankings/specs/{dps,healer,tank}/m+` since its v4
+  redesign of 2026-12-27; the old `/meta/...` pages answer 404 (plain GET; **r.jina.ai does NOT work
+  on murlok**):
   "Top-50 avg M+ rating (ceiling)" is the avg rating of each spec's own top-50
   players, NOT popularity; keep "(ceiling)" in the name. The script validates all
   **27 DPS / 7 healer / 6 tank** rows, contiguous ranks, matching href/labels, and
@@ -28,6 +30,18 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
   put `href` before `class`. `asOf` is the source's **`<time datetime>` date**;
   rendered "Updated N hours ago" can be stale. Same-date value changes are merged
   with that unchanged source date, without assigning a sample size the page omits.
+  The parser reads only the page's one `<main>`, because the news column beside it has dates and links
+  of its own, and refuses the page if it stops describing an average of up to 50 players.
+  · **What v4 says the number is:** "the average rating of up to 50 top-ranked active characters",
+    "adjusted to account for smaller sample sizes". Checked on 2026-12-30 against ten specs' own
+    player lists: with a full 50 the score is their plain mean, rounded down, so it is the same
+    series as before. A spec with fewer than 50 ranked players, likely in a new season's first
+    days, carries Murlok's adjustment, which it does not explain.
+  · Scores fell between the last v3 read (12-26) and the first v4 one (12-30): 31 of 40 did, by
+    24 at their median and 112 at most; over all 40 the median change was -12. From 11-21 to 12-26
+    that all-40 figure was below zero between two reads only once, at -1.
+    Inactive players leaving the lists would explain it; that is not confirmed. All 40 rows land
+    together, so ranks within a role still compare like with like.
 - **Mythicstats** (mythicstats.com): per-spec representation % in the top 2000 keys per
   weekly period — metric name "Top-2000 keys representation", unit "%". **Server-rendered:
   fetch `https://mythicstats.com/period/latest` directly — r.jina.ai is Cloudflare-403 on
