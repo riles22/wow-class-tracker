@@ -12,9 +12,9 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 export const digest = value => createHash("sha256").update(typeof value === "string" ? value : JSON.stringify(value)).digest("hex");
 export const STABLE_URLS = Object.freeze({
   murlok: [
-    { role: "DPS", url: "https://murlok.io/meta/dps/m+" },
-    { role: "Healer", url: "https://murlok.io/meta/healer/m+" },
-    { role: "Tank", url: "https://murlok.io/meta/tank/m+" },
+    { role: "DPS", url: "https://murlok.io/rankings/specs/dps/m+" },
+    { role: "Healer", url: "https://murlok.io/rankings/specs/healer/m+" },
+    { role: "Tank", url: "https://murlok.io/rankings/specs/tank/m+" },
   ],
   mythicstats: [{ role: "All", url: "https://mythicstats.com/period/latest" }],
 });

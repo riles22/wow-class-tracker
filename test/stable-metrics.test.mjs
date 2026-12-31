@@ -11,7 +11,7 @@ import { checkStableMetrics } from "../src/check-stable-metrics.mjs";
 // tomorrow's real metrics are newer than these deliberately frozen fixtures.
 const roster = JSON.parse(await readFile(new URL("../data/specs.json", import.meta.url), "utf8"))
   .map(({ class: className, spec, role, playstyle }) => ({ class: className, spec, role, playstyle, metrics: [] }));
-const checkedAt = "2026-09-05T23:00:00.000Z", now = new Date("2026-09-05T23:10:00.000Z");
+const checkedAt = "2027-01-02T23:00:00.000Z", now = new Date("2027-01-02T23:10:00.000Z");
 const fixtures = Object.fromEntries(await Promise.all(["murlok-dps", "murlok-healer", "murlok-tank", "mythicstats-1079"].map(async id => [id, await readFile(new URL(`./fixtures/stable-metrics/${id}.html`, import.meta.url), "utf8")])));
 // The season start is fixed with the season, so the Season 3 flip cannot move these fixtures.
 const options = { roster, liveSeason: "s2", liveSince: "2026-08-18", checkedAt };
@@ -22,13 +22,13 @@ const baselineRows = [
   // Synthetic stored zero for the source's real missing-Fire entry. Since the 2026-09-25 owner
   // decision an omitted stored share at or below the bound is retired, so every default
   // collection below also exercises the retirement lane end to end.
-  { class: "Mage", spec: "Fire", source: "mythicstats", bracket: "mplus", ...STABLE_SERIES.mythicstats, value: 0, asOf: "2026-09-04" },
+  { class: "Mage", spec: "Fire", source: "mythicstats", bracket: "mplus", ...STABLE_SERIES.mythicstats, value: 0, asOf: "2027-01-01" },
 ];
 for (const row of baselineRows) {
   const { class: _class, spec: _spec, ...metric } = row;
   roster.find(s => metricKey(s) === metricKey(row)).metrics.push(metric);
 }
-const fixtureFor = url => url.includes("murlok") ? fixtures[`murlok-${url.split("/")[4]}`] : fixtures["mythicstats-1079"];
+const fixtureFor = url => url.includes("murlok") ? fixtures[`murlok-${url.split("/")[5]}`] : fixtures["mythicstats-1079"];
 const fakeFetch = async url => url.endsWith("/latest") ? new Response(null, { status: 302, headers: { location: "/period/1079" } }) : new Response(fixtureFor(url));
 const collect = (extras = {}) => collectStableMetrics({ ...options, fetchImpl: fakeFetch, pause: async () => {}, ...extras });
 function mergeRows(baseline, updates) {
@@ -57,7 +57,7 @@ test("Murlok recorded fixtures parse all 27/7/6 specs including Devourer", () =>
   const rows = [];
   for (const role of ["DPS", "Healer", "Tank"]) {
     const parsed = parseMurlok(fixtures[`murlok-${role.toLowerCase()}`], { ...options, role });
-    assert.equal(parsed.sourceAsOf, "2026-09-02"); rows.push(...parsed.rows);
+    assert.equal(parsed.sourceAsOf, "2026-12-30"); rows.push(...parsed.rows);
   }
   assert.equal(rows.length, 40); assert.equal(new Set(rows.map(metricKey)).size, 40);
   assert.ok(rows.some(r => r.class === "Demon Hunter" && r.spec === "Devourer"));
@@ -68,6 +68,7 @@ test("Murlok href-first/class-first and quote/whitespace changes cannot drop the
   for (const role of ["DPS", "Healer", "Tank"]) {
     const html = fixtures[`murlok-${role.toLowerCase()}`];
     const reordered = html.replace(/<a class="([^"]*)" href="([^"]*)">/g, "<a href='$2'\n class='$1'>");
+    assert.notEqual(reordered, html);
     assert.deepEqual(parseMurlok(reordered, { ...options, role }), parseMurlok(html, { ...options, role }));
   }
 });
@@ -75,12 +76,34 @@ test("Murlok href-first/class-first and quote/whitespace changes cannot drop the
 test("Murlok requires machine time, full role coverage, exact identity and current season", () => {
   const html = fixtures["murlok-dps"], parse = h => parseMurlok(h, { ...options, role: "DPS" });
   assert.throws(() => parse(html.replace(/ datetime="[^"]+"/, "")), /timestamp/);
-  assert.throws(() => parse(html.replace(/2026-09-02/g, "2026-09-06")), /timestamp/);
-  assert.throws(() => parse(html.replace(/<a\b[^>]*>[\s\S]*?<\/a>/, "")), /Partial/);
+  assert.throws(() => parse(html.replace(/2026-12-30/g, "2027-01-03")), /timestamp/);
+  assert.throws(() => parse(html.replace(/<a class="[^"]*ranking-spec-item[^>]*>[\s\S]*?<\/a>/, "")), /Partial/);
   assert.throws(() => parse(html.replace('href="/warrior/arms/m+"', 'href="/mage/fire/m+"')), /mismatch/);
   assert.throws(() => parse(html.replace(/Season 2/g, "Season 1")), /season/);
-  assert.throws(() => parse(html.replace(/>\s*3657\s*</, ">pending<")), /Malformed/);
+  assert.throws(() => parse(html.replace(/>\s*4311\s*</, ">pending<")), /Malformed/);
   assert.throws(() => parse("<title>Just a moment...</title>"), /verification/);
+});
+
+test("Murlok v4 is read from its ranking alone, and only while it says what the number is", () => {
+  const html = fixtures["murlok-dps"], parse = h => parseMurlok(h, { ...options, role: "DPS" });
+  const top = parse(html);
+  assert.deepEqual(top.rows.slice(0, 2).map(r => [metricKey(r), r.value]), [["Warrior|Arms", 4311], ["Rogue|Subtlety", 4306]]);
+  // The news column has a time of its own: it neither counts as a second date nor stands in for the first.
+  const news = html.match(/<nav>[\s\S]*<\/nav>/)[0];
+  assert.match(news, /<time\b[^>]*datetime=/);
+  assert.deepEqual(parse(html.replace(news, news + news)), top);
+  assert.throws(() => parse(html.replace(/<time datetime="[^"]+">/, "<span>")), /timestamp/);
+  assert.throws(() => parse(html.replace(/> Updated </, "> Season start <")), /timestamp/);
+  // A second number beside the rating could be mistaken for it, so the whole page is refused.
+  assert.throws(() => parse(html.replace(/>\s*4311\s*<\/div>/, "> 4311 </div><div> 50 </div>")), /Malformed/);
+  assert.throws(() => parse(html.replace("average rating of up to 50", "highest rating among")), /average of up to 50/);
+  assert.throws(() => parse(html.replace(/<\/?main\b[^>]*>/g, "")), /ranking section/);
+});
+
+test("the source registry names the Murlok pages the collector reads", async () => {
+  const registry = JSON.parse(await readFile(new URL("../data/sources.json", import.meta.url), "utf8"));
+  const pages = registry.find(s => s.id === "murlok").pages.map(({ role, url }) => ({ role, url }));
+  assert.deepEqual(pages, STABLE_URLS.murlok);
 });
 
 test("Mythicstats reads bounded shares, not repeated charts or taller bar percentages", () => {
@@ -102,11 +125,11 @@ test("Mythicstats normalizes hyphenated spec/class labels and optional numeric w
 
 test("Mythicstats preserves published timestamps when available and rejects future ones", async () => {
   const html = fixtures["mythicstats-1079"];
-  const parsed = parseMythicstats(html, { ...mythicOptions, publishedAt: "2026-09-05T12:00:00Z" });
-  assert.equal(parsed.sourceAsOf, "2026-09-05"); assert.equal(parsed.dateBasis, "source-last-modified");
-  const timestamped = html + '<time datetime="2026-09-05T12:00:00Z">Updated yesterday</time>';
+  const parsed = parseMythicstats(html, { ...mythicOptions, publishedAt: "2027-01-02T12:00:00Z" });
+  assert.equal(parsed.sourceAsOf, "2027-01-02"); assert.equal(parsed.dateBasis, "source-last-modified");
+  const timestamped = html + '<time datetime="2027-01-02T12:00:00Z">Updated yesterday</time>';
   assert.equal(parseMythicstats(timestamped, mythicOptions).dateBasis, "source-time-datetime");
-  assert.throws(() => parseMythicstats(html, { ...mythicOptions, publishedAt: "2026-09-05T23:30:00Z" }), /future/);
+  assert.throws(() => parseMythicstats(html, { ...mythicOptions, publishedAt: "2027-01-02T23:30:00Z" }), /future/);
   const result = await collect({ fetchImpl: async url => url.endsWith("/period/1079") ? new Response(timestamped) : fakeFetch(url) });
   assert.deepEqual(verify(result), []);
 });
@@ -126,16 +149,16 @@ test("collector keeps source time and unchanged undated observations; genuine ab
   const result = await collect();
   assert.equal(result.updates.metrics.length, 79);
   assert.equal(result.evidence.sources.murlok.status, "success");
-  assert.equal(result.evidence.sources.murlok.sourceAsOf, "2026-09-02");
+  assert.equal(result.evidence.sources.murlok.sourceAsOf, "2026-12-30");
   assert.equal(result.evidence.sources.mythicstats.status, "success");
   assert.ok(!result.updates.metrics.some(r => r.source === "mythicstats" && metricKey(r) === "Mage|Fire"));
   assert.deepEqual(verify(result), []);
   const old = structuredClone(roster);
-  for (const spec of old) for (const row of spec.metrics) if (row.source === "mythicstats") row.asOf = "2026-08-30";
+  for (const spec of old) for (const row of spec.metrics) if (row.source === "mythicstats") row.asOf = "2026-12-27";
   const aged = await collect({ roster: old });
   for (const row of aged.updates.metrics.filter(r => r.source === "mythicstats")) {
     const previous = old.find(s => metricKey(s) === metricKey(row)).metrics.find(m => m.source === "mythicstats");
-    assert.equal(row.asOf, previous.value === row.value ? "2026-08-30" : "2026-09-05");
+    assert.equal(row.asOf, previous.value === row.value ? "2026-12-27" : "2027-01-02");
   }
   assert.deepEqual(verify(aged, { baseline: old, current: mergeRows(old, aged.updates) }), []);
 });
@@ -143,24 +166,24 @@ test("collector keeps source time and unchanged undated observations; genuine ab
 test("an unchanged Mythicstats share takes the new season's date, so one ranking never mixes seasons (audit 2026-12-21, B1)", async () => {
   // The first Season 3 read: the same page relabelled MID3, over shares stored in Season 2.
   const page = fixtures["mythicstats-1079"].replace(/MID2/g, "MID3");
-  const s3 = { liveSeason: "s3", liveSince: "2026-09-04" };
+  const s3 = { liveSeason: "s3", liveSince: "2027-01-01" };
   const old = structuredClone(roster);
-  for (const spec of old) for (const row of spec.metrics) if (row.source === "mythicstats") row.asOf = "2026-09-02";
+  for (const spec of old) for (const row of spec.metrics) if (row.source === "mythicstats") row.asOf = "2026-12-30";
   const fetchImpl = async url => (url.includes("mythicstats") && !url.endsWith("/latest") ? new Response(page) : fakeFetch(url));
   const result = await collect({ ...s3, roster: old, fetchImpl });
   const rows = result.updates.metrics.filter(r => r.source === "mythicstats");
   assert.equal(result.evidence.sources.mythicstats.status, "success");
   assert.ok(rows.some(row => old.find(s => metricKey(s) === metricKey(row)).metrics.find(m => m.source === "mythicstats").value === row.value), "the case needs an unchanged share");
-  assert.deepEqual([...new Set(rows.map(row => row.asOf))], ["2026-09-05"]);
+  assert.deepEqual([...new Set(rows.map(row => row.asOf))], ["2027-01-02"]);
   const check = (r, extras = {}) => verify(r, { ...s3, baseline: old, current: mergeRows(old, r.updates), ...extras });
   assert.deepEqual(check(result), []);
   // The checker works it out for itself: rows that kept the old season's date are refused.
   const kept = await collect({ ...s3, liveSince: "2026-08-18", roster: old, fetchImpl });
   assert.match(check(kept).join(), /redated or source date was lost/);
   // A share first read on the season's opening day is inside it, and keeps its date.
-  const opening = await collect({ ...s3, liveSince: "2026-09-02", roster: old, fetchImpl });
-  assert.ok(opening.updates.metrics.some(r => r.source === "mythicstats" && r.asOf === "2026-09-02"));
-  assert.deepEqual(check(opening, { liveSince: "2026-09-02" }), []);
+  const opening = await collect({ ...s3, liveSince: "2026-12-30", roster: old, fetchImpl });
+  assert.ok(opening.updates.metrics.some(r => r.source === "mythicstats" && r.asOf === "2026-12-30"));
+  assert.deepEqual(check(opening, { liveSince: "2026-12-30" }), []);
 });
 
 const FIRE = { class: "Mage", spec: "Fire", source: "mythicstats", bracket: "mplus", name: STABLE_SERIES.mythicstats.name };
@@ -265,7 +288,7 @@ test("individual provider failure and a half-landed weekly period leave prior ro
   assert.equal(result.evidence.sources.mythicstats.status, "success");
   assert.deepEqual(verify(result), []);
   const bad = mergeRows(roster, result.updates);
-  bad[0].metrics.find(m => m.source === "murlok").asOf = "2026-09-05";
+  bad[0].metrics.find(m => m.source === "murlok").asOf = "2027-01-02";
   assert.match(verify(result, { current: bad }).join(), /unchanged/);
   const pending = await collect({ fetchImpl: async url => url.endsWith("/period/1079") ? new Response("not found", { status: 404 }) : fakeFetch(url) });
   assert.equal(pending.evidence.sources.mythicstats.status, "pending");
@@ -286,8 +309,8 @@ test("fetch transport bounds retries, response bytes, body deadlines and redirec
 
 test("trusted checker rejects stale/future evidence, tuple/digest tampering and unlanded collected rows", async () => {
   const result = await collect();
-  assert.match(verify(result, { now: new Date("2026-09-07") }).join(), /stale/);
-  assert.match(verify(result, { now: new Date("2026-09-04") }).join(), /future/);
+  assert.match(verify(result, { now: new Date("2027-01-04") }).join(), /stale/);
+  assert.match(verify(result, { now: new Date("2027-01-01") }).join(), /future/);
   const altered = structuredClone(result); altered.updates.metrics[0].value++;
   assert.match(verify(altered).join(), /trusted receipt/);
   const wrong = structuredClone(result); wrong.updates.metrics[0].unit = "%"; rebind(wrong);
@@ -299,7 +322,7 @@ test("trusted checker rejects stale/future evidence, tuple/digest tampering and 
 test("optional manifest cannot claim success for failed collection even while stored rows are fresh", async () => {
   const result = await collect({ fetchImpl: async url => url.includes("mythicstats") ? new Response("blocked", { status: 403 }) : fakeFetch(url) });
   assert.equal(result.evidence.sources.mythicstats.status, "unreachable");
-  assert.ok(roster.some(s => s.metrics.some(m => m.source === "mythicstats" && m.asOf === "2026-09-05")));
+  assert.ok(roster.some(s => s.metrics.some(m => m.source === "mythicstats" && m.asOf === "2027-01-02")));
   assert.deepEqual(verify(result), []); // Partial local runs intentionally omit the old manifest.
   const manifest = { sources: [{ source: "murlok", result: "partial" }, { source: "mythicstats", result: "success" }] };
   assert.match(verify(result, { manifest }).join(), /mythicstats: manifest claims success.*unreachable/);
@@ -313,8 +336,8 @@ test("optional manifest cannot claim success for failed collection even while st
 test("trusted checker will not accept redated source-owned values, redated unchanged values, or role forgery", async () => {
   const result = await collect();
   const redated = structuredClone(result);
-  redated.updates.metrics.filter(r => r.source === "murlok").forEach(r => r.asOf = "2026-09-05");
-  redated.evidence.sources.murlok.metricAsOf = { oldest: "2026-09-05", newest: "2026-09-05" }; rebind(redated);
+  redated.updates.metrics.filter(r => r.source === "murlok").forEach(r => r.asOf = "2027-01-02");
+  redated.evidence.sources.murlok.metricAsOf = { oldest: "2027-01-02", newest: "2027-01-02" }; rebind(redated);
   assert.match(verify(redated).join(), /source-owned date/);
   const wrongRoles = structuredClone(result); wrongRoles.evidence.sources.mythicstats.roleTotals.Tank = 87;
   assert.match(verify(wrongRoles).join(), /role subtotals/);

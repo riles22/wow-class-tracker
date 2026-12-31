@@ -102,7 +102,7 @@ the same order and 0 is chance.
 |---|---|---|
 | **Warcraft Logs** | Season 2 DPS/HPS medians per encounter, using 10–100 leaderboard entries for Mythic raid and exactly +10 dungeons | Log dates and collection time stay separate. Season 1 and closed PTR records retain their original dates. |
 | **Archon (numeric layer)** | 95th-pct DPS/HPS (Mythic AND Heroic — separate families, never mixed; Heroic added 2026-08-25 as the dense early-season series), M+ score, popularity % (Mythic) | top-end throughput + representation; difficulty is part of the metric name |
-| **Murlok.io** | Avg M+ rating of each spec's top-50 players | "top-50 ceiling" — NOT popularity, NOT a tier |
+| **Murlok.io** | Avg M+ rating of up to 50 top-ranked active players per spec | "top-50 ceiling" — NOT popularity, NOT a tier |
 | **Bloodmallet (SimC, MID2)** | Best-build DPS at 1/2/3/5/8/15 targets | DPS fight profiles. Verify the tier and timestamp on each chart. Hold mixed tiers or pre-patch updates for review. |
 | **SimulationCraft nightly** | Best hero-variant Patchwerk DPS per DPS spec from the official `MID2_Raid` report | Single-target simulation with fixed gear. Both sim sources moved to MID2 on 2026-09-03. |
 | **Robydoby PTR raid sheets** | Historical 12.1 PTR raid testing, 99th-percentile raw DPS and HPS from curated WCL zone 54 parses | Optional public CSV outside the refresh contract. Credit Robydoby with a visible link wherever used. |
@@ -115,7 +115,8 @@ the [source checks](docs/forecast-review-2026-12-12.md#source-decisions).
 
 **Murlok and Mythicstats collection (2026-09-05):**
 `src/fetch-stable-metrics.mjs` uses fixed ordinary public routes and tested parsers.
-Murlok requires all 27 DPS, 7 healers and 6 tanks and uses the source's `<time
+Murlok is read from its `/rankings/specs/` pages (since its redesign of 2026-12-27).
+It requires all 27 DPS, 7 healers and 6 tanks and uses the source's `<time
 datetime>` value, never its relative age label. Mythicstats reads only the
 "Spec representation in top keys" section, checks roster and role totals, and
 distinguishes visible percentages from bar geometry. An undated unchanged

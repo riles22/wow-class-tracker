@@ -365,24 +365,24 @@
     "name": "Murlok.io",
     "kind": "metrics",
     "author": "Murlok.io (Blizzard API leaderboard data)",
-    "methodology": "Average M+ rating of each spec's own top-50 rated players (US/EU/KR/TW, refreshed ~8h). This is a top-end ceiling measure — NOT representation share and NOT a strength tier; every spec always samples exactly 50 players. Never convert to letter grades.",
+    "methodology": "Average M+ rating of up to 50 top-ranked active players per spec (US/EU/KR/TW, refreshed ~8h), adjusted by Murlok for a spec with fewer. This is a top-end ceiling measure — NOT representation share and NOT a strength tier: the sample is capped at 50 for every spec. Never convert to letter grades.",
     "pages": [
       {
         "bracket": "mplus",
         "role": "DPS",
-        "url": "https://murlok.io/meta/dps/m+",
+        "url": "https://murlok.io/rankings/specs/dps/m+",
         "snapshot": "2026-09-17"
       },
       {
         "bracket": "mplus",
         "role": "Healer",
-        "url": "https://murlok.io/meta/healer/m+",
+        "url": "https://murlok.io/rankings/specs/healer/m+",
         "snapshot": "2026-09-17"
       },
       {
         "bracket": "mplus",
         "role": "Tank",
-        "url": "https://murlok.io/meta/tank/m+",
+        "url": "https://murlok.io/rankings/specs/tank/m+",
         "snapshot": "2026-09-17"
       }
     ],
