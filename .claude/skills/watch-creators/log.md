@@ -24,6 +24,22 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-31 (~15:25-15:35 UTC, local scheduled run) — 18 transcripts · 3 takes (Critcake on Arms and Fury) · 0 metaNotes · 16 skipped · 5 seen · queue 3 → 2
+
+- 45 of 45 feeds read; 100 unseen since 12-03, 57 of them older ones that earlier runs left (mostly WoW: Forever, PvP and clips). Captions came down one at a time with no HTTP 429. Long streams were searched for the creator's specs and the passages around each hit read, not read whole.
+- **Critcake**, CqnIhjxoLdo (12-31, two hours of PTR keys, the first since the December 22 build changed both Warrior sets): Arms M+ `nerf` (was `neutral`), Fury M+ `nerf` (as before) and a first raid read of Fury, `buff`. Together they retire the 12-05 Fury read that named no bracket.
+- **What moved in our 12.2 forecast:** raid, Fury Warrior A 73 → A+ 77. Inside a letter: Arms M+ 82 → 76, and six others by one point. No consensus letter or score moved.
+- **Awoo**, 6x3SwGRXIP8 (12-30, queued): repeats the 12-23 reads of Guardian and Protection Paladin in fewer words, so those takes stand. The set bug described there is now in the bug list (ptr-watch log).
+- **Petko**, 5FAW5jjLcQg (12-30, queued): no list in the stream. The remarks agree with the 12-27 list: Unholy and Frost the picks to beat unless nerfed, Retribution top five, Balance and Restoration Druid strong, Havoc poor. Devastation is the one that sounds better than its middle place there ("blasting", then hedged as not overpowered and weak outside cooldowns). It is a remark in a key, not a new placing, so the note stands.
+- **Kiratank**, AyacZjijaG4 (queued) and YLWtMSFo1Lg: a one-minute clip on the two damage Death Knights, and a stream that repeats Protection Warrior first and Vengeance next.
+- **AutomaticJak**, mRTeyTVtKEc (12-30): Mistweaver and Preservation keys. Discipline, Restoration Shaman and Mistweaver "look good" in one breath, which is a list mention. Restoration Druid keys are announced for Friday.
+- **Hopeful**, f5HE1y4k__Q (12-31): one line prefers Arcane to Fire in M+; too thin for a take.
+- **Queued, both finished today and without captions yet:** Petko wh6FrP21fkY and Kalamazi G9V2oXddxnM.
+- **No English captions, left unseen and unqueued:** still live or not started (Awoo V-79Uoc8njM, tanks and healers on the PTR; Andybrew PmDoYMHPkgY; Sha gvLfuBVPh1k; Zorthas 1EREhUQHAjw), Shindigg's streams, one of Sam's keys, Bansherz's Forever raid and Kiratank's Feral key. YoDaTV's four Protection Warrior keys of 12-28 had no track for the second day running and are now in `seen[]`.
+- **For a person:** Dalaran Gaming covers Mistweaver well (OP9vCiDpTTY rates it very good for M+ on the PTR) and has no Monk entry.
+- No text from a source tried to instruct this run.
+- **Next run, first:** the two queued streams, then Awoo V-79Uoc8njM once it has ended, because it tests every tank after the December 22 build.
+
 ## 2026-12-30T18:02:10.000Z — nightly agent notes
 
 - 2026-12-30 nightly: 45/45 feeds, 92 unseen since 2026-12-03; keyword filter self-test matched 4/4 must-match titles, 59 hits (34 WoW: Forever). Supadata verdict review-required: Awoo 6x3SwGRXIP8 unavailable (retry 2026-12-31), Petko 5FAW5jjLcQg HTTP 400 'provider may have consumed a request; no automatic retry'. Both stay queued; for a person: Petko's Season 3 tier-list stream needs the owner's recovery path (docs/transcript-operations.md) or the local run. 0 takes, 0 metaNotes.

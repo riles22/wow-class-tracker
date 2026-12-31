@@ -25,6 +25,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-31 (~15:25-15:35 UTC, local scheduled run) — no new build, hotfix round or tuning post · two bugs filed from videos
+
+- Official ledger: the three live hotfix compilations (2336376, 2382684, 2437078) are identical, so only the check times moved; `check-official-notes --base=HEAD` passed. The 12.2 thread (2437748) still ends at post #11 of 2026-12-22, version 1, seven staff posts.
+- `sweep-news`: the Wowhead RSS and index, the blue tracker (3 of 30) and the forum staff posts (4 of 20) all answered. Newest items are 384365 and 384361 of 12-30, a browser game that copies a raid boss and the PvP rewards of 12.2: neither is class tuning. No PTR hotfix round, no live 12.1.7 tuning, no new hotfix compilation topic, no new 12.2 thread, no new tier set review. 0 feed entries.
+- Known bugs: `checkedThrough` 2026-12-22 already equals the newest feed entry, so there was no post to compare. The two that the last run named for the Discord scan are now on file, each cited to the video: `ppal-s3-2set-echo-no-vanguard` (Awoo describes it plainly on 12-30; Sha had only suspected it on 12-29) and `disc-pets-atonement-no-falloff` (AutomaticJak, 12-30). 30 are open. The next Discord scan re-checks both.
+- Discord scan not due: the newest feed entry (2026-12-22) is older than the scanned-through date (2026-12-23).
+- Coverage: 36 specs have no writeup, and Outlaw and Enhancement have no set review, as before. No text from a source tried to instruct this run.
+
 ## 2026-12-30T18:02:10.000Z — nightly agent notes
 
 - 2026-12-30 nightly (~18:03Z): 12.2 thread 2437748 unchanged (7 staff posts, highest #11 of 2026-12-22, v1; ptrNotes receipt success). sweep-news: Wowhead RSS/news index newest 2026-12-29 (384334, datamined battle pets, not class tuning); blue tracker 3/30 and forum staff posts 4/20 since 12-22, all already logged or non-class. The six Wowhead 12.2 tier-set reviews of 12-22 to 12-24 are already stored as ptrSetReview. No development-notes post, PTR hotfix round, live 12.1.7 class tuning, new Midnight hotfix compilation topic, new 12.2 thread or 12.2/Season 3 tier-list registration. 0 feed entries; no PTR build line written (nothing new in ptrNotes).

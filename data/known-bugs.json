@@ -419,6 +419,30 @@
       "reported": "2026-12-16",
       "sourceLabel": "Council of the Black Harvest #theorycrafting — Discord",
       "status": "open"
+    },
+    {
+      "id": "ppal-s3-2set-echo-no-vanguard",
+      "class": "Paladin",
+      "spec": "Protection",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "The Season 3 2-set's returning Void missile does not trigger Vanguard",
+      "detail": "Awoo assumes it is a bug and says it costs damage, most of all during wings. On 2026-12-29 Sha also missed Vanguard procs during Sentinel, without being sure of the cause.",
+      "reported": "2026-12-30",
+      "source": "https://youtu.be/6x3SwGRXIP8?t=10351",
+      "status": "open"
+    },
+    {
+      "id": "disc-pets-atonement-no-falloff",
+      "class": "Priest",
+      "spec": "Discipline",
+      "realm": "ptr",
+      "patch": "12.2",
+      "title": "The pets' Atonement healing does not fall off when many players carry Atonement",
+      "detail": "AutomaticJak puts it at 7 to 9 percent too much healing in a raid and perhaps 20 percent in the Dummy Dome. It does not matter in Mythic+.",
+      "reported": "2026-12-30",
+      "source": "https://youtu.be/K7-C2a0PFzc?t=780",
+      "status": "open"
     }
   ]
 }

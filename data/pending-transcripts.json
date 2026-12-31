@@ -2,25 +2,18 @@
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
   "videos": [
     {
-      "id": "6x3SwGRXIP8",
-      "creator": "Awoo",
-      "title": "12.2 PTR M+ keys! Testing new Guardian Druid Builds. Maybe Pally later!",
-      "published": "2026-12-30",
-      "queuedAt": "2026-12-30"
-    },
-    {
-      "id": "5FAW5jjLcQg",
+      "id": "wh6FrP21fkY",
       "creator": "Petko",
-      "title": "🟦SEASON 3 !TIERLIST IS OUT🟦PTR TESTING DIFFERENT SPECS & BUILDS - NEW YEARS VIBE IS REAL",
-      "published": "2026-12-30",
-      "queuedAt": "2026-12-30"
+      "title": "🟦SEASON 3 !TIERLIST🟦THE LAST STREAM OF THE YEAR - LETS SEND THE YEAR WITH A PROPER GOODBYE",
+      "published": "2026-12-31",
+      "queuedAt": "2026-12-31"
     },
     {
-      "id": "AyacZjijaG4",
-      "creator": "Kiratank",
-      "title": "Is One Better Than The Other? | Tierlist Q&A",
-      "published": "2026-12-30",
-      "queuedAt": "2026-12-30"
+      "id": "G9V2oXddxnM",
+      "creator": "Kalamazi",
+      "title": "WE RIDE AND YAP",
+      "published": "2026-12-31",
+      "queuedAt": "2026-12-31"
     }
   ],
   "skipped": [
@@ -4727,6 +4720,118 @@
       "title": "RETAIL Tank 0-3400 | Healer tries Tanking!",
       "reason": "Captions fetched 2026-12-30 (local run), searched for this creator's specs and those passages read: a healer learns to tank in live-season dungeons; no 12.2 read of a healer.",
       "verifiedAt": "2026-12-30"
+    },
+    {
+      "id": "6x3SwGRXIP8",
+      "creator": "Awoo",
+      "title": "12.2 PTR M+ keys! Testing new Guardian Druid Builds. Maybe Pally later!",
+      "reason": "Captions fetched 2026-12-31 (local run), searched for this creator's specs and those passages read: a stream of PTR keys whose Guardian and Protection Paladin remarks repeat the 2026-12-23 reads in fewer words (Guardian's numbers are fine but the dungeons do not suit it; Protection Paladin is the sleeper pick, held back by a bug). Those takes stand. The bug is on file.",
+      "verifiedAt": "2026-12-31"
+    },
+    {
+      "id": "5FAW5jjLcQg",
+      "creator": "Petko",
+      "title": "🟦SEASON 3 !TIERLIST IS OUT🟦PTR TESTING DIFFERENT SPECS & BUILDS - NEW YEARS VIBE IS REAL",
+      "reason": "Captions fetched 2026-12-31 (local run), searched for every spec and those passages read: PTR keys on several specs with passing remarks that agree with the 2026-12-27 tier list; no new list. Devastation is praised more than its middle place there, then hedged as not overpowered and weak outside cooldowns.",
+      "verifiedAt": "2026-12-31"
+    },
+    {
+      "id": "AyacZjijaG4",
+      "creator": "Kiratank",
+      "title": "Is One Better Than The Other? | Tierlist Q&A",
+      "reason": "Captions fetched 2026-12-31 (local run) and read whole: a one-minute clip comparing Frost and Unholy Death Knight, both outside this creator's six tanks.",
+      "verifiedAt": "2026-12-31"
+    },
+    {
+      "id": "YLWtMSFo1Lg",
+      "creator": "Kiratank",
+      "title": "2027 soon and we still on PTR !KiraUI Updated. | !site",
+      "reason": "Captions fetched 2026-12-31 (local run), searched for this creator's specs and those passages read: a long PTR stream that repeats in single lines the 2026-12-29 placing of Protection Warrior first and Vengeance next, and sends viewers to that list.",
+      "verifiedAt": "2026-12-31"
+    },
+    {
+      "id": "2lbw8PwFHj0",
+      "creator": "Andybrew",
+      "title": "+25 High Keys World of Warcraft",
+      "reason": "Captions fetched 2026-12-31 (local run), searched for this creator's specs and those passages read: live-season high keys with party voice; no verdict on a tank for either season.",
+      "verifiedAt": "2026-12-31"
+    },
+    {
+      "id": "kFwGE7dmF0U",
+      "creator": "AutomaticJak",
+      "title": "Where Am I??",
+      "reason": "Captions fetched 2026-12-31 (local run) and read whole: a one-minute clip of a teleport bug, no read of a spec.",
+      "verifiedAt": "2026-12-31"
+    },
+    {
+      "id": "mRTeyTVtKEc",
+      "creator": "AutomaticJak",
+      "title": "MW/Pres KEY | UI in description!",
+      "reason": "Captions fetched 2026-12-31 (local run), searched for this creator's specs and those passages read: PTR keys on Mistweaver and Preservation. Discipline, Restoration Shaman and Mistweaver are named together as looking good, with remarks on how the sets play; no verdict on one spec beyond the takes on file.",
+      "verifiedAt": "2026-12-31"
+    },
+    {
+      "id": "eJLwwwDw2Vk",
+      "creator": "Dalaran Gaming",
+      "title": "PATCH 12.2 PTR! Apparently There Is Now A Season 3 Tier List??? - World of Warcraft (Livestream)",
+      "reason": "Captions fetched 2026-12-31 (local run), searched for this creator's specs and those passages read: PTR keys on Enhancement, picked because other people's lists rate it, with no verdict of Dalaran's own. The lines on Subtlety and Outlaw repeat the 2026-12-09 and 2026-12-17 takes.",
+      "verifiedAt": "2026-12-31"
+    },
+    {
+      "id": "OP9vCiDpTTY",
+      "creator": "Dalaran Gaming",
+      "title": "Huge Buffs for Mistweaver & Brewmaster! | WoW Midnight Patch 12.2 PTR",
+      "reason": "Captions fetched 2026-12-31 (local run) and read: a walkthrough of the 12.2 Monk changes that praises Mistweaver for Mythic+. Monk is outside this creator's registered specs.",
+      "verifiedAt": "2026-12-31"
+    },
+    {
+      "id": "o40RMTSOWtM",
+      "creator": "Bansherz",
+      "title": "12.2 PTR | +15 Underrot | Survival Hunter PoV",
+      "reason": "Captions fetched 2026-12-31 (local run), searched for this creator's specs and those passages read: one PTR key with party voice; the new set is called fun, with no read of Survival's strength.",
+      "verifiedAt": "2026-12-31"
+    },
+    {
+      "id": "ROrKX12-6r0",
+      "creator": "Bansherz",
+      "title": "Retail Keys M+ (4372 io, 10/10M Hunter) !talents !restedxp !folio",
+      "reason": "Captions fetched 2026-12-31 (local run), searched for this creator's specs and those passages read: live-season keys with party voice, talk of routes and consumables, no verdict on a Hunter spec.",
+      "verifiedAt": "2026-12-31"
+    },
+    {
+      "id": "f5HE1y4k__Q",
+      "creator": "Hopeful",
+      "title": "Gaming | Liquid Hopeful",
+      "reason": "Captions fetched 2026-12-31 (local run), searched for this creator's specs and those passages read: PTR keys on Arcane. One passing line prefers Arcane to Fire in Mythic+ and another wants the set changed; neither rates Arcane, so the 2026-12-20 take stands.",
+      "verifiedAt": "2026-12-31"
+    },
+    {
+      "id": "miKWN0lzVoc",
+      "creator": "Tettles",
+      "title": "AI is Taking Over World of Warcraft",
+      "reason": "Captions fetched 2026-12-31 (local run), searched for this creator's specs and those passages read: a browser copy of a raid boss and what it means for raid testing; no read of a spec.",
+      "verifiedAt": "2026-12-31"
+    },
+    {
+      "id": "I66EmSxMxgE",
+      "creator": "izen (Izenhart)",
+      "title": "Mythic Xal'atath World First | By AI Bots, on a Browser?",
+      "reason": "Captions fetched 2026-12-31 (local run) and searched for the specs and the next season: a browser copy of a raid boss; no read of a spec.",
+      "verifiedAt": "2026-12-31"
+    },
+    {
+      "id": "MLPN52mcV88",
+      "creator": "Sam",
+      "title": "+23 Ruby Life Pools - Frost DK PoV",
+      "reason": "Captions fetched 2026-12-31 (local run) and searched for the spec and the next season: a live-season key recording with almost no speech.",
+      "verifiedAt": "2026-12-31"
+    },
+    {
+      "id": "MPLLvF9tERE",
+      "creator": "Shindigg",
+      "title": "MYTHIC RAID YIPPEE",
+      "reason": "Captions fetched 2026-12-31 (local run), searched for this creator's specs and those passages read: a live raid night with guild voice; the lines on Rogue are about how the specs play and which trinkets fit, and not all are tied to Shindigg.",
+      "verifiedAt": "2026-12-31"
     }
   ],
   "seen": [
@@ -5301,7 +5406,12 @@
     "7xOlDihRf84",
     "j91Mkq-lIN4",
     "XCR1VNK8rf8",
-    "WqRVj69GZ-M"
+    "WqRVj69GZ-M",
+    "1ofWErvD5y8",
+    "sEw-uX_1vtE",
+    "Ig69J8nfYdQ",
+    "3v6jSonnPKw",
+    "TOsE5twrwnA"
   ],
   "seenNote": "Video ids already considered by an earlier run that carry no richer record — migrated 2026-08-08 from backticked ids in watch-creators/log.md when the seen-set stopped being derived from prose. Distilled videos are cited by their take's url, transcript-verified rejects live in skipped[], and queued ones in videos[]; this lane is only for the remainder. Append here when a run dismisses a video at DISCOVERY (pre-cycle date, already-processed) without fetching a transcript."
 }

@@ -25,6 +25,14 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-31 (~15:24-15:30 UTC, local run) — Icy Veins, Wowhead and Archon read · no letter changed · six Archon raid letters waiting
+
+- Icy Veins (curl, home connection): 6 pages, 80 rows, 0 changed, page dates still 2026-11-30. The 12.2 PTR pages still describe Season 2 (page date 2026-08-09), so nothing was loaded.
+- Wowhead (signed-in browser): 6 pages, 80 rows, 0 changed. Page dates: raid DPS and tanks 12-02, raid healers 11-03, M+ DPS 10-22, healers 10-13, tanks 10-23. No challenge.
+- Archon (signed-in browser): 9 pages, no challenge. Raid letters come from data cut on 12-31, M+ letters from 12-30. M+ unchanged. **Six raid letters wait for a second cut:** Augmentation, Devastation, Arms and Havoc S → A, Protection Warrior A → S, Vengeance B → A. Arms and Havoc had waited before and were back at S on 12-30.
+- `npm run gates:local` passed after each site; `freeze-season` had nothing to freeze.
+- Shown: neither consensus moved, raid or M+.
+
 ## 2026-12-30T18:02:10.000Z — nightly agent notes
 
 - 2026-12-30 nightly: Method 2/2 pages HTTP 200, 80/80 letters, 0 changed, s2 unchanged, snapshots 2026-12-30. Icy Veins HTTP 403 on the first page (blocked). Wowhead 6/6 HTTP 202 AWS WAF challenge (blocked). Archon raid 403 Cloudflare / M+ human verification (blocked). Desktop's 2026-12-30 IV/Wowhead/Archon reads held exactly. No tier movement.

@@ -9674,7 +9674,7 @@
       "patchContext": "12.2 PTR — \"Patch 12.2 Warrior Changes - My Thoughts (Midnight Season 3 PTR)\" (published 2026-12-05), a read of the Eclipse development notes and Season 3 set bonuses before his own PTR testing. No bracket is named, so both. No tier letters or rank list, so there is no predictions panel. His first 12.2 PTR Fury read; supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/eAY6eugya2k?t=73",
       "claim": "He calls the Season 3 Fury set \"okay\" but flawed. The 2-set Void Blast hits only the primary target unless Improved Whirlwind is active, the old Rampaging Ruin problem, so a Mountain Thane player whose Thunder Blasts trigger Improved Whirlwind would need a cancel-aura macro on single target, and the frontal is awkward to position for. The 4-set cuts only Recklessness's cooldown, which desyncs Recklessness from Avatar for Mountain Thane (it works fine for Slayer); he thinks it should reduce Avatar too. He notes that on the PTR the 4-set currently refunds 2 seconds per target Rampage hits rather than per cast, which he expects to be fixed, so Fury will look stronger in PTR testing than it should.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Warrior",
@@ -10229,7 +10229,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"How's Arms on the S3 Midnight PTR? - +15 Thraegar's Stand (new dungeon!)\" (published 2026-12-17), his first run of the new Season 3 dungeon on Arms with the new set, with commentary. Published after the 12-10 fix to Fury's 2-set and after development-notes post 10. His first 12.2 PTR Arms read; it supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/bu7zAWiMIYk?t=944",
       "claim": "After a +15 on the PTR he says Arms seems okay right now and that it looks better than Fury in keys again, now that Fury's bugged set has been fixed. He does not know how Arms performs in raid, and earlier in the run he says he has not seen what other classes are doing on the PTR, so he cannot tell whether his damage is good or only looks good; a Priest in the group was also giving him Power Infusion. On the Season 3 set he felt no difference in how Arms plays: it adds damage during the Colossus Smash window and does pretty good damage in AoE.",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Warrior",
@@ -10241,7 +10241,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"How's Arms on the S3 Midnight PTR? - +15 Thraegar's Stand (new dungeon!)\" (published 2026-12-17), a viewer question about Fury answered during an Arms key on the PTR. Published after the 12-10 fix to Fury's Season 3 2-set. An M+ read, so his 2026-12-05 both-brackets Fury take stays live beside it; it supersedes nothing in his Season 2 live lens.",
       "url": "https://youtu.be/bu7zAWiMIYk?t=735",
       "claim": "Asked about Fury on the PTR, he thinks it is not that great right now. The Season 3 Fury set had been really overpowered because it was bugged; with the bug fixed, the good interactions are gone from the set and, in his words, Fury is just Fury again. Later in the same run he puts Arms ahead of Fury in keys for that reason.",
-      "superseded": false
+      "superseded": true
     },
     {
       "superseded": true,
@@ -11799,6 +11799,45 @@
       "url": "https://youtu.be/_XB66sGBfoM?t=1141",
       "claim": "Calls Augmentation extremely strong for Season 3, like Season 1 but better. The new set extends the duplicate, so about three can be out for two minutes, and the high crit and haste of a last season add to it. Kesslive finds it fun and a lot easier to play.",
       "bookkeeping": "Kesslive's first 12.2 read. No bracket is named, so both.",
+      "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Arms",
+      "creator": "Critcake",
+      "date": "2026-12-31",
+      "sentiment": "nerf",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Arms/Fury short PTR M+ session\" (published 2026-12-31), a stream VOD of two hours of PTR keys on Arms and then Fury, his first since development-notes post 11 (2026-12-22) changed both sets.",
+      "url": "https://youtu.be/CqnIhjxoLdo?t=4596",
+      "claim": "After his first PTR keys since the cut to the Season 3 Arms set, he was not that impressed with Arms in keys. The set lost a lot and no longer does top damage, he does not think Arms does more area damage than in Season 2, and he says it needs Mortal Strike buffs, which he thinks are possible. Given equal tuning he would still expect Arms to beat Fury in keys, because of its damage profile.",
+      "bookkeeping": "Replaces the 2026-12-17 M+ take (neutral), which was made before the December 22 build.",
+      "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Fury",
+      "creator": "Critcake",
+      "date": "2026-12-31",
+      "sentiment": "nerf",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"Arms/Fury short PTR M+ session\" (published 2026-12-31), a stream VOD of two hours of PTR keys on Arms and then Fury, his first since development-notes post 11 (2026-12-22) changed both sets.",
+      "url": "https://youtu.be/CqnIhjxoLdo?t=7805",
+      "claim": "Asked during a Fury key whether the spec looks good on the PTR, he does not think so. On a scale where Augmentation Evoker is a ten, his guess for Fury in keys is about a five.",
+      "bookkeeping": "Replaces the 2026-12-17 M+ take, made before the December 22 build; the direction is the same. With the raid take of the same video it also covers both brackets of the 2026-12-05 read, which was made from the notes before any testing.",
+      "superseded": false
+    },
+    {
+      "class": "Warrior",
+      "spec": "Fury",
+      "creator": "Critcake",
+      "date": "2026-12-31",
+      "sentiment": "buff",
+      "bracket": "raid",
+      "patchContext": "12.2 PTR — raid outlook, \"Arms/Fury short PTR M+ session\" (published 2026-12-31), a remark during PTR keys; he had not raided on Fury in this video.",
+      "url": "https://youtu.be/CqnIhjxoLdo?t=4620",
+      "claim": "Thinks Fury looks solid for raid, because the Season 3 raid is mostly single target and Fury's single-target damage seems pretty good right now.",
+      "bookkeeping": "His first 12.2 raid read of Fury. With the M+ take of the same video it replaces the 2026-12-05 read, which named no bracket.",
       "superseded": false
     }
   ],
