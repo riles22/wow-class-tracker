@@ -24,6 +24,12 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2027-01-01T18:32:36.000Z — nightly agent notes
+
+- 2027-01-01 nightly: SimC MID2_Raid HEAD 830674e611 (Last-Modified 2027-01-01, hotfix 2026-12-28) merged 24 DPS specs, largest move 1.3%. Bloodmallet unchanged since the 2026-12-30 re-sim: nothing merged; Devourer DH still held back (AoE targets up to +93.8%, past maxValueMovePct), for a person: approve with value_move_ack or wait for the next re-sim. Murlok 40/40 (2027-01-01). Mythicstats period 1096 40/40 success. WoWMeta unchanged (2026-09-15). WCL raid 360/360, M+ 320/320. Archon walled.
+- Shown changes (src/shown-changes.mjs): consensus unchanged in both brackets; the 12.2 forecast M+ moved one letter from the refreshed live top-key inputs, Frost Death Knight A+ 87 -> S 88, and three scores inside their letters (Vengeance DH 77 -> 76, Brewmaster 64 -> 65, Assassination 78 -> 79). Raid forecast unchanged.
+- Results: archon-survivability blocked, archon-metrics blocked, archon-hps blocked, archon-heroic-dps blocked, archon-heroic-hps blocked, archon-mplus-score blocked, archon-popularity blocked, wowmeta partial, wcl-live-raid unreachable, wcl-live-mplus unreachable, murlok success, bloodmallet partial, simulationcraft success, mythicstats success, wcl-leaderboard-raid success, wcl-leaderboard-mplus success.
+
 ## 2027-01-01 (~15:08-15:10 UTC, local scheduled run) — Archon numbers and survivability · PTR testing pages not due
 
 - Archon: 9 pages, 200 metric rows. Mythic DPS and HPS and raid Popularity carry 01-01; the Heroic numbers 12-31; the M+ score and M+ Popularity 01-01 for DPS and tanks and 12-31 for healers. Medians moved -0.1% to +0.2%. Largest: Discipline Mythic -4.5%, Guardian Mythic -1.8%, Frost Mage M+ score -0.6%. No value-move finding.

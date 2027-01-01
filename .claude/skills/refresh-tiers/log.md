@@ -25,6 +25,11 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2027-01-01T18:32:36.000Z — nightly agent notes
+
+- 2027-01-01 nightly: Method 2/2 pages HTTP 200, 80/80 letters, 0 changed, s2 unchanged, snapshots 2027-01-01. Icy Veins HTTP 403 on the first page (blocked). Wowhead 6/6 HTTP 202 AWS WAF challenge (blocked). Archon raid 403 Cloudflare / M+ human verification, agent fetches 403 (blocked). Desktop's 2027-01-01 IV/Wowhead/Archon reads held exactly. No tier movement.
+- Results: icyveins blocked, method success, wowhead blocked, archon-tiers blocked.
+
 ## 2027-01-01 (~15:06-15:11 UTC, local scheduled run) — Icy Veins' Season 3 Mythic+ list is out and registered · six Archon raid letters confirmed, eight waiting
 
 - **Icy Veins' Season 3 list (`icyveins-ptr`, by Petko):** the three PTR pages now name "Patch 12.2 / Season 3", with their own date 2026-12-20. On 12-31 they still described Season 2. `look` passed all three, and `register` added the reviewed entry (owner decision 2026-12-25): 40 rows, 35 letters, five specs held back by the author and stored as null (Fire, Fury, Marksmanship, Holy Priest, Vengeance). It feeds the 12.2 M+ forecast and never the live consensus. From the next run on it is read with `look`, `check`, `apply-ratings` and `stamp-sources`.

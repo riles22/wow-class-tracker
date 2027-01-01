@@ -24,6 +24,13 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2027-01-01T18:32:36.000Z — nightly agent notes
+
+- 2027-01-01 nightly: 45/45 feeds, 78 unseen since 2026-12-03; keyword filter self-test matched 5/5 must-match and rejected 2/2 must-not titles. Supadata verdict ok: Awoo V-79Uoc8njM and wPA8yIadPcs (12.2 PTR M+ tank/healer testing streams, queued by the desktop run) both unavailable, retry 2027-01-02; both stay queued. 0 takes, 0 metaNotes.
+- Queued two Season 3 tier lists for the local run, which must read the finished list on screen (step 3b); the nightly wrote no read from either: Awoo TWDNMRx6ZHo 'Midnight Season 3 Tank Tier List Update + Tank Parsing Explained' (2027-01-01; description: a tank M+ prediction list recorded after PTR keys; Awoo says Brewmaster was not tested personally) and Petko 3NYHO-fZsV8 'SEASON 3 !TIERLIST' stream (2027-01-01; live status unprovable on the runner, the local run should judge it). The Awoo description's 'before you screenshot the list' line addresses viewers, not this run.
+- Left unseen: Awoo iYaC6MKwzfg (same title as the queued wPA8yIadPcs, likely the ended-live copy; the local run should confirm), Dalaran Gaming PvP duels and Trading Post videos, Shindigg key-run streams, Kiratank Feral PTR key run (outside his tank scope), MadSkillzzTV Forever videos, Andybrew arena stream.
+- Results: creators success.
+
 ## 2027-01-01 (~15:09-15:17 UTC, local scheduled run) — 11 transcripts · 0 takes · 4 metaNotes (izen on Unholy and Enhancement, Zorthas on Augmentation and Beast Mastery) · 9 skipped · 1 seen · queue 3 → 2
 
 - 45 of 45 feeds read; 89 unseen since 12-03, 56 of them older ones that earlier runs left (mostly WoW: Forever, PvP and clips). Captions came down one at a time with no HTTP 429. Long streams were searched for the creator's specs and the passages around each hit read, not read whole.
