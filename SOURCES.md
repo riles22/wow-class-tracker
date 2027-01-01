@@ -16,6 +16,7 @@ letters to a common 0–100 scale. Lists marked `era: "ptr"` stay separate.
 | **Method** | S/A/B/C | Raid with Method raiders, M+ by Tactyks | editorial | Keep ungraded specs blank. The [December 12 review](docs/forecast-review-2026-12-12.md#source-decisions) verified the stored grades and retained the original publication dates. |
 | **Wowhead** | S/A+/A/B/C/D/F | Class-writer rankings | editorial | per role pages; also the PTR datamining mirror |
 | **Archon** | S/A/B/C | Statistical (Warcraft Logs parses / Blizzard leaderboards, 14-day window) | **daily** | Mythic raid *throughput* since the [December 12 paired review](docs/forecast-review-2026-12-12.md#source-decisions) and M+ *score*. Heroic rankings supply separate numeric metrics. U.GG is a separate provider. |
+| **Icy Veins (Season 3)** | S+/S/A+/A/B+/B/C (`icyveins-ptr`) | One author, Petko, writing from the test server | editorial; read daily, by the local run only | **M+ only**, one page per role, registered 2027-01-01. It feeds the 12.2 forecast and never the consensus. A spec with no place yet is stored as `null`. See [Next-season tier lists](#next-season-tier-lists). |
 
 **Outage retention (owner-confirmed 2026-09-05).** Keep the last verified
 in-season letters and dates. Published consensus identifies older contributors.
@@ -47,17 +48,21 @@ See [capture and methodology](docs/source-predictions.md) for immutable receipts
 
 ### Next-season tier lists
 
-One 12.2 list is reviewed and waiting: Icy Veins' Mythic+ list for Season 3, written by Petko.
-The desktop run looks for it daily and registers it the day it appears
-(`preparedSources` in `src/tier-pages.mjs`, owner decision 2026-12-25). Any other
-list needs owner review under the [PTR runbook](docs/122-ptr-cycle-runbook.md).
+One 12.2 list is registered: Icy Veins' Mythic+ list for Season 3 (`icyveins-ptr`), written by
+Petko. The local run found it on 2027-01-01, with the pages' own date 2026-12-20, and added the
+entry reviewed beforehand (`preparedSources` in `src/tier-pages.mjs`, owner decision 2026-12-25).
+That day it placed 35 of the 40 specs. Fire, Fury, Marksmanship, Holy Priest and Vengeance had no
+place and were stored as `null`. It feeds the 12.2 M+ forecast only, never the live consensus,
+and only the daily local run reads it.
+
+Any other list needs owner review under the [PTR runbook](docs/122-ptr-cycle-runbook.md).
 Give it its own scale, keep shared tiers aligned with live scores, name its author and store its
 letters in `spec.ratings`. It can inform the forecast and appear in the forecast view.
 
 Icy Veins' 12.1 PTR list illustrates why. On 2026-07-31 it differed from the
 live M+ list for 33 of 40 specs and used B+ before the live scale supported it.
-The list retired when Season 2 opened on 2026-08-18. Its `icyveins-ptr` scale
-remains for the next one. A missed publisher update also prompted the
+That list retired when Season 2 opened on 2026-08-18, and the Season 3 list now
+uses its `icyveins-ptr` scale. A missed publisher update also prompted the
 [2026-08-04 publication checks](docs/published-gate-scope.md). These compare
 `published` with independent evidence at publish time and check its age separately.
 

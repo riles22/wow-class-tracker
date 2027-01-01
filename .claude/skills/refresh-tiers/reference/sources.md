@@ -69,17 +69,20 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
   **transport-induced view flips, not upstream movement** — they nonetheless fed
   consensus, the ▲▼ engine and `data/history/`, so the movement narrative for those
   dates is not trustworthy. Record which transport you used, every run.
-- **`icyveins-ptr` is ready to return for 12.2** (owner decision 2026-12-25: a written Season 3
-  list joins the forecast the day it appears, with its author named). The reviewed entry waits as
-  `preparedSources` in `src/tier-pages.mjs`. `look <dir>` reads the three pages, writes nothing, and
-  says which season each ranks. On 2026-12-25 all three still said "PTR", "Patch 12.1 / Season 2"
-  and 2026-08-09. Once one names 12.2 or Season 3 and nothing else, and its page date is from this
-  cycle (a new heading over the old letters is refused), `register icyveins-ptr <dir>`
-  adds the entry with the letters of the pages that passed, once. A page that is still on Season 2
-  waits without a date. From then on `check`, `apply-ratings` and `stamp-sources` read it like any
-  list, and the heartbeat warns after `nextSeasonList.maxAgeDays` without a read. Only the local run
-  can read it. No other test-server list may be added this way: that is a reviewed edit.
-- **`icyveins-ptr` — RETIRED at the 2026-08-18 flip** (history, kept for the next PTR
+- **`icyveins-ptr` returned for 12.2 on 2027-01-01** (owner decision 2026-12-25: a written Season 3
+  list joins the forecast the day it appears, with its author named). Through 2026-12-31 its three
+  pages still described Season 2, with the page date 2026-08-09. On 01-01 all three named "Patch 12.2 /
+  Season 3" and the date 2026-12-20, so `register icyveins-ptr <dir>` added the reviewed entry
+  (`preparedSources` in `src/tier-pages.mjs`) with 35 letters and five explicit nulls: Fire, Fury,
+  Marksmanship, Holy Priest and Vengeance. `register` works once and now refuses. Every local run
+  reads the list like this: `look <dir>` saves the three pages, says which season each ranks and
+  prints the next commands, then `check`, `apply-ratings` and `stamp-sources` load the pages that
+  pass. A page passes only when its heading names 12.2 or Season 3 and nothing else, and its page
+  date is from this cycle (a new heading over the old letters is refused). A refused page keeps its
+  stored letters and dates. The heartbeat warns after `nextSeasonList.maxAgeDays` without a read.
+  Only the local run can read it, and it feeds the 12.2 M+ forecast, never the consensus. No other
+  test-server list may be added this way: that is a reviewed edit.
+- **The 12.1 `icyveins-ptr` — RETIRED at the 2026-08-18 flip** (history, kept for the next PTR
   cycle's source): it was the era-gated (`era: "ptr"`) M+-only PTR list, never in the
   consensus, feeding only the 12.1 forecast. At the flip it left the registry, the
   ratings and the contract; the live `icyveins` pages carry the S2 letters now. Rules
