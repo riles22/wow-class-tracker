@@ -20455,7 +20455,7 @@
       "patchContext": "12.2 PTR — M+ outlook, \"Midnight Season 3's Best Specs So Far | PTR Picks in Mythic+ & Raid Testing\" (published 2026-12-23): five specs picked from PTR results and popularity, before Season 3 tuning is final.",
       "note": "Picks Unholy as the second damage spec with clearly better PTR results, in both performance and popularity, driven by a set that extends Soul Reaper.",
       "url": "https://youtu.be/yYMvIw1Arn8?t=187",
-      "superseded": false
+      "superseded": true
     },
     {
       "class": "Warlock",
@@ -21177,6 +21177,57 @@
       "url": "https://youtu.be/yP1iKBPiCZg?t=30",
       "note": "Counts Augmentation among the two or three most played specs in PTR Mythic+ and among the highest in damage, without any tuning changes: the new set doubles the damage of its duplicates and helps keep them out almost all the time. Calls it volatile, because a death or a long walk between packs loses them all, and expects Blizzard to change it.",
       "bookkeeping": "Replaces the 2026-12-23 M+ note, which said the same in one sentence.",
+      "superseded": false
+    },
+    {
+      "class": "Death Knight",
+      "spec": "Unholy",
+      "creator": "izen (Izenhart)",
+      "date": "2026-12-31",
+      "sentiment": "positive",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"The 2 Most Played DPS In Mythic+ | Midnight Season 3 PTR\" (published 2026-12-31), a walk through how the Season 3 sets change Unholy and Enhancement, after development-notes post 11 (2026-12-22).",
+      "url": "https://youtu.be/mLxRQpl3K5o?t=423",
+      "note": "Names Unholy and Enhancement the two most played damage specs in high PTR keys, just ahead of Augmentation. Unholy keeps nearly its live build and, as izen tells it, got no tuning outside the set: its strength comes from the new set, which makes Soul Reaper last longer and its pulse grow with every second. Halving that pulse cost about 5 to 6 percent of its damage by izen's estimate, which izen finds fair, and the new build stays as effective.",
+      "bookkeeping": "Replaces the 2026-12-23 M+ note, a one-sentence pick made before the cut to the 4-set pulse was weighed.",
+      "superseded": false
+    },
+    {
+      "class": "Shaman",
+      "spec": "Enhancement",
+      "creator": "izen (Izenhart)",
+      "date": "2026-12-31",
+      "sentiment": "positive",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, \"The 2 Most Played DPS In Mythic+ | Midnight Season 3 PTR\" (published 2026-12-31), a walk through how the Season 3 sets change Unholy and Enhancement, after development-notes post 11 (2026-12-22).",
+      "url": "https://youtu.be/mLxRQpl3K5o?t=843",
+      "note": "Names Enhancement, with Unholy, one of the two most played damage specs in high PTR keys. The new set works for it, though not as designed: its own damage is negligible, but its cooldown resets and the Ascendance change put Doom Winds up about 27 percent of the time, against 16 percent on the live servers, which feeds many more spenders. Still one of the smoothest melee specs to play, and a little faster than before.",
+      "bookkeeping": "izen's first 12.2 PTR note on Enhancement. The read rests on the explained gains, not on play rate alone.",
+      "superseded": false
+    },
+    {
+      "class": "Evoker",
+      "spec": "Augmentation",
+      "creator": "Zorthas",
+      "date": "2027-01-01",
+      "sentiment": "positive",
+      "bracket": "mplus",
+      "patchContext": "12.2 PTR — M+ outlook, the closing minute of \"How Accurate Are Tier Lists?\" (published 2027-01-01), a look back at the Season 2 predictions. Zorthas's first 12.2 PTR read; a full early list is announced for later this week.",
+      "url": "https://youtu.be/4FjxgPnSYuE?t=570",
+      "note": "Would place Augmentation several steps above S tier if the list were made today. In the PTR logs shown, its personal damage alone tops the meters on about half the pulls of a dungeon. Calls that brutally overpowered, stresses how early the PTR still is, and is sure a nerf is coming.",
+      "superseded": false
+    },
+    {
+      "class": "Hunter",
+      "spec": "Beast Mastery",
+      "creator": "Zorthas",
+      "date": "2027-01-01",
+      "sentiment": "positive",
+      "bracket": "mplus",
+      "patchContext": "Season 2 live (12.1.7) — M+ look back at the season, \"How Accurate Are Tier Lists?\" (published 2027-01-01), which compares five creators' pre-season lists with the highest key each spec's top player has timed.",
+      "url": "https://youtu.be/4FjxgPnSYuE?t=362",
+      "note": "Calls Beast Mastery the most underrated spec of the season: every list compared, Zorthas's own included, had it very low, yet it is now one of the highest damage specs and stands two whole tiers above those predictions. Notes that large buffs came after the lists were made.",
+      "bookkeeping": "A look back at the live season. The 2026-08-18 note is a pre-launch prediction, another kind of read, and stays.",
       "superseded": false
     }
   ]

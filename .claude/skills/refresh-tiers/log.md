@@ -25,6 +25,19 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2027-01-01 (~15:06-15:11 UTC, local scheduled run) — Icy Veins' Season 3 Mythic+ list is out and registered · six Archon raid letters confirmed, eight waiting
+
+- **Icy Veins' Season 3 list (`icyveins-ptr`, by Petko):** the three PTR pages now name "Patch 12.2 / Season 3", with their own date 2026-12-20. On 12-31 they still described Season 2. `look` passed all three, and `register` added the reviewed entry (owner decision 2026-12-25): 40 rows, 35 letters, five specs held back by the author and stored as null (Fire, Fury, Marksmanship, Holy Priest, Vengeance). It feeds the 12.2 M+ forecast and never the live consensus. From the next run on it is read with `look`, `check`, `apply-ratings` and `stamp-sources`.
+- The page date is two days before the December 22 build, and the same five specs stand outside the tiers in Petko's video list of 12-27.
+- **What it moved (12.2 forecast, M+):** 14 letters, all up. Unholy A 70 → A+ 84, Balance A 67 → A+ 77, Guardian A 61 → A+ 77, Restoration Druid A 64 → A+ 79, Augmentation A 73 → A+ 85, Discipline A 69 → A+ 81, Enhancement A 72 → A+ 86, Holy Paladin A+ 82 → S 91, Protection Warrior A+ 85 → S 91; Devastation, Frost Mage, Brewmaster, Demonology and Destruction B → A. Enhancement's score also holds izen's new note.
+- Icy Veins live (curl, home connection): 6 pages, 80 rows, 0 changed, page dates still 2026-11-30.
+- Wowhead (signed-in browser): 6 pages, 80 rows, 0 changed. Page dates: raid DPS and tanks 12-02, raid healers 11-03, M+ DPS 10-22, healers 10-13, tanks 10-23. No challenge.
+- Archon (signed-in browser): 9 pages, no challenge. Raid letters come from data cut on 01-01; M+ DPS and tanks from 01-01, M+ healers from 12-31. M+ unchanged. **All six raid letters that waited since 12-31 are confirmed:** Augmentation, Devastation, Arms and Havoc S → A, Protection Warrior A → S, Vengeance B → A. Eight new ones wait for a second cut: Demonology, Shadow and Windwalker S → A, Enhancement, Arcane and Unholy A → B, Holy Paladin and Discipline B → C.
+- `npm run gates:local` passed after each site; `freeze-season` had nothing to freeze.
+- Shown, 12.2 forecast for raid: Vengeance B 56 → A 59, Protection Paladin A 73 → A+ 74, Subtlety A+ 74 → A 73, all from the Archon letters.
+- Shown, raid consensus: Havoc A 62 → B 55, Devastation A+ 77 → A 70, Arms S 88 → A+ 81; inside a letter Vengeance 49 → 55, Augmentation 56 → 49, Protection Warrior 60 → 67. The M+ consensus did not move.
+- **For a person:** `SOURCES.md` ("Next-season tier lists") still says the list is waiting. That is a docs edit, so it needs a pull request.
+
 ## 2026-12-31T18:09:59.000Z — nightly agent notes
 
 - 2026-12-31 nightly: Method 2/2 pages HTTP 200, 80/80 letters, 0 changed, s2 unchanged, snapshots 2026-12-31. Icy Veins HTTP 403 on the first page (blocked). Wowhead 6/6 HTTP 202 AWS WAF challenge (blocked). Archon raid 403 Cloudflare / M+ human verification (blocked). Desktop's 2026-12-31 IV/Wowhead/Archon reads held exactly. No tier movement.

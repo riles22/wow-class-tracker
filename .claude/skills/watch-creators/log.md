@@ -24,6 +24,21 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2027-01-01 (~15:09-15:17 UTC, local scheduled run) — 11 transcripts · 0 takes · 4 metaNotes (izen on Unholy and Enhancement, Zorthas on Augmentation and Beast Mastery) · 9 skipped · 1 seen · queue 3 → 2
+
+- 45 of 45 feeds read; 89 unseen since 12-03, 56 of them older ones that earlier runs left (mostly WoW: Forever, PvP and clips). Captions came down one at a time with no HTTP 429. Long streams were searched for the creator's specs and the passages around each hit read, not read whole.
+- **izen**, mLxRQpl3K5o (12-31, queued), read whole: Unholy and Enhancement M+ `positive`. Both are strong through the new sets, and the halved Soul Reaper pulse costs Unholy about 5 to 6 percent. The Unholy note replaces the one of 12-23. Enhancement is izen's first 12.2 note on that spec.
+- **Zorthas**, 4FjxgPnSYuE (01-01), read whole: Augmentation M+ `positive` (12.2 PTR, several steps above S if listed today, a nerf expected) and Beast Mastery M+ `positive` (Season 2 live, the most underrated spec of the season). The 08-18 pre-launch note on Beast Mastery stays: it is another kind of read. Not written: the one-line remarks on who became meta, which are play rate. Zorthas announces a first early Season 3 list on stream this week.
+- **Petko**, wh6FrP21fkY (12-31, queued): no list in the stream, the title names a chat command. The remarks agree with the 12-27 list.
+- **Kalamazi**, G9V2oXddxnM (12-31, queued): one line each on Affliction and Demonology, which repeats the 12-28 raid review. Kalamazi plans a tuning feedback video and two days of PTR keys.
+- **Sha**, gvLfuBVPh1k (01-01): Brewmaster "needs a lot", and Protection Warrior the pick if the season began today, as on 12-28 and 12-30, so those takes stand. Sha now calls Protection Paladin the tankiest tank, which is outside the registered specs. O2_PtyAKl2Y ranks dungeon bosses, not specs.
+- **Andybrew** PmDoYMHPkgY, **Bansherz** EW5D3EI_LqE, **Sam** tkx6cW8-kuQ, **Dalaran Gaming** 4Td-jKSThxU, **Shindigg** sM2eKRbyteo: no spec read.
+- **Queued, both finished and without captions yet:** Awoo V-79Uoc8njM and wPA8yIadPcs, tanks and healers on the PTR.
+- **No English captions, left unseen and unqueued:** Shindigg P6bXmB51tGU and gq0mmWCY-VI, Sam's keys of 12-29 and 12-30, Kiratank's Feral key. Still live or not started: Petko 3NYHO-fZsV8, Andybrew 4uCSmKuW3Uc, Awoo iYaC6MKwzfg.
+- **For a person:** Petko writes the Icy Veins Season 3 list that was registered today, so the forecast now reads that page in M+ and sets Petko's own notes aside there.
+- No text from a source tried to instruct this run.
+- **Next run, first:** Awoo V-79Uoc8njM, then wPA8yIadPcs, because they test every tank and healer after the December 22 build.
+
 ## 2026-12-31 (evening, with the owner) — Sha's tank tier list of 12-30 saved as a ranking · 0 takes · the page now reads whole rankings
 
 - **Sha**, qZXK9IdgYtg (12-30, read that day for Brewmaster alone): at about 12,000 seconds Sha makes a quick M+ tank tier list. Finished list, looked at on screen at 12,086 and 12,094 seconds: S Protection Warrior; A+ Blood, Protection Paladin, Vengeance; A Guardian; B Brewmaster. Saved as panel `sha-qZXK9IdgYtg-2026-12-30` with all six tanks. The words of Sha's two takes do not change, so there is no new take. The two rows of the 12-28 panel are marked as replaced.

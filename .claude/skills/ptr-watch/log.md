@@ -25,6 +25,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2027-01-01 (~15:09-15:15 UTC, local scheduled run) — no new build, hotfix round or tuning post
+
+- Official ledger: the three live hotfix compilations (2336376, 2382684, 2437078) are identical, so only the check times moved; `check-official-notes --base=HEAD` passed. The 12.2 thread (2437748) still ends at post #11 of 2026-12-22, version 1, seven staff posts.
+- `sweep-news`: the Wowhead RSS and index, the blue tracker (3 of 30) and the forum staff posts (4 of 20) all answered. New since the last run: 384372 (January Trading Post) and 384367 (holiday decor in 12.2), neither with class tuning. No PTR hotfix round, no live 12.1.7 tuning, no new hotfix compilation topic, no new 12.2 thread, no new tier set review. 0 feed entries.
+- Known bugs: `checkedThrough` 2026-12-22 already equals the newest feed entry, so there was no post to compare. 30 stay open.
+- Discord scan not due: the newest feed entry (2026-12-22) is older than the scanned-through date (2026-12-23).
+- A 12.2 tier list did appear: Icy Veins' Season 3 Mythic+ list (refresh-tiers log).
+- Coverage: 36 specs have no writeup, and Outlaw and Enhancement have no set review, as before. No text from a source tried to instruct this run.
+
 ## 2026-12-31T18:09:59.000Z — nightly agent notes
 
 - 2026-12-31 nightly (~18:10Z): 12.2 thread 2437748 unchanged (7 staff posts, highest #11 of 2026-12-22, v1; ptrNotes receipt success). sweep-news: Wowhead RSS/news index newest 2026-12-30: 384365 (an AI 'raid prep' browser game for Mythic Xal'atath, general news) and 384361 (PvP Journey track rewards, PvP only), both read, no class tuning. Blue tracker 3/30 and forum staff posts 4/20 since 12-22, all already logged or non-class. No development-notes post, PTR hotfix round, live 12.1.7 class tuning, new Midnight hotfix compilation topic, new 12.2 thread or 12.2/Season 3 tier-list registration. 0 feed entries; no PTR build line written (nothing new in ptrNotes).

@@ -11,7 +11,7 @@
         "bracket": "raid",
         "role": "DPS",
         "url": "https://www.icy-veins.com/wow/dps-rankings-tier-list",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "published": "2026-11-30",
         "seasonVerified": "s2"
       },
@@ -19,7 +19,7 @@
         "bracket": "raid",
         "role": "Healer",
         "url": "https://www.icy-veins.com/wow/healer-rankings-tier-list",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "published": "2026-11-30",
         "seasonVerified": "s2"
       },
@@ -27,7 +27,7 @@
         "bracket": "raid",
         "role": "Tank",
         "url": "https://www.icy-veins.com/wow/tank-rankings-tier-list",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "published": "2026-11-30",
         "seasonVerified": "s2"
       },
@@ -35,7 +35,7 @@
         "bracket": "mplus",
         "role": "DPS",
         "url": "https://www.icy-veins.com/wow/mythic-dps-tier-list",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "published": "2026-11-30",
         "seasonVerified": "s2",
         "author": "Petko"
@@ -44,7 +44,7 @@
         "bracket": "mplus",
         "role": "Healer",
         "url": "https://www.icy-veins.com/wow/mythic-healer-tier-list",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "published": "2026-11-30",
         "seasonVerified": "s2",
         "author": "Petko"
@@ -53,7 +53,7 @@
         "bracket": "mplus",
         "role": "Tank",
         "url": "https://www.icy-veins.com/wow/mythic-tank-tier-list",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "published": "2026-11-30",
         "seasonVerified": "s2",
         "author": "Petko"
@@ -100,7 +100,7 @@
         "bracket": "raid",
         "role": "DPS",
         "url": "https://www.wowhead.com/guide/classes/tier-lists/dps-rankings-raids",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "published": "2026-12-02",
         "seasonVerified": "s2"
       },
@@ -108,7 +108,7 @@
         "bracket": "raid",
         "role": "Healer",
         "url": "https://www.wowhead.com/guide/classes/tier-lists/healer-rankings-raids",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "published": "2026-11-03",
         "seasonVerified": "s2"
       },
@@ -116,7 +116,7 @@
         "bracket": "raid",
         "role": "Tank",
         "url": "https://www.wowhead.com/guide/classes/tier-lists/tank-rankings-raids",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "published": "2026-12-02",
         "seasonVerified": "s2"
       },
@@ -124,7 +124,7 @@
         "bracket": "mplus",
         "role": "DPS",
         "url": "https://www.wowhead.com/guide/classes/tier-lists/dps-rankings-mythic-plus",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "published": "2026-10-22",
         "seasonVerified": "s2"
       },
@@ -132,7 +132,7 @@
         "bracket": "mplus",
         "role": "Healer",
         "url": "https://www.wowhead.com/guide/classes/tier-lists/healer-rankings-mythic-plus",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "published": "2026-10-13",
         "seasonVerified": "s2"
       },
@@ -140,7 +140,7 @@
         "bracket": "mplus",
         "role": "Tank",
         "url": "https://www.wowhead.com/guide/classes/tier-lists/tank-rankings-mythic-plus",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "published": "2026-10-23",
         "seasonVerified": "s2"
       }
@@ -159,42 +159,42 @@
         "bracket": "raid",
         "role": "DPS",
         "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/mythic/all-bosses",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "seasonVerified": "s2"
       },
       {
         "bracket": "raid",
         "role": "Healer",
         "url": "https://www.archon.gg/wow/tier-list/healer-rankings/raid/mythic/all-bosses",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "seasonVerified": "s2"
       },
       {
         "bracket": "raid",
         "role": "Tank",
         "url": "https://www.archon.gg/wow/tier-list/tank-rankings/raid/mythic/all-bosses",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "seasonVerified": "s2"
       },
       {
         "bracket": "mplus",
         "role": "DPS",
         "url": "https://www.archon.gg/wow/tier-list/dps-rankings/mythic-plus/10/all-dungeons/this-week",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "seasonVerified": "s2"
       },
       {
         "bracket": "mplus",
         "role": "Healer",
         "url": "https://www.archon.gg/wow/tier-list/healer-rankings/mythic-plus/10/all-dungeons/this-week",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "seasonVerified": "s2"
       },
       {
         "bracket": "mplus",
         "role": "Tank",
         "url": "https://www.archon.gg/wow/tier-list/tank-rankings/mythic-plus/10/all-dungeons/this-week",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "seasonVerified": "s2"
       },
       {
@@ -202,7 +202,7 @@
         "role": "All",
         "label": "Survivability tiers (Mythic raid)",
         "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/mythic/all-bosses",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "seasonVerified": "s2",
         "ancillary": true
       },
@@ -211,7 +211,7 @@
         "role": "DPS",
         "label": "Heroic rankings — DPS (95th-pct numbers)",
         "url": "https://www.archon.gg/wow/tier-list/dps-rankings/raid/heroic/all-bosses",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "seasonVerified": "s2",
         "ancillary": true
       },
@@ -220,7 +220,7 @@
         "role": "Healer",
         "label": "Heroic rankings — Healer (95th-pct numbers)",
         "url": "https://www.archon.gg/wow/tier-list/healer-rankings/raid/heroic/all-bosses",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "seasonVerified": "s2",
         "ancillary": true
       },
@@ -229,7 +229,7 @@
         "role": "Tank",
         "label": "Heroic rankings — Tank (95th-pct numbers)",
         "url": "https://www.archon.gg/wow/tier-list/tank-rankings/raid/heroic/all-bosses",
-        "snapshot": "2026-12-31",
+        "snapshot": "2027-01-01",
         "seasonVerified": "s2",
         "ancillary": true
       }
@@ -592,5 +592,44 @@
       }
     ],
     "summary": "A community-maintained cut of 12.1 PTR raid-testing logs. Displayed as numbers only — it was tested as a projection input and rejected on measurement."
+  },
+  {
+    "id": "icyveins-ptr",
+    "name": "Icy Veins (Season 3)",
+    "kind": "tier-list",
+    "era": "ptr",
+    "scale": "icyveins-ptr",
+    "author": "Petko",
+    "methodology": "Icy Veins' Mythic+ lists for the coming season, written from the test server. Era-gated: never in the live consensus, one input to the forecast. A spec its author has not placed (TBD) is stored as null. Only the local run reads it (node src/tier-pages.mjs look).",
+    "pages": [
+      {
+        "bracket": "mplus",
+        "role": "DPS",
+        "url": "https://www.icy-veins.com/wow/mythic-ptr-dps-tier-list",
+        "author": "Petko",
+        "snapshot": "2027-01-01",
+        "published": "2026-12-20",
+        "seasonVerified": "s3"
+      },
+      {
+        "bracket": "mplus",
+        "role": "Healer",
+        "url": "https://www.icy-veins.com/wow/mythic-ptr-healer-tier-list",
+        "author": "Petko",
+        "snapshot": "2027-01-01",
+        "published": "2026-12-20",
+        "seasonVerified": "s3"
+      },
+      {
+        "bracket": "mplus",
+        "role": "Tank",
+        "url": "https://www.icy-veins.com/wow/mythic-ptr-tank-tier-list",
+        "author": "Petko",
+        "snapshot": "2027-01-01",
+        "published": "2026-12-20",
+        "seasonVerified": "s3"
+      }
+    ],
+    "summary": "Petko's Mythic+ lists for Season 3, written from the test server before the season opens. One person's opinion: it feeds our forecast and never the live consensus."
   }
 ]

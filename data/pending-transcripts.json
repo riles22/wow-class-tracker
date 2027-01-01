@@ -2,25 +2,18 @@
   "note": "Machine-readable transcript queue. Maintained by the watch-creators skill (agents): append in-scope videos whose transcript could not be read this run; remove a video ONLY after it was distilled or transcript-verified-skipped. Drained by the deterministic src/fetch-transcripts.mjs step when TRANSCRIPT_API_KEY is configured (25/run cap, free-tier budget). Seeded 2026-07-17 from the watch-creators log's pending section.",
   "videos": [
     {
-      "id": "wh6FrP21fkY",
-      "creator": "Petko",
-      "title": "🟦SEASON 3 !TIERLIST🟦THE LAST STREAM OF THE YEAR - LETS SEND THE YEAR WITH A PROPER GOODBYE",
+      "id": "V-79Uoc8njM",
+      "creator": "Awoo",
+      "title": "18 Days Until New Puppy! 12.2 PTR M+ testing tanks/healers. Happy 2026 all!",
       "published": "2026-12-31",
-      "queuedAt": "2026-12-31"
+      "queuedAt": "2027-01-01"
     },
     {
-      "id": "G9V2oXddxnM",
-      "creator": "Kalamazi",
-      "title": "WE RIDE AND YAP",
-      "published": "2026-12-31",
-      "queuedAt": "2026-12-31"
-    },
-    {
-      "id": "mLxRQpl3K5o",
-      "creator": "izen (Izenhart)",
-      "title": "The 2 Most Played DPS In Mythic+ | Midnight Season 3 PTR",
-      "published": "2026-12-31",
-      "queuedAt": "2026-12-31"
+      "id": "wPA8yIadPcs",
+      "creator": "Awoo",
+      "title": "17 Days Until New Puppy! 12.2 PTR M+ testing tanks/healers. Happy New year all!",
+      "published": "2027-01-01",
+      "queuedAt": "2027-01-01"
     }
   ],
   "skipped": [
@@ -4839,6 +4832,69 @@
       "title": "MYTHIC RAID YIPPEE",
       "reason": "Captions fetched 2026-12-31 (local run), searched for this creator's specs and those passages read: a live raid night with guild voice; the lines on Rogue are about how the specs play and which trinkets fit, and not all are tied to Shindigg.",
       "verifiedAt": "2026-12-31"
+    },
+    {
+      "id": "wh6FrP21fkY",
+      "creator": "Petko",
+      "title": "SEASON 3 !TIERLIST THE LAST STREAM OF THE YEAR - LETS SEND THE YEAR WITH A PROPER GOODBYE",
+      "reason": "A 3h44m stream of Enhancement PTR keys with no tier list made or shown: the title names a chat command. Passing remarks only (Havoc terrible, Devourer good and underrated, Outlaw undertuned, Protection Warrior the best tank right now), all in line with the 2026-12-27 list, which stands.",
+      "verifiedAt": "2027-01-01"
+    },
+    {
+      "id": "G9V2oXddxnM",
+      "creator": "Kalamazi",
+      "title": "WE RIDE AND YAP",
+      "reason": "A 4h15m stream of live dungeons and a talk about the AI raid simulator. One line each on Affliction (looks good) and Demonology (a little behind) for the 12.2 raid, which repeats the 2026-12-28 raid review. Its takes stand.",
+      "verifiedAt": "2027-01-01"
+    },
+    {
+      "id": "gvLfuBVPh1k",
+      "creator": "Sha",
+      "title": "Happy New Year | PTR & Live Maybe",
+      "reason": "A 5h38m stream of PTR keys on Guardian, Vengeance and Protection Paladin. What Sha says on Brewmaster (needs a lot, feels bad) and Protection Warrior (the pick if the season began today, expects a nerf) repeats the 2026-12-28 and 2026-12-30 reads. The praise of Protection Paladin as the tankiest tank is outside Sha's registered specs.",
+      "verifiedAt": "2027-01-01"
+    },
+    {
+      "id": "O2_PtyAKl2Y",
+      "creator": "Sha",
+      "title": "Ranking Every M+ Boss in Season 3...",
+      "reason": "A tier list of the 30 Season 3 dungeon bosses by how fun they are to tank. No spec is ranked.",
+      "verifiedAt": "2027-01-01"
+    },
+    {
+      "id": "EW5D3EI_LqE",
+      "creator": "Bansherz",
+      "title": "12.2 PTR | +16 Maisara Caverns | Survival Hunter PoV",
+      "reason": "A PTR key with group chatter about the route and pulls. No read of Survival or any other spec.",
+      "verifiedAt": "2027-01-01"
+    },
+    {
+      "id": "tkx6cW8-kuQ",
+      "creator": "Sam",
+      "title": "+23 Den of Nalorakk - Frost DK PoV",
+      "reason": "A live key with no commentary: the captions are boss alerts and NPC lines.",
+      "verifiedAt": "2027-01-01"
+    },
+    {
+      "id": "4Td-jKSThxU",
+      "creator": "Dalaran Gaming",
+      "title": "The AI Mythic Xal'atath Spoiler Breaking WoW Right Now",
+      "reason": "A talk about a browser game that copies the last Season 3 raid boss from test-server files. No spec is read.",
+      "verifiedAt": "2027-01-01"
+    },
+    {
+      "id": "sM2eKRbyteo",
+      "creator": "Shindigg",
+      "title": "Powerful druid leveling",
+      "reason": "An 8h20m WoW: Forever leveling stream. No read of a Retail spec.",
+      "verifiedAt": "2027-01-01"
+    },
+    {
+      "id": "PmDoYMHPkgY",
+      "creator": "Andybrew",
+      "title": "First Time Resident evil 2 playing hardcore for the memes",
+      "reason": "A 9h20m stream: team attempts at a live +25 key on Blood with calls and route talk, then another game. No read of any tank for Season 3 or the live season.",
+      "verifiedAt": "2027-01-01"
     }
   ],
   "seen": [
@@ -5418,7 +5474,8 @@
     "sEw-uX_1vtE",
     "Ig69J8nfYdQ",
     "3v6jSonnPKw",
-    "TOsE5twrwnA"
+    "TOsE5twrwnA",
+    "5mdeqF5EQgs"
   ],
   "seenNote": "Video ids already considered by an earlier run that carry no richer record — migrated 2026-08-08 from backticked ids in watch-creators/log.md when the seen-set stopped being derived from prose. Distilled videos are cited by their take's url, transcript-verified rejects live in skipped[], and queued ones in videos[]; this lane is only for the remainder. Append here when a run dismisses a video at DISCOVERY (pre-cycle date, already-processed) without fetching a transcript."
 }
