@@ -82,7 +82,7 @@ grotto) are history. Its 39 writeups were archived by the open commit to
   Phase 3). There are no 12.2 PTR rows in `data/required-sources.json`, so there
   is nothing to mark in the manifest.
 - **One era-gated 12.2 tier list is approved** (owner decision 2026-12-25): Icy Veins' Mythic+
-  list for Season 3, which the local run registers the day it appears (refresh-tiers,
+  list for Season 3, registered on 2027-01-01; each local run reads it (refresh-tiers,
   `reference/sources.md`). If any other outlet publishes a 12.2 or Season 3 list, report it (URL,
   date) in the run report; registering that one is an owner edit.
 - **Live lanes (run every time):** the same RSS sweep also filters for LIVE 12.1.7
