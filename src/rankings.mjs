@@ -35,7 +35,8 @@ function placesIn(rows, tiers) {
 }
 
 /* Each creator's newest ranking of a role in a bracket. `until` is the day of a saved forecast, which
-   stands beside the rankings of its own day. `later` is the creator's newest word on a spec since:
+   stands beside the rankings we held that day: one saved later stays out, whatever its video's date, as
+   the frozen record leaves it out (captureCreatorPredictions). `later` is the creator's newest word on a spec since:
    it changes no place, and the card links to it. */
 export function cycleRankings({ creatorPredictions, creatorTakes, specs, community }, { phases = PHASES, until = null } = {}) {
   const marker = phases.ptr?.marker ?? null, newest = new Map();
@@ -43,7 +44,7 @@ export function cycleRankings({ creatorPredictions, creatorTakes, specs, communi
   const cycle = openCycle(phases), specOf = new Map(specs.map(s => [`${s.class}|${s.spec}`, s]));
   const said = [...(creatorTakes?.takes ?? []), ...(creatorTakes?.metaNotes ?? [])].filter(t => !t.superseded && String(t.patchContext ?? "").includes(marker));
   for (const panel of creatorPredictions?.panels ?? []) {
-    if (panel.scope.keys || !cycleAdmits(cycle, panel.date) || (until && panel.date > until)) continue;
+    if (panel.scope.keys || !cycleAdmits(cycle, panel.date) || (until && (panel.date > until || panel.capturedAt > until))) continue;
     const tiers = panel.nativeOrder.filter(tier => !(panel.unranked ?? []).includes(tier));
     for (const bracket of panel.scope.brackets) for (const role of panel.scope.roles) {
       const rows = panel.rows.filter(r => r.bracket === bracket && specOf.get(r.key)?.role === role && tiers.includes(r.tier) && r.context.includes(marker));

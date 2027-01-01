@@ -106,6 +106,8 @@ test("only the open cycle counts, and a saved forecast keeps the rankings of its
   const newer = panel([...TANKS].reverse().map(k => [k]), { date: "2030-02-01" });
   assert.equal(ranked([...list, newer], { until: "2030-01-31" })[0].date, "2030-01-10");
   assert.equal(ranked([...list, newer], { until: "2030-02-01" })[0].date, "2030-02-01");
+  // Saved after the forecast was: it replaces nothing that stood there on the day.
+  assert.equal(ranked([...list, { ...newer, capturedAt: "2030-02-03" }], { until: "2030-02-01" })[0].date, "2030-01-10");
   assert.deepEqual(cycleRankings({ creatorPredictions: null, creatorTakes: null, specs, community }, { phases }), [], "no ledger");
 });
 
