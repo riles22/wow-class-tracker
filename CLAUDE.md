@@ -175,8 +175,8 @@ The site is `wowspectracker.com` (DNS at Porkbun, a Pages setting on the reposit
   letter's band (`shownScore`); `savedScore` corrects older snapshots as they are read.
 - The bands are also written in two places in `template.html`: "S from 88 up" above the grid, and
   the legend's band line. Change all of them together.
-- Adding a source is a config edit (scale, registry, backfill). The retired `icyveins-ptr`
-  scale deliberately REMAINS in `data/scales.json` for its Season 3 list (`tier-pages.mjs look`).
+- Adding a source is a config edit (scale, registry, backfill). The `icyveins-ptr`
+  scale deliberately REMAINS in `data/scales.json`: its Season 3 list uses it (`tier-pages.mjs look`).
 
 ### `data/ptr-builds.json` (the patch feed, newest first)
 - Entry: `{ date, kind, realm, patch?, label, forumPostNumber, forumUrl, wowheadUrl, icyveinsUrl,
