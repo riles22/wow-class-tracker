@@ -26,10 +26,11 @@ history matters, cite the commit that added it.
 
 ## 2026-12-31 (evening, with the owner) — Sha's tank tier list of 12-30 saved as a ranking · 0 takes · the page now reads whole rankings
 
-- **Sha**, qZXK9IdgYtg (12-30, read this morning for Brewmaster alone): at about 12,000 seconds Sha makes a quick M+ tank tier list. Finished list, looked at on screen at 12,086 and 12,094 seconds: S Protection Warrior; A+ Blood, Protection Paladin, Vengeance; A Guardian; B Brewmaster. Saved as panel `sha-qZXK9IdgYtg-2026-12-30` with all six tanks. The words of Sha's two takes do not change, so there is no new take. The two rows of the 12-28 panel are marked as replaced.
+- **Sha**, qZXK9IdgYtg (12-30, read that day for Brewmaster alone): at about 12,000 seconds Sha makes a quick M+ tank tier list. Finished list, looked at on screen at 12,086 and 12,094 seconds: S Protection Warrior; A+ Blood, Protection Paladin, Vengeance; A Guardian; B Brewmaster. Saved as panel `sha-qZXK9IdgYtg-2026-12-30` with all six tanks. The words of Sha's two takes do not change, so there is no new take. The two rows of the 12-28 panel are marked as replaced.
 - Not saved: the healer board Sha makes next and clears within seconds ("I don't have enough data"), and a damage list of specs Sha has not played.
 - **AutomaticJak**'s raid healer panel (12-25) names its "Bugged" group under `unranked`, so Holy Priest has no place there. The record itself is as it was.
-- Kiratank's damage and healer lists (12-28, 12-29) stay out, on the owner's word.
+- **Kiratank**, aD0saLgljSg (12-29): its six tank places are now a panel of their own, and those of the 12-28 stream are marked as replaced. The board is the same. The 12-29 takes still say that no second panel is needed, which held while panels were only graded. The damage and healer lists of both videos stay out, on the owner's word.
+- `land-creators.mjs` and `npm run audit:creators` now name a list whose takes hold places while no panel does.
 
 ## 2026-12-31T18:09:59.000Z — nightly agent notes
 

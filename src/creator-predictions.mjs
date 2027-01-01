@@ -1,4 +1,5 @@
-/* An accounting-only intake lane. Sentiment in creator-takes.json never supplies ranks. */
+/* Dated rankings in their authors' own order, for the accuracy report and the page's "Ranked by others"
+   column (src/rankings.mjs). No score reads them. Sentiment in creator-takes.json never supplies ranks. */
 const ROLES = new Set(['DPS', 'Healer', 'Tank']);
 const BRACKETS = new Set(['raid', 'mplus']);
 // Exact host names only, never a suffix test: "evil-youtube.com" ends with "youtube.com".

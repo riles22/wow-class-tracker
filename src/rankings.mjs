@@ -11,7 +11,8 @@
 
    A ranking counts when all of these hold:
    - it is about the open cycle: dated inside it, its rows naming the cycle's marker;
-   - it is of a role and not of one class, so its panel has no `scope.keys`;
+   - its panel has no `scope.keys`, which marks a panel that holds only some of the specs its author
+     ranked, or a ranking inside one class: a place there would not be the place its author gave;
    - it puts at least half of the role's specs in order;
    - we follow the creator for that role: a general creator, or registered for one of its specs.
      Kiratank, followed for tanks, also ranked the damage specs, and the owner left those out. */
@@ -31,6 +32,19 @@ function placesIn(rows, tiers) {
     above += level.length;
     return level.map(r => ({ key: r.key, url: r.url, first, tied: level.length > 1, place: first + (level.length - 1) / 2 }));
   });
+}
+
+/* Open-cycle lists whose places stand on a live read while no panel holds them: the page would leave
+   them out, or go on showing an older one. land-creators.mjs and audit-creators.mjs name them. */
+export function listsWithoutPanel({ creatorPredictions, creatorTakes }, phases = PHASES) {
+  const marker = phases.ptr?.marker ?? null, missing = new Map();
+  if (marker === null) return [];
+  for (const t of [...(creatorTakes?.takes ?? []), ...(creatorTakes?.metaNotes ?? [])]) {
+    if (!t.listPlace || t.superseded || !String(t.patchContext ?? "").includes(marker)) continue;
+    const held = (creatorPredictions?.panels ?? []).some(p => p.creator === t.creator && p.date === t.date && p.rows.some(r => r.key === `${t.class}|${t.spec}` && r.bracket === t.bracket));
+    if (!held) missing.set(`${t.creator}|${t.date}|${t.bracket}`, { creator: t.creator, date: t.date, bracket: t.bracket });
+  }
+  return [...missing.values()];
 }
 
 /* Each creator's newest ranking of a role in a bracket. `until` is the day of a saved forecast, which

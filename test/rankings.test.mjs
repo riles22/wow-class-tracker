@@ -2,7 +2,7 @@
    rankings are data a nightly may change. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cycleRankings } from "../src/rankings.mjs";
+import { cycleRankings, listsWithoutPanel } from "../src/rankings.mjs";
 import { validateCreatorPredictions } from "../src/creator-predictions.mjs";
 
 const phases = { ptr: { marker: "99.9 PTR", label: "99.9 PTR", since: "2030-01-01" } };
@@ -65,12 +65,33 @@ test("the newest ranking of a role in a bracket replaces the older one whole, an
   assert.equal(ranked([old, panel([["Druid|Guardian"]], { date: "2030-01-25" })])[0].date, "2030-01-10");
 });
 
+test("of two rankings on one day, the later entry stands", () => {
+  const first = panel(TANKS.map(k => [k])), corrected = panel([...TANKS].reverse().map(k => [k]));
+  assert.equal(says(ranked([first, corrected])[0])[0], "1 Paladin Protection");
+});
+
+test("one panel over several roles and brackets gives a ranking for each, counted on its own", () => {
+  const mixed = panel([["Warrior|Arms", "Monk|Brewmaster"], ["Mage|Fire", "Warrior|Protection"]], { creator: "General" });
+  mixed.scope = { brackets: ["mplus", "raid"], roles: ["DPS", "Tank"] };
+  mixed.rows.push(...[["Mage|Fire", "T0"], ["Warrior|Protection", "T0"], ["Warrior|Arms", "T1"], ["Druid|Guardian", "T1"], ["Monk|Brewmaster", "T1"]].map(([key, tier]) => ({ ...mixed.rows[0], key, tier, bracket: "raid" })));
+  assert.deepEqual(Object.fromEntries(ranked([mixed]).map(l => [`${l.bracket} ${l.role} of ${l.of}`, says(l)])), {
+    "mplus DPS of 2": ["1 Warrior Arms", "2 Mage Fire"],
+    "mplus Tank of 2": ["1 Monk Brewmaster", "2 Warrior Protection"],
+    "raid DPS of 2": ["1 Mage Fire", "2 Warrior Arms"],
+    "raid Tank of 3": ["1 Warrior Protection", "tied 2 Druid Guardian", "tied 2 Monk Brewmaster"]
+  });
+});
+
+const take = (date, more = {}) => ({ class: "Monk", spec: "Brewmaster", creator: "Owl", date, bracket: "mplus", patchContext: "99.9 PTR — M+ outlook", sentiment: "nerf", claim: "x", url: `https://youtu.be/${date}`, ...more });
+
 test("a later remark on one spec takes no place away, and is pointed to", () => {
-  const take = (date, more = {}) => ({ class: "Monk", spec: "Brewmaster", creator: "Owl", date, bracket: "mplus", patchContext: "99.9 PTR — M+ outlook", sentiment: "nerf", claim: "x", url: `https://youtu.be/${date}`, ...more });
   const list = [panel(TANKS.map(k => [k]))];
   const later = takes => ranked(list, { takes })[0].places.map(p => p.later ?? null);
   assert.deepEqual(later([take("2030-01-12"), take("2030-01-14")]), [{ date: "2030-01-14", url: "https://youtu.be/2030-01-14" }, null, null, null], "the newest one");
   assert.deepEqual(later([take("2030-01-14", { url: undefined })])[0], { date: "2030-01-14" }, "a remark without a link is dated alone");
+  assert.equal(later([take("2030-01-14", { bracket: "both" })])[0].date, "2030-01-14", "a remark on both brackets");
+  const note = cycleRankings({ creatorPredictions: { panels: [panel(TANKS.map(k => [k]), { creator: "General" })] }, creatorTakes: { takes: [], metaNotes: [take("2030-01-14", { creator: "General" })] }, specs, community }, { phases });
+  assert.equal(note[0].places[0].later?.date, "2030-01-14", "a general creator's remarks are meta notes");
   for (const [why, other] of [["the ranking's own day", { date: "2030-01-10" }], ["another creator", { creator: "General" }], ["the other bracket", { bracket: "raid", patchContext: "99.9 PTR — raid outlook" }],
     ["the live season", { patchContext: "Season 8 live — M+ outlook" }], ["a remark since replaced", { superseded: true }]]) {
     assert.equal(later([take("2030-01-14", other)])[0], null, why);
@@ -86,6 +107,15 @@ test("only the open cycle counts, and a saved forecast keeps the rankings of its
   assert.equal(ranked([...list, newer], { until: "2030-01-31" })[0].date, "2030-01-10");
   assert.equal(ranked([...list, newer], { until: "2030-02-01" })[0].date, "2030-02-01");
   assert.deepEqual(cycleRankings({ creatorPredictions: null, creatorTakes: null, specs, community }, { phases }), [], "no ledger");
+});
+
+test("a live place of the open cycle without its saved ranking is found", () => {
+  const list = panel(TANKS.map(k => [k])), place = { listPlace: { place: 1, of: 4 } };
+  const missing = (read, panels = [list]) => listsWithoutPanel({ creatorPredictions: { panels }, creatorTakes: { takes: [read], metaNotes: [] } }, phases);
+  assert.deepEqual(missing(take("2030-01-10", place)), []);
+  assert.deepEqual(missing(take("2030-01-12", place)), [{ creator: "Owl", date: "2030-01-12", bracket: "mplus" }], "a newer list, which the older ranking does not hold");
+  assert.equal(missing(take("2030-01-10", { ...place, bracket: "raid" })).length, 1);
+  for (const quiet of [take("2030-01-12"), take("2030-01-12", { ...place, superseded: true }), take("2030-01-12", { ...place, patchContext: "Season 8 live" })]) assert.deepEqual(missing(quiet), []);
 });
 
 test("the ledger's `unranked` must name groups of its own order", () => {

@@ -653,11 +653,18 @@
     specs is enough, because a place means nothing without the rest of the list. Kiratank also ranked the damage
     specs on 12-28. The owner left that list out: Kiratank is followed for tanks, and built it beside the test logs
     that the forecast already reads. Sha's damage list of 12-30 stays out by the same rule. Andybrew's tank list of
-    12-07 was never saved as a ranking, and Awoo's of 12-08 leaves out Brewmaster. Both are from before the
-    December 22 tuning and the creators' own later reads, so neither was added.
+    12-07 was never saved as a ranking. Awoo ranked all six tanks on 12-08, but our panel holds five: Brewmaster
+    was outside Awoo's registered specs, so the panel names its specs in `scope.keys` and is not shown. Both are
+    from before the December 22 tuning and the creators' own later reads, so neither was added.
+  - *What the review of the change found.* Kiratank's edited video of 12-29 had takes but no panel, so the column
+    fell back to the 12-28 stream: it has a panel now, and `land-creators.mjs` and `audit:creators` name such a
+    list. A refresh that deletes a saved place fails the kept-records gate, as a deleted take does. A creator who
+    writes an outlet's list stands aside only in the roles that list has letters for. After the freeze the page
+    speaks of the day the forecast was saved, because later rankings are not shown beside it.
   - *Words.* "Nobody has ranked" became "We have no … ranking of", role by role, because we know only what we hold.
     "Not ranked yet" became "not placed yet": Petko ranked the damage specs and held three of them back. The line also says
-    who is listed, since most of the 38 creators with an opinion on 12.2 speak for one class and give no order.
+    who is listed, since most of the 38 creators with an opinion on 12.2 speak for one class and give no order. The
+    estimate reads those opinions and the listed creators' too.
   - No letter, score or forecast changed. Older text here that calls `listPlace` the source of the column is superseded.
 
 ---

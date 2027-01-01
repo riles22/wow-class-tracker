@@ -232,7 +232,7 @@ async function main() {
     base = git("merge-base", "HEAD", "refs/remotes/origin/master").trim();
     const committed = file => JSON.parse(git("show", `${base}:${file}`));
     const newest = git("ls-tree", "--name-only", `${base}:data/history`).split("\n").filter(f => f.endsWith(".json")).sort().at(-1);
-    published = { data: { specs: committed("data/specs.json"), creatorTakes: committed("data/creator-takes.json"), knownBugs: committed("data/known-bugs.json"), ptrBuilds: committed("data/ptr-builds.json") },
+    published = { data: { specs: committed("data/specs.json"), creatorTakes: committed("data/creator-takes.json"), creatorPredictions: committed("data/creator-predictions.json"), knownBugs: committed("data/known-bugs.json"), ptrBuilds: committed("data/ptr-builds.json") },
       sources: committed("data/sources.json"), community: committed("data/community.json"), snapshot: committed(`data/history/${newest}`) };
     // The published limits, so an edit to the contract in this checkout cannot loosen them.
     config = committed("data/required-sources.json");

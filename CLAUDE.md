@@ -279,7 +279,8 @@ The UI invariants pin most of this. Read the record before you restyle anything 
   season switch today's letters go, because they are another season's. "What changed" lists our own moves.
 - **"Ranked by others" reads whole rankings, never takes** (`src/rankings.mjs`, owner decision 2026-12-31): each
   creator's newest order of at least half a role, from `data/creator-predictions.json`, in a role we follow them
-  for. Kiratank is followed for tanks, so their DPS list stays out. A later remark on one spec removes no place.
+  for. Kiratank is followed for tanks, so their DPS list stays out. A panel with `scope.keys` holds part of a
+  ranking and is not shown. A later remark on one spec removes no place.
   It is display only, and the line above the grid names the roles that no ranking covers.
 - Confidence is said once. By role the heading gives the usual level, and only a grade that differs has
   a `.conf`; in the other groupings every grade has one. "Live results only" sets the heading only when the

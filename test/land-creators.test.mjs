@@ -132,6 +132,20 @@ test("a ranked list gives each read its place and its word, ties sharing the mea
   assert.deepEqual(words(ranked("Tank", singles(6), "metaNotes")), ["positive", "positive", "neutral", "neutral", "negative", "negative"]);
 });
 
+test("a landed list without a saved ranking is named, because the page shows only saved ones", () => {
+  const lines = (creatorPredictions, over = {}) => {
+    const current = { ...base(), creatorPredictions };
+    current.specs = ["Guardian", "Balance"].map(spec => ({ class: "Druid", spec, role: "Tank" }));
+    const { sentiment, ...read } = take(over), r = land(current, { takes: [read], lists: [{ creator: "Bear", date: read.date, bracket: "mplus", patchContext: read.patchContext.slice(0, 8), role: "Tank", tiers: [["Guardian Druid"], ["Balance Druid"]] }] });
+    assert.deepEqual(r.errors, []);
+    return r.lines.filter(l => /creator-predictions\.json/.test(l));
+  };
+  const panel = (over = {}) => ({ panels: [{ creator: "Bear", date: "2026-12-23", rows: [{ key: "Druid|Guardian", bracket: "mplus" }], ...over }] });
+  assert.match(lines({ panels: [] }).join(), /the list of Bear \(2026-12-23, mplus\) is not in/);
+  assert.equal(lines(panel()).length, 0);
+  assert.equal(lines(panel({ date: "2026-12-20" })).length, 1, "an older ranking of theirs is not this one");
+});
+
 test("a ranked list is refused when it cannot give a place, and touches only its own video day, bracket and patch", () => {
   const current = base(), specs = ["Guardian", "Balance", "Feral", "Moon", "Sun", "Star", "Sky"];
   current.specs = specs.map(spec => ({ class: "Druid", spec, role: "Tank" }));

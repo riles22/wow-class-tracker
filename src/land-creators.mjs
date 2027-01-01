@@ -49,6 +49,7 @@ import { LIST_WORDS, listThird, loadData, validateData } from "./validate.mjs";
 import { comparePatchVersions, takeInBracket } from "./render.mjs";
 import { PHASES } from "./normalize.mjs";
 import { previewedPatch as previewed } from "./opinions.mjs";
+import { listsWithoutPanel } from "./rankings.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const videoId = url => /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|live\/|shorts\/))([\w-]{11})/.exec(url ?? "")?.[1] ?? null;
@@ -176,6 +177,7 @@ export function landCreators(current, batch, { today = new Date().toISOString().
   if (!errors.length) {
     const before = new Set(validate(current));
     errors.push(...validate(data).filter(e => !before.has(e)));
+    for (const l of listsWithoutPanel(data, phases)) lines.push(`  ! the list of ${l.creator} (${l.date}, ${l.bracket}) is not in data/creator-predictions.json: add its panel, or the page does not show it`);
   }
   return { data, changed: [...changed], lines, errors };
 }

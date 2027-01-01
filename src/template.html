@@ -826,7 +826,9 @@ try {
   /* What anyone else has published for the coming patch, in their own words: places and letters. */
   .others{font:12px/1.4 var(--body); color:var(--ink-dim); text-align:center; min-width:0}
   .others b{font-weight:600; color:var(--ink)}
-  .others span{white-space:nowrap}
+  /* One name and its place stay on one line where they fit, and wrap inside the column where they do not. */
+  .others div > span{display:inline-block; max-width:100%; overflow-wrap:anywhere}
+  .others :is(b, .none){white-space:nowrap}
   .others i{font-style:normal}
   .others .sl{font-size:12.5px}
   .others .older{color:var(--gold)}
@@ -3659,7 +3661,7 @@ function groupHTML(group, members, view, usual){
   const title = `<div class="gt"><span role="heading" aria-level="2">${esc(group)}</span><span>${members.length} spec${members.length === 1 ? "" : "s"}</span>${
     role ? `<a href="roles/${esc(role.toLowerCase())}.html">Live ${esc(role)} tier list →</a>` : ""}</div>`;
   if(!role) return `<div class="grouphdr">${title}</div>`;
-  if(view.forecast) return `<div class="grouphdr">${title}${groupConfidence(usual)}${view.others ? `<span class="gplace">${placesHeading(members, view)}</span>` : ""}</div>`;
+  if(view.forecast) return `<div class="grouphdr">${title}${groupConfidence(usual)}${view.others ? `<span class="gplace">${placesHeading(role, view)}</span>` : ""}</div>`;
   const late = (src, b) => listOutdated(src, b, role) ? " old" : "";
   const dates = ["raid","mplus"].map(b=>`<span class="gd gdl" data-b="${b}">list dated</span>${
     view.lists.map(src=>`<span class="gd${late(src,b)}${finalVote(src,b,role) ? " fin" : ""}" data-b="${b}">${esc(listDateWords(src, b, role)).replace(/ (\d+)$/, "&nbsp;$1")}</span>`).join("")}`).join("");

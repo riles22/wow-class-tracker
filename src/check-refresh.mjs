@@ -1175,6 +1175,7 @@ export function checkSeasonAdvance(data, prevData, prevSources, order = PHASES.s
    ten known bugs deleted, playstyles swapped, a tier set's text rewritten. No commit since July
    removed an opinion, a note or a bug, playstyles last changed on 2026-07-03, and every refresh
    since August that changed a set's text logged the live entry that explains it.
+     · A saved ranking (data/creator-predictions.json) keeps every place it has.
      · An opinion or meta note is marked superseded, never deleted, and a bug is closed. An
        opinion is its author, spec and video, as in the digest, so a corrected claim, bracket or
        sentiment passes; the digest reports a changed sentiment.
@@ -1198,6 +1199,10 @@ export function checkKeptRecords(data, prevData, phases = PHASES) {
     const lost = gone(data.creatorTakes?.[lane], prevData.creatorTakes?.[lane], opinion);
     if (lost.length) errors.push(`removed records: ${lost.length} saved ${name} are gone: ${some(lost.map(t => `${t.creator} on ${t.spec} ${t.class}, ${t.date}`))}. An older one is marked superseded, never deleted. ${restore}`);
   }
+  /* The page's "Ranked by others" reads these, so a lost one would make it say nobody has ranked a role. */
+  const places = d => (d.creatorPredictions?.panels ?? []).flatMap(p => p.rows.map(r => ({ panel: p.id, ...r })));
+  const ranks = gone(places(data), places(prevData), r => [r.panel, r.key, r.bracket].join("|"));
+  if (ranks.length) errors.push(`removed records: ${ranks.length} places in saved rankings are gone: ${some(ranks.map(r => `${r.key.split("|").reverse().join(" ")} in ${r.panel}`))}. A replaced ranking is marked superseded, never deleted. ${restore}`);
   const bugs = gone(data.knownBugs?.bugs, prevData.knownBugs?.bugs, b => b.id);
   if (bugs.length) errors.push(`removed records: ${bugs.length} known bugs are gone: ${some(bugs.map(b => b.id))}. A bug is closed with its fix, never deleted. ${restore}`);
 
@@ -1405,8 +1410,8 @@ async function manifestInputs(root, config, data, publication, evidence, publish
     const text = await git("show", `HEAD:${file}`);
     try { return text ? JSON.parse(text) : null; } catch { return null; }
   };
-  const [specs, registry, creatorTakes, knownBugs, ptrBuilds] = await Promise.all(["specs", "sources", "creator-takes", "known-bugs", "ptr-builds"].map(f => committed(`data/${f}.json`)));
-  const prevData = Array.isArray(specs) ? { specs, creatorTakes, knownBugs, ptrBuilds } : null;
+  const [specs, registry, creatorTakes, creatorPredictions, knownBugs, ptrBuilds] = await Promise.all(["specs", "sources", "creator-takes", "creator-predictions", "known-bugs", "ptr-builds"].map(f => committed(`data/${f}.json`)));
+  const prevData = Array.isArray(specs) ? { specs, creatorTakes, creatorPredictions, knownBugs, ptrBuilds } : null;
   const sources = registry?.sources ?? registry;
   const prevSources = Array.isArray(sources) ? sources : null;
   const errors = [];

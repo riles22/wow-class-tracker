@@ -1781,7 +1781,7 @@
           "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
           "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
           "text": "Explicit: placed on \"Strongest\" on the finished list.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Demon Hunter|Vengeance",
@@ -1791,7 +1791,7 @@
           "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
           "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
           "text": "Explicit: placed on \"Strongest\" on the finished list.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Paladin|Protection",
@@ -1801,7 +1801,7 @@
           "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
           "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
           "text": "Explicit: placed on \"Less strong\" on the finished list.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Death Knight|Blood",
@@ -1811,7 +1811,7 @@
           "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
           "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
           "text": "Explicit: placed on \"Less strong\" on the finished list.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Druid|Guardian",
@@ -1821,7 +1821,7 @@
           "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
           "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
           "text": "Explicit: placed on \"Middle\" on the finished list.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Monk|Brewmaster",
@@ -1830,6 +1830,100 @@
           "date": "2026-12-28",
           "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
           "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
+          "text": "Explicit: placed on \"B\" on the finished list.",
+          "supersededAtFreeze": true
+        }
+      ]
+    },
+    {
+      "id": "kiratank-aD0saLgljSg-2026-12-29",
+      "label": "Kiratank — 2026-12-29 Season 3 Mythic+ tier list from the 12.2 PTR, the six tanks",
+      "creator": "Kiratank",
+      "season": "s3",
+      "date": "2026-12-29",
+      "capturedAt": "2026-12-31",
+      "scope": {
+        "brackets": [
+          "mplus"
+        ],
+        "roles": [
+          "Tank"
+        ]
+      },
+      "scopeNote": "The edited video of the 2026-12-28 stream's list, with the same finished board. The placements are those of the board on screen, checked on 2026-12-30 when the takes were saved, and each timestamp is where Kiratank talks about the spec. Saved as a ranking of its own on 2026-12-31, so that the newest video stands for the list. The list ranks all 40 specs; the damage and healer placements are not captured, because Kiratank is followed for tanks.",
+      "nativeOrder": [
+        "By far the strongest nerf waiting room",
+        "Strongest",
+        "Strong",
+        "Less strong",
+        "Middle",
+        "B"
+      ],
+      "pages": [
+        {
+          "url": "https://youtu.be/aD0saLgljSg",
+          "published": "2026-12-29",
+          "snapshot": "2026-12-30"
+        }
+      ],
+      "rows": [
+        {
+          "key": "Warrior|Protection",
+          "bracket": "mplus",
+          "tier": "Strongest",
+          "date": "2026-12-29",
+          "url": "https://youtu.be/aD0saLgljSg?t=183",
+          "context": "12.2 PTR — edited video of a Mythic+ tier list of all 40 specs, creator's own placement with the reasons",
+          "text": "Explicit: placed on \"Strongest\" on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Demon Hunter|Vengeance",
+          "bracket": "mplus",
+          "tier": "Strongest",
+          "date": "2026-12-29",
+          "url": "https://youtu.be/aD0saLgljSg?t=390",
+          "context": "12.2 PTR — edited video of a Mythic+ tier list of all 40 specs, creator's own placement with the reasons",
+          "text": "Explicit: placed on \"Strongest\" on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Paladin|Protection",
+          "bracket": "mplus",
+          "tier": "Less strong",
+          "date": "2026-12-29",
+          "url": "https://youtu.be/aD0saLgljSg?t=273",
+          "context": "12.2 PTR — edited video of a Mythic+ tier list of all 40 specs, creator's own placement with the reasons",
+          "text": "Explicit: placed on \"Less strong\" on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Death Knight|Blood",
+          "bracket": "mplus",
+          "tier": "Less strong",
+          "date": "2026-12-29",
+          "url": "https://youtu.be/aD0saLgljSg?t=30",
+          "context": "12.2 PTR — edited video of a Mythic+ tier list of all 40 specs, creator's own placement with the reasons",
+          "text": "Explicit: placed on \"Less strong\" on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Druid|Guardian",
+          "bracket": "mplus",
+          "tier": "Middle",
+          "date": "2026-12-29",
+          "url": "https://youtu.be/aD0saLgljSg?t=94",
+          "context": "12.2 PTR — edited video of a Mythic+ tier list of all 40 specs, creator's own placement with the reasons",
+          "text": "Explicit: placed on \"Middle\" on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Monk|Brewmaster",
+          "bracket": "mplus",
+          "tier": "B",
+          "date": "2026-12-29",
+          "url": "https://youtu.be/aD0saLgljSg?t=154",
+          "context": "12.2 PTR — edited video of a Mythic+ tier list of all 40 specs, creator's own placement with the reasons",
           "text": "Explicit: placed on \"B\" on the finished list.",
           "supersededAtFreeze": false
         }

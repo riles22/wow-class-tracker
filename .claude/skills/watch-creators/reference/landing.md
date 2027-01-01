@@ -20,8 +20,8 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
    video reveals a creator competently covers a spec outside their listed `specs`,
    note it in the run log for a human to widen the scope — don't silently override.
 3a. **Preserve explicit predictions for later accuracy review.** When the content actually
-   publishes a tier list or rank order, also append a dated panel to the accounting-only
-   `data/creator-predictions.json` ledger. Follow [the capture schema](../../../../docs/source-predictions.md).
+   publishes a tier list or rank order, also append a dated panel to the
+   `data/creator-predictions.json` ledger, which no score reads. Follow [the capture schema](../../../../docs/source-predictions.md).
    Record the source's native tier order, exact spec/bracket scope, content lens, publication
    and capture dates, attributed statement paraphrases, and timestamp/page links. A guest's
    statement belongs to the guest; an unregistered author needs review before capture.
