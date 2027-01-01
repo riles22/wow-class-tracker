@@ -213,6 +213,10 @@ const allPlaces = () => [...PLACES.values()].flat();
 const olderPlaces = () => allPlaces().filter(p => p.older).length;
 // The places on screen: those of the ranking shown, and without the older ones if the reader left them out.
 const placesOf = (s, show = state.show) => (PLACES.get(`${s.class}|${s.spec}`) ?? []).filter(p => (show === "both" || p.bracket === show) && !(state.fresh && p.older));
+// A spec whose only places the reader left out was placed all the same, so its cell says what happened.
+const placeLeftOut = (s, show = state.show) => state.fresh && !placesOf(s, show).length && (PLACES.get(`${s.class}|${s.spec}`) ?? []).some(p => show === "both" || p.bracket === show);
+// Does a site's list for the coming patch rate the ranking on screen?
+const lettersShown = view => view.next.some(l => l.brackets.some(b => state.show === "both" || b === state.show));
 const nth = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 const placeWords = p => `${p.tied ? "tied " : ""}${nth(p.first)}`;
 const rankName = b => ({ raid:"raid", mplus:"M+" })[b] ?? "raid and M+";
@@ -225,7 +229,7 @@ function othersBracket(view, role = null){
   const bs = new Set([...lists, ...peers.flatMap(s => placesOf(s)).map(p => p.bracket)].filter(b => state.show === "both" || b === state.show));
   return bs.size === 1 ? [...bs][0] : null;
 }
-const othersLabel = view => { const b = othersBracket(view), what = !view.next.length ? "Creators' places" : SPECS.some(s => placesOf(s).length) ? "Letters and places" : "Letters";
+const othersLabel = view => { const b = othersBracket(view), what = !lettersShown(view) ? "Creators' places" : SPECS.some(s => placesOf(s).length) ? "Letters and places" : "Letters";
   return b ? `${what}, ${rankName(b)}` : what; };
 function othersHTML(s, view){
   /* One line a ranking. Which one is left out when the column's heading says it. A role's heading can say
@@ -240,7 +244,7 @@ function othersHTML(s, view){
     const places = placesOf(s, b);
     const said = [...letters, ...places.map(p => `${esc(p.creator)} <b>${esc(placeWords(p))}</b>${places.length === 1 ? `<i${outOf ? ' class="inhead"' : ""}> of ${esc(p.of)}</i>` : ""}${p.older ? ' <span class="older">older</span>' : ""}`)];
     return said.length ? `<div>${label(b)}${said.map((x, i) => `<span>${x}${i < said.length - 1 ? "," : ""}</span>`).join(" ")}</div>` : "";
-  }).join("") || `<span class="none">not placed${FROZEN_FC ? "" : " yet"}</span>`;
+  }).join("") || `<span class="none">${placeLeftOut(s) ? "older place left out" : `not placed${FROZEN_FC ? "" : " yet"}`}</span>`;
 }
 /* The estimate as a sum: where it starts, what each kind of evidence adds, and where it ends. The terms
    are the ones the forecast itself reports (basis in render.mjs), so they add up to the score. A record

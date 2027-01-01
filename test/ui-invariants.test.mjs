@@ -683,6 +683,11 @@ ui("orders and links hold when the ranking, the grouping or the page around them
   await plant("mplus");
   await page.locator('#showseg [data-show="raid"]').click();
   assert.equal(await page.evaluate(() => state.sort), "raid");
+  // Specs without a place follow the score on screen, not the average of raid and M+.
+  await plant("raid");
+  await page.locator('#showseg [data-show="raid"]').click();
+  const scores = await page.evaluate(() => sortList(SPECS, "places", "rank", "raid").filter(s => !placesOf(s).length).map(s => ratingFor(s, "raid").score));
+  assert.deepEqual(scores, [...scores].sort((a, b) => b - a));
   // A creator who ranked a role for raid and for M+ is said to have done both, and stands in both.
   await plant("raid", "mplus");
   const said = (await page.locator("#others-note").textContent()).replace(/\s+/g, " ");
@@ -1602,6 +1607,8 @@ ui("the forecast says who has ranked the coming patch, which sites have not, and
   await page.locator("label:has(#exclude-outdated)").click();
   assert.equal(await filter.isChecked(), true);
   assert.equal(await others(0), "Newer 1st of 4", "a ranking from before the spec's latest tuning leaves");
+  await page.evaluate(() => { RANKINGS[1].places.shift(); render(); });
+  assert.deepEqual([await others(0), await others(3)], ["older place left out", "not placed yet"], "and a spec it placed is not called unplaced");
 });
 
 /* Owner decision 2026-12-31: the places come from whole rankings (src/rankings.mjs). The day it was made, the
@@ -1649,6 +1656,9 @@ ui("raid and M+ rankings stand apart, in the row, its role's heading and the car
   const cell = async i => (await page.locator(`.row[data-idx="${index[i]}"] .others`).innerText()).replace(/\s+/g, " ").trim();
   assert.deepEqual([await cell(0), await cell(1)], ["Fixture list A", "Author 1st of 6"]);
   assert.equal(await heading("DPS"), "All in M+");
+  await page.locator('#showseg [data-show="raid"]').click();
+  assert.match(await page.locator("#matrix > .head").innerText(), /Creators' places, raid/i, "a list for M+ alone puts no letters beside the raid ranking");
+  await page.locator('#showseg [data-show="both"]').click();
   await page.evaluate(() => { RANKINGS.splice(1); render(); });
   // A long name wraps inside its column. Once one could not, and pushed the whole row past the table.
   await page.evaluate(() => { for (const r of RANKINGS) { r.creator = "Averylongcreatorname " + r.creator; for (const p of r.places) { p.tied = true; p.first = 12; } r.of = 24; } render(); });

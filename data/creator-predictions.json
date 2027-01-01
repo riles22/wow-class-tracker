@@ -1053,7 +1053,7 @@
           "url": "https://youtu.be/EGi8aPcdPyc?t=672",
           "context": "12.2 PTR — Mythic+ tank tier list, creator's own placement after about a week of PTR dungeons",
           "text": "Explicit: Protection Paladin is placed in Cheesecake, for its toughness and for how well it solves the test dungeons.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Demon Hunter|Vengeance",
@@ -1063,7 +1063,7 @@
           "url": "https://youtu.be/EGi8aPcdPyc?t=1057",
           "context": "12.2 PTR — Mythic+ tank tier list, creator's own placement after about a week of PTR dungeons",
           "text": "Explicit: Vengeance goes in Cheesecake on its strength as it plays now. Awoo adds that it will most likely drop once its bugs are fixed.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Death Knight|Blood",
@@ -1073,7 +1073,7 @@
           "url": "https://youtu.be/EGi8aPcdPyc?t=1225",
           "context": "12.2 PTR — Mythic+ tank tier list, creator's own placement after about a week of PTR dungeons",
           "text": "Explicit: Awoo says Blood deserves its place in Cheesecake, having only gained since Season 2.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Warrior|Protection",
@@ -1083,7 +1083,7 @@
           "url": "https://youtu.be/EGi8aPcdPyc?t=180",
           "context": "12.2 PTR — Mythic+ tank tier list, creator's own placement after about a week of PTR dungeons",
           "text": "Explicit: Protection Warrior is placed in Solid on its numbers, with a worry about how it scales into high keys.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Druid|Guardian",
@@ -1093,7 +1093,7 @@
           "url": "https://youtu.be/EGi8aPcdPyc?t=1525",
           "context": "12.2 PTR — Mythic+ tank tier list, creator's own placement after about a week of PTR dungeons",
           "text": "Explicit: Guardian is placed in Solid reluctantly. Awoo would have liked to put it in Unsalted bean, but the damage numbers say otherwise.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         }
       ]
     },
@@ -1139,7 +1139,7 @@
           "url": "https://youtu.be/znrMAAqOymQ?t=31",
           "context": "12.2 PTR — raid healer tier list, creator’s own placement after raid tests and two 20-player Dummy Dome stress tests",
           "text": "Explicit: Discipline is placed in a tier of its own at the top; he later sums up the list as extra busted, then busted with Innervate.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Evoker|Preservation",

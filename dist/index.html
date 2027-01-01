@@ -11,7 +11,7 @@
 -->
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JH8pGR6p8CgDPfqS/EGTWkQPmO6xcAVtcgcBUDqK6QE=' 'sha256-q59zYUCWuecynrTpEKmNve4zEKsh1OWt8Qs4AbYuP3g=' 'sha256-8IvsGyZWu9iFqWoHg+3Y1TqYN0lsDrDrCHzJnyQpXp0=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JH8pGR6p8CgDPfqS/EGTWkQPmO6xcAVtcgcBUDqK6QE=' 'sha256-gmeRRRYYmwAXkuDN1f6h+hKXY3Sf8g9frY8blhAvJmo=' 'sha256-8IvsGyZWu9iFqWoHg+3Y1TqYN0lsDrDrCHzJnyQpXp0=' https://gc.zgo.at/count.v5.js; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wowspectracker.goatcounter.com/count; connect-src https://wowspectracker.goatcounter.com/count; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="riles22">
 <title>WoW Tier List · Live S2 + 12.2 PTR Forecast — Spec Tracker</title>
@@ -2594,6 +2594,10 @@ const allPlaces = () => [...PLACES.values()].flat();
 const olderPlaces = () => allPlaces().filter(p => p.older).length;
 
 const placesOf = (s, show = state.show) => (PLACES.get(`${s.class}|${s.spec}`) ?? []).filter(p => (show === "both" || p.bracket === show) && !(state.fresh && p.older));
+
+const placeLeftOut = (s, show = state.show) => state.fresh && !placesOf(s, show).length && (PLACES.get(`${s.class}|${s.spec}`) ?? []).some(p => show === "both" || p.bracket === show);
+
+const lettersShown = view => view.next.some(l => l.brackets.some(b => state.show === "both" || b === state.show));
 const nth = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 const placeWords = p => `${p.tied ? "tied " : ""}${nth(p.first)}`;
 const rankName = b => ({ raid:"raid", mplus:"M+" })[b] ?? "raid and M+";
@@ -2606,7 +2610,7 @@ function othersBracket(view, role = null){
   const bs = new Set([...lists, ...peers.flatMap(s => placesOf(s)).map(p => p.bracket)].filter(b => state.show === "both" || b === state.show));
   return bs.size === 1 ? [...bs][0] : null;
 }
-const othersLabel = view => { const b = othersBracket(view), what = !view.next.length ? "Creators' places" : SPECS.some(s => placesOf(s).length) ? "Letters and places" : "Letters";
+const othersLabel = view => { const b = othersBracket(view), what = !lettersShown(view) ? "Creators' places" : SPECS.some(s => placesOf(s).length) ? "Letters and places" : "Letters";
   return b ? `${what}, ${rankName(b)}` : what; };
 function othersHTML(s, view){
 
@@ -2621,7 +2625,7 @@ function othersHTML(s, view){
     const places = placesOf(s, b);
     const said = [...letters, ...places.map(p => `${esc(p.creator)} <b>${esc(placeWords(p))}</b>${places.length === 1 ? `<i${outOf ? ' class="inhead"' : ""}> of ${esc(p.of)}</i>` : ""}${p.older ? ' <span class="older">older</span>' : ""}`)];
     return said.length ? `<div>${label(b)}${said.map((x, i) => `<span>${x}${i < said.length - 1 ? "," : ""}</span>`).join(" ")}</div>` : "";
-  }).join("") || `<span class="none">not placed${FROZEN_FC ? "" : " yet"}</span>`;
+  }).join("") || `<span class="none">${placeLeftOut(s) ? "older place left out" : `not placed${FROZEN_FC ? "" : " yet"}`}</span>`;
 }
 
 
@@ -3900,7 +3904,8 @@ function sortList(list, by = state.sort, group = state.group, show = state.show)
   } else if(by==="places"){
 
     const at = new Map(arr.map(s => { const ps = placesOf(s, show); return [s, ps.length ? ps.reduce((n,p)=>n+(p.place-.5)/p.of,0)/ps.length : 2]; }));
-    arr.sort((a,b)=> at.get(a)-at.get(b) || (overallOf(b) ?? -1)-(overallOf(a) ?? -1) || a.class.localeCompare(b.class) || a.spec.localeCompare(b.spec));
+    const score = s => show === "both" ? overallOf(s) ?? -1 : ratingFor(s, show).score; // the one on screen
+    arr.sort((a,b)=> at.get(a)-at.get(b) || score(b)-score(a) || a.class.localeCompare(b.class) || a.spec.localeCompare(b.spec));
   } else if(by==="overall"){
 
 
@@ -4120,7 +4125,7 @@ function viewColumns(){
 
   const qual = !forecast ? PHASE.liveLabel : `${FC_PATCH} forecast${FROZEN_FC ? ` — saved ${FROZEN_FC.date}` : ""}`;
   const view = { forecast, quals:{ raid:qual, mplus:qual }, lists:forecast ? [] : liveLists(), next:forecast ? nextLists() : [] };
-  view.others = forecast && (view.next.length > 0 || SPECS.some(s=>placesOf(s).length));
+  view.others = forecast && (lettersShown(view) || SPECS.some(s=>placesOf(s).length));
 
   const late = src => ["raid","mplus"].some(b=>listOutdated(src, b, "All") || listOutdated(src, b, state.role));
   view.labels = `<span class="slabels" aria-hidden="true"><i class="mqual" style="font-style:normal">${esc(forecast ? FC_PATCH : PHASE.liveLabel)}</i>${forecast
@@ -6099,7 +6104,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
   function cycleCell(s, key){
     if(key === "places"){
       const said = shownPlaces(s), several = new Set(allPlaces().map(p => p.bracket)).size > 1;
-      if(!said.length) return { score:null, html:'<span class="all-none">not placed</span>' };
+      if(!said.length) return { score:null, html:`<span class="all-none">${placeLeftOut(s, A.bracket) ? "older place left out" : "not placed"}</span>` };
       return { score:-said.reduce((n, p) => n + (p.place - .5) / p.of, 0) / said.length,
         html:said.map(p => `${esc(p.creator)} <b>${esc(placeWords(p))}</b> of ${esc(p.of)}${several && A.bracket === "both" ? ` in ${rankName(p.bracket)}` : ""}`).join("<br>") };
     }

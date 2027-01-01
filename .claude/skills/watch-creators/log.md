@@ -30,7 +30,8 @@ history matters, cite the commit that added it.
 - Not saved: the healer board Sha makes next and clears within seconds ("I don't have enough data"), and a damage list of specs Sha has not played.
 - **AutomaticJak**'s raid healer panel (12-25) names its "Bugged" group under `unranked`, so Holy Priest has no place there. The record itself is as it was.
 - **Kiratank**, aD0saLgljSg (12-29): its six tank places are now a panel of their own, and those of the 12-28 stream are marked as replaced. The board is the same. The 12-29 takes still say that no second panel is needed, which held while panels were only graded. The damage and healer lists of both videos stay out, on the owner's word.
-- `land-creators.mjs` and `npm run audit:creators` now name a list whose takes hold places while no panel does.
+- **Awoo**'s five places of 12-08 and **AutomaticJak**'s Discipline place of 12-25 are marked as replaced too, because their takes were, by reads of 12-23, 12-24 and 12-30. The accuracy report reads that mark. The page still shows AutomaticJak's whole list.
+- `land-creators.mjs` and `npm run audit:creators` now name a list whose takes hold places while the page shows no ranking of it.
 
 ## 2026-12-31T18:09:59.000Z — nightly agent notes
 

@@ -140,8 +140,9 @@ test("a landed list without a saved ranking is named, because the page shows onl
     assert.deepEqual(r.errors, []);
     return r.lines.filter(l => /creator-predictions\.json/.test(l));
   };
-  const panel = (over = {}) => ({ panels: [{ creator: "Bear", date: "2026-12-23", rows: [{ key: "Druid|Guardian", bracket: "mplus" }], ...over }] });
-  assert.match(lines({ panels: [] }).join(), /the list of Bear \(2026-12-23, mplus\) is not in/);
+  const panel = (over = {}) => ({ panels: [{ creator: "Bear", date: "2026-12-23", scope: { brackets: ["mplus"], roles: ["Tank"] }, nativeOrder: ["S", "A"],
+    rows: [["Guardian", "S"], ["Balance", "A"]].map(([spec, tier]) => ({ key: "Druid|" + spec, bracket: "mplus", tier, context: "12.2 PTR — a list" })), ...over }] });
+  assert.match(lines({ panels: [] }).join(), /the page does not show the Tank list of Bear \(2026-12-23, mplus\): save all of it/);
   assert.equal(lines(panel()).length, 0);
   assert.equal(lines(panel({ date: "2026-12-20" })).length, 1, "an older ranking of theirs is not this one");
 });

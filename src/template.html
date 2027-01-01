@@ -3404,7 +3404,8 @@ function sortList(list, by = state.sort, group = state.group, show = state.show)
   } else if(by==="places"){
     // Share of the list above the spec, so a tank list of 6 and a damage list of 24 can stand together.
     const at = new Map(arr.map(s => { const ps = placesOf(s, show); return [s, ps.length ? ps.reduce((n,p)=>n+(p.place-.5)/p.of,0)/ps.length : 2]; }));
-    arr.sort((a,b)=> at.get(a)-at.get(b) || (overallOf(b) ?? -1)-(overallOf(a) ?? -1) || a.class.localeCompare(b.class) || a.spec.localeCompare(b.spec));
+    const score = s => show === "both" ? overallOf(s) ?? -1 : ratingFor(s, show).score; // the one on screen
+    arr.sort((a,b)=> at.get(a)-at.get(b) || score(b)-score(a) || a.class.localeCompare(b.class) || a.spec.localeCompare(b.spec));
   } else if(by==="overall"){
     // Combined Raid+M+ ordering under the ACTIVE lens (consensus / one source / our
     // projection): mean of the bracket scores that exist, so a spec rated in only one
@@ -3624,7 +3625,7 @@ function viewColumns(){
      lists were counted for, and the forecast its own patch and, once saved, the day it was saved. */
   const qual = !forecast ? PHASE.liveLabel : `${FC_PATCH} forecast${FROZEN_FC ? ` — saved ${FROZEN_FC.date}` : ""}`;
   const view = { forecast, quals:{ raid:qual, mplus:qual }, lists:forecast ? [] : liveLists(), next:forecast ? nextLists() : [] };
-  view.others = forecast && (view.next.length > 0 || SPECS.some(s=>placesOf(s).length));
+  view.others = forecast && (lettersShown(view) || SPECS.some(s=>placesOf(s).length));
   // On a phone each card carries the headings, because the header row is not there.
   const late = src => ["raid","mplus"].some(b=>listOutdated(src, b, "All") || listOutdated(src, b, state.role));
   view.labels = `<span class="slabels" aria-hidden="true"><i class="mqual" style="font-style:normal">${esc(forecast ? FC_PATCH : PHASE.liveLabel)}</i>${forecast
@@ -5603,7 +5604,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
   function cycleCell(s, key){
     if(key === "places"){
       const said = shownPlaces(s), several = new Set(allPlaces().map(p => p.bracket)).size > 1;
-      if(!said.length) return { score:null, html:'<span class="all-none">not placed</span>' };
+      if(!said.length) return { score:null, html:`<span class="all-none">${placeLeftOut(s, A.bracket) ? "older place left out" : "not placed"}</span>` };
       return { score:-said.reduce((n, p) => n + (p.place - .5) / p.of, 0) / said.length,
         html:said.map(p => `${esc(p.creator)} <b>${esc(placeWords(p))}</b> of ${esc(p.of)}${several && A.bracket === "both" ? ` in ${rankName(p.bracket)}` : ""}`).join("<br>") };
     }

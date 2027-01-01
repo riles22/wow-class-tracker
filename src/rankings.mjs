@@ -34,19 +34,6 @@ function placesIn(rows, tiers) {
   });
 }
 
-/* Open-cycle lists whose places stand on a live read while no panel holds them: the page would leave
-   them out, or go on showing an older one. land-creators.mjs and audit-creators.mjs name them. */
-export function listsWithoutPanel({ creatorPredictions, creatorTakes }, phases = PHASES) {
-  const marker = phases.ptr?.marker ?? null, missing = new Map();
-  if (marker === null) return [];
-  for (const t of [...(creatorTakes?.takes ?? []), ...(creatorTakes?.metaNotes ?? [])]) {
-    if (!t.listPlace || t.superseded || !String(t.patchContext ?? "").includes(marker)) continue;
-    const held = (creatorPredictions?.panels ?? []).some(p => p.creator === t.creator && p.date === t.date && p.rows.some(r => r.key === `${t.class}|${t.spec}` && r.bracket === t.bracket));
-    if (!held) missing.set(`${t.creator}|${t.date}|${t.bracket}`, { creator: t.creator, date: t.date, bracket: t.bracket });
-  }
-  return [...missing.values()];
-}
-
 /* Each creator's newest ranking of a role in a bracket. `until` is the day of a saved forecast, which
    stands beside the rankings of its own day. `later` is the creator's newest word on a spec since:
    it changes no place, and the card links to it. */
@@ -72,4 +59,21 @@ export function cycleRankings({ creatorPredictions, creatorTakes, specs, communi
     }
   }
   return [...newest.values()];
+}
+
+/* Open-cycle lists whose places stand on a live read while the page shows no ranking of theirs that is as
+   new: no panel holds the list, or one that holds only part of it. land-creators.mjs and audit-creators.mjs
+   name them. A Discord list is left out, because a panel needs a public address. */
+export function listsNotShown(data, phases = PHASES) {
+  const marker = phases.ptr?.marker ?? null, missing = new Map();
+  if (marker === null) return [];
+  const shown = cycleRankings(data, { phases }), roleOf = t => data.specs.find(s => s.class === t.class && s.spec === t.spec)?.role;
+  for (const t of [...(data.creatorTakes?.takes ?? []), ...(data.creatorTakes?.metaNotes ?? [])]) {
+    if (!t.listPlace || t.superseded || t.via === "discord" || !String(t.patchContext ?? "").includes(marker)) continue;
+    for (const bracket of ["raid", "mplus"].filter(b => takeInBracket(t, b))) {
+      if (shown.some(r => r.creator === t.creator && r.bracket === bracket && r.role === roleOf(t) && r.date >= t.date)) continue;
+      missing.set([t.creator, t.date, bracket, roleOf(t)].join("|"), { creator: t.creator, date: t.date, bracket, role: roleOf(t) });
+    }
+  }
+  return [...missing.values()];
 }

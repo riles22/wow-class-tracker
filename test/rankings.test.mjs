@@ -2,7 +2,7 @@
    rankings are data a nightly may change. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cycleRankings, listsWithoutPanel } from "../src/rankings.mjs";
+import { cycleRankings, listsNotShown } from "../src/rankings.mjs";
 import { validateCreatorPredictions } from "../src/creator-predictions.mjs";
 
 const phases = { ptr: { marker: "99.9 PTR", label: "99.9 PTR", since: "2030-01-01" } };
@@ -109,13 +109,17 @@ test("only the open cycle counts, and a saved forecast keeps the rankings of its
   assert.deepEqual(cycleRankings({ creatorPredictions: null, creatorTakes: null, specs, community }, { phases }), [], "no ledger");
 });
 
-test("a live place of the open cycle without its saved ranking is found", () => {
+test("a live place of the open cycle whose ranking the page does not show is found", () => {
   const list = panel(TANKS.map(k => [k])), place = { listPlace: { place: 1, of: 4 } };
-  const missing = (read, panels = [list]) => listsWithoutPanel({ creatorPredictions: { panels }, creatorTakes: { takes: [read], metaNotes: [] } }, phases);
+  const missing = (read, panels = [list]) => listsNotShown({ creatorPredictions: { panels }, creatorTakes: { takes: [read], metaNotes: [] }, specs, community }, phases);
   assert.deepEqual(missing(take("2030-01-10", place)), []);
-  assert.deepEqual(missing(take("2030-01-12", place)), [{ creator: "Owl", date: "2030-01-12", bracket: "mplus" }], "a newer list, which the older ranking does not hold");
-  assert.equal(missing(take("2030-01-10", { ...place, bracket: "raid" })).length, 1);
-  for (const quiet of [take("2030-01-12"), take("2030-01-12", { ...place, superseded: true }), take("2030-01-12", { ...place, patchContext: "Season 8 live" })]) assert.deepEqual(missing(quiet), []);
+  assert.deepEqual(missing(take("2030-01-08", place)), [], "a newer ranking of theirs stands for it");
+  assert.deepEqual(missing(take("2030-01-12", place)), [{ creator: "Owl", date: "2030-01-12", bracket: "mplus", role: "Tank" }], "a newer list, which the older ranking does not hold");
+  assert.deepEqual(missing(take("2030-01-10", { ...place, bracket: "both" })).map(l => l.bracket), ["raid"], "a list of both is held once both are saved");
+  // Saved with the author's registered specs only, as Sha's list of 2026-12-28 was.
+  assert.equal(missing(take("2030-01-10", place), [panel([["Monk|Brewmaster"]])]).length, 1);
+  assert.equal(missing(take("2030-01-10", place), [panel(TANKS.map(k => [k]), { scope: { keys: TANKS } })]).length, 1);
+  for (const quiet of [take("2030-01-12", { ...place, via: "discord" }), take("2030-01-12"), take("2030-01-12", { ...place, superseded: true }), take("2030-01-12", { ...place, patchContext: "Season 8 live" })]) assert.deepEqual(missing(quiet), []);
 });
 
 test("the ledger's `unranked` must name groups of its own order", () => {
