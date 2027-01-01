@@ -979,10 +979,13 @@ test("tier-set upkeep gate: a CLASS-WIDE set line obliges every spec of that cla
   const data = await loadData(ROOT);
   assert.deepEqual(validateData(data).filter(e => e.includes("tierSet.asOf")), [],
     "committed data must already satisfy the upkeep gate");
+  // The day after the newest set on file. A fixed date here fails, and holds up a nightly, once a set is dated later.
+  const newest = data.specs.map(s => s.tierSet?.asOf ?? "").sort().at(-1);
+  const date = new Date(Date.parse(newest) + 86400000).toISOString().slice(0, 10);
 
   const withClassWide = structuredClone(data);
   withClassWide.ptrBuilds.builds.unshift({
-    date: "2026-12-31", forumPostNumber: 999, kind: "build", realm: "live",
+    date, forumPostNumber: 999, kind: "build", realm: "live",
     specsAffected: ["Warrior (class-wide)"],
     highlights: ["Warrior (class-wide) — the Season 2 4-set bonus now also increases Rage generation by 10%."],
   });
@@ -998,7 +1001,7 @@ test("tier-set upkeep gate: a CLASS-WIDE set line obliges every spec of that cla
      reason this gate defers to it instead of re-implementing the match. */
   const heroTree = structuredClone(data);
   heroTree.ptrBuilds.builds.unshift({
-    date: "2026-12-31", forumPostNumber: 998, kind: "build", realm: "live",
+    date, forumPostNumber: 998, kind: "build", realm: "live",
     specsAffected: ["Warrior (Colossus hero talents)"],
     highlights: ["Warrior (Colossus hero talents) — the 2-set bonus now scales with Demolish."],
   });
