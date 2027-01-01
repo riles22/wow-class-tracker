@@ -1120,6 +1120,9 @@
         "A",
         "B"
       ],
+      "unranked": [
+        "Bugged"
+      ],
       "pages": [
         {
           "url": "https://youtu.be/znrMAAqOymQ",
@@ -1876,7 +1879,7 @@
           "url": "https://youtu.be/9AyniPgMAG4?t=13927",
           "context": "12.2 PTR — spoken Mythic+ ranking of the six tanks, creator's own order during PTR keys after development-notes post 11",
           "text": "Explicit: named the best tank right now, ahead of Blood.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Monk|Brewmaster",
@@ -1886,6 +1889,99 @@
           "url": "https://youtu.be/9AyniPgMAG4?t=13927",
           "context": "12.2 PTR — spoken Mythic+ ranking of the six tanks, creator's own order during PTR keys after development-notes post 11",
           "text": "Explicit: named last in the order, after Guardian.",
+          "supersededAtFreeze": true
+        }
+      ]
+    },
+    {
+      "id": "sha-qZXK9IdgYtg-2026-12-30",
+      "label": "Sha — 2026-12-30 quick Season 3 Mythic+ tank tier list from the 12.2 PTR",
+      "creator": "Sha",
+      "season": "s3",
+      "date": "2026-12-30",
+      "capturedAt": "2026-12-31",
+      "scope": {
+        "brackets": [
+          "mplus"
+        ],
+        "roles": [
+          "Tank"
+        ]
+      },
+      "scopeNote": "Read off the finished list on screen (about 3 hours 21 minutes into a stream of PTR keys, unchanged until Sha clears it), with the captions beside it. Sha calls it a quick little tier list, all anecdotal, from playing the tanks in keys, and says they have not seen enough of Guardian to know. All six tanks are captured, also the four outside Sha's registered scope, because Sha is followed for tanks and a place means nothing without the rest of the list. C is empty. It replaces the order spoken on 2026-12-28. The healer and damage lists made after it are not captured: Sha says they have too little data on healers and has not played the damage specs.",
+      "nativeOrder": [
+        "S",
+        "A+",
+        "A",
+        "B",
+        "C"
+      ],
+      "pages": [
+        {
+          "url": "https://youtu.be/qZXK9IdgYtg",
+          "published": "2026-12-30",
+          "snapshot": "2026-12-31"
+        }
+      ],
+      "rows": [
+        {
+          "key": "Warrior|Protection",
+          "bracket": "mplus",
+          "tier": "S",
+          "date": "2026-12-30",
+          "url": "https://youtu.be/qZXK9IdgYtg?t=12086",
+          "context": "12.2 PTR — quick Mythic+ tank tier list made on stream, creator's own placement after PTR keys",
+          "text": "Explicit: placed on S on the finished list. Called the number one contender right now.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Death Knight|Blood",
+          "bracket": "mplus",
+          "tier": "A+",
+          "date": "2026-12-30",
+          "url": "https://youtu.be/qZXK9IdgYtg?t=12086",
+          "context": "12.2 PTR — quick Mythic+ tank tier list made on stream, creator's own placement after PTR keys",
+          "text": "Explicit: placed on A+ on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Paladin|Protection",
+          "bracket": "mplus",
+          "tier": "A+",
+          "date": "2026-12-30",
+          "url": "https://youtu.be/qZXK9IdgYtg?t=12086",
+          "context": "12.2 PTR — quick Mythic+ tank tier list made on stream, creator's own placement after PTR keys",
+          "text": "Explicit: placed on A+ on the finished list. Sha would put it lower on damage alone, and places it here for its whole kit.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Demon Hunter|Vengeance",
+          "bracket": "mplus",
+          "tier": "A+",
+          "date": "2026-12-30",
+          "url": "https://youtu.be/qZXK9IdgYtg?t=12086",
+          "context": "12.2 PTR — quick Mythic+ tank tier list made on stream, creator's own placement after PTR keys",
+          "text": "Explicit: placed on A+ on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Druid|Guardian",
+          "bracket": "mplus",
+          "tier": "A",
+          "date": "2026-12-30",
+          "url": "https://youtu.be/qZXK9IdgYtg?t=12086",
+          "context": "12.2 PTR — quick Mythic+ tank tier list made on stream, creator's own placement after PTR keys",
+          "text": "Explicit: placed on A on the finished list. Sha has not seen enough of it to be sure.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Monk|Brewmaster",
+          "bracket": "mplus",
+          "tier": "B",
+          "date": "2026-12-30",
+          "url": "https://youtu.be/qZXK9IdgYtg?t=12086",
+          "context": "12.2 PTR — quick Mythic+ tank tier list made on stream, creator's own placement after PTR keys",
+          "text": "Explicit: placed on B on the finished list.",
           "supersededAtFreeze": false
         }
       ]

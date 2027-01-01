@@ -148,7 +148,7 @@ export function pageOpinions(creatorTakes, phases = PHASES, sources = OFFICIAL_N
       const counts = leftOut.get(specOf(t)) ?? leftOut.set(specOf(t), { takes: 0, metaNotes: 0 }).get(specOf(t));
       counts[name]++;
       return false;
-    }).map(t => ({ ...t, ...(t.claim ? { claim: opinionText(t.claim) } : {}), ...(t.note ? { note: opinionText(t.note) } : {}) })).map(t => {
+    }).map(({ listPlace, ...t }) => ({ ...t, ...(t.claim ? { claim: opinionText(t.claim) } : {}), ...(t.note ? { note: opinionText(t.note) } : {}) })).map(t => {
       if (!t.patchContext) return t;
       const { shown, more } = contextParts(t.patchContext, t.date), patch = previewedPatch(t);
       // The page places an opinion by the cycle's marker in this field, so a split must not move it.

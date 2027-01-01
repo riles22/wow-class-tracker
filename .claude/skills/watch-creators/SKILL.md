@@ -100,7 +100,10 @@ This file is the whole daily procedure. The long versions are below; open one on
    reason. A guest's statement belongs to the guest; an unregistered author needs review before
    capture. Keep historical panels, and set `supersededAtFreeze` on older replaced statements
    within the same lens. Never edit `data/predictions/` or `data/forecasts/`. Panels feed only
-   the forecast accuracy report.
+   the accuracy report and the page's "Ranked by others" column. **A new list is a new panel, even
+   when no take changes.** It holds the whole role once you follow its author for one spec of it, also
+   specs outside their entry. `scope.keys` is for a ranking inside one class. Name a "bugged" group of
+   `nativeOrder` under `unranked`.
 3b. **A tier-list video: look at the finished list** (owner decision 2026-12-28). Creators drag
    icons without naming every tier, so captions alone misplace specs. When a video ranks at
    least half of a role's specs:

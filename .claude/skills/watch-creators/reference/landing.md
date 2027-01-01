@@ -29,8 +29,9 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
    transcript. Unknown and conditional placements remain null with an exclusion reason.
    Keep historical panels; set `supersededAtFreeze` on older replaced statements when known,
    within the same lens. Never edit `data/predictions/` or `data/forecasts/` during a refresh.
-   These structured placements feed only the forecast accuracy report, never live ratings,
-   expert-read sentiment, consensus, or projection weights. `snapshot --frozen` captures
+   These structured placements feed only the forecast accuracy report and, since 2026-12-31, the
+   page's "Ranked by others" column, never live ratings, expert-read sentiment, consensus, or
+   projection weights. `snapshot --frozen` captures
    eligible panels immutably; post-cutoff captures cannot be backfilled into that freeze.
 4. Supersede — **do this EVERY time you add a take, it is not optional** (audit
    2026-07-23 found 16 creator+spec pairs carrying multiple live takes across tuning
