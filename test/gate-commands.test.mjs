@@ -63,6 +63,9 @@ function writeFixture(root) {
   write(root, "community", { classes: [{ class: className, discord: { name: "A server", url: "https://discord.gg/example" }, creators: [person] }] });
   write(root, "ptr-builds", { builds: [] });
   write(root, "creator-takes", { takes: [{ class: className, spec, creator: "Ada", date: daysAgo(30), sentiment: "buff", patchContext: "A closed patch", claim: "a claim", url: "https://youtu.be/aaaaaaaaaaa" }], metaNotes: [] });
+  const list = "https://youtu.be/aaaaaaaaaaa", on = daysAgo(30);
+  write(root, "creator-predictions", { schemaVersion: 1, panels: [{ id: "ada-list", label: "a list", creator: "Ada", season: "s0", date: on, capturedAt: on, scope: { brackets: ["raid"], roles: [roster[0].role] }, scopeNote: "made up",
+    nativeOrder: ["S"], pages: [{ url: list, published: on, snapshot: on }], rows: [{ key: `${className}|${spec}`, bracket: "raid", tier: "S", date: on, url: list, context: "A closed patch", text: "a place", supersededAtFreeze: false }] }] });
   write(root, "known-bugs", { bugs: [] });
   write(root, "community-overrides", { creators: [] });
   write(root, "season-final", {});
@@ -146,6 +149,8 @@ const CASES = {
   }],
   "a deleted opinion": [/^ {2}- removed records: 1 saved creator takes are gone: Ada on /, root =>
     edit(root, "creator-takes", saved => { saved.takes = []; })],
+  "a deleted ranking": [/^ {2}- removed records: 1 places in saved rankings are gone: .* in ada-list/, root =>
+    edit(root, "creator-predictions", saved => { saved.panels = []; })],
 };
 
 test("the publish command fails on each gate's own finding (audit 2026-12-21, E3)", { concurrency: true }, async t => {

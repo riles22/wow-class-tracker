@@ -24,6 +24,15 @@ or by phrase: a prune deletes both. On 2026-10-06 three files still pointed at r
 entries pruned weeks earlier. A rule other files need goes in SKILL.md; when an entry's
 history matters, cite the commit that added it.
 
+## 2026-12-31 (evening, with the owner) — Sha's tank tier list of 12-30 saved as a ranking · 0 takes · the page now reads whole rankings
+
+- **Sha**, qZXK9IdgYtg (12-30, read that day for Brewmaster alone): at about 12,000 seconds Sha makes a quick M+ tank tier list. Finished list, looked at on screen at 12,086 and 12,094 seconds: S Protection Warrior; A+ Blood, Protection Paladin, Vengeance; A Guardian; B Brewmaster. Saved as panel `sha-qZXK9IdgYtg-2026-12-30` with all six tanks. The words of Sha's two takes do not change, so there is no new take. The two rows of the 12-28 panel are marked as replaced.
+- Not saved: the healer board Sha makes next and clears within seconds ("I don't have enough data"), and a damage list of specs Sha has not played.
+- **AutomaticJak**'s raid healer panel (12-25) names its "Bugged" group under `unranked`, so Holy Priest has no place there. The record itself is as it was.
+- **Kiratank**, aD0saLgljSg (12-29): its six tank places are now a panel of their own, and those of the 12-28 stream are marked as replaced. The board is the same. The 12-29 takes still say that no second panel is needed, which held while panels were only graded. The damage and healer lists of both videos stay out, on the owner's word.
+- **Awoo**'s five places of 12-08 and **AutomaticJak**'s Discipline place of 12-25 are marked as replaced too, because their takes were, by reads of 12-23, 12-24 and 12-30. The accuracy report reads that mark. The page still shows AutomaticJak's whole list.
+- `land-creators.mjs` and `npm run audit:creators` now name a list whose takes hold places while the page shows no ranking of it.
+
 ## 2026-12-31T18:09:59.000Z — nightly agent notes
 
 - 2026-12-31 nightly: 45/45 feeds, 81 unseen since 2026-12-03; keyword filter self-test matched 5/5 must-match and rejected 2/2 must-not titles, 42 title hits (19 WoW: Forever). Supadata verdict review-required: Petko wh6FrP21fkY (Season 3 tier-list stream) HTTP 400 'provider may have consumed a request; no automatic retry'; Kalamazi G9V2oXddxnM unavailable (retry 2027-01-01). Both stay queued; for a person: Petko's Season 3 tier-list stream needs the local run (step 3b, finished list) or the owner's recovery path (docs/transcript-operations.md). 0 takes, 0 metaNotes.

@@ -1053,7 +1053,7 @@
           "url": "https://youtu.be/EGi8aPcdPyc?t=672",
           "context": "12.2 PTR — Mythic+ tank tier list, creator's own placement after about a week of PTR dungeons",
           "text": "Explicit: Protection Paladin is placed in Cheesecake, for its toughness and for how well it solves the test dungeons.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Demon Hunter|Vengeance",
@@ -1063,7 +1063,7 @@
           "url": "https://youtu.be/EGi8aPcdPyc?t=1057",
           "context": "12.2 PTR — Mythic+ tank tier list, creator's own placement after about a week of PTR dungeons",
           "text": "Explicit: Vengeance goes in Cheesecake on its strength as it plays now. Awoo adds that it will most likely drop once its bugs are fixed.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Death Knight|Blood",
@@ -1073,7 +1073,7 @@
           "url": "https://youtu.be/EGi8aPcdPyc?t=1225",
           "context": "12.2 PTR — Mythic+ tank tier list, creator's own placement after about a week of PTR dungeons",
           "text": "Explicit: Awoo says Blood deserves its place in Cheesecake, having only gained since Season 2.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Warrior|Protection",
@@ -1083,7 +1083,7 @@
           "url": "https://youtu.be/EGi8aPcdPyc?t=180",
           "context": "12.2 PTR — Mythic+ tank tier list, creator's own placement after about a week of PTR dungeons",
           "text": "Explicit: Protection Warrior is placed in Solid on its numbers, with a worry about how it scales into high keys.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Druid|Guardian",
@@ -1093,7 +1093,7 @@
           "url": "https://youtu.be/EGi8aPcdPyc?t=1525",
           "context": "12.2 PTR — Mythic+ tank tier list, creator's own placement after about a week of PTR dungeons",
           "text": "Explicit: Guardian is placed in Solid reluctantly. Awoo would have liked to put it in Unsalted bean, but the damage numbers say otherwise.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         }
       ]
     },
@@ -1120,6 +1120,9 @@
         "A",
         "B"
       ],
+      "unranked": [
+        "Bugged"
+      ],
       "pages": [
         {
           "url": "https://youtu.be/znrMAAqOymQ",
@@ -1136,7 +1139,7 @@
           "url": "https://youtu.be/znrMAAqOymQ?t=31",
           "context": "12.2 PTR — raid healer tier list, creator’s own placement after raid tests and two 20-player Dummy Dome stress tests",
           "text": "Explicit: Discipline is placed in a tier of its own at the top; he later sums up the list as extra busted, then busted with Innervate.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Evoker|Preservation",
@@ -1778,7 +1781,7 @@
           "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
           "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
           "text": "Explicit: placed on \"Strongest\" on the finished list.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Demon Hunter|Vengeance",
@@ -1788,7 +1791,7 @@
           "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
           "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
           "text": "Explicit: placed on \"Strongest\" on the finished list.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Paladin|Protection",
@@ -1798,7 +1801,7 @@
           "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
           "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
           "text": "Explicit: placed on \"Less strong\" on the finished list.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Death Knight|Blood",
@@ -1808,7 +1811,7 @@
           "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
           "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
           "text": "Explicit: placed on \"Less strong\" on the finished list.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Druid|Guardian",
@@ -1818,7 +1821,7 @@
           "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
           "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
           "text": "Explicit: placed on \"Middle\" on the finished list.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Monk|Brewmaster",
@@ -1827,6 +1830,100 @@
           "date": "2026-12-28",
           "url": "https://youtu.be/GjMSzDLBhC0?t=18830",
           "context": "12.2 PTR — Mythic+ tier list of all 40 specs made on stream, creator's own placement beside the Season 3 PTR logs",
+          "text": "Explicit: placed on \"B\" on the finished list.",
+          "supersededAtFreeze": true
+        }
+      ]
+    },
+    {
+      "id": "kiratank-aD0saLgljSg-2026-12-29",
+      "label": "Kiratank — 2026-12-29 Season 3 Mythic+ tier list from the 12.2 PTR, the six tanks",
+      "creator": "Kiratank",
+      "season": "s3",
+      "date": "2026-12-29",
+      "capturedAt": "2026-12-31",
+      "scope": {
+        "brackets": [
+          "mplus"
+        ],
+        "roles": [
+          "Tank"
+        ]
+      },
+      "scopeNote": "The edited video of the 2026-12-28 stream's list, with the same finished board. The placements are those of the board on screen, checked on 2026-12-30 when the takes were saved, and each timestamp is where Kiratank talks about the spec. Saved as a ranking of its own on 2026-12-31, so that the newest video stands for the list. The list ranks all 40 specs; the damage and healer placements are not captured, because Kiratank is followed for tanks.",
+      "nativeOrder": [
+        "By far the strongest nerf waiting room",
+        "Strongest",
+        "Strong",
+        "Less strong",
+        "Middle",
+        "B"
+      ],
+      "pages": [
+        {
+          "url": "https://youtu.be/aD0saLgljSg",
+          "published": "2026-12-29",
+          "snapshot": "2026-12-30"
+        }
+      ],
+      "rows": [
+        {
+          "key": "Warrior|Protection",
+          "bracket": "mplus",
+          "tier": "Strongest",
+          "date": "2026-12-29",
+          "url": "https://youtu.be/aD0saLgljSg?t=183",
+          "context": "12.2 PTR — edited video of a Mythic+ tier list of all 40 specs, creator's own placement with the reasons",
+          "text": "Explicit: placed on \"Strongest\" on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Demon Hunter|Vengeance",
+          "bracket": "mplus",
+          "tier": "Strongest",
+          "date": "2026-12-29",
+          "url": "https://youtu.be/aD0saLgljSg?t=390",
+          "context": "12.2 PTR — edited video of a Mythic+ tier list of all 40 specs, creator's own placement with the reasons",
+          "text": "Explicit: placed on \"Strongest\" on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Paladin|Protection",
+          "bracket": "mplus",
+          "tier": "Less strong",
+          "date": "2026-12-29",
+          "url": "https://youtu.be/aD0saLgljSg?t=273",
+          "context": "12.2 PTR — edited video of a Mythic+ tier list of all 40 specs, creator's own placement with the reasons",
+          "text": "Explicit: placed on \"Less strong\" on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Death Knight|Blood",
+          "bracket": "mplus",
+          "tier": "Less strong",
+          "date": "2026-12-29",
+          "url": "https://youtu.be/aD0saLgljSg?t=30",
+          "context": "12.2 PTR — edited video of a Mythic+ tier list of all 40 specs, creator's own placement with the reasons",
+          "text": "Explicit: placed on \"Less strong\" on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Druid|Guardian",
+          "bracket": "mplus",
+          "tier": "Middle",
+          "date": "2026-12-29",
+          "url": "https://youtu.be/aD0saLgljSg?t=94",
+          "context": "12.2 PTR — edited video of a Mythic+ tier list of all 40 specs, creator's own placement with the reasons",
+          "text": "Explicit: placed on \"Middle\" on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Monk|Brewmaster",
+          "bracket": "mplus",
+          "tier": "B",
+          "date": "2026-12-29",
+          "url": "https://youtu.be/aD0saLgljSg?t=154",
+          "context": "12.2 PTR — edited video of a Mythic+ tier list of all 40 specs, creator's own placement with the reasons",
           "text": "Explicit: placed on \"B\" on the finished list.",
           "supersededAtFreeze": false
         }
@@ -1876,7 +1973,7 @@
           "url": "https://youtu.be/9AyniPgMAG4?t=13927",
           "context": "12.2 PTR — spoken Mythic+ ranking of the six tanks, creator's own order during PTR keys after development-notes post 11",
           "text": "Explicit: named the best tank right now, ahead of Blood.",
-          "supersededAtFreeze": false
+          "supersededAtFreeze": true
         },
         {
           "key": "Monk|Brewmaster",
@@ -1886,6 +1983,99 @@
           "url": "https://youtu.be/9AyniPgMAG4?t=13927",
           "context": "12.2 PTR — spoken Mythic+ ranking of the six tanks, creator's own order during PTR keys after development-notes post 11",
           "text": "Explicit: named last in the order, after Guardian.",
+          "supersededAtFreeze": true
+        }
+      ]
+    },
+    {
+      "id": "sha-qZXK9IdgYtg-2026-12-30",
+      "label": "Sha — 2026-12-30 quick Season 3 Mythic+ tank tier list from the 12.2 PTR",
+      "creator": "Sha",
+      "season": "s3",
+      "date": "2026-12-30",
+      "capturedAt": "2026-12-31",
+      "scope": {
+        "brackets": [
+          "mplus"
+        ],
+        "roles": [
+          "Tank"
+        ]
+      },
+      "scopeNote": "Read off the finished list on screen (about 3 hours 21 minutes into a stream of PTR keys, unchanged until Sha clears it), with the captions beside it. Sha calls it a quick little tier list, all anecdotal, from playing the tanks in keys, and says they have not seen enough of Guardian to know. All six tanks are captured, also the four outside Sha's registered scope, because Sha is followed for tanks and a place means nothing without the rest of the list. C is empty. It replaces the order spoken on 2026-12-28. The healer and damage lists made after it are not captured: Sha says they have too little data on healers and has not played the damage specs.",
+      "nativeOrder": [
+        "S",
+        "A+",
+        "A",
+        "B",
+        "C"
+      ],
+      "pages": [
+        {
+          "url": "https://youtu.be/qZXK9IdgYtg",
+          "published": "2026-12-30",
+          "snapshot": "2026-12-31"
+        }
+      ],
+      "rows": [
+        {
+          "key": "Warrior|Protection",
+          "bracket": "mplus",
+          "tier": "S",
+          "date": "2026-12-30",
+          "url": "https://youtu.be/qZXK9IdgYtg?t=12086",
+          "context": "12.2 PTR — quick Mythic+ tank tier list made on stream, creator's own placement after PTR keys",
+          "text": "Explicit: placed on S on the finished list. Called the number one contender right now.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Death Knight|Blood",
+          "bracket": "mplus",
+          "tier": "A+",
+          "date": "2026-12-30",
+          "url": "https://youtu.be/qZXK9IdgYtg?t=12086",
+          "context": "12.2 PTR — quick Mythic+ tank tier list made on stream, creator's own placement after PTR keys",
+          "text": "Explicit: placed on A+ on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Paladin|Protection",
+          "bracket": "mplus",
+          "tier": "A+",
+          "date": "2026-12-30",
+          "url": "https://youtu.be/qZXK9IdgYtg?t=12086",
+          "context": "12.2 PTR — quick Mythic+ tank tier list made on stream, creator's own placement after PTR keys",
+          "text": "Explicit: placed on A+ on the finished list. Sha would put it lower on damage alone, and places it here for its whole kit.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Demon Hunter|Vengeance",
+          "bracket": "mplus",
+          "tier": "A+",
+          "date": "2026-12-30",
+          "url": "https://youtu.be/qZXK9IdgYtg?t=12086",
+          "context": "12.2 PTR — quick Mythic+ tank tier list made on stream, creator's own placement after PTR keys",
+          "text": "Explicit: placed on A+ on the finished list.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Druid|Guardian",
+          "bracket": "mplus",
+          "tier": "A",
+          "date": "2026-12-30",
+          "url": "https://youtu.be/qZXK9IdgYtg?t=12086",
+          "context": "12.2 PTR — quick Mythic+ tank tier list made on stream, creator's own placement after PTR keys",
+          "text": "Explicit: placed on A on the finished list. Sha has not seen enough of it to be sure.",
+          "supersededAtFreeze": false
+        },
+        {
+          "key": "Monk|Brewmaster",
+          "bracket": "mplus",
+          "tier": "B",
+          "date": "2026-12-30",
+          "url": "https://youtu.be/qZXK9IdgYtg?t=12086",
+          "context": "12.2 PTR — quick Mythic+ tank tier list made on stream, creator's own placement after PTR keys",
+          "text": "Explicit: placed on B on the finished list.",
           "supersededAtFreeze": false
         }
       ]

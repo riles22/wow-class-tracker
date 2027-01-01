@@ -1,4 +1,5 @@
-/* An accounting-only intake lane. Sentiment in creator-takes.json never supplies ranks. */
+/* Dated rankings in their authors' own order, for the accuracy report and the page's "Ranked by others"
+   column (src/rankings.mjs). No score reads them. Sentiment in creator-takes.json never supplies ranks. */
 const ROLES = new Set(['DPS', 'Healer', 'Tank']);
 const BRACKETS = new Set(['raid', 'mplus']);
 // Exact host names only, never a suffix test: "evil-youtube.com" ends with "youtube.com".
@@ -36,6 +37,9 @@ export function validateCreatorPredictions(ledger, { specs = [], community, now 
     if (!dateOK(panel.date) || !dateOK(panel.capturedAt) || panel.date > panel.capturedAt || panel.capturedAt > now) errors.push(`${label}: invalid publication/capture dates`);
     if (!Array.isArray(panel.nativeOrder) || !panel.nativeOrder.length || panel.nativeOrder.some(v => typeof v !== 'string' || !v)
       || new Set(panel.nativeOrder).size !== panel.nativeOrder.length) errors.push(`${label}: needs the source's explicit native order`);
+    // A group the creator set beside the tiers ("Bugged") says nothing about strength: src/rankings.mjs gives it no place.
+    if (panel.unranked != null && (!Array.isArray(panel.unranked) || !panel.unranked.length || new Set(panel.unranked).size !== panel.unranked.length
+      || panel.unranked.some(v => !panel.nativeOrder?.includes(v)))) errors.push(`${label}: unranked must name groups of the native order`);
     if (!Array.isArray(panel.scope?.brackets) || !panel.scope.brackets.length || panel.scope.brackets.some(b => !BRACKETS.has(b))
       || !Array.isArray(panel.scope?.roles) || !panel.scope.roles.length || panel.scope.roles.some(r => !ROLES.has(r))) errors.push(`${label}: invalid bracket/role scope`);
     for (const field of ['brackets', 'roles', 'keys']) if (panel.scope?.[field] != null

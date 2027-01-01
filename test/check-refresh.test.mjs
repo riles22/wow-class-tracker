@@ -975,6 +975,7 @@ test("kept records: a lost opinion, note, bug, playstyle or set text is refused;
   const world = () => ({
     specs: ["Outlaw", "Subtlety"].map(spec => ({ class: "Rogue", spec, playstyle: { range: "Melee", mobility: 2 }, tierSet: { set2: "two", set4: "four", asOf: "2098-01-01", source: "a" } })),
     creatorTakes: { takes: [1, 2, 3, 4, 5].map(n => take(n)), metaNotes: [{ ...take(6), claim: undefined, note: "a note" }] },
+    creatorPredictions: { panels: ["first", "second"].map(id => ({ id, rows: ["Outlaw", "Subtlety"].map(spec => ({ key: "Rogue|" + spec, bracket: "mplus", tier: "S", supersededAtFreeze: false })) })) },
     knownBugs: { bugs: [{ id: "one", status: "open" }, { id: "two", status: "open" }] },
     ptrBuilds: { builds: [{ date: "2098-01-02", kind: "hotfix", realm: "live", highlights: ["Outlaw Rogue — Set 2-piece bonus changed."], specsAffected: ["Outlaw Rogue"] }] }
   });
@@ -984,6 +985,8 @@ test("kept records: a lost opinion, note, bug, playstyle or set text is refused;
   assert.deepEqual(errors(() => {}), []);
   one(w => { w.creatorTakes.takes.length = 1; }, /^removed records: 4 saved creator takes are gone: Ada on Outlaw Rogue, 2098-01-02; .*; and 1 more\. .*marked superseded, never deleted/);
   one(w => { w.creatorTakes.metaNotes = []; }, /^removed records: 1 saved meta notes are gone/);
+  one(w => { w.creatorPredictions.panels.shift(); }, /^removed records: 2 places in saved rankings are gone: Outlaw Rogue in first; Subtlety Rogue in first\. .*marked superseded, never deleted/);
+  one(w => { w.creatorPredictions.panels[1].rows.pop(); }, /^removed records: 1 places in saved rankings are gone: Subtlety Rogue in second\./);
   one(w => { w.knownBugs.bugs.pop(); }, /^removed records: 1 known bugs are gone: two\./);
   one(w => { w.knownBugs = null; }, /2 known bugs are gone/);
   one(w => { w.specs[1].playstyle.mobility = 3; }, /^playstyle changed: Subtlety Rogue\./);
@@ -996,6 +999,8 @@ test("kept records: a lost opinion, note, bug, playstyle or set text is refused;
     Object.assign(w.creatorTakes.takes[0], { superseded: true });
     Object.assign(w.creatorTakes.takes[1], { sentiment: "nerf", claim: "corrected", bracket: "raid" });
     w.creatorTakes.takes.push(take(7));
+    w.creatorPredictions.panels[0].rows[0].supersededAtFreeze = true;
+    w.creatorPredictions.panels.push({ id: "third", rows: [] });
     w.knownBugs.bugs[0].status = "fixed";
     w.specs[0].playstyle = { mobility: 2, range: "Melee" };
   }), []);

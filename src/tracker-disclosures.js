@@ -192,54 +192,59 @@ function nextLists(){
       && SPECS.some(s => s.ratings?.[b]?.[src.id] != null);
   }) })).filter(x => x.brackets.length);
 }
-/* Every place a creator gave a spec for the open cycle, read once a render. Equal places are stored as
-   their middle, so 8 shared by seven specs is a tie for 5th. A saved forecast stands beside the
-   rankings of its day. Where a creator writes an outlet's list, that list speaks for both (render.mjs). */
+/* Every place a creator gave a spec for the open cycle, read once a render from their whole rankings
+   (src/rankings.mjs says which count). Where a creator writes an outlet's list for a role, and it has
+   letters there, that list speaks for both (render.mjs). */
 let PLACES = new Map();
-const rankingsOf = n => ["raid", "mplus"].includes(n.bracket) ? [n.bracket] : ["raid", "mplus"];
 function readPlaces(){
   PLACES = new Map();
   if(!PHASE.ptr) return;
-  const roleOf = new Map(SPECS.map(s => [`${s.class}|${s.spec}`, s]));
-  const authors = new Set(nextLists().flatMap(l => (l.src.pages || []).filter(p => p.author && l.brackets.includes(p.bracket)).map(p => `${p.author}|${p.bracket}`)));
-  const placed = [...META_NOTES, ...CREATOR_TAKES].filter(n => n.listPlace && !n.superseded && takeEra(n) === "ptr"
-    && !(FROZEN_FC && n.date > FROZEN_FC.date) && !rankingsOf(n).every(b => authors.has(`${n.creator}|${b}`)) && roleOf.has(`${n.class}|${n.spec}`));
-  const list = n => `${n.creator}|${n.bracket}|${roleOf.get(`${n.class}|${n.spec}`).role}`;
-  const size = n => placed.filter(x => x.creator === n.creator).length;
-  placed.sort((a, b) => size(b) - size(a) || a.creator.localeCompare(b.creator));
-  for(const n of placed){
-    const key = `${n.class}|${n.spec}`, s = roleOf.get(key), { place, of } = n.listPlace;
-    const ties = placed.filter(x => list(x) === list(n) && x.listPlace.place === place).length;
-    PLACES.set(key, [...(PLACES.get(key) ?? []), { creator:n.creator, bracket:n.bracket, role:s.role, date:n.date, url:n.url, note:n.note ?? n.claim,
-      place, of, first:place - (ties - 1) / 2, tied:ties > 1, older:!!s.outlook?.latestTuning && n.date < s.outlook.latestTuning }]);
+  const specOf = new Map(SPECS.map(s => [`${s.class}|${s.spec}`, s]));
+  const next = nextLists();
+  const lists = RANKINGS.filter(r => !next.some(({ src, brackets }) => brackets.includes(r.bracket) && listPage(src, r.bracket, r.role)?.author === r.creator
+    && SPECS.some(s => s.role === r.role && s.ratings?.[r.bracket]?.[src.id] != null)));
+  const size = r => lists.filter(x => x.creator === r.creator).reduce((n, x) => n + x.places.length, 0);
+  for(const { places, ...list } of [...lists].sort((a, b) => size(b) - size(a) || a.creator.localeCompare(b.creator))) for(const p of places){
+    const key = `${p.class}|${p.spec}`, tuned = specOf.get(key)?.outlook?.latestTuning;
+    if(specOf.has(key)) PLACES.set(key, [...(PLACES.get(key) ?? []), { ...list, ...p, older:!!tuned && list.date < tuned }]);
   }
 }
 const allPlaces = () => [...PLACES.values()].flat();
 const olderPlaces = () => allPlaces().filter(p => p.older).length;
 // The places on screen: those of the ranking shown, and without the older ones if the reader left them out.
-const placesOf = (s, show = state.show) => (PLACES.get(`${s.class}|${s.spec}`) ?? []).filter(p => (show === "both" || rankingsOf(p).includes(show)) && !(state.fresh && p.older));
+const placesOf = (s, show = state.show) => (PLACES.get(`${s.class}|${s.spec}`) ?? []).filter(p => (show === "both" || p.bracket === show) && !(state.fresh && p.older));
+// A spec whose only places the reader left out was placed all the same, so its cell says what happened.
+const placeLeftOut = (s, show = state.show) => state.fresh && !placesOf(s, show).length && (PLACES.get(`${s.class}|${s.spec}`) ?? []).some(p => show === "both" || p.bracket === show);
+// Does a site's list for the coming patch rate the ranking on screen?
+const lettersShown = view => view.next.some(l => l.brackets.some(b => state.show === "both" || b === state.show));
 const nth = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 const placeWords = p => `${p.tied ? "tied " : ""}${nth(p.first)}`;
 const rankName = b => ({ raid:"raid", mplus:"M+" })[b] ?? "raid and M+";
 const monthDays = dates => { const d = [...new Set(dates)].sort(), a = fmtDate(d[0]), z = fmtDate(d.at(-1));
   return d.length < 2 ? a : `${a} to ${a.split(" ")[0] === z.split(" ")[0] ? z.split(" ")[1] : z}`; };
-// The one ranking every place and letter on screen is for, or null when they cover both.
-function othersBracket(view){
-  const bs = new Set([...view.next.flatMap(l => l.brackets), ...SPECS.flatMap(s => placesOf(s)).flatMap(rankingsOf)].filter(b => state.show === "both" || b === state.show));
+// The one ranking every place and letter on screen is for, or null when they cover both. Of one role, or of all.
+function othersBracket(view, role = null){
+  const peers = SPECS.filter(s => !role || s.role === role);
+  const lists = view.next.flatMap(l => l.brackets.filter(b => peers.some(s => Object.hasOwn(s.ratings?.[b] ?? {}, l.src.id))));
+  const bs = new Set([...lists, ...peers.flatMap(s => placesOf(s)).map(p => p.bracket)].filter(b => state.show === "both" || b === state.show));
   return bs.size === 1 ? [...bs][0] : null;
 }
-const othersLabel = view => { const b = othersBracket(view), what = !view.next.length ? "Creators' places" : SPECS.some(s => placesOf(s).length) ? "Letters and places" : "Letters";
+const othersLabel = view => { const b = othersBracket(view), what = !lettersShown(view) ? "Creators' places" : SPECS.some(s => placesOf(s).length) ? "Letters and places" : "Letters";
   return b ? `${what}, ${rankName(b)}` : what; };
 function othersHTML(s, view){
-  const alone = othersBracket(view), places = placesOf(s);
-  const letters = view.next.map(({ src, brackets }) => {
-    const own = brackets.filter(b => (state.show === "both" || b === state.show) && Object.hasOwn(s.ratings?.[b] ?? {}, src.id));
-    if(!own.length) return "";
-    return `<span>${esc(listName(src))} ${own.map(b => { const t = s.ratings[b][src.id];
-      return `${alone ? "" : `${rankName(b)} `}${t == null ? "TBD" : `<span class="sl" data-t="${esc(t)}">${esc(t)}</span>`}`; }).join(", ")}</span>`;
-  });
-  const said = places.map(p => `<span>${esc(p.creator)} ${alone ? "" : `${rankName(p.bracket)} `}<b>${esc(placeWords(p))}</b>${places.length === 1 ? ` of ${esc(p.of)}` : ""}${p.older ? ' <span class="older">older</span>' : ""}</span>`);
-  return [...letters, ...said].filter(Boolean).join(", ") || '<span class="none">not ranked yet</span>';
+  /* One line a ranking. Which one is left out when the column's heading says it. A role's heading can say
+     it too, and how long the lists are (placesHeading, which reads the whole role as this does), but a
+     phone has no such heading, so there the words stay. */
+  const alone = othersBracket(view), byRole = state.group === "role";
+  const label = b => alone ? "" : `<i${byRole && othersBracket(view, s.role) ? ' class="inhead"' : ""}>${b === "raid" ? "Raid" : "M+"}: </i>`;
+  const outOf = byRole && sameLength(SPECS.filter(x => x.role === s.role).flatMap(x => placesOf(x)));
+  return ["raid", "mplus"].filter(b => state.show === "both" || b === state.show).map(b => {
+    const letters = view.next.filter(l => l.brackets.includes(b) && Object.hasOwn(s.ratings?.[b] ?? {}, l.src.id)).map(({ src }) => { const t = s.ratings[b][src.id];
+      return `${esc(listName(src))} ${t == null ? "TBD" : `<span class="sl" data-t="${esc(t)}">${esc(t)}</span>`}`; });
+    const places = placesOf(s, b);
+    const said = [...letters, ...places.map(p => `${esc(p.creator)} <b>${esc(placeWords(p))}</b>${places.length === 1 ? `<i${outOf ? ' class="inhead"' : ""}> of ${esc(p.of)}</i>` : ""}${p.older ? ' <span class="older">older</span>' : ""}`)];
+    return said.length ? `<div>${label(b)}${said.map((x, i) => `<span>${x}${i < said.length - 1 ? "," : ""}</span>`).join(" ")}</div>` : "";
+  }).join("") || `<span class="none">${placeLeftOut(s) ? "older place left out" : `not placed${FROZEN_FC ? "" : " yet"}`}</span>`;
 }
 /* The estimate as a sum: where it starts, what each kind of evidence adds, and where it ends. The terms
    are the ones the forecast itself reports (basis in render.mjs), so they add up to the score. A record
@@ -275,10 +280,11 @@ function whoRankedHTML(s){
   const letters = lists.flatMap(({ src, brackets }) => brackets.filter(b => s.ratings?.[b]?.[src.id] != null).map(b => { const page = listPage(src, b, s.role);
     return `<p><b>${esc(listName(src))}</b> ${BRACKET_NAMES[b]} <span class="sl" data-t="${esc(s.ratings[b][src.id])}">${esc(s.ratings[b][src.id])}</span>, <a href="${esc(safeHref(page?.url || src.url))}" target="_blank" rel="noopener">${esc(srcDate(src, b, s.role) || "its list")}</a></p>`; }));
   const many = { DPS:"DPS specs", Healer:"healers", Tank:"tanks" }[s.role] ?? "specs";
+  const linked = (url, words) => url ? `<a href="${esc(safeHref(url))}" target="_blank" rel="noopener">${esc(words)}</a>` : esc(words);
   const places = (PLACES.get(`${s.class}|${s.spec}`) ?? []).map(p =>
-    `<p><b>${esc(p.creator)}</b> ${esc(placeWords(p))} of ${esc(p.of)} ${esc(many)} in ${rankingsOf(p).map(b => BRACKET_NAMES[b]).join(" and ")}, <a href="${esc(safeHref(p.url))}" target="_blank" rel="noopener">video of ${esc(fmtDate(p.date))}</a>${p.older ? ' <span class="seasontag old">from before its latest tuning</span>' : ""}</p>`);
+    `<p><b>${esc(p.creator)}</b> ${esc(placeWords(p))} of ${esc(p.of)} ${esc(many)} in ${BRACKET_NAMES[p.bracket]}, ${linked(p.url, `video of ${fmtDate(p.date)}`)}${p.later ? `, ${linked(p.later.url, `newer comment ${fmtDate(p.later.date)}`)}` : ""}${p.older ? ' <span class="seasontag old">from before its latest tuning</span>' : ""}</p>`);
   const missing = TIER_SOURCES.filter(src => !isPtrSource(src.id) && !have.has(src.id)).map(src => src.name);
-  return [...letters, ...places].join("") + (letters.length + places.length ? "" : `<p>Nobody we follow has placed this spec for ${esc(FC_PATCH)} yet.</p>`)
+  return [...letters, ...places].join("") + (letters.length + places.length ? "" : `<p>No ${esc(FC_PATCH)} ranking we list ${FROZEN_FC ? `up to ${esc(fmtDate(FROZEN_FC.date))}, when our forecast was saved, places this spec` : "places this spec yet"}.</p>`)
     + (missing.length ? `<p><small>No ${esc(FC_PATCH)} list yet from ${esc(listedAnd(missing))}.</small></p>` : "");
 }
 /* What Blizzard's notes did to it so far. The estimate does not read them (they say what changed, not
@@ -290,11 +296,15 @@ function tuningWords(s){
   const against = (moves.includes(1) && nerfs > buffs) || (moves.includes(-1) && buffs > nerfs);
   return `<p><b>Blizzard's ${esc(FC_PATCH)} notes so far:</b> ${[n(buffs, "buff"), n(nerfs, "nerf")].filter(Boolean).join(" and ")}.${against ? " Our estimate points the other way. It does not count tuning lines, because they say what changed and not where the spec ends up." : ""}</p>`;
 }
-// Over one role's column: whose ranking it is, or how long the lists are when several people made one.
-function placesHeading(members){
-  const ps = members.flatMap(s => placesOf(s)), who = new Set(ps.map(p => p.creator)), of = new Set(ps.map(p => p.of));
-  if(!ps.length) return "";
-  return esc(`${who.size === 1 ? [...who][0] : of.size === 1 ? `place out of ${[...of][0]}` : `${who.size} creators`}, ${monthDays(ps.map(p => p.date))}`);
+/* Over one role's column: whose ranking it is, or how long the lists are when several people made one,
+   and of raid or M+ when the column holds both and this role only one. It speaks for the whole role,
+   also while a search or a filter shows part of it, because the cells leave out what it says. */
+const sameLength = ps => new Set(ps.map(p => p.creator)).size > 1 && new Set(ps.map(p => p.of)).size === 1;
+function placesHeading(role, view){
+  const ps = SPECS.filter(s => s.role === role).flatMap(s => placesOf(s)), who = new Set(ps.map(p => p.creator));
+  const only = othersBracket(view) ? null : othersBracket(view, role);
+  if(!ps.length) return only ? `All in ${rankName(only)}` : "";
+  return esc(`${who.size === 1 ? [...who][0] : sameLength(ps) ? `place out of ${ps[0].of}` : `${who.size} creators`}${only ? ` in ${rankName(only)}` : ""}, ${monthDays(ps.map(p => p.date))}`);
 }
 /* The forecast's own source line: who has ranked the patch, for what, and which of the live table's
    sites have not. A site that is missing here is not late: nobody has published for it yet. */
@@ -305,20 +315,29 @@ function renderOthersNote(view){
   const by = new Map();
   for(const p of allPlaces()) by.set(p.creator, [...(by.get(p.creator) ?? []), p]);
   const roles = [["DPS", "DPS", "DPS"], ["Healer", "healer", "healers"], ["Tank", "tank", "tanks"]];
+  const covered = new Set([...view.next.flatMap(l => l.brackets), ...allPlaces().map(p => p.bracket)]);
   const creators = [...by].map(([name, ps]) => {
-    const count = roles.map(([r, one, many]) => { const n = ps.filter(p => p.role === r).length; return n ? `${n} ${n === 1 ? one : many}` : ""; }).filter(Boolean);
+    const count = ["raid", "mplus"].map(b => {
+      const said = roles.map(([r, one, many]) => { const n = ps.filter(p => p.role === r && p.bracket === b).length; return n ? `${n} ${n === 1 ? one : many}` : ""; }).filter(Boolean);
+      return said.length ? `${said.join(", ")}${covered.size > 1 ? ` in ${rankName(b)}` : ""}` : "";
+    }).filter(Boolean);
     return `<span class="ow"><b>${esc(name)}</b><span class="owc"> ${esc(count.join(", "))}, ${esc(monthDays(ps.map(p => p.date)))}</span></span>`;
   });
   const lists = view.next.map(({ src, brackets }) => { const dates = (src.pages || []).filter(p => brackets.includes(p.bracket) && !p.ancillary).map(p => p.published ?? p.snapshot).filter(Boolean);
     return `<span class="ow"><b>${esc(listName(src))}</b> ${brackets.map(rankName).join(" and ")}${dates.length ? `, ${esc(monthDays(dates))}` : ""}</span>`; });
   const have = new Set(view.next.map(l => publisherOf(l.src.id)));
   const missing = TIER_SOURCES.filter(src => !isPtrSource(src.id) && !have.has(src.id)).map(src => src.name);
-  const covered = new Set([...view.next.flatMap(l => l.brackets), ...allPlaces().flatMap(rankingsOf)]);
-  const gaps = ["raid", "mplus"].filter(b => !covered.has(b)).map(rankName);
-  const patch = esc(FC_PATCH);
+  // Role by role: a ranking of the raid healers says nothing of raid damage.
+  const ranked = (b, r) => allPlaces().some(p => p.bracket === b && p.role === r)
+    || view.next.some(({ src, brackets }) => brackets.includes(b) && SPECS.some(s => s.role === r && s.ratings?.[b]?.[src.id] != null));
+  const gaps = ["raid", "mplus"].flatMap(b => { const open = roles.filter(([r]) => !ranked(b, r)); return open.length === roles.length ? [rankName(b)] : open.map(([, , many]) => `${rankName(b)} ${many}`); });
+  const patch = esc(FC_PATCH), open = [gaps.slice(0, -1).join(", "), gaps.at(-1)].filter(Boolean).join(" or ");
+  // A saved forecast stands beside the rankings of its own day, so "yet" would speak of today.
+  const none = FROZEN_FC ? `When our forecast was saved, ${esc(fmtDate(FROZEN_FC.date))}, we had no ${patch} ranking of ${open}.` : `We have no ${patch} ranking of ${open} yet.`;
   host.innerHTML = (lists.length || creators.length
       ? `<p><b>Who has ranked ${patch}:</b> ${[...lists, ...creators].join(" ")}${creators.length && covered.size === 1 ? ` <span class="ow">All in ${rankName([...covered][0])}.</span>` : ""}</p>` : "")
-    + `<p>${missing.length ? `<b>No ${patch} list yet:</b> ${esc(listedAnd(missing))}.` : ""}${gaps.length ? ` Nobody has ranked ${gaps.join(" or ")} for ${patch} yet.` : ""}</p>`;
+    + `<p>${missing.length ? `<b>No ${patch} list yet:</b> ${esc(listedAnd(missing))}.` : ""}${gaps.length ? ` ${none}` : ""}</p>`
+    + `<p class="owhy">We list rankings of at least half a role, by creators we follow for that role. Our estimate also reads opinions on single specs.</p>`;
 }
 const FORECAST_REPORT = META.forecastReport ?? null;
 {

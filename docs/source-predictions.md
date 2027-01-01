@@ -94,6 +94,15 @@ the complete native ordering used by the panel. A missing or conditional placeme
 `tier: null` with `reason`; a conditional claim also records `conditional: true`. Do not
 combine several videos into one undated opinion or supply missing placements from memory.
 
+Since 2026-12-31 the forecast's "Ranked by others" column shows these rankings too
+(`src/rankings.mjs`, display only). It takes each creator's newest panel for a role and bracket in
+the open cycle, when the panel has no `scope.keys`, places at least half of the role, and its author
+is followed for that role: a general creator, or registered for one of its specs. `scope.keys` marks a
+panel that holds only some of the specs its author ranked, or a ranking inside one class. So capture every
+spec of such a role, also those outside the author's entry. `unranked` names the groups of
+`nativeOrder` that stand beside the tiers, such as "Bugged": their specs get no place. Leave a role
+the author is not followed for out of the panel, and say so in `scopeNote`.
+
 Ordinary snapshots now save raw publisher letters, scales, registry/page dates and season
 policy alongside their consensus. Future owner-declared freezes also save those receipts and
 creator panels captured by that date for the declared target season. Equivalent freeze retries

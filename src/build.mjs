@@ -13,6 +13,7 @@ import { displayedLivePatch, NEXT_PATCH } from "./normalize.mjs";
 import { entryHeadline, latestVideo, pageOpinions } from "./opinions.mjs";
 import { forecastPatchOf } from "./digest.mjs";
 import { listScenario, tierListLimits } from "./source-reliability.mjs";
+import { cycleRankings } from "./rankings.mjs";
 import { NOT_FOUND_PAGE, notFoundHTML } from "./not-found-page.mjs";
 import { gradeContext, movesFrom } from "./grade-context.mjs";
 import { renderSeasonArchive } from "./render-season-archive.mjs";
@@ -361,6 +362,7 @@ export async function build(root = ROOT) {
   const pagePayload = publicationPayload(payload);
   const freshness = JSON.parse(await readFile(path.join(root, "data", "required-sources.json"), "utf8"));
   pagePayload.listScenario = listScenario(freshness, pagePayload);
+  pagePayload.rankings = cycleRankings(data, { until: payload.meta.frozenForecast?.date ?? null });
   // "N sources behind" judges a list by the same limit as the switch beside it (audit
   // 2026-12-21, A6): one 14-day rule for all called a list published 21 days ago behind.
   const limits = tierListLimits(freshness);

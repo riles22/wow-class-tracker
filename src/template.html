@@ -710,7 +710,7 @@ try {
     --raid:[ranks raid] var(--line); --mplus:[mplus] var(--line)
   }
   /* 114px holds "medium confidence". The rest leaves room for every column from 1060px up. */
-  .matrix[data-forecast]{--spec:minmax(154px,1fr); --now:38px; --line:var(--now,) 72px 114px; --others:[others] minmax(150px,176px)}
+  .matrix[data-forecast]{--spec:minmax(154px,1fr); --now:38px; --line:var(--now,) 72px 114px; --others:[others] minmax(150px,200px)}
   .matrix[data-forecast]:not([data-group="role"]){--spec:minmax(140px,1fr); --now:34px; --line:var(--now,) 66px 114px}
   .matrix[data-forecast]:not([data-show="both"]){--now:80px; --line:var(--now,) 110px 170px; --others:[others] 230px}
   .matrix:not([data-others]){--others:initial !important}
@@ -755,6 +755,7 @@ try {
     .ovl, .gdates{display:none}
     .tiercell, .sl, .nowl, .fcnote{justify-self:center}
     .others, .gplace{padding-inline:5px}
+    .others .inhead{display:none}
     .matrix:not([data-forecast]) .tiercell{margin-left:10px}
   }
   /* Between a phone and a wide window the class (and the role) stands under the name. */
@@ -825,7 +826,10 @@ try {
   /* What anyone else has published for the coming patch, in their own words: places and letters. */
   .others{font:12px/1.4 var(--body); color:var(--ink-dim); text-align:center; min-width:0}
   .others b{font-weight:600; color:var(--ink)}
-  .others > span{white-space:nowrap}
+  /* One name and its place stay on one line where they fit, and wrap inside the column where they do not. */
+  .others div > span{display:inline-block; max-width:100%; overflow-wrap:anywhere}
+  .others :is(b, .none){white-space:nowrap}
+  .others i{font-style:normal}
   .others .sl{font-size:12.5px}
   .others .older{color:var(--gold)}
   .head{
@@ -1881,6 +1885,8 @@ const CREATOR_TAKES = (DATA.creatorTakes && DATA.creatorTakes.takes) || [];
    creator's newest bracket-scoped read is one input to our own forecast, named in
    that forecast's basis string. */
 const META_NOTES = (DATA.creatorTakes && DATA.creatorTakes.metaNotes) || [];
+/* Whole rankings of a role for the coming patch (src/rankings.mjs). Display only. */
+const RANKINGS = DATA.rankings || [];
 /* Known bugs (2026-12-06): display only — the drawer section and the row's BUG mark. */
 const KNOWN_BUGS = DATA.knownBugs || [];
 const TIER_SOURCES = SOURCES.filter(s => s.kind === "tier-list");
@@ -3398,7 +3404,8 @@ function sortList(list, by = state.sort, group = state.group, show = state.show)
   } else if(by==="places"){
     // Share of the list above the spec, so a tank list of 6 and a damage list of 24 can stand together.
     const at = new Map(arr.map(s => { const ps = placesOf(s, show); return [s, ps.length ? ps.reduce((n,p)=>n+(p.place-.5)/p.of,0)/ps.length : 2]; }));
-    arr.sort((a,b)=> at.get(a)-at.get(b) || (overallOf(b) ?? -1)-(overallOf(a) ?? -1) || a.class.localeCompare(b.class) || a.spec.localeCompare(b.spec));
+    const score = s => show === "both" ? overallOf(s) ?? -1 : ratingFor(s, show).score; // the one on screen
+    arr.sort((a,b)=> at.get(a)-at.get(b) || score(b)-score(a) || a.class.localeCompare(b.class) || a.spec.localeCompare(b.spec));
   } else if(by==="overall"){
     // Combined Raid+M+ ordering under the ACTIVE lens (consensus / one source / our
     // projection): mean of the bracket scores that exist, so a spec rated in only one
@@ -3618,7 +3625,7 @@ function viewColumns(){
      lists were counted for, and the forecast its own patch and, once saved, the day it was saved. */
   const qual = !forecast ? PHASE.liveLabel : `${FC_PATCH} forecast${FROZEN_FC ? ` — saved ${FROZEN_FC.date}` : ""}`;
   const view = { forecast, quals:{ raid:qual, mplus:qual }, lists:forecast ? [] : liveLists(), next:forecast ? nextLists() : [] };
-  view.others = forecast && (view.next.length > 0 || SPECS.some(s=>placesOf(s).length));
+  view.others = forecast && (lettersShown(view) || SPECS.some(s=>placesOf(s).length));
   // On a phone each card carries the headings, because the header row is not there.
   const late = src => ["raid","mplus"].some(b=>listOutdated(src, b, "All") || listOutdated(src, b, state.role));
   view.labels = `<span class="slabels" aria-hidden="true"><i class="mqual" style="font-style:normal">${esc(forecast ? FC_PATCH : PHASE.liveLabel)}</i>${forecast
@@ -3655,7 +3662,7 @@ function groupHTML(group, members, view, usual){
   const title = `<div class="gt"><span role="heading" aria-level="2">${esc(group)}</span><span>${members.length} spec${members.length === 1 ? "" : "s"}</span>${
     role ? `<a href="roles/${esc(role.toLowerCase())}.html">Live ${esc(role)} tier list →</a>` : ""}</div>`;
   if(!role) return `<div class="grouphdr">${title}</div>`;
-  if(view.forecast) return `<div class="grouphdr">${title}${groupConfidence(usual)}${view.others ? `<span class="gplace">${placesHeading(members)}</span>` : ""}</div>`;
+  if(view.forecast) return `<div class="grouphdr">${title}${groupConfidence(usual)}${view.others ? `<span class="gplace">${placesHeading(role, view)}</span>` : ""}</div>`;
   const late = (src, b) => listOutdated(src, b, role) ? " old" : "";
   const dates = ["raid","mplus"].map(b=>`<span class="gd gdl" data-b="${b}">list dated</span>${
     view.lists.map(src=>`<span class="gd${late(src,b)}${finalVote(src,b,role) ? " fin" : ""}" data-b="${b}">${esc(listDateWords(src, b, role)).replace(/ (\d+)$/, "&nbsp;$1")}</span>`).join("")}`).join("");
@@ -5572,7 +5579,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
     if(!cycleColsOn()) return [bugs];
     return [
       ...(SPECS.some(s => shownPlaces(s).length) ? [{ key:"places", label:"Creators' places", chip:{ text:"on "+L, cls:"ptr", tip:`Rankings of the ${L} by video creators` },
-        tip:`Where video creators put the spec in their own ${L} rankings, and how many specs they ranked. Never turned into a letter here.` }] : []),
+        tip:`Where video creators put the spec in their own ${L} rankings of at least half a role, and how many specs they ranked. Never turned into a letter here.` }] : []),
       { key:"takes", label:"Expert takes", chip:{ text:"on "+L, cls:"ptr", tip:`Opinions about the ${L}, not about the live season` },
         tip:`Takes on the ${L} from the specialists we follow, counted by what each says: buff, nerf, mixed or neutral. Opinion, cited in the spec's card; it never feeds a tier list letter.` },
       { key:"notes", label:L+" notes",
@@ -5597,7 +5604,7 @@ function openSpecFromOverlay(cls, spec, keepEra=false, comparison=null){
   function cycleCell(s, key){
     if(key === "places"){
       const said = shownPlaces(s), several = new Set(allPlaces().map(p => p.bracket)).size > 1;
-      if(!said.length) return { score:null, html:'<span class="all-none">not ranked</span>' };
+      if(!said.length) return { score:null, html:`<span class="all-none">${placeLeftOut(s, A.bracket) ? "older place left out" : "not placed"}</span>` };
       return { score:-said.reduce((n, p) => n + (p.place - .5) / p.of, 0) / said.length,
         html:said.map(p => `${esc(p.creator)} <b>${esc(placeWords(p))}</b> of ${esc(p.of)}${several && A.bracket === "both" ? ` in ${rankName(p.bracket)}` : ""}`).join("<br>") };
     }

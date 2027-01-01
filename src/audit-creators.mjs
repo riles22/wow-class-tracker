@@ -19,6 +19,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expertRead, latestSpecTuning, takeInBracket, PHASES, PROJECTION_VERSION, EXPERT_QUORUM } from "./render.mjs";
+import { listsNotShown } from "./rankings.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const j = f => JSON.parse(readFileSync(path.join(ROOT, f), "utf8"));
@@ -117,6 +118,11 @@ for (const bracket of ["raid", "mplus"]) {
     }
   }
 }
+
+/* MED — the page's "Ranked by others" reads the saved rankings, so a list that only its takes hold is
+   missing there, or an older one still stands for it. */
+for (const l of listsNotShown({ creatorTakes: tk, creatorPredictions: j("data/creator-predictions.json"), specs, community }))
+  add("MED", "ranking", `${l.creator}: the page does not show the ${l.role} ${l.bracket} list of ${l.date}; save all of it as a panel in data/creator-predictions.json`);
 
 /* MED — reference-only entries whose link is a video platform: a possibly-lost lane. */
 for (const c of creators)

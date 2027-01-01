@@ -608,7 +608,7 @@ ui("with one ranking on screen no empty column is left, and the words are about 
     return getComputedStyle(el).gridTemplateColumns.replace(/\[[^\]]*\]/g, " ").trim().split(/\s+/).length !== cells(el).length;
   }).length);
   for (const nobody of [false, true]) {
-    if (nobody) await page.evaluate(() => { META_NOTES.length = 0; CREATOR_TAKES.length = 0; });
+    if (nobody) await page.evaluate(() => { RANKINGS.length = 0; });
     for (const source of forecast ? ["consensus", "projection"] : ["consensus"]) for (const show of ["both", "raid", "mplus"]) {
       await pickSource(page, source);
       await page.locator(`#showseg [data-show="${show}"]`).click();
@@ -674,18 +674,26 @@ ui("orders and links hold when the ranking, the grouping or the page around them
     assert.deepEqual(await page.evaluate(() => [state.source, state.era]), ["consensus", "both"]);
   }
   if (meta.frozenForecast) return;
+  await clearNextLists(page);
   // The creators' order gives way where they ranked nothing, and a link to it opens on it.
-  const plant = bracket => page.evaluate(bracket => { META_NOTES.length = 0; CREATOR_TAKES.length = 0;
+  const plant = (...brackets) => page.evaluate(brackets => { RANKINGS.length = 0;
     const s = SPECS.find(s => s.role === "Tank");
-    META_NOTES.push({ class: s.class, spec: s.spec, creator: "One", bracket, date: "2030-01-06", patchContext: PHASE.ptr.marker, note: "x", url: "https://youtu.be/fixture", listPlace: { place: 1, of: 6 } });
-    setView(true); state.show = "both"; state.sort = "places"; syncControls(); render(); }, bracket);
+    for (const bracket of brackets) RANKINGS.push({ creator: "One", bracket, role: "Tank", date: "2030-01-06", of: 6, places: [{ class: s.class, spec: s.spec, url: "https://youtu.be/fixture", first: 1, tied: false, place: 1 }] });
+    setView(true); state.show = "both"; state.sort = "places"; syncControls(); render(); }, brackets);
   await plant("mplus");
   await page.locator('#showseg [data-show="raid"]').click();
   assert.equal(await page.evaluate(() => state.sort), "raid");
-  // One ranking for both raid and M+ is said to be both, and stands in both.
-  await plant("both");
+  // Specs without a place follow the score on screen, not the average of raid and M+.
+  await plant("raid");
+  await page.locator('#showseg [data-show="raid"]').click();
+  const scores = await page.evaluate(() => sortList(SPECS, "places", "rank", "raid").filter(s => !placesOf(s).length).map(s => ratingFor(s, "raid").score));
+  assert.deepEqual(scores, [...scores].sort((a, b) => b - a));
+  // A creator who ranked a role for raid and for M+ is said to have done both, and stands in both.
+  await plant("raid", "mplus");
   const said = (await page.locator("#others-note").textContent()).replace(/\s+/g, " ");
-  assert.doesNotMatch(said, /All in|Nobody has ranked/);
+  assert.match(said, /One 1 tank in raid, 1 tank in M\+, Jan 6/);
+  assert.match(said, /We have no \S+ ranking of raid DPS, raid healers, M\+ DPS or M\+ healers yet\./, "the roles nobody ranked, and not the one somebody did");
+  assert.doesNotMatch(said, /All in/);
   for (const show of ["raid", "mplus"]) {
     await page.locator(`#showseg [data-show="${show}"]`).click();
     assert.equal(await page.evaluate(() => state.sort), "places", show);
@@ -1545,7 +1553,7 @@ ui("a list for the coming patch stands in the forecast under its own name, and n
   if (phases.ptr && !phases.ptrSunset) {
     await pickSource(page, "projection");
     const row = page.locator(`.row[data-idx="${index}"]`);
-    assert.match(await row.locator(".others").innerText(), /(?:^|, )Fixture list (?:raid )?D/, "its own letter, under its own name");
+    assert.match(await row.locator(".others").innerText(), /(?:^|: |, )Fixture list D/, "its own letter, under its own name");
     assert.match(await page.locator("#others-note").textContent(), /Who has ranked .*Fixture list raid, Jan 1/);
     for (const other of await page.locator(`.row:not([data-idx="${index}"]) .others`).allInnerTexts()) assert.doesNotMatch(other, /Fixture list/, "a spec the list leaves out says nothing of it");
     assert.doesNotMatch(await page.locator("#others-note").innerText(), /No .* list yet: Fixture/);
@@ -1562,30 +1570,36 @@ ui("a list for the coming patch stands in the forecast under its own name, and n
   assert.equal(shown, words[feeding], "the derived tier-list count matches the consensus composition");
 });
 
+/* The places a test plants stand alone: a site that has published for the coming patch prints its letters
+   first, and ordinary data can hold one any day. */
+const clearNextLists = page => page.evaluate(() => { for (const { src, brackets } of nextLists()) for (const s of SPECS) for (const b of brackets) delete s.ratings?.[b]?.[src.id]; });
+
 /* Who has ranked the coming patch, and who has not (owner request 2026-12-29: "ptr tier lists that are
    not available yet or tier lists that are outdated we can say that and filter them"). */
 ui("the forecast says who has ranked the coming patch, which sites have not, and can leave older rankings out", async (page, t) => {
   const { phases, frozenForecast } = payload().meta;
   if (!phases.ptr || phases.ptrSunset || frozenForecast) return t.skip("no open cycle, or its forecast is saved");
+  await clearNextLists(page);
   const plan = await page.evaluate(() => {
-    META_NOTES.length = 0; CREATOR_TAKES.length = 0;
+    RANKINGS.length = 0;
     const [a, b, c, d] = SPECS.filter(s => s.role === "DPS");
-    const note = (s, creator, place, of, date) => META_NOTES.push({ class: s.class, spec: s.spec, creator, bracket: "mplus", date, patchContext: PHASE.ptr.marker, note: "x", url: "https://youtu.be/fixture", listPlace: { place, of } });
+    const place = (s, first, ties = 1) => ({ class: s.class, spec: s.spec, url: "https://youtu.be/fixture", first, tied: ties > 1, place: first + (ties - 1) / 2 });
     for (const s of [a, b, c, d]) s.outlook = { ...s.outlook, latestTuning: "2030-01-05" };
-    note(a, "Newer", 1, 4, "2030-01-06"); note(b, "Newer", 2.5, 4, "2030-01-06"); note(c, "Newer", 2.5, 4, "2030-01-06");
-    note(a, "Older", 3, 4, "2030-01-02");
+    RANKINGS.push({ creator: "Older", bracket: "mplus", role: "DPS", date: "2030-01-02", of: 5, places: [place(a, 3)] },
+      { creator: "Newer", bracket: "mplus", role: "DPS", date: "2030-01-06", of: 4, places: [place(a, 1), place(b, 2, 2), place(c, 2, 2)] });
     setView(true); state.sort = "places"; syncControls(); render();
     return [a, b, c, d].map(s => SPECS.indexOf(s));
   });
   const others = i => page.locator(`.row[data-idx="${plan[i]}"] .others`).innerText();
   assert.deepEqual([await others(0), await others(1), await others(2), await others(3)],
-    ["Newer 1st, Older 3rd older", "Newer tied 2nd of 4", "Newer tied 2nd of 4", "not ranked yet"]);
+    ["Newer 1st, Older 3rd older", "Newer tied 2nd of 4", "Newer tied 2nd of 4", "not placed yet"]);
   const order = await page.locator("#matrix > .row").evaluateAll(rows => rows.map(r => +r.dataset.idx));
   assert.deepEqual(new Set(order.slice(0, 3)), new Set(plan.slice(0, 3)), "sorted by those places, the ranked specs lead");
   const said = (await page.locator("#others-note").textContent()).replace(/\s+/g, " ");
   assert.match(said, /Who has ranked .*Newer 3 DPS, Jan 6 .*Older 1 DPS, Jan 2/);
   assert.match(said, /All in M\+\./);
-  assert.match(said, /Nobody has ranked raid for /);
+  assert.match(said, /We have no \S+ ranking of raid, M\+ healers or M\+ tanks yet\./);
+  assert.match(said, /We list rankings of at least half a role, by creators we follow for that role\./, "and who counts is said on the page");
   const sites = await page.evaluate(() => TIER_SOURCES.filter(s => !isPtrSource(s.id)).map(s => s.name));
   for (const site of sites) assert.ok(said.split("list yet:")[1].includes(site), site + " has published nothing for it, and the page says so");
   const filter = page.locator("#exclude-outdated");
@@ -1593,6 +1607,65 @@ ui("the forecast says who has ranked the coming patch, which sites have not, and
   await page.locator("label:has(#exclude-outdated)").click();
   assert.equal(await filter.isChecked(), true);
   assert.equal(await others(0), "Newer 1st of 4", "a ranking from before the spec's latest tuning leaves");
+  await page.evaluate(() => { RANKINGS[1].places.shift(); render(); });
+  assert.deepEqual([await others(0), await others(3)], ["older place left out", "not placed yet"], "and a spec it placed is not called unplaced");
+});
+
+/* Owner decision 2026-12-31: the places come from whole rankings (src/rankings.mjs). The day it was made, the
+   page said nobody had ranked raid while a raid ranking of the healers was on file. */
+ui("raid and M+ rankings stand apart, in the row, its role's heading and the card", async (page, t) => {
+  const { phases, frozenForecast } = payload().meta;
+  if (!phases.ptr || phases.ptrSunset || frozenForecast) return t.skip("no open cycle, or its forecast is saved");
+  await clearNextLists(page);
+  const at = await page.evaluate(() => {
+    RANKINGS.length = 0;
+    const of = role => SPECS.filter(s => s.role === role), [healer, other] = of("Healer"), [tank] = of("Tank");
+    const list = (creator, bracket, s, more) => ({ creator, bracket, role: s.role, date: "2030-01-06", of: 6, places: [{ class: s.class, spec: s.spec, url: "https://youtu.be/fixture", first: 1, tied: false, place: 1, ...more }] });
+    RANKINGS.push(list("Raider", "raid", healer, { later: { date: "2030-01-09", url: "https://youtu.be/later" } }), list("Keys", "mplus", healer), list("Keys", "mplus", tank));
+    setView(true); state.show = "both"; syncControls(); render();
+    return [healer, other, tank].map(s => SPECS.indexOf(s));
+  });
+  const words = async i => (await page.locator(`.row[data-idx="${at[i]}"] .others`).innerText()).replace(/\s+/g, " ").trim();
+  const heading = role => page.locator("#matrix .grouphdr").filter({ hasText: `Live ${role} tier list` }).locator(".gplace").innerText();
+  assert.deepEqual([await words(0), await words(1), await words(2)], ["Raid: Raider 1st M+: Keys 1st", "not placed yet", "Keys 1st of 6"]);
+  assert.match(await heading("Healer"), /^place out of 6, Jan 6$/, "both lists are as long, so the cells need not say it");
+  assert.match(await heading("Tank"), /^Keys in M\+, Jan 6$/, "the heading names the one ranking, so the cells need not");
+  assert.match((await page.locator("#others-note").textContent()).replace(/\s+/g, " "), /We have no \S+ ranking of raid DPS, raid tanks or M\+ DPS yet\./);
+  // A phone has no role heading, and other groupings have none about places: there every cell says all of it.
+  await resizeTo(page, 375, 812);
+  assert.deepEqual([await words(0), await words(2)], ["Raid: Raider 1st of 6 M+: Keys 1st of 6", "M+: Keys 1st of 6"]);
+  await resizeTo(page, 1440);
+  await page.locator('#groupseg button[data-g="rank"]').evaluate(el => el.click());
+  assert.deepEqual([await words(0), await words(2)], ["Raid: Raider 1st of 6 M+: Keys 1st of 6", "M+: Keys 1st of 6"]);
+  const card = await page.evaluate(i => new DOMParser().parseFromString(whoRankedHTML(SPECS[i]), "text/html").body.innerHTML, at[0]);
+  assert.match(card, /<b>Raider<\/b> 1st of 6 healers in Raid, <a href="https:\/\/youtu\.be\/fixture"[^>]*>video of Jan 6<\/a>, <a href="https:\/\/youtu\.be\/later"[^>]*>newer comment Jan 9<\/a>/);
+  assert.match(await page.evaluate(i => whoRankedHTML(SPECS[i]), at[1]), /No \S+ ranking we list places this spec yet\./);
+  /* A site's list whose author also ranked specs: it speaks for both in the roles it has letters for, and
+     in no other. A role with letters alone still has a heading that says of which ranking they are. */
+  await page.locator('#groupseg button[data-g="role"]').evaluate(el => el.click());
+  const index = await page.evaluate(() => {
+    const list = (role, s) => ({ creator: "Author", bracket: "mplus", role, date: "2030-01-06", of: 6, places: [{ class: s.class, spec: s.spec, url: "https://youtu.be/fixture", first: 1, tied: false, place: 1 }] });
+    const dps = SPECS.find(s => s.role === "DPS"), tank = SPECS.find(s => s.role === "Tank");
+    RANKINGS.splice(1, RANKINGS.length, list("DPS", dps), list("Tank", tank));
+    TIER_SOURCES.push({ ...TIER_SOURCES[0], id: "fixture-ptr", name: "Fixture list (PTR)", era: "ptr", pages: ["DPS", "Tank"].map(role => ({ bracket: "mplus", role, author: "Author", url: "https://www.icy-veins.com/x", snapshot: "2030-01-02" })) });
+    PTR_TIER_IDS.add("fixture-ptr");
+    (dps.ratings.mplus ??= {})["fixture-ptr"] = "A";
+    render();
+    return [dps, tank].map(s => SPECS.indexOf(s));
+  });
+  const cell = async i => (await page.locator(`.row[data-idx="${index[i]}"] .others`).innerText()).replace(/\s+/g, " ").trim();
+  assert.deepEqual([await cell(0), await cell(1)], ["Fixture list A", "Author 1st of 6"]);
+  assert.equal(await heading("DPS"), "All in M+");
+  await page.locator('#showseg [data-show="raid"]').click();
+  assert.match(await page.locator("#matrix > .head").innerText(), /Creators' places, raid/i, "a list for M+ alone puts no letters beside the raid ranking");
+  await page.locator('#showseg [data-show="both"]').click();
+  await page.evaluate(() => { RANKINGS.splice(1); render(); });
+  // A long name wraps inside its column. Once one could not, and pushed the whole row past the table.
+  await page.evaluate(() => { for (const r of RANKINGS) { r.creator = "Averylongcreatorname " + r.creator; for (const p of r.places) { p.tied = true; p.first = 12; } r.of = 24; } render(); });
+  for (const width of [1440, 1060, 760, 320]) {
+    await resizeTo(page, width);
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("#matrix > .row")].filter(r => r.scrollWidth > r.clientWidth || [...r.querySelectorAll(".others")].some(o => o.scrollWidth > o.clientWidth)).map(r => r.dataset.idx)), [], `${width}px`);
+  }
 });
 
 /* Owner decision 2026-12-28. 55 of 80 forecast letters differed from the live one and no row said so.
@@ -2358,7 +2431,7 @@ test("a registered next-season list says which season it ranks in the footer, th
     // Under the coming patch's own heading its season goes without saying.
     const short = await page.evaluate(id => listName(TIER_SOURCES.find(s => s.id === id)), list.id);
     const rows = page.locator(".row.open .sc p:has(.sl)").filter({ hasText: short });
-    if (cycle) assert.ok((await page.locator(".row .others").first().textContent()).replace(/\s+/g, " ").startsWith(short + " "), "beside our estimate in the row");
+    if (cycle) assert.ok((await page.locator(".row .others").first().textContent()).replace(/\s+/g, " ").replace(/^.*?M\+: /, "").startsWith(short + " "), "beside our estimate in the row, first among the M+ rankings");
     await page.click("#allbtn");
     await page.click('#all-bkt button[data-bkt="mplus"]');
     const head = page.locator(`table.alltab thead th[data-k="${list.id}"]`);
@@ -5186,7 +5259,7 @@ ui("Compare all: the forecast's columns restate the spec's change, creators' pla
     if (Object.values(rows).some(x => x.length)) for (const s of data.specs) {
       const cell = (await allCells(page, s.class, s.spec))["c:places"], want = rows[`${s.class}|${s.spec}`];
       if (want.length) for (const words of want) assert.ok(cell.includes(words), `${s.spec} ${s.class}: "${words}" in "${cell}"`);
-      else assert.equal(cell, "not ranked");
+      else assert.equal(cell, "not placed");
     }
   }
 

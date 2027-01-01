@@ -638,6 +638,34 @@
   and adjusts small samples, so the number was checked before it was trusted: for ten specs the score is
   the plain mean of the 50 players Murlok lists, rounded down. The series name stays. The reader now also
   refuses the page if it stops describing that average.
+- **2026-12-31 · "Ranked by others" reads whole rankings (owner request).** The owner asked who counts there and
+  whether more people were available. The column read the places stored on takes (`listPlace`), and that hid
+  rankings already on file, in three ways.
+  - *What was wrong.* AutomaticJak's raid healer list of 12-25 landed a day before takes carried a place, so the
+    page said "Nobody has ranked raid for 12.2 yet". Sha ranked all six tanks and the page showed one: four are
+    outside Sha's registered scope, and the sixth left when a remark of 12-30 superseded that one take. The same
+    remark was all the run kept of a new tank list in that video. And the line counted stored places as if they
+    were all a person had ranked.
+  - *Why the saved rankings.* `data/creator-predictions.json` already keeps every ranking whole, for grading.
+    Adding places to old takes was the other way, and it would have failed: validation ties a take's word to its
+    place, AutomaticJak's Mistweaver is saved as `buff` at a middle place, and changing the word moves the forecast.
+  - *Who counts:* a ranking of at least half a role, by someone we follow for that role. Registration for one of its
+    specs is enough, because a place means nothing without the rest of the list. Kiratank also ranked the damage
+    specs on 12-28. The owner left that list out: Kiratank is followed for tanks, and built it beside the test logs
+    that the forecast already reads. Sha's damage list of 12-30 stays out by the same rule. Andybrew's tank list of
+    12-07 was never saved as a ranking. Awoo ranked all six tanks on 12-08, but our panel holds five: Brewmaster
+    was outside Awoo's registered specs, so the panel names its specs in `scope.keys` and is not shown. Both are
+    from before the December 22 tuning and the creators' own later reads, so neither was added.
+  - *What the review of the change found.* Kiratank's edited video of 12-29 had takes but no panel, so the column
+    fell back to the 12-28 stream: it has a panel now, and `land-creators.mjs` and `audit:creators` name such a
+    list. A refresh that deletes a saved place fails the kept-records gate, as a deleted take does. A creator who
+    writes an outlet's list stands aside only in the roles that list has letters for. After the freeze the page
+    speaks of the day the forecast was saved, because later rankings are not shown beside it.
+  - *Words.* "Nobody has ranked" became "We have no … ranking of", role by role, because we know only what we hold.
+    "Not ranked yet" became "not placed yet": Petko ranked the damage specs and held three of them back. The line also says
+    who is listed, since most of the 38 creators with an opinion on 12.2 speak for one class and give no order. The
+    estimate reads those opinions and the listed creators' too.
+  - No letter, score or forecast changed. Older text here that calls `listPlace` the source of the column is superseded.
 
 ---
 
