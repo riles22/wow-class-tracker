@@ -1656,6 +1656,18 @@ ui("raid and M+ rankings stand apart, in the row, its role's heading and the car
   const cell = async i => (await page.locator(`.row[data-idx="${index[i]}"] .others`).innerText()).replace(/\s+/g, " ").trim();
   assert.deepEqual([await cell(0), await cell(1)], ["Fixture list A", "Author 1st of 6"]);
   assert.equal(await heading("DPS"), "All in M+");
+  // A live site's list does the same from the day it is on the next season, and not while it is on this one.
+  for (const [ahead, said] of [[0, "Author 1st of 6"], [1, "Fixture list A"]]) {
+    await page.evaluate(ahead => {
+      const src = TIER_SOURCES.at(-1), live = SEASON_ORDER.indexOf(PHASE.liveSeason);
+      PTR_TIER_IDS.delete(src.id);
+      delete src.era;
+      if (!SEASON_ORDER[live + 1]) SEASON_ORDER.push("fixture");
+      for (const p of src.pages) p.seasonVerified = SEASON_ORDER[live + ahead];
+      render();
+    }, ahead);
+    assert.deepEqual([await cell(0), await cell(1)], [said, "Author 1st of 6"], `${ahead} seasons ahead`);
+  }
   await page.locator('#showseg [data-show="raid"]').click();
   assert.match(await page.locator("#matrix > .head").innerText(), /Creators' places, raid/i, "a list for M+ alone puts no letters beside the raid ranking");
   await page.locator('#showseg [data-show="both"]').click();

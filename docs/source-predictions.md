@@ -27,8 +27,8 @@ measure objective spec strength or change any live ranking or model weight.
   percentages are a different measure from the primary main-letter count.
 - Publisher holdouts remove that publisher from the outcome and compare all three predictors
   against the resulting answer key. Holdouts from different publishers have different answer
-  keys. Creator authorship within publishers is not independently recorded, so no creator
-  author holdout is claimed.
+  keys. Who wrote which publisher's list was not recorded for every list before 2027-01-01, so
+  no creator author holdout is claimed.
 - Grading method 2 averages NDCG over tied forecast positions and uses fractional top-k
   membership at tied boundaries. The effective k cannot exceed the covered group size;
   whole-group top-k is marked non-informative. Model version and grading version are separate.

@@ -88,9 +88,10 @@ the same order and 0 is chance.
   latest PTR tuning counts as half a voice.
 - Writeups, official tuning lines and set reviews are shown and are not scored.
   Murlok's and Archon's ratings never feed a live grade.
-- A page in `data/sources.json` can name its writer as `author`. Once the
-  forecast reads that page as a next-season list, the same person's videos no
-  longer count beside it.
+- Each written list names its writer as `author` in `data/sources.json`: all of
+  Icy Veins' and Wowhead's pages and Method's M+ page. Method's raid list is a
+  team's and Archon's are statistics. Once the forecast reads a page as a
+  next-season list, the same person's videos no longer count beside it.
 - "Live results only", in the rankings and in Compare all, means a forecast rests
   on live results alone: there may be a writeup, or one or two tank specialists, but nothing the forecast counts. "No
   read" means there was no input at all.

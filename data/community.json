@@ -1162,7 +1162,8 @@
           ],
           "transcribable": false,
           "latest": "Protection Paladin Tank Guide — 12.0.7 (updated 2026-06-15)",
-          "verifiedDate": "2026-06-15"
+          "verifiedDate": "2026-06-15",
+          "scopeNote": "Writes Icy Veins' raid tank list (byline read 2027-01-01), so raid takes are out: M+ only."
         },
         {
           "name": "Mytholxgy",
@@ -1611,7 +1612,8 @@
             "Restoration"
           ],
           "transcribable": false,
-          "verifiedDate": "2026-06-30"
+          "verifiedDate": "2026-06-30",
+          "scopeNote": "Writes Icy Veins' raid healer list as Seksixeny (byline read 2027-01-01), so raid takes are out: M+ only."
         },
         {
           "name": "Stormy",
@@ -1998,7 +2000,7 @@
     },
     {
       "name": "Petko",
-      "credential": "Writes the Mythic+ tier lists on Icy Veins and covers every spec for Mythic+ on YouTube, from the first PTR builds through each season",
+      "credential": "Writes the Mythic+ tier lists and the raid damage list on Icy Veins, and covers every spec for Mythic+ on YouTube, from the first PTR builds through each season",
       "url": "https://www.youtube.com/@peettko",
       "channelId": "UCxK_2pn_a5aVEUilqHPrBNg",
       "latest": "Progressive M+ TIERLIST | #1 Season 3 Update | GUESS WHICH SPEC IS BACK... | Midnight Patch 12.2 (qSWGUckhKrs, 2026-12-27) — distilled 2026-12-28 into 40 M+ metaNotes, the first full Season 3 list, with the places read from the finished list on screen: Augmentation alone at the top, then both damage Death Knights and Enhancement; Restoration Druid, Discipline and Holy Paladin ahead among healers; Blood, Protection Paladin and Protection Warrior the best tanks; Havoc last. Holy Priest, Vengeance, Fire, Fury and Marksmanship stand outside the tiers.",

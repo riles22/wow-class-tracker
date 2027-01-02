@@ -2843,6 +2843,25 @@ test("v18: next-season lists lead, and the person who wrote one is not heard twi
   assert.deepEqual(own({ notes: [["Petko", "positive", { bracket: "raid" }]] }).points, { ptrList: 16 }, "nor lent from the other bracket");
 });
 
+/* Owner decision 2027-01-01: a list that one person writes names that person. A live site's page becomes a
+   next-season list the night a refresh reads the new season on it, so nobody switches this rule on. */
+const AHEAD = PHASES.seasonOrder[PHASES.seasonOrder.indexOf(PHASES.liveSeason) + 1];
+test("v18: the writer of a live site's list stands aside once that list is on the next season", { skip: !AHEAD && "no later season is declared" }, () => {
+  const site = (season, author) => [{ id: "site", name: "Site", kind: "tier-list", scale: "icyveins",
+    pages: ["DPS", "Healer", "Tank"].map(role => ({ bracket: "mplus", role, seasonVerified: season, author: role === "Healer" ? undefined : author })) }];
+  const parts = (sources, { role = "DPS", letter = "A", ...said }) =>
+    newCell({ role, ratings: { mplus: { site: letter } } }, { bracket: "mplus", scales: PTR_PROJ_SCALES, sources, ...said }).parts;
+  const notes = [["Writer", "positive"], ["Other", "positive"]], takes = [["Writer", "buff"], ["Other", "buff"], ["Third", "buff"]];
+  const named = site(AHEAD, "Writer"), before = parts(site(PHASES.liveSeason, "Writer"), { notes }), after = parts(named, { notes });
+  assert.deepEqual([before.ptrListCount, before.voices], [null, { general: 2 }], "on the live season the list feeds no forecast, so both people count");
+  assert.deepEqual([after.ptrListPublishers, after.voices], [["site"], { general: 1 }], "then the list speaks for its writer, and the other person still counts");
+  assert.deepEqual(parts(site(AHEAD), { notes }).voices, { general: 2 }, "a page that names nobody silences nobody");
+  assert.deepEqual(parts(named, { notes, letter: null }).voices, { general: 2 }, "nor does a list without a letter for this spec");
+  assert.deepEqual(parts(named, { notes, role: "Healer" }).voices, { general: 2 }, "nor a page the writer did not write");
+  // Class specialists too. A tank needs three of them, and the list's writer is not one of the three.
+  assert.deepEqual([parts(named, { takes }), parts(site(AHEAD), { takes, role: "Tank" }), parts(named, { takes, role: "Tank" })].map(p => p.voices), [{ panel: 2 }, { panel: 3 }, {}]);
+});
+
 test("v18: M+ test logs count by how many the spec itself has, for damage specs only", () => {
   const names = ptrMetricNamesFor("12.2 PTR").mplusTesting;
   const cell = (n, rank = 1, role = "DPS", bracket = "mplus") => newCell({ role, metrics: [{ bracket: "mplus", name: names[role], rank, of: 27, n }] }, { bracket });

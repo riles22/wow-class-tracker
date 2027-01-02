@@ -48,6 +48,9 @@ Consensus is four tier-list sources: Icy Veins, Method, Wowhead and Archon. The 
    - **Store what the page shows** as `seasonVerified`: `"s1"`, `"s2"` or `"s3"` (s3 is Eclipse,
      12.2). It decides whether the list counts, so a wrong label either averages in a stale list
      or silently shrinks the consensus. `ancillary` pages get it too; never add or remove that flag.
+   - **The day a list moves to the next season, compare its byline with the page's `author`.** From
+     then on the forecast leaves that person's own videos out. Another name goes in the report for a
+     person; never change `author`.
    - **Except backwards.** A page that shows an OLDER season than its committed label changes
      nothing: keep that label and the stored letters, apply none of its rows, and record the row
      `partial` with the season the page shows.

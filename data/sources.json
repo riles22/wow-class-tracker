@@ -13,7 +13,8 @@
         "url": "https://www.icy-veins.com/wow/dps-rankings-tier-list",
         "snapshot": "2027-01-01",
         "published": "2026-11-30",
-        "seasonVerified": "s2"
+        "seasonVerified": "s2",
+        "author": "Petko"
       },
       {
         "bracket": "raid",
@@ -21,7 +22,8 @@
         "url": "https://www.icy-veins.com/wow/healer-rankings-tier-list",
         "snapshot": "2027-01-01",
         "published": "2026-11-30",
-        "seasonVerified": "s2"
+        "seasonVerified": "s2",
+        "author": "Seksi"
       },
       {
         "bracket": "raid",
@@ -29,7 +31,8 @@
         "url": "https://www.icy-veins.com/wow/tank-rankings-tier-list",
         "snapshot": "2027-01-01",
         "published": "2026-11-30",
-        "seasonVerified": "s2"
+        "seasonVerified": "s2",
+        "author": "Panthea"
       },
       {
         "bracket": "mplus",
@@ -75,7 +78,8 @@
         "url": "https://www.method.gg/guides/tier-list/mythic-plus",
         "snapshot": "2027-01-01",
         "published": "2026-10-14",
-        "seasonVerified": "s2"
+        "seasonVerified": "s2",
+        "author": "Tactyks"
       },
       {
         "bracket": "raid",
@@ -102,7 +106,8 @@
         "url": "https://www.wowhead.com/guide/classes/tier-lists/dps-rankings-raids",
         "snapshot": "2027-01-01",
         "published": "2026-12-02",
-        "seasonVerified": "s2"
+        "seasonVerified": "s2",
+        "author": "Dratnos"
       },
       {
         "bracket": "raid",
@@ -110,7 +115,8 @@
         "url": "https://www.wowhead.com/guide/classes/tier-lists/healer-rankings-raids",
         "snapshot": "2027-01-01",
         "published": "2026-11-03",
-        "seasonVerified": "s2"
+        "seasonVerified": "s2",
+        "author": "Voulk"
       },
       {
         "bracket": "raid",
@@ -118,7 +124,8 @@
         "url": "https://www.wowhead.com/guide/classes/tier-lists/tank-rankings-raids",
         "snapshot": "2027-01-01",
         "published": "2026-12-02",
-        "seasonVerified": "s2"
+        "seasonVerified": "s2",
+        "author": "Dratnos"
       },
       {
         "bracket": "mplus",
@@ -126,7 +133,8 @@
         "url": "https://www.wowhead.com/guide/classes/tier-lists/dps-rankings-mythic-plus",
         "snapshot": "2027-01-01",
         "published": "2026-10-22",
-        "seasonVerified": "s2"
+        "seasonVerified": "s2",
+        "author": "Tettles"
       },
       {
         "bracket": "mplus",
@@ -134,7 +142,8 @@
         "url": "https://www.wowhead.com/guide/classes/tier-lists/healer-rankings-mythic-plus",
         "snapshot": "2027-01-01",
         "published": "2026-10-13",
-        "seasonVerified": "s2"
+        "seasonVerified": "s2",
+        "author": "AutomaticJak"
       },
       {
         "bracket": "mplus",
@@ -142,7 +151,8 @@
         "url": "https://www.wowhead.com/guide/classes/tier-lists/tank-rankings-mythic-plus",
         "snapshot": "2027-01-01",
         "published": "2026-10-23",
-        "seasonVerified": "s2"
+        "seasonVerified": "s2",
+        "author": "YoDaTV"
       }
     ],
     "summary": "Letter grades from a large guide site, written per role and bracket by its guide authors."

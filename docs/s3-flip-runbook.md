@@ -91,7 +91,9 @@ trusted until read again: raid zone 59 "The Worldcore" with a partition named "1
 
 **6. Choose the lists to wait for** (owner). The switch needs at least two tier lists on Season 3 in
 **both** brackets. One list would make the whole consensus one outlet's opinion, and none is refused.
-In August, Wowhead moved nine days before the season.
+In August, Wowhead moved nine days before the season. Read each list's byline again that day and compare it
+with the page's `author` in `data/sources.json`: that name decides whose videos the forecast leaves out, and no
+script checks it. Lists change hands, and a correction is a reviewed edit.
 
 ---
 

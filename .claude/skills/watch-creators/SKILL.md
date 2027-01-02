@@ -186,10 +186,10 @@ This file is the whole daily procedure. The long versions are below; open one on
    An entry with `managedBy: "overrides"` is
    owner-pinned and reverts: record that distillation in `log.md` instead.
    (d) Their video ids go in the same lanes as anyone's (step 1).
-   (e) **A general creator may also write a registered list** (Petko writes Icy Veins' three M+
-   lists). The page names its writer in `author` (`data/sources.json`), and the forecast drops
-   that person's notes where it reads the page. The nightly may not change it: if a list changes
-   hands, say so in the run report.
+   (e) **A general creator may also write a registered list** (Petko writes Icy Veins' M+ lists
+   and its raid damage list). The page names its writer in `author` (`data/sources.json`), and the
+   forecast drops that person's notes where it reads the page. The nightly may not change it: if a
+   list changes hands, say so in the run report.
 5. `npm run build && npm run test:quiet`, then `node src/shown-changes.mjs` for what the run
    changed on the page (before the commit). **PREPEND** date · videos processed · takes added ·
    metaNotes added to `log.md`, newest first: a local run uses
@@ -249,8 +249,9 @@ nothing from another video. The cases are in [distilling.md](reference/distillin
 **Who may speak for what**
 
 - **A creator who writes one of our registered lists gives no take in that list's bracket**:
-  Tactyks writes Method's M+ list, so Tactyks is RAID ONLY. Wowhead bylines are exempt (owner
-  decision 2026-10-06). An existing violation is the owner's call: flag it, never retire it.
+  Tactyks writes Method's M+ list, so Tactyks is RAID ONLY; Panthea and Seksi write Icy Veins' raid
+  lists, so M+ ONLY. Wowhead's writers still give takes everywhere (owner, 2026-10-06); the forecast
+  counts each once. An existing violation is the owner's call: flag it, never retire it.
 - **Never add a creator who reads our own lists aloud.** Already rejected, do not research again:
   Samiccus, Geezax, Salty Clams, PiTyy, Goop, Atlas, Rook, MissMarvel, Touchpadwarrior,
   MOARCOOKIEZ, Keystoned. Maxroll bylines wait for a reviewed edit of `CREATOR_HOSTS`.
