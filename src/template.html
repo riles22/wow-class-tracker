@@ -745,7 +745,6 @@ try {
   /* After the season switch today's letters are another season's, so the saved forecast stands alone. */
   .matrix[data-forecast][data-switched]{--now:initial !important; --span:2}
   .hcol, .hsort[data-b]{justify-content:center; text-align:center}
-  .grouphdr .gd.fin{white-space:normal; line-height:1.25} /* "final Dec 30" is wider than its column */
   .hsort .hold{flex-basis:100%; color:var(--gold)}
   .ovhead{justify-self:end; margin-right:14px}
   .ovcell{justify-self:end; margin-right:14px; text-align:right; min-width:0}
@@ -780,7 +779,6 @@ try {
     .ovcell, .ovhead{margin-right:5px}
     .matrix .tiercell{gap:4px} /* room for the arrow of a letter that moved */
     .head :is(.hsort,.hcol){font-size:10.5px}
-    .grouphdr .gd{white-space:normal; line-height:1.25}
     .hgroup{margin-inline:4px}
     .tiercell .avn{font-size:11px}
     .matrix:not([data-forecast]) .tiercell{margin-left:0}
@@ -858,7 +856,7 @@ try {
   .gt [role="heading"]{font-size:13px; font-weight:600; color:var(--accent)}
   .grouphdr a{padding:8px 0; color:var(--accent-2); font:600 12px/16px var(--body)}
   .grouphdr a:focus-visible{outline:2px solid var(--accent-2)}
-  .gd{font-size:11px; text-align:center; white-space:nowrap}
+  .gd{padding-inline:2px; font-size:11px; line-height:1.25; text-align:center} /* wraps before it comes close to the next date: "read Dec 30" is wider than its column */
   .gdl{color:var(--ink-faint)}
   .gd.old, .gdates .old{color:var(--gold)}
   .groupconf{grid-column:ranks/tail; text-align:center}
@@ -3665,7 +3663,7 @@ function groupHTML(group, members, view, usual){
   if(view.forecast) return `<div class="grouphdr">${title}${groupConfidence(usual)}${view.others ? `<span class="gplace">${placesHeading(role, view)}</span>` : ""}</div>`;
   const late = (src, b) => listOutdated(src, b, role) ? " old" : "";
   const dates = ["raid","mplus"].map(b=>`<span class="gd gdl" data-b="${b}">list dated</span>${
-    view.lists.map(src=>`<span class="gd${late(src,b)}${finalVote(src,b,role) ? " fin" : ""}" data-b="${b}">${esc(listDateWords(src, b, role)).replace(/ (\d+)$/, "&nbsp;$1")}</span>`).join("")}`).join("");
+    view.lists.map(src=>`<span class="gd${late(src,b)}" data-b="${b}">${esc(listDateWords(src, b, role)).replace(/ (\d+)$/, "&nbsp;$1")}</span>`).join("")}`).join("");
   const shown = ["raid","mplus"].filter(b=>state.show === "both" || state.show === b);
   const phone = view.lists.map(src=>{
     const words = [...new Set(shown.map(b=>listDateWords(src, b, role)))];

@@ -1874,6 +1874,13 @@ ui("no letter, label or date runs into its neighbour, from 1440px down to a phon
         s.movement = i % 2 ? { raid: { was: "A+", delta: 1 }, mplus: { was: "A+", delta: -1 } } : null;
         for (const b of ["raid", "mplus"]) if (s.consensus[b]) s.consensus[b] = { ...s.consensus[b], tier: "A+", score: 100 };
       });
+      /* And the dates of lists that moved to the next season, beside lists that give none: in raid words that
+         just fit their column, in M+ the longest ones. Each date has its own widths where it could touch. */
+      liveLists().forEach((src, i) => {
+        if (i % 2 === 0) FROZEN_SOURCES.add(src.id);
+        for (const p of src.pages) { delete p.published; p.snapshot = p.bracket === "raid" ? "2030-01-02" : "2030-12-30"; }
+        for (const s of SPECS) for (const v of s.consensus.raid?.perSource ?? []) if (i % 2 === 0 && v.source === src.id) Object.assign(v, { lane: "frozen", frozenAsOf: "2030-01-02" });
+      });
       render();
     });
     for (const source of phases.ptr || frozenForecast ? ["consensus", "projection"] : ["consensus"]) {
