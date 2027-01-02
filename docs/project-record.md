@@ -718,6 +718,11 @@
   - *What can go wrong.* No script reads a byline. Step 6 of `docs/s3-flip-runbook.md` and the refresh-tiers skill have it
     compared on the day a list moves.
   - No letter, score or forecast changed.
+- **2027-01-01 · The dates over the sites' columns keep their distance (owner approved).** The switch rehearsal failed the
+  layout test on a day when a moved list read "final Jan 2". Each date had a band of window widths, 20 to 30px wide
+  between 840 and 960px, where it just fitted its column and stood against the next one, and two lists that give no
+  date ("read Dec 30") would have overlapped on any wide window. A date now has 2px of room on each side and wraps at every width.
+  The headings keep their height. The layout test plants such dates, so it no longer depends on the day it runs.
 
 ---
 
