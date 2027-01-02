@@ -12,13 +12,13 @@
       "creators": [
         {
           "name": "Bicepspump",
-          "credential": "Icy Veins Unholy Death Knight guide writer (12.0.7 guide updated 2026-06-15); DK DPS theorycrafter, YouTube/Twitch",
+          "credential": "Death Knight DPS theorycrafter; guides and podcasts on YouTube and Twitch",
           "specs": [
             "Unholy"
           ],
           "url": "https://www.youtube.com/@Bicepspump",
-          "latest": "Unholy DK Mythic+ Guide (Midnight 12.0.5)",
-          "verifiedDate": "2026-05-02",
+          "latest": "12.1 DK DPS Overview (Dual-Wield is Back!) (Y9Jlp2E04No, 2026-08-16)",
+          "verifiedDate": "2027-01-01",
           "channelId": "UCmDLFj2keMU8GBvZkYTVzPg"
         },
         {
@@ -68,7 +68,7 @@
         },
         {
           "name": "Taeznak",
-          "credential": "Method Death Knight analyst; #6 all-time SimulationCraft contributor (GitHub nyterage)",
+          "credential": "Method Death Knight analyst; writes Death Knight DPS guides for Method, Icy Veins and Wowhead; SimulationCraft contributor (GitHub nyterage)",
           "url": "https://www.method.gg/guides/unholy-death-knight",
           "specs": [
             "Frost",
@@ -77,7 +77,7 @@
           "transcribable": false,
           "laneNote": "Active 12.1 work, but as code rather than a distillable take.",
           "latest": "SimC commits 2026-08-02..06 titled [Unholy] Season 2 Profile update and [DK] multi-cost dk abilities",
-          "verifiedDate": "2026-08-07"
+          "verifiedDate": "2027-01-01"
         },
         {
           "name": "Mandl",
@@ -172,7 +172,7 @@
         {
           "name": "Shadarek",
           "credential": "Devourer DH content",
-          "url": "https://www.youtube.com/watch?v=CNzoPSzyEeQ",
+          "url": "https://www.youtube.com/channel/UC91kD45lyV3SOUnfarx5Mbw",
           "channelId": "UC91kD45lyV3SOUnfarx5Mbw",
           "latest": "How is the Havoc DH 4pc THIS weak? | Season 3 PTR Testing (motc8lDUwjw, 2026-12-22) — distilled 2026-12-23 (local run) into two 12.2 PTR M+ reads: Havoc in an awkward spot with a 4-set worth about 3%, Devourer significantly better in a key played right after. Shadarek's Season 2 takes stay live.",
           "verifiedDate": "2026-05-22",
@@ -228,18 +228,6 @@
           "latest": "\"Initial Tank Tierlist for Season 3 of Midnight\" (m0uDDjjcjwQ, 2026-12-27) — distilled 2026-12-27 into six 12.2 PTR M+ tank takes: Protection Warrior first, Vengeance A, Blood and Protection Paladin a step below, Guardian and Brewmaster last."
         },
         {
-          "name": "Hype",
-          "credential": "Method Havoc and Devourer Demon Hunter guide author",
-          "url": "https://www.method.gg/guides/havoc-demon-hunter",
-          "specs": [
-            "Havoc",
-            "Devourer"
-          ],
-          "transcribable": false,
-          "latest": "Method Havoc and Devourer guides, 2026-06-16/17 (12.0.7)",
-          "verifiedDate": "2026-08-07"
-        },
-        {
           "name": "Jedith",
           "credential": "Havoc and Devourer authority on three Maximum panels",
           "url": "https://www.youtube.com/channel/UC377S4oRxMACoA6Z9UTPv3A",
@@ -269,10 +257,11 @@
             "Havoc"
           ],
           "url": "https://www.youtube.com/channel/UCZ4NcKfneY3HUfCuYg2ZRKg",
-          "credential": "Fel Hammer FAQ/guide writer for Devourer and Havoc; Devourer theorycrafter (panelist on Jedith's 2026-08-04 Devourer roundtable)",
-          "verifiedDate": "2026-08-10",
+          "credential": "Method Devourer Demon Hunter guide author; Fel Hammer FAQ and guide writer for Devourer and Havoc",
+          "verifiedDate": "2027-01-01",
           "channelId": "UCZ4NcKfneY3HUfCuYg2ZRKg",
-          "latest": "Let’s Talk About Void-Scarred... (2026-10-06, GqFmO7zvSTc) — 12.1.5 preview: great tree changes overall, but the Collapsing Star / The Hunt reset forces long melee windows, so his 12.1.5 guide will recommend Annihilator for everything."
+          "latest": "Let’s Talk About Void-Scarred... (GqFmO7zvSTc, 2026-10-06)",
+          "scopeNote": "Panelist on Jedith's 2026-08-04 Devourer roundtable. A guide is not a tier list, so the list-writer rule does not touch Nintern's takes."
         },
         {
           "name": "Tactyks",
@@ -319,6 +308,16 @@
           "channelId": "UCwa-QYI3nMiIg5pH2VkIEVw",
           "latest": "\"I Ranked Every Tank, Healer & DPS for Season 3\" (aD0saLgljSg, 2026-12-29) — distilled 2026-12-30 into 12.2 PTR M+ takes on all six tanks, with the reasons this time; the placements are those of the finished list of the 2026-12-28 stream.",
           "verifiedDate": "2026-12-24"
+        },
+        {
+          "name": "Seqq",
+          "credential": "Method guide author for Havoc Demon Hunter and Retribution Paladin",
+          "url": "https://www.method.gg/guides/havoc-demon-hunter",
+          "specs": [
+            "Havoc"
+          ],
+          "transcribable": false,
+          "verifiedDate": "2027-01-01"
         }
       ],
       "altDiscords": [],
@@ -351,14 +350,14 @@
         },
         {
           "name": "Gamz",
-          "credential": "Wowhead Balance Druid guide writer (12.0.7) and Method Balance Druid guide writer; appears on Moonkin Monthly video analysis",
-          "url": "https://www.wowhead.com/guide/classes/druid/balance/overview-pve-dps",
-          "latest": "Balance Druid DPS Guide - Midnight (Wowhead, Patch 12.0.7)",
-          "verifiedDate": "2026-06-14",
+          "credential": "Method Balance Druid guide author; has appeared on Moonkin Monthly video analysis",
+          "url": "https://www.method.gg/guides/balance-druid",
+          "latest": "Balance Druid guide (Method)",
+          "verifiedDate": "2027-01-01",
           "specs": [
             "Balance"
           ],
-          "scopeNote": "Scoped 2026-08-07: credential is Wowhead + Method BALANCE Druid guide writer; all live takes Balance",
+          "scopeNote": "Scoped 2026-08-07: credential is Wowhead + Method BALANCE Druid guide writer; all live takes Balance. Since December 2026 chickenxd writes Wowhead's Balance guide; Gamz still writes Method's (both bylines read 2027-01-01).",
           "transcribable": false,
           "flagNote": "2026-08-08: set transcribable:false — all live takes cite his Wowhead Balance guide — a written guide author. Previously transcribable with no channelId, so RSS discovery silently skipped him every run while the flag implied a video lane existed."
         },
@@ -443,7 +442,7 @@
         {
           "name": "AutomaticJak",
           "credential": "Wowhead healer guide author — cross-class healer coverage",
-          "url": "https://www.youtube.com/watch?v=-kDDZC6qy5U",
+          "url": "https://www.youtube.com/channel/UCzFK2Yn2gu20AWV1raNbiOQ",
           "channelId": "UCzFK2Yn2gu20AWV1raNbiOQ",
           "latest": "\"Disc is Bugged not OP? | UI in description!\" (K7-C2a0PFzc, 2026-12-30) — distilled 2026-12-30 into 12.2 PTR raid and M+ takes on Discipline; the raid healer tier list is the video of 2026-12-25.",
           "specs": [
@@ -563,6 +562,17 @@
           "channelId": "UCwa-QYI3nMiIg5pH2VkIEVw",
           "latest": "\"I Ranked Every Tank, Healer & DPS for Season 3\" (aD0saLgljSg, 2026-12-29) — distilled 2026-12-30 into 12.2 PTR M+ takes on all six tanks, with the reasons this time; the placements are those of the finished list of the 2026-12-28 stream.",
           "verifiedDate": "2026-12-24"
+        },
+        {
+          "name": "chickenxd",
+          "credential": "Wowhead Balance Druid guide author; Balance expert in the Dreamgrove class Discord",
+          "url": "https://www.youtube.com/channel/UCdXZAxYquba_uL-xJskjsVg",
+          "channelId": "UCdXZAxYquba_uL-xJskjsVg",
+          "specs": [
+            "Balance"
+          ],
+          "verifiedDate": "2027-01-01",
+          "scopeNote": "One person with four spellings: chickenxd on Wowhead, Chicken on its tier-set review, Chickenxd on Discord, Chickenwings67 on YouTube. Wowhead's author page links youtube.com/@Chickenwings67, which now opens another person's channel; this one was matched by its 2026-12-08 video, which asks for messages to Chickenxd and says the guides came over from Gamz. No discordMark until the role is read on the server."
         }
       ],
       "sites": [
@@ -673,7 +683,7 @@
         {
           "name": "AutomaticJak",
           "credential": "Wowhead healer guide author — cross-class healer coverage",
-          "url": "https://www.youtube.com/watch?v=-kDDZC6qy5U",
+          "url": "https://www.youtube.com/channel/UCzFK2Yn2gu20AWV1raNbiOQ",
           "channelId": "UCzFK2Yn2gu20AWV1raNbiOQ",
           "specs": [
             "Preservation"
@@ -754,7 +764,7 @@
         {
           "name": "Azortharion",
           "credential": "Icy Veins Hunter writer",
-          "url": "https://hackmd.io/@Azortharion/HunterPatch121-1",
+          "url": "https://www.youtube.com/channel/UCx5zsi8HlkuFR9PEsCCNg_Q",
           "channelId": "UCx5zsi8HlkuFR9PEsCCNg_Q",
           "latest": "\"State of Hunters on PTR!\" (mHK9XtTAMG4, 2026-12-25) — distilled 2026-12-26 into 12.2 PTR raid and M+ takes for all three Hunter specs, with his 12-09 and 12-11 PTR videos.",
           "verifiedDate": "2026-12-25",
@@ -850,11 +860,11 @@
       "creators": [
         {
           "name": "Preheat",
-          "credential": "Wowhead guide writer (Devastation Evoker) and Mage/Evoker content creator; active Midnight Frost Mage guide series on YouTube",
+          "credential": "Wowhead guide author for Fire Mage and Devastation Evoker; Mage and Evoker videos on YouTube",
           "url": "https://www.youtube.com/@Preheat",
           "channelId": "UCO8NNFntaSOytisdf-KNWzA",
           "latest": "LIVE: Testing Fire Buffs - Mythic Raid (sv7VFOGWx70, 2026-10-28) — distilled 2026-10-29 into one live 12.1.5 raid Fire take: he played Fire in Mythic raid to test its buff and says he is not getting a great impression of it.",
-          "verifiedDate": "2026-07-03"
+          "verifiedDate": "2027-01-01"
         },
         {
           "name": "Dutchmagoz",
@@ -903,6 +913,20 @@
           "laneNote": "Registered after an audit found Porom cited as the source of the Arcane 12.1 writeup with no community.json entry. The channel is a personal VOD dump (15 videos in 8 years, none on 12.1), hence reference-only.",
           "transcribable": false,
           "verifiedDate": "2026-08-08"
+        },
+        {
+          "name": "Khaelt",
+          "credential": "Method Arcane and Frost Mage guide author; plays all three Mage specs and streams PTR testing",
+          "url": "https://www.youtube.com/channel/UCwjTF4dmRMkGV_XA_VLiHUw",
+          "channelId": "UCwjTF4dmRMkGV_XA_VLiHUw",
+          "specs": [
+            "Arcane",
+            "Fire",
+            "Frost"
+          ],
+          "verifiedDate": "2027-01-01",
+          "scopeNote": "Method's Fire guide is Tamir's. Fire is in the list because of the videos: in two streams of 2026-12-29 (5FuCdDRJLt8, PR1F2k9uufc) Khaelt judges all three specs.",
+          "laneNote": "Streams of PTR keys run three to six hours, and the opinions are short asides between pulls: search the captions for raid, meta and each spec by name. Captions hear the name as Gild."
         }
       ],
       "sites": [
@@ -969,7 +993,7 @@
         {
           "name": "AutomaticJak",
           "credential": "Wowhead healer guide author — cross-class healer coverage",
-          "url": "https://www.youtube.com/watch?v=-kDDZC6qy5U",
+          "url": "https://www.youtube.com/channel/UCzFK2Yn2gu20AWV1raNbiOQ",
           "channelId": "UCzFK2Yn2gu20AWV1raNbiOQ",
           "specs": [
             "Mistweaver"
@@ -1164,7 +1188,7 @@
         {
           "name": "AutomaticJak",
           "credential": "Wowhead healer guide author — cross-class healer coverage",
-          "url": "https://www.youtube.com/watch?v=-kDDZC6qy5U",
+          "url": "https://www.youtube.com/channel/UCzFK2Yn2gu20AWV1raNbiOQ",
           "channelId": "UCzFK2Yn2gu20AWV1raNbiOQ",
           "specs": [
             "Holy"
@@ -1276,6 +1300,16 @@
           "channelId": "UCwa-QYI3nMiIg5pH2VkIEVw",
           "latest": "\"I Ranked Every Tank, Healer & DPS for Season 3\" (aD0saLgljSg, 2026-12-29) — distilled 2026-12-30 into 12.2 PTR M+ takes on all six tanks, with the reasons this time; the placements are those of the finished list of the 2026-12-28 stream.",
           "verifiedDate": "2026-12-24"
+        },
+        {
+          "name": "Seqq",
+          "credential": "Method guide author for Havoc Demon Hunter and Retribution Paladin",
+          "url": "https://www.method.gg/guides/retribution-paladin",
+          "specs": [
+            "Retribution"
+          ],
+          "transcribable": false,
+          "verifiedDate": "2027-01-01"
         }
       ],
       "sites": [
@@ -1306,7 +1340,7 @@
         {
           "name": "AutomaticJak",
           "credential": "Wowhead healer guide author — cross-class healer coverage",
-          "url": "https://www.youtube.com/watch?v=-kDDZC6qy5U",
+          "url": "https://www.youtube.com/channel/UCzFK2Yn2gu20AWV1raNbiOQ",
           "channelId": "UCzFK2Yn2gu20AWV1raNbiOQ",
           "latest": "\"Disc is Bugged not OP? | UI in description!\" (K7-C2a0PFzc, 2026-12-30) — distilled 2026-12-30 into 12.2 PTR raid and M+ takes on Discipline; the raid healer tier list is the video of 2026-12-25.",
           "verifiedDate": "2026-06-18",
@@ -1470,15 +1504,15 @@
         },
         {
           "name": "Eleem",
-          "credential": "Icy Veins Outlaw Rogue guide author, Rogue theorycrafter since Legion, top-100 raider (Ravenholdt)",
-          "url": "https://www.icy-veins.com/wow/outlaw-rogue-pve-dps-guide",
+          "credential": "Icy Veins Subtlety Rogue guide author, Rogue theorycrafter since Legion, top-100 raider (Ravenholdt)",
+          "url": "https://www.icy-veins.com/wow/subtlety-rogue-pve-dps-guide",
           "specs": [
-            "Outlaw",
             "Subtlety"
           ],
           "transcribable": false,
-          "latest": "Outlaw Rogue DPS Guide (Icy Veins, 12.0.7)",
-          "verifiedDate": "2026-06-15"
+          "latest": "Subtlety Rogue DPS Guide (Icy Veins)",
+          "verifiedDate": "2027-01-01",
+          "scopeNote": "Outlaw left this entry on 2027-01-01: Icy Veins' Outlaw guide is Seliathan's now. No opinion by Eleem was ever on file."
         },
         {
           "name": "Fuu",
@@ -1515,6 +1549,17 @@
           "transcribable": false,
           "latest": "Wowhead Outlaw article 2026-06-30",
           "verifiedDate": "2026-08-08"
+        },
+        {
+          "name": "Seliathan",
+          "credential": "Icy Veins guide author for Assassination and Outlaw Rogue",
+          "url": "https://www.icy-veins.com/wow/outlaw-rogue-pve-dps-guide",
+          "specs": [
+            "Assassination",
+            "Outlaw"
+          ],
+          "transcribable": false,
+          "verifiedDate": "2027-01-01"
         }
       ],
       "sites": [
@@ -1540,7 +1585,7 @@
         {
           "name": "Supatease",
           "credential": "Class-change roundups",
-          "url": "https://www.youtube.com/watch?v=C_aiXV_QRBs",
+          "url": "https://www.youtube.com/channel/UCt6INY6VJraOZBVWTJKmvkQ",
           "channelId": "UCt6INY6VJraOZBVWTJKmvkQ",
           "transcribable": false,
           "laneNote": "Not polled since 2026-12-25: the channel's recent uploads are PvP or WoW: Forever, with no Midnight PvE video. Set transcribable back to true if class-change roundups for PvE return.",
@@ -1615,7 +1660,7 @@
         {
           "name": "AutomaticJak",
           "credential": "Wowhead healer guide author — cross-class healer coverage",
-          "url": "https://www.youtube.com/watch?v=-kDDZC6qy5U",
+          "url": "https://www.youtube.com/channel/UCzFK2Yn2gu20AWV1raNbiOQ",
           "channelId": "UCzFK2Yn2gu20AWV1raNbiOQ",
           "latest": "\"Disc is Bugged not OP? | UI in description!\" (K7-C2a0PFzc, 2026-12-30) — distilled 2026-12-30 into 12.2 PTR raid and M+ takes on Discipline; the raid healer tier list is the video of 2026-12-25.",
           "specs": [
@@ -1694,7 +1739,7 @@
         {
           "name": "Kalamazi",
           "credential": "Wowhead Affliction guide author; Team Liquid",
-          "url": "https://www.youtube.com/watch?v=yOY7U5bDvsU",
+          "url": "https://www.youtube.com/channel/UCp4IOwajCQ50sEqp-SA4g8g",
           "channelId": "UCp4IOwajCQ50sEqp-SA4g8g",
           "latest": "Which Warlock Spec Is Best in 12.2? | The Worldcore Raid Review (iRMCg1vYiZg, 2026-12-28) — distilled 2026-12-28 (local run) into three 12.2 PTR raid reads: Affliction the pick on most bosses through Shared Suffering, Demonology behind it, Destruction struggling.",
           "verifiedDate": "2026-05-30"
@@ -1715,7 +1760,7 @@
         {
           "name": "Supatease",
           "credential": "Class-change roundups",
-          "url": "https://www.youtube.com/watch?v=C_aiXV_QRBs",
+          "url": "https://www.youtube.com/channel/UCt6INY6VJraOZBVWTJKmvkQ",
           "channelId": "UCt6INY6VJraOZBVWTJKmvkQ",
           "transcribable": false,
           "laneNote": "Not polled since 2026-12-25: the channel's recent uploads are PvP or WoW: Forever, with no Midnight PvE video. Set transcribable back to true if class-change roundups for PvE return.",
@@ -1735,15 +1780,15 @@
           "verifiedDate": "2026-08-07"
         },
         {
-          "name": "Jensen",
-          "credential": "Method Destruction Warlock guide author; CE raider, Hall of Fame x2",
+          "name": "Omnithic",
+          "credential": "Method guide author for Affliction and Destruction Warlock",
           "url": "https://www.method.gg/guides/destruction-warlock",
           "specs": [
+            "Affliction",
             "Destruction"
           ],
           "transcribable": false,
-          "latest": "Method Destruction guide, 2026-06-16 (12.0.7)",
-          "verifiedDate": "2026-08-07"
+          "verifiedDate": "2027-01-01"
         }
       ],
       "sites": [
@@ -1831,7 +1876,7 @@
         {
           "name": "Supatease",
           "credential": "Class-change roundups",
-          "url": "https://www.youtube.com/watch?v=C_aiXV_QRBs",
+          "url": "https://www.youtube.com/channel/UCt6INY6VJraOZBVWTJKmvkQ",
           "channelId": "UCt6INY6VJraOZBVWTJKmvkQ",
           "transcribable": false,
           "laneNote": "Not polled since 2026-12-25: the channel's recent uploads are PvP or WoW: Forever, with no Midnight PvE video. Set transcribable back to true if class-change roundups for PvE return.",
@@ -1939,8 +1984,9 @@
       "credential": "Team Liquid raid leader (Race to World First); class and tier-set roundups framed around raid impact",
       "url": "https://www.youtube.com/channel/UCW7BPvFaeiqMCYcNkOAhkxQ",
       "channelId": "UCW7BPvFaeiqMCYcNkOAhkxQ",
-      "latest": "'blowing up' (2026-08-08) — a watch-along of a Season 1 raid-progression video, not Season 2 content. Asked on stream about another tier list he says he does not want to do the regular format because it runs too long and has not found a replacement, so there is still no settled pre-Season-2 Maximum tier list with 12.1 launching on the 11th.",
-      "verifiedDate": "2026-08-08"
+      "latest": "'blowing up' (2026-08-08)",
+      "verifiedDate": "2026-08-08",
+      "laneNote": "On 2026-08-08 Maximum said on stream that the usual tier-list video runs too long and that no replacement had been found."
     },
     {
       "name": "Zorthas",

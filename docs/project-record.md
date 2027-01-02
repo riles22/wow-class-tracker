@@ -666,6 +666,28 @@
     who is listed, since most of the 38 creators with an opinion on 12.2 speak for one class and give no order. The
     estimate reads those opinions and the listed creators' too.
   - No letter, score or forecast changed. Older text here that calls `listPlace` the source of the column is superseded.
+- **2027-01-01 · Who the creator registry credits and follows (owner approved).** The owner asked for a review of a
+  comparison between the registry and 120 guide bylines. Every byline named here was read on its own page that day.
+  - *Wrong credits.* Guides change hands, and no run reads a byline again. Five people were credited with a guide that
+    someone else writes now: Bicepspump (Icy Veins' Unholy guide is Taeznak's), Gamz (Wowhead's Balance guide is
+    chickenxd's, Method's is still Gamz's), Eleem (Icy Veins' Outlaw guide is Seliathan's, Subtlety is Eleem's), Hype
+    (Method's Havoc guide is Seqq's, Devourer is Nintern's) and Jensen (Method's Destruction guide is Omnithic's).
+    Hype and Jensen left the registry: written-only, with no opinion, ranking or other record on file. Hype still
+    raids for Method, so only the guide credit was wrong.
+  - *Two channels are followed now:* Khaelt for all three Mage specs and chickenxd for Balance. The Khaelt video that
+    was proposed (12-18) is older than the tuning of 12-22, but two streams of 12-29 judge all three specs after it.
+    Fire is in the entry because of them, since Method's Fire guide is Tamir's. chickenxd was proposed as a written
+    source and turned out to have a channel with a 12.2 Balance review.
+  - *Three written names* took over the guides above: Seqq, Omnithic and Seliathan. Five more guide authors (Dorovon,
+    Kuni, Guiltyas, Weber, Loozy) and Preheat under Evoker were left out (owner decision). No run opens a written
+    guide, so such a name closes no gap, and each one is another credit to keep right.
+  - *What the registry is not measured by.* The comparison counted how many of its own picks were registered. Adding
+    all of them closed none of the 30 gaps `npm run coverage` showed that day. A gap closes when somebody we
+    follow judges the spec after its latest tuning.
+  - *Looked at and left alone:* Dratnos and Tactyks for more tank specs (Brewmaster and Protection Warrior had their
+    three raid voices), Sam and Reholy as they are, BOND (only WoW: Forever videos) and Waves (none since September).
+  - *Links.* Twelve entries of five people opened one old video or document, and open the channel now.
+  - No letter, score or forecast changed.
 
 ---
 
