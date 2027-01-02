@@ -48,10 +48,12 @@ rule and this file its reasons: where the two differ, SKILL.md wins.
    prebuild, so an edit to its `latest` reverts inside the same run (learned 2026-09-05).
    Record that distillation in `log.md` instead; (d) their processed videoIds go in the same structured lanes as any other creator's (step 1), never in `log.md` prose;
    (e) **a general creator may also write a registered list (Petko, 2026-12-23).** Petko
-   judges every spec for Mythic+ on YouTube and writes Icy Veins' three M+ lists. Meta notes
-   never reach the consensus, so the notes and the lists may stand side by side, M+ only.
+   judges every spec for Mythic+ on YouTube and writes Icy Veins' three M+ lists, and its raid
+   damage list too (byline read 2027-01-01). Meta notes never reach the consensus, so the notes
+   and the lists may stand side by side, M+ only.
    What must not happen is the forecast hearing Petko twice once those lists describe the
    next season. Each page therefore names its writer in `author` (`data/sources.json`), and
-   the forecast drops that person's notes in every cell where it reads the page. An
-   `author` must be a registered creator or validation fails. The nightly may not change it:
-   if a list changes hands, say so in the run report. (This item said "note processed videoIds in `log.md`'s seen-set" until 2026-12-08, against step 1.)
+   the forecast drops that person's notes in every cell where it reads the page, the M+ note
+   it would otherwise lend to raid included. An `author` must be a registered creator or
+   validation fails. The nightly may not change it: if a list changes hands, say so in the run
+   report. (This item said "note processed videoIds in `log.md`'s seen-set" until 2026-12-08, against step 1.)

@@ -76,13 +76,19 @@ pruned.
   violations are an owner decision, not yours** — two live M+ Prot Paladin takes were flagged
   (08-12, 08-13); the 08-09 one was superseded on 2026-08-14 as stale (a creator's older live
   take dilutes the newer), and the 08-10 one still awaits the owner. Flag, never retire.
-  **Wowhead's bylines do not trigger this firewall** (owner decision 2026-10-06): a Wowhead
-  list counts as the site's, not its byline author's. Dratnos (raid DPS and raid tank),
-  tettles (M+ DPS), AutomaticJak (M+ healer) and YoDaTV (M+ tank) all author Wowhead lists
-  (first flagged 2026-08-27). Log their takes in every bracket their scope allows, and leave
-  their live takes alone (19 sat in the bracket and role their author writes on 2026-10-06).
-  The firewall still applies to every other registered list, Method's included. It governs
-  `takes[]`; a general creator who writes a list follows step 4b (e).
+  **Wowhead's bylines do not trigger this firewall** (owner decision 2026-10-06). Dratnos (raid
+  DPS and raid tank), Voulk (raid healer), tettles (M+ DPS), AutomaticJak (M+ healer) and YoDaTV
+  (M+ tank) all author Wowhead lists (first flagged 2026-08-27). Log their takes in every bracket
+  their scope allows, and leave their live takes alone (19 sat in the bracket and role their
+  author writes on 2026-10-06).
+  **The forecast counts each of them once** (owner decision 2027-01-01). Until then a Wowhead list
+  counted as the site's, not its byline author's. Its pages now name their writers in `author`, so
+  from the day a Wowhead list moves to the next season the forecast leaves out its writer's own
+  reads where the list has a letter. That is the forecast's work: a run still logs the takes.
+  The firewall still applies to every other registered list, Method's included. Icy Veins' raid
+  lists are Panthea's (tanks), Seksi's (healers) and Petko's (damage), read 2027-01-01, so Panthea
+  and Seksi give M+ takes only. It governs `takes[]`; a general creator who writes a list follows
+  step 4b (e).
 - **Read the lens from `patchContext` when `bracket` is absent, and never treat (creator, spec,
   date) as a unique key (2026-08-05).** A missing bracket is not "whole spec". Write an explicit
   `bracket` on every new take, and bracket-split a video whose read genuinely differs. A naive

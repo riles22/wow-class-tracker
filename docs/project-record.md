@@ -688,6 +688,36 @@
     three raid voices), Sam and Reholy as they are, BOND (only WoW: Forever videos) and Waves (none since September).
   - *Links.* Twelve entries of five people opened one old video or document, and open the channel now.
   - No letter, score or forecast changed.
+- **2027-01-01 · A list that one person writes names that person (owner decision).** Since v18 a page's `author` has
+  made the forecast count a list and its writer's own videos as one person, but only Icy Veins' M+ pages had the field.
+  Ten more pages have it now: Icy Veins' raid lists (Petko for damage, Seksi for healers, Panthea for tanks), all six of
+  Wowhead's (Dratnos for raid damage and raid tanks, Voulk for raid healers, Tettles, AutomaticJak and YoDaTV for M+)
+  and Method's M+ list (Tactyks). Each byline was read on its page that day.
+  - *The rule it replaces.* On 2026-10-06 the owner decided that a Wowhead list counts as the site's, not its writer's.
+    That was about takes, before the forecast could tell the two apart. It still holds for takes: Wowhead's writers are
+    logged and shown in every bracket. Only the forecast now counts each of them once.
+  - *When it acts.* Not until a list moves to the next season, and then by itself, because the season label a refresh
+    stores is what makes a list a next-season list. No live letter ever reads the field.
+  - *What it will change*, tried on that day's data with the lists moved to Season 3 and their letters kept:
+
+    | Lists on Season 3 | Scores that change | Letters | Confidence |
+    |---|---|---|---|
+    | none (that day) | 0 | 0 | 0 |
+    | Icy Veins' raid lists | 12 | 1 | 0 |
+    | Wowhead's | 9 | 3 | 2 |
+    | every list with a named writer | 22 | 2 | 2 |
+
+    No score moved by more than 3 points. Five of the six M+ tank panels are left with exactly three voices, the fewest
+    that count, so one specialist fewer drops such a panel. In "Ranked by others" YoDaTV's own M+ tank ranking gives way
+    to Wowhead's letters that day.
+  - *Not a gain in accuracy.* v18 was replayed on the files of the day 12.1 was frozen, when Wowhead's lists had already
+    moved. With and without Wowhead's six names it matched 51 of 80 main letters on September 15, and the order of the
+    specs was as good (.781 against .782). The reason is that one person should not be counted as two.
+  - *Left without a name:* Method's raid list, which the page credits to its raiders together, and Archon's, which are
+    statistics.
+  - *What can go wrong.* No script reads a byline. Step 6 of `docs/s3-flip-runbook.md` and the refresh-tiers skill have it
+    compared on the day a list moves.
+  - No letter, score or forecast changed.
 
 ---
 
